@@ -6,8 +6,11 @@ having none.
 
 ## What ships today
 
-- TLS to the Cloudflare Worker uses the provider's managed TLS stack.
-- Supabase OAuth and storage use their managed TLS and JWT handling.
+- TLS to the Cloudflare Worker negotiates hybrid X25519MLKEM768.
+- Supabase OAuth and storage negotiate hybrid X25519MLKEM768.
+- Certificate signatures remain ECDSA P-256 because public CAs do not yet
+  issue PQ certificates. That is an authentication limit shared by the whole
+  public Web, not a VOIDAI-specific setting.
 - The Worker gate key and Supabase access token are shared secrets, not
   long-term identity keys.
 - The Python SDK and desktop client use the same Worker/OpenAI transport.
@@ -29,6 +32,23 @@ having none.
 5. **Keep a classical fallback.** Hybrid modes are the transition mechanism.
    A PQ-only deployment without a tested fallback is an outage waiting to
    happen.
+
+## Verified hybrid transport
+
+On 2026-12-03 the Worker and Supabase endpoints both completed TLS 1.3 with
+`TLS_AES_256_GCM_SHA384`, a valid certificate chain, and a negotiated
+`X25519MLKEM768` key exchange. Re-run the check with OpenSSL 3.5+:
+
+    python3 scripts/check_tls_pq.py
+
+The script fails unless both the hybrid group and certificate verification
+succeed. It checks transport only; it does not test application cryptography.
+
+There is no public evidence that RSA-2048 or elliptic-curve cryptography has
+been broken. A hybrid exchange is still the right default because it requires
+an attacker to break both X25519 and ML-KEM-768. Ethereum wallet signatures and
+Android APK signing remain classical by protocol; changing them unilaterally
+would break compatibility, so they are tracked rather than replaced.
 
 ## Suggested endpoints (future, versioned)
 
@@ -55,7 +75,7 @@ library's own KAT suite.
 
 | Layer | Status |
 | --- | --- |
-| TLS transport | Provider-managed; hybrid PQ not verified by this repo |
+| TLS transport | Hybrid X25519MLKEM768 verified on Worker and Supabase |
 | Worker gate key | Classical shared secret |
 | Supabase JWT | Provider-managed |
 | Release signing | Classical APK/IPA signing |

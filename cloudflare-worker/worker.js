@@ -934,6 +934,16 @@ function json(obj, status) {
   });
 }
 
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const left = new TextEncoder().encode(a);
+  const right = new TextEncoder().encode(b);
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  return diff === 0;
+}
+
 function safeUserId(value) {
   // Memory rows are keyed by a stable client identity. Keep the key portable
   // across Supabase/PostgREST and reject control characters or query syntax.
@@ -2940,7 +2950,7 @@ export default {
     }
 
     const key = request.headers.get('X-VOID-KEY') || '';
-    const authed = key === env.VOIDAI;
+    const authed = timingSafeEqual(key, env.VOIDAI);
     const authUser = await authenticateUser(request, env);
     const requestEnv = authUser
       ? Object.assign({}, env, { SUPABASE_TOKEN: authUser.token })
@@ -3202,7 +3212,7 @@ export default {
         return new Response(null, { status: 405, headers: { 'Allow': 'GET', 'Access-Control-Allow-Origin': '*' } });
       }
       const srcKey = request.headers.get('X-VOID-KEY') || '';
-      if (srcKey !== env.VOIDAI) {
+      if (!timingSafeEqual(srcKey, env.VOIDAI)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const cacheKey = new Request(new URL(request.url).origin + '/__voidai_source_cache', { method: 'GET' });
@@ -3311,7 +3321,7 @@ export default {
 
     if (new URL(request.url).pathname === '/brain' && request.method === 'GET') {
       const brainKey = request.headers.get('X-VOID-KEY') || '';
-      if (brainKey !== env.VOIDAI) {
+      if (!timingSafeEqual(brainKey, env.VOIDAI)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const _ctxForActivation = {
@@ -3335,7 +3345,7 @@ export default {
 
     if (new URL(request.url).pathname === '/vortex' && request.method === 'GET') {
       const vKey = request.headers.get('X-VOID-KEY') || '';
-      if (vKey !== env.VOIDAI) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      if (!timingSafeEqual(vKey, env.VOIDAI)) return Response.json({ error: 'unauthorized' }, { status: 401 });
       const u = new URL(request.url);
       const seed = (u.searchParams.get('seed') || 'voidai').slice(0, 200);
       const steps = u.searchParams.get('steps') || '60';
@@ -3348,7 +3358,7 @@ export default {
 
     if (new URL(request.url).pathname === '/capabilities' && request.method === 'GET') {
       const capKey = request.headers.get('X-VOID-KEY') || '';
-      if (capKey !== env.VOIDAI) {
+      if (!timingSafeEqual(capKey, env.VOIDAI)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       return Response.json({

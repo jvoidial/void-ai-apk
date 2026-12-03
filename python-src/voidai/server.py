@@ -14,6 +14,7 @@ Endpoints:
     GET  /web/<path>    static files from VOIDAI_WEB_DIR (optional)
 """
 
+import hmac
 import json
 import os
 import subprocess
@@ -163,7 +164,7 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if auth.lower().startswith("bearer "):
             token = auth[7:].strip()
             server_token = config.server_token()
-            if not server_token or token != server_token:
+            if not server_token or not hmac.compare_digest(token, server_token):
                 return token
         for name in ("X-API-KEY", "X-OPENROUTER-KEY", "X-VOID-KEY"):
             value = self.headers.get(name)
@@ -192,9 +193,9 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if not token:
             return True
         auth = self.headers.get("Authorization") or ""
-        if auth.lower().startswith("bearer ") and auth[7:].strip() == token:
+        if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip(), token):
             return True
-        return (self.headers.get("X-VOIDAI-TOKEN") or "").strip() == token
+        return hmac.compare_digest((self.headers.get("X-VOIDAI-TOKEN") or "").strip(), token)
 
     def do_OPTIONS(self):
         self.send_response(204)

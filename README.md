@@ -149,9 +149,9 @@ print(client.conversations.list())
 
 See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
 [docs/CLI.md](docs/CLI.md) for the full command reference. The desktop client is
-documented in [desktop/README.md](desktop/README.md). Post-quantum work is
-tracked honestly in [docs/PQC.md](docs/PQC.md); no PQC primitive is claimed or
-implemented yet.
+documented in [desktop/README.md](desktop/README.md). Hybrid post-quantum TLS
+is verified and documented in [docs/PQC.md](docs/PQC.md); no application-level
+PQC primitive is claimed or implemented.
 
 HTTP server (standard library, CORS enabled):
 

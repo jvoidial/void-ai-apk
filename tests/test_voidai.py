@@ -553,6 +553,8 @@ class ServerTests(BaseCase):
     def test_optional_token(self):
         with patched_env(VOIDAI_SERVER_TOKEN="secret"):
             self.assertEqual(self.call("GET", "/api/agents")[0], 401)
+            self.assertEqual(self.call("GET", "/api/agents",
+                                       headers={"Authorization": "Bearer wrong"})[0], 401)
             self.assertEqual(self.call("POST", "/api/chat", {"message": "x"})[0], 401)
             self.assertEqual(self.call("GET", "/health")[0], 200)
             status, _, _ = self.call("GET", "/api/agents",
@@ -584,6 +586,14 @@ class MemoryIdentityTests(unittest.TestCase):
                           "loadIntentState('jacob', env)", "loadSelfNarrative(env, 'jacob')",
                           "loadWorkingMemory(env, 'jacob')"):
             self.assertNotIn(hardcoded, worker)
+
+    def test_worker_uses_constant_time_gate_comparison(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("function timingSafeEqual(a, b)", worker)
+        self.assertIn("const authed = timingSafeEqual(key, env.VOIDAI);", worker)
+        self.assertNotIn("key === env.VOIDAI", worker)
+        self.assertNotIn("!== env.VOIDAI", worker)
 
     def test_worker_validates_supabase_jwt_and_ignores_body_identity(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
