@@ -79,3 +79,7 @@ downloads/
 
 # Python packaging
 *.egg-info/
+
+# Python build output
+dist/
+build/
