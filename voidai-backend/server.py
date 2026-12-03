@@ -77,9 +77,9 @@ class Handler(BaseHTTPRequestHandler):
         if not token:
             return True
         auth = self.headers.get("Authorization") or ""
-        if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip(), token):
+        if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip().encode("utf-8"), token.encode("utf-8")):
             return True
-        return hmac.compare_digest((self.headers.get("X-VOIDAI-TOKEN") or "").strip(), token)
+        return hmac.compare_digest((self.headers.get("X-VOIDAI-TOKEN") or "").strip().encode("utf-8"), token.encode("utf-8"))
 
     def _send(self, code, payload):
         body = json.dumps(payload).encode("utf-8")

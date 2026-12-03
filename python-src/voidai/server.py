@@ -164,7 +164,7 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if auth.lower().startswith("bearer "):
             token = auth[7:].strip()
             server_token = config.server_token()
-            if not server_token or not hmac.compare_digest(token, server_token):
+            if not server_token or not hmac.compare_digest(token.encode("utf-8"), server_token.encode("utf-8")):
                 return token
         for name in ("X-API-KEY", "X-OPENROUTER-KEY", "X-VOID-KEY"):
             value = self.headers.get(name)
@@ -193,9 +193,9 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if not token:
             return True
         auth = self.headers.get("Authorization") or ""
-        if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip(), token):
+        if auth.lower().startswith("bearer ") and hmac.compare_digest(auth[7:].strip().encode("utf-8"), token.encode("utf-8")):
             return True
-        return hmac.compare_digest((self.headers.get("X-VOIDAI-TOKEN") or "").strip(), token)
+        return hmac.compare_digest((self.headers.get("X-VOIDAI-TOKEN") or "").strip().encode("utf-8"), token.encode("utf-8"))
 
     def do_OPTIONS(self):
         self.send_response(204)
