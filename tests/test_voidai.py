@@ -782,6 +782,29 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("window.voidaiSetBot = setBot;", html)
         self.assertIn("var researchCmd = text.match", html)
         self.assertIn("requestedMode = 'research'", html)
+        self.assertIn("botParam = new URLSearchParams", html)
+
+    def test_standalone_bot_packages_are_separate(self):
+        gradle = open(os.path.join(ROOT, "android-app", "bot-app", "build.gradle"),
+                      encoding="utf-8").read()
+        manifest = open(os.path.join(ROOT, "android-app", "bot-app", "src", "main",
+                                     "AndroidManifest.xml"), encoding="utf-8").read()
+        project = open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8").read()
+        build_script = open(os.path.join(ROOT, "scripts", "build_desktop.py"),
+                            encoding="utf-8").read()
+        bot_entry = open(os.path.join(ROOT, "desktop", "bot_entry.py"),
+                         encoding="utf-8").read()
+
+        self.assertIn('applicationId "com.voidai.bot"', gradle)
+        self.assertIn('buildConfigField "boolean", "BOT_APP", "true"', gradle)
+        self.assertIn('android:label="VOIDAI BOT"', manifest)
+        self.assertIn("VOIDAIBOT:", project)
+        self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot", project)
+        self.assertIn('VOIDAI_DISPLAY_NAME: "VOIDAI BOT"', project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP", project)
+        self.assertIn("VOIDAI-BOT-Desktop", build_script)
+        self.assertIn("bot_entry.py", build_script)
+        self.assertIn('main(["--bot", "--show"]', bot_entry)
 
     def test_ios_photo_is_gallery_only_and_voice_is_two_way(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

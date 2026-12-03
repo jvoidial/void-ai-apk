@@ -184,11 +184,12 @@ class SettingsDialog:
 
 
 class DesktopApp:
-    def __init__(self, start_visible=False, use_tray=True):
+    def __init__(self, start_visible=False, use_tray=True, bot_start=False):
         if tk is None:
             raise RuntimeError("Tkinter is not available: %s" % TK_ERROR)
         self.start_visible = start_visible
         self.use_tray = use_tray
+        self.bot_start = bot_start
         self.settings = load_settings()
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
@@ -210,6 +211,8 @@ class DesktopApp:
         self._set_icon()
         self._build()
         self._reload_bot()
+        if self.bot_start:
+            self.toggle_bot()
         self.root.after(80, self._poll)
 
     def _set_icon(self):
@@ -553,6 +556,7 @@ class DesktopApp:
 
     def toggle_bot(self):
         self.bot_enabled = not self.bot_enabled
+        self.root.title("VOIDAI BOT" if self.bot_enabled else "VOIDAI")
         if self.bot_enabled:
             self._mode_before_bot = self.mode_var.get()
             mode = self.settings.get("bot_mode", "fast")
@@ -666,6 +670,7 @@ def main(argv=None):
     parser.add_argument("--show", action="store_true", help="show the window on launch")
     parser.add_argument("--no-tray", action="store_true", help="disable the system tray icon")
     parser.add_argument("--check", action="store_true", help="print desktop diagnostics as JSON")
+    parser.add_argument("--bot", action="store_true", help="start in VOIDAI BOT mode")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 
@@ -676,7 +681,9 @@ def main(argv=None):
         print("VOIDAI Desktop needs Tkinter: %s" % TK_ERROR, file=sys.stderr)
         return 1
     try:
-        DesktopApp(start_visible=args.show, use_tray=not args.no_tray).run()
+        DesktopApp(
+            start_visible=args.show, use_tray=not args.no_tray, bot_start=args.bot
+        ).run()
     except Exception as exc:
         print("VOIDAI Desktop: %s" % exc, file=sys.stderr)
         return 1

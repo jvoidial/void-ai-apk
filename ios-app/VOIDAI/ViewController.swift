@@ -29,6 +29,15 @@ final class ViewController: UIViewController {
         config.userContentController.add(self, name: "voidai")
         speechSynth.delegate = self
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        #if BOT_APP
+        config.userContentController.addUserScript(
+            WKUserScript(
+                source: "try { localStorage.setItem('voidai_bot', '1'); } catch (e) {}",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
+        #endif
         config.userContentController.addUserScript(
             WKUserScript(
                 source: bridgeSource(),

@@ -421,8 +421,14 @@ class MainActivity : AppCompatActivity() {
 
         handleIntent(intent)
 
-        // Load the chat page directly (login button lives inside it now)
-        webView.loadUrl("file:///android_asset/index.html")
+        // Load the chat page directly (login button lives inside it now).
+        // The standalone BOT package starts with its BOT surface enabled.
+        val assetUrl = if (BuildConfig.BOT_APP) {
+            "file:///android_asset/index.html?bot=1"
+        } else {
+            "file:///android_asset/index.html"
+        }
+        webView.loadUrl(assetUrl)
     }
 
     override fun onResume() {

@@ -4429,7 +4429,10 @@ voidaiReassertSidebar();
   try {
     var savedMode = localStorage.getItem('voidai_mode');
     if (savedMode && MODES.some(function (m) { return m.id === savedMode; })) state.mode = savedMode;
-    state.bot = localStorage.getItem('voidai_bot') === '1';
+    var botParam = false;
+    try { botParam = new URLSearchParams(window.location.search).get('bot') === '1'; } catch (e) {}
+    state.bot = botParam || localStorage.getItem('voidai_bot') === '1';
+    if (botParam) { try { localStorage.setItem('voidai_bot', '1'); } catch (e) {} }
     var savedAutoSpeak = localStorage.getItem('voidai_autospeak');
     state.autoSpeak = savedAutoSpeak === null ? true : savedAutoSpeak === '1';
     state.voiceURI = localStorage.getItem('voidai_voice_uri') || '';

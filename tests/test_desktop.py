@@ -168,7 +168,7 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.6.1")
+        self.assertEqual(data["sdk_version"], "0.6.2")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)

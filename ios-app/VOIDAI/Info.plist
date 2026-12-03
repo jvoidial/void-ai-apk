@@ -5,7 +5,7 @@
 <key>CFBundleDevelopmentRegion</key>
 <string>en</string>
 <key>CFBundleDisplayName</key>
-<string>VOIDAI</string>
+<string>$(VOIDAI_DISPLAY_NAME)</string>
 <key>CFBundleExecutable</key>
 <string>$(EXECUTABLE_NAME)</string>
 <key>CFBundleIdentifier</key>
@@ -52,7 +52,7 @@
 <array>
 <dict>
 <key>CFBundleURLName</key>
-<string>com.voidai.app.auth</string>
+<string>$(PRODUCT_BUNDLE_IDENTIFIER).auth</string>
 <key>CFBundleURLSchemes</key>
 <array>
 <string>voidai</string>

@@ -67,9 +67,25 @@ jobs:
         if: runner.os == 'macOS'
         run: python scripts/build_desktop.py --archive
 
+      - name: Build BOT desktop executable
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/build_desktop.py --archive --bot
+
+      - name: Build BOT desktop executable
+        if: runner.os == 'Windows'
+        run: python scripts/build_desktop.py --archive --bot
+
+      - name: Build BOT desktop executable
+        if: runner.os == 'macOS'
+        run: python scripts/build_desktop.py --archive --bot
+
       - name: Smoke-test diagnostics
         if: runner.os == 'Linux'
         run: ./desktop/dist/VOIDAI-Desktop --check
+
+      - name: Smoke-test BOT diagnostics
+        if: runner.os == 'Linux'
+        run: ./desktop/dist/VOIDAI-BOT-Desktop --check
 
       - name: Smoke-test window startup
         if: runner.os == 'Linux'
@@ -83,9 +99,26 @@ jobs:
           print("desktop window ok")
           PY
 
+      - name: Smoke-test BOT window startup
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a python - <<'PY'
+          from voidai_desktop.app import DesktopApp
+          app = DesktopApp(use_tray=False, bot_start=True)
+          app.show()
+          app.root.update()
+          assert app.bot_enabled, "BOT mode did not start"
+          app.quit()
+          print("BOT desktop window ok")
+          PY
+
       - name: Smoke-test diagnostics
         if: runner.os == 'Windows'
         run: .\desktop\dist\VOIDAI-Desktop.exe --check
+
+      - name: Smoke-test BOT diagnostics
+        if: runner.os == 'Windows'
+        run: .\desktop\dist\VOIDAI-BOT-Desktop.exe --check
 
       - name: Smoke-test diagnostics
         if: runner.os == 'macOS'
@@ -97,14 +130,14 @@ jobs:
             ./desktop/dist/VOIDAI-Desktop --check
           fi
 
-      - name: Smoke-test diagnostics
+      - name: Smoke-test BOT diagnostics
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          if [ -d desktop/dist/VOIDAI-Desktop.app ]; then
-            ./desktop/dist/VOIDAI-Desktop.app/Contents/MacOS/VOIDAI-Desktop --check
+          if [ -d desktop/dist/VOIDAI-BOT-Desktop.app ]; then
+            ./desktop/dist/VOIDAI-BOT-Desktop.app/Contents/MacOS/VOIDAI-BOT-Desktop --check
           else
-            ./desktop/dist/VOIDAI-Desktop --check
+            ./desktop/dist/VOIDAI-BOT-Desktop --check
           fi
 
       - name: Upload desktop artifact

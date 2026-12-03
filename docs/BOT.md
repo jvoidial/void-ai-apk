@@ -1,8 +1,20 @@
-# VOIDAI BOT CLI
+# VOIDAI BOT CLI and standalone packages
 
 `voidai-bot` is the terminal client for VOIDAI BOT. It uses the same Worker,
 PHB modes, model catalog, and Supabase memory path as the APK, IPA, and desktop
 client. It does not embed provider keys.
+
+## Separate BOT packages
+
+VOIDAI BOT also ships as standalone packages. They are separate installs from
+the original VOIDAI app and start with BOT mode already enabled:
+
+- **Android** — `VOID-AI-BOT-1.7.17-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.7.17-unsigned.ipa`, bundle `com.voidai.bot`
+- **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
+
+The standalone packages use the same Worker, Supabase anon key, gate header,
+11 PHB modes, and provider routing. They do not add a new system prompt.
 
 ## Mobile and desktop surfaces
 

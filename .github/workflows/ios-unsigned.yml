@@ -22,9 +22,25 @@ jobs:
         working-directory: ios-app
         run: ./build-unsigned-ipa.sh
 
-      - name: Upload IPA
+      - name: Verify both IPA identities
+        run: |
+          test -f ios-app/build/VOIDAI-unsigned.ipa
+          test -f ios-app/build/VOIDAI-BOT-unsigned.ipa
+          for ipa in ios-app/build/*.ipa; do
+            tmp="$(mktemp -d)"
+            unzip -q "$ipa" -d "$tmp"
+            plist="$(find "$tmp/Payload" -maxdepth 2 -name Info.plist -print -quit)"
+            echo "$ipa"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$plist"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist"
+            rm -rf "$tmp"
+          done
+
+      - name: Upload IPAs
         uses: actions/upload-artifact@v4
         with:
-          name: VOIDAI-unsigned-ipa
-          path: ios-app/build/VOIDAI-unsigned.ipa
+          name: voidai-ipas
+          path: ios-app/build/*.ipa
           if-no-files-found: error

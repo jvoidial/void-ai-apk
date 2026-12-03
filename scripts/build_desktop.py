@@ -51,7 +51,7 @@ def _app_version():
     return "0.0.0"
 
 
-def _finalize_macos_bundle(app):
+def _finalize_macos_bundle(app, display_name="VOIDAI"):
     plist = app / "Contents" / "Info.plist"
     if not plist.is_file():
         return
@@ -60,8 +60,8 @@ def _finalize_macos_bundle(app):
         info = plistlib.loads(plist.read_bytes())
         version = _app_version()
         info.update({
-            "CFBundleDisplayName": "VOIDAI",
-            "CFBundleName": "VOIDAI",
+            "CFBundleDisplayName": display_name,
+            "CFBundleName": display_name,
             "CFBundleShortVersionString": version,
             "CFBundleVersion": version,
         })
@@ -70,7 +70,7 @@ def _finalize_macos_bundle(app):
         pass
 
 
-def _build():
+def _build(bot=False):
     try:
         import PyInstaller.__main__
     except ImportError:
@@ -80,9 +80,11 @@ def _build():
         shutil.rmtree(BUILD)
     DIST.mkdir(parents=True, exist_ok=True)
     data_sep = ";" if os.name == "nt" else ":"
+    app_name = "VOIDAI-BOT-Desktop" if bot else "VOIDAI-Desktop"
+    entry = "bot_entry.py" if bot else "entry.py"
     args = [
-        str(ROOT / "desktop" / "entry.py"),
-        "--name", "VOIDAI-Desktop",
+        str(ROOT / "desktop" / entry),
+        "--name", app_name,
         "--onefile",
         "--windowed",
         "--noconfirm",
@@ -100,8 +102,9 @@ def _build():
     if icon is not None:
         args.extend(["--icon", str(icon)])
     if sys.platform == "darwin":
+        bundle_id = "com.voidai.bot.desktop" if bot else "com.voidai.desktop"
         args.extend([
-            "--osx-bundle-identifier", "com.voidai.desktop",
+            "--osx-bundle-identifier", bundle_id,
             "--collect-all", "AppKit",
             "--collect-all", "Foundation",
             "--collect-all", "Quartz",
@@ -110,9 +113,9 @@ def _build():
         ])
     PyInstaller.__main__.run(args)
     if sys.platform == "darwin":
-        app = DIST / "VOIDAI-Desktop.app"
+        app = DIST / (app_name + ".app")
         if app.is_dir():
-            _finalize_macos_bundle(app)
+            _finalize_macos_bundle(app, "VOIDAI BOT" if bot else "VOIDAI")
             try:
                 subprocess.run(
                     ["codesign", "--force", "--deep", "--sign", "-", str(app)],
@@ -128,16 +131,17 @@ def _arch():
     return "arm64" if machine in ("arm64", "aarch64") else "x86_64"
 
 
-def _archive_name():
+def _archive_name(bot=False):
+    prefix = "VOIDAI-BOT-Desktop" if bot else "VOIDAI-Desktop"
     if sys.platform == "darwin":
-        return "VOIDAI-Desktop-macos-" + _arch()
+        return prefix + "-macos-" + _arch()
     if os.name == "nt":
-        return "VOIDAI-Desktop-windows-x86_64"
-    return "VOIDAI-Desktop-linux-x86_64"
+        return prefix + "-windows-x86_64"
+    return prefix + "-linux-x86_64"
 
 
-def _archive(binary):
-    name = _archive_name()
+def _archive(binary, bot=False):
+    name = _archive_name(bot)
     staging = BUILD / "staging"
     if staging.exists():
         shutil.rmtree(staging)
@@ -178,22 +182,24 @@ def _archive(binary):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", action="store_true", help="also create a portable archive and checksum")
+    parser.add_argument("--bot", action="store_true", help="build the standalone VOIDAI BOT desktop app")
     args = parser.parse_args(argv)
-    code = _build()
+    code = _build(args.bot)
     if code:
         return code
+    app_name = "VOIDAI-BOT-Desktop" if args.bot else "VOIDAI-Desktop"
     if sys.platform == "darwin":
-        binary = DIST / "VOIDAI-Desktop.app"
+        binary = DIST / (app_name + ".app")
         if not binary.is_dir():
-            binary = DIST / "VOIDAI-Desktop"
+            binary = DIST / app_name
     else:
-        binary = DIST / ("VOIDAI-Desktop.exe" if os.name == "nt" else "VOIDAI-Desktop")
+        binary = DIST / (app_name + ".exe" if os.name == "nt" else app_name)
     if not binary.exists():
         print("expected binary not found: %s" % binary, file=sys.stderr)
         return 1
     print("built", binary)
     if args.archive:
-        _archive(binary)
+        _archive(binary, args.bot)
     return 0
 
 

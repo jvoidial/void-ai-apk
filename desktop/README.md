@@ -4,6 +4,9 @@ A native Windows, Linux, and macOS tray client for the same VOIDAI Worker, SDK,
 and PHB modes used by the Android and iOS apps. It does not replace or modify
 the APK or IPA builds.
 
+The standalone **VOIDAI BOT Desktop** package uses the same code and settings,
+starts with BOT mode enabled, and is built as `VOIDAI-BOT-Desktop-*`.
+
 ## Features
 
 - Lives in the system tray and stays out of the taskbar until summoned.

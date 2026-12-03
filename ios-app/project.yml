@@ -32,9 +32,40 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app
         PRODUCT_NAME: VOIDAI
+        VOIDAI_DISPLAY_NAME: VOIDAI
         INFOPLIST_FILE: VOIDAI/Info.plist
-        MARKETING_VERSION: "1.7.16"
-        CURRENT_PROJECT_VERSION: "23"
+        MARKETING_VERSION: "1.7.17"
+        CURRENT_PROJECT_VERSION: "24"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+
+  VOIDAIBOT:
+    type: application
+    platform: iOS
+    sources:
+      - path: VOIDAI
+        excludes:
+          - Info.plist
+      - path: ../android-app/app/src/main/assets/index.html
+        buildPhase: resources
+      - path: ../LICENSE
+        buildPhase: resources
+      - path: ../LICENSE-GPL-3.0.txt
+        buildPhase: resources
+      - path: ../LICENSING.md
+        buildPhase: resources
+      - path: ../THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot
+        PRODUCT_NAME: VOIDAIBOT
+        VOIDAI_DISPLAY_NAME: "VOIDAI BOT"
+        INFOPLIST_FILE: VOIDAI/Info.plist
+        MARKETING_VERSION: "1.7.17"
+        CURRENT_PROJECT_VERSION: "24"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""
@@ -44,6 +75,14 @@ schemes:
     build:
       targets:
         VOIDAI: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  VOIDAIBOT:
+    build:
+      targets:
+        VOIDAIBOT: all
     run:
       config: Debug
     archive:
