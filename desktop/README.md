@@ -82,10 +82,10 @@ Outputs:
 - `desktop/dist/VOIDAI-Desktop.app` on macOS
 - Portable archive and `.sha256` sidecar with `--archive`
 
-The GitHub `desktop.yml` workflow builds Linux, Windows, macOS Intel, and macOS
-Apple Silicon. Release publishing uploads the same archives to the release
-without touching the APK/IPA assets. macOS builds are ad-hoc signed, not
-notarized. If Gatekeeper blocks the first launch, right-click the app and choose
+The GitHub `desktop.yml` workflow builds Linux, Windows, and macOS Intel. The
+Intel build also runs on Apple Silicon through Rosetta. Release publishing
+uploads the same archives to the release without touching the APK/IPA assets.
+macOS builds are ad-hoc signed, not notarized. If Gatekeeper blocks the first launch, right-click the app and choose
 Open, or run:
 
 ```sh
