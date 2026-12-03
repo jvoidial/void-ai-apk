@@ -307,5 +307,10 @@ does not prove persistence.
 - Build with `scripts/build_desktop.py`; macOS produces a `.app` bundle and
   ad-hoc signs it before archiving. The release workflow attaches archives
   without replacing APK/IPA assets.
-- `docs/PQC.md` is a plan, not an implementation. Do not add home-grown Kyber,
-  Dilithium, or Falcon code, and do not claim PQ readiness without KAT tests.
+- `docs/PQC.md` tracks transport and application crypto separately. Hybrid
+  X25519MLKEM768 is verified on the Worker and Supabase; run
+  `python3 scripts/check_tls_pq.py` after an edge change. Do not add home-grown
+  Kyber, Dilithium, or Falcon code, and do not claim application PQ readiness
+  without KAT tests.
+- Gate tokens must use `timingSafeEqual` (Worker) or `hmac.compare_digest`
+  (Python). Do not reintroduce `==` / `!==` comparisons.
