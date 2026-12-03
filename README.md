@@ -8,7 +8,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
-- **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1) as Windows, Linux, and macOS archives
+- **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to this release and the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1) as Windows, Linux, and macOS archives
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.13/VOID-AI-Odyssey-1.7.13-source.zip)
 
