@@ -82,8 +82,9 @@ Outputs:
 The GitHub `desktop.yml` workflow builds Linux, Windows, and macOS Intel. The
 Intel build also runs on Apple Silicon through Rosetta. Release publishing
 uploads the same archives to the release without touching the APK/IPA assets.
-macOS builds are ad-hoc signed, not notarized. If Gatekeeper blocks the first launch, right-click the app and choose
-Open, or run:
+macOS builds are ad-hoc signed, not notarized. Windows builds are unsigned, so
+SmartScreen may warn on first launch. If Gatekeeper blocks the macOS app,
+right-click it and choose Open, or run:
 
 ```sh
 xattr -dr com.apple.quarantine VOIDAI-Desktop.app

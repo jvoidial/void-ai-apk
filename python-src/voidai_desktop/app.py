@@ -189,6 +189,7 @@ class DesktopApp:
         if self.mode not in phb.MODES:
             self.mode = "fast"
         self.bot_enabled = False
+        self._mode_before_bot = None
         self.busy = False
         self.queue = queue.Queue()
         self.tray = None
@@ -395,12 +396,17 @@ class DesktopApp:
     def toggle_bot(self):
         self.bot_enabled = not self.bot_enabled
         if self.bot_enabled:
+            self._mode_before_bot = self.mode_var.get()
+            mode = self.settings.get("bot_mode", "fast")
+            self.mode_var.set(mode)
             self.bot_button.configure(text="VOIDAI BOT ON", fg=ACCENT, bg=PANEL)
             self.mode_box.configure(state="disabled")
-            mode = self.settings.get("bot_mode", "fast")
             detail = "live research with sources" if mode == "research" else "%s chat" % mode
             self._append("system", "VOIDAI BOT: " + detail + ".", "muted")
         else:
+            if self._mode_before_bot in phb.MODES:
+                self.mode_var.set(self._mode_before_bot)
+            self._mode_before_bot = None
             self.bot_button.configure(text="VOIDAI BOT", fg=MUTED, bg=PANEL_2)
             self.mode_box.configure(state="readonly")
             self._append("system", "VOIDAI BOT off.", "muted")
@@ -426,7 +432,7 @@ class DesktopApp:
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
             self.mode = "fast"
-        self.mode_var.set(self.mode)
+        self.mode_var.set(self.settings.get("bot_mode", "fast") if self.bot_enabled else self.mode)
         self.root.attributes("-topmost", bool(self.settings.get("always_on_top", True)))
         if self.hotkey is not None:
             self.hotkey.stop()
