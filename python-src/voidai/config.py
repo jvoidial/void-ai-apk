@@ -7,6 +7,7 @@ time.
 
 import getpass
 import hashlib
+import json
 import os
 import re
 from pathlib import Path
@@ -33,7 +34,65 @@ _SECRET_ENV_NAMES = (
     "GEMINI_API_KEY", "TAVILY_API_KEY", "PROTEIN_DESIGN_KEY",
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
     "VOIDAI_SERVER_TOKEN", "VOIDAI_BACKEND_TOKEN", "VOIDAI_TOKEN",
+    "VOIDAI_API_KEY", "VOIDAI_WORKER_KEY", "VOIDAI_SUPABASE_TOKEN",
 )
+
+
+def config_path() -> Path:
+    """Return the user-level CLI/SDK config path without creating it."""
+    raw = os.environ.get("VOIDAI_CONFIG")
+    if raw:
+        return Path(raw).expanduser()
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg).expanduser() if xdg else (Path.home() / ".config")
+    return base / APP_NAME / "config.json"
+
+
+def load_config() -> dict:
+    """Read the user-level config. Missing or invalid files are ignored."""
+    try:
+        with open(config_path(), "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_config(data: dict) -> Path:
+    """Write the user config atomically with owner-only permissions."""
+    path = config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    tmp.replace(path)
+    return path
+
+
+def config_value(name, *env_names, default=""):
+    """Resolve a config key from the environment, then the user config."""
+    value = _env(*env_names)
+    if value:
+        return value
+    value = load_config().get(name)
+    return str(value) if value else default
+
+
+def worker_url() -> str:
+    return config_value("worker_url", "VOIDAI_WORKER_URL")
+
+
+def worker_key() -> str:
+    return config_value("gate_key", "VOIDAI_WORKER_KEY")
+
+
+def supabase_token() -> str:
+    return config_value("supabase_token", "VOIDAI_SUPABASE_TOKEN")
 
 
 def redact(value) -> str:
@@ -42,6 +101,10 @@ def redact(value) -> str:
     for name in _SECRET_ENV_NAMES:
         secret = os.environ.get(name)
         if secret and len(secret) >= 8:
+            text = text.replace(secret, "[redacted]")
+    for key in ("gate_key", "supabase_token"):
+        secret = load_config().get(key)
+        if isinstance(secret, str) and len(secret) >= 8:
             text = text.replace(secret, "[redacted]")
     text = re.sub(r"([?&](?:key|api_key|apikey|token|access_token)=)[^&\s]+",
                   r"\1[redacted]", text, flags=re.IGNORECASE)
@@ -76,7 +139,12 @@ def sanitize_user(value=None) -> str:
 
 
 def default_user() -> str:
-    return sanitize_user(os.environ.get("VOIDAI_USER"))
+    raw = os.environ.get("VOIDAI_USER") or config_value("user", default="")
+    return sanitize_user(raw)
+
+
+def default_mode() -> str:
+    return config_value("mode", "VOIDAI_MODE", default="fast")
 
 
 def safe_kind(value: str) -> str:
@@ -124,7 +192,7 @@ def base_url() -> str:
 
 
 def model() -> str:
-    return _env("OPENAI_MODEL", "VOIDAI_MODEL", default=DEFAULT_MODEL)
+    return config_value("model", "OPENAI_MODEL", "VOIDAI_MODEL", default=DEFAULT_MODEL)
 
 
 def server_token() -> str:

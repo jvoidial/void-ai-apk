@@ -1,7 +1,7 @@
 """VOIDAI - GPT chat with the PHB human-agent basis."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
-from .sdk import ChatResult, VoidAIClient, VoidAIError
+from .sdk import ChatResult, ImageResult, VoidAIClient, VoidAIError
 
-__all__ = ["ChatResult", "VoidAIClient", "VoidAIError", "__version__"]
+__all__ = ["ChatResult", "ImageResult", "VoidAIClient", "VoidAIError", "__version__"]

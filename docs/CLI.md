@@ -1,0 +1,146 @@
+# VOIDAI CLI
+
+`voidai` is the command-line interface and SDK for VOIDAI. It keeps the
+original one-shot and REPL chat commands and adds the grouped, scriptable
+surface used by modern deployment CLIs.
+
+## Install
+
+```sh
+pip install -e .
+voidai --version
+```
+
+The package has no runtime dependencies. Python 3.9 or newer is required.
+
+## Quickstart
+
+```sh
+voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai health
+voidai chat "hello"
+voidai doctor
+```
+
+Credentials are stored in `~/.config/voidai/config.json` with mode `0600`.
+Set `VOIDAI_CONFIG` to use another path. Environment variables still take
+precedence over the file.
+
+## Command groups
+
+| Group | Commands | Purpose |
+|---|---|---|
+| Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
+| Config | `config`, `auth` | Manage the user config and Worker credentials |
+| Generate | `gen mode`, `gen client` | List the 11 PHB modes or write a client file |
+| Chat | `chat`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
+| API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
+| Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
+
+Every command accepts `--json` where output is structured. That makes the CLI
+usable from scripts and coding agents.
+
+## Project commands
+
+```sh
+voidai init my-client
+voidai init my-client --force
+voidai info --json
+voidai doctor --online --json
+```
+
+`init` writes `voidai.json`, `client.py`, and `README.md`. It never writes
+secrets. `doctor` checks Python, Node, Java, Android SDK, `gh`, Wrangler, and
+optionally the Worker `/health` route.
+
+## Credentials and config
+
+```sh
+voidai auth login --worker-url https://... --gate-key ... --supabase-token ...
+voidai auth status --json
+voidai auth logout
+
+voidai config path
+voidai config show
+voidai config set model gpt-4o-mini
+voidai config unset model
+```
+
+`auth status` and `config show` never print gate keys or Supabase tokens. They
+report `set` or `unset` instead. Use `auth` for secrets and `config` for
+non-secret defaults such as model, mode, and user.
+
+## Chat
+
+```sh
+voidai "explain quicksort"
+voidai --mode deep --json "review this design"
+voidai chat
+voidai chat "hello" --worker-url https://...
+```
+
+The legacy form is unchanged. `voidai chat` is an explicit alias. With a Worker
+URL, chat uses the same protocol as the Android and iOS apps. Without one, it
+uses the local PHB path and an OpenAI-compatible endpoint.
+
+## Worker resources
+
+```sh
+voidai health
+voidai capabilities
+voidai diagnose
+voidai api /capabilities
+voidai api /conversations/list --method POST --data '{}'
+voidai conversations list --json
+voidai protein status
+voidai image "a quiet orbital station" --out station.jpg
+voidai vision photo.jpg --prompt "Describe the scene"
+```
+
+The SDK exposes the same operations as namespaces:
+
+```python
+from voidai import VoidAIClient
+
+client = VoidAIClient.from_config()
+
+client.chat.create("hello", mode="fast")
+client.worker.capabilities()
+client.conversations.list()
+client.protein.status()
+result = client.images.generate("a quiet orbital station")
+result.data  # bytes
+```
+
+## Build and deploy
+
+```sh
+voidai deploy worker --dry-run
+voidai deploy worker
+voidai deploy android
+voidai deploy ios
+voidai serve --host 127.0.0.1 --port 3000
+```
+
+`deploy` wraps the repository's real commands:
+
+- Worker: `wrangler deploy` in `cloudflare-worker/`
+- Android: `./gradlew assembleRelease` in `android-app/`
+- iOS: `./build-unsigned-ipa.sh` in `ios-app/`
+
+Use `--dry-run` first. The command does not store Cloudflare credentials; it
+uses the existing Wrangler login.
+
+## Relationship to VoidZero
+
+The grouped shape is inspired by VoidZero's `void` CLI. VOIDAI is not a
+Vite deployment platform: this CLI deploys a Cloudflare Worker and builds the
+Android/iOS clients. It intentionally does not add a second cloud control
+plane, database provisioner, or platform service.
+
+## Security
+
+- Secrets belong in `auth` or environment variables, never in `voidai.json`.
+- `config show`, `auth status`, and error messages redact credentials.
+- `deploy --dry-run` shows the exact command before running it.
+- The Worker gate key is still the source of truth; the CLI does not bypass it.

@@ -1,4 +1,9 @@
-"""Standard-library client for the VOIDAI Worker and OpenAI-compatible APIs."""
+"""Standard-library client for the VOIDAI Worker and OpenAI-compatible APIs.
+
+The client mirrors the resource style of modern deployment SDKs: ``client.chat``,
+``client.conversations``, ``client.protein``, ``client.images``, and
+``client.worker`` are small namespaces over one transport.
+"""
 
 import json
 import time
@@ -27,6 +32,143 @@ class ChatResult:
     raw: dict = field(default_factory=dict)
 
 
+@dataclass
+class ImageResult:
+    data: bytes
+    content_type: str = "image/jpeg"
+    headers: dict = field(default_factory=dict)
+
+
+class _Resource:
+    def __init__(self, client):
+        self._client = client
+
+
+class ChatResource(_Resource):
+    def __call__(self, messages, **kwargs):
+        return self.create(messages, **kwargs)
+
+    def create(self, messages, mode=None, user_id=None, max_tokens=4096,
+               temperature=0.6, model=None, timeout=None):
+        if isinstance(messages, str):
+            messages = [{"role": "user", "content": messages}]
+        payload = {
+            "model": model or self._client.model,
+            "messages": _clean_messages(messages),
+            "max_tokens": int(max_tokens),
+            "temperature": float(temperature),
+        }
+        if mode:
+            payload["mode"] = mode
+        if user_id:
+            payload["user_id"] = user_id
+        data = self._client._request("POST", self._client._chat_url(), payload, timeout=timeout)
+        choices = data.get("choices") if isinstance(data, dict) else None
+        if not choices:
+            error = data.get("error") if isinstance(data, dict) else data
+            detail = error.get("message") if isinstance(error, dict) else error
+            raise VoidAIError("No choices in response: %s" % (detail,))
+        content = (choices[0].get("message") or {}).get("content")
+        if content is None:
+            raise VoidAIError("Response contained no message content")
+        return ChatResult(
+            text=str(content),
+            mode=str(data.get("mode") or mode or ""),
+            model=str(data.get("model_used") or data.get("model") or payload["model"]),
+            sources=list(data.get("sources") or []),
+            raw=data,
+        )
+
+
+class ConversationsResource(_Resource):
+    def list(self, timeout=None):
+        return self._client._request(
+            "POST", self._client._worker_url("/conversations/list"), {}, timeout=timeout
+        )
+
+    def save(self, conversation, timeout=None):
+        return self._client._request(
+            "POST", self._client._worker_url("/conversations/save"),
+            {"conversation": conversation}, timeout=timeout,
+        )
+
+    def save_all(self, conversations, timeout=None):
+        return self._client._request(
+            "POST", self._client._worker_url("/conversations/save-all"),
+            {"conversations": list(conversations)}, timeout=timeout,
+        )
+
+    def delete(self, conversation_id=None, ids=None, timeout=None):
+        payload = {"ids": list(ids)} if ids else {"id": conversation_id}
+        return self._client._request(
+            "POST", self._client._worker_url("/conversations/delete"),
+            payload, timeout=timeout,
+        )
+
+
+class ProteinResource(_Resource):
+    def status(self, timeout=None):
+        return self._client._request(
+            "GET", self._client._worker_url("/protein/status"), timeout=timeout
+        )
+
+    def fold(self, sequence, name="protein", timeout=None):
+        return self._client._request(
+            "POST", self._client._worker_url("/protein/fold"),
+            {"sequence": sequence, "name": name}, timeout=timeout,
+        )
+
+    def design(self, target, **options):
+        payload = {"target": target}
+        payload.update(options)
+        return self._client._request("POST", self._client._worker_url("/protein/design"), payload)
+
+    def design_llm(self, target, seed_sequence=None, **options):
+        payload = {"target": target}
+        if seed_sequence:
+            payload["seed_sequence"] = seed_sequence
+        payload.update(options)
+        return self._client._request(
+            "POST", self._client._worker_url("/protein/design-llm"), payload
+        )
+
+
+class ImagesResource(_Resource):
+    def generate(self, prompt, width=1024, height=1024, model="flux", seed=None, timeout=120):
+        payload = {"prompt": prompt, "width": width, "height": height, "model": model}
+        if seed is not None:
+            payload["seed"] = seed
+        return self._client._image(payload, timeout=timeout)
+
+
+class VisionResource(_Resource):
+    def analyze(self, image, prompt="Describe this image.", timeout=None):
+        return self._client._request(
+            "POST", self._client._worker_url("/vision"),
+            {"image": image, "prompt": prompt}, timeout=timeout,
+        )
+
+
+class WorkerResource(_Resource):
+    def health(self, timeout=None):
+        return self._client.health(timeout=timeout)
+
+    def capabilities(self, timeout=None):
+        return self._client._request(
+            "GET", self._client._worker_url("/capabilities"), timeout=timeout
+        )
+
+    def diagnose(self, timeout=None):
+        return self._client._request(
+            "GET", self._client._worker_url("/diagnose"), timeout=timeout
+        )
+
+    def source(self, timeout=None):
+        return self._client._request_text(
+            "GET", self._client._worker_url("/source"), timeout=timeout
+        )
+
+
 class VoidAIClient:
     """Small client for VOIDAI's Worker protocol or any OpenAI-compatible API.
 
@@ -48,6 +190,30 @@ class VoidAIClient:
         self.protocol = protocol or (
             "worker" if gate_key or host.endswith(".workers.dev") else "openai"
         )
+        self.chat = ChatResource(self)
+        self.conversations = ConversationsResource(self)
+        self.protein = ProteinResource(self)
+        self.images = ImagesResource(self)
+        self.vision = VisionResource(self)
+        self.worker = WorkerResource(self)
+
+    @classmethod
+    def from_config(cls, **overrides):
+        """Build a client from env vars or the user-level CLI config."""
+        worker = overrides.pop("base_url", None) or config.worker_url()
+        return cls(
+            base_url=worker or config.base_url(),
+            gate_key=overrides.pop("gate_key", None) or config.worker_key() or None,
+            api_key=overrides.pop("api_key", None) or config.supabase_token() or None,
+            model=overrides.pop("model", None) or config.model(),
+            protocol=overrides.pop("protocol", None) or ("worker" if worker else "openai"),
+            **overrides,
+        )
+
+    @property
+    def modes(self):
+        from .phb import MODES
+        return dict(MODES)
 
     def _chat_url(self):
         if self.protocol == "worker":
@@ -55,6 +221,11 @@ class VoidAIClient:
         if self.base_url.endswith("/chat/completions"):
             return self.base_url
         return self.base_url + "/chat/completions"
+
+    def _worker_url(self, path):
+        if self.protocol != "worker":
+            raise VoidAIError("This endpoint requires Worker protocol")
+        return self.base_url + "/" + path.lstrip("/")
 
     def _headers(self, json_body=False):
         headers = {
@@ -70,10 +241,12 @@ class VoidAIClient:
         headers.update(self.extra_headers)
         return headers
 
-    def _request(self, method, url, payload=None, timeout=None):
+    def _request_raw(self, method, url, payload=None, timeout=None, headers=None):
         body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        request_headers = self._headers(payload is not None)
+        request_headers.update(headers or {})
         request = urllib.request.Request(
-            url, data=body, headers=self._headers(payload is not None), method=method
+            url, data=body, headers=request_headers, method=method
         )
         attempt = 0
         while True:
@@ -81,21 +254,48 @@ class VoidAIClient:
                 with urllib.request.urlopen(
                     request, timeout=timeout if timeout is not None else self.timeout
                 ) as response:
-                    raw = response.read().decode("utf-8", "replace")
-                return json.loads(raw) if raw.strip() else {}
+                    return response.read(), dict(response.headers), response.status
             except urllib.error.HTTPError as exc:
-                raw = exc.read().decode("utf-8", "replace") if exc.fp else ""
+                raw = exc.read() if exc.fp else b""
+                text = raw.decode("utf-8", "replace")
                 if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
                     attempt += 1
                     time.sleep(0.5 * attempt)
                     continue
                 raise VoidAIError(
-                    self._error_message(exc.code, raw), status=exc.code, body=raw
+                    self._error_message(exc.code, text), status=exc.code, body=text
                 )
             except urllib.error.URLError as exc:
                 raise VoidAIError("Cannot reach %s: %s" % (url, exc.reason))
             except TimeoutError:
                 raise VoidAIError("Request to %s timed out" % url)
+
+    def _request(self, method, url, payload=None, timeout=None):
+        raw, _headers, _status = self._request_raw(method, url, payload, timeout=timeout)
+        text = raw.decode("utf-8", "replace")
+        if not text.strip():
+            return {}
+        try:
+            return json.loads(text)
+        except ValueError:
+            raise VoidAIError("Response was not JSON", body=text[:500])
+
+    def _request_text(self, method, url, timeout=None):
+        raw, _headers, _status = self._request_raw(method, url, timeout=timeout)
+        return raw.decode("utf-8", "replace")
+
+    def _image(self, payload, timeout=None):
+        raw, headers, status = self._request_raw(
+            "POST", self._worker_url("/image"), payload, timeout=timeout,
+            headers={"Accept": "image/*"},
+        )
+        content_type = headers.get("Content-Type", "application/octet-stream")
+        if not content_type.lower().startswith("image/"):
+            raise VoidAIError(
+                "Image endpoint returned %s" % content_type,
+                status=status, body=raw.decode("utf-8", "replace")[:500],
+            )
+        return ImageResult(data=raw, content_type=content_type, headers=headers)
 
     @staticmethod
     def _error_message(status, raw):
@@ -113,37 +313,6 @@ class VoidAIClient:
             message = (raw or "").strip()[:300]
         return "HTTP %s%s" % (status, (": " + message) if message else "")
 
-    def chat(self, messages, mode=None, user_id=None, max_tokens=4096,
-             temperature=0.6, model=None, timeout=None):
-        if isinstance(messages, str):
-            messages = [{"role": "user", "content": messages}]
-        payload = {
-            "model": model or self.model,
-            "messages": _clean_messages(messages),
-            "max_tokens": int(max_tokens),
-            "temperature": float(temperature),
-        }
-        if mode:
-            payload["mode"] = mode
-        if user_id:
-            payload["user_id"] = user_id
-        data = self._request("POST", self._chat_url(), payload, timeout=timeout)
-        choices = data.get("choices") if isinstance(data, dict) else None
-        if not choices:
-            error = data.get("error") if isinstance(data, dict) else data
-            detail = error.get("message") if isinstance(error, dict) else error
-            raise VoidAIError("No choices in response: %s" % (detail,))
-        content = (choices[0].get("message") or {}).get("content")
-        if content is None:
-            raise VoidAIError("Response contained no message content")
-        return ChatResult(
-            text=str(content),
-            mode=str(data.get("mode") or mode or ""),
-            model=str(data.get("model_used") or data.get("model") or payload["model"]),
-            sources=list(data.get("sources") or []),
-            raw=data,
-        )
-
     def health(self, timeout=None):
         if self.protocol != "worker":
             raise VoidAIError("health() is only available for Worker protocol")
@@ -151,3 +320,13 @@ class VoidAIClient:
         if not isinstance(data, dict):
             raise VoidAIError("Health response was not a JSON object")
         return data
+
+    def request(self, path, method="GET", payload=None, timeout=None):
+        """Call any Worker or OpenAI-compatible path through the configured auth."""
+        if path.startswith("http://") or path.startswith("https://"):
+            url = path
+        elif self.protocol == "worker":
+            url = self._worker_url(path)
+        else:
+            url = self.base_url + "/" + path.lstrip("/")
+        return self._request(method.upper(), url, payload, timeout=timeout)

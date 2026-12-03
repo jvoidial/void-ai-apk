@@ -259,3 +259,17 @@ does not prove persistence.
 - Keep the local PHB path unchanged. The Worker owns remote memory; the CLI
   only keeps a bounded in-memory history for the remote REPL.
 - Version 0.3.0 added the SDK. Tests are in `tests/test_sdk.py`.
+
+## Grouped CLI (0.4.0)
+
+- `voidai <command>` is the Void-style grouped surface; `voidai "prompt"` and
+  the original flags remain the legacy path.
+- `python-src/voidai/commands.py` owns project, auth, Worker, and deploy
+  commands. Keep command functions thin; put transport in `sdk.py`.
+- User credentials live in `~/.config/voidai/config.json` (mode 0600, override
+  with `VOIDAI_CONFIG`). Environment variables take precedence.
+- `voidai init` writes `voidai.json`, `client.py`, and `README.md`; it must
+  never write secrets.
+- `voidai deploy` wraps the real repo commands and supports `--dry-run`.
+- SDK resources: `client.chat`, `client.worker`, `client.conversations`,
+  `client.protein`, `client.images`, `client.vision`, plus `client.request`.

@@ -22,11 +22,19 @@ class FakeWorker(BaseHTTPRequestHandler):
     def log_message(self, *_args):
         pass
 
-    def _send(self, payload):
+    def _send(self, payload, status=200):
         data = json.dumps(payload).encode("utf-8")
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_bytes(self, data, content_type="image/jpeg"):
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Image-Provider", "test-provider")
         self.end_headers()
         self.wfile.write(data)
 
@@ -38,12 +46,24 @@ class FakeWorker(BaseHTTPRequestHandler):
             "headers": {key.lower(): value for key, value in self.headers.items()},
             "body": body,
         })
-        self._send({
-            "choices": [{"message": {"content": "worker reply"}}],
-            "mode": body.get("mode", "fast"),
-            "model_used": "test-model",
-            "sources": [{"title": "source", "url": "https://example.com"}],
-        })
+        if self.path == "/conversations/list":
+            self._send({"ok": True, "conversations": [{"id": "c1"}]})
+        elif self.path == "/conversations/save":
+            self._send({"ok": True, "id": body.get("conversation", {}).get("id")})
+        elif self.path == "/image":
+            self._send_bytes(b"\xff\xd8test-image")
+        elif self.path == "/protein/fold":
+            self._send({"ok": True, "pdb": "ATOM"})
+        elif self.path == "/empty":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            self._send({
+                "choices": [{"message": {"content": "worker reply"}}],
+                "mode": body.get("mode", "fast"),
+                "model_used": "test-model",
+                "sources": [{"title": "source", "url": "https://example.com"}],
+            })
 
     def do_GET(self):
         type(self).requests.append({
@@ -51,7 +71,14 @@ class FakeWorker(BaseHTTPRequestHandler):
             "headers": {key.lower(): value for key, value in self.headers.items()},
             "body": None,
         })
-        self._send({"status": "ok", "version": "test", "modes": ["fast"]})
+        if self.path == "/capabilities":
+            self._send({"version": "test", "modes": ["fast"], "tools": ["time"]})
+        elif self.path == "/diagnose":
+            self._send({"ok": True, "diagnose": "test"})
+        elif self.path == "/protein/status":
+            self._send({"ok": True, "phase": 2})
+        else:
+            self._send({"status": "ok", "version": "test", "modes": ["fast"]})
 
 
 class SDKTests(unittest.TestCase):
@@ -113,6 +140,50 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(request["headers"]["authorization"], "Bearer model-secret")
         self.assertNotIn("x-void-key", request["headers"])
 
+    def test_worker_capabilities_and_diagnose(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        self.assertEqual(client.worker.capabilities()["tools"], ["time"])
+        self.assertTrue(client.worker.diagnose()["ok"])
+        self.assertEqual(FakeWorker.requests[-1]["path"], "/diagnose")
+
+    def test_worker_conversations(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        self.assertEqual(client.conversations.list()["conversations"][0]["id"], "c1")
+        saved = client.conversations.save({"id": "c2", "title": "test"})
+        self.assertEqual(saved["id"], "c2")
+        self.assertEqual(FakeWorker.requests[-1]["body"]["conversation"]["title"], "test")
+
+    def test_worker_image_returns_binary(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        result = client.images.generate("a test image")
+        self.assertEqual(result.content_type, "image/jpeg")
+        self.assertEqual(result.data, b"\xff\xd8test-image")
+        self.assertEqual(result.headers.get("X-Image-Provider"), "test-provider")
+
+    def test_worker_protein_and_generic_request(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        self.assertEqual(client.protein.fold("ACDE")["pdb"], "ATOM")
+        self.assertEqual(client.request("/capabilities")["version"], "test")
+
+    def test_empty_204_response_is_success(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        self.assertEqual(client.request("/empty", method="POST", payload={}), {})
+
+    def test_from_config_uses_saved_credentials(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"worker_url": self.base_url, "gate_key": "gate",
+                           "supabase_token": "supabase"}, handle)
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}):
+                client = VoidAIClient.from_config()
+        self.assertEqual(client.protocol, "worker")
+        self.assertEqual(client.gate_key, "gate")
+        self.assertEqual(client.api_key, "supabase")
+
     def test_health_rejects_openai_protocol(self):
         client = VoidAIClient(base_url=self.base_url, api_key="key", protocol="openai")
         with self.assertRaises(VoidAIError):
@@ -137,3 +208,45 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn('"status": "ok"', output.getvalue())
         self.assertEqual(FakeWorker.requests[-1]["path"], "/health")
+
+    def test_cli_capabilities_and_api(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["capabilities", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 0)
+        self.assertIn('"tools"', output.getvalue())
+        self.assertEqual(FakeWorker.requests[-1]["path"], "/capabilities")
+
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["api", "/diagnose", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(output.getvalue())["ok"])
+
+    def test_cli_conversations_list(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["conversations", "list", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["conversations"][0]["id"], "c1")
+
+    def test_cli_chat_subcommand(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["chat", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--mode", "research", "--json", "hello"])
+        self.assertEqual(code, 0)
+        self.assertIn("worker reply", output.getvalue())
+        self.assertEqual(FakeWorker.requests[-1]["body"]["mode"], "research")
+
+    def test_cli_image_writes_file(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            target = os.path.join(directory, "image.jpg")
+            with redirect_stdout(io.StringIO()) as output:
+                code = main(["image", "a test image", "--out", target,
+                             "--worker-url", self.base_url, "--gate-key", "gate", "--json"])
+            self.assertEqual(code, 0)
+            with open(target, "rb") as handle:
+                self.assertEqual(handle.read(), b"\xff\xd8test-image")
+            self.assertEqual(json.loads(output.getvalue())["bytes"], 12)

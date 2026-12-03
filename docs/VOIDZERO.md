@@ -11,7 +11,7 @@ VoidZero's open-source toolchain is MIT-licensed and compatible with
 | Oxfmt | MIT | Recommended with Oxlint |
 | Rolldown | MIT | Comes through Vite 8; do not add separately |
 | Vite+ | MIT | Optional; not needed for one WebView app |
-| Void SDK / CLI / platform | MIT code, separate hosted-service terms | Not recommended for this app |
+| Void SDK / CLI / platform | MIT code, separate hosted-service terms | Not adopted; VOIDAI has its own Void-style CLI in `docs/CLI.md` |
 
 ## Why the WebView is not on Vite yet
 
@@ -42,3 +42,14 @@ MIT, but the hosted platform has its own service terms.
 If any VoidZero tool becomes a shipped dependency, add it to
 `THIRD_PARTY_NOTICES.md` with its MIT copyright notice. Dev-only tools do not
 change the APK or IPA license, but keeping the notice current avoids surprises.
+
+## VOIDAI's own CLI
+
+VOIDAI now has a grouped CLI and SDK with the same ergonomics as `void`:
+`voidai init`, `voidai info`, `voidai doctor`, `voidai auth`, `voidai chat`,
+`voidai deploy`, and resource commands for the Worker. It is implemented in
+`python-src/voidai/commands.py` and documented in [CLI.md](CLI.md).
+
+This is deliberately not a fork of Void. It deploys the existing Cloudflare
+Worker and builds the Android/iOS clients; it does not provision D1 databases,
+Workers for Platforms, or a multi-tenant control plane.

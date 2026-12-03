@@ -8,6 +8,10 @@ two protocols:
 - **OpenAI-compatible**: `POST /chat/completions` with a bearer key. This works
   with OpenAI, Groq, OpenRouter, Ollama, LM Studio, and similar servers.
 
+The SDK uses resource namespaces similar to modern deployment SDKs. The
+transport is shared; `chat`, `worker`, `conversations`, `protein`, `images`, and
+`vision` are thin resources over it.
+
 ## Install
 
 ```sh
@@ -20,16 +24,63 @@ voidai --version
 ```python
 from voidai import VoidAIClient
 
-client = VoidAIClient(
-    base_url="https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
-    gate_key="...",
-    api_key="...",  # optional Supabase access token for memory
-)
+client = VoidAIClient.from_config()
 
 result = client.chat("Explain the current mode.", mode="fast")
 print(result.text)
 print(result.mode, result.model, result.sources)
 ```
+
+`from_config()` reads environment variables first, then
+`~/.config/voidai/config.json`. Use `voidai auth login` to create that file.
+
+Explicit construction works too:
+
+```python
+client = VoidAIClient(
+    base_url="https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
+    gate_key="...",
+    api_key="...",  # optional Supabase access token
+)
+```
+
+## Resources
+
+```python
+client.chat("hello")                 # callable shorthand
+client.chat.create("hello", mode="deep")
+
+client.worker.health()
+client.worker.capabilities()
+client.worker.diagnose()
+client.worker.source()
+
+client.conversations.list()
+client.conversations.save({"id": "c1", "title": "Example"})
+client.conversations.save_all([{"id": "c1", "title": "Example"}])
+client.conversations.delete("c1")
+
+client.protein.status()
+client.protein.fold("ACDEFGH")
+client.protein.design("benign target")
+client.protein.design_llm("benign target")
+
+image = client.images.generate("a quiet orbital station")
+image.data          # bytes
+image.content_type  # image/jpeg
+
+client.vision.analyze("data:image/png;base64,...", prompt="Describe this image")
+```
+
+Call any Worker path with the same auth:
+
+```python
+client.request("/capabilities")
+client.request("/conversations/list", method="POST", payload={})
+```
+
+Empty `204` and `205` responses return `{}` instead of raising a JSON
+decode error. Supabase/PostgREST writes commonly use those status codes.
 
 ## OpenAI-compatible example
 
@@ -66,6 +117,16 @@ voidai --json "Hello"
 voidai                                # Worker-backed REPL
 ```
 
+The grouped commands are documented in [CLI.md](CLI.md):
+
+```sh
+voidai auth login --worker-url ... --gate-key ...
+voidai doctor --online
+voidai capabilities
+voidai conversations list
+voidai deploy worker --dry-run
+```
+
 Use `--no-memory` for the local CLI. The Worker decides memory from the
 Supabase token, not from `--no-memory`.
 
@@ -75,3 +136,4 @@ Supabase token, not from `--no-memory`.
 - The SDK redacts configured secrets from error text.
 - `health()` is Worker-only; OpenAI-compatible servers have no standard health
   endpoint.
+- The CLI config file is written with mode `0600`.

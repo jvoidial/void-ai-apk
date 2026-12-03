@@ -70,8 +70,29 @@ failed request cannot echo a key embedded in a provider URL.
 
 ## CLI (GPT, PHB basis)
 
-The Python CLI runs on a bare Python 3.9+ install. It uses the OpenAI-compatible
-API, keeps per-user memory, and applies the same PHB persona as the worker.
+The Python CLI runs on a bare Python 3.9+ install. It keeps the original
+one-shot and REPL chat interface and adds grouped project, Worker, and build
+commands.
+
+    pip install -e .
+    voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+    voidai health
+    voidai chat "explain quicksort"
+    voidai doctor
+
+Command groups:
+
+    voidai init my-client          # scaffold a client project
+    voidai info --json             # package, config, modes
+    voidai config show             # redacted user config
+    voidai auth status             # credential state, never secrets
+    voidai gen mode                # list the 11 PHB modes
+    voidai capabilities            # Worker capabilities
+    voidai conversations list      # archived conversations
+    voidai deploy worker --dry-run # show the exact deploy command
+    voidai serve                   # local HTTP server
+
+The legacy forms still work:
 
     PYTHONPATH=python-src python3 -m voidai "explain quicksort"
     PYTHONPATH=python-src python3 -m voidai --user alice --mode deep
@@ -91,11 +112,6 @@ Forecasts are explicitly speculative: they use horizons, scenarios, leading
 indicators, falsifiers, and confidence labels, and the prompt forbids invented
 citations or exact dates.
 
-Or install the `voidai` command:
-
-    pip install -e .
-    voidai --help
-
 Environment:
 
 | Variable | Purpose |
@@ -104,7 +120,9 @@ Environment:
 | `OPENAI_BASE_URL` | any OpenAI-compatible endpoint (default `https://api.openai.com/v1`; localhost endpoints work without a key) |
 | `OPENAI_MODEL` | model name (default `gpt-4o-mini`) |
 | `VOIDAI_USER` | default user id (default: OS user) |
+| `VOIDAI_MODE` | default answer mode (default `fast`) |
 | `VOIDAI_HOME` | data directory (default `~/.local/share/voidai`) |
+| `VOIDAI_CONFIG` | CLI/SDK config path (default `~/.config/voidai/config.json`) |
 | `VOIDAI_SERVER_TOKEN` | optional bearer token required by the HTTP server |
 | `VOIDAI_HOST` / `VOIDAI_PORT` | server bind address (default `127.0.0.1:3000`) |
 | `VOIDAI_WORKER_URL` | optional Worker URL for `voidai --worker-url` |
@@ -115,17 +133,19 @@ Each user gets separate memory, history and PHB state under
 `$VOIDAI_HOME/users/<id>/`. Local commands (`@help`, `@state`, `@memory`, `@map`,
 `@sync`, `@recap`) work without a key.
 
-The same package is a small SDK:
+The same package is an SDK with resource namespaces:
 
 ```python
 from voidai import VoidAIClient
 
-client = VoidAIClient(base_url="https://api.openai.com/v1", api_key="...", model="gpt-4o-mini")
+client = VoidAIClient.from_config()
 print(client.chat("hello").text)
+print(client.worker.capabilities()["tools"])
+print(client.conversations.list())
 ```
 
-See [docs/SDK.md](docs/SDK.md) for the Worker protocol, Supabase memory, and
-`voidai --health`.
+See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
+[docs/CLI.md](docs/CLI.md) for the full command reference.
 
 HTTP server (standard library, CORS enabled):
 

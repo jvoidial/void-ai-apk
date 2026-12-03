@@ -1,0 +1,617 @@
+"""Void-style command groups for the VOIDAI CLI.
+
+The legacy ``voidai "prompt"`` interface stays available. These commands add
+the grouped, agent-friendly surface used by modern deployment CLIs.
+"""
+
+import argparse
+import base64
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from . import __version__, config, phb
+from .sdk import VoidAIClient, VoidAIError
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT_FILE = "voidai.json"
+
+HELP = """VOIDAI CLI
+
+Usage:
+  voidai [prompt]                    legacy one-shot chat
+  voidai                            legacy interactive session
+  voidai <command> [options]
+
+Project:
+  init [dir]                        scaffold a VOIDAI client project
+  info [--json]                     show package, config, and project info
+  doctor [--online] [--json]        check local tools and Worker connectivity
+  config path|show|set|unset        manage the user-level config
+  auth login|status|logout          save Worker and Supabase credentials
+  gen mode|client                   list modes or generate a client file
+
+Worker:
+  chat [prompt]                     chat through the Worker or OpenAI-compatible API
+  health                            GET /health
+  capabilities                      GET /capabilities
+  diagnose                          GET /diagnose
+  api PATH [--method] [--data]      call any Worker path
+  conversations list|save|delete    archived conversation operations
+  protein status|fold|design[-llm]  protein studio operations
+  image PROMPT --out FILE           generate an image
+  vision IMAGE --prompt TEXT        describe a local image
+
+Build:
+  deploy worker|android|ios         build or deploy a target
+  serve                             run the local HTTP server
+
+Run `voidai <command> --help` for command flags.
+"""
+
+
+def _add_connection(parser, model=False):
+    parser.add_argument("--worker-url", default=None,
+                        help="Worker URL (default: $VOIDAI_WORKER_URL or config)")
+    parser.add_argument("--gate-key", default=None,
+                        help="Worker X-VOID-KEY (default: $VOIDAI_WORKER_KEY or config)")
+    parser.add_argument("--supabase-token", default=None,
+                        help="optional Supabase token for Worker memory")
+    if model:
+        parser.add_argument("--model", default=None, help="model name")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+
+
+def _client(args, require_worker=False):
+    worker = getattr(args, "worker_url", None) or config.worker_url()
+    if require_worker and not worker:
+        raise ValueError("a Worker URL is required; run `voidai auth login` or pass --worker-url")
+    return VoidAIClient(
+        base_url=worker or config.base_url(),
+        gate_key=getattr(args, "gate_key", None) or config.worker_key() or None,
+        api_key=getattr(args, "supabase_token", None) or config.supabase_token() or None,
+        model=getattr(args, "model", None) or config.model(),
+        protocol="worker" if worker else "openai",
+    )
+
+
+def _emit(args, data, text=None):
+    if getattr(args, "json", False):
+        print(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False))
+    elif text is not None:
+        print(text)
+    else:
+        print(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False))
+
+
+def _fail(args, message, code=2):
+    if getattr(args, "json", False):
+        print(json.dumps({"error": config.redact(str(message))}, ensure_ascii=False))
+    else:
+        print("error: " + config.redact(str(message)), file=sys.stderr)
+    return code
+
+
+def _read_json(path):
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _write_text(path, text, force=False):
+    target = Path(path)
+    if target.exists() and not force:
+        raise ValueError("%s already exists; use --force" % target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    return target
+
+
+def cmd_chat(argv):
+    from . import cli
+    parser = cli._build_parser()
+    parser.prog = "voidai chat"
+    args = parser.parse_args(argv)
+    return cli._run_chat(args)
+
+
+def cmd_health(argv):
+    parser = argparse.ArgumentParser(prog="voidai health", description="Check the Worker /health route.")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        data = _client(args, require_worker=True).health()
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_capabilities(argv):
+    parser = argparse.ArgumentParser(prog="voidai capabilities", description="Read Worker capabilities.")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        data = _client(args, require_worker=True).worker.capabilities()
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_diagnose(argv):
+    parser = argparse.ArgumentParser(prog="voidai diagnose", description="Read Worker diagnostics.")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        data = _client(args, require_worker=True).worker.diagnose()
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_api(argv):
+    parser = argparse.ArgumentParser(prog="voidai api", description="Call a Worker or OpenAI-compatible path.")
+    parser.add_argument("path", help="path such as /capabilities or /v1/models")
+    parser.add_argument("--method", default="GET", help="HTTP method (default: GET)")
+    parser.add_argument("--data", help="JSON body or @file")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    payload = None
+    if args.data:
+        try:
+            payload = _read_json(args.data[1:]) if args.data.startswith("@") else json.loads(args.data)
+        except (OSError, ValueError) as exc:
+            return _fail(args, "invalid --data: %s" % exc, 2)
+    if args.method.upper() in ("POST", "PUT", "PATCH") and payload is None:
+        payload = {}
+    try:
+        data = _client(args).request(args.path, method=args.method, payload=payload)
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_conversations(argv):
+    parser = argparse.ArgumentParser(prog="voidai conversations", description="Archived conversation operations.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    for name in ("list", "save", "save-all", "delete"):
+        item = sub.add_parser(name)
+        _add_connection(item)
+        if name in ("save", "save-all"):
+            item.add_argument("--file", required=True, help="JSON conversation file")
+        if name == "delete":
+            item.add_argument("--id", help="conversation id")
+            item.add_argument("--ids", nargs="+", help="conversation ids")
+    args = parser.parse_args(argv)
+    try:
+        client = _client(args, require_worker=True)
+        if args.action == "list":
+            data = client.conversations.list()
+        elif args.action == "save":
+            conversation = _read_json(args.file)
+            if isinstance(conversation, dict):
+                conversation = conversation.get("conversation", conversation)
+            data = client.conversations.save(conversation)
+        elif args.action == "save-all":
+            payload = _read_json(args.file)
+            conversations = payload.get("conversations", payload) if isinstance(payload, dict) else payload
+            data = client.conversations.save_all(conversations)
+        else:
+            data = client.conversations.delete(args.id, args.ids)
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_protein(argv):
+    parser = argparse.ArgumentParser(prog="voidai protein", description="Protein studio operations.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    status = sub.add_parser("status")
+    _add_connection(status)
+    fold = sub.add_parser("fold")
+    _add_connection(fold)
+    fold.add_argument("--sequence")
+    fold.add_argument("--file")
+    fold.add_argument("--name", default="protein")
+    design = sub.add_parser("design")
+    _add_connection(design)
+    design.add_argument("--target", required=True)
+    design.add_argument("--options", help="JSON object of extra options")
+    llm = sub.add_parser("design-llm")
+    _add_connection(llm)
+    llm.add_argument("--target", required=True)
+    llm.add_argument("--seed-sequence")
+    llm.add_argument("--options", help="JSON object of extra options")
+    args = parser.parse_args(argv)
+    try:
+        client = _client(args, require_worker=True)
+        if args.action == "status":
+            data = client.protein.status()
+        elif args.action == "fold":
+            sequence = args.sequence
+            if args.file:
+                sequence = Path(args.file).read_text(encoding="utf-8").strip()
+            if not sequence:
+                return _fail(args, "fold requires --sequence or --file", 2)
+            data = client.protein.fold(sequence, name=args.name)
+        elif args.action == "design":
+            options = _read_json(args.options[1:]) if args.options and args.options.startswith("@") else json.loads(args.options or "{}")
+            if not isinstance(options, dict):
+                raise ValueError("--options must be a JSON object")
+            data = client.protein.design(args.target, **options)
+        else:
+            options = _read_json(args.options[1:]) if args.options and args.options.startswith("@") else json.loads(args.options or "{}")
+            if not isinstance(options, dict):
+                raise ValueError("--options must be a JSON object")
+            data = client.protein.design_llm(args.target, args.seed_sequence, **options)
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data)
+    return 0
+
+
+def cmd_image(argv):
+    parser = argparse.ArgumentParser(prog="voidai image", description="Generate an image through the Worker.")
+    parser.add_argument("prompt")
+    parser.add_argument("--out", default="voidai-image.jpg")
+    parser.add_argument("--width", type=int, default=1024)
+    parser.add_argument("--height", type=int, default=1024)
+    parser.add_argument("--image-model", default="flux")
+    parser.add_argument("--seed", type=int)
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        result = _client(args, require_worker=True).images.generate(
+            args.prompt, width=args.width, height=args.height,
+            model=args.image_model, seed=args.seed,
+        )
+        target = Path(args.out)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(result.data)
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, {
+        "path": str(target),
+        "bytes": len(result.data),
+        "content_type": result.content_type,
+        "provider": result.headers.get("X-Image-Provider"),
+        "model": result.headers.get("X-Image-Model"),
+    }, "wrote %s (%d bytes)" % (target, len(result.data)))
+    return 0
+
+
+def cmd_vision(argv):
+    parser = argparse.ArgumentParser(prog="voidai vision", description="Describe a local image through the Worker.")
+    parser.add_argument("image")
+    parser.add_argument("--prompt", default="Describe this image.")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        raw = Path(args.image).read_bytes()
+        mime = {
+            ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif",
+        }.get(Path(args.image).suffix.lower(), "image/jpeg")
+        data_url = "data:%s;base64,%s" % (mime, base64.b64encode(raw).decode("ascii"))
+        data = _client(args, require_worker=True).vision.analyze(data_url, prompt=args.prompt)
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, data, data.get("text") if isinstance(data, dict) else None)
+    return 0
+
+
+def cmd_init(argv):
+    parser = argparse.ArgumentParser(prog="voidai init", description="Scaffold a VOIDAI client project.")
+    parser.add_argument("directory", nargs="?", default=".")
+    parser.add_argument("--name", help="project name")
+    parser.add_argument("--force", action="store_true", help="overwrite files in a non-empty directory")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    target = Path(args.directory).expanduser()
+    if target.exists() and any(target.iterdir()) and not args.force:
+        return _fail(args, "%s is not empty; use --force" % target, 2)
+    target.mkdir(parents=True, exist_ok=True)
+    name = args.name or target.resolve().name
+    project = {
+        "name": name,
+        "mode": "fast",
+        "model": config.model(),
+        "worker_url": "",
+    }
+    files = {
+        PROJECT_FILE: json.dumps(project, indent=2) + "\n",
+        "client.py": (
+            'from voidai import VoidAIClient\n\n'
+            'client = VoidAIClient.from_config()\n\n'
+            'if __name__ == "__main__":\n'
+            '    print(client.chat("Hello from VOIDAI").text)\n'
+        ),
+        "README.md": (
+            "# %s\n\n"
+            "VOIDAI client project.\n\n"
+            "```sh\n"
+            "voidai auth login --worker-url ... --gate-key ...\n"
+            "python client.py\n"
+            "voidai chat \"hello\"\n"
+            "```\n"
+        ) % name,
+    }
+    written = []
+    for relative, text in files.items():
+        written.append(str(_write_text(target / relative, text, force=args.force)))
+    _emit(args, {"project": str(target.resolve()), "files": written}, "created " + ", ".join(written))
+    return 0
+
+
+def cmd_info(argv):
+    parser = argparse.ArgumentParser(prog="voidai info", description="Show package, config, and project info.")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    project = None
+    path = Path(PROJECT_FILE)
+    if path.is_file():
+        try:
+            project = _read_json(path)
+        except (OSError, ValueError):
+            project = {"error": "invalid " + PROJECT_FILE}
+    data = {
+        "version": __version__,
+        "python": sys.version.split()[0],
+        "package": str(Path(__file__).resolve().parents[1]),
+        "repo": str(ROOT),
+        "config_path": str(config.config_path()),
+        "config_exists": config.config_path().is_file(),
+        "worker_url": config.redact(config.worker_url()),
+        "gate_key_set": bool(config.worker_key()),
+        "supabase_token_set": bool(config.supabase_token()),
+        "model": config.model(),
+        "mode": config.default_mode(),
+        "modes": sorted(phb.MODES),
+        "project": project,
+    }
+    _emit(args, data)
+    return 0
+
+
+def cmd_doctor(argv):
+    parser = argparse.ArgumentParser(prog="voidai doctor", description="Check local tools and Worker connectivity.")
+    parser.add_argument("--online", action="store_true", help="also call the Worker /health")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    checks = {
+        "python": {"ok": sys.version_info >= (3, 9), "version": sys.version.split()[0]},
+        "package": {"ok": True, "version": __version__},
+        "node": {"ok": shutil.which("node") is not None, "path": shutil.which("node")},
+        "gh": {"ok": shutil.which("gh") is not None, "path": shutil.which("gh")},
+        "java": {"ok": shutil.which("java") is not None, "path": shutil.which("java")},
+        "wrangler": {"ok": (ROOT / "cloudflare-worker" / "wrangler.toml").is_file(),
+                     "path": shutil.which("wrangler") or shutil.which("npx")},
+        "worker_config": {"ok": bool(config.worker_url()), "url": config.redact(config.worker_url())},
+        "gate_key": {"ok": bool(config.worker_key())},
+    }
+    android = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if not android:
+        local = ROOT / "android-app" / "local.properties"
+        if local.is_file():
+            for line in local.read_text(encoding="utf-8").splitlines():
+                if line.startswith("sdk.dir="):
+                    android = line.split("=", 1)[1].strip()
+    checks["android_sdk"] = {"ok": bool(android), "path": android}
+    if args.online:
+        try:
+            health = _client(argparse.Namespace(worker_url=None, gate_key=None,
+                                                supabase_token=None, model=None),
+                             require_worker=True).health(timeout=5)
+            checks["worker_health"] = {"ok": health.get("status") == "ok", "response": health}
+        except (VoidAIError, ValueError) as exc:
+            checks["worker_health"] = {"ok": False, "error": str(exc)}
+    data = {"ok": checks["python"]["ok"] and checks["package"]["ok"], "checks": checks}
+    _emit(args, data)
+    return 0
+
+
+def cmd_config(argv):
+    parser = argparse.ArgumentParser(prog="voidai config", description="Manage the user-level config.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("path")
+    sub.add_parser("show")
+    set_parser = sub.add_parser("set")
+    set_parser.add_argument("key")
+    set_parser.add_argument("value")
+    unset_parser = sub.add_parser("unset")
+    unset_parser.add_argument("key")
+    args = parser.parse_args(argv)
+    data = config.load_config()
+    if args.action == "path":
+        print(config.config_path())
+        return 0
+    if args.action == "show":
+        values = {}
+        for key, value in data.items():
+            values[key] = "[set]" if key in ("gate_key", "supabase_token") and value else value
+        for key, value in (("worker_url", config.worker_url()),
+                           ("gate_key", config.worker_key()),
+                           ("supabase_token", config.supabase_token())):
+            if value:
+                values[key] = "[set]" if key in ("gate_key", "supabase_token") else config.redact(value)
+        print(json.dumps({"path": str(config.config_path()), "values": values}, indent=2, sort_keys=True))
+        return 0
+    if args.action == "set":
+        if not args.key.replace("_", "").isalnum():
+            return 2
+        data[args.key] = args.value
+        path = config.save_config(data)
+        print("saved %s" % path)
+        return 0
+    data.pop(args.key, None)
+    path = config.save_config(data)
+    print("saved %s" % path)
+    return 0
+
+
+def cmd_auth(argv):
+    parser = argparse.ArgumentParser(prog="voidai auth", description="Save or inspect Worker credentials.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    login = sub.add_parser("login")
+    login.add_argument("--worker-url", default=None)
+    login.add_argument("--gate-key", default=None)
+    login.add_argument("--supabase-token", default=None)
+    login.add_argument("--model", default=None)
+    login.add_argument("--mode", default=None)
+    login.add_argument("--user", default=None)
+    status = sub.add_parser("status")
+    status.add_argument("--json", action="store_true")
+    sub.add_parser("logout")
+    args = parser.parse_args(argv)
+    if args.action == "status":
+        data = {
+            "path": str(config.config_path()),
+            "worker_url": config.redact(config.worker_url()),
+            "gate_key_set": bool(config.worker_key()),
+            "supabase_token_set": bool(config.supabase_token()),
+        }
+        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s" % (
+            data["worker_url"] or "unset",
+            "set" if data["gate_key_set"] else "unset",
+            "set" if data["supabase_token_set"] else "unset",
+        ))
+        return 0
+    if args.action == "logout":
+        try:
+            config.config_path().unlink()
+        except FileNotFoundError:
+            pass
+        print("logged out")
+        return 0
+    data = config.load_config()
+    for key, value in (("worker_url", args.worker_url), ("gate_key", args.gate_key),
+                       ("supabase_token", args.supabase_token), ("model", args.model),
+                       ("mode", args.mode), ("user", args.user)):
+        if value:
+            data[key] = value
+    if not data.get("worker_url"):
+        return _fail(args, "login requires --worker-url", 2)
+    path = config.save_config(data)
+    print("saved %s" % path)
+    return 0
+
+
+def cmd_gen(argv):
+    parser = argparse.ArgumentParser(prog="voidai gen", description="Generate VOIDAI project files.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    mode = sub.add_parser("mode")
+    mode.add_argument("--json", action="store_true")
+    client = sub.add_parser("client")
+    client.add_argument("--out", default="client.py")
+    client.add_argument("--force", action="store_true")
+    args = parser.parse_args(argv)
+    if args.action == "mode":
+        _emit(args, {"modes": sorted(phb.MODES)})
+        return 0
+    text = (
+        'from voidai import VoidAIClient\n\n'
+        'client = VoidAIClient.from_config()\n\n'
+        'if __name__ == "__main__":\n'
+        '    print(client.chat("Hello from VOIDAI").text)\n'
+    )
+    try:
+        path = _write_text(args.out, text, force=args.force)
+    except (OSError, ValueError) as exc:
+        return _fail(args, exc, 2)
+    print("wrote %s" % path)
+    return 0
+
+
+def _deploy_command(kind):
+    if kind == "worker":
+        cwd = ROOT / "cloudflare-worker"
+        if not (cwd / "wrangler.toml").is_file():
+            raise ValueError("cloudflare-worker/wrangler.toml is missing")
+        return cwd, ["npx", "wrangler", "deploy"] if shutil.which("npx") else ["wrangler", "deploy"]
+    if kind == "android":
+        cwd = ROOT / "android-app"
+        return cwd, ["bash", "./gradlew", "assembleRelease"]
+    if kind == "ios":
+        cwd = ROOT / "ios-app"
+        return cwd, ["bash", "./build-unsigned-ipa.sh"]
+    raise ValueError("unknown deploy target")
+
+
+def cmd_deploy(argv):
+    parser = argparse.ArgumentParser(prog="voidai deploy", description="Build or deploy a VOIDAI target.")
+    parser.add_argument("target", choices=["worker", "android", "ios"])
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        cwd, command = _deploy_command(args.target)
+    except ValueError as exc:
+        return _fail(args, exc, 2)
+    if args.dry_run:
+        _emit(args, {"cwd": str(cwd), "command": command}, " ".join(command))
+        return 0
+    try:
+        completed = subprocess.run(command, cwd=str(cwd))
+    except OSError as exc:
+        return _fail(args, exc, 3)
+    _emit(args, {"cwd": str(cwd), "command": command, "returncode": completed.returncode})
+    return completed.returncode
+
+
+def cmd_serve(argv):
+    parser = argparse.ArgumentParser(prog="voidai serve", description="Run the local VOIDAI HTTP server.")
+    parser.add_argument("--host", default=None)
+    parser.add_argument("--port", type=int, default=None)
+    args = parser.parse_args(argv)
+    if args.host:
+        os.environ["VOIDAI_HOST"] = args.host
+    if args.port:
+        os.environ["VOIDAI_PORT"] = str(args.port)
+    from . import server
+    return server.main()
+
+
+def cmd_help(_argv):
+    print(HELP, end="")
+    return 0
+
+
+COMMANDS = {
+    "chat": cmd_chat,
+    "health": cmd_health,
+    "capabilities": cmd_capabilities,
+    "diagnose": cmd_diagnose,
+    "api": cmd_api,
+    "conversations": cmd_conversations,
+    "protein": cmd_protein,
+    "image": cmd_image,
+    "vision": cmd_vision,
+    "init": cmd_init,
+    "info": cmd_info,
+    "doctor": cmd_doctor,
+    "config": cmd_config,
+    "auth": cmd_auth,
+    "gen": cmd_gen,
+    "deploy": cmd_deploy,
+    "serve": cmd_serve,
+    "help": cmd_help,
+}
+
+
+def run(name, argv):
+    try:
+        return COMMANDS[name](argv)
+    except KeyboardInterrupt:
+        print()
+        return 130
+    except VoidAIError as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 3
+    except (OSError, ValueError, RuntimeError) as exc:
+        print("error: " + config.redact(str(exc)), file=sys.stderr)
+        return 2

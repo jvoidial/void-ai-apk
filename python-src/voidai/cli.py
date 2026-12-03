@@ -9,10 +9,9 @@ Examples:
 
 import argparse
 import json
-import os
 import sys
 
-from . import chat, config, phb
+from . import chat, commands, config, phb
 from .llm import LLMClient, LLMError
 from .sdk import VoidAIClient, VoidAIError
 
@@ -147,6 +146,7 @@ def _emit(args, reply, user, mode, model):
 
 
 def _fail(args, message, code=2):
+    message = config.redact(str(message))
     if args.json:
         print(json.dumps({"error": message}))
     else:
@@ -155,13 +155,19 @@ def _fail(args, message, code=2):
 
 
 def _build_parser():
+    mode_default = config.default_mode()
+    if mode_default not in phb.MODES:
+        mode_default = "fast"
     parser = argparse.ArgumentParser(
         prog="voidai",
         description="VOIDAI CLI - GPT chat with the PHB human-agent basis.",
+        epilog="Command groups: init, info, doctor, config, auth, gen, chat, health, "
+               "capabilities, diagnose, api, conversations, protein, image, vision, "
+               "deploy, serve. Run `voidai help` for details.",
     )
     parser.add_argument("prompt", nargs="*", help="prompt for a one-shot answer")
     parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")
-    parser.add_argument("-m", "--mode", default="fast", choices=sorted(phb.MODES),
+    parser.add_argument("-m", "--mode", default=mode_default, choices=sorted(phb.MODES),
                         help="answer mode (default: fast)")
     parser.add_argument("--model", help="model name (default: $OPENAI_MODEL or gpt-4o-mini)")
     parser.add_argument("--base-url", help="OpenAI-compatible base URL")
@@ -170,11 +176,11 @@ def _build_parser():
     parser.add_argument("--no-memory", action="store_true", help="do not read or write history")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--print-system", action="store_true", help="print the PHB system prompt and exit")
-    parser.add_argument("--worker-url", default=os.environ.get("VOIDAI_WORKER_URL"),
+    parser.add_argument("--worker-url", default=config.worker_url() or None,
                         help="use a VOIDAI Worker (or set VOIDAI_WORKER_URL)")
-    parser.add_argument("--gate-key", default=os.environ.get("VOIDAI_WORKER_KEY"),
+    parser.add_argument("--gate-key", default=config.worker_key() or None,
                         help="Worker X-VOID-KEY (or set VOIDAI_WORKER_KEY)")
-    parser.add_argument("--supabase-token", default=os.environ.get("VOIDAI_SUPABASE_TOKEN"),
+    parser.add_argument("--supabase-token", default=config.supabase_token() or None,
                         help="optional Supabase access token for Worker memory (or set VOIDAI_SUPABASE_TOKEN)")
     parser.add_argument("--health", action="store_true", help="check Worker /health and exit")
     parser.add_argument("--version", action="version", version="voidai " + __version__)
@@ -239,9 +245,7 @@ def _repl(args, user, mode, client):
     return 0
 
 
-def main(argv=None):
-    parser = _build_parser()
-    args = parser.parse_args(argv)
+def _run_chat(args):
     user = config.sanitize_user(args.user) if args.user else config.default_user()
 
     if args.print_system:
@@ -302,6 +306,14 @@ def main(argv=None):
     except KeyboardInterrupt:
         print()
         return 130
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] in commands.COMMANDS:
+        return commands.run(args[0], args[1:])
+    parser = _build_parser()
+    return _run_chat(parser.parse_args(args))
 
 
 if __name__ == "__main__":
