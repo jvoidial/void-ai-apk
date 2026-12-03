@@ -1,8 +1,9 @@
 # Post-quantum cryptography (PQC) plan
 
-VOIDAI does **not** currently implement post-quantum cryptography. This is
-deliberate: a home-grown Kyber/Dilithium implementation would be worse than
-having none.
+VOIDAI does **not** implement application-level post-quantum cryptography.
+Transport uses hybrid PQ key exchange, but no PQ signatures or KEMs are
+implemented in app code. This is deliberate: a home-grown Kyber/Dilithium
+implementation would be worse than having none.
 
 ## What ships today
 
