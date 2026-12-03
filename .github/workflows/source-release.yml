@@ -21,7 +21,7 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name }}"
           version="${tag#v}"
-          name="VOID-AI-${version}-source.zip"
+          name="VOID-AI-Odyssey-${version}-source.zip"
           git archive --format=zip --prefix="void-ai-apk-${version}/" -o "$name" HEAD
           sha256sum "$name" > "$name.sha256"
 
@@ -32,5 +32,5 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name }}"
           version="${tag#v}"
-          name="VOID-AI-${version}-source.zip"
+          name="VOID-AI-Odyssey-${version}-source.zip"
           gh release upload "$tag" "$name" "$name.sha256" --clobber
