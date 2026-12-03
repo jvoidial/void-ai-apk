@@ -9,10 +9,12 @@ Examples:
 
 import argparse
 import json
+import os
 import sys
 
 from . import chat, config, phb
 from .llm import LLMClient, LLMError
+from .sdk import VoidAIClient, VoidAIError
 
 from . import __version__
 
@@ -55,6 +57,88 @@ def _client(args):
     )
 
 
+def _remote_client(args):
+    return VoidAIClient(
+        base_url=args.worker_url,
+        gate_key=args.gate_key,
+        api_key=args.supabase_token,
+        model=args.model or None,
+        max_retries=args.retries,
+        protocol="worker",
+    )
+
+
+def _remote_emit(args, result, user):
+    if args.json:
+        print(json.dumps({
+            "reply": result.text,
+            "user": user,
+            "mode": result.mode,
+            "model": result.model,
+            "sources": result.sources,
+        }))
+    else:
+        print(result.text)
+
+
+def _remote_repl(args, user, mode, client):
+    history = []
+    print("VOIDAI Worker CLI - user=%s mode=%s" % (user, mode))
+    print("Type @help for commands, @quit to exit.")
+    while True:
+        try:
+            line = input("%s@%s> " % (user, mode))
+        except EOFError:
+            print()
+            break
+        except KeyboardInterrupt:
+            print()
+            continue
+
+        text = line.strip()
+        if not text:
+            continue
+        if text in ("@quit", "@exit"):
+            break
+        if text == "@clear":
+            history.clear()
+            print("history cleared")
+            continue
+        if text == "@history":
+            if not history:
+                print("no history")
+            for item in history[-10:]:
+                print("%s: %s" % (item["role"], item["content"]))
+            continue
+        if text.startswith("@mode "):
+            wanted = text[len("@mode "):].strip()
+            if wanted not in phb.MODES:
+                print("modes: " + ", ".join(sorted(phb.MODES)))
+            else:
+                mode = wanted
+                print("mode set to %s" % mode)
+            continue
+        if text == "@help":
+            print("@quit  @clear  @history  @mode MODE")
+            print("Modes: " + ", ".join(sorted(phb.MODES)))
+            continue
+
+        try:
+            result = client.chat(
+                history + [{"role": "user", "content": text}],
+                mode=mode,
+                user_id=user,
+            )
+        except VoidAIError as exc:
+            print("error: %s" % exc, file=sys.stderr)
+            continue
+        history.append({"role": "user", "content": text})
+        history.append({"role": "assistant", "content": result.text})
+        del history[:-2 * chat.MAX_HISTORY]
+        print(result.text)
+    return 0
+
+
 def _emit(args, reply, user, mode, model):
     if args.json:
         print(json.dumps({"reply": reply, "user": user, "mode": mode, "model": model}))
@@ -86,6 +170,13 @@ def _build_parser():
     parser.add_argument("--no-memory", action="store_true", help="do not read or write history")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--print-system", action="store_true", help="print the PHB system prompt and exit")
+    parser.add_argument("--worker-url", default=os.environ.get("VOIDAI_WORKER_URL"),
+                        help="use a VOIDAI Worker (or set VOIDAI_WORKER_URL)")
+    parser.add_argument("--gate-key", default=os.environ.get("VOIDAI_WORKER_KEY"),
+                        help="Worker X-VOID-KEY (or set VOIDAI_WORKER_KEY)")
+    parser.add_argument("--supabase-token", default=os.environ.get("VOIDAI_SUPABASE_TOKEN"),
+                        help="optional Supabase access token for Worker memory (or set VOIDAI_SUPABASE_TOKEN)")
+    parser.add_argument("--health", action="store_true", help="check Worker /health and exit")
     parser.add_argument("--version", action="version", version="voidai " + __version__)
     return parser
 
@@ -156,6 +247,36 @@ def main(argv=None):
     if args.print_system:
         print(chat.system_prompt_for(user, args.mode))
         return 0
+
+    if args.health:
+        if not args.worker_url:
+            return _fail(args, "--health requires --worker-url or VOIDAI_WORKER_URL", 2)
+        try:
+            data = _remote_client(args).health()
+        except VoidAIError as exc:
+            return _fail(args, str(exc), 3)
+        print(json.dumps(data, indent=2, sort_keys=True))
+        return 0
+
+    if args.worker_url:
+        client = _remote_client(args)
+        if args.prompt:
+            prompt = " ".join(args.prompt).strip()
+            try:
+                result = client.chat(
+                    [{"role": "user", "content": prompt}],
+                    mode=args.mode,
+                    user_id=user,
+                )
+            except VoidAIError as exc:
+                return _fail(args, str(exc), 3)
+            _remote_emit(args, result, user)
+            return 0
+        try:
+            return _remote_repl(args, user, args.mode, client)
+        except KeyboardInterrupt:
+            print()
+            return 130
 
     client = _client(args)
 

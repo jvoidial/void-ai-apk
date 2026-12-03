@@ -6,8 +6,8 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 ## Download
 
-- **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.12-release.apk`
-- **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.12-unsigned.ipa`
+- **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
+- **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml) and [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/archive/refs/heads/main.zip)
 
@@ -107,10 +107,25 @@ Environment:
 | `VOIDAI_HOME` | data directory (default `~/.local/share/voidai`) |
 | `VOIDAI_SERVER_TOKEN` | optional bearer token required by the HTTP server |
 | `VOIDAI_HOST` / `VOIDAI_PORT` | server bind address (default `127.0.0.1:3000`) |
+| `VOIDAI_WORKER_URL` | optional Worker URL for `voidai --worker-url` |
+| `VOIDAI_WORKER_KEY` | Worker `X-VOID-KEY` |
+| `VOIDAI_SUPABASE_TOKEN` | optional Supabase access token for Worker memory |
 
 Each user gets separate memory, history and PHB state under
 `$VOIDAI_HOME/users/<id>/`. Local commands (`@help`, `@state`, `@memory`, `@map`,
 `@sync`, `@recap`) work without a key.
+
+The same package is a small SDK:
+
+```python
+from voidai import VoidAIClient
+
+client = VoidAIClient(base_url="https://api.openai.com/v1", api_key="...", model="gpt-4o-mini")
+print(client.chat("hello").text)
+```
+
+See [docs/SDK.md](docs/SDK.md) for the Worker protocol, Supabase memory, and
+`voidai --health`.
 
 HTTP server (standard library, CORS enabled):
 

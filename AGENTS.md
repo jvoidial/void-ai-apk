@@ -248,3 +248,14 @@ does not prove persistence.
   speech-recognition provider.
 - Vite/Vitest/Oxlint are MIT and compatible, but do not migrate the single-file
   WebView UI to Vite until the inline JS is modularized and tested.
+
+## SDK and Worker CLI
+
+- `python-src/voidai/sdk.py` is the public Python client. It supports the
+  Worker protocol (`POST /` with `X-VOID-KEY`, optional Supabase bearer token)
+  and OpenAI-compatible `/chat/completions`.
+- `voidai --worker-url ... --gate-key ...` routes one-shot and REPL traffic
+  through the Worker. `--health` calls the Worker `/health`.
+- Keep the local PHB path unchanged. The Worker owns remote memory; the CLI
+  only keeps a bounded in-memory history for the remote REPL.
+- Version 0.3.0 added the SDK. Tests are in `tests/test_sdk.py`.
