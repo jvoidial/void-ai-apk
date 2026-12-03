@@ -1,0 +1,57 @@
+# Third-Party Notices
+
+VOIDAI is distributed under `GPL-2.0-or-later`. This file records the
+third-party components used by the project. It does not replace the full
+license text shipped by each upstream project.
+
+## Runtime components
+
+| Component | Used by | License | Upstream |
+|---|---|---|---|
+| AndroidX Core, AppCompat, Lifecycle, Multidex | Android | Apache-2.0 | https://developer.android.com/jetpack/androidx |
+| Material Components for Android | Android | Apache-2.0 | https://github.com/material-components/material-components-android |
+| Kotlin standard library and kotlinx libraries | Android | Apache-2.0 | https://github.com/JetBrains/kotlin |
+| Ktor client | Android | Apache-2.0 | https://github.com/ktorio/ktor |
+| Supabase Kotlin SDK | Android | MIT | https://github.com/supabase-community/supabase-kt |
+| desugar_jdk_libs | Android | GPL-2.0 with Classpath Exception | https://github.com/google/desugar_jdk_libs |
+| Three.js r160 | WebView UI | MIT | https://github.com/mrdoob/three.js |
+| Flask | Optional Python API | BSD-3-Clause | https://github.com/pallets/flask |
+| flask-cors | Optional Python API | MIT | https://github.com/corydolphin/flask-cors |
+| NetworkX | Optional Python analysis | BSD-3-Clause | https://github.com/networkx/networkx |
+| pandas | Optional Python analysis | BSD-3-Clause | https://github.com/pandas-dev/pandas |
+
+The Python CLI itself uses only the Python standard library. The optional
+packages above are only needed for the brain-analysis and Flask extras.
+
+## Development tools
+
+These are not shipped in the Android APK or iOS IPA.
+
+| Component | License | Upstream |
+|---|---|---|
+| Vite | MIT | https://github.com/vitejs/vite |
+| Vitest | MIT | https://github.com/vitest-dev/vitest |
+| Rolldown | MIT | https://github.com/rolldown/rolldown |
+| Oxc, Oxlint, Oxfmt | MIT | https://github.com/oxc-project/oxc |
+| Vite+ | MIT | https://github.com/voidzero-dev/vite-plus |
+| Void SDK and CLI | MIT | https://github.com/voidzero-dev/void |
+
+VoidZero's open-source toolchain is MIT-licensed and compatible with
+GPL-2.0-or-later. The Void hosted deployment platform has separate service
+terms; using its SDK does not change those terms.
+
+## License compatibility notes
+
+- MIT, BSD-3-Clause, and GPL-2.0-with-Classpath-Exception components are
+  compatible with GPL-2.0-or-later.
+- Apache-2.0 components are compatible with GPLv3, not GPLv2-only. The combined
+  Android binary is therefore distributed under GPL-3.0-or-later, using the
+  "or later" option in the project license.
+- No Google Play Services, Firebase, SafetyNet, or Play Integrity component is
+  linked into the Android app.
+
+## Preserved notices
+
+The bundled Three.js source in `android-app/app/src/main/assets/index.html`
+retains its MIT copyright and SPDX notice. Keep that notice when rebuilding or
+minifying the web UI.

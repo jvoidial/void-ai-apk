@@ -76,3 +76,6 @@ supabase/.temp/
 
 # Release binaries and their local checksum sidecars
 downloads/
+
+# Python packaging
+*.egg-info/

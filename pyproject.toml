@@ -7,6 +7,7 @@ name = "voidai"
 version = "0.2.0"
 description = "VOIDAI CLI - GPT chat with the PHB human-agent basis"
 requires-python = ">=3.9"
+license = { text = "GPL-2.0-or-later" }
 dependencies = []
 
 [project.optional-dependencies]

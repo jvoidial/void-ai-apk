@@ -233,3 +233,18 @@ does not prove persistence.
 - `release-check.yml` runs the same guard when a GitHub release is published.
 - Never attach the keystore, password file, chat logs, or environment dumps to
   a release. APK/IPA checksums are public; signing credentials are not.
+
+## License and GrapheneOS
+
+- Project source is `GPL-2.0-or-later`. `LICENSE` is GPLv2; the combined Android
+  binary is distributed under `GPL-3.0-or-later` because AndroidX, Material,
+  Ktor, and kotlinx are Apache-2.0. Apache-2.0 is not compatible with
+  GPL-2.0-only.
+- Keep `THIRD_PARTY_NOTICES.md` current when adding dependencies. The bundled
+  Three.js MIT notice must remain in `index.html`.
+- The Android app has no Google Play Services, Firebase, SafetyNet, or Play
+  Integrity dependency. `tests/test_licensing.py` guards this. GrapheneOS uses
+  the system WebView and Custom Tabs for OAuth; voice dictation needs a separate
+  speech-recognition provider.
+- Vite/Vitest/Oxlint are MIT and compatible, but do not migrate the single-file
+  WebView UI to Vite until the inline JS is modularized and tested.

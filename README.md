@@ -154,6 +154,35 @@ or your own certificate before a stock iPhone will install it. The
 
 Expected: `{"status":"ok","model":"openai/gpt-oss-120b","provider":"groq","search":false}`
 
+## GrapheneOS and de-Googled Android
+
+The APK has no Google Play Services, Firebase, SafetyNet, or Play Integrity
+dependency. It uses the system WebView and the default browser for GitHub OAuth.
+Install it by sideloading the signed release APK; camera access is not requested
+because photos come from the gallery. See [docs/GRAPHENEOS.md](docs/GRAPHENEOS.md).
+
+Voice dictation needs an Android speech-recognition provider. If the device has
+none, typing and the rest of the app still work.
+
+## VoidZero tooling
+
+Vite, Vitest, Oxlint, Oxfmt, Rolldown, and Vite+ are MIT and compatible with the
+project license. VOIDAI does not use them at runtime. See
+[docs/VOIDZERO.md](docs/VOIDZERO.md) for the safe migration order.
+
 ## License
 
-Personal project.
+VOIDAI is licensed under **GPL-2.0-or-later**.
+
+The Android build links Apache-2.0 libraries, which are compatible with GPLv3
+but not GPLv2-only. The combined Android binary is therefore distributed under
+**GPL-3.0-or-later**, using the "or later" option in the project license.
+
+- [LICENSING.md](LICENSING.md) — license scope and distribution notes
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — dependency licenses
+- [LICENSE](LICENSE) — GPL version 2 text
+- [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt) — GPL version 3 text
+
+This is a project licensing summary, not legal advice. GPLv2/GPLv3 and Apple App
+Store distribution have known conflicts; direct IPA sideloading is the supported
+path.
