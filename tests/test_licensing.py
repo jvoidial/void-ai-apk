@@ -44,6 +44,13 @@ class LicenseTests(unittest.TestCase):
         self.assertIn("Copyright 2010-2023 Three.js Authors", html)
         self.assertIn("SPDX-License-Identifier: MIT", html)
 
+    def test_android_assets_ship_license_texts(self):
+        for name in ("LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md", "THIRD_PARTY_NOTICES.md"):
+            self.assertTrue(
+                os.path.isfile(os.path.join(ROOT, "android-app/app/src/main/assets/licenses", name)),
+                name,
+            )
+
     def test_cli_metadata_declares_license(self):
         self.assertIn('license = { text = "GPL-2.0-or-later" }', read("pyproject.toml"))
 
