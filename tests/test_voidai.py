@@ -772,6 +772,15 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("const MAX_TOTAL_CHARS = 180000;", worker)
         self.assertIn("code: 'empty_upstream'", worker)
 
+    def test_voidai_bot_is_exposed_in_mobile_web_ui(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn('data-va-tool="bot"', html)
+        self.assertIn("function toggleBot()", html)
+        self.assertIn("VOIDAI BOT online.", html)
+        self.assertIn("localStorage.setItem('voidai_bot'", html)
+        self.assertIn("window.voidaiSetBot = setBot;", html)
+
     def test_ios_photo_is_gallery_only_and_voice_is_two_way(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()

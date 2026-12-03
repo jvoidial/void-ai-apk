@@ -275,6 +275,7 @@ does not prove persistence.
 - Version 0.5.0 added `VoidBot`, `voidai bot`, and the desktop tray client.
 - Version 0.5.1 adds the VOIDAI BOT label and macOS desktop build support.
 - Version 0.6.0 adds the full `voidai-bot` CLI, attachments, sessions, voice, and the security gates in `docs/DESKTOP_BOT_RELEASE.md`.
+- Version 0.6.1 exposes VOIDAI BOT in the shared mobile web UI and adds desktop BOT commands for images, vision, attachments, research, speech, and copy.
 
 ## Grouped CLI (0.4.0)
 

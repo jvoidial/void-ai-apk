@@ -19,7 +19,7 @@ from voidai import VoidAIClient
 from voidai.bot import MAX_HISTORY_CHARS, MAX_INPUT_CHARS, VoidBot
 from voidai.cli import main
 from voidai_desktop import settings
-from voidai_desktop.app import diagnostics
+from voidai_desktop.app import DesktopApp, diagnostics
 from voidai_desktop.hotkey import normalize_hotkey
 
 
@@ -168,10 +168,33 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.6.0")
+        self.assertEqual(data["sdk_version"], "0.6.1")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)
+
+    def test_desktop_bot_commands(self):
+        app = object.__new__(DesktopApp)
+        app.messages = []
+        app.pending_attachments = []
+        app.settings = {"bot_mode": "fast"}
+        app._append = lambda who, text, tag: app.messages.append((who, text, tag))
+        app._set_busy = lambda value: None
+        app.mode_var = type("ModeVar", (), {"set": lambda self, value: None})()
+        self.assertTrue(app._handle_bot_command("/help"))
+        self.assertTrue(any("/image" in text for _who, text, _tag in app.messages))
+        with tempfile.TemporaryDirectory() as tmp:
+            note = os.path.join(tmp, "note.txt")
+            with open(note, "w", encoding="utf-8") as handle:
+                handle.write("attachment context")
+            self.assertTrue(app._handle_bot_command("/attach " + note))
+            self.assertEqual(len(app.pending_attachments), 1)
+            self.assertTrue(app._handle_bot_command("/attachments"))
+            self.assertTrue(app._handle_bot_command("/detach"))
+            self.assertEqual(app.pending_attachments, [])
+        with patch("voidai_desktop.app.save_settings", lambda _values: None):
+            self.assertTrue(app._handle_bot_command("/mode research"))
+        self.assertEqual(app.settings["bot_mode"], "research")
 
     def test_hotkey_normalization(self):
         self.assertEqual(normalize_hotkey("Ctrl+Shift+Space"), "<ctrl>+<shift>+<space>")

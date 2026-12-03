@@ -4392,6 +4392,7 @@ voidaiReassertSidebar();
 
   var state = {
     mode: 'fast',
+    bot: false,
     liveActive: false,
     liveVoice: false,
     voiceMode: false,
@@ -4423,6 +4424,7 @@ voidaiReassertSidebar();
   try {
     var savedMode = localStorage.getItem('voidai_mode');
     if (savedMode && MODES.some(function (m) { return m.id === savedMode; })) state.mode = savedMode;
+    state.bot = localStorage.getItem('voidai_bot') === '1';
     var savedAutoSpeak = localStorage.getItem('voidai_autospeak');
     state.autoSpeak = savedAutoSpeak === null ? true : savedAutoSpeak === '1';
     state.voiceURI = localStorage.getItem('voidai_voice_uri') || '';
@@ -4477,6 +4479,42 @@ voidaiReassertSidebar();
     return true;
   }
   window.voidaiSetMode = setMode;
+
+  function updateBotUi(announce) {
+    var btn = document.querySelector('[data-va-tool="bot"]');
+    if (btn) {
+      btn.textContent = state.bot ? 'BOT ON' : 'VOIDAI BOT';
+      btn.classList.toggle('active', !!state.bot);
+      btn.setAttribute('aria-pressed', state.bot ? 'true' : 'false');
+    }
+    var action = document.querySelector('[data-va-action="bot"]');
+    if (action) action.textContent = 'VOIDAI BOT: ' + (state.bot ? 'ON' : 'OFF');
+    var hero = document.getElementById('hero');
+    if (hero) hero.textContent = state.bot ? 'VOIDAI BOT' : 'VOIDAI';
+    window.voidaiBot = !!state.bot;
+    if (announce) {
+      var text = state.bot
+        ? '**VOIDAI BOT online.**\n11 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, and Protein Studio are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, or `/sync`.'
+        : '**VOIDAI BOT off.**\nNormal chat is still available.';
+      addMsg('assistant', text);
+      if (app.history) app.history.push({ role: 'assistant', content: text });
+      if (app.saveMemory) app.saveMemory();
+      if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+    }
+    setStatus(state.bot ? ('VOIDAI BOT · ' + modeInfo(state.mode).label.toLowerCase()) : 'ready');
+  }
+
+  function setBot(on, announce) {
+    state.bot = !!on;
+    try { localStorage.setItem('voidai_bot', state.bot ? '1' : '0'); } catch (e) {}
+    updateBotUi(!!announce);
+    return state.bot;
+  }
+
+  function toggleBot() {
+    return setBot(!state.bot, true);
+  }
+  window.voidaiSetBot = setBot;
 
   function modeOptionsHtml() {
     return MODES.map(function (m) {
@@ -4679,6 +4717,7 @@ voidaiReassertSidebar();
     var tools = document.createElement('div');
     tools.id = 'voidai-astra-tools';
     tools.innerHTML = '<select id="voidai-mode-chip" aria-label="Reasoning mode">' + modeOptionsHtml() + '</select>' +
+      '<button type="button" data-va-tool="bot" aria-pressed="false" title="VOIDAI BOT: chat, research, images, vision, voice">VOIDAI BOT</button>' +
       '<select id="voidai-voice-chip" aria-label="AI voice"><option value="">VOICE: AUTO</option></select>' +
       '<button type="button" data-va-tool="builder" aria-pressed="false">BUILDER/SIM</button>' +
       '<button type="button" data-va-tool="images" aria-pressed="false">IMAGES</button>' +
@@ -4715,6 +4754,7 @@ voidaiReassertSidebar();
         '</div>' +
         '<div class="va-note">On-device speech recognition works automatically when you tap VOICE or LISTEN. The Whisper URL is optional: set it only if you want recorded audio sent to your own Whisper service instead.</div>' +
         '<h3>ASTRA ACTIONS</h3><div class="va-actions">' +
+          '<button type="button" data-va-action="bot">VOIDAI BOT: OFF</button>' +
           '<button type="button" data-va-action="builder">BUILDER/SIM</button>' +
           '<button type="button" data-va-action="images">IMAGE MAKER</button>' +
           '<button type="button" data-va-action="protein">PROTEIN STUDIO</button>' +
@@ -4749,6 +4789,7 @@ voidaiReassertSidebar();
     var speakBtn = document.querySelector('[data-va-action="speak"]');
     if (speakBtn) speakBtn.textContent = 'AUTO-SPEAK: ' + (state.autoSpeak ? 'ON' : 'OFF');
     updateToggleButtons();
+    updateBotUi(false);
 
     document.addEventListener('click', function (e) {
       var t = e.target;
@@ -4802,6 +4843,7 @@ voidaiReassertSidebar();
   }
 
   function runTool(name) {
+    if (name === 'bot') return toggleBot();
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -4816,6 +4858,7 @@ voidaiReassertSidebar();
   }
 
   function runAction(name) {
+    if (name === 'bot') return toggleBot();
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -5290,6 +5333,8 @@ voidaiReassertSidebar();
   }
 
   function updateToggleButtons() {
+    var bot = document.querySelector('[data-va-tool="bot"]');
+    if (bot) { bot.classList.toggle('active', !!state.bot); bot.setAttribute('aria-pressed', state.bot ? 'true' : 'false'); }
     var listen = document.querySelector('[data-va-tool="listen"]');
     var voiceOn = !!(state.voiceMode || state.liveVoice || state.micActive);
     if (listen) { listen.classList.toggle('active', voiceOn); listen.setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); }

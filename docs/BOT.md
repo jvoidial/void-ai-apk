@@ -4,6 +4,28 @@
 PHB modes, model catalog, and Supabase memory path as the APK, IPA, and desktop
 client. It does not embed provider keys.
 
+## Mobile and desktop surfaces
+
+VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
+
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio.
+- **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
+
+| Command | What it does |
+|---|---|
+| `/help` | Show desktop BOT commands |
+| `/research TEXT` | Research-mode turn with live sources |
+| `/image PROMPT` | Generate an image and save it under the VOIDAI data directory |
+| `/vision PATH [\| PROMPT]` | Analyze a local image |
+| `/attach PATH` | Stage a text or image attachment |
+| `/attachments` / `/detach` | Inspect or clear staged attachments |
+| `/speak [TEXT]` | Speak the text or the last reply with the local TTS engine |
+| `/copy [TEXT]` | Copy the text or last reply to the clipboard |
+| `/mode MODE` | Set the BOT mode |
+| `/new` | Start a fresh BOT session |
+
+The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode.
+
 ## Install and run
 
 ```sh

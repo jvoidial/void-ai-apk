@@ -7,9 +7,11 @@ embed provider keys; credentials live in the same 0600 config as the CLI.
 import argparse
 import importlib.util
 import json
+import os
 import queue
 import sys
 import threading
+import time
 
 try:
     import tkinter as tk
@@ -23,7 +25,8 @@ else:
     TK_ERROR = ""
 
 from voidai import VoidAIClient, __version__ as SDK_VERSION, config, phb
-from voidai.bot import BOT_MODES, VoidBot
+from voidai.bot import BOT_MODES, VoidBot, load_attachment
+from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
 
 from . import __version__
@@ -192,6 +195,7 @@ class DesktopApp:
             self.mode = "fast"
         self.bot_enabled = False
         self._mode_before_bot = None
+        self.pending_attachments = []
         self.busy = False
         self.queue = queue.Queue()
         self.tray = None
@@ -357,15 +361,155 @@ class DesktopApp:
         if not text:
             return
         self.input.delete("1.0", "end")
+        if self.bot_enabled and text.startswith("/"):
+            if self._handle_bot_command(text):
+                return
+        attachments = list(self.pending_attachments) if self.bot_enabled else []
+        if attachments:
+            self.pending_attachments = []
+            for attachment in attachments:
+                self._append("system", "attachment: " + attachment.summary(), "muted")
         self._append("user", text, "user")
         self._set_busy(True)
         mode = self.settings.get("bot_mode", "fast") if self.bot_enabled else self.mode_var.get()
-        threading.Thread(target=self._ask, args=(text, mode), name="voidai-request", daemon=True).start()
+        threading.Thread(target=self._ask, args=(text, mode, attachments),
+                         name="voidai-request", daemon=True).start()
 
-    def _ask(self, text, mode):
+    def _ask(self, text, mode, attachments=None):
         try:
-            result = self.bot.ask(text, mode=mode)
+            result = self.bot.ask(text, mode=mode, attachments=attachments)
             self.queue.put(("reply", result))
+        except Exception as exc:
+            self.queue.put(("error", config.redact(str(exc))))
+
+    def _handle_bot_command(self, text):
+        head, _, rest = text.partition(" ")
+        command = head.lower()
+        rest = rest.strip()
+        if command in ("/help", "/bot"):
+            self._append(
+                "system",
+                "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
+                "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
+                "/speak [TEXT], /copy, /mode MODE, /new.",
+                "muted",
+            )
+            return True
+        if command in ("/new", "/reset"):
+            self.new_chat()
+            return True
+        if command == "/mode":
+            if rest not in BOT_MODES:
+                self._append("system", "Modes: " + ", ".join(BOT_MODES), "muted")
+                return True
+            self.settings["bot_mode"] = rest
+            save_settings({"bot_mode": rest})
+            self.mode_var.set(rest)
+            self._append("system", "VOIDAI BOT mode: " + rest, "muted")
+            return True
+        if command == "/attach":
+            if not rest:
+                self._append("system", "Usage: /attach PATH", "muted")
+                return True
+            try:
+                attachment = load_attachment(rest.strip("\"'"))
+            except Exception as exc:
+                self._append("system", "attachment error: " + config.redact(str(exc)), "error")
+                return True
+            self.pending_attachments.append(attachment)
+            self._append("system", "staged: " + attachment.summary(), "muted")
+            return True
+        if command == "/attachments":
+            if not self.pending_attachments:
+                self._append("system", "No staged attachments.", "muted")
+            else:
+                for attachment in self.pending_attachments:
+                    self._append("system", "staged: " + attachment.summary(), "muted")
+            return True
+        if command == "/detach":
+            self.pending_attachments = []
+            self._append("system", "Staged attachments cleared.", "muted")
+            return True
+        if command == "/research":
+            if not rest:
+                self._append("system", "Usage: /research TEXT", "muted")
+                return True
+            self._append("user", "RESEARCH: " + rest, "user")
+            self._set_busy(True)
+            threading.Thread(target=self._ask, args=(rest, "research"),
+                             name="voidai-research", daemon=True).start()
+            return True
+        if command == "/image":
+            if not rest:
+                self._append("system", "Usage: /image PROMPT", "muted")
+                return True
+            self._append("user", "IMAGE: " + rest, "user")
+            self._set_busy(True)
+            threading.Thread(target=self._generate_image, args=(rest,),
+                             name="voidai-image", daemon=True).start()
+            return True
+        if command == "/vision":
+            path, _, prompt = rest.partition("|")
+            path = path.strip().strip("\"'")
+            if not path:
+                self._append("system", "Usage: /vision PATH [| PROMPT]", "muted")
+                return True
+            try:
+                attachment = load_attachment(path)
+            except Exception as exc:
+                self._append("system", "vision error: " + config.redact(str(exc)), "error")
+                return True
+            self._append("user", "VISION: " + attachment.name, "user")
+            self._set_busy(True)
+            threading.Thread(
+                target=self._ask,
+                args=(prompt.strip() or "Describe and analyze this image.", self.settings.get("bot_mode", "fast"), [attachment]),
+                name="voidai-vision", daemon=True,
+            ).start()
+            return True
+        if command == "/speak":
+            target = rest or self.bot.last_reply
+            if not target:
+                self._append("system", "Nothing to speak yet.", "muted")
+                return True
+            threading.Thread(target=self._speak, args=(target,),
+                             name="voidai-speak", daemon=True).start()
+            return True
+        if command == "/copy":
+            target = rest or self.bot.last_reply
+            if not target:
+                self._append("system", "Nothing to copy yet.", "muted")
+                return True
+            try:
+                copy_text(target)
+                self._append("system", "Copied.", "muted")
+            except Exception as exc:
+                self._append("system", "copy error: " + config.redact(str(exc)), "error")
+            return True
+        return False
+
+    def _generate_image(self, prompt):
+        try:
+            result = self.bot.client.images.generate(prompt)
+            content_type = (getattr(result, "content_type", "") or "").lower()
+            suffix = ".png" if "png" in content_type else ".webp" if "webp" in content_type else ".jpg"
+            folder = config.home() / "images"
+            folder.mkdir(parents=True, exist_ok=True)
+            stamp = time.strftime("%Y%m%d-%H%M%S") + "-" + str(int(time.time() * 1000) % 1000)
+            path = folder / ("voidai-" + stamp + suffix)
+            path.write_bytes(result.data)
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
+            self.queue.put(("notice", "**Image generated**\nPrompt: " + prompt + "\nSaved: " + str(path)))
+        except Exception as exc:
+            self.queue.put(("error", config.redact(str(exc))))
+
+    def _speak(self, text):
+        try:
+            speak_text(text)
+            self.queue.put(("notice", "Spoken."))
         except Exception as exc:
             self.queue.put(("error", config.redact(str(exc))))
 
@@ -379,6 +523,9 @@ class DesktopApp:
                 self._on_reply(payload)
             elif kind == "error":
                 self._append("system", "error: " + str(payload), "error")
+                self._set_busy(False)
+            elif kind == "notice":
+                self._append("assistant", str(payload), "assistant")
                 self._set_busy(False)
             elif kind == "show":
                 self.show()
@@ -413,7 +560,12 @@ class DesktopApp:
             self.bot_button.configure(text="VOIDAI BOT ON", fg=ACCENT, bg=PANEL)
             self.mode_box.configure(state="disabled")
             detail = "live research with sources" if mode == "research" else "%s chat" % mode
-            self._append("system", "VOIDAI BOT: " + detail + ".", "muted")
+            self._append(
+                "system",
+                "VOIDAI BOT: " + detail + ". Commands: /image, /vision, /attach, "
+                "/research, /speak, /copy, /mode, /new.",
+                "muted",
+            )
         else:
             if self._mode_before_bot in phb.MODES:
                 self.mode_var.set(self._mode_before_bot)
@@ -424,6 +576,7 @@ class DesktopApp:
 
     def new_chat(self):
         self.bot.reset()
+        self.pending_attachments = []
         self.transcript.configure(state="normal")
         self.transcript.delete("1.0", "end")
         self.transcript.configure(state="disabled")
