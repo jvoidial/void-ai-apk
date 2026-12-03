@@ -61,8 +61,8 @@ VOIDAI has five runtime surfaces:
   repo. `macos-14` resolves to an unsupported arm64 configuration; use
   `macos-15-intel` (or another Intel label that the account supports).
 - Desktop CI (`.github/workflows/desktop.yml`) builds Windows, Linux, and macOS
-  Intel (`macos-13`; `macos-14` resolves to an unsupported arm64 configuration
-  for this account). Linux installs `python3-tk`, X11 libs, and `xvfb`; build
+  Intel (`macos-15-intel`; `macos-13` queues slowly and `macos-14` resolves to
+  an unsupported arm64 configuration for this account). Linux installs `python3-tk`, X11 libs, and `xvfb`; build
   with `xvfb-run` because pystray/pynput probe the display at import time.
   macOS builds are ad-hoc signed, not notarized.
 - WKWebView's `runOpenPanelWith` delegate is iOS 18.4+. On older iOS, the built-in
