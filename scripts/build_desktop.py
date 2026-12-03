@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -37,6 +38,36 @@ def _icon():
         return target
     except Exception:
         return None
+
+
+def _app_version():
+    try:
+        text = (ROOT / "python-src" / "voidai_desktop" / "__init__.py").read_text(encoding="utf-8")
+        match = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', text)
+        if match:
+            return match.group(1)
+    except OSError:
+        pass
+    return "0.0.0"
+
+
+def _finalize_macos_bundle(app):
+    plist = app / "Contents" / "Info.plist"
+    if not plist.is_file():
+        return
+    try:
+        import plistlib
+        info = plistlib.loads(plist.read_bytes())
+        version = _app_version()
+        info.update({
+            "CFBundleDisplayName": "VOIDAI",
+            "CFBundleName": "VOIDAI",
+            "CFBundleShortVersionString": version,
+            "CFBundleVersion": version,
+        })
+        plist.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_XML))
+    except Exception:
+        pass
 
 
 def _build():
@@ -81,6 +112,7 @@ def _build():
     if sys.platform == "darwin":
         app = DIST / "VOIDAI-Desktop.app"
         if app.is_dir():
+            _finalize_macos_bundle(app)
             try:
                 subprocess.run(
                     ["codesign", "--force", "--deep", "--sign", "-", str(app)],
