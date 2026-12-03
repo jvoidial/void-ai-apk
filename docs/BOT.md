@@ -1,0 +1,194 @@
+# VOIDAI BOT CLI
+
+`voidai-bot` is the terminal client for VOIDAI BOT. It uses the same Worker,
+PHB modes, model catalog, and Supabase memory path as the APK, IPA, and desktop
+client. It does not embed provider keys.
+
+## Install and run
+
+```sh
+python3 -m pip install -e .
+voidai-bot --help
+voidai bot --help
+```
+
+Both commands launch the same client:
+
+```sh
+voidai-bot
+voidai bot
+```
+
+The legacy `voidai bot "prompt"` form remains a one-shot request.
+
+## Connect the Worker
+
+Use the same Worker as the mobile and desktop apps:
+
+```sh
+voidai auth login \
+  --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev \
+  --gate-key "$VOIDAI_WORKER_KEY"
+voidai-bot
+```
+
+The gate key is stored in the existing 0600 config. It is never written into a
+session, export, image, or release artifact.
+
+Without a Worker URL, `voidai-bot` uses the configured OpenAI-compatible
+endpoint. Worker-only features such as research sources, image generation, and
+vision need the Worker.
+
+## One-shot examples
+
+```sh
+# research with live sources
+voidai-bot --mode research "what changed in AI this week?"
+
+# text file context
+voidai-bot --attach notes.md "summarize the decisions"
+
+# image understanding
+voidai-bot --vision screenshot.png "what is broken in this UI?"
+
+# image generation
+voidai-bot --image "a black glass terminal with cyan light" \
+  --image-model flux --image-size 1024x1024 --image-out desktop.png
+
+# save and export
+voidai-bot "compare two designs" --session design-review --export review.md
+
+# local Whisper dictation, then chat
+voidai-bot --listen 5
+```
+
+```sh
+# inspect saved sessions
+voidai-bot --list-sessions
+voidai-bot --list-sessions --json
+```
+
+## Interactive commands
+
+Run `voidai-bot` with no prompt and type `/help`.
+
+| Command | What it does |
+|---|---|
+| `/mode [name]` | Show or set one of the 11 PHB modes |
+| `/models` | Show chat modes, image models, and Worker routing |
+| `/model [name]` | Show or set the chat model |
+| `/system [text\|clear]` | Set custom instructions for the session |
+| `/title [text]` | Name the session |
+| `/attach PATH` | Stage a text or image file |
+| `/attach list` / `/attach clear` | Inspect or clear staged files |
+| `/detach N` | Remove one staged file |
+| `/image PROMPT` | Generate an image with `--model`, `--size`, `--out`, `--seed` |
+| `/vision PATH [PROMPT]` | Describe a local image |
+| `/listen [SECONDS]` | Record, transcribe through local Whisper, and send |
+| `/search QUERY` | Research-mode turn with live sources |
+| `/retry` | Retry the last turn |
+| `/undo` | Remove the last turn |
+| `/history [N]` | Show recent turns |
+| `/sources` | Show sources from the last turn |
+| `/save [PATH]` | Save the session |
+| `/load PATH` | Load a session |
+| `/sessions` | List saved sessions |
+| `/delete PATH` | Delete a saved session |
+| `/export [PATH]` | Write a Markdown transcript |
+| `/share [PATH]` | Alias for `/export` |
+| `/copy` | Copy the last reply to the clipboard |
+| `/speak on\|off\|TEXT` | Toggle spoken replies or speak text |
+| `/stats` | Show session and model statistics |
+| `/reset`, `/new`, `/clear` | Clear the conversation |
+| `/color on\|off` | Toggle ANSI color |
+| `/quit`, `/exit` | Leave the session |
+
+Normal messages also accept `@path` for an existing local file:
+
+```text
+VOIDAI BOT[research]> @notes.md summarize the open questions
+```
+
+## Attachments
+
+`load_attachment()` accepts UTF-8 text and common image formats. It refuses:
+
+- `.env` and `.env.*`
+- private keys and certificate stores
+- SSH, GPG, AWS, Azure, and VOIDAI config roots
+- credential JSON, token files, cookie jars, and `.netrc`
+- binaries with NUL bytes
+- text over 512 KB and images over 8 MB
+
+Known secrets from the environment and VOIDAI config are redacted before a
+prompt is sent to the Worker. Text attachments are clipped to the per-turn
+character budget. Images are sent to the Worker `/vision` route for a
+text-only description; raw image data is not added to chat history.
+
+## Sessions and export
+
+Sessions live under:
+
+```text
+~/.local/share/voidai/bot/sessions/
+```
+
+Override the data root with `VOIDAI_HOME` or `XDG_DATA_HOME`. Sessions and
+Markdown exports are written with mode 0600. They contain conversation text
+and sources, never Worker URLs, gate keys, Supabase tokens, or provider keys.
+
+Use `--session NAME` to load and autosave. Use `/save`, `/load`, `/sessions`,
+and `/delete` inside the shell. `/export` and `/share` write Markdown.
+
+## Voice
+
+Spoken replies use a local engine:
+
+- macOS `say`
+- Windows `System.Speech`
+- Linux `espeak-ng`, `espeak`, or `spd-say`
+
+Use `/speak on` or `voidai-bot --speak`.
+
+Voice input uses the existing local Whisper service:
+
+```sh
+pip install -r local-media/requirements-stt.txt
+python local-media/stt_server.py
+voidai-bot --listen 5
+```
+
+Set `VOIDAI_STT_URL` to point at a different service. The default is
+`http://127.0.0.1:8002/listen`. Remote STT URLs must use HTTPS. Set
+`VOIDAI_STT_TOKEN` to send `X-VOIDAI-TOKEN`. Audio is recorded to a temporary
+file and deleted after transcription.
+
+## Modes and models
+
+All 11 APK/IPA modes are available:
+
+```text
+fast, deep, research, companion, coder, ultra, mini,
+github, predict, protein, builder
+```
+
+`research` is the default in the interactive shell. Image models are `flux`,
+`turbo`, and `kontext`.
+
+`voidai models [--json]` prints the same catalog used by the desktop client.
+
+## Limits
+
+- Streaming is not implemented; replies arrive as complete turns.
+- Image generation and vision require the Worker.
+- Voice input needs a recorder (`arecord`, `sox rec`, or `ffmpeg`) and the
+  local Whisper service.
+- Hybrid TLS is transport confidentiality. The CLI makes no application-level
+  post-quantum claim.
+
+## Tests
+
+```sh
+python3 -m unittest tests.test_bot_cli -v
+python3 -m unittest discover -s tests
+```

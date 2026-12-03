@@ -2,13 +2,14 @@
 
 <h1 align="center">VOIDAI</h1>
 
-Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI chat via Cloudflare Workers + Groq.
+Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CLI with GitHub sign-in, Supabase storage, and AI chat via Cloudflare Workers + Groq.
 
 ## Download
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to this release and the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2) as Windows, Linux, and macOS archives
+- **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.13/VOID-AI-Odyssey-1.7.13-source.zip)
 
@@ -28,6 +29,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 - Eleven modes — fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/simulator
 - Conversation history — saved chats, switch, delete, restore after reload, clear, and per-turn persistence including errors and tool commands
 - Windows/Linux/macOS tray client — native popup chat, global hotkey, all modes, and the VOIDAI BOT chat toggle
+- VOIDAI BOT CLI — `voidai-bot` / `voidai bot` with all 11 modes, web research, image generation, vision, safe file attachments, sessions, Markdown export/share, local TTS, and local Whisper dictation
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - PHB layers — coherence, reflex, working, circuit, intent, narrative
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
@@ -168,6 +170,24 @@ HTTP server (standard library, CORS enabled):
 Run the tests:
 
     python3 -m unittest discover -s tests -v
+
+## VOIDAI BOT CLI
+
+`voidai-bot` is the terminal client for VOIDAI BOT. It has all 11 modes, live
+research with sources, image generation, vision, text/image attachments,
+sessions, Markdown export/share, clipboard copy, local TTS, and local Whisper
+dictation. It refuses credential files, redacts known secrets, and stores no
+Worker or provider keys.
+
+```sh
+python3 -m pip install -e .
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai-bot
+# or: voidai bot
+```
+
+See [docs/BOT.md](docs/BOT.md) for commands, attachments, sessions, voice, and
+security limits.
 
 ## VOIDAI Desktop
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voidai"
-version = "0.5.1"
+version = "0.6.0"
 description = "VOIDAI CLI and SDK - GPT chat with the PHB human-agent basis"
 requires-python = ">=3.9"
 license = { text = "GPL-2.0-or-later" }
@@ -25,6 +25,7 @@ desktop-build = ["pyinstaller>=6.0"]
 
 [project.scripts]
 voidai = "voidai.cli:main"
+voidai-bot = "voidai.bot_cli:main"
 voidai-desktop = "voidai_desktop.app:main"
 
 [tool.setuptools]

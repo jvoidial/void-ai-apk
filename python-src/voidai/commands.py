@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 
 from . import __version__, config, phb
-from .bot import BOT_MODES, VoidBot
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
@@ -122,61 +121,8 @@ def cmd_chat(argv):
 
 
 def cmd_bot(argv):
-    parser = argparse.ArgumentParser(prog="voidai bot", description="Run the VOIDAI bot session.")
-    parser.add_argument("prompt", nargs="*", help="one-shot prompt; omit for an interactive session")
-    parser.add_argument("--mode", choices=BOT_MODES, default="research")
-    parser.add_argument("--user", default=None)
-    parser.add_argument("--max-tokens", type=int, default=2048)
-    parser.add_argument("--max-turns", type=int, default=8)
-    _add_connection(parser, model=True)
-    args = parser.parse_args(argv)
-    try:
-        bot = VoidBot(_client(args), mode=args.mode, user_id=args.user, max_turns=args.max_turns)
-        if args.prompt:
-            result = bot.ask(" ".join(args.prompt), max_tokens=args.max_tokens)
-            payload = {
-                "reply": result.text,
-                "mode": result.mode or args.mode,
-                "model": result.model,
-                "sources": result.sources,
-            }
-            _emit(args, payload, result.text)
-            return 0
-        while True:
-            try:
-                line = input("voidai> ").strip()
-            except EOFError:
-                break
-            if not line:
-                continue
-            if line in ("/exit", "/quit"):
-                break
-            if line == "/reset":
-                bot.reset()
-                print("history cleared")
-                continue
-            if line.startswith("/mode "):
-                try:
-                    bot.set_mode(line.split(None, 1)[1].strip())
-                    print("mode:", bot.mode)
-                except ValueError as exc:
-                    print("error: " + str(exc), file=sys.stderr)
-                continue
-            result = bot.ask(line, max_tokens=args.max_tokens)
-            if args.json:
-                print(json.dumps({"reply": result.text, "mode": result.mode,
-                                  "model": result.model, "sources": result.sources},
-                                 indent=2, sort_keys=True, ensure_ascii=False))
-            else:
-                print(result.text)
-                for source in result.sources:
-                    if isinstance(source, dict) and source.get("url"):
-                        print("  source: " + str(source.get("url")))
-        return 0
-    except (VoidAIError, ValueError, OSError) as exc:
-        return _fail(args, exc, 3)
-    except KeyboardInterrupt:
-        return 130
+    from .bot_cli import main as bot_main
+    return bot_main(argv)
 
 
 def cmd_models(argv):

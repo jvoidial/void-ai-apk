@@ -48,6 +48,18 @@ cloudflared tunnel --url http://localhost:8002
 Then paste `https://<tunnel-host>/listen` into the app. HTTPS avoids Android/iOS
 cleartext restrictions and keeps audio encrypted in transit.
 
+## CLI
+
+The VOIDAI BOT terminal client can record and transcribe directly:
+
+```bash
+voidai-bot --listen 5
+# or inside the shell: /listen 5
+```
+
+It uses `VOIDAI_STT_URL` (default `http://127.0.0.1:8002/listen`) and
+`VOIDAI_STT_TOKEN` if set. Remote STT URLs must use HTTPS.
+
 ## Optional token
 
 Set `VOIDAI_STT_TOKEN` on the server and send `X-VOIDAI-TOKEN` from a trusted

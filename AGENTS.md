@@ -274,6 +274,7 @@ does not prove persistence.
 - Version 0.3.0 added the SDK. Tests are in `tests/test_sdk.py`.
 - Version 0.5.0 added `VoidBot`, `voidai bot`, and the desktop tray client.
 - Version 0.5.1 adds the VOIDAI BOT label and macOS desktop build support.
+- Version 0.6.0 adds the full `voidai-bot` CLI, attachments, sessions, voice, and the security gates in `docs/DESKTOP_BOT_RELEASE.md`.
 
 ## Grouped CLI (0.4.0)
 
@@ -289,13 +290,14 @@ does not prove persistence.
 - SDK resources: `client.chat`, `client.worker`, `client.conversations`,
   `client.protein`, `client.images`, `client.vision`, plus `client.request`.
 
-## Desktop client and bot (0.5.1)
+## Desktop client and bot (0.6.0)
 
 - `python-src/voidai_desktop/` is the Windows/Linux/macOS tray client. It reuses
   `VoidAIClient.from_config()` and the same 0600 config; never bundle a gate key,
   Supabase token, or provider key into the executable.
 - `python-src/voidai/bot.py` is the shared bounded bot session. The Worker owns
-  the system prompt; do not inject a second one or add a new PHB mode.
+  the system prompt; do not inject a second one or add a new PHB mode. Custom
+  instructions are embedded as user-visible context, not a second system role.
 - The desktop `VOIDAI BOT` toggle defaults to `fast` chat, similar to a general
   assistant. Selecting `research` renders `result.sources`; keep that path
   aligned with `voidai bot --mode research`.
@@ -332,3 +334,20 @@ does not prove persistence.
   `flux`/`turbo`/`kontext` image models, and Worker routing names. Keep
   `BOT_MODES` aligned with `phb.MODES`; `voidai models` and desktop diagnostics
   expose the catalog without secrets.
+
+## VOIDAI BOT CLI
+
+- `python-src/voidai/bot_cli.py` owns the `voidai-bot` / `voidai bot` terminal
+  surface. `commands.cmd_bot` delegates to it; keep `VoidBot` as the shared
+  session core for the CLI and desktop.
+- Attachments must go through `voidai.bot.load_attachment`. It refuses `.env`,
+  private keys, SSH/GPG/cloud/voidai config roots, credential files, binaries,
+  and oversized files. Do not add a bypass.
+- `VoidBot` redacts known secrets before sending prompts, images are described
+  through the Worker `/vision` route, and sessions/exports are 0600. Never put
+  Worker URLs, gate keys, Supabase tokens, or provider keys in a session.
+- Voice input posts only to `VOIDAI_STT_URL` (loopback default) and uses HTTPS
+  for remote hosts. TTS is local. Hybrid TLS is transport-only; no app-level PQ
+  claim.
+- The BOT CLI helpers are tested with real local HTTP servers in
+  `tests/test_bot_cli.py`; do not replace them with mocked transport tests.

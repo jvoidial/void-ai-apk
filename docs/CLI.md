@@ -83,20 +83,39 @@ The legacy form is unchanged. `voidai chat` is an explicit alias. With a Worker
 URL, chat uses the same protocol as the Android and iOS apps. Without one, it
 uses the local PHB path and an OpenAI-compatible endpoint.
 
-`voidai bot` is a persistent session for the live-research bot used by the
-desktop client. It keeps a bounded history and prints sources in research mode:
+`voidai bot` is the VOIDAI BOT terminal client. It is also installed as
+`voidai-bot`:
 
 ```sh
 voidai bot "what changed in AI this week?"
 voidai bot --mode deep --json "compare two designs"
-voidai bot
-# /mode research, /reset, /exit
+voidai bot --attach notes.md "summarize the decisions"
+voidai bot --vision screenshot.png "what is broken?"
+voidai bot --image "a black glass terminal" --image-out terminal.png
+voidai bot --session design-review --export review.md
+voidai bot --listen 5
+voidai-bot
 ```
 
-The bot exposes all eleven PHB modes, matching the Android and iOS mode
-selector: `fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`,
-`github`, `predict`, `protein`, and `builder`. `research` is the default
-because it returns live sources.
+The interactive shell keeps a bounded history and supports:
+
+```text
+/mode /models /model /system /title
+/attach /detach /image /vision /listen /search
+/retry /undo /history /sources
+/save /load /sessions /delete /export /share
+/copy /speak /stats /reset /color /help /quit
+```
+
+It exposes all eleven PHB modes, matching the Android and iOS selector:
+`fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`, `github`,
+`predict`, `protein`, and `builder`. `research` is the default because it
+returns live sources.
+
+Text and image attachments are read locally. Credential-bearing files are
+refused, known secrets are redacted, images are analyzed through the Worker
+vision route, and sessions/exports are written with mode 0600. See
+[docs/BOT.md](BOT.md) for the full command and security reference.
 
 `voidai models` prints the shared catalog:
 
