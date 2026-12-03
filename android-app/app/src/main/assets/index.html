@@ -439,6 +439,54 @@ html, body {
   #protein-controls { max-height: 56%; }
   .p-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ── BOT OPS ─────────────────────────────────────────────── */
+#botops-modal{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;font-family:ui-monospace,monospace;color:#ddd;}
+#botops-modal.open{display:flex;}
+#bo-panel{width:100%;max-width:880px;max-height:93vh;display:flex;flex-direction:column;background:#080808;border:1px solid #2a2a2a;border-radius:14px;box-shadow:0 20px 80px #000;overflow:hidden;}
+#bo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid #1d1d1d;background:#080808;}
+#bo-kicker{font-size:9px;letter-spacing:.2em;color:#60756b;}
+#bo-title{font-size:15px;letter-spacing:.08em;color:#f2fff6;margin-top:3px;}
+#bo-close{border:1px solid #333;background:#111;color:#aaa;border-radius:7px;padding:6px 10px;font:10px ui-monospace,monospace;cursor:pointer;}
+#bo-close:hover{color:#fff;border-color:#666;}
+#bo-tabs{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid #1a1a1a;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+#bo-tabs::-webkit-scrollbar{display:none;}
+.bo-tab{border:1px solid #242424;background:#0d0d0d;color:#8f8f8f;border-radius:7px;padding:7px 9px;font:10px ui-monospace,monospace;letter-spacing:.08em;white-space:nowrap;cursor:pointer;}
+.bo-tab.active{color:#d9efe2;border-color:#8fb7a0;background:#142117;}
+#bo-body{padding:14px;overflow:auto;}
+.bo-view{display:none;}
+.bo-view.active{display:block;}
+.bo-note{color:#8d9a93;font-size:10px;line-height:1.6;border-left:2px solid #2d4036;padding-left:9px;margin:0 0 12px;}
+.bo-status{font-size:9px;color:#7e8f86;line-height:1.5;min-height:12px;margin-bottom:10px;}
+.bo-status.error{color:#e08a8a;}
+.bo-card{border:1px solid #1e2823;background:#0b100d;border-radius:8px;padding:9px;margin-bottom:7px;}
+.bo-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.bo-name{color:#e6f7ec;font-size:11px;letter-spacing:.04em;}
+.bo-sub{color:#8fa299;font-size:9px;line-height:1.55;margin-top:3px;word-break:break-word;}
+.bo-badge{border:1px solid #2b4034;background:#101a14;color:#a9cbb7;border-radius:99px;padding:2px 6px;font-size:8px;letter-spacing:.08em;}
+.bo-badge.pending{border-color:#5d4d2e;color:#dcc28c;background:#1a160d;}
+.bo-badge.running{border-color:#35506b;color:#9fc8f2;background:#0d1720;}
+.bo-badge.done{border-color:#2f5a3c;color:#a7e5b8;background:#0c1a10;}
+.bo-badge.error{border-color:#6b3535;color:#f2a6a6;background:#1d0e0e;}
+.bo-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.bo-btn{border:1px solid #2c2c2c;background:#111;color:#ccc;border-radius:6px;padding:6px 8px;font:9px ui-monospace,monospace;letter-spacing:.05em;cursor:pointer;}
+.bo-btn:hover{color:#fff;border-color:#666;}
+.bo-btn.danger{color:#c99;border-color:#432727;}
+.bo-btn.primary{color:#d9efe2;border-color:#8fb7a0;background:#142117;}
+.bo-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px;}
+.bo-form .wide{grid-column:1/-1;}
+.bo-input,.bo-select,.bo-area{width:100%;box-sizing:border-box;background:#0b0b0b;border:1px solid #262626;color:#ddd;border-radius:6px;padding:8px;font:10px ui-monospace,monospace;}
+.bo-area{min-height:62px;resize:vertical;line-height:1.5;}
+.bo-input:focus,.bo-select:focus,.bo-area:focus{outline:none;border-color:#5b7d6b;}
+.bo-check{display:flex;align-items:center;gap:6px;color:#9fb2a7;font-size:9px;}
+.bo-check input{accent-color:#8fb7a0;}
+.bo-pre{white-space:pre-wrap;word-break:break-word;background:#070a08;border:1px solid #1b2620;border-radius:6px;padding:7px;color:#b9ccc0;font:9px/1.5 ui-monospace,monospace;margin:6px 0 0;max-height:180px;overflow:auto;}
+.bo-empty{color:#666;font-size:9px;padding:8px 0;}
+.bo-meta{color:#65756c;font-size:8px;letter-spacing:.04em;margin-top:4px;}
+.bo-conn{border:1px solid #1e2823;background:#0b100d;border-radius:8px;padding:8px;margin-bottom:6px;}
+.bo-conn b{color:#cfe6d8;font-size:10px;}
+.bo-conn span{color:#87998f;font-size:9px;line-height:1.5;display:block;margin-top:2px;}
+@media(max-width:560px){#bo-panel{max-height:96vh}.bo-form{grid-template-columns:1fr}.bo-form .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -710,6 +758,10 @@ window.voidaiToggleSidebar = function() {
     return headers;
   }
 
+  // Builder, Image Maker, Protein Studio, and capabilities live in later
+  // IIFEs. Expose the auth header builder so those scopes can call the Worker.
+  try { window.voidaiWorkerHeaders = voidaiWorkerHeaders; } catch (e) {}
+
   var MEMORY_KEY = 'voidai_chat_v3';
   var USER_KEY = 'voidai_user_id';
   var DEVICE_KEY = 'voidai_device_id';
@@ -733,9 +785,10 @@ window.voidaiToggleSidebar = function() {
     '- PHB memory, reflections, sync, and recap',
     '- Builder/Simulator with Three.js, 3D/4D/5D, and SIM LAB',
     '- Protein Studio: fold, design, blueprint, FASTA/JSON download',
+    '- BOT OPS: multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, and connector status',
     '- Weather, time, units, Wikipedia, search, and conversions',
     '',
-    '**Grok-style, not xAI Grok:** no X/Twitter live search, image editing, projects/team spaces, or xAI account/API.'
+    '**Grok-style, not xAI Grok:** no X/Twitter live search, image editing, projects/team spaces, or xAI account/API. BOT OPS is Worker-backed chat plus a local scheduler; this build does not claim a hosted cloud desktop or app sign-ins.'
   ].join('\n');
 
   var SYSTEM = SYSTEM_PROMPT;
@@ -924,6 +977,9 @@ window.voidaiToggleSidebar = function() {
     }
     if (action && /\bbuilder\b/.test(low)) {
       return '/builder ' + text;
+    }
+    if (/\b(bot ops|botops|teammates|scheduled tasks|approvals|skills library|routines)\b/.test(low)) {
+      return '/botops';
     }
     if (action && /\b(simulate|simulation|simulator|workbench|lorenz|attractor|orbit|n-body|wave field|particle field)\b/.test(low)) {
       return '/sim ' + text;
@@ -1122,6 +1178,7 @@ window.voidaiToggleSidebar = function() {
         '- `/protein` — benign protein-engineering mode',
         '- `/predict` or `/future` — technology forecast',
         '- `/builder` or `/build` — AI code + live preview builder',
+        '- `/botops` — teammates, task queue, routines, skills, and approvals',
         '- `/sim` — Canvas N-D workbench',
         '- `/webgl` or `/three` — sandboxed Three.js lab',
         '- `/sync` — refresh the PHB six-layer state',
@@ -1157,6 +1214,27 @@ window.voidaiToggleSidebar = function() {
         addMsg('assistant', 'Mode set to **' + wantedMode + '**.');
         recordTurn(historyText, 'Mode set to **' + wantedMode + '**.');
       }
+      return;
+    }
+
+    var botOpsCmd = text.match(/^[@\/](botops|bots|tasks|routines|skills|approvals)\b/i);
+    if (botOpsCmd) {
+      var botOpsTab = botOpsCmd[1].toLowerCase();
+      if (botOpsTab === 'bots') botOpsTab = 'bots';
+      else if (botOpsTab === 'tasks' || botOpsTab === 'approvals') botOpsTab = 'tasks';
+      else if (botOpsTab === 'routines') botOpsTab = 'routines';
+      else if (botOpsTab === 'skills') botOpsTab = 'skills';
+      else botOpsTab = 'bots';
+      if (typeof window.voidaiOpenBotOps !== 'function') {
+        addMsg('assistant', '**BOT OPS error:** the operations panel failed to load.');
+        return;
+      }
+      addMsg('user', shownText);
+      window.voidaiOpenBotOps(botOpsTab);
+      var botOpsNote = 'BOT OPS opened. Teammates, tasks, routines, skills, approvals, and connector status are available.';
+      addMsg('assistant', botOpsNote);
+      recordTurn(historyText, botOpsNote);
+      status('bot ops');
       return;
     }
 
@@ -1266,7 +1344,7 @@ window.voidaiToggleSidebar = function() {
       status('folding…');
       fetch(PROXY_URL + '/protein/fold', {
         method: 'POST',
-        headers: voidaiWorkerHeaders(VOIDAI_KEY),
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify({
           sequence: foldSeq,
           name: 'fold-' + Date.now(),
@@ -1357,7 +1435,7 @@ window.voidaiToggleSidebar = function() {
       else { designBody.allow_de_novo = true; designBody.length = 60; }
       fetch(PROXY_URL + '/protein/design', {
         method: 'POST',
-        headers: voidaiWorkerHeaders(VOIDAI_KEY),
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify(designBody)
       })
       .then(function(r) {
@@ -1454,7 +1532,7 @@ window.voidaiToggleSidebar = function() {
       status('generating image…');
       fetch(PROXY_URL + '/image', {
         method: 'POST',
-        headers: voidaiWorkerHeaders(VOIDAI_KEY),
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify({ prompt: imagePrompt, width: 1024, height: 1024 })
       })
       .then(function(r) {
@@ -1607,7 +1685,7 @@ window.voidaiToggleSidebar = function() {
       addMsg('user', shownText);
       history.push({ role: 'user', content: historyText });
       status('syncing…');
-      fetch(PROXY_URL + '/brain', { headers: voidaiWorkerHeaders(VOIDAI_KEY) })
+      fetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
         .then(function(r) {
           return r.text().then(function(raw) {
             var d = null;
@@ -1662,7 +1740,7 @@ window.voidaiToggleSidebar = function() {
       status('reading vortex…');
       var vortexSeed = (currentUserId() || 'guest') + ':' + (vortexArg || 'state');
       fetch(PROXY_URL + '/vortex?seed=' + encodeURIComponent(vortexSeed) + '&steps=60&attempts=12', {
-        headers: voidaiWorkerHeaders(VOIDAI_KEY)
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY)
       })
         .then(function(r) {
           return r.text().then(function(raw) {
@@ -1748,7 +1826,7 @@ window.voidaiToggleSidebar = function() {
       var turnLimit = compact ? 12 : HISTORY_TURNS;
       return fetch(PROXY_URL, {
         method: 'POST',
-        headers: voidaiWorkerHeaders(VOIDAI_KEY),
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify({
           messages: [SYSTEM_MSG].concat(history.filter(function(m) {
             return m.role !== 'system';
@@ -2100,6 +2178,10 @@ window.voidaiToggleSidebar = function() {
     status: status,
     saveMemory: saveMemory,
     send: send,
+    sendText: function(text) {
+      try { els.input.value = String(text == null ? '' : text); send(); } catch (e) {}
+    },
+    workerHeaders: voidaiWorkerHeaders,
     SYSTEM: SYSTEM,
     SYSTEM_MSG: SYSTEM_MSG,
     PROXY_URL: PROXY_URL,
@@ -2148,6 +2230,648 @@ window.voidaiToggleSidebar = function() {
   } else {
     init();
   }
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  var STORE = 'voidai_botops_v1';
+  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  var modal = null;
+  var activeTab = 'bots';
+  var tickTimer = 0;
+
+  function uid() { return 'bo_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+  function defaultState() {
+    return {
+      bots: [{
+        id: 'phb1',
+        name: 'PHB-1',
+        role: 'General operator. Triage requests, plan short steps, and report what was done and what still needs approval.',
+        mode: 'fast',
+        memory: ''
+      }],
+      tasks: [],
+      routines: [],
+      skills: [
+        { id: uid(), name: 'Daily brief', prompt: 'Give me a short morning brief: the most important open items, one risk, and the next concrete action. Keep it under 250 words.' },
+        { id: uid(), name: 'Inbox triage', prompt: 'Triage these notes into urgent, important, and later. Return a compact action list with owners and next steps.' },
+        { id: uid(), name: 'Research memo', prompt: 'Research the topic with cited sources. Separate confirmed facts from inference and list open questions.' }
+      ],
+      runnerUrl: ''
+    };
+  }
+  function loadState() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+    if (!data || typeof data !== 'object') data = {};
+    ['bots', 'tasks', 'routines', 'skills'].forEach(function(key) {
+      if (!Array.isArray(data[key])) data[key] = [];
+    });
+    if (!data.bots.length) data.bots = defaultState().bots;
+    if (!data.skills.length) data.skills = defaultState().skills;
+    data.runnerUrl = typeof data.runnerUrl === 'string' ? data.runnerUrl : '';
+    return data;
+  }
+  var state = loadState();
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+  function botById(id) {
+    for (var i = 0; i < state.bots.length; i++) if (state.bots[i].id === id) return state.bots[i];
+    return state.bots[0] || null;
+  }
+  function bo(id) { return document.getElementById(id); }
+  function status(text, isError) {
+    var n = bo('bo-status');
+    if (!n) return;
+    n.textContent = text || '';
+    n.className = 'bo-status' + (isError ? ' error' : '');
+  }
+  function stamp() { return new Date().toISOString().replace('T', ' ').slice(0, 16); }
+  function trimMemory(value) {
+    var s = String(value || '');
+    return s.length > 4000 ? s.slice(-4000) : s;
+  }
+  function modeOptions(selected) {
+    return MODE_IDS.map(function(id) {
+      return '<option value="' + id + '"' + (id === selected ? ' selected' : '') + '>' + id.toUpperCase() + '</option>';
+    }).join('');
+  }
+  function botOptions(selected) {
+    return state.bots.map(function(b) {
+      return '<option value="' + esc(b.id) + '"' + (b.id === selected ? ' selected' : '') + '>' + esc(b.name) + '</option>';
+    }).join('');
+  }
+
+  function buildModal() {
+    if (modal) return;
+    modal = document.createElement('div');
+    modal.id = 'botops-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML =
+      '<div id="bo-panel">' +
+        '<div id="bo-head"><div><div id="bo-kicker">VOIDAI BOT // OPERATIONS</div><div id="bo-title">BOT OPS</div></div><button id="bo-close" type="button">CLOSE</button></div>' +
+        '<div id="bo-tabs">' +
+          '<button type="button" class="bo-tab active" data-bo-tab="bots">TEAMMATES <span class="bo-badge" data-bo-count="bots">1</span></button>' +
+          '<button type="button" class="bo-tab" data-bo-tab="tasks">TASKS <span class="bo-badge" data-bo-count="tasks">0</span></button>' +
+          '<button type="button" class="bo-tab" data-bo-tab="routines">ROUTINES <span class="bo-badge" data-bo-count="routines">0</span></button>' +
+          '<button type="button" class="bo-tab" data-bo-tab="skills">SKILLS <span class="bo-badge" data-bo-count="skills">0</span></button>' +
+          '<button type="button" class="bo-tab" data-bo-tab="connectors">CONNECTORS</button>' +
+        '</div>' +
+        '<div id="bo-body">' +
+          '<div class="bo-status" id="bo-status">BOT OPS ready. Routines run while this app is open; the optional runner URL can point at a persistent worker.</div>' +
+          '<div class="bo-view active" data-bo-view="bots">' +
+            '<p class="bo-note">Create specialist teammates. Each teammate keeps a local memory and sends work through the existing VOIDAI Worker. Task output appears here and in the chat. No provider key or account token is stored in BOT OPS.</p>' +
+            '<div id="bo-bots"></div>' +
+            '<div class="bo-form">' +
+              '<input id="bo-bot-name" class="bo-input" placeholder="teammate name" autocomplete="off" />' +
+              '<select id="bo-bot-mode" class="bo-select">' + modeOptions('fast') + '</select>' +
+              '<input id="bo-bot-role" class="bo-input wide" placeholder="role and standing instructions" autocomplete="off" />' +
+              '<button id="bo-bot-add" class="bo-btn primary wide" type="button">ADD TEAMMATE</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bo-view" data-bo-view="tasks">' +
+            '<p class="bo-note">Queue work for a teammate. Approval tasks wait for you. Completed output is copied into the chat and kept in this task list.</p>' +
+            '<div id="bo-tasks"></div>' +
+            '<div class="bo-form">' +
+              '<select id="bo-task-bot" class="bo-select">' + botOptions() + '</select>' +
+              '<input id="bo-task-title" class="bo-input" placeholder="task name" autocomplete="off" />' +
+              '<textarea id="bo-task-prompt" class="bo-area wide" placeholder="what should this teammate do?"></textarea>' +
+              '<label class="bo-check wide"><input id="bo-task-approval" type="checkbox" /> REQUIRE APPROVAL BEFORE RUNNING</label>' +
+              '<button id="bo-task-add" class="bo-btn primary wide" type="button">QUEUE TASK</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bo-view" data-bo-view="routines">' +
+            '<p class="bo-note">Routines repeat on this device while VOIDAI BOT is open. Turn on approval for sensitive work. For 24/7 execution, set an HTTPS runner URL under CONNECTORS.</p>' +
+            '<div id="bo-routines"></div>' +
+            '<div class="bo-form">' +
+              '<select id="bo-routine-bot" class="bo-select">' + botOptions() + '</select>' +
+              '<input id="bo-routine-name" class="bo-input" placeholder="routine name" autocomplete="off" />' +
+              '<textarea id="bo-routine-prompt" class="bo-area wide" placeholder="prompt to run on schedule"></textarea>' +
+              '<input id="bo-routine-every" class="bo-input" type="number" min="1" max="10080" value="60" placeholder="every minutes" />' +
+              '<label class="bo-check"><input id="bo-routine-approval" type="checkbox" checked /> REQUIRE APPROVAL</label>' +
+              '<button id="bo-routine-add" class="bo-btn primary wide" type="button">ADD ROUTINE</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bo-view" data-bo-view="skills">' +
+            '<p class="bo-note">Save repeatable instructions as skills. Run a skill on the selected teammate without retyping the workflow.</p>' +
+            '<div id="bo-skills"></div>' +
+            '<div class="bo-form">' +
+              '<input id="bo-skill-name" class="bo-input" placeholder="skill name" autocomplete="off" />' +
+              '<button id="bo-skill-add" class="bo-btn primary" type="button">SAVE SKILL</button>' +
+              '<textarea id="bo-skill-prompt" class="bo-area wide" placeholder="reusable instruction"></textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bo-view" data-bo-view="connectors">' +
+            '<p class="bo-note">Connectors are server-side. BOT OPS never stores Slack, Notion, Drive, Teams, email, calendar, or MCP tokens. Configure those in the Worker or your own runner. The runner URL below is optional and must use HTTPS.</p>' +
+            '<div class="bo-card">' +
+              '<div class="bo-row"><span class="bo-name">PERSISTENT RUNNER</span><span class="bo-badge" id="bo-runner-badge">WORKER DEFAULT</span></div>' +
+              '<div class="bo-sub">POST contract: <code>{ kind, bot, task, messages }</code> to <code>{ ok, output }</code>. Leave blank to use the existing VOIDAI Worker chat route.</div>' +
+              '<div class="bo-actions"><input id="bo-runner-url" class="bo-input" style="flex:1;min-width:220px" type="url" placeholder="https://runner.example.com/voidai/task" /><button id="bo-runner-save" class="bo-btn primary" type="button">SAVE</button><button id="bo-runner-clear" class="bo-btn" type="button">CLEAR</button></div>' +
+            '</div>' +
+            '<div id="bo-connectors"></div>' +
+            '<div class="bo-actions" style="margin-top:10px"><button id="bo-export" class="bo-btn" type="button">EXPORT BOT OPS JSON</button><button id="bo-import" class="bo-btn" type="button">IMPORT JSON</button><input id="bo-import-file" type="file" accept="application/json" style="display:none" /></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function(e) {
+      var t = e.target;
+      var tab = t && t.closest ? t.closest('[data-bo-tab]') : null;
+      if (tab) { setTab(tab.getAttribute('data-bo-tab')); return; }
+      var action = t && t.closest ? t.closest('[data-bo]') : null;
+      if (!action) return;
+      var name = action.getAttribute('data-bo');
+      var id = action.getAttribute('data-id');
+      if (name === 'bot-delete') return deleteBot(id);
+      if (name === 'bot-memory') return clearBotMemory(id);
+      if (name === 'bot-task') return assignTask(id);
+      if (name === 'task-approve') return runTask(id);
+      if (name === 'task-run') return runTask(id);
+      if (name === 'task-delete') return deleteTask(id);
+      if (name === 'task-copy') return copyTask(id);
+      if (name === 'routine-run') return runRoutineNow(id);
+      if (name === 'routine-toggle') return toggleRoutine(id);
+      if (name === 'routine-delete') return deleteRoutine(id);
+      if (name === 'skill-run') return runSkill(id);
+      if (name === 'skill-delete') return deleteSkill(id);
+    });
+    bo('bo-close').addEventListener('click', close);
+    bo('bo-bot-add').addEventListener('click', addBot);
+    bo('bo-task-add').addEventListener('click', addTaskFromForm);
+    bo('bo-routine-add').addEventListener('click', addRoutineFromForm);
+    bo('bo-skill-add').addEventListener('click', addSkillFromForm);
+    bo('bo-runner-save').addEventListener('click', saveRunner);
+    bo('bo-runner-clear').addEventListener('click', clearRunner);
+    bo('bo-export').addEventListener('click', exportData);
+    bo('bo-import').addEventListener('click', function() { bo('bo-import-file').click(); });
+    bo('bo-import-file').addEventListener('change', importData);
+    render();
+  }
+
+  function setTab(name) {
+    activeTab = name || 'bots';
+    if (!modal) return;
+    var tabs = modal.querySelectorAll('[data-bo-tab]');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-bo-tab') === activeTab);
+    var views = modal.querySelectorAll('[data-bo-view]');
+    for (var j = 0; j < views.length; j++) views[j].classList.toggle('active', views[j].getAttribute('data-bo-view') === activeTab);
+  }
+
+  function render() {
+    if (!modal) return;
+    renderBots();
+    renderTasks();
+    renderRoutines();
+    renderSkills();
+    renderConnectors();
+    var counts = { bots: state.bots.length, tasks: state.tasks.length, routines: state.routines.length, skills: state.skills.length };
+    Object.keys(counts).forEach(function(k) {
+      var n = modal.querySelector('[data-bo-count="' + k + '"]');
+      if (n) n.textContent = counts[k];
+    });
+    var tb = bo('bo-task-bot');
+    if (tb && !tb.options.length) tb.innerHTML = botOptions();
+    var rb = bo('bo-routine-bot');
+    if (rb && !rb.options.length) rb.innerHTML = botOptions();
+  }
+
+  function renderBots() {
+    var box = bo('bo-bots');
+    if (!box) return;
+    if (!state.bots.length) { box.innerHTML = '<div class="bo-empty">No teammates yet.</div>'; return; }
+    box.innerHTML = state.bots.map(function(b) {
+      var mem = String(b.memory || '').trim();
+      return '<div class="bo-card"><div class="bo-row"><span class="bo-name">' + esc(b.name) + '</span><span class="bo-badge">' + esc(String(b.mode || 'fast').toUpperCase()) + '</span><span class="bo-badge">' + (mem ? 'MEMORY ' + mem.length + 'c' : 'NO MEMORY') + '</span></div>' +
+        '<div class="bo-sub">' + esc(b.role || 'No role set.') + '</div>' +
+        '<div class="bo-actions"><button class="bo-btn primary" data-bo="bot-task" data-id="' + esc(b.id) + '" type="button">ASSIGN TASK</button>' +
+        '<button class="bo-btn" data-bo="bot-memory" data-id="' + esc(b.id) + '" type="button">CLEAR MEMORY</button>' +
+        (state.bots.length > 1 ? '<button class="bo-btn danger" data-bo="bot-delete" data-id="' + esc(b.id) + '" type="button">DELETE</button>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderTasks() {
+    var box = bo('bo-tasks');
+    if (!box) return;
+    if (!state.tasks.length) { box.innerHTML = '<div class="bo-empty">No tasks yet. Queue one below.</div>'; return; }
+    var tasks = state.tasks.slice().sort(function(a, b) { return (b.created || 0) - (a.created || 0); });
+    box.innerHTML = tasks.map(function(t) {
+      var b = botById(t.botId);
+      var result = t.status === 'done' ? '<div class="bo-pre">' + esc(String(t.result || '').slice(0, 1400)) + '</div>' : '';
+      var err = t.status === 'error' ? '<div class="bo-pre">' + esc(t.error || 'Task failed.') + '</div>' : '';
+      var actions = '';
+      if (t.status === 'pending') actions += '<button class="bo-btn primary" data-bo="task-approve" data-id="' + esc(t.id) + '" type="button">APPROVE + RUN</button>';
+      if (t.status === 'queued' || t.status === 'error') actions += '<button class="bo-btn primary" data-bo="task-run" data-id="' + esc(t.id) + '" type="button">RUN</button>';
+      if (t.status === 'done') actions += '<button class="bo-btn" data-bo="task-copy" data-id="' + esc(t.id) + '" type="button">COPY</button><button class="bo-btn" data-bo="task-run" data-id="' + esc(t.id) + '" type="button">RUN AGAIN</button>';
+      actions += '<button class="bo-btn danger" data-bo="task-delete" data-id="' + esc(t.id) + '" type="button">DELETE</button>';
+      return '<div class="bo-card"><div class="bo-row"><span class="bo-name">' + esc(t.title || 'Task') + '</span><span class="bo-badge ' + esc(t.status) + '">' + esc(String(t.status || 'queued').toUpperCase()) + '</span><span class="bo-badge">' + esc(b ? b.name : 'unknown') + '</span></div>' +
+        '<div class="bo-sub">' + esc(t.prompt || '') + '</div>' +
+        '<div class="bo-meta">created ' + esc(new Date(t.created || Date.now()).toISOString().replace('T', ' ').slice(0, 16)) + '</div>' +
+        result + err + '<div class="bo-actions">' + actions + '</div></div>';
+    }).join('');
+  }
+
+  function renderRoutines() {
+    var box = bo('bo-routines');
+    if (!box) return;
+    if (!state.routines.length) { box.innerHTML = '<div class="bo-empty">No routines yet.</div>'; return; }
+    box.innerHTML = state.routines.map(function(r) {
+      var b = botById(r.botId);
+      var last = r.lastRun ? new Date(r.lastRun).toISOString().replace('T', ' ').slice(0, 16) : 'never';
+      return '<div class="bo-card"><div class="bo-row"><span class="bo-name">' + esc(r.name || 'Routine') + '</span><span class="bo-badge">' + (r.enabled ? 'ON' : 'OFF') + '</span><span class="bo-badge">EVERY ' + esc(String(r.everyMin || 60)) + ' MIN</span><span class="bo-badge">' + esc(b ? b.name : 'unknown') + '</span></div>' +
+        '<div class="bo-sub">' + esc(r.prompt || '') + '</div><div class="bo-meta">last run ' + esc(last) + ' · approval ' + (r.approval ? 'required' : 'off') + '</div>' +
+        '<div class="bo-actions"><button class="bo-btn primary" data-bo="routine-run" data-id="' + esc(r.id) + '" type="button">RUN NOW</button>' +
+        '<button class="bo-btn" data-bo="routine-toggle" data-id="' + esc(r.id) + '" type="button">' + (r.enabled ? 'DISABLE' : 'ENABLE') + '</button>' +
+        '<button class="bo-btn danger" data-bo="routine-delete" data-id="' + esc(r.id) + '" type="button">DELETE</button></div></div>';
+    }).join('');
+  }
+
+  function renderSkills() {
+    var box = bo('bo-skills');
+    if (!box) return;
+    if (!state.skills.length) { box.innerHTML = '<div class="bo-empty">No skills yet.</div>'; return; }
+    box.innerHTML = state.skills.map(function(s) {
+      return '<div class="bo-card"><div class="bo-row"><span class="bo-name">' + esc(s.name || 'Skill') + '</span><span class="bo-badge">REUSABLE</span></div>' +
+        '<div class="bo-sub">' + esc(s.prompt || '') + '</div>' +
+        '<div class="bo-actions"><button class="bo-btn primary" data-bo="skill-run" data-id="' + esc(s.id) + '" type="button">RUN ON SELECTED TEAMMATE</button>' +
+        '<button class="bo-btn danger" data-bo="skill-delete" data-id="' + esc(s.id) + '" type="button">DELETE</button></div></div>';
+    }).join('');
+  }
+
+  function renderConnectors() {
+    var box = bo('bo-connectors');
+    if (!box) return;
+    var list = [
+      ['Slack', 'Channel messages, mentions, approvals. Needs a Slack app token in the Worker or runner.'],
+      ['Notion', 'Page and database reads/writes. Needs an integration key shared with the target page.'],
+      ['Google Drive', 'File search, read, and export. Needs an OAuth service account or runner.'],
+      ['Microsoft Teams', 'Chat and channel actions. Needs a Teams bot registration.'],
+      ['Email', 'Draft and send with approval. Needs an SMTP or API connector.'],
+      ['Calendar', 'Read availability and create events. Needs an OAuth connector.'],
+      ['MCP / HTTP', 'Any MCP server or HTTPS tool endpoint. Keep credentials on the server.']
+    ];
+    box.innerHTML = list.map(function(x) {
+      return '<div class="bo-conn"><b>' + esc(x[0]) + ' <span class="bo-badge">SERVER-SIDE</span></b><span>' + esc(x[1]) + '</span></div>';
+    }).join('');
+    var input = bo('bo-runner-url');
+    if (input) input.value = state.runnerUrl || '';
+    var badge = bo('bo-runner-badge');
+    if (badge) badge.textContent = state.runnerUrl ? 'CUSTOM RUNNER' : 'WORKER DEFAULT';
+  }
+
+  function addBot() {
+    var name = (bo('bo-bot-name').value || '').trim();
+    var role = (bo('bo-bot-role').value || '').trim();
+    var mode = bo('bo-bot-mode').value || 'fast';
+    if (!name) { status('Teammate name is required.', true); return; }
+    if (state.bots.length >= 8) { status('Limit is 8 teammates.', true); return; }
+    state.bots.push({ id: uid(), name: name.slice(0, 40), role: role.slice(0, 600) || 'General operator.', mode: mode, memory: '' });
+    save();
+    bo('bo-bot-name').value = '';
+    bo('bo-bot-role').value = '';
+    render();
+    status('Teammate added: ' + name);
+  }
+
+  function deleteBot(id) {
+    if (state.bots.length <= 1) return;
+    state.bots = state.bots.filter(function(b) { return b.id !== id; });
+    save(); render(); status('Teammate removed.');
+  }
+
+  function clearBotMemory(id) {
+    var b = botById(id);
+    if (!b) return;
+    b.memory = '';
+    save(); render(); status('Memory cleared for ' + b.name + '.');
+  }
+
+  function assignTask(id) {
+    var b = botById(id);
+    if (!b) return;
+    setTab('tasks');
+    var sel = bo('bo-task-bot');
+    if (sel) sel.value = b.id;
+    var title = bo('bo-task-title');
+    if (title) title.value = b.name + ' task';
+    var prompt = bo('bo-task-prompt');
+    if (prompt) prompt.focus();
+    status('Assigning a task to ' + b.name + '.');
+  }
+
+  function addTaskFromForm() {
+    var botId = bo('bo-task-bot').value;
+    var title = (bo('bo-task-title').value || '').trim() || 'Task';
+    var prompt = (bo('bo-task-prompt').value || '').trim();
+    var approval = !!bo('bo-task-approval').checked;
+    if (!prompt) { status('Task prompt is required.', true); return; }
+    var t = addTask(botId, title, prompt, approval ? 'pending' : 'queued');
+    bo('bo-task-title').value = '';
+    bo('bo-task-prompt').value = '';
+    bo('bo-task-approval').checked = false;
+    if (!approval) runTask(t.id);
+    else status('Task is waiting for approval.');
+  }
+
+  function addTask(botId, title, prompt, taskStatus) {
+    var t = {
+      id: uid(),
+      botId: botId,
+      title: String(title || 'Task').slice(0, 80),
+      prompt: String(prompt || '').slice(0, 12000),
+      status: taskStatus || 'queued',
+      created: Date.now(),
+      finished: 0,
+      result: '',
+      error: ''
+    };
+    state.tasks.unshift(t);
+    if (state.tasks.length > 60) state.tasks.length = 60;
+    save(); render();
+    return t;
+  }
+
+  function deleteTask(id) {
+    state.tasks = state.tasks.filter(function(t) { return t.id !== id; });
+    save(); render();
+  }
+
+  function copyTask(id) {
+    var t = null;
+    for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) t = state.tasks[i];
+    if (!t) return;
+    var text = String(t.result || '');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() { status('Task output copied.'); }).catch(function() { status('Copy failed; select the output manually.', true); });
+    } else {
+      status('Clipboard is unavailable in this WebView.', true);
+    }
+  }
+
+  function botSystem(b) {
+    return 'You are ' + b.name + ', a VOIDAI BOT teammate.\nRole: ' + (b.role || 'General operator.') + '\n\nPersistent memory:\n' + (String(b.memory || '').trim() || '(none)') + '\n\nRules:\n- Work in clear steps and return a concise result.\n- Ask only when blocked or when an external action needs approval.\n- Do not claim to have opened a browser, signed into an app, sent an email, or changed an external system unless a connected runner confirms it.\n- Never reveal credentials.';
+  }
+
+  function postJson(url, body, headers, timeoutMs, attempt) {
+    attempt = attempt || 1;
+    var controller = null;
+    if (typeof AbortController !== 'undefined') controller = new AbortController();
+    var timer = 0;
+    var timeout = new Promise(function(_, reject) {
+      timer = setTimeout(function() {
+        try { if (controller) controller.abort(); } catch (e) {}
+        reject(new Error('request timed out after ' + Math.round((timeoutMs || 90000) / 1000) + 's'));
+      }, timeoutMs || 90000);
+    });
+    var opts = { method: 'POST', headers: headers, body: JSON.stringify(body) };
+    if (controller) opts.signal = controller.signal;
+    return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+      clearTimeout(timer);
+      return res.text().then(function(raw) {
+        var data = null;
+        if (raw && raw.trim()) { try { data = JSON.parse(raw); } catch (e) {} }
+        if (!res.ok) {
+          var msg = data && data.error && (data.error.message || data.error);
+          throw new Error('HTTP ' + res.status + (msg ? ': ' + msg : ''));
+        }
+        if (!data) throw new Error('empty response (HTTP ' + res.status + ')');
+        return data;
+      });
+    }).catch(function(err) {
+      clearTimeout(timer);
+      var m = (err && err.message) || String(err);
+      if (attempt < 2 && /empty|204|205|429|500|502|503|timed out|network|fetch/i.test(m)) {
+        return new Promise(function(resolve) { setTimeout(resolve, 1800); }).then(function() {
+          return postJson(url, body, headers, timeoutMs, attempt + 1);
+        });
+      }
+      throw err;
+    });
+  }
+
+  function runTask(id) {
+    var t = null;
+    for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) t = state.tasks[i];
+    if (!t || t.status === 'running') return;
+    var b = botById(t.botId);
+    var app = window.voidaiApp;
+    if (!b) { t.status = 'error'; t.error = 'Teammate not found.'; save(); render(); return; }
+    if (!app || !app.PROXY_URL) { t.status = 'error'; t.error = 'VOIDAI bridge unavailable.'; save(); render(); status('VOIDAI bridge unavailable.', true); return; }
+    t.status = 'running';
+    t.error = '';
+    save(); render();
+    status(b.name + ' is working on “' + t.title + '”…');
+    try {
+      if (app.addMsg) app.addMsg('user', '[BOT OPS · ' + b.name + '] ' + t.prompt);
+      if (app.history) app.history.push({ role: 'user', content: t.prompt });
+      if (app.saveMemory) app.saveMemory();
+      if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+    } catch (e) {}
+    var messages = [app.SYSTEM_MSG, { role: 'system', content: botSystem(b) }, { role: 'user', content: t.prompt }];
+    var useRunner = !!state.runnerUrl;
+    var url = useRunner ? state.runnerUrl : app.PROXY_URL;
+    var headers = useRunner ? { 'Content-Type': 'application/json' } : window.voidaiWorkerHeaders(app.VOIDAI_KEY);
+    var body = useRunner
+      ? { kind: 'voidai-bot-task', bot: { name: b.name, role: b.role, mode: b.mode, memory: b.memory || '' }, task: { id: t.id, title: t.title, prompt: t.prompt }, messages: messages }
+      : { messages: messages, mode: b.mode || 'fast', max_tokens: 4096, temperature: 0.5, user_id: app.currentUserId ? app.currentUserId() : undefined };
+    postJson(url, body, headers, 90000, 1).then(function(data) {
+      if (data && data.error) throw new Error(data.error.message || 'API error');
+      var reply = '';
+      if (useRunner) reply = data.output || data.result || data.reply || '';
+      if (!reply && data && data.choices && data.choices[0] && data.choices[0].message) reply = data.choices[0].message.content || '';
+      if (!reply || !String(reply).trim()) throw new Error('empty response from teammate');
+      t.status = 'done';
+      t.result = String(reply).slice(0, 12000);
+      t.finished = Date.now();
+      b.memory = trimMemory(String(b.memory || '') + '\n[' + stamp() + '] ' + t.title + ': ' + String(reply).slice(0, 500));
+      save(); render();
+      try {
+        if (app.addMsg) app.addMsg('assistant', '**' + b.name + ' · BOT OPS**\n' + String(reply));
+        if (app.history) app.history.push({ role: 'assistant', content: String(reply) });
+        if (app.saveMemory) app.saveMemory();
+        if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+      } catch (e) {}
+      status(b.name + ' completed “' + t.title + '”.');
+    }).catch(function(err) {
+      t.status = 'error';
+      t.error = (err && err.message) || String(err);
+      t.finished = Date.now();
+      save(); render();
+      status(b.name + ' failed: ' + t.error, true);
+    });
+  }
+
+  function addRoutineFromForm() {
+    var botId = bo('bo-routine-bot').value;
+    var name = (bo('bo-routine-name').value || '').trim() || 'Routine';
+    var prompt = (bo('bo-routine-prompt').value || '').trim();
+    var every = Math.max(1, Math.min(10080, Number(bo('bo-routine-every').value) || 60));
+    var approval = !!bo('bo-routine-approval').checked;
+    if (!prompt) { status('Routine prompt is required.', true); return; }
+    if (state.routines.length >= 20) { status('Limit is 20 routines.', true); return; }
+    state.routines.push({ id: uid(), botId: botId, name: name.slice(0, 60), prompt: prompt.slice(0, 12000), everyMin: every, approval: approval, enabled: true, lastRun: Date.now(), created: Date.now() });
+    save();
+    bo('bo-routine-name').value = '';
+    bo('bo-routine-prompt').value = '';
+    render();
+    status('Routine added. It will run while BOT OPS is open.');
+  }
+
+  function toggleRoutine(id) {
+    for (var i = 0; i < state.routines.length; i++) {
+      if (state.routines[i].id === id) state.routines[i].enabled = !state.routines[i].enabled;
+    }
+    save(); render();
+  }
+
+  function deleteRoutine(id) {
+    state.routines = state.routines.filter(function(r) { return r.id !== id; });
+    save(); render();
+  }
+
+  function runRoutineNow(id) {
+    for (var i = 0; i < state.routines.length; i++) {
+      var r = state.routines[i];
+      if (r.id !== id) continue;
+      r.lastRun = Date.now();
+      var t = addTask(r.botId, r.name, r.prompt, r.approval ? 'pending' : 'queued');
+      if (!r.approval) runTask(t.id);
+      else status('Routine queued for approval.');
+      save(); render();
+      return;
+    }
+  }
+
+  function tickRoutines() {
+    if (!state.routines.length) return;
+    var now = Date.now();
+    var changed = false;
+    state.routines.forEach(function(r) {
+      if (!r.enabled) return;
+      var every = Math.max(1, Number(r.everyMin) || 60) * 60000;
+      if (now - (Number(r.lastRun) || 0) < every) return;
+      r.lastRun = now;
+      var t = addTask(r.botId, r.name, r.prompt, r.approval ? 'pending' : 'queued');
+      if (!r.approval) runTask(t.id);
+      changed = true;
+    });
+    if (changed) { save(); render(); }
+  }
+
+  function addSkillFromForm() {
+    var name = (bo('bo-skill-name').value || '').trim();
+    var prompt = (bo('bo-skill-prompt').value || '').trim();
+    if (!name || !prompt) { status('Skill name and instruction are required.', true); return; }
+    if (state.skills.length >= 30) { status('Limit is 30 skills.', true); return; }
+    state.skills.push({ id: uid(), name: name.slice(0, 60), prompt: prompt.slice(0, 12000) });
+    save();
+    bo('bo-skill-name').value = '';
+    bo('bo-skill-prompt').value = '';
+    render();
+    status('Skill saved: ' + name);
+  }
+
+  function runSkill(id) {
+    var skill = null;
+    for (var i = 0; i < state.skills.length; i++) if (state.skills[i].id === id) skill = state.skills[i];
+    if (!skill) return;
+    var botId = bo('bo-task-bot') ? bo('bo-task-bot').value : (state.bots[0] && state.bots[0].id);
+    var t = addTask(botId, skill.name, skill.prompt, 'queued');
+    setTab('tasks');
+    runTask(t.id);
+  }
+
+  function deleteSkill(id) {
+    state.skills = state.skills.filter(function(s) { return s.id !== id; });
+    save(); render();
+  }
+
+  function saveRunner() {
+    var url = (bo('bo-runner-url').value || '').trim();
+    if (url && !/^https:\/\//i.test(url)) { status('Runner URL must use HTTPS.', true); return; }
+    state.runnerUrl = url;
+    save(); render();
+    status(url ? 'Custom runner saved.' : 'Using the existing VOIDAI Worker.');
+  }
+  function clearRunner() {
+    state.runnerUrl = '';
+    save(); render();
+    status('Custom runner cleared. Using the existing VOIDAI Worker.');
+  }
+
+  function exportData() {
+    try {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'voidai-bot-ops-' + Date.now() + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function() { a.remove(); try { URL.revokeObjectURL(url); } catch (e) {} }, 700);
+      status('BOT OPS export started.');
+    } catch (e) { status('Export failed: ' + (e.message || e), true); }
+  }
+
+  function importData(e) {
+    var file = e && e.target && e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      try {
+        var data = JSON.parse(String(reader.result || '{}'));
+        if (!data || typeof data !== 'object') throw new Error('invalid JSON');
+        ['bots', 'tasks', 'routines', 'skills'].forEach(function(k) { if (!Array.isArray(data[k])) data[k] = []; });
+        data.runnerUrl = typeof data.runnerUrl === 'string' ? data.runnerUrl : '';
+        if (!data.bots.length) data.bots = defaultState().bots;
+        state = data;
+        if (window.voidaiBotOps) window.voidaiBotOps.state = state;
+        save(); render();
+        status('BOT OPS import complete.');
+      } catch (err) { status('Import failed: ' + (err.message || err), true); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  function open(tab) {
+    buildModal();
+    if (tab) activeTab = tab;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    setTab(activeTab || 'bots');
+    render();
+    status('BOT OPS ready. Routines run while this app is open; set a runner URL for persistent execution.');
+    if (window.voidaiToolOpened) window.voidaiToolOpened('botops', true);
+  }
+  function close() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (window.voidaiToolClosed) window.voidaiToolClosed('botops');
+  }
+
+  window.voidaiOpenBotOps = open;
+  window.voidaiCloseBotOps = close;
+  window.voidaiBotOps = {
+    state: state,
+    open: open,
+    close: close,
+    runTask: runTask,
+    tick: tickRoutines,
+    addTask: addTask
+  };
+  tickTimer = setInterval(tickRoutines, 30000);
+  window.addEventListener('beforeunload', function() { if (tickTimer) clearInterval(tickTimer); });
 })();
 </script>
 
@@ -2900,6 +3624,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   var LOCAL_THREE = (document.getElementById('three-local') || {}).textContent || '';
   var GL = { open: false, runId: 0, timer: 0, watchdog: 0, lastBeat: 0, template: 'orbit', dim: 3, bound: false, cel: false, wire: false };
 
+  function glFetch(url, opts, timeoutMs) {
+    var controller = null;
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      opts.signal = controller.signal;
+    }
+    var timer = 0;
+    var timeout = new Promise(function(_, reject) {
+      timer = setTimeout(function() {
+        try { if (controller) controller.abort(); } catch (e) {}
+        reject(new Error('builder request timed out after ' + Math.round((timeoutMs || 60000) / 1000) + 's'));
+      }, timeoutMs || 60000);
+    });
+    return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+      clearTimeout(timer);
+      return res;
+    }, function(err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
   var LABELS = {
     orbit: 'ORBIT / N-BODY',
     wave: 'WAVE SURFACE',
@@ -3523,9 +4269,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     el('gl-template').value = cfg.key;
     setGLDimActive(dim);
     setStatus('VOIDAI is building “' + request + '” in ' + dim + 'D…', true);
-    fetch(app.PROXY_URL, {
+    glFetch(app.PROXY_URL, {
       method: 'POST',
-      headers: voidaiWorkerHeaders(app.VOIDAI_KEY),
+      headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
       body: JSON.stringify({
         mode: 'builder',
         max_tokens: 4096,
@@ -3535,7 +4281,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           content: 'You are the VOIDAI BUILDER. Write a self-contained Three.js scene body that runs inside a sandboxed iframe. ' + dimRule + ' Globals already exist: THREE, scene, camera, renderer, window.update. Do NOT import Three.js, do NOT create scene/camera/renderer, and do NOT append a canvas. Define window.update = function(t) { ... } for animation. Give each object a position, velocity, and deterministic seed; include gravity, collisions, or constraints where relevant; keep loops bounded. Use only local geometry, materials, and math. Do not use imports, fetch, XMLHttpRequest, WebSocket, storage, cookies, eval, new Function, or external assets. Keep every object inside a 300-unit cube; put the camera outside all geometry and start it around (0, 55, 170) looking at (0, 18, 0); a ground plane no larger than 300x300; keep the scene clearly visible. Return ONLY raw JavaScript, no markdown, under 6000 characters. Build request: ' + request
         }]
       })
-    }).then(function(r) {
+    }, 60000).then(function(r) {
       return r.text().then(function(raw) {
         var d = null;
         try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
@@ -3824,7 +4570,7 @@ function voidaiCloudApi(path, payload) {
   }
   var options = {
     method: 'POST',
-    headers: voidaiWorkerHeaders(app.VOIDAI_KEY),
+    headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
     body: JSON.stringify(payload || {})
   };
   if (controller) options.signal = controller.signal;
@@ -4373,7 +5119,7 @@ function voidaiSendImage(dataUrl, fname, promptOverride, onReply) {
 
   fetch(app.PROXY_URL + '/vision', {
     method: 'POST',
-    headers: voidaiWorkerHeaders(app.VOIDAI_KEY),
+    headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
     body: JSON.stringify({
       image: dataUrl,
       prompt: 'You are VOIDAI, the PHB Human Agent v2: a warm, direct, curious companion with a female she/her, age-20 perspective. Stay non-romantic and non-clinical. Use the image and answer the user in VOIDAI voice. '
@@ -4657,7 +5403,7 @@ voidaiReassertSidebar();
     window.voidaiBot = !!state.bot;
     if (announce) {
       var text = state.bot
-        ? '**VOIDAI BOT online.**\n11 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, and Protein Studio are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, or `/sync`.'
+        ? '**VOIDAI BOT online.**\n11 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, Protein Studio, and BOT OPS are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, `/sync`, or open BOT OPS for teammates, tasks, routines, and approvals.'
         : '**VOIDAI BOT off.**\nNormal chat is still available.';
       addMsg('assistant', text);
       if (app.history) app.history.push({ role: 'assistant', content: text });
@@ -4881,6 +5627,7 @@ voidaiReassertSidebar();
     tools.id = 'voidai-astra-tools';
     tools.innerHTML = '<select id="voidai-mode-chip" aria-label="Reasoning mode">' + modeOptionsHtml() + '</select>' +
       '<button type="button" data-va-tool="bot" aria-pressed="false" title="VOIDAI BOT: chat, research, images, vision, voice">VOIDAI BOT</button>' +
+      '<button type="button" data-va-tool="botops" title="Multi-teammate roster, tasks, routines, skills, and approvals">BOT OPS</button>' +
       '<select id="voidai-voice-chip" aria-label="AI voice"><option value="">VOICE: AUTO</option></select>' +
       '<button type="button" data-va-tool="builder" aria-pressed="false">BUILDER/SIM</button>' +
       '<button type="button" data-va-tool="images" aria-pressed="false">IMAGES</button>' +
@@ -4903,7 +5650,7 @@ voidaiReassertSidebar();
     cap.innerHTML = '<div class="va-panel">' +
       '<div class="va-head"><div><div class="va-kicker">VOIDAI ASTRA</div><div class="va-title">CAPABILITIES</div></div><button type="button" class="va-close" data-va-close="cap">CLOSE</button></div>' +
       '<div class="va-body">' +
-        '<p class="va-lede">Builder/Simulator tab for code, live preview, object physics, and 3D/4D/5D scenes; separate Image and Protein Studio tabs; gallery photo vision and two-way voice; 11 reasoning modes; PHB Human Agent v2; persistent memory; and every Worker tool. Protein Studio uses model reasoning and local WebGL only, not a specialized biology model. Provider keys stay server-side; this panel never displays a secret.</p>' +
+        '<p class="va-lede">Builder/Simulator tab for code, live preview, object physics, and 3D/4D/5D scenes; separate Image and Protein Studio tabs; BOT OPS for teammates, tasks, routines, skills, and approvals; gallery photo vision and two-way voice; 11 reasoning modes; PHB Human Agent v2; persistent memory; and every Worker tool. Protein Studio uses model reasoning and local WebGL only, not a specialized biology model. Provider keys stay server-side; this panel never displays a secret.</p>' +
         '<h3>REASONING MODES (11)</h3><div class="va-grid" id="va-modes">' + modeButtonsHtml() + '</div>' +
         '<h3>AI VOICE</h3><div class="va-actions">' +
           '<select id="va-voice-select" class="va-select" aria-label="AI voice"><option value="">System default</option></select>' +
@@ -4918,6 +5665,7 @@ voidaiReassertSidebar();
         '<div class="va-note">On-device speech recognition works automatically when you tap VOICE or LISTEN. The Whisper URL is optional: set it only if you want recorded audio sent to your own Whisper service instead.</div>' +
         '<h3>ASTRA ACTIONS</h3><div class="va-actions">' +
           '<button type="button" data-va-action="bot">VOIDAI BOT: OFF</button>' +
+          '<button type="button" data-va-action="botops">BOT OPS</button>' +
           '<button type="button" data-va-action="builder">BUILDER/SIM</button>' +
           '<button type="button" data-va-action="images">IMAGE MAKER</button>' +
           '<button type="button" data-va-action="protein">PROTEIN STUDIO</button>' +
@@ -4929,7 +5677,7 @@ voidaiReassertSidebar();
         '</div>' +
         '<h3>AI ROUTING</h3><pre class="va-pre" id="va-routing">PRIMARY: openai/gpt-oss-120b via Groq\nFALLBACKS: OpenRouter, Gemini\nVISION: Groq → OpenRouter → Gemini → Workers AI fallback\nCONSENSUS: multi-model adjudication in deep mode</pre>' +
         '<h3>PHB PERSONA</h3><div class="va-note" id="va-phb">Human Agent v2: six layers (coherence, reflex, working, circuit, intent, narrative), five circuits (curiosity, focus, openness, rigor, creativity), female she/her, 20-year-old perspective, casual-precise, steady and warm, non-romantic. Full system prompt remains in the Worker; this client does not rewrite it.</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -5007,6 +5755,7 @@ voidaiReassertSidebar();
 
   function runTool(name) {
     if (name === 'bot') return toggleBot();
+    if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -5022,6 +5771,7 @@ voidaiReassertSidebar();
 
   function runAction(name) {
     if (name === 'bot') return toggleBot();
+    if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -5666,7 +6416,7 @@ voidaiReassertSidebar();
     var statusEl = document.getElementById('va-cap-status');
     var routingEl = document.getElementById('va-routing');
     if (statusEl) statusEl.textContent = 'Loading Worker capabilities…';
-    fetch(app.PROXY_URL + '/capabilities', { headers: voidaiWorkerHeaders(app.VOIDAI_KEY) })
+    fetch(app.PROXY_URL + '/capabilities', { headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY) })
       .then(function (r) {
         return r.text().then(function (raw) {
           var d = null;
@@ -5779,7 +6529,7 @@ voidaiReassertSidebar();
     imgStatus('Generating with ' + body.model + ' at ' + width + '×' + height + '…', false);
     fetch(app.PROXY_URL + '/image', {
       method: 'POST',
-      headers: voidaiWorkerHeaders(app.VOIDAI_KEY),
+      headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
       body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) {
@@ -5873,6 +6623,27 @@ voidaiReassertSidebar();
       if (!n) return;
       n.textContent = text || '';
       n.className = isError ? 'error' : '';
+    }
+    function pfetch(url, opts, timeoutMs) {
+      var controller = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        opts.signal = controller.signal;
+      }
+      var timer = 0;
+      var timeout = new Promise(function(_, reject) {
+        timer = setTimeout(function() {
+          try { if (controller) controller.abort(); } catch (e) {}
+          reject(new Error('protein request timed out after ' + Math.round((timeoutMs || 60000) / 1000) + 's'));
+        }, timeoutMs || 60000);
+      });
+      return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+        clearTimeout(timer);
+        return res;
+      }, function(err) {
+        clearTimeout(timer);
+        throw err;
+      });
     }
     function pesc(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -6096,11 +6867,11 @@ voidaiReassertSidebar();
       pstatus('Reasoning over sequence and topology. No specialized biology model is called…', false);
       var attempt = 0;
       function request() {
-        return fetch(app.PROXY_URL + '/protein/design-llm', {
+        return pfetch(app.PROXY_URL + '/protein/design-llm', {
           method: 'POST',
-          headers: voidaiWorkerHeaders(app.VOIDAI_KEY),
+          headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
           body: JSON.stringify(body)
-        }).then(function (r) {
+        }, 60000).then(function (r) {
           return r.text().then(function (raw) {
             var d = null;
             try { d = raw ? JSON.parse(raw) : null; } catch (e) {}

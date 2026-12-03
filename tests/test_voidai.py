@@ -789,6 +789,34 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("requestedMode = 'research'", html)
         self.assertIn("botParam = new URLSearchParams", html)
 
+    def test_helper_scopes_share_worker_headers_and_timeouts(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn("window.voidaiWorkerHeaders = voidaiWorkerHeaders;", html)
+        self.assertIn("workerHeaders: voidaiWorkerHeaders", html)
+        self.assertIn("function glFetch(url, opts, timeoutMs)", html)
+        self.assertIn("function pfetch(url, opts, timeoutMs)", html)
+        self.assertIn("protein request timed out", html)
+        self.assertIn("builder request timed out", html)
+        self.assertIn("return pfetch(app.PROXY_URL + '/protein/design-llm'", html)
+        self.assertIn("glFetch(app.PROXY_URL", html)
+
+    def test_bot_ops_surface_is_wired_in_both_bot_packages(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn('data-va-tool="botops"', html)
+        self.assertIn("BOT OPS", html)
+        self.assertIn("voidai_botops_v1", html)
+        self.assertIn("window.voidaiOpenBotOps = open;", html)
+        self.assertIn("window.voidaiBotOps = {", html)
+        self.assertIn("var botOpsCmd = text.match", html)
+        self.assertIn("var botOpsTab", html)
+        for marker in ("ADD TEAMMATE", "QUEUE TASK", "ADD ROUTINE",
+                       "SAVE SKILL", "APPROVE + RUN", "PERSISTENT RUNNER"):
+            self.assertIn(marker, html)
+        self.assertIn("state.runnerUrl", html)
+        self.assertIn("tickRoutines", html)
+
     def test_standalone_bot_packages_are_separate(self):
         gradle = open(os.path.join(ROOT, "android-app", "bot-app", "build.gradle"),
                       encoding="utf-8").read()
@@ -1335,6 +1363,7 @@ class FeatureSurfaceTests(unittest.TestCase):
             "PHB memory",
             "Builder/Simulator",
             "Protein Studio",
+            "BOT OPS",
             "Separate packages",
         ):
             self.assertIn(expected, names)

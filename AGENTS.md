@@ -68,6 +68,23 @@ VOIDAI has five runtime surfaces:
 - WKWebView's `runOpenPanelWith` delegate is iOS 18.4+. On older iOS, the built-in
   file input handles images; do not remove the availability guard.
 
+## BOT OPS (web UI)
+
+- The shared `index.html` includes a BOT OPS panel after the main app IIFE. It is
+  available from `data-va-tool="botops"` and `/botops`.
+- State lives in localStorage key `voidai_botops_v1`: teammates, tasks, routines,
+  skills, and an optional HTTPS runner URL. Never store provider keys, the
+  Worker gate key, Supabase tokens, or connector credentials there.
+- Tasks call the existing Worker chat route with the teammate system message.
+  If `state.runnerUrl` is set, tasks POST `{kind, bot, task, messages}` to the
+  runner and expect `{ok, output}`.
+- Routines tick every 30 seconds while the app is open. Do not claim 24/7
+  execution, a hosted cloud desktop, browser control, or app sign-ins without a
+  runner.
+- Keep the helper-scope bridge `window.voidaiWorkerHeaders = voidaiWorkerHeaders`
+  working. Builder, Image Maker, Protein Studio, and capabilities run in later
+  IIFEs and must use the global header builder.
+
 ## Astra layer (web UI)
 
 - `index.html` appends a self-contained Astra script after the main app IIFE. It
@@ -278,7 +295,7 @@ does not prove persistence.
 - Version 0.6.3 adds standalone VOIDAI BOT packages for Android (`com.voidai.bot`), iOS (`com.voidai.bot`), and desktop, while keeping the original VOIDAI packages.
 - Version 0.6.4 adds the shared `voidai.features` manifest, `/features` in the app, desktop, and CLI, conversation search and Markdown export, retry, and retry-on-empty 204 handling.
 - Release `v1.7.18` publishes both VOIDAI and standalone VOIDAI BOT APKs, unsigned IPAs, and desktop archives. Linux desktop builds run on Ubuntu 22.04 so they require glibc 2.35 or newer.
-- Release `v1.7.19` ships the synchronized feature surface and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
+- Release `v1.7.20` ships the synchronized feature surface, fixes Protein Studio and Builder AI calls that were outside the main IIFE scope, adds BOT OPS to the shared mobile/iOS UI, and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
 
 ## Shared feature surface
 

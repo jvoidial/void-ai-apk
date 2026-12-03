@@ -16,6 +16,7 @@ FEATURES = (
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
+    ("BOT OPS", "multi-teammate roster, task queue, routines, skills, approvals, connector status, and an optional HTTPS runner"),
     ("Everyday tools", "weather, time, units, Wikipedia, search, and conversions"),
     ("Separate packages", "VOIDAI and VOIDAI BOT APK, unsigned IPA, and desktop apps"),
 )
@@ -25,6 +26,7 @@ NOT_INCLUDED = (
     "Live X/Twitter timeline search",
     "Image editing or inpainting",
     "Projects, team workspaces, or collaboration",
+    "Hosted cloud desktop or app sign-ins (BOT OPS provides an HTTPS runner hook instead)",
 )
 
 

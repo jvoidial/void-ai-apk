@@ -230,7 +230,7 @@ def verify_source(path: Path, check: Check) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", help="directory containing release assets")
-    parser.add_argument("--version", required=True, help="release version, e.g. 1.7.19")
+    parser.add_argument("--version", required=True, help="release version, e.g. 1.7.20")
     parser.add_argument("--sdk-version", default="0.6.4", help="Python SDK version")
     args = parser.parse_args()
 

@@ -8,6 +8,11 @@ on:
       - 'android-app/app/src/main/assets/index.html'
       - '.github/workflows/ios-unsigned.yml'
   workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -44,3 +49,19 @@ jobs:
           name: voidai-ipas
           path: ios-app/build/*.ipa
           if-no-files-found: error
+
+      - name: Attach IPAs to release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          version="${tag#v}"
+          main="VOID-AI-Odyssey-${version}-unsigned.ipa"
+          bot="VOID-AI-BOT-${version}-unsigned.ipa"
+          cp ios-app/build/VOIDAI-unsigned.ipa "$main"
+          cp ios-app/build/VOIDAI-BOT-unsigned.ipa "$bot"
+          shasum -a 256 "$main" > "$main.sha256"
+          shasum -a 256 "$bot" > "$bot.sha256"
+          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" --clobber

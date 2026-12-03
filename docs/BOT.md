@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.7.19-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.7.19-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.7.20-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.7.20-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -40,6 +40,37 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/new` | Start a fresh BOT session |
 
 The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode. See [FEATURES.md](FEATURES.md) for the full matrix and the explicit Grok-style scope.
+
+## BOT OPS
+
+BOT OPS is the operations surface in the shared mobile/iOS UI. Open it from the
+**BOT OPS** toolbar button or type `/botops`. It adds:
+
+- **Teammates** — up to 8 specialists, each with a role, mode, and bounded local
+  memory.
+- **Tasks** — queue work, run it through the existing Worker chat route, copy or
+  retry the result, and keep the output in the task list.
+- **Approvals** — mark a task or routine as requiring approval; it waits for
+  **APPROVE + RUN**.
+- **Routines** — repeat a prompt every 1–10080 minutes while the app is open.
+  The scheduler ticks every 30 seconds.
+- **Skills** — save repeatable instructions and run them on the selected
+  teammate.
+- **Connectors** — status for Slack, Notion, Google Drive, Microsoft Teams,
+  email, calendar, and MCP/HTTP. Credentials stay server-side; BOT OPS never
+  stores them.
+- **Runner** — optional HTTPS endpoint for persistent execution. The POST body
+  is `{kind, bot, task, messages}`; the runner must return `{ok, output}`.
+- **Export/import** — back up or restore the BOT OPS state as JSON.
+
+BOT OPS state is stored under the `voidai_botops_v1` localStorage key in the
+mobile/iOS web surface. It contains teammate names, roles, memories, tasks,
+routines, skills, and the optional runner URL. It never contains provider keys,
+the Worker gate key, or Supabase tokens.
+
+Routines are foreground-only unless a runner is configured. The app does not
+claim a hosted cloud desktop, browser control, or app sign-ins. Those require a
+runner that performs and confirms the action.
 
 ## Install and run
 
