@@ -96,6 +96,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
-            desktop/dist/*.tar.gz desktop/dist/*.zip desktop/dist/*.sha256 \
-            --clobber
+          shopt -s nullglob
+          files=(desktop/dist/*.tar.gz desktop/dist/*.zip desktop/dist/*.sha256)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no desktop release assets found" >&2
+            exit 1
+          fi
+          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" --clobber
