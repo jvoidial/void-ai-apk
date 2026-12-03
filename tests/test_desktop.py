@@ -108,29 +108,24 @@ class DesktopTests(unittest.TestCase):
                     gate_key="gate-secret",
                     supabase_token="supabase-secret",
                     model="test-model",
-                    grok_key="xai-secret",
-                    grok_model="grok-4",
                 )
                 status = settings.status()
                 self.assertTrue(status["gate_key_set"])
                 self.assertTrue(status["supabase_token_set"])
-                self.assertTrue(status["grok_key_set"])
-                self.assertEqual(status["grok_model"], "grok-4")
                 self.assertNotIn("gate-secret", json.dumps(status))
-                self.assertNotIn("xai-secret", json.dumps(status))
                 mode = stat.S_IMODE(os.stat(path).st_mode)
                 self.assertEqual(mode, 0o600)
 
-    def test_grok_bot_uses_openai_protocol(self):
+    def test_openai_bot_omits_worker_fields(self):
         client = VoidAIClient(
-            base_url=self.base_url + "/v1", api_key="xai-secret",
-            model="grok-test", protocol="openai",
+            base_url=self.base_url + "/v1", api_key="provider-secret",
+            model="test-model", protocol="openai",
         )
         bot = VoidBot(client, mode="research", user_id="alice")
         self.assertEqual(bot.ask("hello").text, "bot reply")
         request = BotWorker.requests[-1]
         self.assertEqual(request["path"], "/v1/chat/completions")
-        self.assertEqual(request["body"]["model"], "grok-test")
+        self.assertEqual(request["body"]["model"], "test-model")
         self.assertNotIn("mode", request["body"])
         self.assertNotIn("user_id", request["body"])
 
@@ -151,7 +146,6 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(data["name"], "voidai-desktop")
         self.assertEqual(data["sdk_version"], "0.5.1")
         self.assertIn("connection", data)
-        self.assertIn("grok", data)
         self.assertIn("tray", data)
 
     def test_hotkey_normalization(self):

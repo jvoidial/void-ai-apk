@@ -27,7 +27,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 - Optional Whisper listening — record a clip and send it to a local Whisper service (see `local-media/README.md`)
 - Eleven modes — fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/simulator
 - Conversation history — saved chats, switch, delete, restore after reload, clear, and per-turn persistence including errors and tool commands
-- Windows/Linux/macOS tray client — native popup chat, global hotkey, all modes, a live-research bot toggle, and an optional Grok bot
+- Windows/Linux/macOS tray client — native popup chat, global hotkey, all modes, and the VOIDAI BOT research toggle
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - PHB layers — coherence, reflex, working, circuit, intent, narrative
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
@@ -122,8 +122,6 @@ Environment:
 | `OPENAI_API_KEY` (or `VOIDAI_GPT_KEY`) | model key |
 | `OPENAI_BASE_URL` | any OpenAI-compatible endpoint (default `https://api.openai.com/v1`; localhost endpoints work without a key) |
 | `OPENAI_MODEL` | model name (default `gpt-4o-mini`) |
-| `XAI_API_KEY` | optional Grok bot key (desktop `GROK` toggle) |
-| `VOIDAI_GROK_MODEL` | Grok model (default `grok-4`) |
 | `VOIDAI_USER` | default user id (default: OS user) |
 | `VOIDAI_MODE` | default answer mode (default `fast`) |
 | `VOIDAI_HOME` | data directory (default `~/.local/share/voidai`) |
@@ -170,8 +168,8 @@ Run the tests:
 
 `voidai-desktop` is a Windows/Linux/macOS tray client that reuses the same
 Worker and PHB modes as the mobile apps. It lives in the tray, opens with
-`Ctrl+Shift+Space` (`Cmd+Shift+Space` on macOS), has a `BOT` toggle for live
-research with sources, and a `GROK` toggle for a direct xAI bot.
+`Ctrl+Shift+Space` (`Cmd+Shift+Space` on macOS), and has a `VOIDAI BOT` toggle
+for live research with sources.
 
 ```sh
 python3 -m pip install -e '.[desktop]'

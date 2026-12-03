@@ -23,7 +23,6 @@ RULES = {
     "groq-key": re.compile(rb"\bgsk_[A-Za-z0-9]{20,}"),
     "openai-key": re.compile(rb"\bsk-(?:proj-|svcacct-|admin-|ant-|[A-Za-z0-9])[A-Za-z0-9_-]{20,}"),
     "openrouter-key": re.compile(rb"\bsk-or-v1-[A-Za-z0-9]{20,}"),
-    "xai-key": re.compile(rb"\bxai-[A-Za-z0-9]{20,}"),
     "google-api-key": re.compile(rb"\bAIza[0-9A-Za-z_-]{35}"),
     "aws-access-key": re.compile(rb"\bAKIA[0-9A-Z]{16}"),
     "slack-token": re.compile(rb"\bxox[baprs]-[A-Za-z0-9-]{10,}"),

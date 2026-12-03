@@ -273,7 +273,7 @@ does not prove persistence.
   only keeps a bounded in-memory history for the remote REPL.
 - Version 0.3.0 added the SDK. Tests are in `tests/test_sdk.py`.
 - Version 0.5.0 added `VoidBot`, `voidai bot`, and the desktop tray client.
-- Version 0.5.1 adds the optional Grok bot and macOS desktop build support.
+- Version 0.5.1 adds the VOIDAI BOT label and macOS desktop build support.
 
 ## Grouped CLI (0.4.0)
 
@@ -293,14 +293,13 @@ does not prove persistence.
 
 - `python-src/voidai_desktop/` is the Windows/Linux/macOS tray client. It reuses
   `VoidAIClient.from_config()` and the same 0600 config; never bundle a gate key,
-  Supabase token, Grok key, or provider key into the executable.
+  Supabase token, or provider key into the executable.
 - `python-src/voidai/bot.py` is the shared bounded bot session. The Worker owns
   the system prompt; do not inject a second one or add a new PHB mode.
-- The desktop `BOT` toggle selects `research` and renders `result.sources`.
-  Keep it aligned with `voidai bot --mode research`.
-- The desktop `GROK` toggle uses a direct xAI OpenAI-compatible client from
-  `config.grok_key()` / `XAI_API_KEY`. It must not route through or alter the
-  Worker. Worker-only `mode` and `user_id` fields are omitted for OpenAI/xAI.
+- The desktop `VOIDAI BOT` toggle selects `research` and renders
+  `result.sources`. Keep it aligned with `voidai bot --mode research`.
+- Worker-only `mode` and `user_id` fields are omitted on the OpenAI-compatible
+  SDK path so strict providers accept the request.
 - Global hotkeys use `pynput` and may be unavailable on Wayland or blocked by
   macOS Accessibility/Input Monitoring permissions. Tray/hotkey failures must
   be non-fatal; the window and `--show` still work.

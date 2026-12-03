@@ -7,11 +7,10 @@ from .paths import asset_path
 
 
 class Tray:
-    def __init__(self, on_show, on_new, on_bot, on_settings, on_quit, on_grok=None):
+    def __init__(self, on_show, on_new, on_bot, on_settings, on_quit):
         self.on_show = on_show
         self.on_new = on_new
         self.on_bot = on_bot
-        self.on_grok = on_grok
         self.on_settings = on_settings
         self.on_quit = on_quit
         self.icon = None
@@ -39,10 +38,8 @@ class Tray:
             items = [
                 pystray.MenuItem("Summon VOIDAI", lambda: self.on_show(), default=True),
                 pystray.MenuItem("New chat", lambda: self.on_new()),
-                pystray.MenuItem("VOIDAI Bot", lambda: self.on_bot()),
+                pystray.MenuItem("VOIDAI BOT", lambda: self.on_bot()),
             ]
-            if self.on_grok is not None:
-                items.append(pystray.MenuItem("Grok Bot", lambda: self.on_grok()))
             items.extend([
                 pystray.MenuItem("Settings", lambda: self.on_settings()),
                 pystray.Menu.SEPARATOR,

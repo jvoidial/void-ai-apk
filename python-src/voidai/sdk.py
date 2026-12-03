@@ -59,7 +59,7 @@ class ChatResource(_Resource):
             "temperature": float(temperature),
         }
         # `mode` and `user_id` are VOIDAI Worker extensions; strict
-        # OpenAI-compatible providers such as xAI reject unknown fields.
+        # OpenAI-compatible providers reject unknown fields.
         if self._client.protocol == "worker":
             if mode:
                 payload["mode"] = mode

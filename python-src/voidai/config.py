@@ -31,7 +31,6 @@ def _env(*names, default=None):
 
 _SECRET_ENV_NAMES = (
     "OPENAI_API_KEY", "VOIDAI_GPT_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY",
-    "XAI_API_KEY", "GROK_API_KEY", "VOIDAI_GROK_KEY",
     "GEMINI_API_KEY", "TAVILY_API_KEY", "PROTEIN_DESIGN_KEY",
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
     "VOIDAI_SERVER_TOKEN", "VOIDAI_BACKEND_TOKEN", "VOIDAI_TOKEN",
@@ -103,7 +102,7 @@ def redact(value) -> str:
         secret = os.environ.get(name)
         if secret and len(secret) >= 8:
             text = text.replace(secret, "[redacted]")
-    for key in ("gate_key", "supabase_token", "grok_key"):
+    for key in ("gate_key", "supabase_token"):
         secret = load_config().get(key)
         if isinstance(secret, str) and len(secret) >= 8:
             text = text.replace(secret, "[redacted]")
@@ -194,19 +193,6 @@ def base_url() -> str:
 
 def model() -> str:
     return config_value("model", "OPENAI_MODEL", "VOIDAI_MODEL", default=DEFAULT_MODEL)
-
-
-def grok_key() -> str:
-    return _env("XAI_API_KEY", "GROK_API_KEY", "VOIDAI_GROK_KEY", default="") or config_value("grok_key", default="")
-
-
-def grok_base_url() -> str:
-    return config_value("grok_base_url", "XAI_BASE_URL", "VOIDAI_GROK_BASE_URL",
-                        default="https://api.x.ai/v1")
-
-
-def grok_model() -> str:
-    return config_value("grok_model", "XAI_MODEL", "VOIDAI_GROK_MODEL", default="grok-4")
 
 
 def server_token() -> str:

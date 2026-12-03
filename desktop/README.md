@@ -7,10 +7,10 @@ the APK or IPA builds.
 ## Features
 
 - Lives in the system tray and stays out of the taskbar until summoned.
-- Global hotkey (`Ctrl+Shift+Space`, or `Cmd+Shift+Space` on macOS) opens a compact chat window.
+- Global hotkey (`Ctrl+Shift+Space`, or `Cmd+Shift+Space` on macOS) opens a
+  compact chat window.
 - All eleven PHB modes are available in the mode selector.
-- `BOT` toggles VOIDAI live research mode with source output.
-- `GROK` toggles a direct xAI Grok bot using an optional `XAI_API_KEY`.
+- `VOIDAI BOT` toggles live research mode with source output.
 - Reuses `~/.config/voidai/config.json`; credentials stay in the existing
   `0600` config and are never bundled into the executable.
 - Works with the Cloudflare Worker or an OpenAI-compatible endpoint through the
@@ -59,14 +59,9 @@ Monitoring permission before the global hotkey works.
 
 ## Settings
 
-The gear opens Worker URL, gate key, Supabase access token, model, Grok API key,
-Grok model, hotkey, bot mode, and always-on-top controls. Blank secret fields
-keep the saved value. `CLEAR CREDENTIALS` removes the stored URL and tokens.
-
-The Grok bot is optional and direct: it uses `https://api.x.ai/v1` with the
-`XAI_API_KEY` saved in Settings, or the `XAI_API_KEY` environment variable. It
-does not change the Worker, Supabase, or Cloudflare configuration. Model default
-is `grok-4`; set `grok_model` or `VOIDAI_GROK_MODEL` to override it.
+The gear opens Worker URL, gate key, Supabase access token, model, hotkey,
+VOIDAI BOT mode, and always-on-top controls. Blank secret fields keep the saved
+value. `CLEAR CREDENTIALS` removes the stored URL and tokens.
 
 ## Build a standalone executable
 
@@ -94,8 +89,8 @@ xattr -dr com.apple.quarantine VOIDAI-Desktop.app
 
 ## Security notes
 
-- No provider key is embedded. The app uses the Worker gate, optional Supabase
-  user token, and optional Grok key from the existing `0600` config.
+- No provider key is embedded. The app uses the Worker gate and optional
+  Supabase user token from the existing `0600` config.
 - The desktop app does not add camera, microphone, or file-system capture.
 - The app does not implement post-quantum cryptography. Do not add home-grown
   Kyber/Dilithium code; see `docs/PQC.md` for the vetted-library path.
