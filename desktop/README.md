@@ -26,7 +26,7 @@ Linux needs Tk and the X11 libraries used by the tray and hotkey libraries:
 ```sh
 sudo apt install python3-tk libx11-6 libxext6 libxrender1 libxtst6
 python3 -m pip install -e '.[desktop]'
-voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
 voidai-desktop --show
 ```
 
@@ -34,7 +34,7 @@ Windows uses the Tk runtime included with the official Python installer:
 
 ```powershell
 py -m pip install -e ".[desktop]"
-voidai auth login --worker-url https://your-worker.workers.dev --gate-key $env:VOIDAI_WORKER_KEY
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key $env:VOIDAI_WORKER_KEY
 voidai-desktop --show
 ```
 
@@ -42,7 +42,7 @@ macOS uses the system Tk plus PyObjC for the menu bar and global hotkey:
 
 ```sh
 python3 -m pip install -e '.[desktop]'
-voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
 voidai-desktop --show
 ```
 

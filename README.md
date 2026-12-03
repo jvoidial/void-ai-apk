@@ -10,7 +10,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1) as Windows, Linux, and macOS archives
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/archive/refs/heads/main.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.13/VOID-AI-Odyssey-1.7.13-source.zip)
 
 ## Features
 
@@ -167,13 +167,14 @@ Run the tests:
 ## VOIDAI Desktop
 
 `voidai-desktop` is a Windows/Linux/macOS tray client that reuses the same
-Worker and PHB modes as the mobile apps. It lives in the tray, opens with
+Worker and PHB modes as the mobile apps. It connects to the same Worker endpoint
+as the APK and IPA; set the gate key in Settings or with `voidai auth login`. It lives in the tray, opens with
 `Ctrl+Shift+Space` (`Cmd+Shift+Space` on macOS), and has a `VOIDAI BOT` toggle
 for Grok-like conversation, with optional research sources.
 
 ```sh
 python3 -m pip install -e '.[desktop]'
-voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
 voidai-desktop --show
 ```
 

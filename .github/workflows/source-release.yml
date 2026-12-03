@@ -1,0 +1,36 @@
+name: Attach source archive
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Build source ZIP
+        shell: bash
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          version="${tag#v}"
+          name="VOID-AI-${version}-source.zip"
+          git archive --format=zip --prefix="void-ai-apk-${version}/" -o "$name" HEAD
+          sha256sum "$name" > "$name.sha256"
+
+      - name: Upload source archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.event.release.tag_name }}"
+          version="${tag#v}"
+          name="VOID-AI-${version}-source.zip"
+          gh release upload "$tag" "$name" "$name.sha256" --clobber
