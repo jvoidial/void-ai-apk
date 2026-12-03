@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, config, phb
+from .bot import BOT_MODES, VoidBot
 from .sdk import VoidAIClient, VoidAIError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,7 @@ Project:
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
+  bot [prompt]                      persistent research bot with source output
   health                            GET /health
   capabilities                      GET /capabilities
   diagnose                          GET /diagnose
@@ -115,6 +117,64 @@ def cmd_chat(argv):
     parser.prog = "voidai chat"
     args = parser.parse_args(argv)
     return cli._run_chat(args)
+
+
+def cmd_bot(argv):
+    parser = argparse.ArgumentParser(prog="voidai bot", description="Run the VOIDAI bot session.")
+    parser.add_argument("prompt", nargs="*", help="one-shot prompt; omit for an interactive session")
+    parser.add_argument("--mode", choices=BOT_MODES, default="research")
+    parser.add_argument("--user", default=None)
+    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--max-turns", type=int, default=8)
+    _add_connection(parser, model=True)
+    args = parser.parse_args(argv)
+    try:
+        bot = VoidBot(_client(args), mode=args.mode, user_id=args.user, max_turns=args.max_turns)
+        if args.prompt:
+            result = bot.ask(" ".join(args.prompt), max_tokens=args.max_tokens)
+            payload = {
+                "reply": result.text,
+                "mode": result.mode or args.mode,
+                "model": result.model,
+                "sources": result.sources,
+            }
+            _emit(args, payload, result.text)
+            return 0
+        while True:
+            try:
+                line = input("voidai> ").strip()
+            except EOFError:
+                break
+            if not line:
+                continue
+            if line in ("/exit", "/quit"):
+                break
+            if line == "/reset":
+                bot.reset()
+                print("history cleared")
+                continue
+            if line.startswith("/mode "):
+                try:
+                    bot.set_mode(line.split(None, 1)[1].strip())
+                    print("mode:", bot.mode)
+                except ValueError as exc:
+                    print("error: " + str(exc), file=sys.stderr)
+                continue
+            result = bot.ask(line, max_tokens=args.max_tokens)
+            if args.json:
+                print(json.dumps({"reply": result.text, "mode": result.mode,
+                                  "model": result.model, "sources": result.sources},
+                                 indent=2, sort_keys=True, ensure_ascii=False))
+            else:
+                print(result.text)
+                for source in result.sources:
+                    if isinstance(source, dict) and source.get("url"):
+                        print("  source: " + str(source.get("url")))
+        return 0
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
+    except KeyboardInterrupt:
+        return 130
 
 
 def cmd_health(argv):
@@ -583,6 +643,7 @@ def cmd_help(_argv):
 
 COMMANDS = {
     "chat": cmd_chat,
+    "bot": cmd_bot,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,

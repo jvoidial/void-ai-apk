@@ -8,7 +8,8 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
-- **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml) and [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml) workflows
+- **VOIDAI Desktop (Windows/Linux)** — tray client attached to releases as `VOIDAI-Desktop-windows-x86_64.zip` and `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/archive/refs/heads/main.zip)
 
 ## Features
@@ -26,6 +27,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 - Optional Whisper listening — record a clip and send it to a local Whisper service (see `local-media/README.md`)
 - Eleven modes — fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/simulator
 - Conversation history — saved chats, switch, delete, restore after reload, clear, and per-turn persistence including errors and tool commands
+- Windows/Linux tray client — native popup chat, global hotkey, all modes, and a live-research bot toggle
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - PHB layers — coherence, reflex, working, circuit, intent, narrative
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
@@ -78,6 +80,7 @@ commands.
     voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
     voidai health
     voidai chat "explain quicksort"
+    voidai bot "summarize today's AI news"
     voidai doctor
 
 Command groups:
@@ -145,7 +148,10 @@ print(client.conversations.list())
 ```
 
 See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
-[docs/CLI.md](docs/CLI.md) for the full command reference.
+[docs/CLI.md](docs/CLI.md) for the full command reference. The desktop client is
+documented in [desktop/README.md](desktop/README.md). Post-quantum work is
+tracked honestly in [docs/PQC.md](docs/PQC.md); no PQC primitive is claimed or
+implemented yet.
 
 HTTP server (standard library, CORS enabled):
 
@@ -157,6 +163,23 @@ HTTP server (standard library, CORS enabled):
 Run the tests:
 
     python3 -m unittest discover -s tests -v
+
+## VOIDAI Desktop
+
+`voidai-desktop` is a Windows/Linux system-tray client that reuses the same
+Worker and PHB modes as the mobile apps. It lives in the tray, opens with
+`Ctrl+Shift+Space`, and has a `BOT` toggle for live research with sources.
+
+```sh
+python3 -m pip install -e '.[desktop]'
+voidai auth login --worker-url https://your-worker.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai-desktop --show
+```
+
+Linux needs `python3-tk` plus the X11 libraries listed in
+[desktop/README.md](desktop/README.md). The desktop executable is built by
+`scripts/build_desktop.py` and attached to releases; it does not replace the
+APK or IPA.
 
 ## iOS unsigned IPA
 

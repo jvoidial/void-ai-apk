@@ -22,6 +22,11 @@ respecting the Apache-2.0 patent and notice conditions.
 If you need a GPL-2.0-only distribution, the Apache-2.0 Android dependencies
 must be replaced or removed first. That is not the current build.
 
+The desktop executable bundles LGPL-3.0 components (`pystray` and `pynput`).
+It is therefore distributed under `GPL-3.0-or-later`, using the "or later"
+option in the project license. The desktop source remains available under
+`GPL-2.0-or-later`.
+
 ## Distribution notes
 
 - The source for each released binary is the matching Git tag in this

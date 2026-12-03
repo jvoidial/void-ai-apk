@@ -44,6 +44,23 @@ client = VoidAIClient(
 )
 ```
 
+## Bot session
+
+```python
+from voidai import VoidAIClient, VoidBot
+
+bot = VoidBot(VoidAIClient.from_config(), mode="research", max_turns=8)
+reply = bot.ask("What changed in AI this week?")
+print(reply.text)
+print(reply.sources)
+bot.reset()
+```
+
+`VoidBot` is the shared session behind `voidai bot` and the desktop `BOT`
+toggle. It keeps a bounded history and uses the Worker's `research` mode by
+default. The Worker owns the system prompt; the bot does not inject a second
+one.
+
 ## Resources
 
 ```python

@@ -33,7 +33,7 @@ precedence over the file.
 | Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
 | Config | `config`, `auth` | Manage the user config and Worker credentials |
 | Generate | `gen mode`, `gen client` | List the 11 PHB modes or write a client file |
-| Chat | `chat`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
+| Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
 
@@ -82,6 +82,19 @@ voidai chat "hello" --worker-url https://...
 The legacy form is unchanged. `voidai chat` is an explicit alias. With a Worker
 URL, chat uses the same protocol as the Android and iOS apps. Without one, it
 uses the local PHB path and an OpenAI-compatible endpoint.
+
+`voidai bot` is a persistent session for the live-research bot used by the
+desktop client. It keeps a bounded history and prints sources in research mode:
+
+```sh
+voidai bot "what changed in AI this week?"
+voidai bot --mode deep --json "compare two designs"
+voidai bot
+# /mode research, /reset, /exit
+```
+
+The bot modes are `fast`, `research`, `deep`, and `companion`. `research` is
+the default because it returns live sources.
 
 ## Worker resources
 

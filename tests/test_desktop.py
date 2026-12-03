@@ -1,0 +1,145 @@
+"""Tests for the bot session, desktop settings, and desktop diagnostics."""
+
+import json
+import os
+import stat
+import sys
+import tempfile
+import threading
+import unittest
+from contextlib import redirect_stdout
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
+from unittest.mock import patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "python-src"))
+
+from voidai import VoidAIClient
+from voidai.bot import VoidBot
+from voidai.cli import main
+from voidai_desktop import settings
+from voidai_desktop.app import diagnostics
+from voidai_desktop.hotkey import normalize_hotkey
+
+
+class BotWorker(BaseHTTPRequestHandler):
+    requests = []
+
+    def log_message(self, *_args):
+        pass
+
+    def _send(self, payload):
+        data = json.dumps(payload).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length) or b"{}")
+        type(self).requests.append({"path": self.path, "body": body})
+        self._send({
+            "choices": [{"message": {"content": "bot reply"}}],
+            "mode": body.get("mode", "fast"),
+            "model_used": "test-model",
+            "sources": [{"title": "source", "url": "https://example.com"}],
+        })
+
+
+class DesktopTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), BotWorker)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base_url = "http://127.0.0.1:%d" % cls.server.server_port
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+
+    def setUp(self):
+        BotWorker.requests.clear()
+
+    def _client(self):
+        return VoidAIClient(
+            base_url=self.base_url, gate_key="gate", model="test-model", protocol="worker"
+        )
+
+    def test_bot_uses_research_and_bounds_history(self):
+        bot = VoidBot(self._client(), mode="research", user_id="alice", max_turns=2)
+        result = bot.ask("hello")
+        self.assertEqual(result.text, "bot reply")
+        request = BotWorker.requests[-1]
+        self.assertEqual(request["body"]["mode"], "research")
+        self.assertEqual(request["body"]["user_id"], "alice")
+        self.assertEqual(request["body"]["messages"], [{"role": "user", "content": "hello"}])
+
+        bot.ask("again")
+        self.assertEqual(len(BotWorker.requests[-1]["body"]["messages"]), 3)
+        bot.ask("third")
+        self.assertLessEqual(len(BotWorker.requests[-1]["body"]["messages"]), 5)
+        self.assertEqual(len(bot.history), 4)
+        bot.reset()
+        self.assertEqual(bot.history, [])
+
+    def test_bot_rejects_empty_and_unknown_modes(self):
+        bot = VoidBot(self._client(), mode="research")
+        with self.assertRaises(ValueError):
+            bot.ask("   ")
+        with self.assertRaises(ValueError):
+            bot.set_mode("not-a-mode")
+
+    def test_settings_roundtrip_and_redaction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}, clear=False):
+                settings.save({"hotkey": "Ctrl+Alt+V", "always_on_top": False})
+                loaded = settings.load()
+                self.assertEqual(loaded["hotkey"], "Ctrl+Alt+V")
+                self.assertFalse(loaded["always_on_top"])
+                settings.save_connection(
+                    worker_url="https://example.workers.dev",
+                    gate_key="gate-secret",
+                    supabase_token="supabase-secret",
+                    model="test-model",
+                )
+                status = settings.status()
+                self.assertTrue(status["gate_key_set"])
+                self.assertTrue(status["supabase_token_set"])
+                self.assertNotIn("gate-secret", json.dumps(status))
+                mode = stat.S_IMODE(os.stat(path).st_mode)
+                self.assertEqual(mode, 0o600)
+
+    def test_cli_bot_one_shot(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            code = main([
+                "bot", "hello", "--worker-url", self.base_url, "--gate-key", "gate",
+                "--mode", "research", "--json",
+            ])
+        self.assertEqual(code, 0)
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["reply"], "bot reply")
+        self.assertEqual(payload["sources"][0]["url"], "https://example.com")
+
+    def test_diagnostics_reports_desktop_surface(self):
+        data = diagnostics()
+        self.assertEqual(data["name"], "voidai-desktop")
+        self.assertEqual(data["sdk_version"], "0.5.0")
+        self.assertIn("connection", data)
+        self.assertIn("tray", data)
+
+    def test_hotkey_normalization(self):
+        self.assertEqual(normalize_hotkey("Ctrl+Shift+Space"), "<ctrl>+<shift>+<space>")
+        self.assertEqual(normalize_hotkey("<ctrl>+<alt>+v"), "<ctrl>+<alt>+v")
+        self.assertEqual(normalize_hotkey("Control+Alt+V"), "<ctrl>+<alt>+v")
+
+
+if __name__ == "__main__":
+    unittest.main()
