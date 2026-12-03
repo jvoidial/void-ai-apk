@@ -147,11 +147,16 @@ print(client.worker.capabilities()["tools"])
 print(client.conversations.list())
 ```
 
+`voidai models` lists the eleven PHB modes, the `flux`/`turbo`/`kontext`
+image models, and the Worker routing names.
+
 See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
 [docs/CLI.md](docs/CLI.md) for the full command reference. The desktop client is
 documented in [desktop/README.md](desktop/README.md). Hybrid post-quantum TLS
 is verified and documented in [docs/PQC.md](docs/PQC.md); no application-level
-PQC primitive is claimed or implemented.
+PQC primitive is claimed or implemented. The next desktop/bot release and its
+security gates are specified in
+[docs/DESKTOP_BOT_RELEASE.md](docs/DESKTOP_BOT_RELEASE.md).
 
 HTTP server (standard library, CORS enabled):
 

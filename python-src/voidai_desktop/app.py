@@ -24,6 +24,7 @@ else:
 
 from voidai import VoidAIClient, __version__ as SDK_VERSION, config, phb
 from voidai.bot import BOT_MODES, VoidBot
+from voidai.models import catalog as model_catalog
 
 from . import __version__
 from .hotkey import DEFAULT_HOTKEY, Hotkey
@@ -61,6 +62,7 @@ def diagnostics():
         "hotkey": _can_import("pynput"),
         "connection": connection_status(),
         "config": str(config.config_path()),
+        "models": model_catalog(),
     }
 
 

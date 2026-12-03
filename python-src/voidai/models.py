@@ -1,0 +1,59 @@
+"""Model and mode catalog shared by the CLI, bot, and desktop client.
+
+The Worker remains the routing authority. This catalog exists so the desktop
+and bot surfaces expose the same modes and image choices as the mobile UI
+instead of maintaining a smaller private list.
+"""
+
+from . import phb
+
+
+DEFAULT_CHAT_MODEL = "openai/gpt-oss-120b"
+FALLBACK_PROVIDERS = ("openrouter", "gemini")
+CONSENSUS_MODELS = (
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "deepseek-ai/deepseek-r1-distill-qwen-32b",
+    "qwen/qwen3-32b",
+    "qwen/qwen3-8b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+)
+IMAGE_MODELS = ("flux", "turbo", "kontext")
+IMAGE_MODEL_LABELS = {"flux": "FLUX", "turbo": "TURBO", "kontext": "KONTEXT"}
+VISION_GROQ_MODELS = ("meta-llama/llama-4-maverick-17b-128e-instruct",)
+VISION_OPENROUTER_MODELS = (
+    "google/gemini-2.5-flash",
+    "qwen/qwen2.5-vl-72b-instruct",
+    "anthropic/claude-3.5-sonnet",
+)
+VISION_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash")
+WORKERS_AI_VISION_MODELS = (
+    "@cf/meta/llama-3.2-11b-vision-instruct",
+    "@cf/llava-hf/llava-1.5-7b-hf",
+)
+WORKERS_AI_CHAT_MODELS = (
+    "@cf/meta/llama-3.1-8b-instruct",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+)
+
+
+def catalog():
+    return {
+        "chat_modes": dict(phb.MODES),
+        "bot_modes": list(phb.MODES),
+        "image_models": list(IMAGE_MODELS),
+        "image_model_labels": dict(IMAGE_MODEL_LABELS),
+        "routing": {
+            "primary": DEFAULT_CHAT_MODEL,
+            "fallbacks": list(FALLBACK_PROVIDERS),
+            "consensus": list(CONSENSUS_MODELS),
+            "vision": {
+                "groq": list(VISION_GROQ_MODELS),
+                "openrouter": list(VISION_OPENROUTER_MODELS),
+                "gemini": list(VISION_GEMINI_MODELS),
+                "workers_ai": list(WORKERS_AI_VISION_MODELS),
+            },
+            "workers_ai_chat": list(WORKERS_AI_CHAT_MODELS),
+        },
+    }

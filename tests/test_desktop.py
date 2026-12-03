@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
 from voidai import VoidAIClient
-from voidai.bot import VoidBot
+from voidai.bot import MAX_HISTORY_CHARS, MAX_INPUT_CHARS, VoidBot
 from voidai.cli import main
 from voidai_desktop import settings
 from voidai_desktop.app import diagnostics
@@ -95,6 +95,23 @@ class DesktopTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bot.set_mode("not-a-mode")
 
+    def test_bot_sanitizes_user_and_caps_input(self):
+        bot = VoidBot(self._client(), mode="research", user_id="../../etc/passwd")
+        self.assertEqual(bot.user_id, "etc-passwd")
+        bot.ask("hello")
+        self.assertEqual(BotWorker.requests[-1]["body"]["user_id"], "etc-passwd")
+        with self.assertRaises(ValueError):
+            bot.ask("x" * (MAX_INPUT_CHARS + 1))
+        self.assertEqual(len(BotWorker.requests), 1)
+
+    def test_bot_caps_history_bytes(self):
+        bot = VoidBot(self._client(), mode="research", max_turns=8)
+        for _ in range(3):
+            bot.ask("x" * 30000)
+        self.assertLessEqual(
+            sum(len(item["content"]) for item in bot.history), MAX_HISTORY_CHARS
+        )
+
     def test_settings_roundtrip_and_redaction(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "config.json")
@@ -154,6 +171,7 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(data["sdk_version"], "0.5.1")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
+        self.assertEqual(len(data["models"]["bot_modes"]), 11)
 
     def test_hotkey_normalization(self):
         self.assertEqual(normalize_hotkey("Ctrl+Shift+Space"), "<ctrl>+<shift>+<space>")

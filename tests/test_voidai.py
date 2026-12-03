@@ -174,6 +174,12 @@ class LLMClientTests(BaseCase):
             with self.assertRaises(ValueError):
                 LLMClient().chat([{"role": "tool", "content": "x"}])
 
+    def test_rejects_plaintext_remote_base_url(self):
+        from voidai.llm import LLMClient, LLMError
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL="http://example.com/v1"):
+            with self.assertRaises(LLMError):
+                LLMClient()
+
 
 class PHBTests(BaseCase):
     def test_prompt_contains_basis(self):

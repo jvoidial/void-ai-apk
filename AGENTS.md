@@ -314,3 +314,21 @@ does not prove persistence.
   without KAT tests.
 - Gate tokens must use `timingSafeEqual` (Worker) or `hmac.compare_digest`
   (Python). Do not reintroduce `==` / `!==` comparisons.
+
+## Desktop & Bot 0.6.0 security gates
+
+- Read `docs/DESKTOP_BOT_RELEASE.md` before adding desktop, plugin, update,
+  share-link, sync, telemetry, or PQ features.
+- Remote SDK/LLM URLs must be HTTPS; plain HTTP is loopback-only. Absolute
+  request URLs must match the configured origin. Redirects are refused so
+  `Authorization` and `X-VOID-KEY` cannot be forwarded.
+- `VoidBot` sanitizes `user_id`, caps input at `MAX_INPUT_CHARS`, and trims
+  history to `MAX_HISTORY_CHARS` / `MAX_TURNS`.
+- Do not add a general plugin runtime, live multi-user editing, or application
+  PQ cryptography until the release gates in that document pass.
+- Do not describe hybrid TLS as Dilithium/ML-DSA authentication. Public CAs
+  still issue classical certificates.
+- `voidai.models` is the shared parity catalog for the 11 chat/bot modes, the
+  `flux`/`turbo`/`kontext` image models, and Worker routing names. Keep
+  `BOT_MODES` aligned with `phb.MODES`; `voidai models` and desktop diagnostics
+  expose the catalog without secrets.

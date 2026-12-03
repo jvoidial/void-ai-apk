@@ -57,6 +57,10 @@ class FakeWorker(BaseHTTPRequestHandler):
         elif self.path == "/empty":
             self.send_response(204)
             self.end_headers()
+        elif self.path == "/redirect":
+            self.send_response(302)
+            self.send_header("Location", "/steal")
+            self.end_headers()
         else:
             self._send({
                 "choices": [{"message": {"content": "worker reply"}}],
@@ -190,6 +194,24 @@ class SDKTests(unittest.TestCase):
         client = VoidAIClient(base_url=self.base_url, api_key="key", protocol="openai")
         with self.assertRaises(VoidAIError):
             client.health()
+
+    def test_rejects_plaintext_remote_base_url(self):
+        with self.assertRaises(VoidAIError):
+            VoidAIClient(base_url="http://example.com", gate_key="secret")
+
+    def test_rejects_cross_origin_absolute_request(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="secret", protocol="worker")
+        for url in ("http://127.0.0.1:1/steal", "https://evil.example/steal"):
+            with self.assertRaises(VoidAIError):
+                client.request(url)
+        self.assertEqual(FakeWorker.requests, [])
+
+    def test_does_not_follow_redirects(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="secret", protocol="worker")
+        with self.assertRaises(VoidAIError) as caught:
+            client.request("/redirect", method="POST", payload={})
+        self.assertEqual(caught.exception.status, 302)
+        self.assertEqual([item["path"] for item in FakeWorker.requests], ["/redirect"])
 
     def test_cli_worker_one_shot(self):
         with redirect_stdout(io.StringIO()) as output:

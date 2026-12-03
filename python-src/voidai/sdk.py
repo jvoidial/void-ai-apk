@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import __version__, config
+from . import __version__, config, netsec
 from .llm import _clean_messages
 
 
@@ -182,7 +182,10 @@ class VoidAIClient:
 
     def __init__(self, base_url=None, api_key=None, gate_key=None, model=None,
                  timeout=60, max_retries=1, headers=None, protocol=None):
-        self.base_url = (base_url or config.base_url()).rstrip("/")
+        try:
+            self.base_url = netsec.validate_base_url(base_url or config.base_url())
+        except ValueError as exc:
+            raise VoidAIError(str(exc))
         self.gate_key = gate_key
         self.api_key = api_key
         self.model = model or config.model()
@@ -251,10 +254,11 @@ class VoidAIClient:
         request = urllib.request.Request(
             url, data=body, headers=request_headers, method=method
         )
+        opener = urllib.request.build_opener(netsec.NoRedirectHandler())
         attempt = 0
         while True:
             try:
-                with urllib.request.urlopen(
+                with opener.open(
                     request, timeout=timeout if timeout is not None else self.timeout
                 ) as response:
                     return response.read(), dict(response.headers), response.status
@@ -327,6 +331,8 @@ class VoidAIClient:
     def request(self, path, method="GET", payload=None, timeout=None):
         """Call any Worker or OpenAI-compatible path through the configured auth."""
         if path.startswith("http://") or path.startswith("https://"):
+            if not netsec.is_same_origin(path, self.base_url):
+                raise VoidAIError("absolute request URLs must match the configured origin")
             url = path
         elif self.protocol == "worker":
             url = self._worker_url(path)

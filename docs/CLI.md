@@ -32,7 +32,7 @@ precedence over the file.
 |---|---|---|
 | Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
 | Config | `config`, `auth` | Manage the user config and Worker credentials |
-| Generate | `gen mode`, `gen client` | List the 11 PHB modes or write a client file |
+| Generate | `gen mode`, `gen client`, `models` | List the 11 PHB modes, image models, routing, or write a client file |
 | Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
@@ -93,8 +93,20 @@ voidai bot
 # /mode research, /reset, /exit
 ```
 
-The bot modes are `fast`, `research`, `deep`, and `companion`. `research` is
-the default because it returns live sources.
+The bot exposes all eleven PHB modes, matching the Android and iOS mode
+selector: `fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`,
+`github`, `predict`, `protein`, and `builder`. `research` is the default
+because it returns live sources.
+
+`voidai models` prints the shared catalog:
+
+```sh
+voidai models
+voidai models --json
+```
+
+It lists all chat/bot modes, the `flux`, `turbo`, and `kontext` image models,
+and the Worker routing/fallback/vision model names. It never prints keys.
 
 ## Worker resources
 

@@ -11,7 +11,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import config
+from . import config, netsec
 
 VALID_ROLES = ("system", "user", "assistant")
 
@@ -46,7 +46,10 @@ class LLMClient:
     def __init__(self, api_key=None, base_url=None, model=None, timeout=60,
                  max_retries=1, extra_headers=None):
         self.api_key = api_key if api_key is not None else config.api_key()
-        self.base_url = (base_url or config.base_url()).rstrip("/")
+        try:
+            self.base_url = netsec.validate_base_url(base_url or config.base_url())
+        except ValueError as exc:
+            raise LLMError(str(exc))
         self.model = model or config.model()
         self.timeout = timeout
         self.max_retries = max(0, int(max_retries))
@@ -94,10 +97,11 @@ class LLMClient:
         request = urllib.request.Request(self.endpoint(), data=body, headers=headers, method="POST")
         timeout = timeout if timeout is not None else self.timeout
 
+        opener = urllib.request.build_opener(netsec.NoRedirectHandler())
         attempt = 0
         while True:
             try:
-                with urllib.request.urlopen(request, timeout=timeout) as response:
+                with opener.open(request, timeout=timeout) as response:
                     raw = response.read().decode("utf-8", "replace")
                 return self._extract(raw)
             except urllib.error.HTTPError as exc:

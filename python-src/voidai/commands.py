@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import __version__, config, phb
 from .bot import BOT_MODES, VoidBot
+from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +35,7 @@ Project:
   config path|show|set|unset        manage the user-level config
   auth login|status|logout          save Worker and Supabase credentials
   gen mode|client                   list modes or generate a client file
+  models [--json]                   list modes, image models, and routing
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
@@ -175,6 +177,26 @@ def cmd_bot(argv):
         return _fail(args, exc, 3)
     except KeyboardInterrupt:
         return 130
+
+
+def cmd_models(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai models", description="List chat modes, image models, and routing."
+    )
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    data = model_catalog()
+    text = "\n".join([
+        "CHAT MODES: " + ", ".join(data["chat_modes"]),
+        "BOT MODES: " + ", ".join(data["bot_modes"]),
+        "IMAGE MODELS: " + ", ".join(data["image_models"]),
+        "PRIMARY: " + data["routing"]["primary"] + " via Groq",
+        "FALLBACKS: " + ", ".join(data["routing"]["fallbacks"]),
+        "CONSENSUS: " + ", ".join(data["routing"]["consensus"]),
+        "VISION: Groq -> OpenRouter -> Gemini -> Workers AI",
+    ])
+    _emit(args, data, text)
+    return 0
 
 
 def cmd_health(argv):
@@ -322,7 +344,7 @@ def cmd_image(argv):
     parser.add_argument("--out", default="voidai-image.jpg")
     parser.add_argument("--width", type=int, default=1024)
     parser.add_argument("--height", type=int, default=1024)
-    parser.add_argument("--image-model", default="flux")
+    parser.add_argument("--image-model", choices=IMAGE_MODELS, default="flux")
     parser.add_argument("--seed", type=int)
     _add_connection(parser)
     args = parser.parse_args(argv)
@@ -644,6 +666,7 @@ def cmd_help(_argv):
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
+    "models": cmd_models,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,
