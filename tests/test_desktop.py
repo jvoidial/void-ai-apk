@@ -102,6 +102,7 @@ class DesktopTests(unittest.TestCase):
                 settings.save({"hotkey": "Ctrl+Alt+V", "always_on_top": False})
                 loaded = settings.load()
                 self.assertEqual(loaded["hotkey"], "Ctrl+Alt+V")
+                self.assertEqual(loaded["bot_mode"], "fast")
                 self.assertFalse(loaded["always_on_top"])
                 settings.save_connection(
                     worker_url="https://example.workers.dev",

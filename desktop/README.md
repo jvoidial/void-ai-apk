@@ -10,7 +10,8 @@ the APK or IPA builds.
 - Global hotkey (`Ctrl+Shift+Space`, or `Cmd+Shift+Space` on macOS) opens a
   compact chat window.
 - All eleven PHB modes are available in the mode selector.
-- `VOIDAI BOT` toggles live research mode with source output.
+- `VOIDAI BOT` toggles a Grok-like conversational session. Set its mode to
+  `research` in Settings for live research with source output.
 - Reuses `~/.config/voidai/config.json`; credentials stay in the existing
   `0600` config and are never bundled into the executable.
 - Works with the Cloudflare Worker or an OpenAI-compatible endpoint through the
@@ -61,7 +62,8 @@ Monitoring permission before the global hotkey works.
 
 The gear opens Worker URL, gate key, Supabase access token, model, hotkey,
 VOIDAI BOT mode, and always-on-top controls. Blank secret fields keep the saved
-value. `CLEAR CREDENTIALS` removes the stored URL and tokens.
+value. `CLEAR CREDENTIALS` removes the stored URL and tokens. `VOIDAI BOT`
+defaults to `fast` chat; choose `research` for sources.
 
 ## Build a standalone executable
 

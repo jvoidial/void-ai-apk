@@ -116,7 +116,7 @@ class SettingsDialog:
             bg=BG, fg=MUTED, anchor="w", font=(FONT_FAMILY, 8),
         ).grid(row=12, column=0, sticky="w", padx=12)
 
-        self.bot_mode = tk.StringVar(value=self.app.settings.get("bot_mode", "research"))
+        self.bot_mode = tk.StringVar(value=self.app.settings.get("bot_mode", "fast"))
         tk.Label(body, text="VOIDAI BOT mode", bg=BG, fg=MUTED, anchor="w", font=FONT).grid(
             row=13, column=0, sticky="w", padx=12, pady=(10, 2)
         )
@@ -307,9 +307,9 @@ class DesktopApp:
         except Exception as exc:
             client = None
             self._append("system", "Client error: " + config.redact(str(exc)), "error")
-        bot_mode = self.settings.get("bot_mode", "research")
+        bot_mode = self.settings.get("bot_mode", "fast")
         if bot_mode not in BOT_MODES:
-            bot_mode = "research"
+            bot_mode = "fast"
         self.bot = VoidBot(client, mode=bot_mode)
 
     def _on_return(self, event):
@@ -347,7 +347,7 @@ class DesktopApp:
         self.input.delete("1.0", "end")
         self._append("user", text, "user")
         self._set_busy(True)
-        mode = self.settings.get("bot_mode", "research") if self.bot_enabled else self.mode_var.get()
+        mode = self.settings.get("bot_mode", "fast") if self.bot_enabled else self.mode_var.get()
         threading.Thread(target=self._ask, args=(text, mode), name="voidai-request", daemon=True).start()
 
     def _ask(self, text, mode):
@@ -397,7 +397,9 @@ class DesktopApp:
         if self.bot_enabled:
             self.bot_button.configure(text="VOIDAI BOT ON", fg=ACCENT, bg=PANEL)
             self.mode_box.configure(state="disabled")
-            self._append("system", "VOIDAI BOT: live research with sources.", "muted")
+            mode = self.settings.get("bot_mode", "fast")
+            detail = "live research with sources" if mode == "research" else "%s chat" % mode
+            self._append("system", "VOIDAI BOT: " + detail + ".", "muted")
         else:
             self.bot_button.configure(text="VOIDAI BOT", fg=MUTED, bg=PANEL_2)
             self.mode_box.configure(state="readonly")
@@ -419,7 +421,7 @@ class DesktopApp:
     def apply_settings(self):
         self.settings = load_settings()
         if self.settings.get("bot_mode") not in BOT_MODES:
-            self.settings["bot_mode"] = "research"
+            self.settings["bot_mode"] = "fast"
         self._reload_bot()
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:

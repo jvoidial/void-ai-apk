@@ -296,8 +296,9 @@ does not prove persistence.
   Supabase token, or provider key into the executable.
 - `python-src/voidai/bot.py` is the shared bounded bot session. The Worker owns
   the system prompt; do not inject a second one or add a new PHB mode.
-- The desktop `VOIDAI BOT` toggle selects `research` and renders
-  `result.sources`. Keep it aligned with `voidai bot --mode research`.
+- The desktop `VOIDAI BOT` toggle defaults to `fast` chat, similar to a general
+  assistant. Selecting `research` renders `result.sources`; keep that path
+  aligned with `voidai bot --mode research`.
 - Worker-only `mode` and `user_id` fields are omitted on the OpenAI-compatible
   SDK path so strict providers accept the request.
 - Global hotkeys use `pynput` and may be unavailable on Wayland or blocked by

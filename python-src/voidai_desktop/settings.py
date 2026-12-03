@@ -8,7 +8,7 @@ from .hotkey import DEFAULT_HOTKEY
 DEFAULTS = {
     "hotkey": DEFAULT_HOTKEY,
     "mode": "fast",
-    "bot_mode": "research",
+    "bot_mode": "fast",
     "always_on_top": True,
     "width": 540,
     "height": 660,
