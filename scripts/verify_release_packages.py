@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Verify that a VOIDAI release contains separate, functional app packages.
+
+Checks the expected VOIDAI and VOIDAI BOT APK, IPA, and desktop archives,
+their SHA-256 sidecars, package identifiers, shared UI markers, and Python
+package metadata. Values are never printed for secrets; this script only
+reports asset names and structural failures.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import plistlib
+import re
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+CHECKSUM_LINE = re.compile(r"^([a-fA-F0-9]{64})\s+\*?(.+?)\s*$")
+UI_MARKERS = (
+    b"voidaiSearchConvs",
+    b"voidaiExportConv",
+    b"voidaiRegenerate",
+    b"FEATURE_TEXT",
+    b"contextFailure",
+    b"SHARE / EXPORT CHAT",
+)
+
+
+class Check:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.checks = 0
+
+    def ok(self, condition: bool, message: str) -> None:
+        self.checks += 1
+        if not condition:
+            self.errors.append(message)
+
+    def fail(self, message: str) -> None:
+        self.errors.append(message)
+
+
+def expected_assets(version: str, sdk_version: str) -> list[str]:
+    return [
+        "VOID-AI-Odyssey-%s-release.apk" % version,
+        "VOID-AI-BOT-%s-release.apk" % version,
+        "VOID-AI-Odyssey-%s-unsigned.ipa" % version,
+        "VOID-AI-BOT-%s-unsigned.ipa" % version,
+        "VOIDAI-Desktop-linux-x86_64.tar.gz",
+        "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
+        "VOIDAI-Desktop-macos-x86_64.tar.gz",
+        "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
+        "VOIDAI-Desktop-windows-x86_64.zip",
+        "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+        "VOID-AI-Odyssey-%s-source.zip" % version,
+        "voidai-%s-py3-none-any.whl" % sdk_version,
+        "voidai-%s.tar.gz" % sdk_version,
+    ]
+
+
+def verify_sidecar(path: Path, check: Check) -> None:
+    sidecar = path.with_name(path.name + ".sha256")
+    check.ok(sidecar.is_file(), "missing checksum: %s" % sidecar.name)
+    if not sidecar.is_file():
+        return
+    match = CHECKSUM_LINE.match(sidecar.read_text(encoding="utf-8").strip())
+    check.ok(bool(match), "malformed checksum: %s" % sidecar.name)
+    if not match:
+        return
+    expected, name = match.groups()
+    target = sidecar.parent / name
+    check.ok(target.name == path.name, "checksum names the wrong file: %s" % sidecar.name)
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    check.ok(actual.lower() == expected.lower(), "checksum mismatch: %s" % path.name)
+
+
+def verify_apk(path: Path, package_id: str, other_id: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            manifest = archive.read("AndroidManifest.xml")
+            html = archive.read("assets/index.html")
+    except (KeyError, zipfile.BadZipFile) as exc:
+        check.fail("%s: invalid APK (%s)" % (path.name, exc))
+        return
+    check.ok("assets/index.html" in names, "%s: missing assets/index.html" % path.name)
+    check.ok(
+        package_id.encode("utf-16le") in manifest,
+        "%s: package id %s missing from manifest" % (path.name, package_id),
+    )
+    if other_id:
+        check.ok(
+            other_id.encode("utf-16le") not in manifest,
+            "%s: contains the other package id %s" % (path.name, other_id),
+        )
+    for marker in UI_MARKERS:
+        check.ok(marker in html, "%s: missing UI marker %r" % (path.name, marker.decode()))
+
+
+def verify_ipa(path: Path, bundle_id: str, display_name: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            plist_name = next(
+                (n for n in archive.namelist() if n.startswith("Payload/") and n.endswith(".app/Info.plist")),
+                None,
+            )
+            if not plist_name:
+                check.fail("%s: no Payload/*.app/Info.plist" % path.name)
+                return
+            plist = plistlib.loads(archive.read(plist_name))
+            html = next(
+                (archive.read(n) for n in archive.namelist() if n.endswith("index.html")),
+                b"",
+            )
+    except (zipfile.BadZipFile, plistlib.InvalidFileException) as exc:
+        check.fail("%s: invalid IPA (%s)" % (path.name, exc))
+        return
+    check.ok(plist.get("CFBundleIdentifier") == bundle_id,
+             "%s: CFBundleIdentifier is %r, expected %r" % (
+                 path.name, plist.get("CFBundleIdentifier"), bundle_id))
+    check.ok(plist.get("CFBundleDisplayName") == display_name,
+             "%s: CFBundleDisplayName is %r, expected %r" % (
+                 path.name, plist.get("CFBundleDisplayName"), display_name))
+    for marker in UI_MARKERS:
+        check.ok(marker in html, "%s: missing UI marker %r" % (path.name, marker.decode()))
+
+
+def verify_desktop_linux(path: Path, executable: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with tarfile.open(path, "r:gz") as archive:
+            names = set(archive.getnames())
+    except tarfile.TarError as exc:
+        check.fail("%s: invalid tar (%s)" % (path.name, exc))
+        return
+    check.ok(executable in names, "%s: missing %s" % (path.name, executable))
+    check.ok("DESKTOP.md" in names, "%s: missing DESKTOP.md" % path.name)
+
+
+def verify_desktop_windows(path: Path, executable: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile as exc:
+        check.fail("%s: invalid zip (%s)" % (path.name, exc))
+        return
+    check.ok(executable in names, "%s: missing %s" % (path.name, executable))
+    check.ok("DESKTOP.md" in names, "%s: missing DESKTOP.md" % path.name)
+
+
+def verify_desktop_macos(path: Path, bundle_name: str, bundle_id: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with tarfile.open(path, "r:gz") as archive:
+            plist_name = "%s.app/Contents/Info.plist" % bundle_name
+            handle = archive.extractfile(plist_name)
+            if handle is None:
+                check.fail("%s: missing %s" % (path.name, plist_name))
+                return
+            plist = plistlib.loads(handle.read())
+    except (tarfile.TarError, plistlib.InvalidFileException) as exc:
+        check.fail("%s: invalid macOS archive (%s)" % (path.name, exc))
+        return
+    check.ok(plist.get("CFBundleIdentifier") == bundle_id,
+             "%s: CFBundleIdentifier is %r, expected %r" % (
+                 path.name, plist.get("CFBundleIdentifier"), bundle_id))
+    expected_name = "VOIDAI BOT" if bundle_id.startswith("com.voidai.bot") else "VOIDAI"
+    check.ok(plist.get("CFBundleDisplayName") == expected_name,
+             "%s: CFBundleDisplayName is %r, expected %r" % (
+                 path.name, plist.get("CFBundleDisplayName"), expected_name))
+
+
+def verify_wheel(path: Path, sdk_version: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            metadata = next(
+                (archive.read(n) for n in archive.namelist() if n.endswith(".dist-info/METADATA")),
+                b"",
+            )
+            feature_module = any(n.endswith("voidai/features.py") for n in archive.namelist())
+    except zipfile.BadZipFile as exc:
+        check.fail("%s: invalid wheel (%s)" % (path.name, exc))
+        return
+    text = metadata.decode("utf-8", "replace")
+    check.ok("Name: voidai" in text, "%s: wrong package name" % path.name)
+    check.ok("Version: %s" % sdk_version in text, "%s: wrong SDK version" % path.name)
+    check.ok(feature_module, "%s: missing voidai/features.py" % path.name)
+
+
+def verify_source(path: Path, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile as exc:
+        check.fail("%s: invalid source zip (%s)" % (path.name, exc))
+        return
+    for suffix in (
+        "docs/FEATURES.md",
+        "python-src/voidai/features.py",
+        "android-app/app/src/main/assets/index.html",
+        "android-app/bot-app/build.gradle",
+        "ios-app/project.yml",
+    ):
+        check.ok(any(n.endswith(suffix) for n in names),
+                 "%s: source archive missing %s" % (path.name, suffix))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", help="directory containing release assets")
+    parser.add_argument("--version", required=True, help="release version, e.g. 1.7.19")
+    parser.add_argument("--sdk-version", default="0.6.4", help="Python SDK version")
+    args = parser.parse_args()
+
+    root = Path(args.directory)
+    check = Check()
+    if not root.is_dir():
+        print("not a directory: %s" % root, file=sys.stderr)
+        return 2
+
+    for name in expected_assets(args.version, args.sdk_version):
+        path = root / name
+        check.ok(path.is_file(), "missing asset: %s" % name)
+        if path.is_file():
+            verify_sidecar(path, check)
+
+    verify_apk(root / ("VOID-AI-Odyssey-%s-release.apk" % args.version),
+               "com.voidai.app", "com.voidai.bot", check)
+    verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
+               "com.voidai.bot", "", check)
+    verify_ipa(root / ("VOID-AI-Odyssey-%s-unsigned.ipa" % args.version),
+               "com.voidai.app", "VOIDAI", check)
+    verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
+               "com.voidai.bot", "VOIDAI BOT", check)
+    verify_desktop_linux(root / "VOIDAI-Desktop-linux-x86_64.tar.gz",
+                         "VOIDAI-Desktop", check)
+    verify_desktop_linux(root / "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
+                         "VOIDAI-BOT-Desktop", check)
+    verify_desktop_windows(root / "VOIDAI-Desktop-windows-x86_64.zip",
+                           "VOIDAI-Desktop.exe", check)
+    verify_desktop_windows(root / "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+                           "VOIDAI-BOT-Desktop.exe", check)
+    verify_desktop_macos(root / "VOIDAI-Desktop-macos-x86_64.tar.gz",
+                         "VOIDAI-Desktop", "com.voidai.desktop", check)
+    verify_desktop_macos(root / "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
+                         "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
+    verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
+                 args.sdk_version, check)
+    verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), check)
+
+    if check.errors:
+        print("Release package verification failed (%d checks):" % check.checks)
+        for error in check.errors:
+            print("  - " + error)
+        return 1
+    print("Release packages verified: %d checks across %d assets." % (
+        check.checks, len(expected_assets(args.version, args.sdk_version))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

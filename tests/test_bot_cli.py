@@ -239,6 +239,17 @@ class BotCLITests(unittest.TestCase):
         self.assertIn("inline context", content)
         self.assertIn("summarize", content)
 
+    def test_shell_features_command(self):
+        bot = VoidBot(self._client(), mode="fast")
+        shell = BotShell(bot, color=False)
+        output = StringIO()
+        with redirect_stdout(output):
+            shell.handle("/features")
+        text = output.getvalue()
+        self.assertIn("VOIDAI feature set", text)
+        self.assertIn("Conversation search", text)
+        self.assertIn("Not included", text)
+
     def test_shell_retry_and_vision_image(self):
         bot = VoidBot(self._client(), mode="fast")
         shell = BotShell(bot, color=False)

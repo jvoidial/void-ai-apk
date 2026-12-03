@@ -1,0 +1,43 @@
+"""Canonical feature manifest shared by the VOIDAI and VOIDAI BOT surfaces."""
+
+from __future__ import annotations
+
+FEATURES = (
+    ("Chat and 11 PHB modes", "fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim"),
+    ("Live research", "research-mode turns with cited web sources"),
+    ("Image generation", "Image Maker prompt, model, size, seed, preview, and download"),
+    ("Image understanding", "gallery photo vision through the Worker fallback chain"),
+    ("Voice", "dictation, native text-to-speech, and continuous voice conversation"),
+    ("Attachments", "images on mobile; text and image files on desktop and CLI"),
+    ("History and sync", "local conversation history with Supabase account sync"),
+    ("Conversation search", "filter saved chats by title or message text"),
+    ("Share and export", "Markdown export, copy, or the platform share sheet"),
+    ("Retry", "regenerate the last turn without retyping it"),
+    ("PHB memory", "six-layer state, reflections, sync, and recap"),
+    ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
+    ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
+    ("Everyday tools", "weather, time, units, Wikipedia, search, and conversions"),
+    ("Separate packages", "VOIDAI and VOIDAI BOT APK, unsigned IPA, and desktop apps"),
+)
+
+NOT_INCLUDED = (
+    "xAI Grok account or API integration",
+    "Live X/Twitter timeline search",
+    "Image editing or inpainting",
+    "Projects, team workspaces, or collaboration",
+)
+
+
+def lines() -> list[str]:
+    result = ["VOIDAI feature set (same surface in VOIDAI and VOIDAI BOT):"]
+    for name, detail in FEATURES:
+        result.append("- %s: %s" % (name, detail))
+    result.append("")
+    result.append("Not included in this build:")
+    for item in NOT_INCLUDED:
+        result.append("- " + item)
+    return result
+
+
+def text() -> str:
+    return "\n".join(lines())

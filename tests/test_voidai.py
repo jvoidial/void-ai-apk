@@ -140,12 +140,17 @@ class LLMClientTests(BaseCase):
             reply = LLMClient().chat([{"role": "user", "content": "hi"}])
         self.assertEqual(reply, "ECHO: hi")
 
-    def test_empty_204_raises(self):
+    def test_empty_204_retries_then_raises(self):
         from voidai.llm import LLMClient, LLMError
+        before = len(FakeOpenAI.requests)
         with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
             with self.assertRaises(LLMError) as caught:
-                LLMClient().chat([{"role": "user", "content": "hi"}], model="empty-model")
+                LLMClient(max_retries=1).chat(
+                    [{"role": "user", "content": "hi"}], model="empty-model"
+                )
         self.assertIn("Empty response", str(caught.exception))
+        self.assertEqual(caught.exception.status, 204)
+        self.assertEqual(len(FakeOpenAI.requests) - before, 2)
 
     def test_http_error_raises(self):
         from voidai.llm import LLMClient, LLMError
@@ -789,7 +794,8 @@ class SecurityHardeningTests(unittest.TestCase):
                       encoding="utf-8").read()
         manifest = open(os.path.join(ROOT, "android-app", "bot-app", "src", "main",
                                      "AndroidManifest.xml"), encoding="utf-8").read()
-        project = open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8") as handle:
+            project = handle.read()
         build_script = open(os.path.join(ROOT, "scripts", "build_desktop.py"),
                             encoding="utf-8").read()
         bot_entry = open(os.path.join(ROOT, "desktop", "bot_entry.py"),
@@ -1309,3 +1315,68 @@ class BackendTests(BaseCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class FeatureSurfaceTests(unittest.TestCase):
+    def test_feature_manifest_has_grok_style_core(self):
+        from voidai import features
+        names = {name for name, _detail in features.FEATURES}
+        for expected in (
+            "Chat and 11 PHB modes",
+            "Live research",
+            "Image generation",
+            "Image understanding",
+            "Voice",
+            "Attachments",
+            "History and sync",
+            "Conversation search",
+            "Share and export",
+            "Retry",
+            "PHB memory",
+            "Builder/Simulator",
+            "Protein Studio",
+            "Separate packages",
+        ):
+            self.assertIn(expected, names)
+        text = features.text()
+        self.assertIn("Not included", text)
+        self.assertIn("xAI Grok account or API integration", text)
+
+    def test_both_android_packages_use_one_shared_asset_surface(self):
+        with open(os.path.join(ROOT, "android-app", "bot-app", "build.gradle"), encoding="utf-8") as handle:
+            bot_gradle = handle.read()
+        self.assertIn("assets.srcDirs = ['../app/src/main/assets']", bot_gradle)
+        with open(os.path.join(ROOT, "android-app", "app", "src", "main", "assets", "index.html"), encoding="utf-8") as handle:
+            html = handle.read()
+        for marker in (
+            "voidai-conv-search",
+            "voidaiSearchConvs",
+            "SHARE / EXPORT CHAT",
+            "voidaiExportConv",
+            "RETRY",
+            "voidaiRegenerate",
+            "FEATURE_TEXT",
+            "var featuresCmd",
+        ):
+            self.assertIn(marker, html)
+
+    def test_both_ios_targets_use_one_shared_surface(self):
+        project = open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8").read()
+        self.assertIn("VOIDAI:", project)
+        self.assertIn("VOIDAIBOT:", project)
+        self.assertEqual(project.count("path: VOIDAI\n"), 2)
+        self.assertEqual(project.count("path: ../android-app/app/src/main/assets/index.html"), 2)
+        self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app", project)
+        self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP", project)
+
+    def test_desktop_and_cli_expose_features_command(self):
+        with open(os.path.join(ROOT, "python-src", "voidai_desktop", "app.py"), encoding="utf-8") as handle:
+            desktop = handle.read()
+        with open(os.path.join(ROOT, "python-src", "voidai", "bot_cli.py"), encoding="utf-8") as handle:
+            cli = handle.read()
+        self.assertIn('if command == "/features"', desktop)
+        self.assertIn("def _cmd_features", cli)
+        self.assertIn("/features", cli)
+        self.assertIn('if command == "/retry"', desktop)
+        self.assertIn('if command == "/export"', desktop)

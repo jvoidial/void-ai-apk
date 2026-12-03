@@ -102,7 +102,17 @@ class LLMClient:
         while True:
             try:
                 with opener.open(request, timeout=timeout) as response:
+                    status = getattr(response, "status", 200)
                     raw = response.read().decode("utf-8", "replace")
+                if status in (204, 205) or not raw.strip():
+                    if attempt < self.max_retries:
+                        attempt += 1
+                        time.sleep(0.5 * attempt)
+                        continue
+                    raise LLMError(
+                        "Empty response from model endpoint (HTTP %s)" % status,
+                        status=status,
+                    )
                 return self._extract(raw)
             except urllib.error.HTTPError as exc:
                 raw = exc.read().decode("utf-8", "replace") if exc.fp else ""

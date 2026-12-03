@@ -57,6 +57,9 @@ class FakeWorker(BaseHTTPRequestHandler):
         elif self.path == "/empty":
             self.send_response(204)
             self.end_headers()
+        elif self.path == "/empty-chat":
+            self.send_response(204)
+            self.end_headers()
         elif self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", "/steal")
@@ -174,6 +177,19 @@ class SDKTests(unittest.TestCase):
     def test_empty_204_response_is_success(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         self.assertEqual(client.request("/empty", method="POST", payload={}), {})
+
+    def test_empty_204_chat_retries_with_clear_error(self):
+        client = VoidAIClient(
+            base_url=self.base_url + "/empty-chat",
+            gate_key="gate",
+            protocol="worker",
+            max_retries=1,
+        )
+        before = len(FakeWorker.requests)
+        with self.assertRaises(VoidAIError) as caught:
+            client.chat("hi")
+        self.assertIn("Empty response", str(caught.exception))
+        self.assertEqual(len(FakeWorker.requests) - before, 2)
 
     def test_from_config_uses_saved_credentials(self):
         from tempfile import TemporaryDirectory

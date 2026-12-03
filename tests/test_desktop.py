@@ -168,7 +168,7 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.6.3")
+        self.assertEqual(data["sdk_version"], "0.6.4")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)
@@ -195,6 +195,14 @@ class DesktopTests(unittest.TestCase):
         with patch("voidai_desktop.app.save_settings", lambda _values: None):
             self.assertTrue(app._handle_bot_command("/mode research"))
         self.assertEqual(app.settings["bot_mode"], "research")
+        self.assertTrue(app._handle_bot_command("/features"))
+        self.assertTrue(any("Conversation search" in text for _who, text, _tag in app.messages))
+        app.bot = type("Bot", (), {"export_markdown": lambda self: "# exported\n"})()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "chat.md")
+            self.assertTrue(app._handle_bot_command("/export " + target))
+            with open(target, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "# exported\n")
 
     def test_hotkey_normalization(self):
         self.assertEqual(normalize_hotkey("Ctrl+Shift+Space"), "<ctrl>+<shift>+<space>")

@@ -276,7 +276,23 @@ does not prove persistence.
 - Version 0.5.1 adds the VOIDAI BOT label and macOS desktop build support.
 - Version 0.6.0 adds the full `voidai-bot` CLI, attachments, sessions, voice, and the security gates in `docs/DESKTOP_BOT_RELEASE.md`.
 - Version 0.6.3 adds standalone VOIDAI BOT packages for Android (`com.voidai.bot`), iOS (`com.voidai.bot`), and desktop, while keeping the original VOIDAI packages.
+- Version 0.6.4 adds the shared `voidai.features` manifest, `/features` in the app, desktop, and CLI, conversation search and Markdown export, retry, and retry-on-empty 204 handling.
 - Release `v1.7.18` publishes both VOIDAI and standalone VOIDAI BOT APKs, unsigned IPAs, and desktop archives. Linux desktop builds run on Ubuntu 22.04 so they require glibc 2.35 or newer.
+- Release `v1.7.19` ships the synchronized feature surface and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
+
+## Shared feature surface
+
+- `python-src/voidai/features.py` is the canonical feature list. Change it once,
+  then expose it through `/features`; do not fork the list per platform.
+- Android and iOS both consume `android-app/app/src/main/assets/index.html`.
+  The BOT Android module reuses that asset directory; the iOS BOT target reuses
+  the same Swift sources and HTML with `BOT_APP` defined.
+- Keep the package IDs distinct: `com.voidai.app` for VOIDAI and
+  `com.voidai.bot` for VOIDAI BOT. Do not merge the APK/IPA/desktop targets.
+- The UI retries empty/204/205 responses, compacts context on length errors,
+  and exposes search, share/export, and retry in the conversation sidebar.
+- `scripts/verify_release_packages.py` is part of release verification. Update
+  its expected asset names when release naming changes.
 
 ## Grouped CLI (0.4.0)
 

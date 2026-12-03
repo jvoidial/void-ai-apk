@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.7.18-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.7.18-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.7.19-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.7.19-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -20,7 +20,7 @@ The standalone packages use the same Worker, Supabase anon key, gate header,
 
 VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 
-- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources.
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
 - **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
 
 | Command | What it does |
@@ -33,10 +33,13 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/attachments` / `/detach` | Inspect or clear staged attachments |
 | `/speak [TEXT]` | Speak the text or the last reply with the local TTS engine |
 | `/copy [TEXT]` | Copy the text or last reply to the clipboard |
+| `/retry` | Regenerate the last turn |
+| `/export [PATH]` | Copy the conversation as Markdown, or write it to a file |
+| `/features` | Show the synchronized VOIDAI and VOIDAI BOT feature list |
 | `/mode MODE` | Set the BOT mode |
 | `/new` | Start a fresh BOT session |
 
-The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode.
+The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode. See [FEATURES.md](FEATURES.md) for the full matrix and the explicit Grok-style scope.
 
 ## Install and run
 

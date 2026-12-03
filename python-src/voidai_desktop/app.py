@@ -12,6 +12,7 @@ import queue
 import sys
 import threading
 import time
+from pathlib import Path
 
 try:
     import tkinter as tk
@@ -24,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, phb
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, features, phb
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -385,6 +386,12 @@ class DesktopApp:
         except Exception as exc:
             self.queue.put(("error", config.redact(str(exc))))
 
+    def _retry(self):
+        try:
+            self.queue.put(("reply", self.bot.retry()))
+        except Exception as exc:
+            self.queue.put(("error", config.redact(str(exc))))
+
     def _handle_bot_command(self, text):
         head, _, rest = text.partition(" ")
         command = head.lower()
@@ -394,9 +401,42 @@ class DesktopApp:
                 "system",
                 "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
                 "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
-                "/speak [TEXT], /copy, /mode MODE, /new.",
+                "/retry, /export [PATH], /features, /speak [TEXT], /copy, "
+                "/mode MODE, /new.",
                 "muted",
             )
+            return True
+        if command == "/features":
+            self._append("system", features.text(), "muted")
+            return True
+        if command == "/retry":
+            if len(self.bot.history) < 2:
+                self._append("system", "Nothing to retry yet.", "muted")
+                return True
+            last_user = self.bot.history[-2].get("content", "")
+            self._append("user", "RETRY: " + last_user[:200], "user")
+            self._set_busy(True)
+            threading.Thread(target=self._retry, name="voidai-retry", daemon=True).start()
+            return True
+        if command == "/export":
+            text = self.bot.export_markdown()
+            if rest:
+                target = Path(rest.strip("\"'")).expanduser()
+                try:
+                    target.write_text(text, encoding="utf-8")
+                    try:
+                        os.chmod(target, 0o600)
+                    except OSError:
+                        pass
+                    self._append("system", "exported: " + str(target), "muted")
+                except OSError as exc:
+                    self._append("system", "export error: " + config.redact(str(exc)), "error")
+                return True
+            try:
+                copy_text(text)
+                self._append("system", "Conversation Markdown copied.", "muted")
+            except Exception as exc:
+                self._append("system", "export error: " + config.redact(str(exc)), "error")
             return True
         if command in ("/new", "/reset"):
             self.new_chat()
@@ -567,7 +607,7 @@ class DesktopApp:
             self._append(
                 "system",
                 "VOIDAI BOT: " + detail + ". Commands: /image, /vision, /attach, "
-                "/research, /speak, /copy, /mode, /new.",
+                "/research, /retry, /export, /features, /speak, /copy, /mode, /new.",
                 "muted",
             )
         else:

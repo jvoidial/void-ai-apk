@@ -454,7 +454,7 @@ window.voidaiToggleSidebar = function() {
   }
 };
 </script>
-<div id="voidai-sidebar" style="position:fixed;top:0;left:-320px;bottom:0;width:300px;max-width:85vw;background:#0b0b0b;border-right:1px solid #222;z-index:999998;transition:left 0.22s ease;padding:16px;overflow-y:auto;box-sizing:border-box;font-family:ui-monospace,monospace;color:#ccc;"><div style="font-size:11px;letter-spacing:2px;color:#666;font-weight:600;margin-bottom:12px;">CONVERSATIONS</div><button id="voidai-new-btn" type="button" style="display:block;width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:9px;border-radius:6px;font-size:11px;cursor:pointer;margin-bottom:10px;font-family:inherit;">+ New conversation</button><div id="voidai-sync-status" style="font-size:9px;letter-spacing:1px;color:#555;margin:0 0 12px;min-height:12px;">LOCAL ONLY · SIGN IN TO SYNC</div><div id="voidai-conv-list"></div></div>
+<div id="voidai-sidebar" style="position:fixed;top:0;left:-320px;bottom:0;width:300px;max-width:85vw;background:#0b0b0b;border-right:1px solid #222;z-index:999998;transition:left 0.22s ease;padding:16px;overflow-y:auto;box-sizing:border-box;font-family:ui-monospace,monospace;color:#ccc;"><div style="font-size:11px;letter-spacing:2px;color:#666;font-weight:600;margin-bottom:12px;">CONVERSATIONS</div><button id="voidai-new-btn" type="button" style="display:block;width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:9px;border-radius:6px;font-size:11px;cursor:pointer;margin-bottom:10px;font-family:inherit;">+ New conversation</button><input id="voidai-conv-search" type="search" placeholder="Search chats" aria-label="Search conversations" oninput="voidaiSearchConvs(this.value)" style="display:block;width:100%;box-sizing:border-box;background:#101010;border:1px solid #2a2a2a;color:#ddd;padding:8px;border-radius:6px;font-size:11px;font-family:inherit;margin-bottom:8px;outline:none;"><button id="voidai-export-btn" type="button" onclick="voidaiExportConv()" style="display:block;width:100%;background:#141414;border:1px solid #333;color:#aaa;padding:8px;border-radius:6px;font-size:10px;cursor:pointer;margin-bottom:12px;font-family:inherit;letter-spacing:1px;">SHARE / EXPORT CHAT</button><div id="voidai-sync-status" style="font-size:9px;letter-spacing:1px;color:#555;margin:0 0 12px;min-height:12px;">LOCAL ONLY · SIGN IN TO SYNC</div><div id="voidai-conv-list"></div></div>
 <div id="app">
   <div id="hero">VOIDAI</div>
     <div id="voidai-menu-wrapper" style="position:absolute;top:12px;left:16px;z-index:10;">
@@ -719,6 +719,24 @@ window.voidaiToggleSidebar = function() {
   var FUTURE_TOPIC = 'the future of AI, AGI, agentic software, robotics, brain-computer interfaces, synthetic biology, energy, and quantum computing over the next one to ten years';
   var MAX_SEND_CHARS = 40000;
   var REPLY_TIMEOUT_MS = 120000;
+  var FEATURE_TEXT = [
+    '**VOIDAI feature set**',
+    'Same surface in VOIDAI and VOIDAI BOT:',
+    '- Chat and 11 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim',
+    '- Live research with cited sources',
+    '- Image generation and gallery photo vision',
+    '- Voice input, TTS, and continuous voice conversation',
+    '- Attachments: images on mobile; text and images on desktop/CLI',
+    '- Conversation history with Supabase sync',
+    '- Conversation search and share/export Markdown',
+    '- Retry the last turn',
+    '- PHB memory, reflections, sync, and recap',
+    '- Builder/Simulator with Three.js, 3D/4D/5D, and SIM LAB',
+    '- Protein Studio: fold, design, blueprint, FASTA/JSON download',
+    '- Weather, time, units, Wikipedia, search, and conversions',
+    '',
+    '**Grok-style, not xAI Grok:** no X/Twitter live search, image editing, projects/team spaces, or xAI account/API.'
+  ].join('\n');
 
   var SYSTEM = SYSTEM_PROMPT;
 
@@ -798,7 +816,12 @@ window.voidaiToggleSidebar = function() {
     var label = role === 'user' ? 'You' : 'VOIDAI';
     var body = role === 'user' ? esc(text) : md(text);
     var copy = role === 'assistant' ? ' <span class="copy" onclick="voidaiCopy(this)">COPY</span>' : '';
-    div.innerHTML = '<div class="label">' + label + copy + '</div><div class="text">' + body + '</div>';
+    var retry = role === 'assistant' ? ' <span class="copy retry" onclick="voidaiRegenerate(this)">RETRY</span>' : '';
+    if (role === 'assistant') {
+      var oldRetry = els.messages.querySelectorAll('.retry');
+      for (var ri = 0; ri < oldRetry.length; ri++) oldRetry[ri].remove();
+    }
+    div.innerHTML = '<div class="label">' + label + copy + retry + '</div><div class="text">' + body + '</div>';
     els.messages.appendChild(div);
     renderMath(div);
     if (!silent) scroll();
@@ -1048,6 +1071,18 @@ window.voidaiToggleSidebar = function() {
     var historyText = shownText;
     var command = text.toLowerCase().replace(/^[@\/]/, '').trim();
 
+    var featuresCmd = command === 'features' || command === 'feature';
+    if (featuresCmd) {
+      addMsg('user', shownText);
+      addMsg('assistant', FEATURE_TEXT);
+      history.push({ role: 'user', content: historyText });
+      history.push({ role: 'assistant', content: FEATURE_TEXT });
+      saveMemory();
+      if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+      status('ready');
+      return;
+    }
+
     var helpCmd = command === 'help' || command === 'commands';
     if (helpCmd) {
       addMsg('user', shownText);
@@ -1072,6 +1107,7 @@ window.voidaiToggleSidebar = function() {
         '- `/voice` or `/mic` — dictate into the composer',
         '- `/read` — read the last reply aloud',
         '- `/tools` or `/capabilities` — modes, routing, PHB, and abilities',
+        '- `/features` — the synchronized VOIDAI and VOIDAI BOT feature list',
         '',
         '**Modes**',
         '- `/mode` — list all 11 modes',
@@ -1761,6 +1797,11 @@ window.voidaiToggleSidebar = function() {
     postChatWithRetry(requestedMode, 3, false)
     .catch(function(err) {
       var m = (err && err.message) || String(err);
+      var contextFailure = /HTTP 413|context length|maximum context|request too large|message too long|too many tokens/i.test(m);
+      if (contextFailure) {
+        status('message too long · compacting context…');
+        return postChatWithRetry('fast', 2, true);
+      }
       var routeFailure = /model|provider|unavailable|no endpoints|no models|empty_upstream|empty_message|HTTP 404|HTTP 429|HTTP 500|HTTP 502|HTTP 503|404|429|500|502|503/i.test(m);
       if (!routeFailure) throw err;
       if (requestedMode && requestedMode !== 'fast') {
@@ -1817,6 +1858,30 @@ window.voidaiToggleSidebar = function() {
     });
   }
 
+  function regenerateLast() {
+    if (busy) { status('busy'); return; }
+    var lastUser = -1;
+    for (var i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === 'user') { lastUser = i; break; }
+    }
+    if (lastUser < 0) { status('nothing to retry'); return; }
+    var text = String(history[lastUser].content || '');
+    if (!text) { status('nothing to retry'); return; }
+    history.splice(lastUser, history.length - lastUser);
+    var userNodes = els.messages.querySelectorAll('.msg.user');
+    var lastNode = userNodes[userNodes.length - 1];
+    if (lastNode) {
+      var node = lastNode;
+      while (node) {
+        var next = node.nextElementSibling;
+        node.remove();
+        node = next;
+      }
+    }
+    els.input.value = text;
+    send();
+  }
+
   els.send.addEventListener('click', send);
   els.send.addEventListener('touchstart', function(e) {
     e.preventDefault();
@@ -1845,6 +1910,12 @@ window.voidaiToggleSidebar = function() {
       try { document.execCommand('copy'); } catch(e) {}
       document.body.removeChild(ta);
       done();
+    }
+  };
+
+  window.voidaiRegenerate = function() {
+    if (window.voidaiApp && typeof window.voidaiApp.regenerateLast === 'function') {
+      window.voidaiApp.regenerateLast();
     }
   };
 
@@ -2024,6 +2095,7 @@ window.voidaiToggleSidebar = function() {
     get busy() { return busy; },
     set busy(v) { busy = v; },
     addMsg: addMsg,
+    regenerateLast: regenerateLast,
     updateHero: updateHero,
     status: status,
     saveMemory: saveMemory,
@@ -3586,13 +3658,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   .voidai-conv { padding: 8px 10px; margin-bottom: 4px; background: #141414;
     border: 1px solid #222; border-radius: 6px; cursor: pointer; color: #ccc; }
   .voidai-conv.active { border-color: #4a8; background: #1a2a1a; }
-  .voidai-conv { position: relative; padding-right: 30px; cursor: pointer; }
+  .voidai-conv { position: relative; padding-right: 54px; cursor: pointer; }
   .voidai-conv .conv-title { font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .voidai-conv .conv-meta { font-size: 10px; color: #666; }
-  .voidai-del { position: absolute; top: 5px; right: 4px; width: 22px; height: 22px; padding: 0;
+  .voidai-del, .voidai-share { position: absolute; top: 5px; width: 22px; height: 22px; padding: 0;
     border: 1px solid transparent; border-radius: 5px; background: transparent; color: #666;
-    font: 14px/1 ui-monospace, monospace; cursor: pointer; }
+    font: 12px/1 ui-monospace, monospace; cursor: pointer; }
+  .voidai-del { right: 4px; }
+  .voidai-share { right: 28px; }
   .voidai-del:hover { color: #f2a0a0; border-color: #5a2a2a; background: #1a0f0f; }
+  .voidai-share:hover { color: #9fd6b8; border-color: #2a5a3a; background: #0f1a13; }
+  .retry { cursor: pointer; }
+  #voidai-conv-search:focus { border-color: #4a8; }
   .conv-empty { color: #555; font-size: 10px; line-height: 1.6; padding: 8px 2px; }
 .voidai-msg-tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
   .voidai-msg-tools button { background: transparent; border: 1px solid #222;
@@ -3612,6 +3689,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // ── VOIDAI Batch 3 JS (added by fix script) ──
 var voidaiConvs = [];
 var voidaiActiveConv = null;
+var voidaiConvQuery = '';
 try { voidaiConvs = JSON.parse(localStorage.getItem('voidai_convs') || '[]'); } catch(e) {}
 try { voidaiActiveConv = localStorage.getItem('voidai_active_conv'); } catch(e) {}
 var voidaiCloudTimer = null;
@@ -3977,6 +4055,65 @@ function voidaiFindConv(id) {
   return null;
 }
 
+function voidaiSearchConvs(value) {
+  voidaiConvQuery = String(value || '').trim().toLowerCase();
+  voidaiRenderConvs();
+}
+
+function voidaiConvMarkdown(c) {
+  var lines = ['# ' + String((c && c.title) || 'VOIDAI conversation'), '',
+               '_Exported ' + new Date().toISOString() + '_', ''];
+  ((c && c.messages) || []).forEach(function(m) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) return;
+    lines.push(m.role === 'user' ? '## You' : '## VOIDAI', '', String(m.content || ''), '');
+  });
+  return lines.join('\n');
+}
+
+function voidaiCopyFallback(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function voidaiCopyPlain(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(function() { voidaiCopyFallback(text); });
+  }
+  voidaiCopyFallback(text);
+  return Promise.resolve();
+}
+
+function voidaiExportConv(id) {
+  var c = id ? voidaiFindConv(id) : voidaiFindConv(voidaiActiveConv);
+  if (!c) c = voidaiConvs[0];
+  if (!c || !c.messages || !c.messages.length) {
+    var app = window.voidaiApp;
+    if (app && app.status) app.status('no conversation to export');
+    return;
+  }
+  var text = voidaiConvMarkdown(c);
+  var done = function() {
+    var app = window.voidaiApp;
+    if (app && app.status) app.status('conversation copied');
+  };
+  if (navigator.share) {
+    navigator.share({ title: c.title || 'VOIDAI', text: text })
+      .then(done)
+      .catch(function() { voidaiCopyPlain(text).then(done); });
+    return;
+  }
+  voidaiCopyPlain(text).then(done, done);
+}
+
+window.voidaiSearchConvs = voidaiSearchConvs;
+window.voidaiExportConv = voidaiExportConv;
+
 function voidaiRenderConvs() {
   var list = document.getElementById('voidai-conv-list');
   if (!list) return;
@@ -3988,13 +4125,31 @@ function voidaiRenderConvs() {
     list.appendChild(empty);
     return;
   }
-  voidaiConvs.forEach(function(c) {
+  var q = voidaiConvQuery;
+  var visible = voidaiConvs.filter(function(c) {
+    if (!q) return true;
+    if (String(c.title || '').toLowerCase().indexOf(q) >= 0) return true;
+    return (c.messages || []).some(function(m) {
+      return String((m && m.content) || '').toLowerCase().indexOf(q) >= 0;
+    });
+  });
+  if (!visible.length) {
+    var none = document.createElement('div');
+    none.className = 'conv-empty';
+    none.textContent = 'No matching conversations.';
+    list.appendChild(none);
+    return;
+  }
+  visible.forEach(function(c) {
     var el = document.createElement('div');
     el.className = 'voidai-conv' + (c.id === voidaiActiveConv ? ' active' : '');
     el.innerHTML = '<div class="conv-title">' + voidaiEsc(c.title || 'Untitled') + '</div>' +
                    '<div class="conv-meta">' + (c.messages ? c.messages.length : 0) + ' msgs</div>' +
+                   '<button class="voidai-share" type="button" title="Share or export conversation" aria-label="Share or export conversation">&#8599;</button>' +
                    '<button class="voidai-del" type="button" title="Delete conversation" aria-label="Delete conversation">&times;</button>';
     el.onclick = function() { voidaiSwitchConv(c.id); };
+    var share = el.querySelector('.voidai-share');
+    if (share) share.onclick = function(ev) { ev.stopPropagation(); voidaiExportConv(c.id); };
     var del = el.querySelector('.voidai-del');
     if (del) del.onclick = function(ev) { ev.stopPropagation(); voidaiDeleteConv(c.id); };
     list.appendChild(el);
@@ -4774,7 +4929,7 @@ voidaiReassertSidebar();
         '</div>' +
         '<h3>AI ROUTING</h3><pre class="va-pre" id="va-routing">PRIMARY: openai/gpt-oss-120b via Groq\nFALLBACKS: OpenRouter, Gemini\nVISION: Groq → OpenRouter → Gemini → Workers AI fallback\nCONSENSUS: multi-model adjudication in deep mode</pre>' +
         '<h3>PHB PERSONA</h3><div class="va-note" id="va-phb">Human Agent v2: six layers (coherence, reflex, working, circuit, intent, narrative), five circuits (curiosity, focus, openness, rigor, creativity), female she/her, 20-year-old perspective, casual-precise, steady and warm, non-romantic. Full system prompt remains in the Worker; this client does not rewrite it.</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';

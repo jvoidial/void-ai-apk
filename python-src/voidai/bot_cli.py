@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, config, netsec
+from . import __version__, config, features, netsec
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -36,6 +36,7 @@ from .sdk import VoidAIClient, VoidAIError
 HELP = """VOIDAI BOT commands
 
   /help, ?                 show this help
+  /features                show the synchronized VOIDAI feature list
   /mode [name]             show or set the PHB mode
   /models                  show modes, image models, and Worker routing
   /model [name]            show or set the chat model
@@ -590,6 +591,10 @@ class BotShell:
 
     def _cmd_help(self, rest):
         print(HELP, end="")
+
+    def _cmd_features(self, rest):
+        print(features.text())
+        return True
 
     def _cmd_mode(self, rest):
         if not rest:

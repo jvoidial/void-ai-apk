@@ -65,15 +65,30 @@ class ChatResource(_Resource):
                 payload["mode"] = mode
             if user_id:
                 payload["user_id"] = user_id
-        data = self._client._request("POST", self._client._chat_url(), payload, timeout=timeout)
-        choices = data.get("choices") if isinstance(data, dict) else None
-        if not choices:
-            error = data.get("error") if isinstance(data, dict) else data
-            detail = error.get("message") if isinstance(error, dict) else error
-            raise VoidAIError("No choices in response: %s" % (detail,))
-        content = (choices[0].get("message") or {}).get("content")
-        if content is None:
-            raise VoidAIError("Response contained no message content")
+        attempts = max(1, self._client.max_retries + 1)
+        for attempt in range(attempts):
+            data = self._client._request(
+                "POST", self._client._chat_url(), payload, timeout=timeout
+            )
+            choices = data.get("choices") if isinstance(data, dict) else None
+            if not choices:
+                error = data.get("error") if isinstance(data, dict) else data
+                if isinstance(data, dict) and not data:
+                    if attempt + 1 < attempts:
+                        time.sleep(0.5 * (attempt + 1))
+                        continue
+                    raise VoidAIError(
+                        "Empty response from Worker (HTTP 204/205 or blank body)"
+                    )
+                detail = error.get("message") if isinstance(error, dict) else error
+                raise VoidAIError("No choices in response: %s" % (detail,))
+            content = (choices[0].get("message") or {}).get("content")
+            if content is None or not str(content).strip():
+                if attempt + 1 < attempts:
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+                raise VoidAIError("Response contained no message content")
+            break
         return ChatResult(
             text=str(content),
             mode=str(data.get("mode") or mode or ""),

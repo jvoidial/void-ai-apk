@@ -7,6 +7,8 @@ on:
       - 'desktop/**'
       - 'python-src/voidai_desktop/**'
       - 'python-src/voidai/bot.py'
+      - 'python-src/voidai/features.py'
+      - 'python-src/voidai/llm.py'
       - 'python-src/voidai/sdk.py'
       - 'python-src/voidai/config.py'
       - 'scripts/build_desktop.py'
