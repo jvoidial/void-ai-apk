@@ -8,6 +8,7 @@ on:
       - 'python-src/voidai_desktop/**'
       - 'python-src/voidai/bot.py'
       - 'python-src/voidai/sdk.py'
+      - 'python-src/voidai/config.py'
       - 'scripts/build_desktop.py'
       - 'assets/voidai-logo.png'
       - 'pyproject.toml'
@@ -29,6 +30,10 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
+          - os: macos-13
+            name: macos-x86_64
+          - os: macos-14
+            name: macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +47,7 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Set up Python
-        if: runner.os == 'Windows'
+        if: runner.os != 'Linux'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -58,6 +63,10 @@ jobs:
 
       - name: Build desktop executable
         if: runner.os == 'Windows'
+        run: python scripts/build_desktop.py --archive
+
+      - name: Build desktop executable
+        if: runner.os == 'macOS'
         run: python scripts/build_desktop.py --archive
 
       - name: Smoke-test diagnostics
@@ -79,6 +88,26 @@ jobs:
       - name: Smoke-test diagnostics
         if: runner.os == 'Windows'
         run: .\desktop\dist\VOIDAI-Desktop.exe --check
+
+      - name: Smoke-test diagnostics
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if [ -d desktop/dist/VOIDAI-Desktop.app ]; then
+            ./desktop/dist/VOIDAI-Desktop.app/Contents/MacOS/VOIDAI-Desktop --check
+          else
+            ./desktop/dist/VOIDAI-Desktop --check
+          fi
+
+      - name: Smoke-test diagnostics
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if [ -d desktop/dist/VOIDAI-Desktop.app ]; then
+            ./desktop/dist/VOIDAI-Desktop.app/Contents/MacOS/VOIDAI-Desktop --check
+          else
+            ./desktop/dist/VOIDAI-Desktop --check
+          fi
 
       - name: Upload desktop artifact
         uses: actions/upload-artifact@v4

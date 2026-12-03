@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import re
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -22,6 +23,7 @@ RULES = {
     "groq-key": re.compile(rb"\bgsk_[A-Za-z0-9]{20,}"),
     "openai-key": re.compile(rb"\bsk-(?:proj-|svcacct-|admin-|ant-|[A-Za-z0-9])[A-Za-z0-9_-]{20,}"),
     "openrouter-key": re.compile(rb"\bsk-or-v1-[A-Za-z0-9]{20,}"),
+    "xai-key": re.compile(rb"\bxai-[A-Za-z0-9]{20,}"),
     "google-api-key": re.compile(rb"\bAIza[0-9A-Za-z_-]{35}"),
     "aws-access-key": re.compile(rb"\bAKIA[0-9A-Z]{16}"),
     "slack-token": re.compile(rb"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
@@ -67,6 +69,18 @@ def scan_bytes(label: str, data: bytes, findings: list[tuple[str, str]]) -> None
 def scan_file(path: Path, findings: list[tuple[str, str]]) -> None:
     if path.name.endswith(".sha256"):
         verify_checksum(path, findings)
+        return
+    if path.name.endswith((".tar.gz", ".tgz")):
+        try:
+            with tarfile.open(path, "r:gz") as archive:
+                for entry in archive:
+                    if not entry.isfile() or entry.size > 20_000_000:
+                        continue
+                    handle = archive.extractfile(entry)
+                    if handle is not None:
+                        scan_bytes(f"{path}:{entry.name}", handle.read(), findings)
+        except tarfile.TarError:
+            findings.append((str(path), "invalid-tar"))
         return
     if path.suffix.lower() in {".apk", ".ipa", ".zip", ".jar"}:
         try:

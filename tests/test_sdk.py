@@ -134,11 +134,13 @@ class SDKTests(unittest.TestCase):
             model="gpt-test",
             protocol="openai",
         )
-        client.chat("hello")
+        client.chat("hello", mode="research", user_id="alice")
         request = FakeWorker.requests[-1]
         self.assertEqual(request["path"], "/v1/chat/completions")
         self.assertEqual(request["headers"]["authorization"], "Bearer model-secret")
         self.assertNotIn("x-void-key", request["headers"])
+        self.assertNotIn("mode", request["body"])
+        self.assertNotIn("user_id", request["body"])
 
     def test_worker_capabilities_and_diagnose(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")

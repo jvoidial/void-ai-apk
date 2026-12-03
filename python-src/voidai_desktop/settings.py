@@ -2,9 +2,11 @@
 
 from voidai import config
 
+from .hotkey import DEFAULT_HOTKEY
+
 
 DEFAULTS = {
-    "hotkey": "Ctrl+Shift+Space",
+    "hotkey": DEFAULT_HOTKEY,
     "mode": "fast",
     "bot_mode": "research",
     "always_on_top": True,
@@ -34,7 +36,8 @@ def save(values):
     return load()
 
 
-def save_connection(worker_url=None, gate_key=None, supabase_token=None, model=None):
+def save_connection(worker_url=None, gate_key=None, supabase_token=None, model=None,
+                    grok_key=None, grok_model=None, grok_base_url=None):
     """Update connection fields. ``None`` keeps the current value; ``""`` clears."""
     data = config.load_config()
     for key, value in (
@@ -42,6 +45,9 @@ def save_connection(worker_url=None, gate_key=None, supabase_token=None, model=N
         ("gate_key", gate_key),
         ("supabase_token", supabase_token),
         ("model", model),
+        ("grok_key", grok_key),
+        ("grok_model", grok_model),
+        ("grok_base_url", grok_base_url),
     ):
         if value is None:
             continue
@@ -59,6 +65,9 @@ def connection():
         "gate_key": config.worker_key(),
         "supabase_token": config.supabase_token(),
         "model": config.model(),
+        "grok_key": config.grok_key(),
+        "grok_model": config.grok_model(),
+        "grok_base_url": config.grok_base_url(),
     }
 
 
@@ -69,4 +78,6 @@ def status():
         "gate_key_set": bool(values["gate_key"]),
         "supabase_token_set": bool(values["supabase_token"]),
         "model": values["model"],
+        "grok_key_set": bool(values["grok_key"]),
+        "grok_model": values["grok_model"],
     }

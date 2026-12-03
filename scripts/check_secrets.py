@@ -16,6 +16,7 @@ RULES = {
     "github-token": re.compile(r"\b(?:github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,})\b"),
     "openai-token": re.compile(r"\bsk-(?:proj-|svcacct-|admin-|[A-Za-z0-9])[A-Za-z0-9_-]{20,}\b"),
     "anthropic-token": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}\b"),
+    "xai-token": re.compile(r"\bxai-[A-Za-z0-9]{20,}\b"),
     "google-api-key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
     "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "slack-token": re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),

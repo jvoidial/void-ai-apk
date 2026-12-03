@@ -5,9 +5,10 @@ window remain usable when this returns False.
 """
 
 import re
+import sys
 
 
-DEFAULT_HOTKEY = "Ctrl+Shift+Space"
+DEFAULT_HOTKEY = "Cmd+Shift+Space" if sys.platform == "darwin" else "Ctrl+Shift+Space"
 
 
 def normalize_hotkey(value):
@@ -18,6 +19,7 @@ def normalize_hotkey(value):
     text = re.sub(r"\bControl\b", "<ctrl>", text, flags=re.I)
     text = re.sub(r"\bShift\b", "<shift>", text, flags=re.I)
     text = re.sub(r"\bAlt\b", "<alt>", text, flags=re.I)
+    text = re.sub(r"\b(?:Cmd|Command|Super|Meta)\b", "<cmd>", text, flags=re.I)
     text = re.sub(r"\bSpace\b", "<space>", text, flags=re.I)
     return text.lower()
 

@@ -5,7 +5,7 @@ VOIDAI has five runtime surfaces:
 - `android-app/app/src/main/assets/index.html` - Android WebView UI (single file).
 - `cloudflare-worker/worker.js` - Worker that talks to Groq/OpenRouter/Gemini and Supabase.
 - `python-src/voidai/` - CLI, HTTP server, bot session and PHB layer (standard library only).
-- `python-src/voidai_desktop/` - Windows/Linux Tk tray client; optional desktop extras.
+- `python-src/voidai_desktop/` - Windows/Linux/macOS Tk tray client; optional desktop extras.
 - `ios-app/` - WKWebView clone; the build copies the shared Android `index.html`.
 
 ## Commands
@@ -60,9 +60,10 @@ VOIDAI has five runtime surfaces:
 - iOS CI (`.github/workflows/ios-unsigned.yml`) needs an Intel macOS runner in this
   repo. `macos-14` resolves to an unsupported arm64 configuration; use
   `macos-15-intel` (or another Intel label that the account supports).
-- Desktop CI (`.github/workflows/desktop.yml`) builds Windows and Linux
-  executables. Linux installs `python3-tk`, X11 libs, and `xvfb`; build with
-  `xvfb-run` because pystray/pynput probe the display at import time.
+- Desktop CI (`.github/workflows/desktop.yml`) builds Windows, Linux, macOS
+  Intel, and macOS Apple Silicon. Linux installs `python3-tk`, X11 libs, and
+  `xvfb`; build with `xvfb-run` because pystray/pynput probe the display at
+  import time. macOS builds are ad-hoc signed, not notarized.
 - WKWebView's `runOpenPanelWith` delegate is iOS 18.4+. On older iOS, the built-in
   file input handles images; do not remove the availability guard.
 
@@ -270,7 +271,8 @@ does not prove persistence.
 - Keep the local PHB path unchanged. The Worker owns remote memory; the CLI
   only keeps a bounded in-memory history for the remote REPL.
 - Version 0.3.0 added the SDK. Tests are in `tests/test_sdk.py`.
-- Version 0.5.0 adds `VoidBot`, `voidai bot`, and the desktop tray client.
+- Version 0.5.0 added `VoidBot`, `voidai bot`, and the desktop tray client.
+- Version 0.5.1 adds the optional Grok bot and macOS desktop build support.
 
 ## Grouped CLI (0.4.0)
 
@@ -286,18 +288,23 @@ does not prove persistence.
 - SDK resources: `client.chat`, `client.worker`, `client.conversations`,
   `client.protein`, `client.images`, `client.vision`, plus `client.request`.
 
-## Desktop client and bot (0.5.0)
+## Desktop client and bot (0.5.1)
 
-- `python-src/voidai_desktop/` is the Windows/Linux tray client. It reuses
+- `python-src/voidai_desktop/` is the Windows/Linux/macOS tray client. It reuses
   `VoidAIClient.from_config()` and the same 0600 config; never bundle a gate key,
-  Supabase token, or provider key into the executable.
+  Supabase token, Grok key, or provider key into the executable.
 - `python-src/voidai/bot.py` is the shared bounded bot session. The Worker owns
   the system prompt; do not inject a second one or add a new PHB mode.
 - The desktop `BOT` toggle selects `research` and renders `result.sources`.
   Keep it aligned with `voidai bot --mode research`.
-- Global hotkeys use `pynput` and may be unavailable on Wayland. Tray/hotkey
-  failures must be non-fatal; the window and `--show` still work.
-- Build with `scripts/build_desktop.py`; the release workflow attaches archives
+- The desktop `GROK` toggle uses a direct xAI OpenAI-compatible client from
+  `config.grok_key()` / `XAI_API_KEY`. It must not route through or alter the
+  Worker. Worker-only `mode` and `user_id` fields are omitted for OpenAI/xAI.
+- Global hotkeys use `pynput` and may be unavailable on Wayland or blocked by
+  macOS Accessibility/Input Monitoring permissions. Tray/hotkey failures must
+  be non-fatal; the window and `--show` still work.
+- Build with `scripts/build_desktop.py`; macOS produces a `.app` bundle and
+  ad-hoc signs it before archiving. The release workflow attaches archives
   without replacing APK/IPA assets.
 - `docs/PQC.md` is a plan, not an implementation. Do not add home-grown Kyber,
   Dilithium, or Falcon code, and do not claim PQ readiness without KAT tests.

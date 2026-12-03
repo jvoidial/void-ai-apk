@@ -108,13 +108,31 @@ class DesktopTests(unittest.TestCase):
                     gate_key="gate-secret",
                     supabase_token="supabase-secret",
                     model="test-model",
+                    grok_key="xai-secret",
+                    grok_model="grok-4",
                 )
                 status = settings.status()
                 self.assertTrue(status["gate_key_set"])
                 self.assertTrue(status["supabase_token_set"])
+                self.assertTrue(status["grok_key_set"])
+                self.assertEqual(status["grok_model"], "grok-4")
                 self.assertNotIn("gate-secret", json.dumps(status))
+                self.assertNotIn("xai-secret", json.dumps(status))
                 mode = stat.S_IMODE(os.stat(path).st_mode)
                 self.assertEqual(mode, 0o600)
+
+    def test_grok_bot_uses_openai_protocol(self):
+        client = VoidAIClient(
+            base_url=self.base_url + "/v1", api_key="xai-secret",
+            model="grok-test", protocol="openai",
+        )
+        bot = VoidBot(client, mode="research", user_id="alice")
+        self.assertEqual(bot.ask("hello").text, "bot reply")
+        request = BotWorker.requests[-1]
+        self.assertEqual(request["path"], "/v1/chat/completions")
+        self.assertEqual(request["body"]["model"], "grok-test")
+        self.assertNotIn("mode", request["body"])
+        self.assertNotIn("user_id", request["body"])
 
     def test_cli_bot_one_shot(self):
         output = StringIO()
@@ -131,14 +149,16 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.5.0")
+        self.assertEqual(data["sdk_version"], "0.5.1")
         self.assertIn("connection", data)
+        self.assertIn("grok", data)
         self.assertIn("tray", data)
 
     def test_hotkey_normalization(self):
         self.assertEqual(normalize_hotkey("Ctrl+Shift+Space"), "<ctrl>+<shift>+<space>")
         self.assertEqual(normalize_hotkey("<ctrl>+<alt>+v"), "<ctrl>+<alt>+v")
         self.assertEqual(normalize_hotkey("Control+Alt+V"), "<ctrl>+<alt>+v")
+        self.assertEqual(normalize_hotkey("Cmd+Shift+Space"), "<cmd>+<shift>+<space>")
 
 
 if __name__ == "__main__":

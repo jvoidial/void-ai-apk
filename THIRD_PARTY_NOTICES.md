@@ -24,12 +24,14 @@ license text shipped by each upstream project.
 | Pillow | Desktop icon/rendering | HPND | https://python-pillow.org/ |
 | pynput | Desktop global hotkey | LGPL-3.0 | https://github.com/moses-palmer/pynput |
 | python-xlib | Desktop Linux input | LGPL-2.1 | https://github.com/python-xlib/python-xlib |
+| PyObjC (Cocoa, Quartz) | Desktop macOS tray/input | MIT | https://github.com/ronaldoussoren/pyobjc |
 | PyInstaller bootloader | Desktop executable | GPL-2.0 with PyInstaller exception | https://pyinstaller.org/en/stable/license.html |
 
 The Python CLI core uses only the Python standard library. The optional
 packages above are only needed for the brain-analysis, Flask, and desktop
-extras. The desktop archive includes Tk, pystray, Pillow, pynput, python-xlib,
-and the PyInstaller bootloader; their notices are reproduced in the archive.
+extras. The desktop archive includes Tk, pystray, Pillow, pynput, python-xlib (Linux),
+PyObjC (macOS), and the PyInstaller bootloader; their notices are reproduced in
+the archive.
 
 ## Development tools
 

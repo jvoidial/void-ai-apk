@@ -8,7 +8,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
-- **VOIDAI Desktop (Windows/Linux)** — tray client attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.0) as `VOIDAI-Desktop-windows-x86_64.zip` and `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1) as Windows, Linux, and macOS archives
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/archive/refs/heads/main.zip)
 
@@ -27,7 +27,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 - Optional Whisper listening — record a clip and send it to a local Whisper service (see `local-media/README.md`)
 - Eleven modes — fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/simulator
 - Conversation history — saved chats, switch, delete, restore after reload, clear, and per-turn persistence including errors and tool commands
-- Windows/Linux tray client — native popup chat, global hotkey, all modes, and a live-research bot toggle
+- Windows/Linux/macOS tray client — native popup chat, global hotkey, all modes, a live-research bot toggle, and an optional Grok bot
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - PHB layers — coherence, reflex, working, circuit, intent, narrative
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
@@ -122,6 +122,8 @@ Environment:
 | `OPENAI_API_KEY` (or `VOIDAI_GPT_KEY`) | model key |
 | `OPENAI_BASE_URL` | any OpenAI-compatible endpoint (default `https://api.openai.com/v1`; localhost endpoints work without a key) |
 | `OPENAI_MODEL` | model name (default `gpt-4o-mini`) |
+| `XAI_API_KEY` | optional Grok bot key (desktop `GROK` toggle) |
+| `VOIDAI_GROK_MODEL` | Grok model (default `grok-4`) |
 | `VOIDAI_USER` | default user id (default: OS user) |
 | `VOIDAI_MODE` | default answer mode (default `fast`) |
 | `VOIDAI_HOME` | data directory (default `~/.local/share/voidai`) |
@@ -166,9 +168,10 @@ Run the tests:
 
 ## VOIDAI Desktop
 
-`voidai-desktop` is a Windows/Linux system-tray client that reuses the same
+`voidai-desktop` is a Windows/Linux/macOS tray client that reuses the same
 Worker and PHB modes as the mobile apps. It lives in the tray, opens with
-`Ctrl+Shift+Space`, and has a `BOT` toggle for live research with sources.
+`Ctrl+Shift+Space` (`Cmd+Shift+Space` on macOS), has a `BOT` toggle for live
+research with sources, and a `GROK` toggle for a direct xAI bot.
 
 ```sh
 python3 -m pip install -e '.[desktop]'
@@ -177,8 +180,10 @@ voidai-desktop --show
 ```
 
 Linux needs `python3-tk` plus the X11 libraries listed in
-[desktop/README.md](desktop/README.md). The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.0); it does not replace the
+[desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
+the unsigned/ad-hoc build may need Accessibility permission for the global
+hotkey. The desktop executable is built by
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA

@@ -4,7 +4,9 @@
 import argparse
 import hashlib
 import os
+import platform
 import shutil
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -22,12 +24,16 @@ def _icon():
     try:
         from PIL import Image
         BUILD.mkdir(parents=True, exist_ok=True)
-        target = BUILD / "voidai.ico"
+        size = 1024 if sys.platform == "darwin" else 256
+        target = BUILD / ("voidai.icns" if sys.platform == "darwin" else "voidai.ico")
         image = Image.open(source).convert("RGBA")
-        image.thumbnail((256, 256), Image.Resampling.LANCZOS)
-        canvas = Image.new("RGBA", (256, 256), (4, 8, 12, 255))
-        canvas.paste(image, ((256 - image.width) // 2, (256 - image.height) // 2), image)
-        canvas.save(target, sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+        image.thumbnail((size, size), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (size, size), (4, 8, 12, 255))
+        canvas.paste(image, ((size - image.width) // 2, (size - image.height) // 2), image)
+        if sys.platform == "darwin":
+            canvas.save(target, format="ICNS")
+        else:
+            canvas.save(target, sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
         return target
     except Exception:
         return None
@@ -62,17 +68,52 @@ def _build():
     icon = _icon()
     if icon is not None:
         args.extend(["--icon", str(icon)])
+    if sys.platform == "darwin":
+        args.extend([
+            "--osx-bundle-identifier", "com.voidai.desktop",
+            "--collect-all", "AppKit",
+            "--collect-all", "Foundation",
+            "--collect-all", "Quartz",
+            "--collect-all", "PyObjCTools",
+            "--collect-all", "objc",
+        ])
     PyInstaller.__main__.run(args)
+    if sys.platform == "darwin":
+        app = DIST / "VOIDAI-Desktop.app"
+        if app.is_dir():
+            try:
+                subprocess.run(
+                    ["codesign", "--force", "--deep", "--sign", "-", str(app)],
+                    check=False,
+                )
+            except OSError:
+                pass
     return 0
 
 
+def _arch():
+    machine = platform.machine().lower()
+    return "arm64" if machine in ("arm64", "aarch64") else "x86_64"
+
+
+def _archive_name():
+    if sys.platform == "darwin":
+        return "VOIDAI-Desktop-macos-" + _arch()
+    if os.name == "nt":
+        return "VOIDAI-Desktop-windows-x86_64"
+    return "VOIDAI-Desktop-linux-x86_64"
+
+
 def _archive(binary):
-    name = "VOIDAI-Desktop-windows-x86_64" if os.name == "nt" else "VOIDAI-Desktop-linux-x86_64"
+    name = _archive_name()
     staging = BUILD / "staging"
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
-    shutil.copy2(binary, staging / (binary.name))
+    if binary.is_dir():
+        shutil.copytree(binary, staging / binary.name, symlinks=True)
+    else:
+        shutil.copy2(binary, staging / binary.name)
     for name_part in ("README.md", "LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md", "THIRD_PARTY_NOTICES.md"):
         source = ROOT / name_part
         if source.is_file():
@@ -84,7 +125,11 @@ def _archive(binary):
         target = DIST / (name + ".zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in staging.iterdir():
-                archive.write(path, path.name)
+                if path.is_dir():
+                    for child in path.rglob("*"):
+                        archive.write(child, child.relative_to(staging))
+                else:
+                    archive.write(path, path.name)
     else:
         target = DIST / (name + ".tar.gz")
         with tarfile.open(target, "w:gz") as archive:
@@ -105,8 +150,13 @@ def main(argv=None):
     code = _build()
     if code:
         return code
-    binary = DIST / ("VOIDAI-Desktop.exe" if os.name == "nt" else "VOIDAI-Desktop")
-    if not binary.is_file():
+    if sys.platform == "darwin":
+        binary = DIST / "VOIDAI-Desktop.app"
+        if not binary.is_dir():
+            binary = DIST / "VOIDAI-Desktop"
+    else:
+        binary = DIST / ("VOIDAI-Desktop.exe" if os.name == "nt" else "VOIDAI-Desktop")
+    if not binary.exists():
         print("expected binary not found: %s" % binary, file=sys.stderr)
         return 1
     print("built", binary)

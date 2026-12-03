@@ -6,7 +6,8 @@ two protocols:
 - **Worker**: `POST /` with `X-VOID-KEY`; optional Supabase bearer token for
   memory. This is the same path the Android and iOS apps use.
 - **OpenAI-compatible**: `POST /chat/completions` with a bearer key. This works
-  with OpenAI, Groq, OpenRouter, Ollama, LM Studio, and similar servers.
+  with OpenAI, Groq, OpenRouter, xAI Grok, Ollama, LM Studio, and similar
+  servers. Worker-only `mode` and `user_id` fields are omitted on this path.
 
 The SDK uses resource namespaces similar to modern deployment SDKs. The
 transport is shared; `chat`, `worker`, `conversations`, `protein`, `images`, and

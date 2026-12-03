@@ -58,10 +58,13 @@ class ChatResource(_Resource):
             "max_tokens": int(max_tokens),
             "temperature": float(temperature),
         }
-        if mode:
-            payload["mode"] = mode
-        if user_id:
-            payload["user_id"] = user_id
+        # `mode` and `user_id` are VOIDAI Worker extensions; strict
+        # OpenAI-compatible providers such as xAI reject unknown fields.
+        if self._client.protocol == "worker":
+            if mode:
+                payload["mode"] = mode
+            if user_id:
+                payload["user_id"] = user_id
         data = self._client._request("POST", self._client._chat_url(), payload, timeout=timeout)
         choices = data.get("choices") if isinstance(data, dict) else None
         if not choices:

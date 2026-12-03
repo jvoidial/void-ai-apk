@@ -26,7 +26,7 @@ from voidai import VoidAIClient, __version__ as SDK_VERSION, config, phb
 from voidai.bot import BOT_MODES, VoidBot
 
 from . import __version__
-from .hotkey import Hotkey
+from .hotkey import DEFAULT_HOTKEY, Hotkey
 from .paths import asset_path
 from .settings import connection, load as load_settings, save as save_settings
 from .settings import save_connection, status as connection_status
@@ -41,9 +41,10 @@ MUTED = "#7f96a3"
 ACCENT = "#56e0c0"
 ACCENT_2 = "#ff5c9a"
 ERROR = "#ff7a85"
-FONT = ("Segoe UI", 10)
-FONT_BOLD = ("Segoe UI", 10, "bold")
-FONT_TITLE = ("Segoe UI", 15, "bold")
+FONT_FAMILY = "Helvetica Neue" if sys.platform == "darwin" else "Segoe UI"
+FONT = (FONT_FAMILY, 10)
+FONT_BOLD = (FONT_FAMILY, 10, "bold")
+FONT_TITLE = (FONT_FAMILY, 15, "bold")
 
 
 def _can_import(name):
@@ -59,6 +60,7 @@ def diagnostics():
         "tray": _can_import("pystray") and _can_import("PIL"),
         "hotkey": _can_import("pynput"),
         "connection": connection_status(),
+        "grok": bool(connection_status().get("grok_key_set")),
         "config": str(config.config_path()),
     }
 
@@ -69,7 +71,7 @@ class SettingsDialog:
         self.top = tk.Toplevel(app.root)
         self.top.title("VOIDAI Settings")
         self.top.configure(bg=BG)
-        self.top.geometry("520x560")
+        self.top.geometry("540x760")
         self.top.transient(app.root)
         self.top.grab_set()
         self.top.protocol("WM_DELETE_WINDOW", self.close)
@@ -81,7 +83,7 @@ class SettingsDialog:
         )
         entry = tk.Entry(
             parent, bg=PANEL_2, fg=TEXT, insertbackground=ACCENT, relief="flat",
-            show="*" if secret else "", font=FONT,
+            show="*" if secret else "", font=FONT, insertwidth=2, cursor="xterm",
         )
         entry.insert(0, value or "")
         entry.grid(row=row + 1, column=0, sticky="ew", padx=12, ipady=5)
@@ -106,46 +108,56 @@ class SettingsDialog:
         )
         self.model = self._field(body, 7, "Model override", conn["model"] or "")
 
-        tk.Label(body, text="DESKTOP", bg=BG, fg=ACCENT, anchor="w", font=FONT_BOLD).grid(
+        tk.Label(body, text="GROK BOT (OPTIONAL)", bg=BG, fg=ACCENT, anchor="w", font=FONT_BOLD).grid(
             row=9, column=0, sticky="w", padx=12, pady=(18, 0)
         )
-        self.hotkey = self._field(body, 10, "Global hotkey", self.app.settings["hotkey"])
+        self.grok_key = self._field(
+            body, 10,
+            "xAI API key (%s)" % ("saved" if saved["grok_key_set"] else "not set"),
+            secret=True,
+        )
+        self.grok_model = self._field(body, 12, "Grok model", conn["grok_model"] or "grok-4")
+
+        tk.Label(body, text="DESKTOP", bg=BG, fg=ACCENT, anchor="w", font=FONT_BOLD).grid(
+            row=14, column=0, sticky="w", padx=12, pady=(18, 0)
+        )
+        self.hotkey = self._field(body, 15, "Global hotkey", self.app.settings["hotkey"])
         tk.Label(
-            body, text="Use Ctrl+Shift+Space or pynput syntax such as <ctrl>+<alt>+v",
-            bg=BG, fg=MUTED, anchor="w", font=("Segoe UI", 8),
-        ).grid(row=12, column=0, sticky="w", padx=12)
+            body, text="Use %s or pynput syntax such as <ctrl>+<alt>+v" % DEFAULT_HOTKEY,
+            bg=BG, fg=MUTED, anchor="w", font=(FONT_FAMILY, 8),
+        ).grid(row=17, column=0, sticky="w", padx=12)
 
         self.bot_mode = tk.StringVar(value=self.app.settings.get("bot_mode", "research"))
         tk.Label(body, text="Bot mode", bg=BG, fg=MUTED, anchor="w", font=FONT).grid(
-            row=13, column=0, sticky="w", padx=12, pady=(10, 2)
+            row=18, column=0, sticky="w", padx=12, pady=(10, 2)
         )
         ttk.Combobox(
             body, textvariable=self.bot_mode, values=list(BOT_MODES), state="readonly",
-        ).grid(row=14, column=0, sticky="ew", padx=12)
+        ).grid(row=19, column=0, sticky="ew", padx=12)
 
         self.always = tk.BooleanVar(value=bool(self.app.settings.get("always_on_top", True)))
         tk.Checkbutton(
             body, text="Keep window above other apps", variable=self.always,
             bg=BG, fg=TEXT, selectcolor=PANEL_2, activebackground=BG,
-            activeforeground=TEXT, font=FONT,
-        ).grid(row=15, column=0, sticky="w", padx=8, pady=(8, 0))
+            activeforeground=TEXT, font=FONT, cursor="hand2",
+        ).grid(row=20, column=0, sticky="w", padx=8, pady=(8, 0))
 
         actions = tk.Frame(body, bg=BG)
-        actions.grid(row=16, column=0, sticky="ew", padx=12, pady=16)
+        actions.grid(row=21, column=0, sticky="ew", padx=12, pady=16)
         tk.Button(
             actions, text="SAVE", command=self.save, bg=ACCENT, fg="#04110d",
             activebackground="#7af0d4", activeforeground="#04110d", relief="flat",
-            font=FONT_BOLD, padx=18, pady=7,
+            font=FONT_BOLD, padx=18, pady=7, cursor="hand2",
         ).pack(side="right")
         tk.Button(
             actions, text="CANCEL", command=self.close, bg=PANEL_2, fg=TEXT,
             activebackground=PANEL, activeforeground=TEXT, relief="flat",
-            font=FONT, padx=14, pady=7,
+            font=FONT, padx=14, pady=7, cursor="hand2",
         ).pack(side="right", padx=8)
         tk.Button(
             actions, text="CLEAR CREDENTIALS", command=self.clear, bg=PANEL, fg=ERROR,
             activebackground=PANEL_2, activeforeground=ERROR, relief="flat",
-            font=("Segoe UI", 8), padx=8, pady=7,
+            font=(FONT_FAMILY, 8), padx=8, pady=7, cursor="hand2",
         ).pack(side="left")
 
     def save(self):
@@ -153,8 +165,13 @@ class SettingsDialog:
         gate = self.gate.get().strip() or None
         supabase = self.supabase.get().strip() or None
         model = self.model.get().strip() or None
-        hotkey = self.hotkey.get().strip() or "Ctrl+Shift+Space"
-        save_connection(worker_url=worker, gate_key=gate, supabase_token=supabase, model=model)
+        grok = self.grok_key.get().strip() or None
+        grok_model = self.grok_model.get().strip() or None
+        hotkey = self.hotkey.get().strip() or DEFAULT_HOTKEY
+        save_connection(
+            worker_url=worker, gate_key=gate, supabase_token=supabase, model=model,
+            grok_key=grok, grok_model=grok_model,
+        )
         save_settings({
             "hotkey": hotkey,
             "bot_mode": self.bot_mode.get(),
@@ -166,7 +183,8 @@ class SettingsDialog:
     def clear(self):
         if not messagebox.askyesno("VOIDAI", "Remove the saved Worker URL and credentials?"):
             return
-        save_connection(worker_url="", gate_key="", supabase_token="", model="")
+        save_connection(worker_url="", gate_key="", supabase_token="", model="",
+                        grok_key="", grok_model="")
         self.app.apply_settings()
         self.close()
 
@@ -187,7 +205,8 @@ class DesktopApp:
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
             self.mode = "fast"
-        self.bot_enabled = False
+        self.bot_provider = "off"
+        self.grok_bot = None
         self.busy = False
         self.queue = queue.Queue()
         self.tray = None
@@ -227,16 +246,18 @@ class DesktopApp:
         header = tk.Frame(self.root, bg=BG)
         header.pack(fill="x", padx=14, pady=(12, 0))
         tk.Label(header, text="VOIDAI", bg=BG, fg=TEXT, font=FONT_TITLE).pack(side="left")
-        tk.Label(header, text="// DESKTOP", bg=BG, fg=ACCENT, font=("Segoe UI", 8, "bold")).pack(
+        tk.Label(header, text="// DESKTOP", bg=BG, fg=ACCENT, font=(FONT_FAMILY, 8, "bold")).pack(
             side="left", padx=8, pady=(5, 0)
         )
         tk.Button(
             header, text="×", command=self.hide, bg=BG, fg=MUTED,
-            activebackground=BG, activeforeground=TEXT, relief="flat", font=("Segoe UI", 14),
+            activebackground=BG, activeforeground=TEXT, relief="flat",
+            font=(FONT_FAMILY, 14), cursor="hand2",
         ).pack(side="right")
         tk.Button(
             header, text="⚙", command=self.open_settings, bg=BG, fg=MUTED,
-            activebackground=BG, activeforeground=ACCENT, relief="flat", font=("Segoe UI", 13),
+            activebackground=BG, activeforeground=ACCENT, relief="flat",
+            font=(FONT_FAMILY, 13), cursor="hand2",
         ).pack(side="right", padx=4)
 
         bar = tk.Frame(self.root, bg=BG)
@@ -250,10 +271,16 @@ class DesktopApp:
         self.bot_button = tk.Button(
             bar, text="BOT", command=self.toggle_bot, bg=PANEL_2, fg=MUTED,
             activebackground=PANEL, activeforeground=ACCENT, relief="flat",
-            font=("Segoe UI", 8, "bold"), padx=10, pady=4,
+            font=(FONT_FAMILY, 8, "bold"), padx=10, pady=4, cursor="hand2",
         )
-        self.bot_button.pack(side="left", padx=8)
-        self.status = tk.Label(bar, text="ready", bg=BG, fg=MUTED, font=("Segoe UI", 8))
+        self.bot_button.pack(side="left", padx=(8, 4))
+        self.grok_button = tk.Button(
+            bar, text="GROK", command=self.toggle_grok, bg=PANEL_2, fg=MUTED,
+            activebackground=PANEL, activeforeground=ACCENT, relief="flat",
+            font=(FONT_FAMILY, 8, "bold"), padx=10, pady=4, cursor="hand2",
+        )
+        self.grok_button.pack(side="left", padx=(0, 8))
+        self.status = tk.Label(bar, text="ready", bg=BG, fg=MUTED, font=(FONT_FAMILY, 8))
         self.status.pack(side="right")
 
         wrap = tk.Frame(self.root, bg=PANEL)
@@ -263,14 +290,15 @@ class DesktopApp:
         self.transcript = tk.Text(
             wrap, bg=PANEL, fg=TEXT, insertbackground=ACCENT, relief="flat",
             wrap="word", font=FONT, padx=12, pady=10, yscrollcommand=scroll.set,
+            cursor="arrow",
         )
         self.transcript.pack(side="left", fill="both", expand=True)
         scroll.config(command=self.transcript.yview)
         self.transcript.tag_configure("user", foreground=ACCENT, font=FONT_BOLD)
         self.transcript.tag_configure("assistant", foreground=TEXT)
-        self.transcript.tag_configure("muted", foreground=MUTED, font=("Segoe UI", 9))
+        self.transcript.tag_configure("muted", foreground=MUTED, font=(FONT_FAMILY, 9))
         self.transcript.tag_configure("error", foreground=ERROR)
-        self.transcript.tag_configure("source", foreground=MUTED, font=("Segoe UI", 8))
+        self.transcript.tag_configure("source", foreground=MUTED, font=(FONT_FAMILY, 8))
         self.transcript.configure(state="disabled")
 
         composer = tk.Frame(self.root, bg=BG)
@@ -278,6 +306,7 @@ class DesktopApp:
         self.input = tk.Text(
             composer, height=3, bg=PANEL_2, fg=TEXT, insertbackground=ACCENT,
             relief="flat", wrap="word", font=FONT, padx=8, pady=6,
+            insertwidth=2, cursor="xterm",
         )
         self.input.pack(side="left", fill="both", expand=True)
         self.input.bind("<Return>", self._on_return)
@@ -285,12 +314,14 @@ class DesktopApp:
         self.send_button = tk.Button(
             composer, text="SEND", command=self.send, bg=ACCENT, fg="#04110d",
             activebackground="#7af0d4", activeforeground="#04110d", relief="flat",
-            font=FONT_BOLD, padx=14, pady=8,
+            font=FONT_BOLD, padx=14, pady=8, cursor="hand2",
         )
         self.send_button.pack(side="right", padx=(8, 0))
         self.root.bind("<Escape>", lambda _event: self.hide())
         self.root.bind("<Control-Shift-space>", lambda _event: self.show())
-        self._append("system", "VOIDAI DESKTOP // Ctrl+Shift+Space to summon", "muted")
+        if sys.platform == "darwin":
+            self.root.bind("<Command-Shift-space>", lambda _event: self.show())
+        self._append("system", "VOIDAI DESKTOP // %s to summon" % DEFAULT_HOTKEY, "muted")
         if not connection()["worker_url"]:
             self._append("system", "No Worker URL yet. Open Settings to connect.", "muted")
 
@@ -304,6 +335,19 @@ class DesktopApp:
         if bot_mode not in BOT_MODES:
             bot_mode = "research"
         self.bot = VoidBot(client, mode=bot_mode)
+        self.grok_bot = None
+        grok_key = config.grok_key()
+        if grok_key:
+            try:
+                grok_client = VoidAIClient(
+                    base_url=config.grok_base_url(),
+                    api_key=grok_key,
+                    model=config.grok_model(),
+                    protocol="openai",
+                )
+                self.grok_bot = VoidBot(grok_client, mode="research")
+            except Exception as exc:
+                self._append("system", "Grok error: " + config.redact(str(exc)), "error")
 
     def _on_return(self, event):
         if event.state & 0x0001:
@@ -311,12 +355,12 @@ class DesktopApp:
         self.send()
         return "break"
 
-    def _append(self, who, text, tag):
+    def _append(self, who, text, tag, label="VOIDAI"):
         self.transcript.configure(state="normal")
         if who == "user":
             self.transcript.insert("end", "\nYOU\n", "user")
         elif who == "assistant":
-            self.transcript.insert("end", "\nVOIDAI\n", "user")
+            self.transcript.insert("end", "\n%s\n" % label, "user")
         self.transcript.insert("end", str(text) + "\n", tag)
         self.transcript.see("end")
         self.transcript.configure(state="disabled")
@@ -339,25 +383,37 @@ class DesktopApp:
             return
         self.input.delete("1.0", "end")
         self._append("user", text, "user")
+        if self.bot_provider == "grok":
+            if self.grok_bot is None:
+                self._append("system", "Grok is not configured. Add an xAI API key in Settings.", "error")
+                self.open_settings()
+                return
+            bot, mode, label = self.grok_bot, "research", "GROK"
+        else:
+            bot = self.bot
+            mode = self.settings.get("bot_mode", "research") if self.bot_provider == "voidai" else self.mode_var.get()
+            label = "VOIDAI"
         self._set_busy(True)
-        mode = self.settings.get("bot_mode", "research") if self.bot_enabled else self.mode_var.get()
-        threading.Thread(target=self._ask, args=(text, mode), name="voidai-request", daemon=True).start()
+        threading.Thread(target=self._ask, args=(text, mode, bot, label), name="voidai-request", daemon=True).start()
 
-    def _ask(self, text, mode):
+    def _ask(self, text, mode, bot, label):
         try:
-            result = self.bot.ask(text, mode=mode)
-            self.queue.put(("reply", result))
+            result = bot.ask(text, mode=mode)
+            self.queue.put(("reply", result, label))
         except Exception as exc:
             self.queue.put(("error", config.redact(str(exc))))
 
     def _poll(self):
         while True:
             try:
-                kind, payload = self.queue.get_nowait()
+                item = self.queue.get_nowait()
             except queue.Empty:
                 break
+            kind = item[0]
+            payload = item[1] if len(item) > 1 else None
+            label = item[2] if len(item) > 2 else "VOIDAI"
             if kind == "reply":
-                self._on_reply(payload)
+                self._on_reply(payload, label)
             elif kind == "error":
                 self._append("system", "error: " + str(payload), "error")
                 self._set_busy(False)
@@ -367,6 +423,8 @@ class DesktopApp:
                 self.new_chat()
             elif kind == "bot":
                 self.toggle_bot()
+            elif kind == "grok":
+                self.toggle_grok()
             elif kind == "settings":
                 self.open_settings()
             elif kind == "quit":
@@ -375,8 +433,8 @@ class DesktopApp:
         if not self._shutdown:
             self.root.after(80, self._poll)
 
-    def _on_reply(self, result):
-        self._append("assistant", result.text, "assistant")
+    def _on_reply(self, result, label="VOIDAI"):
+        self._append("assistant", result.text, "assistant", label)
         self._append_sources(result.sources)
         self._set_busy(False)
 
@@ -385,19 +443,40 @@ class DesktopApp:
         self.send_button.configure(state="disabled" if value else "normal")
         self.status.configure(text="thinking..." if value else "ready")
 
-    def toggle_bot(self):
-        self.bot_enabled = not self.bot_enabled
-        if self.bot_enabled:
-            self.bot_button.configure(text="BOT ON", fg=ACCENT, bg=PANEL)
-            self.mode_box.configure(state="disabled")
-            self._append("system", "Bot mode: live research with sources.", "muted")
+    def _set_bot_provider(self, provider):
+        if provider == "grok" and self.grok_bot is None:
+            self._append("system", "Grok is not configured. Add an xAI API key in Settings.", "error")
+            self.open_settings()
+            return
+        self.bot_provider = provider
+        self.bot_button.configure(
+            text="BOT ON" if provider == "voidai" else "BOT",
+            fg=ACCENT if provider == "voidai" else MUTED,
+            bg=PANEL if provider == "voidai" else PANEL_2,
+        )
+        self.grok_button.configure(
+            text="GROK ON" if provider == "grok" else "GROK",
+            fg=ACCENT if provider == "grok" else MUTED,
+            bg=PANEL if provider == "grok" else PANEL_2,
+        )
+        self.mode_box.configure(state="disabled" if provider != "off" else "readonly")
+        if provider == "voidai":
+            self._append("system", "VOIDAI bot: live research with sources.", "muted")
+        elif provider == "grok":
+            self._append("system", "Grok bot: direct xAI chat (%s)." % config.grok_model(), "muted")
         else:
-            self.bot_button.configure(text="BOT", fg=MUTED, bg=PANEL_2)
-            self.mode_box.configure(state="readonly")
             self._append("system", "Bot mode off.", "muted")
+
+    def toggle_bot(self):
+        self._set_bot_provider("off" if self.bot_provider == "voidai" else "voidai")
+
+    def toggle_grok(self):
+        self._set_bot_provider("off" if self.bot_provider == "grok" else "grok")
 
     def new_chat(self):
         self.bot.reset()
+        if self.grok_bot is not None:
+            self.grok_bot.reset()
         self.transcript.configure(state="normal")
         self.transcript.delete("1.0", "end")
         self.transcript.configure(state="disabled")
@@ -414,6 +493,8 @@ class DesktopApp:
         if self.settings.get("bot_mode") not in BOT_MODES:
             self.settings["bot_mode"] = "research"
         self._reload_bot()
+        if self.bot_provider == "grok" and self.grok_bot is None:
+            self._set_bot_provider("off")
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
             self.mode = "fast"
@@ -433,15 +514,18 @@ class DesktopApp:
         width = int(self.settings.get("width", 540))
         height = int(self.settings.get("height", 660))
         x, y = self.root.winfo_pointerxy()
-        screen_w = self.root.winfo_screenwidth()
-        screen_h = self.root.winfo_screenheight()
-        x = min(max(0, x - width // 2), max(0, screen_w - width))
-        y = min(max(0, y - 60), max(0, screen_h - height))
+        vx = self.root.winfo_vrootx()
+        vy = self.root.winfo_vrooty()
+        vw = self.root.winfo_vrootwidth() or self.root.winfo_screenwidth()
+        vh = self.root.winfo_vrootheight() or self.root.winfo_screenheight()
+        x = min(max(vx, x - width // 2), max(vx, vx + vw - width))
+        y = min(max(vy, y - 60), max(vy, vy + vh - height))
         self.root.geometry("%dx%d+%d+%d" % (width, height, x, y))
         self.root.lift()
         if self.settings.get("always_on_top", True):
             self.root.attributes("-topmost", True)
         self.input.focus_set()
+        self.input.mark_set("insert", "end")
 
     def hide(self):
         self.root.withdraw()
@@ -452,6 +536,7 @@ class DesktopApp:
                 on_show=lambda: self.queue.put(("show", None)),
                 on_new=lambda: self.queue.put(("new", None)),
                 on_bot=lambda: self.queue.put(("bot", None)),
+                on_grok=lambda: self.queue.put(("grok", None)),
                 on_settings=lambda: self.queue.put(("settings", None)),
                 on_quit=lambda: self.queue.put(("quit", None)),
             )

@@ -1,15 +1,17 @@
 """System tray integration with a safe no-tray fallback."""
 
+import sys
 import threading
 
 from .paths import asset_path
 
 
 class Tray:
-    def __init__(self, on_show, on_new, on_bot, on_settings, on_quit):
+    def __init__(self, on_show, on_new, on_bot, on_settings, on_quit, on_grok=None):
         self.on_show = on_show
         self.on_new = on_new
         self.on_bot = on_bot
+        self.on_grok = on_grok
         self.on_settings = on_settings
         self.on_quit = on_quit
         self.icon = None
@@ -34,17 +36,25 @@ class Tray:
     def start(self):
         try:
             import pystray
-            menu = pystray.Menu(
+            items = [
                 pystray.MenuItem("Summon VOIDAI", lambda: self.on_show(), default=True),
                 pystray.MenuItem("New chat", lambda: self.on_new()),
                 pystray.MenuItem("VOIDAI Bot", lambda: self.on_bot()),
+            ]
+            if self.on_grok is not None:
+                items.append(pystray.MenuItem("Grok Bot", lambda: self.on_grok()))
+            items.extend([
                 pystray.MenuItem("Settings", lambda: self.on_settings()),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Quit", lambda: self.on_quit()),
-            )
-            self.icon = pystray.Icon("voidai", self._image(), "VOIDAI", menu)
-            self.thread = threading.Thread(target=self.icon.run, name="voidai-tray", daemon=True)
-            self.thread.start()
+            ])
+            self.icon = pystray.Icon("voidai", self._image(), "VOIDAI", pystray.Menu(*items))
+            if sys.platform == "darwin":
+                # pystray's macOS backend shares Tk's NSApplication run loop.
+                self.icon.run_detached()
+            else:
+                self.thread = threading.Thread(target=self.icon.run, name="voidai-tray", daemon=True)
+                self.thread.start()
             return True
         except Exception as exc:
             self.error = str(exc)
