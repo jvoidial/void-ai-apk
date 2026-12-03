@@ -8,7 +8,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
-- **VOIDAI Desktop (Windows/Linux)** — tray client attached to releases as `VOIDAI-Desktop-windows-x86_64.zip` and `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **VOIDAI Desktop (Windows/Linux)** — tray client attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.0) as `VOIDAI-Desktop-windows-x86_64.zip` and `VOIDAI-Desktop-linux-x86_64.tar.gz`
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/archive/refs/heads/main.zip)
 
@@ -178,7 +178,7 @@ voidai-desktop --show
 
 Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). The desktop executable is built by
-`scripts/build_desktop.py` and attached to releases; it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.0); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
