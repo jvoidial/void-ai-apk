@@ -8,7 +8,7 @@ Android app and unsigned iOS clone with GitHub sign-in, Supabase storage, and AI
 
 - **APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-release.apk`
 - **iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.13-unsigned.ipa`
-- **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to this release and the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1) as Windows, Linux, and macOS archives
+- **VOIDAI Desktop (Windows/Linux/macOS)** — tray client attached to this release and the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2) as Windows, Linux, and macOS archives
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
 - **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.13/VOID-AI-Odyssey-1.7.13-source.zip)
 
@@ -187,7 +187,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
