@@ -167,8 +167,8 @@ Run the tests:
 ## VOIDAI Desktop
 
 `voidai-desktop` is a Windows/Linux/macOS tray client that reuses the same
-Worker and PHB modes as the mobile apps. It connects to the same Worker endpoint
-as the APK and IPA; set the gate key in Settings or with `voidai auth login`. It lives in the tray, opens with
+Worker and PHB modes as the mobile apps. It defaults to the same Worker endpoint
+as the APK and IPA; add the gate key in Settings or with `voidai auth login`. It lives in the tray, opens with
 `Ctrl+Shift+Space` (`Cmd+Shift+Space` on macOS), and has a `VOIDAI BOT` toggle
 for Grok-like conversation, with optional research sources.
 

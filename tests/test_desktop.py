@@ -117,6 +117,12 @@ class DesktopTests(unittest.TestCase):
                 mode = stat.S_IMODE(os.stat(path).st_mode)
                 self.assertEqual(mode, 0o600)
 
+    def test_connection_defaults_to_mobile_worker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path, "VOIDAI_WORKER_URL": ""}, clear=False):
+                self.assertEqual(settings.connection()["worker_url"], settings.DEFAULT_WORKER_URL)
+
     def test_openai_bot_omits_worker_fields(self):
         client = VoidAIClient(
             base_url=self.base_url + "/v1", api_key="provider-secret",

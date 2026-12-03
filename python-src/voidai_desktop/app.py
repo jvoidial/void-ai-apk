@@ -28,7 +28,7 @@ from voidai.bot import BOT_MODES, VoidBot
 from . import __version__
 from .hotkey import DEFAULT_HOTKEY, Hotkey
 from .paths import asset_path
-from .settings import connection, load as load_settings, save as save_settings
+from .settings import DEFAULT_WORKER_URL, connection, load as load_settings, save as save_settings
 from .settings import save_connection, status as connection_status
 from .tray import Tray
 
@@ -299,12 +299,21 @@ class DesktopApp:
         if sys.platform == "darwin":
             self.root.bind("<Command-Shift-space>", lambda _event: self.show())
         self._append("system", "VOIDAI DESKTOP // %s to summon" % DEFAULT_HOTKEY, "muted")
-        if not connection()["worker_url"]:
-            self._append("system", "No Worker URL yet. Open Settings to connect.", "muted")
+        if not connection_status()["gate_key_set"]:
+            self._append("system", "Using the mobile Worker. Add the gate key in Settings to chat.", "muted")
 
     def _reload_bot(self):
         try:
-            client = VoidAIClient.from_config()
+            if config.worker_url():
+                client = VoidAIClient.from_config()
+            else:
+                client = VoidAIClient(
+                    base_url=DEFAULT_WORKER_URL,
+                    gate_key=config.worker_key() or None,
+                    api_key=config.supabase_token() or None,
+                    model=config.model(),
+                    protocol="worker",
+                )
         except Exception as exc:
             client = None
             self._append("system", "Client error: " + config.redact(str(exc)), "error")

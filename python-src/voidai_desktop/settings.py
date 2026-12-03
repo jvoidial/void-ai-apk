@@ -5,6 +5,8 @@ from voidai import config
 from .hotkey import DEFAULT_HOTKEY
 
 
+DEFAULT_WORKER_URL = "https://void-ai-proxy.jacoboliverrevellangel.workers.dev"
+
 DEFAULTS = {
     "hotkey": DEFAULT_HOTKEY,
     "mode": "fast",
@@ -57,7 +59,7 @@ def save_connection(worker_url=None, gate_key=None, supabase_token=None, model=N
 
 def connection():
     return {
-        "worker_url": config.worker_url(),
+        "worker_url": config.worker_url() or DEFAULT_WORKER_URL,
         "gate_key": config.worker_key(),
         "supabase_token": config.supabase_token(),
         "model": config.model(),
