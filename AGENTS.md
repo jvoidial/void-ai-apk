@@ -276,6 +276,7 @@ does not prove persistence.
 - Version 0.5.1 adds the VOIDAI BOT label and macOS desktop build support.
 - Version 0.6.0 adds the full `voidai-bot` CLI, attachments, sessions, voice, and the security gates in `docs/DESKTOP_BOT_RELEASE.md`.
 - Version 0.6.3 adds standalone VOIDAI BOT packages for Android (`com.voidai.bot`), iOS (`com.voidai.bot`), and desktop, while keeping the original VOIDAI packages.
+- Release `v1.7.18` publishes both VOIDAI and standalone VOIDAI BOT APKs, unsigned IPAs, and desktop archives. Linux desktop builds run on Ubuntu 22.04 so they require glibc 2.35 or newer.
 
 ## Grouped CLI (0.4.0)
 
