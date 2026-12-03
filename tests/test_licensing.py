@@ -51,6 +51,11 @@ class LicenseTests(unittest.TestCase):
                 name,
             )
 
+    def test_ios_project_bundles_license_texts(self):
+        project = read("ios-app/project.yml")
+        for name in ("LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md", "THIRD_PARTY_NOTICES.md"):
+            self.assertIn("../" + name, project)
+
     def test_cli_metadata_declares_license(self):
         self.assertIn('license = { text = "GPL-2.0-or-later" }', read("pyproject.toml"))
 

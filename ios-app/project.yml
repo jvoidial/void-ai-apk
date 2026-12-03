@@ -20,6 +20,14 @@ targets:
           - Info.plist
       - path: ../android-app/app/src/main/assets/index.html
         buildPhase: resources
+      - path: ../LICENSE
+        buildPhase: resources
+      - path: ../LICENSE-GPL-3.0.txt
+        buildPhase: resources
+      - path: ../LICENSING.md
+        buildPhase: resources
+      - path: ../THIRD_PARTY_NOTICES.md
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app
