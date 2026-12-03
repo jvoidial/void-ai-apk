@@ -1675,6 +1675,11 @@ window.voidaiToggleSidebar = function() {
       requestedMode = 'predict';
       outboundText = prediction[2].trim() || FUTURE_TOPIC;
     }
+    var researchCmd = text.match(/^[@\/]research\b\s*([\s\S]*)$/i);
+    if (researchCmd) {
+      requestedMode = 'research';
+      outboundText = researchCmd[1].trim() || 'Research the current context and report the most important findings with sources.';
+    }
 
     busy = true;
     els.input.value = '';

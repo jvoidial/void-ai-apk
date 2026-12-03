@@ -780,6 +780,8 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("VOIDAI BOT online.", html)
         self.assertIn("localStorage.setItem('voidai_bot'", html)
         self.assertIn("window.voidaiSetBot = setBot;", html)
+        self.assertIn("var researchCmd = text.match", html)
+        self.assertIn("requestedMode = 'research'", html)
 
     def test_ios_photo_is_gallery_only_and_voice_is_two_way(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

@@ -8,7 +8,7 @@ client. It does not embed provider keys.
 
 VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 
-- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio.
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources.
 - **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
 
 | Command | What it does |
