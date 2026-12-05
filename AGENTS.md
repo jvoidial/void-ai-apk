@@ -425,3 +425,36 @@ does not prove persistence.
 - Chat, CLI, desktop, and BOT expose `/nora` or `@nora`. The mobile UI adds a
   NORA toolbar button, a floating orb, a capabilities card, and a “Hey Nora”
   wake phrase. Keep those markers aligned with `tests/test_voidai.py`.
+
+## Symbolic consciousness layer
+
+- `python-src/voidai/consciousness.py` is a bounded global-workspace model for
+  the PHB persona. It is a control architecture, not sentience.
+- Each cycle builds candidate symbols, scores energy, broadcasts only after the
+  top item crosses `VEIL_THRESHOLD`, and decays old workspace energy by
+  `TEMPORAL_DECAY`. Items below `ENERGY_THRESHOLD` are dropped.
+- The layer keeps a self-model, attention schema, metacognitive checks, and a
+  bounded narrative thread under
+  `VOIDAI_HOME/users/<user>/symbolic_consciousness.json` with 0600 permissions.
+- `phb.system_prompt()`, `consciousness.context()`, and every command state the
+  same boundary: no sentience, no feelings, no phenomenal experience. Do not
+  weaken that disclosure or let a prompt imply otherwise.
+- Chat, BOT CLI, and desktop expose `@consciousness` or `/consciousness`.
+  `VoidBot` injects the workspace block into BOT prompts, so desktop and CLI
+  behaviour stays aligned.
+- Keep the workspace block bounded. The Worker's 204/413 guard depends on
+  compact prompts; do not dump the full narrative into every request.
+
+## Request length and empty-response guard
+
+- `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
+  conversation at 180k chars. It keeps the system prompt and newest turn, drops
+  older turns whole, and clips a single oversized turn from the middle.
+- `LLMClient.chat()` and the SDK chat resource both run `fit_messages()` before
+  serialising a request. Do not bypass it when adding a new transport.
+- `204`, `205`, and zero-length `200` responses are empty successes. Retry them
+  once, then raise a clear error. The SDK now reports the real status code in
+  that error instead of guessing 204/205.
+- `408` is treated as retryable alongside `429` and the `5xx` family.
+- Keep Supabase and Worker URLs, gate keys, and service tokens unchanged. These
+  fixes are client-side budget and error handling only.

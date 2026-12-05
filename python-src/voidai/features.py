@@ -14,6 +14,7 @@ FEATURES = (
     ("Share and export", "Markdown export, copy, or the platform share sheet"),
     ("Retry", "regenerate the last turn without retyping it"),
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
+    ("Symbolic consciousness", "bounded global workspace, veil threshold, voxel energy, temporal decay, self-model, and metacognitive checks"),
     ("Nora human touch", "warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
@@ -31,6 +32,7 @@ NOT_INCLUDED = (
     "Projects, team workspaces, or collaboration",
     "Hosted cloud desktop or app sign-ins (BOT OPS provides an HTTPS runner hook instead)",
     "Quantum hardware, quantum advantage, a deployed QKD link, or a quantum-proof claim",
+    "Sentience, phenomenal consciousness, feelings, or subjective experience",
 )
 
 

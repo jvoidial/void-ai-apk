@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, nora, phb
+from . import config, consciousness, nora, phb
 
 
 DEFAULT_BOT_MODE = "research"
@@ -181,8 +181,16 @@ class VoidBot:
                 attachment.name, config.redact(str(exc))[:300],
             )
 
-    def _compose_prompt(self, text, attachments):
+    def _compose_prompt(self, text, attachments, mode=None):
         system_block = ""
+        selected_mode = mode or self.mode
+        workspace = consciousness.cycle(
+            text, user=self.user_id, mode=selected_mode,
+            phb_state=phb.load_state(self.user_id), nora_state=nora.load(self.user_id),
+        )
+        workspace_context = consciousness.context(user=self.user_id, mode=selected_mode, snapshot=workspace)
+        if workspace_context:
+            system_block += "[SYMBOLIC WORKSPACE]\n%s\n\n" % workspace_context
         if nora.has_context(self.user_id, text):
             system_block += "[NORA CONTEXT]\n%s\n\n" % nora.context(self.user_id, text)
         if self.system.strip():
@@ -247,6 +255,7 @@ class VoidBot:
         self.updated = _utcnow()
         if source_text:
             nora.observe(source_text, result.text, self.user_id)
+        consciousness.reflect(result.text, user=self.user_id)
         if not self.title and prompt:
             first = prompt.split("[USER]", 1)[-1].strip().splitlines()[0]
             self.title = first[:80] or "VOIDAI BOT session"
@@ -264,7 +273,7 @@ class VoidBot:
         selected = mode or self.mode
         if selected not in BOT_MODES:
             raise ValueError("unknown bot mode: %s" % selected)
-        prompt = self._compose_prompt(text, attachments)
+        prompt = self._compose_prompt(text, attachments, mode=selected)
         return self._send(prompt, selected, max_tokens, temperature, source_text=text)
 
     def retry(self, max_tokens=2048, temperature=0.5):

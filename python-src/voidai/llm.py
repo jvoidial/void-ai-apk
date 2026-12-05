@@ -15,6 +15,8 @@ from . import config, netsec
 
 VALID_ROLES = ("system", "user", "assistant")
 REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+MAX_MESSAGE_CHARS = 60000
+MAX_TOTAL_CHARS = 180000
 
 
 class LLMError(RuntimeError):
@@ -80,6 +82,64 @@ def _clean_messages(messages):
     return cleaned
 
 
+def _clip_middle(text, limit):
+    if limit <= 0:
+        return ""
+    if len(text) <= limit:
+        return text
+    head = int(limit * 0.6)
+    tail = int(limit * 0.35)
+    marker = "\n\n...[%d chars trimmed]...\n\n" % (len(text) - head - tail)
+    over = (head + tail + len(marker)) - limit
+    if over > 0:
+        head = max(0, head - over)
+    return text[:head] + marker + text[-tail:]
+
+
+def fit_messages(messages, budget=MAX_TOTAL_CHARS, max_message_chars=MAX_MESSAGE_CHARS):
+    """Clamp a conversation to a provider-safe size without losing the latest turn.
+
+    System messages are kept first, the newest turn is always preserved, and
+    older turns are dropped whole. A single oversized message is clipped from
+    the middle so the start and end remain readable.
+    """
+    cleaned = _clean_messages(messages)
+    clamped = []
+    for message in cleaned:
+        clamped.append({
+            "role": message["role"],
+            "content": _clip_middle(message["content"], max_message_chars),
+        })
+    if sum(len(item["content"]) for item in clamped) <= budget:
+        return clamped
+
+    systems = [item for item in clamped if item["role"] == "system"]
+    conversation = [item for item in clamped if item["role"] != "system"]
+    kept = conversation[-1:] if conversation else []
+    used = sum(len(item["content"]) for item in systems + kept)
+
+    if used > budget:
+        room = max(200, budget - sum(len(item["content"]) for item in kept))
+        systems = [
+            {"role": "system", "content": _clip_middle(item["content"], room)}
+            for item in systems[:1]
+        ]
+        used = sum(len(item["content"]) for item in systems + kept)
+        if used > budget and kept:
+            last = kept[-1]
+            room = max(200, budget - sum(len(item["content"]) for item in systems))
+            kept = [{"role": last["role"], "content": _clip_middle(last["content"], room)}]
+            used = sum(len(item["content"]) for item in systems + kept)
+
+    for message in reversed(conversation[:-1]):
+        size = len(message["content"])
+        if used + size > budget:
+            break
+        kept.insert(0, message)
+        used += size
+    return systems + kept
+
+
 class LLMClient:
     def __init__(self, api_key=None, base_url=None, model=None, timeout=60,
                  max_retries=1, extra_headers=None):
@@ -119,7 +179,8 @@ class LLMClient:
                 "or point --base-url at a local model server."
             )
         payload = _chat_payload(
-            model or self.model, messages, max_tokens, temperature, reasoning=True
+            model or self.model, fit_messages(messages), max_tokens, temperature,
+            reasoning=True,
         )
         body = json.dumps(payload).encode("utf-8")
         headers = {
@@ -151,7 +212,7 @@ class LLMClient:
                 return self._extract(raw)
             except urllib.error.HTTPError as exc:
                 raw = exc.read().decode("utf-8", "replace") if exc.fp else ""
-                if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
+                if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
                     attempt += 1
                     time.sleep(0.5 * attempt)
                     continue

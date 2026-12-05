@@ -7,7 +7,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 
 import re
 
-from . import config, godcode_vortex, nora, phb, phb_mind, quantum
+from . import config, consciousness, godcode_vortex, nora, phb, phb_mind, quantum
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -20,7 +20,7 @@ from .code_reasoner import (
 from .jules_continuity import engine_for
 from .knowledge_layer import ingest, summarize_focus, summarize_map
 from .llm import LLMClient
-from .memory_mesh import classify, recall, store_fragment, summary
+from .memory_mesh import classify, recall, recent, store_fragment, summary
 from .metacognition import self_reflect, think_steps
 
 MAX_HISTORY = 40
@@ -60,6 +60,8 @@ Knowledge / continuity:
 - @vortex [state|evolve]: symbolic PHB God-Code Vortex packet
 - @godcode or @codex    : aliases for @vortex
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
+- @consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]
+                         : functional symbolic workspace, veil, and self-model
 - @nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT]
                          : human-touch state, check-in, and local continuity
 - @quantum [bell|ghz N|maxcut|run ...]: local quantum circuit simulator
@@ -123,6 +125,10 @@ def _command(uid, text):
         return True, reply
     if text == "@mind" or text.startswith("@mind "):
         reply = phb_mind.command(text[len("@mind"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@consciousness" or text.startswith("@consciousness "):
+        reply = consciousness.command(text[len("@consciousness"):].strip(), user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@nora" or text.startswith("@nora "):
@@ -259,8 +265,17 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     state = phb.nudge(state, text)
     phb.save_state(state, uid)
 
+    selected_mode = mode or "fast"
+    workspace = consciousness.cycle(
+        text, user=uid, mode=selected_mode, phb_state=state,
+        nora_state=nora.load(uid), memory_items=recent(uid, limit=3),
+        goal=phb_mind.load(uid)["goal"],
+    )
     context = _memory_context(uid, text, kind)
-    messages = [{"role": "system", "content": phb.system_prompt(mode or "fast", state=state)}]
+    workspace_context = consciousness.context(user=uid, mode=selected_mode, snapshot=workspace)
+    if workspace_context:
+        context = (context + "\n\n" + workspace_context) if context else workspace_context
+    messages = [{"role": "system", "content": phb.system_prompt(selected_mode, state=state)}]
     if context:
         messages.append({"role": "system", "content": "INTERNAL CONTEXT (do not quote verbatim):\n" + context})
     if history:
@@ -274,6 +289,7 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     reply = (client or LLMClient()).chat(messages, max_tokens=4096, temperature=0.6)
     _last_answer[uid] = reply
     nora.observe(text, reply, uid)
+    consciousness.reflect(reply, user=uid)
 
     # Post-turn reflection: strengthen narrative continuity and rebalance layers.
     phb.save_state(phb.reflect(state, text, reply), uid)
@@ -288,4 +304,6 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
 
 def system_prompt_for(user_id=None, mode="fast"):
     uid = user_key(user_id=user_id)
-    return phb.system_prompt(mode=mode, state=phb.load_state(uid))
+    prompt = phb.system_prompt(mode=mode, state=phb.load_state(uid))
+    workspace = consciousness.context(user=uid, mode=mode)
+    return (prompt + "\n\n" + workspace) if workspace else prompt

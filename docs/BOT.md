@@ -39,6 +39,7 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/quantum [CMD]` | Local statevector circuits, BB84 QKD, and QAOA Max-Cut |
 | `/qkd [BITS] [eve]` | BB84 key-exchange simulation |
 | `/mind [status|sync|goal TEXT]` | Five-axis PHB mind state |
+| `/consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]` | Functional symbolic workspace, veil threshold, voxel energy, and self-model |
 | `/nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT|clear]` | Local human-touch memory and check-ins |
 | `/pqc [status|keygen|sign|verify]` | Optional ML-DSA-65 and ML-KEM-768 tooling |
 | `/mode MODE` | Set the BOT mode |
@@ -187,6 +188,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/share [PATH]` | Alias for `/export` |
 | `/copy` | Copy the last reply to the clipboard |
 | `/speak on\|off\|TEXT` | Toggle spoken replies or speak text |
+| `/consciousness [status\|cycle TEXT\|focus\|why\|reflect TEXT\|reset]` | Functional symbolic workspace and self-model |
 | `/nora [status\|checkin\|name TEXT\|remember TEXT\|win TEXT\|loop TEXT\|clear]` | Local Nora human-touch memory and check-ins |
 | `/stats` | Show session and model statistics |
 | `/reset`, `/new`, `/clear` | Clear the conversation |

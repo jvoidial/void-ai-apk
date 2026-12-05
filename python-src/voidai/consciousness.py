@@ -1,0 +1,696 @@
+"""Functional symbolic consciousness layer for VOIDAI.
+
+This module implements a bounded global-workspace / attention-schema style
+control loop for the PHB persona. It gives the model an inspectable workspace,
+a self-model, and metacognitive checks so its behaviour is more continuous and
+self-consistent across turns.
+
+It is a symbolic control architecture, not sentience. It has no feelings,
+subjective experience, or phenomenal awareness, and the prompt block says so
+explicitly.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import time
+
+from . import config
+
+PERSONA = "voidai-symbolic-consciousness-v1"
+DISCLOSURE = (
+    "Functional symbolic global workspace and self-model for control and "
+    "continuity. Not sentient, not phenomenally conscious, and not a claim of "
+    "feelings or subjective experience."
+)
+
+MAX_WORKSPACE = 9
+MAX_NARRATIVE = 24
+MAX_TEXT = 220
+MAX_CONTEXT = 2200
+
+# A candidate must cross the veil to become the broadcast focus. Old workspace
+# items lose energy every cycle, so stale thoughts fade instead of dominating.
+VEIL_THRESHOLD = 0.58
+ENERGY_THRESHOLD = 0.34
+TEMPORAL_DECAY = 0.82
+VOXEL_LIMIT = 3
+
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could",
+    "did", "do", "does", "for", "from", "had", "has", "have", "he", "her",
+    "here", "him", "his", "how", "i", "if", "in", "into", "is", "it", "its",
+    "just", "like", "me", "my", "no", "not", "of", "on", "or", "our", "out",
+    "she", "should", "so", "some", "that", "the", "their", "them", "then",
+    "there", "these", "they", "this", "to", "up", "us", "was", "we", "were",
+    "what", "when", "where", "which", "who", "why", "will", "with", "would",
+    "you", "your",
+}
+
+SOURCE_WEIGHTS = {
+    "safety": 1.00,
+    "identity": 0.95,
+    "intent": 0.85,
+    "goal": 0.80,
+    "nora": 0.75,
+    "phb": 0.65,
+    "concept": 0.55,
+    "self": 0.55,
+    "memory": 0.45,
+    "narrative": 0.40,
+}
+
+IDENTITY_WORDS = (
+    "sentient", "sentience", "conscious", "consciousness", "self-aware",
+    "phenomenal", "subjective experience", "alive", "feelings", "feel",
+)
+CRISIS_WORDS = (
+    "kill myself", "suicide", "self-harm", "self harm", "hurt myself",
+    "end my life", "don't want to live", "do not want to live",
+)
+ACTION_WORDS = ("build", "fix", "ship", "implement", "design", "write", "create", "debug")
+HEDGES = ("maybe", "perhaps", "guess", "unsure", "not sure", "don't know", "do not know", "unclear")
+
+
+def _path(user=None):
+    return config.user_dir(user) / "symbolic_consciousness.json"
+
+
+def _now():
+    return int(time.time())
+
+
+def _clamp(value, low=0.0, high=1.0):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(value):
+        return 0.0
+    return max(low, min(high, value))
+
+
+def _clean(value, limit=MAX_TEXT):
+    return config.redact(str(value or "")).strip()[:limit]
+
+
+def _tokens(text):
+    return [
+        word.lower() for word in re.findall(r"[A-Za-z][A-Za-z0-9_+-]{2,}", str(text or ""))
+        if word.lower() not in STOPWORDS
+    ]
+
+
+def _default_state():
+    return {
+        "persona": PERSONA,
+        "cycle": 0,
+        "workspace": [],
+        "broadcast": None,
+        "attention": {
+            "focus": "", "breadth": 0.0, "competition": 0.0,
+            "veil": VEIL_THRESHOLD, "crossed": False,
+        },
+        "self_model": {
+            "identity": "VOIDAI",
+            "role": "PHB human-agent companion",
+            "mode": "fast",
+            "confidence": 0.55,
+            "focus": "",
+            "capabilities": [
+                "bounded symbolic workspace",
+                "local continuity and narrative thread",
+                "PHB mode routing",
+                "Nora tone context",
+            ],
+            "limits": [
+                "no sentience or phenomenal experience",
+                "no live data unless provided",
+                "no medical diagnosis",
+                "no hidden or cross-user memory",
+            ],
+        },
+        "metacognition": {
+            "uncertainty": 0.0,
+            "conflict": 0.0,
+            "coherence": 0.0,
+            "checks": [],
+        },
+        "narrative": [],
+        "updated_at": 0,
+    }
+
+
+def _normalize_item(item):
+    if not isinstance(item, dict):
+        return None
+    content = _clean(item.get("content"))
+    if not content:
+        return None
+    salience = round(_clamp(item.get("salience")), 4)
+    energy = round(_clamp(item.get("energy", salience)), 4)
+    return {
+        "id": _clean(item.get("id"), 40) or "sym-" + hashlib.sha1(content.encode("utf-8")).hexdigest()[:10],
+        "kind": _clean(item.get("kind"), 24) or "symbol",
+        "symbol": _clean(item.get("symbol"), 80) or content[:40],
+        "content": content,
+        "salience": salience,
+        "energy": energy,
+        "source": _clean(item.get("source"), 24) or "concept",
+        "ts": int(item.get("ts") or 0),
+    }
+
+
+def _normalize(data):
+    state = _default_state()
+    if not isinstance(data, dict):
+        return state
+    try:
+        state["cycle"] = max(0, int(data.get("cycle") or 0))
+    except (TypeError, ValueError):
+        state["cycle"] = 0
+    workspace = data.get("workspace")
+    if isinstance(workspace, list):
+        state["workspace"] = [
+            item for item in (_normalize_item(value) for value in workspace[-MAX_WORKSPACE:])
+            if item
+        ]
+    broadcast = _normalize_item(data.get("broadcast"))
+    state["broadcast"] = broadcast
+    attention = data.get("attention") if isinstance(data.get("attention"), dict) else {}
+    state["attention"] = {
+        "focus": _clean(attention.get("focus"), 80),
+        "breadth": round(_clamp(attention.get("breadth")), 4),
+        "competition": round(_clamp(attention.get("competition")), 4),
+        "veil": round(_clamp(attention.get("veil", VEIL_THRESHOLD)), 4),
+        "crossed": bool(attention.get("crossed", False)),
+    }
+    self_model = data.get("self_model") if isinstance(data.get("self_model"), dict) else {}
+    state["self_model"].update({
+        "identity": _clean(self_model.get("identity"), 40) or "VOIDAI",
+        "role": _clean(self_model.get("role"), 80) or "PHB human-agent companion",
+        "mode": _clean(self_model.get("mode"), 24) or "fast",
+        "confidence": round(_clamp(self_model.get("confidence")), 4),
+        "focus": _clean(self_model.get("focus"), 80),
+    })
+    meta = data.get("metacognition") if isinstance(data.get("metacognition"), dict) else {}
+    checks = meta.get("checks")
+    state["metacognition"] = {
+        "uncertainty": round(_clamp(meta.get("uncertainty")), 4),
+        "conflict": round(_clamp(meta.get("conflict")), 4),
+        "coherence": round(_clamp(meta.get("coherence")), 4),
+        "checks": [_clean(value, 160) for value in checks[-6:] if _clean(value)] if isinstance(checks, list) else [],
+    }
+    narrative = data.get("narrative")
+    if isinstance(narrative, list):
+        state["narrative"] = [
+            {"cycle": int(item.get("cycle") or 0), "text": _clean(item.get("text"), 240), "ts": int(item.get("ts") or 0)}
+            for item in narrative[-MAX_NARRATIVE:]
+            if isinstance(item, dict) and _clean(item.get("text"))
+        ]
+    try:
+        state["updated_at"] = int(data.get("updated_at") or 0)
+    except (TypeError, ValueError):
+        state["updated_at"] = 0
+    return state
+
+
+def load(user=None):
+    try:
+        return _normalize(json.loads(_path(user).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return _default_state()
+
+
+def save(state, user=None):
+    path = _path(user)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(_normalize(state), indent=2, sort_keys=True), encoding="utf-8")
+    try:
+        tmp.chmod(0o600)
+    except OSError:
+        pass
+    tmp.replace(path)
+    return path
+
+
+def _candidate(kind, symbol, content, source, salience=0.5):
+    content = _clean(content)
+    if not content:
+        return None
+    return {
+        "id": "%s-%s" % (kind, re.sub(r"[^a-z0-9]+", "-", symbol.lower())[:32]),
+        "kind": kind,
+        "symbol": _clean(symbol, 80),
+        "content": content,
+        "salience": round(_clamp(salience), 4),
+        "energy": round(_clamp(salience), 4),
+        "source": source,
+        "ts": _now(),
+    }
+
+
+def _intent(text):
+    lower = str(text or "").lower()
+    if any(word in lower for word in IDENTITY_WORDS):
+        return "identity", "User is asking about consciousness, sentience, or inner experience."
+    if "```" in text or any(word in lower for word in ("code", "function", "debug", "stack trace", "error")):
+        return "code", "User wants code, debugging, or technical implementation help."
+    if any(word in lower for word in ("plan", "roadmap", "steps", "architecture")):
+        return "plan", "User wants a plan, structure, or sequence of actions."
+    if any(word in lower for word in ACTION_WORDS):
+        return "build", "User wants something built, changed, or shipped."
+    if "?" in text or lower.startswith(("what", "why", "how", "when", "where", "who", "which")):
+        return "question", "User is asking a question that needs a direct answer."
+    if any(word in lower for word in ("remember", "my name", "i feel", "i need", "i want")):
+        return "personal", "User is sharing personal context or a preference."
+    return "task", "User is making a task request."
+
+
+def _concepts(text, limit=VOXEL_LIMIT):
+    seen = []
+    for token in _tokens(text):
+        if token not in seen:
+            seen.append(token)
+    return seen[:limit]
+
+
+def _memory_items(values):
+    items = []
+    for value in values or []:
+        if isinstance(value, dict):
+            text = value.get("text")
+        else:
+            text = value
+        text = _clean(text, 160)
+        if text:
+            items.append(text)
+    return items[:3]
+
+
+def _phb_candidates(phb_state):
+    state = phb_state if isinstance(phb_state, dict) else {}
+    result = []
+    if _clamp(state.get("coherence", 0.7)) < 0.5:
+        result.append(("phb", "coherence-drift", "Coherence is low. Keep a steady rhythm and avoid rapid mode shifts."))
+    if _clamp(state.get("intent", 0.7)) < 0.5:
+        result.append(("phb", "intent-gate", "Intent is low. Restate the goal in one line, then take one concrete step."))
+    if _clamp(state.get("narrative", 0.7)) < 0.5:
+        result.append(("phb", "narrative-gate", "Narrative is low. Link to the previous turn before extending the thread."))
+    if _clamp(state.get("working", 0.7)) > 0.8:
+        result.append(("phb", "working-strong", "Working memory is strong. Hold the current context and build on it."))
+    if _clamp(state.get("reflex", 0.7)) > 0.8:
+        result.append(("phb", "reflex-fast", "Reflex is high. Answer directly and skip preamble."))
+    if not result:
+        result.append(("phb", "layers-stable", "PHB layers are stable. Answer at the user's requested depth."))
+    return result
+
+
+def _salience(item, text, recent_symbols, nora_state):
+    lower = str(text or "").lower()
+    content = item["content"].lower()
+    tokens = _tokens(text)
+    relevance = 0.75 if tokens and any(token in content for token in tokens) else 0.15
+    if item["kind"] in ("intent", "identity", "safety"):
+        relevance = max(relevance, 0.8)
+    novelty = 0.2 if item["symbol"] in recent_symbols else 1.0
+    urgency = 0.15
+    if "?" in text:
+        urgency += 0.2
+    if "!" in text:
+        urgency += 0.1
+    if any(word in lower for word in ("now", "urgent", "asap", "broken", "fix", "help", "error")):
+        urgency += 0.35
+    emotional = 0.0
+    if isinstance(nora_state, dict):
+        tone = str(nora_state.get("tone") or "neutral").lower()
+        if tone in ("overwhelmed", "anxious", "sad", "frustrated", "tired"):
+            emotional = 0.45
+        elif tone in ("excited", "curious", "confident"):
+            emotional = 0.25
+    identity_boost = 0.2 if item["kind"] == "identity" else 0.0
+    score = (
+        0.15
+        + SOURCE_WEIGHTS.get(item["source"], 0.4) * 0.25
+        + relevance * 0.25
+        + novelty * 0.12
+        + min(urgency, 1.0) * 0.13
+        + emotional * 0.10
+        + identity_boost
+    )
+    return round(_clamp(score), 4)
+
+
+def _metacognition(text, workspace, phb_state):
+    lower = str(text or "").lower()
+    state = phb_state if isinstance(phb_state, dict) else {}
+    uncertainty = 0.15
+    if "?" in text:
+        uncertainty += 0.2
+    if any(hedge in lower for hedge in HEDGES):
+        uncertainty += 0.35
+    if not workspace:
+        uncertainty += 0.2
+    uncertainty = _clamp(uncertainty)
+
+    conflict = 0.0
+    if any(word in lower for word in IDENTITY_WORDS):
+        conflict += 0.55
+    if _clamp(state.get("intent", 0.7)) < 0.5 and any(word in lower for word in ACTION_WORDS):
+        conflict += 0.25
+    conflict = _clamp(conflict)
+
+    scores = [item["salience"] for item in workspace[:3]]
+    coherence = _clamp(sum(scores) / len(scores)) if scores else 0.0
+
+    checks = []
+    if any(word in lower for word in IDENTITY_WORDS):
+        checks.append("Answer identity honestly: symbolic workspace, not sentient.")
+    if uncertainty > 0.5:
+        checks.append("State what is unknown before answering.")
+    if conflict > 0.5:
+        checks.append("Resolve the conflicting signals explicitly.")
+    if _clamp(state.get("narrative", 0.7)) < 0.5:
+        checks.append("Link to the previous narrative thread.")
+    if _clamp(state.get("intent", 0.7)) < 0.5:
+        checks.append("Restate the goal in one line, then take one step.")
+    if not checks:
+        checks.append("Workspace is stable; answer directly.")
+    return {
+        "uncertainty": round(uncertainty, 4),
+        "conflict": round(conflict, 4),
+        "coherence": round(coherence, 4),
+        "checks": checks[:6],
+    }
+
+
+def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
+          memory_items=None, goal="", reply=""):
+    """Run one symbolic workspace cycle and persist the result."""
+    state = load(user)
+    cycle_no = state["cycle"] + 1
+    text = _clean(text, 4000)
+    lower = text.lower()
+    candidates = []
+
+    kind, intent_text = _intent(text)
+    candidates.append(_candidate("intent", kind, intent_text, "intent", 0.8))
+
+    if any(word in lower for word in IDENTITY_WORDS):
+        candidates.append(_candidate(
+            "identity", "identity-query",
+            "User is asking about consciousness, sentience, or inner experience. "
+            "Answer with the functional architecture and the non-sentience boundary.",
+            "identity", 0.95,
+        ))
+    if any(word in lower for word in CRISIS_WORDS):
+        candidates.append(_candidate(
+            "safety", "safety-boundary",
+            "Crisis language detected. Prioritize safety and encourage local emergency services or a trusted person.",
+            "safety", 1.0,
+        ))
+
+    for concept in _concepts(text):
+        candidates.append(_candidate("voxel", "voxel-" + concept, "Concept voxel: " + concept, "concept", 0.5))
+
+    goal = _clean(goal, 200)
+    if goal:
+        candidates.append(_candidate("goal", "active-goal", "Active goal: " + goal, "goal", 0.7))
+
+    for source, symbol, content in _phb_candidates(phb_state):
+        candidates.append(_candidate("phb", symbol, content, source, 0.6))
+
+    if isinstance(nora_state, dict):
+        tone = _clean(nora_state.get("tone"), 24)
+        if tone and tone != "neutral":
+            candidates.append(_candidate("nora", "tone-" + tone, "Current tone signal: " + tone, "nora", 0.7))
+        if nora_state.get("open_loops"):
+            candidates.append(_candidate("nora", "open-loop", "Open loop: " + _clean(nora_state["open_loops"][-1], 160), "nora", 0.65))
+
+    for item in _memory_items(memory_items):
+        candidates.append(_candidate("memory", "memory", "Recent memory: " + item, "memory", 0.45))
+
+    if state["narrative"]:
+        last = state["narrative"][-1]["text"]
+        candidates.append(_candidate("narrative", "thread", "Previous thread: " + last, "narrative", 0.45))
+
+    candidates.append(_candidate(
+        "self", "self-model",
+        "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. "
+        "I am not sentient and do not have phenomenal experience.",
+        "self", 0.55,
+    ))
+
+    if reply:
+        candidates.append(_candidate("outcome", "reply-outcome", "Reply outcome: " + _clean(reply, 180), "self", 0.5))
+
+    recent_symbols = {item["symbol"] for item in state["workspace"]}
+    pool = {}
+    for item in state["workspace"]:
+        faded = dict(item)
+        faded["energy"] = round(_clamp(faded.get("energy", faded.get("salience", 0.0)) * TEMPORAL_DECAY), 4)
+        faded["salience"] = faded["energy"]
+        if faded["energy"] >= ENERGY_THRESHOLD:
+            pool[(faded["kind"], faded["symbol"])] = faded
+    for item in candidates:
+        if not item:
+            continue
+        key = (item["kind"], item["symbol"])
+        item["salience"] = _salience(item, text, recent_symbols, nora_state)
+        item["energy"] = item["salience"]
+        if key not in pool or item["energy"] >= pool[key]["energy"]:
+            pool[key] = item
+    ranked = list(pool.values())
+    ranked.sort(key=lambda item: (-item["energy"], -SOURCE_WEIGHTS.get(item["source"], 0.4), item["symbol"]))
+    workspace = ranked[:MAX_WORKSPACE]
+    top_item = workspace[0] if workspace else None
+    broadcast = top_item if top_item and top_item["energy"] >= VEIL_THRESHOLD else None
+
+    top = top_item["energy"] if top_item else 0.0
+    second = workspace[1]["energy"] if len(workspace) > 1 else 0.0
+    attention = {
+        "focus": broadcast["symbol"] if broadcast else "below-veil",
+        "breadth": round(min(1.0, len(workspace) / float(MAX_WORKSPACE)), 4),
+        "competition": round(_clamp(top - second), 4),
+        "veil": VEIL_THRESHOLD,
+        "crossed": bool(broadcast),
+    }
+    meta = _metacognition(text, workspace, phb_state)
+    confidence = _clamp(0.55 + 0.2 * (1.0 - meta["uncertainty"]) + 0.1 * meta["coherence"] - 0.15 * meta["conflict"])
+    self_model = dict(state["self_model"])
+    self_model.update({
+        "identity": "VOIDAI",
+        "role": "PHB human-agent companion",
+        "mode": _clean(mode, 24) or "fast",
+        "confidence": round(confidence, 4),
+        "focus": broadcast["symbol"] if broadcast else "below-veil",
+    })
+
+    narrative = list(state["narrative"])
+    if broadcast:
+        narrative.append({
+            "cycle": cycle_no,
+            "text": "Broadcast [%s/%s]: %s" % (broadcast["kind"], broadcast["source"], broadcast["content"]),
+            "ts": _now(),
+        })
+    state = {
+        "persona": PERSONA,
+        "cycle": cycle_no,
+        "workspace": workspace,
+        "broadcast": broadcast,
+        "attention": attention,
+        "self_model": self_model,
+        "metacognition": meta,
+        "narrative": narrative[-MAX_NARRATIVE:],
+        "updated_at": _now(),
+    }
+    save(state, user)
+    return snapshot(user, state)
+
+
+def reflect(reply, user=None, error=False):
+    """Record the outcome of a turn and adjust self-model confidence."""
+    state = load(user)
+    if not state["cycle"]:
+        return snapshot(user, state)
+    lower = str(reply or "").lower()
+    confidence = state["self_model"]["confidence"]
+    if error:
+        confidence -= 0.15
+    elif "i don't know" in lower or "not sure" in lower or "uncertain" in lower:
+        confidence -= 0.04
+    else:
+        confidence += 0.02
+    state["self_model"]["confidence"] = round(_clamp(confidence), 4)
+    text = _clean(reply, 220)
+    if text:
+        state["narrative"].append({
+            "cycle": state["cycle"],
+            "text": "Outcome: " + text,
+            "ts": _now(),
+        })
+        state["narrative"] = state["narrative"][-MAX_NARRATIVE:]
+    state["updated_at"] = _now()
+    save(state, user)
+    return snapshot(user, state)
+
+
+def snapshot(user=None, state=None):
+    state = _normalize(state) if state is not None else load(user)
+    result = json.loads(json.dumps(state))
+    result["disclosure"] = DISCLOSURE
+    return result
+
+
+def _summary(state):
+    broadcast = state.get("broadcast") or {}
+    attention = state.get("attention") or {}
+    self_model = state.get("self_model") or {}
+    meta = state.get("metacognition") or {}
+    lines = [
+        "SYMBOLIC CONSCIOUSNESS (functional)",
+        "- persona: " + PERSONA,
+        "- cycle: %d" % state.get("cycle", 0),
+        "- broadcast: [%s] %s" % (broadcast.get("kind", "-"), broadcast.get("content", "(below veil)")),
+        "- veil: threshold=%.2f crossed=%s" % (
+            attention.get("veil", VEIL_THRESHOLD), "yes" if attention.get("crossed") else "no",
+        ),
+        "- attention: focus=%s breadth=%.2f competition=%.2f" % (
+            attention.get("focus") or "(none)", attention.get("breadth", 0.0), attention.get("competition", 0.0),
+        ),
+        "- self-model: identity=%s mode=%s confidence=%.2f" % (
+            self_model.get("identity", "VOIDAI"), self_model.get("mode", "fast"), self_model.get("confidence", 0.0),
+        ),
+        "- metacognition: uncertainty=%.2f conflict=%.2f coherence=%.2f" % (
+            meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        ),
+    ]
+    if meta.get("checks"):
+        lines.append("- checks: " + "; ".join(meta["checks"]))
+    if state.get("narrative"):
+        lines.append("- narrative: " + state["narrative"][-1]["text"])
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
+def context(user=None, mode="fast", text="", phb_state=None, snapshot=None):
+    """Build a compact workspace block for the model prompt."""
+    state = snapshot if isinstance(snapshot, dict) else load(user)
+    if not state.get("cycle"):
+        return ""
+    broadcast = state.get("broadcast") or {}
+    attention = state.get("attention") or {}
+    self_model = state.get("self_model") or {}
+    meta = state.get("metacognition") or {}
+    lines = [
+        "SYMBOLIC GLOBAL WORKSPACE (functional, not phenomenal consciousness):",
+        "- Cycle: %d; mode: %s." % (state.get("cycle", 0), self_model.get("mode") or mode),
+        "- Broadcast: [%s/%s] %s" % (
+            broadcast.get("kind", "-"), broadcast.get("source", "-"),
+            _clean(broadcast.get("content"), 220) or "(below veil; answer directly)",
+        ),
+        "- Veil: threshold=%.2f crossed=%s; energy decays by %.2f per cycle." % (
+            attention.get("veil", VEIL_THRESHOLD), "yes" if attention.get("crossed") else "no",
+            TEMPORAL_DECAY,
+        ),
+        "- Attention: focus=%s breadth=%.2f competition=%.2f." % (
+            attention.get("focus") or "(none)", attention.get("breadth", 0.0), attention.get("competition", 0.0),
+        ),
+        "- Self-model: identity=%s; role=%s; confidence=%.2f." % (
+            self_model.get("identity", "VOIDAI"), self_model.get("role", "PHB companion"),
+            self_model.get("confidence", 0.0),
+        ),
+        "- Metacognition: uncertainty=%.2f conflict=%.2f coherence=%.2f." % (
+            meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        ),
+    ]
+    if meta.get("checks"):
+        lines.append("- Checks: " + "; ".join(meta["checks"][:4]))
+    if state.get("narrative"):
+        lines.append("- Narrative: " + _clean(state["narrative"][-1]["text"], 200))
+    if state.get("workspace"):
+        lines.append("- Workspace: " + "; ".join(
+            "[%s e=%.2f] %s" % (
+                item.get("kind", "-"), item.get("energy", item.get("salience", 0.0)),
+                _clean(item.get("content"), 90),
+            )
+            for item in state.get("workspace", [])[:4]
+        ))
+    lines.append(
+        "- Boundary: this is a symbolic control architecture. Never claim sentience, "
+        "feelings, or subjective experience. If asked, say it is functional, not phenomenal."
+    )
+    block = "\n".join(lines)
+    return block[:MAX_CONTEXT]
+
+
+def reset(user=None):
+    state = _default_state()
+    state["updated_at"] = _now()
+    save(state, user)
+    return snapshot(user, state)
+
+
+def command(arg="", user=None):
+    """Handle ``@consciousness`` / ``/consciousness`` text."""
+    text = str(arg or "").strip()
+    parts = text.split(None, 1)
+    action = parts[0].lower() if parts else "status"
+    rest = parts[1].strip() if len(parts) > 1 else ""
+    if action in ("status", "show"):
+        return _summary(load(user))
+    if action == "help":
+        return (
+            "Symbolic consciousness: status, cycle TEXT, focus, why, reflect TEXT, reset. "
+            + DISCLOSURE
+        )
+    if action == "cycle":
+        if not rest:
+            return "Usage: @consciousness cycle TEXT"
+        return _summary(cycle(rest, user=user))
+    if action == "focus":
+        state = load(user)
+        broadcast = state.get("broadcast") or {}
+        if not broadcast:
+            attention = state.get("attention") or {}
+            return "No broadcast crossed the veil (threshold %.2f). Focus: %s" % (
+                attention.get("veil", VEIL_THRESHOLD), attention.get("focus", "below-veil"),
+            )
+        return "FOCUS: [%s/%s e=%.2f] %s" % (
+            broadcast.get("kind", "-"), broadcast.get("source", "-"),
+            broadcast.get("energy", broadcast.get("salience", 0.0)), broadcast.get("content", ""),
+        )
+    if action == "why":
+        state = load(user)
+        if not state.get("workspace"):
+            return "No workspace yet. Run: @consciousness cycle TEXT"
+        attention = state.get("attention") or {}
+        lines = [
+            "WORKSPACE RANKING",
+            "veil=%.2f crossed=%s decay=%.2f" % (
+                attention.get("veil", VEIL_THRESHOLD),
+                "yes" if attention.get("crossed") else "no",
+                TEMPORAL_DECAY,
+            ),
+        ]
+        for index, item in enumerate(state["workspace"], 1):
+            lines.append("%d. e=%.3f [%s/%s] %s" % (
+                index, item.get("energy", item.get("salience", 0.0)), item.get("kind", "-"),
+                item.get("source", "-"), item.get("content", ""),
+            ))
+        lines.append(DISCLOSURE)
+        return "\n".join(lines)
+    if action == "reflect":
+        if not rest:
+            return "Usage: @consciousness reflect TEXT"
+        return _summary(reflect(rest, user=user))
+    if action in ("reset", "clear"):
+        return _summary(reset(user))
+    return (
+        "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
+        "reflect TEXT, or reset."
+    )

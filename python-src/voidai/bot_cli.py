@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, config, features, netsec, nora, phb_mind, pqc, quantum
+from . import __version__, config, consciousness, features, netsec, nora, phb_mind, pqc, quantum
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -40,6 +40,8 @@ HELP = """VOIDAI BOT commands
   /quantum [cmd]           local quantum circuits, BB84, and QAOA Max-Cut
   /qkd [BITS] [eve]        BB84 key-exchange simulation
   /mind [status|sync|goal] symbolic five-axis PHB mind state
+  /consciousness [status|cycle|focus|why|reflect|reset]
+                           functional symbolic workspace, veil, and self-model
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -612,6 +614,10 @@ class BotShell:
 
     def _cmd_mind(self, rest):
         print(phb_mind.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_consciousness(self, rest):
+        print(consciousness.command(rest, user=self.bot.user_id))
         return True
 
     def _cmd_nora(self, rest):

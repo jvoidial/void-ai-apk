@@ -13,7 +13,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from . import __version__, config, netsec
-from .llm import _chat_payload, _content_text
+from .llm import _chat_payload, _content_text, fit_messages
 
 
 class VoidAIError(RuntimeError):
@@ -53,7 +53,7 @@ class ChatResource(_Resource):
         if isinstance(messages, str):
             messages = [{"role": "user", "content": messages}]
         payload = _chat_payload(
-            model or self._client.model, messages, max_tokens, temperature,
+            model or self._client.model, fit_messages(messages), max_tokens, temperature,
             reasoning=self._client.protocol != "worker",
         )
         # `mode` and `user_id` are VOIDAI Worker extensions; strict
@@ -65,7 +65,7 @@ class ChatResource(_Resource):
                 payload["user_id"] = user_id
         attempts = max(1, self._client.max_retries + 1)
         for attempt in range(attempts):
-            data = self._client._request(
+            data, status = self._client._request_with_status(
                 "POST", self._client._chat_url(), payload, timeout=timeout
             )
             choices = data.get("choices") if isinstance(data, dict) else None
@@ -76,10 +76,11 @@ class ChatResource(_Resource):
                         time.sleep(0.5 * (attempt + 1))
                         continue
                     raise VoidAIError(
-                        "Empty response from Worker (HTTP 204/205 or blank body)"
+                        "Empty response from Worker (HTTP %s; 204/205 or blank body)" % status,
+                        status=status,
                     )
                 detail = error.get("message") if isinstance(error, dict) else error
-                raise VoidAIError("No choices in response: %s" % (detail,))
+                raise VoidAIError("No choices in response: %s" % (detail,), status=status)
             choice = choices[0] if isinstance(choices[0], dict) else {}
             content = _content_text((choice.get("message") or {}).get("content"))
             if not content:
@@ -283,7 +284,7 @@ class VoidAIClient:
             except urllib.error.HTTPError as exc:
                 raw = exc.read() if exc.fp else b""
                 text = raw.decode("utf-8", "replace")
-                if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
+                if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
                     attempt += 1
                     time.sleep(0.5 * attempt)
                     continue
@@ -295,15 +296,19 @@ class VoidAIClient:
             except TimeoutError:
                 raise VoidAIError("Request to %s timed out" % url)
 
-    def _request(self, method, url, payload=None, timeout=None):
-        raw, _headers, _status = self._request_raw(method, url, payload, timeout=timeout)
+    def _request_with_status(self, method, url, payload=None, timeout=None):
+        raw, _headers, status = self._request_raw(method, url, payload, timeout=timeout)
         text = raw.decode("utf-8", "replace")
         if not text.strip():
-            return {}
+            return {}, status
         try:
-            return json.loads(text)
+            return json.loads(text), status
         except ValueError:
-            raise VoidAIError("Response was not JSON", body=text[:500])
+            raise VoidAIError("Response was not JSON", status=status, body=text[:500])
+
+    def _request(self, method, url, payload=None, timeout=None):
+        data, _status = self._request_with_status(method, url, payload, timeout=timeout)
+        return data
 
     def _request_text(self, method, url, timeout=None):
         raw, _headers, _status = self._request_raw(method, url, timeout=timeout)

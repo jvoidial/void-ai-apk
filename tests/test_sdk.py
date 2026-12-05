@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
 from voidai import VoidAIClient, VoidAIError
 from voidai.cli import main
+from voidai.llm import fit_messages
 
 
 class FakeWorker(BaseHTTPRequestHandler):
@@ -214,6 +215,7 @@ class SDKTests(unittest.TestCase):
         with self.assertRaises(VoidAIError) as caught:
             client.chat("hi")
         self.assertIn("Empty response", str(caught.exception))
+        self.assertEqual(caught.exception.status, 204)
         self.assertEqual(len(FakeWorker.requests) - before, 2)
 
     def test_from_config_uses_saved_credentials(self):
@@ -315,3 +317,34 @@ class SDKTests(unittest.TestCase):
             with open(target, "rb") as handle:
                 self.assertEqual(handle.read(), b"\xff\xd8test-image")
             self.assertEqual(json.loads(output.getvalue())["bytes"], 12)
+
+
+class MessageBudgetTests(unittest.TestCase):
+    def test_short_conversation_is_unchanged(self):
+        messages = [
+            {"role": "system", "content": "system"},
+            {"role": "user", "content": "hello"},
+        ]
+        self.assertEqual(fit_messages(messages), messages)
+
+    def test_oversized_conversation_keeps_system_and_latest_turn(self):
+        messages = [
+            {"role": "system", "content": "s" * 5000},
+            {"role": "user", "content": "old " * 500},
+            {"role": "assistant", "content": "older reply " * 500},
+            {"role": "user", "content": "latest " * 500},
+        ]
+        fitted = fit_messages(messages, budget=6000, max_message_chars=5000)
+        self.assertLessEqual(sum(len(item["content"]) for item in fitted), 6000)
+        self.assertEqual(fitted[0]["role"], "system")
+        self.assertEqual(fitted[-1]["role"], "user")
+        self.assertTrue(fitted[-1]["content"].endswith("latest "))
+
+    def test_single_huge_turn_is_clipped_not_dropped(self):
+        fitted = fit_messages(
+            [{"role": "user", "content": "a" * 2000}],
+            budget=500, max_message_chars=2000,
+        )
+        self.assertEqual(len(fitted), 1)
+        self.assertLessEqual(len(fitted[0]["content"]), 500)
+        self.assertIn("chars trimmed", fitted[0]["content"])

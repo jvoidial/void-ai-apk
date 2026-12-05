@@ -103,7 +103,7 @@ The interactive shell keeps a bounded history and supports:
 ```text
 /mode /models /model /system /title
 /attach /detach /image /vision /listen /search
-/quantum /qkd /mind /pqc /nora
+/quantum /qkd /mind /consciousness /pqc /nora
 /retry /undo /history /sources
 /save /load /sessions /delete /export /share
 /copy /speak /stats /reset /color /help /quit

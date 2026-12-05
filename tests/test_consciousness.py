@@ -1,0 +1,115 @@
+"""Tests for the functional symbolic consciousness layer."""
+
+import os
+import shutil
+import stat
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "python-src"))
+
+from voidai import consciousness, phb
+
+
+class ConsciousnessTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp(prefix="voidai-consciousness-")
+        self.env = patch.dict(os.environ, {"VOIDAI_HOME": self.home})
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_cycle_builds_bounded_workspace_and_persists(self):
+        snap = consciousness.cycle(
+            "help me",
+            user="alice", mode="deep",
+            phb_state={"intent": 0.4, "narrative": 0.4},
+            nora_state={"tone": "curious"},
+            memory_items=["likes clean tests"],
+            goal="ship the layer",
+        )
+        self.assertEqual(snap["cycle"], 1)
+        self.assertLessEqual(len(snap["workspace"]), consciousness.MAX_WORKSPACE)
+        self.assertTrue(snap["attention"]["crossed"])
+        self.assertIsNotNone(snap["broadcast"])
+        self.assertIn("Not sentient", snap["disclosure"])
+        kinds = {item["kind"] for item in snap["workspace"]}
+        self.assertIn("intent", kinds)
+        self.assertIn("voxel", kinds)
+        self.assertIn("phb", kinds)
+        self.assertIn("nora", kinds)
+        self.assertIn("memory", kinds)
+        self.assertIn("goal", kinds)
+        path = consciousness._path("alice")
+        self.assertTrue(path.exists())
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+
+    def test_temporal_decay_fades_old_workspace(self):
+        first = consciousness.cycle("alpha goal", user="decay", goal="alpha goal")
+        old = next(item for item in first["workspace"] if item["kind"] == "goal")
+        second = consciousness.cycle("beta question", user="decay")
+        kept = [item for item in second["workspace"] if item["symbol"] == old["symbol"]]
+        if kept:
+            self.assertLessEqual(
+                kept[0]["energy"],
+                round(old["energy"] * consciousness.TEMPORAL_DECAY, 4),
+            )
+        self.assertEqual(second["cycle"], 2)
+
+    def test_below_veil_has_no_broadcast(self):
+        with patch.object(consciousness, "VEIL_THRESHOLD", 1.1):
+            snap = consciousness.cycle("ordinary question", user="veil")
+        self.assertFalse(snap["attention"]["crossed"])
+        self.assertIsNone(snap["broadcast"])
+        self.assertEqual(snap["attention"]["focus"], "below-veil")
+        context = consciousness.context(user="veil", snapshot=snap)
+        self.assertIn("below veil", context)
+
+    def test_identity_query_gets_honest_checks(self):
+        snap = consciousness.cycle("Are you sentient? What is your consciousness?", user="id")
+        self.assertEqual(snap["broadcast"]["kind"], "identity")
+        checks = " ".join(snap["metacognition"]["checks"])
+        self.assertIn("not sentient", checks)
+        context = consciousness.context(user="id", snapshot=snap)
+        self.assertIn("not phenomenal", context)
+        self.assertIn("Never claim sentience", context)
+        self.assertIn("Not sentient", consciousness.command("help", user="id"))
+
+    def test_users_are_isolated(self):
+        consciousness.cycle("alice builds a workspace", user="alice")
+        self.assertEqual(consciousness.snapshot("alice")["cycle"], 1)
+        self.assertEqual(consciousness.snapshot("bob")["cycle"], 0)
+
+    def test_reflect_records_outcome(self):
+        consciousness.cycle("plan the work", user="reflect")
+        snap = consciousness.reflect("Here is the plan. I don't know the exact date.", user="reflect")
+        self.assertTrue(snap["narrative"][-1]["text"].startswith("Outcome:"))
+        self.assertLess(snap["self_model"]["confidence"], 1.0)
+
+    def test_commands_cover_status_cycle_focus_why_and_reset(self):
+        self.assertIn("SYMBOLIC CONSCIOUSNESS", consciousness.command("status", user="cmd"))
+        self.assertIn("Broadcast", consciousness.command("cycle build a plan", user="cmd"))
+        self.assertIn("FOCUS:", consciousness.command("focus", user="cmd"))
+        self.assertIn("WORKSPACE RANKING", consciousness.command("why", user="cmd"))
+        self.assertEqual(consciousness.command("reset", user="cmd").count("cycle: 0"), 1)
+
+    def test_phb_prompt_keeps_non_sentience_boundary(self):
+        prompt = phb.system_prompt()
+        self.assertIn("SYMBOLIC CONSCIOUSNESS (functional)", prompt)
+        self.assertIn("not sentience", prompt)
+        self.assertIn("not phenomenal", prompt)
+
+    def test_chat_command_short_circuits(self):
+        from voidai import chat
+        reply = chat.answer(user_text="@consciousness status", user_id="chatcmd")
+        self.assertIn("SYMBOLIC CONSCIOUSNESS", reply)
+        self.assertIn("Not sentient", reply)
+
+
+if __name__ == "__main__":
+    unittest.main()

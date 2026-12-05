@@ -78,7 +78,11 @@ class DesktopTests(unittest.TestCase):
         request = BotWorker.requests[-1]
         self.assertEqual(request["body"]["mode"], "research")
         self.assertEqual(request["body"]["user_id"], "alice")
-        self.assertEqual(request["body"]["messages"], [{"role": "user", "content": "hello"}])
+        messages = request["body"]["messages"]
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0]["role"], "user")
+        self.assertIn("[SYMBOLIC WORKSPACE]", messages[0]["content"])
+        self.assertTrue(messages[0]["content"].endswith("hello"))
 
         bot.ask("again")
         self.assertEqual(len(BotWorker.requests[-1]["body"]["messages"]), 3)

@@ -25,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, features, nora, phb, phb_mind, quantum
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, features, nora, phb, phb_mind, quantum
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -403,7 +403,8 @@ class DesktopApp:
                 "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
                 "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
                 "/retry, /export [PATH], /features, /quantum [CMD], /qkd [BITS], "
-                "/mind [STATUS|SYNC|GOAL TEXT], /nora [STATUS|CHECKIN|NAME|REMEMBER|WIN|LOOP], "
+                "/mind [STATUS|SYNC|GOAL TEXT], /consciousness [STATUS|CYCLE|FOCUS|WHY|RESET], "
+                "/nora [STATUS|CHECKIN|NAME|REMEMBER|WIN|LOOP], "
                 "/speak [TEXT], /copy, /mode MODE, /new.",
                 "muted",
             )
@@ -419,6 +420,9 @@ class DesktopApp:
             return True
         if command == "/mind":
             self._append("system", phb_mind.command(rest, user=self.bot.user_id), "muted")
+            return True
+        if command == "/consciousness":
+            self._append("system", consciousness.command(rest, user=self.bot.user_id), "muted")
             return True
         if command == "/nora":
             self._append("system", nora.command(rest, user=self.bot.user_id), "muted")

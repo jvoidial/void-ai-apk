@@ -100,6 +100,12 @@ client.request("/conversations/list", method="POST", payload={})
 Empty `204` and `205` responses return `{}` instead of raising a JSON
 decode error. Supabase/PostgREST writes commonly use those status codes.
 
+Chat requests are bounded before they leave the client. `voidai.llm.fit_messages()`
+caps each message at 60k characters and the whole conversation at 180k
+characters, keeps the system prompt and newest turn, and clips one oversized
+turn from the middle. Empty chat responses are retried once and then raised
+with the real HTTP status in the error.
+
 ## OpenAI-compatible example
 
 ```python
