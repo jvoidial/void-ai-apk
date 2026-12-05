@@ -35,7 +35,7 @@ _SECRET_ENV_NAMES = (
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
     "VOIDAI_SERVER_TOKEN", "VOIDAI_BACKEND_TOKEN", "VOIDAI_TOKEN",
     "VOIDAI_API_KEY", "VOIDAI_WORKER_KEY", "VOIDAI_SUPABASE_TOKEN",
-    "VOIDAI_STT_TOKEN",
+    "VOIDAI_STT_TOKEN", "PHB_API_TOKEN",
 )
 
 
@@ -63,6 +63,11 @@ def save_config(data: dict) -> Path:
     """Write the user config atomically with owner-only permissions."""
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.parent.name == APP_NAME:
+        try:
+            os.chmod(path.parent, 0o700)
+        except OSError:
+            pass
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=2, sort_keys=True)
@@ -96,6 +101,27 @@ def supabase_token() -> str:
     return config_value("supabase_token", "VOIDAI_SUPABASE_TOKEN")
 
 
+def redact_data(value):
+    """Recursively redact strings in JSON-like values."""
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, list):
+        return [redact_data(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(redact_data(item) for item in value)
+    if isinstance(value, dict):
+        return {key: redact_data(item) for key, item in value.items()}
+    return value
+
+
+def is_secret_key(name) -> bool:
+    """Return True for config keys that must never be printed."""
+    lower = str(name or "").lower()
+    return lower.endswith("_key") or "token" in lower or "secret" in lower or lower in (
+        "password", "passwd",
+    )
+
+
 def redact(value) -> str:
     """Remove credential-shaped text before it reaches logs or clients."""
     text = "" if value is None else str(value)
@@ -103,16 +129,29 @@ def redact(value) -> str:
         secret = os.environ.get(name)
         if secret and len(secret) >= 8:
             text = text.replace(secret, "[redacted]")
-    for key in ("gate_key", "supabase_token"):
-        secret = load_config().get(key)
-        if isinstance(secret, str) and len(secret) >= 8:
+    for key, secret in load_config().items():
+        if is_secret_key(key) and isinstance(secret, str) and len(secret) >= 8:
             text = text.replace(secret, "[redacted]")
-    text = re.sub(r"([?&](?:key|api_key|apikey|token|access_token)=)[^&\s]+",
-                  r"\1[redacted]", text, flags=re.IGNORECASE)
+    text = re.sub(r"(https?://)[^/\s:@]+:[^/\s@]+@", r"\1[redacted]@", text,
+                  flags=re.IGNORECASE)
+    text = re.sub(
+        r"([?&](?:key|api[_-]?key|apikey|token|access[_-]?token|secret|password|auth)=)[^&\s]+",
+        r"\1[redacted]", text, flags=re.IGNORECASE,
+    )
     text = re.sub(r"(Bearer\s+)[A-Za-z0-9._~+\/-]{8,}",
+                  r"\1[redacted]", text, flags=re.IGNORECASE)
+    text = re.sub(r"(Basic\s+)[A-Za-z0-9+/=]{8,}",
+                  r"\1[redacted]", text, flags=re.IGNORECASE)
+    text = re.sub(r"((?:X-VOID-KEY|X-API-Key|API-Key|X-Auth-Token)\s*:\s*)\S+",
                   r"\1[redacted]", text, flags=re.IGNORECASE)
     text = re.sub(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b",
                   "[redacted-jwt]", text)
+    text = re.sub(r"\b(?:sk|rk|pk)-[A-Za-z0-9_-]{16,}\b", "[redacted-key]", text)
+    text = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b", "[redacted-token]", text)
+    text = re.sub(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b", "[redacted-token]", text)
+    text = re.sub(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "[redacted-token]", text)
+    text = re.sub(r"\bAKIA[0-9A-Z]{16}\b", "[redacted-key]", text)
+    text = re.sub(r"\bAIza[0-9A-Za-z_-]{30,}\b", "[redacted-key]", text)
     return text
 
 
@@ -130,7 +169,7 @@ def home() -> Path:
 
 def sanitize_user(value=None) -> str:
     """Turn any user identifier into a filesystem-safe, stable directory name."""
-    raw = (value or "").strip()
+    raw = str(value or "").strip()
     if not raw:
         raw = os.environ.get("VOIDAI_USER", "").strip() or getpass.getuser() or "anonymous"
     cleaned = _SAFE_USER.sub("-", raw).strip("-._")[:64]
@@ -156,12 +195,20 @@ def safe_kind(value: str) -> str:
 def user_dir(user=None) -> Path:
     path = home() / "users" / sanitize_user(user)
     path.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
     return path
 
 
 def memory_dir(user=None) -> Path:
     path = user_dir(user) / "memory"
     path.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
     return path
 
 

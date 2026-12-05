@@ -559,6 +559,73 @@ class CLITests(BaseCase):
             saved = json.load(handle)
         self.assertEqual(saved[-2]["content"], "hello from repl")
         self.assertEqual(saved[-1]["content"], "ECHO: hello from repl")
+        self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+        self.assertEqual(os.stat(os.path.dirname(path)).st_mode & 0o777, 0o700)
+
+    def test_phb_state_tolerates_malformed_values(self):
+        from tempfile import TemporaryDirectory
+        from voidai import config, phb
+        with TemporaryDirectory() as directory:
+            old_home = os.environ.get("VOIDAI_HOME")
+            os.environ["VOIDAI_HOME"] = directory
+            try:
+                path = config.state_path("tester")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('{"coherence": null, "intent": "bad"}', encoding="utf-8")
+                state = phb.load_state("tester")
+            finally:
+                if old_home is None:
+                    os.environ.pop("VOIDAI_HOME", None)
+                else:
+                    os.environ["VOIDAI_HOME"] = old_home
+        self.assertEqual(state["coherence"], phb.DEFAULT_STATE["coherence"])
+        self.assertEqual(state["intent"], phb.DEFAULT_STATE["intent"])
+
+    def test_memory_state_tolerates_malformed_integers(self):
+        from tempfile import TemporaryDirectory
+        from voidai import consciousness, nora
+        with TemporaryDirectory() as directory:
+            old_home = os.environ.get("VOIDAI_HOME")
+            os.environ["VOIDAI_HOME"] = directory
+            try:
+                nora_path = nora._path("tester")
+                nora_path.parent.mkdir(parents=True, exist_ok=True)
+                nora_path.write_text(
+                    '{"checkins": [], "tone_history": [{"tone": "warm", "ts": []}]}',
+                    encoding="utf-8",
+                )
+                c_path = consciousness._path("tester")
+                c_path.parent.mkdir(parents=True, exist_ok=True)
+                c_path.write_text(
+                    '{"cycle": [], "narrative": [{"cycle": [], "text": "x", "ts": []}]}',
+                    encoding="utf-8",
+                )
+                nora_state = nora.load("tester")
+                c_state = consciousness.load("tester")
+            finally:
+                if old_home is None:
+                    os.environ.pop("VOIDAI_HOME", None)
+                else:
+                    os.environ["VOIDAI_HOME"] = old_home
+        self.assertEqual(nora_state["checkins"], 0)
+        self.assertEqual(nora_state["tone_history"][0]["ts"], 0)
+        self.assertEqual(c_state["cycle"], 0)
+        self.assertEqual(c_state["narrative"][0]["ts"], 0)
+
+    def test_loaded_history_redacts_known_secret(self):
+        directory = os.path.join(self.home, "users", "legacyhist")
+        os.makedirs(directory, exist_ok=True)
+        path = os.path.join(directory, "history.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump([
+                {"role": "user", "content": "token stt-secret-12345"},
+                {"role": "assistant", "content": "ack"},
+            ], handle)
+        result = self.cli("--user", "legacyhist", input_text="@history\n@quit\n",
+                          env={"VOIDAI_STT_TOKEN": "stt-secret-12345"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("stt-secret-12345", result.stdout)
+        self.assertIn("[redacted]", result.stdout)
 
     def test_builder_mode_alias(self):
         result = self.cli("--user", "builderalias", "@builder build a bounded wave")

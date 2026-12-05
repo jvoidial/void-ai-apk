@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to build (for example v1.8.4)
+        description: Existing tag to build (for example v1.8.5)
         required: true
 
 permissions:
@@ -263,6 +263,8 @@ jobs:
           VOIDAI ${version} release.
 
           Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+          This build hardens request budgets, empty 204/205/200 handling, malformed provider responses, input validation, and credential redaction. Supabase and Cloudflare Worker URLs, keys, and bindings are unchanged.
 
           Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
           EOF

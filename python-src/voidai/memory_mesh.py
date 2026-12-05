@@ -5,6 +5,7 @@ same machine (or the same server) never see each other's fragments.
 """
 
 import json
+import os
 import time
 import uuid
 
@@ -29,6 +30,10 @@ def _save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
     tmp.replace(path)
 
 
@@ -55,8 +60,8 @@ def store_fragment(kind: str, text: str, tags=None, user=None):
     fragment = {
         "id": "frag_" + uuid.uuid4().hex[:8],
         "kind": config.safe_kind(kind),
-        "text": text,
-        "tags": list(tags or []),
+        "text": config.redact(str(text or "")),
+        "tags": config.redact_data(list(tags or [])),
         "created_at": int(time.time()),
     }
     data.append(fragment)

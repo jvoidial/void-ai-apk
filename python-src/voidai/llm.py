@@ -17,6 +17,7 @@ VALID_ROLES = ("system", "user", "assistant")
 REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
 MAX_MESSAGE_CHARS = 60000
 MAX_TOTAL_CHARS = 180000
+MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 
 
 class LLMError(RuntimeError):
@@ -64,6 +65,8 @@ def _chat_payload(model, messages, max_tokens, temperature, reasoning=True):
 
 
 def _clean_messages(messages):
+    if isinstance(messages, tuple):
+        messages = list(messages)
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages must be a non-empty list")
     cleaned = []
@@ -143,6 +146,10 @@ def fit_messages(messages, budget=MAX_TOTAL_CHARS, max_message_chars=MAX_MESSAGE
 class LLMClient:
     def __init__(self, api_key=None, base_url=None, model=None, timeout=60,
                  max_retries=1, extra_headers=None):
+        if api_key is not None and not isinstance(api_key, str):
+            raise LLMError("api key must be a string")
+        if model is not None and not isinstance(model, str):
+            raise LLMError("model must be a string")
         self.api_key = api_key if api_key is not None else config.api_key()
         try:
             self.base_url = netsec.validate_base_url(base_url or config.base_url())
@@ -199,7 +206,13 @@ class LLMClient:
             try:
                 with opener.open(request, timeout=timeout) as response:
                     status = getattr(response, "status", 200)
-                    raw = response.read().decode("utf-8", "replace")
+                    data = response.read(MAX_RESPONSE_BYTES + 1)
+                    if len(data) > MAX_RESPONSE_BYTES:
+                        raise LLMError(
+                            "Model response exceeds %d bytes" % MAX_RESPONSE_BYTES,
+                            status=status,
+                        )
+                    raw = data.decode("utf-8", "replace")
                 if status in (204, 205) or not raw.strip():
                     if attempt < self.max_retries:
                         attempt += 1
@@ -209,9 +222,17 @@ class LLMClient:
                         "Empty response from model endpoint (HTTP %s)" % status,
                         status=status,
                     )
-                return self._extract(raw)
+                try:
+                    return self._extract(raw)
+                except LLMError as exc:
+                    if "no choices" in str(exc).lower() and attempt < self.max_retries:
+                        attempt += 1
+                        time.sleep(0.5 * attempt)
+                        continue
+                    raise
             except urllib.error.HTTPError as exc:
-                raw = exc.read().decode("utf-8", "replace") if exc.fp else ""
+                data = exc.read(MAX_RESPONSE_BYTES + 1) if exc.fp else b""
+                raw = data[:MAX_RESPONSE_BYTES].decode("utf-8", "replace")
                 if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
                     attempt += 1
                     time.sleep(0.5 * attempt)
@@ -259,10 +280,10 @@ class LLMClient:
         if not isinstance(data, dict):
             raise LLMError("Model endpoint returned an unexpected response")
         choices = data.get("choices")
-        if choices:
+        if isinstance(choices, list) and choices:
             choice = choices[0] if isinstance(choices[0], dict) else {}
-            message = choice.get("message") or {}
-            content = _content_text(message.get("content"))
+            message = choice.get("message")
+            content = _content_text(message.get("content")) if isinstance(message, dict) else ""
             if not content:
                 content = _content_text(choice.get("text"))
         else:
@@ -270,5 +291,5 @@ class LLMClient:
         if not content:
             error = data.get("error")
             detail = error.get("message") if isinstance(error, dict) else (error or data)
-            raise LLMError("No choices in response: %s" % (detail,))
+            raise LLMError("No choices in response: %s" % str(detail)[:300])
         return content

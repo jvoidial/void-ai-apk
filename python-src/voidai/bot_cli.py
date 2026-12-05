@@ -185,7 +185,7 @@ def _list_sessions():
         rows.append({
             "name": path.stem,
             "path": str(path),
-            "title": data.get("title") or "",
+            "title": config.redact(data.get("title") or ""),
             "mode": data.get("mode") or "",
             "updated": data.get("updated") or "",
             "turns": len(data.get("history") or []) // 2,
@@ -239,15 +239,15 @@ def _generate_image(client, prompt, model="flux", size="1024x1024", out=None, se
 def _analyze_image(client, path, prompt="Describe this image."):
     attachment = load_attachment(path)
     if attachment.kind != "image":
-        raise ValueError("vision needs an image file: %s" % path)
+        raise ValueError("vision needs an image file: %s" % config.redact(str(path)))
     payload = client.vision.analyze(attachment.content, prompt=config.redact(prompt))
     text = _vision_text(payload).strip()
     if not text:
         raise ValueError("vision returned no description")
     return {
-        "text": text,
+        "text": config.redact(text),
         "image": attachment.name,
-        "raw": payload,
+        "raw": config.redact_data(payload),
     }
 
 
@@ -330,12 +330,17 @@ def transcribe_audio(path):
     opener = urllib.request.build_opener(netsec.NoRedirectHandler())
     try:
         with opener.open(request, timeout=120) as response:
-            raw = response.read().decode("utf-8", "replace")
+            payload = response.read(32 * 1024 * 1024 + 1)
+            if len(payload) > 32 * 1024 * 1024:
+                raise ValueError("speech service response is too large")
+            raw = payload.decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace") if exc.fp else ""
+        detail = exc.read(32 * 1024 * 1024 + 1).decode("utf-8", "replace") if exc.fp else ""
         raise ValueError("speech service HTTP %s: %s" % (exc.code, config.redact(detail)[:300]))
     except urllib.error.URLError as exc:
         raise ValueError("cannot reach speech service: %s" % exc.reason)
+    if not raw.strip():
+        raise ValueError("speech service returned an empty response")
     try:
         data = json.loads(raw)
     except ValueError:
@@ -343,7 +348,8 @@ def transcribe_audio(path):
     text = str(data.get("text") or "").strip() if isinstance(data, dict) else ""
     if not text:
         detail = data.get("error") if isinstance(data, dict) else ""
-        raise ValueError("speech service returned no text" + (": " + str(detail) if detail else ""))
+        raise ValueError("speech service returned no text"
+                         + (": " + config.redact(str(detail)) if detail else ""))
     return {
         "text": text,
         "language": data.get("language") if isinstance(data, dict) else None,
@@ -412,8 +418,8 @@ def _format_sources(sources, style=None):
     for source in sources or []:
         if not isinstance(source, dict):
             continue
-        title = str(source.get("title") or source.get("url") or "").strip()
-        url = str(source.get("url") or "").strip()
+        title = config.redact(str(source.get("title") or source.get("url") or "").strip())
+        url = config.redact(str(source.get("url") or "").strip())
         if title and url and title != url:
             lines.append("  - %s — %s" % (title, url))
         elif url or title:
@@ -551,7 +557,7 @@ class BotShell:
             result = handler(rest)
             if result is False:
                 return False
-        except (VoidAIError, ValueError, OSError) as exc:
+        except (VoidAIError, ValueError, OSError, subprocess.SubprocessError) as exc:
             print(self.style.error("error: " + config.redact(str(exc))), file=sys.stderr)
         return True
 
@@ -575,9 +581,10 @@ class BotShell:
     def _display(self, result):
         print()
         print(self.style.accent("VOIDAI BOT"))
-        print(result.text)
+        reply = config.redact(result.text)
+        print(reply)
         _format_sources(result.sources, self.style)
-        self._speak_reply(result.text)
+        self._speak_reply(reply)
 
     def _turn(self, text):
         text, inline = _inline_attachments(text)
@@ -657,7 +664,7 @@ class BotShell:
 
     def _cmd_system(self, rest):
         if not rest:
-            print(self.bot.system or "(no custom instructions)")
+            print(config.redact(self.bot.system) or "(no custom instructions)")
             return
         if rest.lower() in ("clear", "off", "none"):
             self.bot.set_system("")
@@ -668,10 +675,10 @@ class BotShell:
 
     def _cmd_title(self, rest):
         if not rest:
-            print(self.bot.title or "(untitled)")
+            print(config.redact(self.bot.title) or "(untitled)")
             return
         self.bot.title = rest[:120]
-        print("title: " + self.bot.title)
+        print("title: " + config.redact(self.bot.title))
 
     def _cmd_attach(self, rest):
         if not rest or rest.lower() in ("list", "ls"):
@@ -759,7 +766,7 @@ class BotShell:
     def _cmd_listen(self, rest):
         seconds = float(rest) if rest else 5
         result = record_and_transcribe(seconds)
-        print(self.style.dim("heard: " + result["text"]))
+        print(self.style.dim("heard: " + config.redact(result["text"])))
         self._turn(result["text"])
 
     def _cmd_search(self, rest):
@@ -782,7 +789,7 @@ class BotShell:
         except ValueError:
             raise ValueError("history count must be a number")
         for item in self.bot.history[-2 * max(1, limit):]:
-            content = item["content"].replace("\n", " ")
+            content = config.redact(item["content"]).replace("\n", " ")
             print("%s: %s" % (item["role"], content[:500]))
 
     def _cmd_sources(self, rest):
@@ -841,7 +848,7 @@ class BotShell:
         self._cmd_export(rest)
 
     def _cmd_copy(self, rest):
-        copy_text(self.bot.last_reply)
+        copy_text(config.redact(self.bot.last_reply))
         print("copied last reply")
 
     def _cmd_speak(self, rest):
@@ -956,7 +963,7 @@ def main(argv=None):
     try:
         if args.vision:
             payload = _analyze_image(client, args.vision, args.vision_prompt)
-            _emit(args, payload, payload["text"])
+            _emit(args, payload, config.redact(payload["text"]))
             return 0
         if args.image:
             prompt = " ".join(args.prompt).strip()
@@ -971,7 +978,7 @@ def main(argv=None):
         voice = None
         if args.listen is not None:
             voice = record_and_transcribe(args.listen)
-            print("heard: " + voice["text"], file=sys.stderr)
+            print("heard: " + config.redact(voice["text"]), file=sys.stderr)
 
         session_path = _resolve_session(args.session) if args.session else None
         bot = VoidBot(client, mode=args.mode or DEFAULT_BOT_MODE, user_id=args.user,
@@ -994,20 +1001,20 @@ def main(argv=None):
                 _private_write(args.export, bot.export_markdown())
             if args.speak:
                 try:
-                    speak_text(result.text)
+                    speak_text(config.redact(result.text))
                 except (OSError, ValueError) as exc:
                     print("speech: " + config.redact(str(exc)), file=sys.stderr)
             payload = {
-                "reply": result.text,
+                "reply": config.redact(result.text),
                 "mode": result.mode or bot.mode,
                 "model": result.model,
-                "sources": result.sources,
+                "sources": config.redact_data(result.sources),
                 "session": str(session_path) if session_path else None,
                 "attachments": [Path(item).name for item in attachments],
-                "title": bot.title,
-                "transcript": voice["text"] if voice else None,
+                "title": config.redact(bot.title),
+                "transcript": config.redact(voice["text"]) if voice else None,
             }
-            _emit(args, payload, result.text)
+            _emit(args, payload, config.redact(result.text))
             return 0
 
         shell = BotShell(
@@ -1016,8 +1023,9 @@ def main(argv=None):
             image_model=args.image_model, image_size=args.image_size,
             max_tokens=args.max_tokens, export_path=args.export,
         )
+        shell.pending = [load_attachment(path) for path in args.attach]
         return shell.run()
-    except (VoidAIError, ValueError, OSError) as exc:
+    except (VoidAIError, ValueError, OSError, subprocess.SubprocessError) as exc:
         return _fail(args, exc, 3)
     except KeyboardInterrupt:
         print()

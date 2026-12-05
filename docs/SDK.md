@@ -34,6 +34,11 @@ print(result.mode, result.model, result.sources)
 
 `from_config()` reads environment variables first, then
 `~/.config/voidai/config.json`. Use `voidai auth login` to create that file.
+Without a Worker URL it uses the OpenAI-compatible path, sending
+`OPENAI_API_KEY` (or `VOIDAI_GPT_KEY`, `VOIDAI_API_KEY`, or
+`OPENROUTER_API_KEY`) to `OPENAI_BASE_URL`. Worker mode uses
+`VOIDAI_SUPABASE_TOKEN` for the optional Supabase bearer token instead.
+Pass `protocol="openai"` to ignore a saved Worker configuration.
 
 Explicit construction works too:
 

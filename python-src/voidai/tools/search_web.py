@@ -23,8 +23,17 @@ req.add_header("Content-Type", "application/json")
 req.add_header("Authorization", f"Bearer {api_key}")
 
 try:
-    with urllib.request.urlopen(req) as res:
-        data = json.loads(res.read().decode())
-        print(json.dumps({"result": data["choices"][0]["message"]["content"]}))
+    with urllib.request.urlopen(req, timeout=60) as res:
+        raw = res.read(32 * 1024 * 1024 + 1)
+        if len(raw) > 32 * 1024 * 1024:
+            raise ValueError("response too large")
+        data = json.loads(raw.decode())
+    choices = data.get("choices") if isinstance(data, dict) else None
+    choice = choices[0] if isinstance(choices, list) and choices else {}
+    message = choice.get("message") if isinstance(choice, dict) else None
+    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("response contained no message content")
+    print(json.dumps({"result": content}))
 except Exception as e:
-    print(json.dumps({"error": str(e)}))
+    print(json.dumps({"error": str(e)[:300]}))

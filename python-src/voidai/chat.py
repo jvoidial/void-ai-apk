@@ -219,7 +219,11 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     When provided, the user turn and the reply are appended to it.
     """
     uid = user_key(user_id=user_id, session_id=session_id)
-    text = (user_text or "").strip()
+    if history is not None and not isinstance(history, list):
+        raise ValueError("history must be a list")
+    if mode is not None and not isinstance(mode, str):
+        raise ValueError("mode must be a string")
+    text = str(user_text or "").strip()
     if not text:
         return ""
     if len(text) > MAX_MESSAGE_CHARS:

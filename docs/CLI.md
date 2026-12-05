@@ -67,6 +67,10 @@ voidai config set model gpt-4o-mini
 voidai config unset model
 ```
 
+`config set` accepts `model`, `mode`, `user`, `worker_url`, `gate_key`, and
+`supabase_token`. Provider keys stay in environment variables and are never
+written to the config file.
+
 `auth status` and `config show` never print gate keys or Supabase tokens. They
 report `set` or `unset` instead. Use `auth` for secrets and `config` for
 non-secret defaults such as model, mode, and user.
@@ -151,11 +155,12 @@ from voidai import VoidAIClient
 client = VoidAIClient.from_config()
 
 client.chat.create("hello", mode="fast")
-client.worker.capabilities()
-client.conversations.list()
-client.protein.status()
-result = client.images.generate("a quiet orbital station")
-result.data  # bytes
+if client.protocol == "worker":
+    client.worker.capabilities()
+    client.conversations.list()
+    client.protein.status()
+    result = client.images.generate("a quiet orbital station")
+    result.data  # bytes
 ```
 
 ## Quantum and post-quantum commands
@@ -173,7 +178,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.4 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.5 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.

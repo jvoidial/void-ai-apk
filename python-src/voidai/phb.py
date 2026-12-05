@@ -9,6 +9,7 @@ neurological, or medical measurement.
 """
 
 import json
+import os
 
 from . import config, nora
 
@@ -115,13 +116,15 @@ DEFAULT_TARGETS = {name: 0.8 for name in LAYERS}
 
 def _merge(state):
     merged = dict(DEFAULT_STATE)
-    merged.update({k: _clamp(v) for k, v in (state or {}).items() if k in LAYERS})
+    source = state if isinstance(state, dict) else {}
+    merged.update({k: _clamp(v) for k, v in source.items() if k in LAYERS})
     return merged
 
 
 def _value(state, name):
     try:
-        return _clamp((state or {}).get(name, DEFAULT_STATE.get(name, 0.7)))
+        source = state if isinstance(state, dict) else {}
+        return _clamp(source.get(name, DEFAULT_STATE.get(name, 0.7)))
     except (TypeError, ValueError):
         return DEFAULT_STATE.get(name, 0.7)
 
@@ -156,7 +159,7 @@ def _state_notes(state):
 
 def system_prompt(mode="fast", state=None, extra="") -> str:
     """Build the PHB system prompt for a turn."""
-    mode_line = MODES.get(mode, MODES["fast"])
+    mode_line = MODES.get(mode if isinstance(mode, str) else "fast", MODES["fast"])
     layers = state or DEFAULT_STATE
     lines = [
         "You are VOIDAI, running on an OpenAI-compatible GPT endpoint with the PHB human-agent layer.",
@@ -258,14 +261,17 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
     return "\n".join(lines)
 
 
-def _clamp(value):
-    return max(0.0, min(1.0, float(value)))
+def _clamp(value, default=0.7):
+    try:
+        return max(0.0, min(1.0, float(value)))
+    except (TypeError, ValueError):
+        return default
 
 
 def nudge(state, text):
     """Apply small PHB layer nudges based on the user's message."""
     s = _merge(state)
-    lowered = (text or "").lower()
+    lowered = str(text or "").lower()
     bump = 0.03
 
     def hits(words):
@@ -303,7 +309,7 @@ def reflect(state, text="", reply=""):
     gets a small goal nudge; coherence is pulled toward reflex when it lags.
     """
     s = _merge(state)
-    weight = 0.02 + min(0.03, len(reply or "") / 8000.0)
+    weight = 0.02 + min(0.03, len(str(reply or "")) / 8000.0)
     s["narrative"] = _clamp(
         s["narrative"] + weight * max(0.0, DEFAULT_TARGETS["narrative"] - s["narrative"])
     )
@@ -354,5 +360,10 @@ def save_state(state, user=None):
     path = config.state_path(user)
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8") as handle:
-        json.dump({name: round(float((state or {}).get(name, 0.7)), 4) for name in LAYERS}, handle, indent=2)
+        source = state if isinstance(state, dict) else {}
+        json.dump({name: round(_clamp(source.get(name, 0.7)), 4) for name in LAYERS}, handle, indent=2)
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
     tmp.replace(path)

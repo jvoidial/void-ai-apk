@@ -35,8 +35,14 @@ def validate_base_url(value, allow_loopback=True):
         raise ValueError("base URL must use http or https")
     if not parsed.hostname:
         raise ValueError("base URL has no host")
+    try:
+        parsed.port
+    except ValueError:
+        raise ValueError("base URL has an invalid port")
     if parsed.username or parsed.password:
         raise ValueError("base URL must not contain credentials")
+    if parsed.query or parsed.fragment:
+        raise ValueError("base URL must not contain a query or fragment")
     if parsed.scheme == "http" and not (allow_loopback and is_loopback_host(parsed.hostname)):
         raise ValueError("HTTPS is required for non-local base URLs")
     return raw.rstrip("/")

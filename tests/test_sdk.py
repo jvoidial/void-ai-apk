@@ -6,7 +6,8 @@ import os
 import sys
 import threading
 import unittest
-from contextlib import redirect_stdout
+from unittest.mock import patch
+from contextlib import redirect_stderr, redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +54,11 @@ class FakeWorker(BaseHTTPRequestHandler):
             self._send({"ok": True, "id": body.get("conversation", {}).get("id")})
         elif self.path == "/image":
             self._send_bytes(b"\xff\xd8test-image")
+        elif self.path == "/empty-image/image":
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         elif self.path == "/protein/fold":
             self._send({"ok": True, "pdb": "ATOM"})
         elif self.path == "/empty":
@@ -61,6 +67,8 @@ class FakeWorker(BaseHTTPRequestHandler):
         elif self.path == "/empty-chat":
             self.send_response(204)
             self.end_headers()
+        elif self.path == "/malformed-chat":
+            self._send({"choices": [{"message": "not-a-dict"}]})
         elif self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", "/steal")
@@ -142,6 +150,7 @@ class SDKTests(unittest.TestCase):
         client = VoidAIClient(
             base_url=self.base_url + "/v1",
             api_key="model-secret",
+            gate_key="worker-only-secret",
             model="gpt-test",
             protocol="openai",
         )
@@ -188,6 +197,12 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(saved["id"], "c2")
         self.assertEqual(FakeWorker.requests[-1]["body"]["conversation"]["title"], "test")
 
+    def test_conversation_delete_requires_an_id(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        with self.assertRaises(ValueError):
+            client.conversations.delete()
+        self.assertEqual(FakeWorker.requests, [])
+
     def test_worker_image_returns_binary(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         result = client.images.generate("a test image")
@@ -199,6 +214,35 @@ class SDKTests(unittest.TestCase):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         self.assertEqual(client.protein.fold("ACDE")["pdb"], "ATOM")
         self.assertEqual(client.request("/capabilities")["version"], "test")
+
+    def test_protein_design_timeout_is_transport_only(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        client.protein.design("target", timeout=5, steps=2)
+        request = FakeWorker.requests[-1]
+        self.assertEqual(request["path"], "/protein/design")
+        self.assertEqual(request["body"]["target"], "target")
+        self.assertEqual(request["body"]["steps"], 2)
+        self.assertNotIn("timeout", request["body"])
+
+        client.protein.design_llm("target", seed_sequence="ACDE", timeout=5)
+        request = FakeWorker.requests[-1]
+        self.assertEqual(request["path"], "/protein/design-llm")
+        self.assertEqual(request["body"]["seed_sequence"], "ACDE")
+        self.assertNotIn("timeout", request["body"])
+
+    def test_empty_image_body_is_rejected(self):
+        client = VoidAIClient(
+            base_url=self.base_url + "/empty-image", gate_key="gate", protocol="worker",
+        )
+        with self.assertRaises(VoidAIError):
+            client.images.generate("test")
+
+    def test_malformed_message_raises_clean_error(self):
+        client = VoidAIClient(base_url=self.base_url + "/malformed-chat",
+                              api_key="key", protocol="worker", max_retries=0)
+        with self.assertRaises(VoidAIError) as caught:
+            client.chat("hi")
+        self.assertIn("no message content", str(caught.exception).lower())
 
     def test_empty_204_response_is_success(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
@@ -233,20 +277,133 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(client.gate_key, "gate")
         self.assertEqual(client.api_key, "supabase")
 
+    def test_from_config_uses_openai_key_without_worker(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({}, handle)
+            env = {
+                "VOIDAI_CONFIG": path,
+                "VOIDAI_WORKER_URL": "",
+                "VOIDAI_SUPABASE_TOKEN": "",
+                "OPENAI_API_KEY": "model-secret",
+                "OPENAI_BASE_URL": self.base_url,
+            }
+            with patch.dict(os.environ, env):
+                client = VoidAIClient.from_config()
+        self.assertEqual(client.protocol, "openai")
+        self.assertEqual(client.api_key, "model-secret")
+        self.assertEqual(client.base_url, self.base_url)
+
+    def test_from_config_explicit_openai_url_drops_worker_gate_key(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"worker_url": "https://worker.example",
+                           "gate_key": "gate", "supabase_token": "supabase"}, handle)
+            env = {
+                "VOIDAI_CONFIG": path,
+                "OPENAI_API_KEY": "model-secret",
+            }
+            with patch.dict(os.environ, env):
+                client = VoidAIClient.from_config(base_url=self.base_url)
+        self.assertEqual(client.protocol, "openai")
+        self.assertIsNone(client.gate_key)
+        self.assertEqual(client.api_key, "model-secret")
+
+    def test_from_config_openai_override_drops_worker_credentials(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"worker_url": self.base_url, "gate_key": "gate",
+                           "supabase_token": "supabase"}, handle)
+            env = {
+                "VOIDAI_CONFIG": path,
+                "OPENAI_API_KEY": "model-secret",
+                "OPENAI_BASE_URL": self.base_url + "/v1",
+            }
+            with patch.dict(os.environ, env):
+                client = VoidAIClient.from_config(protocol="openai")
+        self.assertEqual(client.protocol, "openai")
+        self.assertEqual(client.base_url, self.base_url + "/v1")
+        self.assertEqual(client.api_key, "model-secret")
+        self.assertIsNone(client.gate_key)
+
+    def test_cli_api_uses_openai_key_without_worker(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"gate_key": "gate", "supabase_token": "supabase-secret"}, handle)
+            env = {
+                "VOIDAI_CONFIG": path,
+                "VOIDAI_WORKER_URL": "",
+                "VOIDAI_WORKER_KEY": "",
+                "VOIDAI_SUPABASE_TOKEN": "",
+                "OPENAI_API_KEY": "model-secret",
+                "OPENAI_BASE_URL": self.base_url,
+            }
+            with patch.dict(os.environ, env):
+                with redirect_stdout(io.StringIO()) as output:
+                    code = main(["api", "/capabilities", "--json"])
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(output.getvalue())["tools"])
+        request = FakeWorker.requests[-1]
+        self.assertEqual(request["path"], "/capabilities")
+        self.assertEqual(request["headers"]["authorization"], "Bearer model-secret")
+        self.assertNotIn("x-void-key", request["headers"])
+
     def test_health_rejects_openai_protocol(self):
         client = VoidAIClient(base_url=self.base_url, api_key="key", protocol="openai")
         with self.assertRaises(VoidAIError):
             client.health()
 
+    def test_worker_protocol_requires_base_url(self):
+        with patch.dict(os.environ, {"VOIDAI_WORKER_URL": ""}, clear=False):
+            with self.assertRaises(VoidAIError):
+                VoidAIClient.from_config(protocol="worker")
+
+    def test_rejects_unknown_protocol(self):
+        with self.assertRaises(VoidAIError):
+            VoidAIClient(base_url=self.base_url, api_key="key", protocol="bogus")
+
     def test_rejects_plaintext_remote_base_url(self):
         with self.assertRaises(VoidAIError):
             VoidAIClient(base_url="http://example.com", gate_key="secret")
+
+    def test_rejects_base_url_query_and_fragment(self):
+        for suffix in ("?token=secret", "#fragment"):
+            with self.assertRaises(VoidAIError):
+                VoidAIClient(base_url=self.base_url + suffix, gate_key="secret")
+
+    def test_rejects_invalid_port(self):
+        with self.assertRaises(VoidAIError):
+            VoidAIClient(base_url="https://example.com:not-a-port", gate_key="secret")
+        client = VoidAIClient(base_url=self.base_url, gate_key="secret", protocol="worker")
+        with self.assertRaises(VoidAIError):
+            client.request("http://127.0.0.1:not-a-port/capabilities")
 
     def test_rejects_cross_origin_absolute_request(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="secret", protocol="worker")
         for url in ("http://127.0.0.1:1/steal", "https://evil.example/steal"):
             with self.assertRaises(VoidAIError):
                 client.request(url)
+        self.assertEqual(FakeWorker.requests, [])
+
+    def test_rejects_absolute_request_credentials(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="secret", protocol="worker")
+        with self.assertRaises(VoidAIError):
+            client.request("http://user:pass@127.0.0.1:%d/capabilities" % self.server.server_port)
         self.assertEqual(FakeWorker.requests, [])
 
     def test_does_not_follow_redirects(self):
@@ -297,6 +454,14 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(output.getvalue())["conversations"][0]["id"], "c1")
 
+    def test_cli_conversations_delete_requires_an_id(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["conversations", "delete", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 2)
+        self.assertIn("--id", json.loads(output.getvalue())["error"])
+        self.assertEqual(FakeWorker.requests, [])
+
     def test_cli_chat_subcommand(self):
         with redirect_stdout(io.StringIO()) as output:
             code = main(["chat", "--worker-url", self.base_url,
@@ -317,6 +482,28 @@ class SDKTests(unittest.TestCase):
             with open(target, "rb") as handle:
                 self.assertEqual(handle.read(), b"\xff\xd8test-image")
             self.assertEqual(json.loads(output.getvalue())["bytes"], 12)
+
+    def test_cli_image_rejects_out_of_range_dimensions(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["image", "a test image", "--width", "10",
+                         "--worker-url", self.base_url, "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 2)
+        self.assertIn("256", json.loads(output.getvalue())["error"])
+        self.assertEqual(FakeWorker.requests, [])
+
+    def test_cli_vision_rejects_text_file(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "note.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("not an image")
+            with redirect_stderr(io.StringIO()) as error:
+                code = main(["vision", path, "--worker-url", self.base_url,
+                             "--gate-key", "gate"])
+        self.assertEqual(code, 3)
+        self.assertIn("image", error.getvalue())
+        self.assertEqual(FakeWorker.requests, [])
 
 
 class MessageBudgetTests(unittest.TestCase):

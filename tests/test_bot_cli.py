@@ -255,6 +255,19 @@ class BotCLITests(unittest.TestCase):
         self.assertIn("inline context", content)
         self.assertIn("summarize", content)
 
+    def test_cli_shell_stages_attach_without_prompt(self):
+        path = self._file("staged.txt", "staged context")
+        with patch("builtins.input", side_effect=["hello", "/quit"]):
+            with redirect_stdout(StringIO()):
+                code = main([
+                    "--attach", str(path), "--worker-url", self.base_url,
+                    "--gate-key", "gate-secret-12345", "--no-color",
+                ])
+        self.assertEqual(code, 0)
+        content = BotAPI.requests[-1]["body"]["messages"][-1]["content"]
+        self.assertIn("staged context", content)
+        self.assertIn("hello", content)
+
     def test_shell_features_command(self):
         bot = VoidBot(self._client(), mode="fast")
         shell = BotShell(bot, color=False)
@@ -304,9 +317,28 @@ class BotCLITests(unittest.TestCase):
             bot = VoidBot(self._client(), mode="fast")
             bot.set_system("use stt-secret-12345 only locally")
             bot.ask("hello")
+            bot.last_sources = [{
+                "title": "private",
+                "url": "https://example.com/?token=stt-secret-12345",
+            }]
             stored = json.dumps(bot.snapshot())
         self.assertNotIn("stt-secret-12345", stored)
         self.assertIn("[redacted]", stored)
+
+    def test_shell_sources_redact_secrets(self):
+        with patch.dict(os.environ, {"VOIDAI_STT_TOKEN": "stt-secret-12345"}):
+            bot = VoidBot(self._client(), mode="fast")
+            bot.last_sources = [{
+                "title": "private",
+                "url": "https://example.com/?token=stt-secret-12345",
+            }]
+            shell = BotShell(bot, color=False)
+            output = StringIO()
+            with redirect_stdout(output):
+                shell.handle("/sources")
+        text = output.getvalue()
+        self.assertNotIn("stt-secret-12345", text)
+        self.assertIn("[redacted]", text)
 
     def test_local_stt_transcription(self):
         audio = self.home / "voice.wav"

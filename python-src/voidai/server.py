@@ -49,6 +49,8 @@ def safe_base_url(value):
     host = (parsed.hostname or "").lower()
     if parsed.scheme not in ("http", "https") or not host:
         return None
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return None
     if host in LOOPBACK_HOSTS or host.endswith(".local"):
         return str(value).rstrip("/")
     if parsed.scheme == "https" and host in ALLOWED_LLM_HOSTS:
@@ -134,6 +136,8 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         else:
             body = str(payload).encode("utf-8")
         self.send_response(code)
+        if code >= 400:
+            self.close_connection = True
         self._cors()
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -164,7 +168,9 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if auth.lower().startswith("bearer "):
             token = auth[7:].strip()
             server_token = config.server_token()
-            if not server_token or not hmac.compare_digest(token.encode("utf-8"), server_token.encode("utf-8")):
+            if server_token and hmac.compare_digest(token.encode("utf-8"), server_token.encode("utf-8")):
+                return config.api_key()
+            if token:
                 return token
         for name in ("X-API-KEY", "X-OPENROUTER-KEY", "X-VOID-KEY"):
             value = self.headers.get(name)
@@ -186,6 +192,8 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         key = self._api_key()
         base = safe_base_url((body or {}).get("base_url"))
         model = model or (body or {}).get("model_name") or (body or {}).get("model")
+        if model is not None and not isinstance(model, str):
+            model = None
         return LLMClient(api_key=key, base_url=base, model=model)
 
     def _authorized(self):
@@ -208,7 +216,10 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if parsed.path != "/health" and not self._authorized():
             return self._send(401, {"error": "unauthorized"})
         if parsed.path == "/health":
-            client = self._client()
+            try:
+                client = self._client()
+            except (LLMError, ValueError) as exc:
+                return self._send(500, {"status": "error", "error": config.redact(str(exc))})
             return self._send(200, {
                 "status": "ok",
                 "persona": phb.PERSONA,
@@ -276,7 +287,7 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         uid = self._user(body)
         session = config.sanitize_user(body.get("session_id") or uid)
         mode = body.get("mode") or "fast"
-        if mode not in phb.MODES:
+        if not isinstance(mode, str) or mode not in phb.MODES:
             return self._send(400, {"error": "unknown mode: %s" % mode})
         history = body.get("history")
         if history is not None and not isinstance(history, list):
@@ -285,8 +296,13 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if body.get("base_url") and not safe_base_url(body.get("base_url")):
             return self._send(400, {"error": "base_url not allowed"})
 
-        client = self._client(body)
+        try:
+            client = self._client(body)
+        except (LLMError, ValueError) as exc:
+            return self._send(400, {"error": config.redact(str(exc))})
         agent_id = body.get("agent_id")
+        if agent_id is not None and not isinstance(agent_id, str):
+            return self._send(400, {"error": "agent_id must be a string"})
         try:
             if agent_id:
                 agent = load_agents().get(agent_id)

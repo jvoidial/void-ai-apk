@@ -80,6 +80,51 @@ class CLIGroupTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertFalse(os.path.exists(self.config_path))
 
+    def test_auth_rejects_plaintext_remote_worker_url(self):
+        code, _out, err = self.run_cli([
+            "auth", "login", "--worker-url", "http://example.com", "--gate-key", "gate",
+        ])
+        self.assertEqual(code, 2)
+        self.assertIn("HTTPS", err)
+
+    def test_config_rejects_plaintext_remote_worker_url(self):
+        code, _out, err = self.run_cli(["config", "set", "worker_url", "http://example.com"])
+        self.assertEqual(code, 2)
+        self.assertIn("HTTPS", err)
+
+    def test_config_rejects_provider_key_storage(self):
+        code, _out, err = self.run_cli([
+            "config", "set", "api_key", "sk-legacy-secret-12345",
+        ])
+        self.assertEqual(code, 2)
+        self.assertIn("unsupported", err)
+        self.assertFalse(os.path.exists(self.config_path))
+
+    def test_config_redacts_url_userinfo(self):
+        from voidai import config
+        text = config.redact("https://user:pass@example.com/path")
+        self.assertNotIn("user:pass", text)
+        self.assertIn("[redacted]@example.com", text)
+        header = config.redact("X-VOID-KEY: gate-secret-12345")
+        self.assertNotIn("gate-secret-12345", header)
+        self.assertIn("[redacted]", header)
+        nested = config.redact_data({"url": "https://example.com/?token=abc12345",
+                                     "items": ["Bearer abcdefghij"]})
+        self.assertNotIn("abc12345", str(nested))
+        self.assertNotIn("abcdefghij", str(nested))
+        for token in ("sk-" + "abcdefghijklmnopqrstuvwx",
+                      "ghp_" + "abcdefghijklmnopqrstuvwx",
+                      "AKIA" + "ABCDEFGHIJKLMNOP", "AIza" + "a" * 35):
+            self.assertNotIn(token, config.redact("value=" + token))
+
+    def test_config_show_redacts_legacy_secret_keys(self):
+        with open(self.config_path, "w", encoding="utf-8") as handle:
+            json.dump({"api_key": "sk-legacy-secret-12345"}, handle)
+        code, out, _err = self.run_cli(["config", "show"])
+        self.assertEqual(code, 0)
+        self.assertIn("[set]", out)
+        self.assertNotIn("sk-legacy-secret-12345", out)
+
     def test_config_set_and_unset(self):
         code, _out, _err = self.run_cli(["config", "set", "model", "test-model"])
         self.assertEqual(code, 0)

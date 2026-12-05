@@ -13,6 +13,8 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
+from . import config
+
 DEFAULT_CONFIG = Path.home() / "void-ai-apk" / "config" / "google-cloud" / "credentials.json"
 
 
@@ -37,9 +39,12 @@ class GoogleAIIntegration:
         )
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
-                return json.loads(response.read().decode("utf-8", "replace") or "{}")
+                data = response.read(32 * 1024 * 1024 + 1)
+                if len(data) > 32 * 1024 * 1024:
+                    return {"error": "response too large"}
+                return json.loads(data.decode("utf-8", "replace") or "{}")
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-            return {"error": str(exc)}
+            return {"error": config.redact(str(exc))}
 
     def _api_key(self, name):
         keys = self.config.get("api_keys") or {}

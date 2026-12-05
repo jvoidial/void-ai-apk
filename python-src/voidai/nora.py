@@ -112,6 +112,13 @@ def _default_state():
     }
 
 
+def _as_int(value, default=0):
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return default
+
+
 def _normalize(data):
     state = _default_state()
     if not isinstance(data, dict):
@@ -126,18 +133,12 @@ def _normalize(data):
     history = data.get("tone_history")
     if isinstance(history, list):
         state["tone_history"] = [
-            {"tone": str(item.get("tone") or "neutral"), "ts": int(item.get("ts") or 0)}
+            {"tone": str(item.get("tone") or "neutral"), "ts": _as_int(item.get("ts"))}
             for item in history[-30:]
             if isinstance(item, dict)
         ]
-    try:
-        state["checkins"] = max(0, int(data.get("checkins") or 0))
-    except (TypeError, ValueError):
-        state["checkins"] = 0
-    try:
-        state["updated_at"] = int(data.get("updated_at") or 0)
-    except (TypeError, ValueError):
-        state["updated_at"] = 0
+    state["checkins"] = max(0, _as_int(data.get("checkins")))
+    state["updated_at"] = _as_int(data.get("updated_at"))
     return state
 
 

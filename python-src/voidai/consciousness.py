@@ -147,6 +147,13 @@ def _default_state():
     }
 
 
+def _as_int(value, default=0):
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return default
+
+
 def _normalize_item(item):
     if not isinstance(item, dict):
         return None
@@ -163,7 +170,7 @@ def _normalize_item(item):
         "salience": salience,
         "energy": energy,
         "source": _clean(item.get("source"), 24) or "concept",
-        "ts": int(item.get("ts") or 0),
+        "ts": _as_int(item.get("ts")),
     }
 
 
@@ -171,10 +178,7 @@ def _normalize(data):
     state = _default_state()
     if not isinstance(data, dict):
         return state
-    try:
-        state["cycle"] = max(0, int(data.get("cycle") or 0))
-    except (TypeError, ValueError):
-        state["cycle"] = 0
+    state["cycle"] = max(0, _as_int(data.get("cycle")))
     workspace = data.get("workspace")
     if isinstance(workspace, list):
         state["workspace"] = [
@@ -210,16 +214,14 @@ def _normalize(data):
     narrative = data.get("narrative")
     if isinstance(narrative, list):
         state["narrative"] = [
-            {"cycle": int(item.get("cycle") or 0), "text": _clean(item.get("text"), 240), "ts": int(item.get("ts") or 0)}
+            {"cycle": _as_int(item.get("cycle")), "text": _clean(item.get("text"), 240),
+             "ts": _as_int(item.get("ts"))}
             for item in narrative[-MAX_NARRATIVE:]
             if isinstance(item, dict) and _clean(item.get("text"))
         ]
     state["last_text"] = _clean(data.get("last_text"), 300)
     state["last_reply"] = _clean(data.get("last_reply"), 300)
-    try:
-        state["updated_at"] = int(data.get("updated_at") or 0)
-    except (TypeError, ValueError):
-        state["updated_at"] = 0
+    state["updated_at"] = _as_int(data.get("updated_at"))
     return state
 
 

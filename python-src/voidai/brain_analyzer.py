@@ -33,7 +33,10 @@ def _get_text(url, timeout=15):
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI/0.2"})
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read().decode("utf-8", "replace")
+            data = response.read(32 * 1024 * 1024 + 1)
+            if len(data) > 32 * 1024 * 1024:
+                return None
+            return data.decode("utf-8", "replace")
     except Exception:
         return None
 

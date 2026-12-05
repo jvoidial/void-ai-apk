@@ -31,7 +31,10 @@ def call_phb_persona(session_id: str, user_text: str, timeout: float = 10.0) -> 
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read().decode("utf-8", "replace")
+            data = response.read(32 * 1024 * 1024 + 1)
+            if len(data) > 32 * 1024 * 1024:
+                return "[PHB persona error] response too large"
+            raw = data.decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return "[PHB persona error] status=%s" % exc.code
     except (urllib.error.URLError, TimeoutError) as exc:

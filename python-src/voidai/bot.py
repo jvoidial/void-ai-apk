@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config, consciousness, nora, phb
+from .llm import _content_text
 
 
 DEFAULT_BOT_MODE = "research"
@@ -118,15 +119,21 @@ def _vision_text(payload):
     choices = payload.get("choices")
     if isinstance(choices, list) and choices:
         message = choices[0].get("message") if isinstance(choices[0], dict) else None
-        if isinstance(message, dict) and message.get("content"):
-            return str(message["content"])
+        if isinstance(message, dict):
+            content = _content_text(message.get("content"))
+            if content:
+                return content
     for key in ("text", "response", "description", "content"):
         if payload.get(key):
-            return str(payload[key])
+            return _content_text(payload[key])
     return ""
 
 
 def _normalize_attachments(values):
+    if isinstance(values, (str, Path, Attachment, dict)):
+        values = [values]
+    if values is not None and not isinstance(values, (list, tuple)):
+        raise ValueError("attachments must be a list")
     out = []
     for value in values or []:
         if isinstance(value, Attachment):
@@ -134,11 +141,15 @@ def _normalize_attachments(values):
         elif isinstance(value, (str, Path)):
             out.append(load_attachment(value))
         elif isinstance(value, dict):
+            try:
+                size = int(value.get("size") or 0)
+            except (TypeError, ValueError):
+                size = 0
             out.append(Attachment(
                 name=_clean_name(value.get("name")),
                 kind=str(value.get("kind") or "text"),
                 content=str(value.get("content") or ""),
-                size=int(value.get("size") or 0),
+                size=max(0, size),
                 path=str(value.get("path") or ""),
             ))
         else:
@@ -254,18 +265,20 @@ class VoidBot:
         )
         self.history.extend([
             {"role": "user", "content": prompt},
-            {"role": "assistant", "content": result.text},
+            {"role": "assistant", "content": config.redact(result.text)},
         ])
         self._trim_history()
-        self.last_reply = result.text
+        safe_source = config.redact(source_text) if source_text else ""
+        safe_reply = config.redact(result.text)
+        self.last_reply = safe_reply
         self.last_sources = list(result.sources or [])
         self.last_mode = result.mode or mode
         self.updated = _utcnow()
-        if source_text:
-            nora.observe(source_text, result.text, self.user_id)
-        consciousness.reflect(result.text, user=self.user_id)
+        if safe_source:
+            nora.observe(safe_source, safe_reply, self.user_id)
+        consciousness.reflect(safe_reply, user=self.user_id)
         phb.save_state(
-            phb.reflect(phb.load_state(self.user_id), source_text, result.text),
+            phb.reflect(phb.load_state(self.user_id), safe_source, safe_reply),
             self.user_id,
         )
         if not self.title and prompt:
@@ -274,7 +287,7 @@ class VoidBot:
         return result
 
     def ask(self, text, mode=None, max_tokens=2048, temperature=0.5, attachments=None):
-        text = (text or "").strip()
+        text = str(text or "").strip()
         attachments = _normalize_attachments(attachments)
         if not text and not attachments:
             raise ValueError("message is empty")
@@ -331,11 +344,11 @@ class VoidBot:
         self.mode = mode
 
     def set_system(self, text):
-        self.system = (text or "").strip()
+        self.system = str(text or "").strip()
 
     def stats(self):
         return {
-            "title": self.title,
+            "title": config.redact(self.title),
             "user": self.user_id,
             "mode": self.mode,
             "model": getattr(self.client, "model", ""),
@@ -360,7 +373,9 @@ class VoidBot:
                 {"role": item["role"], "content": config.redact(item["content"])}
                 for item in self.history
             ],
-            "sources": list(self.last_sources),
+            "sources": config.redact_data(
+                [item for item in self.last_sources if isinstance(item, dict)]
+            ),
         }
 
     def restore(self, data):
@@ -370,26 +385,34 @@ class VoidBot:
         if mode not in BOT_MODES:
             raise ValueError("unknown bot mode in session: %s" % mode)
         history = []
-        for item in data.get("history") or []:
+        raw_history = data.get("history")
+        raw_history = raw_history[-2 * self.max_turns:] if isinstance(raw_history, list) else []
+        for item in raw_history:
             if not isinstance(item, dict):
                 continue
             role = item.get("role")
             content = item.get("content")
             if role in ("user", "assistant") and content is not None:
-                history.append({"role": role, "content": str(content)})
+                history.append({"role": role, "content": config.redact(str(content))})
         self.history = history[-2 * self.max_turns:]
         self.mode = mode
-        self.system = str(data.get("system") or "")
-        self.title = str(data.get("title") or "")
+        self.system = config.redact(str(data.get("system") or ""))
+        self.title = config.redact(str(data.get("title") or ""))
         self.created = str(data.get("created") or self.created)
         self.updated = str(data.get("updated") or self.updated)
-        self.last_sources = list(data.get("sources") or [])
+        raw_sources = data.get("sources")
+        raw_sources = raw_sources if isinstance(raw_sources, list) else []
+        self.last_sources = config.redact_data(
+            [item for item in raw_sources if isinstance(item, dict)]
+        )
         self.last_reply = self.history[-1]["content"] if self.history else ""
         self.last_mode = mode
         return self
 
     @classmethod
     def from_snapshot(cls, client, data, user_id=None, max_turns=8):
+        if not isinstance(data, dict):
+            raise ValueError("not a VOIDAI BOT session file")
         bot = cls(client, mode=data.get("mode") or DEFAULT_BOT_MODE,
                   user_id=user_id or data.get("user_id"), max_turns=max_turns)
         return bot.restore(data)

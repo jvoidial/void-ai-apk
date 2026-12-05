@@ -73,7 +73,7 @@ def _normalize(data):
     for axis in AXES:
         if axis in axes:
             state["axes"][axis] = _clamp(axes[axis])
-    state["goal"] = str(data.get("goal") or "")[:500]
+    state["goal"] = config.redact(str(data.get("goal") or ""))[:500]
     try:
         state["turns"] = max(0, int(data.get("turns") or 0))
     except (TypeError, ValueError):
@@ -81,7 +81,7 @@ def _normalize(data):
     history = data.get("history")
     if isinstance(history, list):
         state["history"] = [
-            {"text": str(item.get("text", ""))[:240], "ts": int(item.get("ts") or 0)}
+            {"text": config.redact(str(item.get("text", "")))[:240], "ts": int(item.get("ts") or 0)}
             for item in history[-50:]
             if isinstance(item, dict) and item.get("text")
         ]
@@ -105,7 +105,7 @@ def save(state, user=None):
     path = _path(user)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.write_text(json.dumps(_normalize(state), indent=2, sort_keys=True), encoding="utf-8")
     try:
         tmp.chmod(0o600)
     except OSError:
@@ -168,7 +168,7 @@ def observe(text, user=None):
         if hits:
             state["axes"][axis] = _clamp(state["axes"][axis] + 0.02 * min(hits, 3))
     state["turns"] += 1
-    state["history"].append({"text": str(text or "")[:240], "ts": int(time.time())})
+    state["history"].append({"text": config.redact(str(text or ""))[:240], "ts": int(time.time())})
     state["history"] = state["history"][-50:]
     state["updated_at"] = int(time.time())
     save(state, user)
@@ -189,7 +189,7 @@ def sync(user=None, rate=0.35):
 
 def set_goal(goal, user=None):
     state = load(user)
-    state["goal"] = str(goal or "").strip()[:500]
+    state["goal"] = config.redact(str(goal or "").strip())[:500]
     state["updated_at"] = int(time.time())
     save(state, user)
     return snapshot(user, state)

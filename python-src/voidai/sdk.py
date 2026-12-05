@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 from . import __version__, config, netsec
 from .llm import _chat_payload, _content_text, fit_messages
 
+MAX_RESPONSE_BYTES = 32 * 1024 * 1024
+
 
 class VoidAIError(RuntimeError):
     def __init__(self, message, status=None, body=None):
@@ -52,6 +54,10 @@ class ChatResource(_Resource):
                temperature=0.6, model=None, timeout=None):
         if isinstance(messages, str):
             messages = [{"role": "user", "content": messages}]
+        if not isinstance(messages, (list, tuple)) or not messages:
+            raise ValueError("messages must be a non-empty list")
+        if model is not None and not isinstance(model, str):
+            raise ValueError("model must be a string")
         payload = _chat_payload(
             model or self._client.model, fit_messages(messages), max_tokens, temperature,
             reasoning=self._client.protocol != "worker",
@@ -69,7 +75,7 @@ class ChatResource(_Resource):
                 "POST", self._client._chat_url(), payload, timeout=timeout
             )
             choices = data.get("choices") if isinstance(data, dict) else None
-            if not choices:
+            if not isinstance(choices, list) or not choices:
                 error = data.get("error") if isinstance(data, dict) else data
                 if isinstance(data, dict) and not data:
                     if attempt + 1 < attempts:
@@ -80,9 +86,10 @@ class ChatResource(_Resource):
                         status=status,
                     )
                 detail = error.get("message") if isinstance(error, dict) else error
-                raise VoidAIError("No choices in response: %s" % (detail,), status=status)
+                raise VoidAIError("No choices in response: %s" % str(detail)[:300], status=status)
             choice = choices[0] if isinstance(choices[0], dict) else {}
-            content = _content_text((choice.get("message") or {}).get("content"))
+            message = choice.get("message")
+            content = _content_text(message.get("content")) if isinstance(message, dict) else ""
             if not content:
                 content = _content_text(choice.get("text"))
             if not content and isinstance(data, dict):
@@ -93,11 +100,12 @@ class ChatResource(_Resource):
                     continue
                 raise VoidAIError("Response contained no message content")
             break
+        sources = data.get("sources") if isinstance(data.get("sources"), list) else []
         return ChatResult(
             text=str(content),
             mode=str(data.get("mode") or mode or ""),
             model=str(data.get("model_used") or data.get("model") or payload["model"]),
-            sources=list(data.get("sources") or []),
+            sources=list(sources),
             raw=data,
         )
 
@@ -121,6 +129,10 @@ class ConversationsResource(_Resource):
         )
 
     def delete(self, conversation_id=None, ids=None, timeout=None):
+        if not ids and not conversation_id:
+            raise ValueError("conversation id or ids are required")
+        if ids is not None and not isinstance(ids, (list, tuple)):
+            raise ValueError("ids must be a list")
         payload = {"ids": list(ids)} if ids else {"id": conversation_id}
         return self._client._request(
             "POST", self._client._worker_url("/conversations/delete"),
@@ -140,18 +152,20 @@ class ProteinResource(_Resource):
             {"sequence": sequence, "name": name}, timeout=timeout,
         )
 
-    def design(self, target, **options):
+    def design(self, target, timeout=None, **options):
         payload = {"target": target}
         payload.update(options)
-        return self._client._request("POST", self._client._worker_url("/protein/design"), payload)
+        return self._client._request(
+            "POST", self._client._worker_url("/protein/design"), payload, timeout=timeout
+        )
 
-    def design_llm(self, target, seed_sequence=None, **options):
+    def design_llm(self, target, seed_sequence=None, timeout=None, **options):
         payload = {"target": target}
         if seed_sequence:
             payload["seed_sequence"] = seed_sequence
         payload.update(options)
         return self._client._request(
-            "POST", self._client._worker_url("/protein/design-llm"), payload
+            "POST", self._client._worker_url("/protein/design-llm"), payload, timeout=timeout
         )
 
 
@@ -205,6 +219,12 @@ class VoidAIClient:
             self.base_url = netsec.validate_base_url(base_url or config.base_url())
         except ValueError as exc:
             raise VoidAIError(str(exc))
+        if api_key is not None and not isinstance(api_key, str):
+            raise VoidAIError("api_key must be a string")
+        if gate_key is not None and not isinstance(gate_key, str):
+            raise VoidAIError("gate_key must be a string")
+        if model is not None and not isinstance(model, str):
+            raise VoidAIError("model must be a string")
         self.gate_key = gate_key
         self.api_key = api_key
         self.model = model or config.model()
@@ -215,6 +235,10 @@ class VoidAIClient:
         self.protocol = protocol or (
             "worker" if gate_key or host.endswith(".workers.dev") else "openai"
         )
+        if self.protocol not in ("worker", "openai"):
+            raise VoidAIError("unknown protocol: %s" % self.protocol)
+        if self.protocol != "worker":
+            self.gate_key = None
         self.chat = ChatResource(self)
         self.conversations = ConversationsResource(self)
         self.protein = ProteinResource(self)
@@ -225,13 +249,37 @@ class VoidAIClient:
     @classmethod
     def from_config(cls, **overrides):
         """Build a client from env vars or the user-level CLI config."""
-        worker = overrides.pop("base_url", None) or config.worker_url()
+        base_url = overrides.pop("base_url", None)
+        configured_worker = config.worker_url()
+        worker = base_url or configured_worker
+        protocol = overrides.pop("protocol", None)
+        if not protocol:
+            if base_url:
+                host = urllib.parse.urlparse(base_url).hostname or ""
+                same_worker = bool(configured_worker) and (
+                    base_url.rstrip("/") == configured_worker.rstrip("/")
+                )
+                protocol = "worker" if same_worker or host.endswith(".workers.dev") else "openai"
+            else:
+                protocol = "worker" if configured_worker else "openai"
+        if protocol == "worker" and not worker:
+            raise VoidAIError(
+                "Worker URL is required; set VOIDAI_WORKER_URL or pass base_url"
+            )
+        api_key = overrides.pop("api_key", None)
+        if api_key is None:
+            api_key = config.supabase_token() if protocol == "worker" else config.api_key()
+        gate_key = overrides.pop("gate_key", None)
+        if protocol == "worker" and gate_key is None:
+            gate_key = config.worker_key()
+        elif protocol != "worker":
+            gate_key = None
         return cls(
-            base_url=worker or config.base_url(),
-            gate_key=overrides.pop("gate_key", None) or config.worker_key() or None,
-            api_key=overrides.pop("api_key", None) or config.supabase_token() or None,
+            base_url=base_url or (worker if protocol == "worker" else config.base_url()),
+            gate_key=gate_key or None,
+            api_key=api_key or None,
             model=overrides.pop("model", None) or config.model(),
-            protocol=overrides.pop("protocol", None) or ("worker" if worker else "openai"),
+            protocol=protocol,
             **overrides,
         )
 
@@ -280,9 +328,17 @@ class VoidAIClient:
                 with opener.open(
                     request, timeout=timeout if timeout is not None else self.timeout
                 ) as response:
-                    return response.read(), dict(response.headers), response.status
+                    raw = response.read(MAX_RESPONSE_BYTES + 1)
+                    if len(raw) > MAX_RESPONSE_BYTES:
+                        raise VoidAIError(
+                            "Response exceeds %d bytes" % MAX_RESPONSE_BYTES,
+                            status=response.status,
+                        )
+                    return raw, dict(response.headers), response.status
             except urllib.error.HTTPError as exc:
-                raw = exc.read() if exc.fp else b""
+                raw = exc.read(MAX_RESPONSE_BYTES + 1) if exc.fp else b""
+                if len(raw) > MAX_RESPONSE_BYTES:
+                    raw = raw[:MAX_RESPONSE_BYTES]
                 text = raw.decode("utf-8", "replace")
                 if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
                     attempt += 1
@@ -325,6 +381,8 @@ class VoidAIClient:
                 "Image endpoint returned %s" % content_type,
                 status=status, body=raw.decode("utf-8", "replace")[:500],
             )
+        if not raw:
+            raise VoidAIError("Image endpoint returned an empty body", status=status)
         return ImageResult(data=raw, content_type=content_type, headers=headers)
 
     @staticmethod
@@ -341,6 +399,8 @@ class VoidAIClient:
             message = error
         if not message:
             message = (raw or "").strip()[:300]
+        else:
+            message = str(message)[:300]
         return "HTTP %s%s" % (status, (": " + message) if message else "")
 
     def health(self, timeout=None):
@@ -353,8 +413,18 @@ class VoidAIClient:
 
     def request(self, path, method="GET", payload=None, timeout=None):
         """Call any Worker or OpenAI-compatible path through the configured auth."""
+        if not isinstance(path, str) or not path.strip():
+            raise VoidAIError("request path is required")
+        path = path.strip()
         if path.startswith("http://") or path.startswith("https://"):
-            if not netsec.is_same_origin(path, self.base_url):
+            parsed = urllib.parse.urlparse(path)
+            if parsed.username or parsed.password:
+                raise VoidAIError("absolute request URLs must not contain credentials")
+            try:
+                same_origin = netsec.is_same_origin(path, self.base_url)
+            except ValueError:
+                raise VoidAIError("absolute request URL has an invalid port")
+            if not same_origin:
                 raise VoidAIError("absolute request URLs must match the configured origin")
             url = path
         elif self.protocol == "worker":

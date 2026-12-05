@@ -9,6 +9,7 @@ Examples:
 
 import argparse
 import json
+import os
 import sys
 
 from . import chat, commands, config, phb
@@ -26,7 +27,7 @@ def _load_history(user, disabled=False):
             data = json.load(handle)
         if isinstance(data, list):
             return [
-                {"role": item["role"], "content": str(item["content"])}
+                {"role": item["role"], "content": config.redact(str(item["content"]))}
                 for item in data
                 if isinstance(item, dict)
                 and item.get("role") in ("user", "assistant")
@@ -42,9 +43,21 @@ def _save_history(user, history, disabled=False):
         return
     path = config.history_path(user)
     tmp = path.with_suffix(".tmp")
-    with open(tmp, "w", encoding="utf-8") as handle:
-        json.dump(history[-2 * chat.MAX_HISTORY:], handle, indent=2)
-    tmp.replace(path)
+    try:
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump([
+                {"role": item.get("role"), "content": config.redact(str(item.get("content", "")))}
+                for item in history[-2 * chat.MAX_HISTORY:]
+                if isinstance(item, dict) and item.get("role") in ("user", "assistant")
+            ], handle, indent=2)
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:
+            pass
+        tmp.replace(path)
+    except OSError as exc:
+        print("warning: could not save history: %s" % config.redact(str(exc)),
+              file=sys.stderr)
 
 
 def _client(args):
@@ -68,16 +81,19 @@ def _remote_client(args):
 
 
 def _remote_emit(args, result, user):
+    reply = config.redact(result.text)
     if args.json:
         print(json.dumps({
-            "reply": result.text,
+            "reply": reply,
             "user": user,
             "mode": result.mode,
             "model": result.model,
-            "sources": result.sources,
+            "sources": config.redact_data(
+                [item for item in (result.sources or []) if isinstance(item, dict)]
+            ),
         }))
     else:
-        print(result.text)
+        print(reply)
 
 
 def _remote_repl(args, user, mode, client):
@@ -107,7 +123,7 @@ def _remote_repl(args, user, mode, client):
             if not history:
                 print("no history")
             for item in history[-10:]:
-                print("%s: %s" % (item["role"], item["content"]))
+                print("%s: %s" % (item["role"], config.redact(item["content"])))
             continue
         if text.startswith("@mode "):
             wanted = text[len("@mode "):].strip()
@@ -129,16 +145,17 @@ def _remote_repl(args, user, mode, client):
                 user_id=user,
             )
         except VoidAIError as exc:
-            print("error: %s" % exc, file=sys.stderr)
+            print("error: %s" % config.redact(str(exc)), file=sys.stderr)
             continue
-        history.append({"role": "user", "content": text})
-        history.append({"role": "assistant", "content": result.text})
+        history.append({"role": "user", "content": config.redact(text)})
+        history.append({"role": "assistant", "content": config.redact(result.text)})
         del history[:-2 * chat.MAX_HISTORY]
-        print(result.text)
+        print(config.redact(result.text))
     return 0
 
 
 def _emit(args, reply, user, mode, model):
+    reply = config.redact(reply)
     if args.json:
         print(json.dumps({"reply": reply, "user": user, "mode": mode, "model": model}))
     else:
@@ -215,7 +232,7 @@ def _repl(args, user, mode, client):
             if not history:
                 print("no history")
             for item in history[-10:]:
-                print("%s: %s" % (item["role"], item["content"]))
+                print("%s: %s" % (item["role"], config.redact(item["content"])))
             continue
         if text.startswith("@mode "):
             wanted = text[len("@mode "):].strip()
@@ -235,13 +252,13 @@ def _repl(args, user, mode, client):
             reply = chat.answer(session_id=user, user_text=text, user_id=user,
                                 history=history, mode=mode, client=client)
         except LLMError as exc:
-            print("error: %s" % exc, file=sys.stderr)
+            print("error: %s" % config.redact(str(exc)), file=sys.stderr)
             continue
         except ValueError as exc:
-            print("error: %s" % exc, file=sys.stderr)
+            print("error: %s" % config.redact(str(exc)), file=sys.stderr)
             continue
         _save_history(user, history, args.no_memory)
-        print(reply)
+        print(config.redact(reply))
     return 0
 
 
@@ -259,7 +276,7 @@ def _run_chat(args):
             data = _remote_client(args).health()
         except VoidAIError as exc:
             return _fail(args, str(exc), 3)
-        print(json.dumps(data, indent=2, sort_keys=True))
+        print(json.dumps(config.redact_data(data), indent=2, sort_keys=True))
         return 0
 
     if args.worker_url:

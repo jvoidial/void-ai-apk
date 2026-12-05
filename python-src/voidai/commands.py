@@ -14,12 +14,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, config, phb, pqc, quantum
+from . import __version__, config, netsec, phb, pqc, quantum
+from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT_FILE = "voidai.json"
+CONFIG_KEYS = {"model", "mode", "user", "worker_url", "gate_key", "supabase_token"}
 
 HELP = """VOIDAI CLI
 
@@ -75,10 +77,17 @@ def _client(args, require_worker=False):
     worker = getattr(args, "worker_url", None) or config.worker_url()
     if require_worker and not worker:
         raise ValueError("a Worker URL is required; run `voidai auth login` or pass --worker-url")
+    if worker:
+        api_key = getattr(args, "supabase_token", None) or config.supabase_token()
+    else:
+        api_key = config.api_key()
+    gate_key = getattr(args, "gate_key", None)
+    if not gate_key and worker:
+        gate_key = config.worker_key()
     return VoidAIClient(
         base_url=worker or config.base_url(),
-        gate_key=getattr(args, "gate_key", None) or config.worker_key() or None,
-        api_key=getattr(args, "supabase_token", None) or config.supabase_token() or None,
+        gate_key=gate_key or None,
+        api_key=api_key or None,
         model=getattr(args, "model", None) or config.model(),
         protocol="worker" if worker else "openai",
     )
@@ -156,7 +165,7 @@ def cmd_health(argv):
         data = _client(args, require_worker=True).health()
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -168,7 +177,7 @@ def cmd_capabilities(argv):
         data = _client(args, require_worker=True).worker.capabilities()
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -180,7 +189,7 @@ def cmd_diagnose(argv):
         data = _client(args, require_worker=True).worker.diagnose()
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -219,6 +228,8 @@ def cmd_conversations(argv):
             item.add_argument("--id", help="conversation id")
             item.add_argument("--ids", nargs="+", help="conversation ids")
     args = parser.parse_args(argv)
+    if args.action == "delete" and not args.id and not args.ids:
+        return _fail(args, "delete requires --id or --ids", 2)
     try:
         client = _client(args, require_worker=True)
         if args.action == "list":
@@ -236,7 +247,7 @@ def cmd_conversations(argv):
             data = client.conversations.delete(args.id, args.ids)
     except (VoidAIError, ValueError, OSError) as exc:
         return _fail(args, exc, 3)
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -267,7 +278,10 @@ def cmd_protein(argv):
         elif args.action == "fold":
             sequence = args.sequence
             if args.file:
-                sequence = Path(args.file).read_text(encoding="utf-8").strip()
+                attachment = load_attachment(args.file)
+                if attachment.kind != "text":
+                    raise ValueError("protein fold requires a text sequence file")
+                sequence = attachment.content.strip()
             if not sequence:
                 return _fail(args, "fold requires --sequence or --file", 2)
             data = client.protein.fold(sequence, name=args.name)
@@ -283,7 +297,7 @@ def cmd_protein(argv):
             data = client.protein.design_llm(args.target, args.seed_sequence, **options)
     except (VoidAIError, ValueError, OSError) as exc:
         return _fail(args, exc, 3)
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -468,14 +482,20 @@ def cmd_image(argv):
     parser.add_argument("--seed", type=int)
     _add_connection(parser)
     args = parser.parse_args(argv)
+    if not (256 <= args.width <= 1536 and 256 <= args.height <= 1536):
+        return _fail(args, "image dimensions must be between 256 and 1536", 2)
     try:
         result = _client(args, require_worker=True).images.generate(
-            args.prompt, width=args.width, height=args.height,
+            config.redact(args.prompt), width=args.width, height=args.height,
             model=args.image_model, seed=args.seed,
         )
         target = Path(args.out)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(result.data)
+        try:
+            os.chmod(target, 0o600)
+        except OSError:
+            pass
     except (VoidAIError, ValueError, OSError) as exc:
         return _fail(args, exc, 3)
     _emit(args, {
@@ -495,12 +515,12 @@ def cmd_vision(argv):
     _add_connection(parser)
     args = parser.parse_args(argv)
     try:
-        raw = Path(args.image).read_bytes()
-        mime = {
-            ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif",
-        }.get(Path(args.image).suffix.lower(), "image/jpeg")
-        data_url = "data:%s;base64,%s" % (mime, base64.b64encode(raw).decode("ascii"))
-        data = _client(args, require_worker=True).vision.analyze(data_url, prompt=args.prompt)
+        attachment = load_attachment(args.image)
+        if attachment.kind != "image":
+            raise ValueError("vision requires an image file")
+        data = config.redact_data(_client(args, require_worker=True).vision.analyze(
+            attachment.content, prompt=config.redact(args.prompt),
+        ))
     except (VoidAIError, ValueError, OSError) as exc:
         return _fail(args, exc, 3)
     _emit(args, data, data.get("text") if isinstance(data, dict) else None)
@@ -515,6 +535,8 @@ def cmd_init(argv):
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     target = Path(args.directory).expanduser()
+    if target.exists() and not target.is_dir():
+        return _fail(args, "%s is not a directory" % target, 2)
     if target.exists() and any(target.iterdir()) and not args.force:
         return _fail(args, "%s is not empty; use --force" % target, 2)
     target.mkdir(parents=True, exist_ok=True)
@@ -576,7 +598,7 @@ def cmd_info(argv):
         "modes": sorted(phb.MODES),
         "project": project,
     }
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -609,11 +631,14 @@ def cmd_doctor(argv):
             health = _client(argparse.Namespace(worker_url=None, gate_key=None,
                                                 supabase_token=None, model=None),
                              require_worker=True).health(timeout=5)
-            checks["worker_health"] = {"ok": health.get("status") == "ok", "response": health}
+            checks["worker_health"] = {
+                "ok": health.get("status") == "ok",
+                "response": config.redact_data(health),
+            }
         except (VoidAIError, ValueError) as exc:
-            checks["worker_health"] = {"ok": False, "error": str(exc)}
+            checks["worker_health"] = {"ok": False, "error": config.redact(str(exc))}
     data = {"ok": checks["python"]["ok"] and checks["package"]["ok"], "checks": checks}
-    _emit(args, data)
+    _emit(args, config.redact_data(data))
     return 0
 
 
@@ -635,18 +660,24 @@ def cmd_config(argv):
     if args.action == "show":
         values = {}
         for key, value in data.items():
-            values[key] = "[set]" if key in ("gate_key", "supabase_token") and value else value
+            values[key] = "[set]" if config.is_secret_key(key) and value else value
         for key, value in (("worker_url", config.worker_url()),
                            ("gate_key", config.worker_key()),
                            ("supabase_token", config.supabase_token())):
             if value:
-                values[key] = "[set]" if key in ("gate_key", "supabase_token") else config.redact(value)
+                values[key] = "[set]" if config.is_secret_key(key) else config.redact(value)
         print(json.dumps({"path": str(config.config_path()), "values": values}, indent=2, sort_keys=True))
         return 0
     if args.action == "set":
-        if not args.key.replace("_", "").isalnum():
-            return 2
-        data[args.key] = args.value
+        if args.key not in CONFIG_KEYS:
+            return _fail(args, "unsupported config key", 2)
+        value = args.value
+        if args.key == "worker_url":
+            try:
+                value = netsec.validate_base_url(value)
+            except ValueError as exc:
+                return _fail(args, exc, 2)
+        data[args.key] = value
         path = config.save_config(data)
         print("saved %s" % path)
         return 0
@@ -691,7 +722,12 @@ def cmd_auth(argv):
         print("logged out")
         return 0
     data = config.load_config()
-    for key, value in (("worker_url", args.worker_url), ("gate_key", args.gate_key),
+    if args.worker_url:
+        try:
+            data["worker_url"] = netsec.validate_base_url(args.worker_url)
+        except ValueError as exc:
+            return _fail(args, exc, 2)
+    for key, value in (("gate_key", args.gate_key),
                        ("supabase_token", args.supabase_token), ("model", args.model),
                        ("mode", args.mode), ("user", args.user)):
         if value:
