@@ -491,6 +491,13 @@ does not prove persistence.
 - Voice mode and live voice set `window.voidaiVoiceMode` / `voidaiLiveVoice`.
   `addMsg()` reads every new assistant reply aloud when either flag is true, so
   two-way voice works without enabling AUTO-SPEAK separately.
+- `wantsUnresolvedForgotten()` scans recent user messages for “forget
+  unresolved questions”, “resolve all questions”, “stop asking questions”, and
+  similar. When true, `stripUnresolvedQuestions()` removes those sections from
+  compacted history, chunk summaries, fallback summaries, and state text, and
+  every provider/summarizer/synthesis call gets an explicit do-not-repeat
+  instruction. Do not remove that instruction when editing prompts; it is the
+  fix for stale unresolved questions resurfacing after the user closes them.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
