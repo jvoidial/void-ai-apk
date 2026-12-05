@@ -470,6 +470,14 @@ does not prove persistence.
 
 ## Request length and empty-response guard
 
+- Groq TPM limits count input plus output. `openai/gpt-oss-20b` and
+  `openai/gpt-oss-120b` are capped at 8,000 TPM. The Worker's
+  `prepareGroqRequest()` reserves output space, and `callGroqWithRetry()`
+  retries token-limit failures with compact context. Do not raise
+  `max_tokens` without checking the matching `GROQ_TPM_LIMITS` entry.
+- The Worker accepts up to 2,000 messages and compacts older turns with
+  `compressHistory()` into a bounded summary before calling a provider. This is
+  what keeps long threads usable without a fixed 60k/320k client rejection.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
