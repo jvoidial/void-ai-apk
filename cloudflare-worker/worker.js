@@ -33,6 +33,11 @@ const RATE_WINDOW = 60000;
 const RATE_MAX = 40;
 
 const rateBuckets = new Map();
+let LEAN_MODE_UNTIL = 0;
+
+function isDailyQuotaError(result) {
+  return /tokens per day|TPD|daily free allocation|free-models-per-day/i.test(String((result && result.text) || ''));
+}
 
 // ── Intent detection ──
 const liveRe = /\b(latest|current|today|tonight|yesterday|this (week|month|year)|news|weather|temperature|price|stock|score|recent|2025|2026|who is the (current|new)|breaking|happening)\b/i;
@@ -56,7 +61,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.22';
+const WORKER_VERSION = '3.8.25';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -991,7 +996,16 @@ async function callGroqWithRetry(env, messages, model, opts) {
 async function callGroqAuto(env, messages, model, opts) {
   opts = opts || {};
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  if (Date.now() < LEAN_MODE_UNTIL) {
+    var leanFirst = await leanGroqResult(messages, env, Object.assign({}, opts, { deadline: Math.min(deadline, Date.now() + 9000) }));
+    if (leanFirst && leanFirst.ok && extractContent(leanFirst)) return leanFirst;
+  }
   var result = await callGroqWithRetry(env, messages, model, Object.assign({}, opts, { deadline: deadline }));
+  if (isDailyQuotaError(result)) {
+    var quotaMatch = String(result.text || '').match(/try again in (\d+)m/i);
+    var quotaMinutes = quotaMatch ? Math.min(15, Math.max(2, Number(quotaMatch[1]))) : 10;
+    LEAN_MODE_UNTIL = Date.now() + quotaMinutes * 60 * 1000;
+  }
   if (result.ok && extractContent(result)) return result;
   var retryAfter = Number((result && result.retryAfter) || 0);
   if (retryAfter > 0 && retryAfter <= 8000 && Date.now() + retryAfter < deadline) {
@@ -1025,6 +1039,10 @@ async function callGroqAuto(env, messages, model, opts) {
       if (wa && wa.ok && extractContent(wa)) return wa;
     } catch (e) {}
   }
+  try {
+    var lean = await leanGroqResult(messages, env, fallbackOpts);
+    if (lean && lean.ok && extractContent(lean)) return lean;
+  } catch (e) {}
   return result;
 }
 
@@ -1099,6 +1117,32 @@ async function probeProviders(env) {
   }));
   out.workers_models = await probeWorkersModels(env);
   return out;
+}
+
+async function leanGroqResult(messages, env, opts) {
+  opts = opts || {};
+  let lastUser = null;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i] && messages[i].role === 'user') { lastUser = messages[i]; break; }
+  }
+  if (!lastUser) return null;
+  const leanMessages = [
+    { role: 'system', content: 'You are VOIDAI. Answer in one short sentence.' },
+    { role: 'user', content: clampText(String(lastUser.content || ''), 1200) }
+  ];
+  const deadline = Math.min(opts.deadline || (Date.now() + 10000), Date.now() + 9000);
+  const models = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
+  for (let i = 0; i < models.length; i++) {
+    if (Date.now() >= deadline) break;
+    try {
+      const r = await callGroqWithRetry(env, leanMessages, models[i], {
+        maxTokens: 32, temperature: opts.temperature != null ? opts.temperature : 0.5,
+        deadline: deadline, providerTimeoutMs: 6500
+      });
+      if (r && r.ok && extractContent(r)) return r;
+    } catch (e) {}
+  }
+  return null;
 }
 
 async function callWorkersText(messages, env, opts) {

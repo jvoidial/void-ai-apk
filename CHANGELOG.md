@@ -3,6 +3,41 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.23 — VOIDAI 1.8.23
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.23 keeps chat usable while the free provider quotas are exhausted.
+
+What changed:
+- Added `leanGroqResult`: when the full prompt would exceed the remaining Groq daily quota, the Worker retries with a minimal system prompt and a 32-token budget. Short answers still come from the real model.
+- Added `LEAN_MODE_UNTIL`: after a daily-quota error, the Worker uses the lean path for up to 15 minutes instead of spending a full prompt on a request that will fail.
+- Added `localChatFallbackResult`: if every provider and the lean path fail, the turn still returns a local PHB answer instead of a blank.
+- Self-model questions ("are you alive", "are you conscious", PHB/Vortex questions) are answered deterministically in all 11 modes.
+- Added `/diagnose/providers` for live Groq, OpenRouter, Workers AI, and per-model status without exposing keys.
+- Removed the dead `llama-3.1-8b-instant` route and deprecated Workers AI model names.
+- The client maps raw `Failed to fetch` / `TypeError` failures to a clear network error and keeps the message for Retry.
+- Worker 3.8.25.
+
+Verified:
+- All 11 modes answer self-model questions with the PHB answer while quota is exhausted.
+- Short real-model answers return through `openai/gpt-oss-20b` or `openai/gpt-oss-120b` when a few tokens are available.
+- A full "say hello" turn returned `openai/gpt-oss-120b`.
+- Turns that cannot reach any provider return `voidai-local`, not a blank or a raw fetch error.
+- Tests: 242 passed, 1 skipped.
+
+Quota note:
+- Groq, OpenRouter free models, and Workers AI each have separate daily free limits. When all three are exhausted, only the local fallback can answer until they reset.
+- For uninterrupted full-length GPT answers, add an OpenRouter credit or a second Groq key in the Worker secrets. The Worker URL, Supabase project, gate key, and existing keys are unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.23)
+
+---
+
 ## v1.8.22 — VOIDAI 1.8.22
 
 Published: 2026-12-05

@@ -916,6 +916,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
         app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                 "assets", "index.html"), encoding="utf-8").read()
         self.assertIn("localChatFallbackResult", worker)
+        self.assertIn("leanGroqResult", worker)
+        self.assertIn("LEAN_MODE_UNTIL", worker)
         self.assertIn("voidai-local", worker)
         self.assertIn("provider: 'local-fallback'", worker)
         self.assertIn("alive|life", worker)
