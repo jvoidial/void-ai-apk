@@ -478,11 +478,13 @@ does not prove persistence.
 - The Worker accepts up to 2,000 messages and compacts older turns with
   `compressHistory()` into a bounded summary before calling a provider. This is
   what keeps long threads usable without a fixed 60k/320k client rejection.
-- `callGroqChunked()` never drops a chunk. If a provider call fails,
-  `extractiveChunkSummary()` preserves the chunk locally, so every chunk gets a
-  summary and the UI never shows “could not be summarized”. It then makes one
-  synthesis call with the summaries plus the final user question; if that call
-  fails, it returns the full summary set.
+- `callGroqChunked()` starts only above 50,000 chars. Normal long chats take
+  one completion, not a chain of “Part X of Y” summaries. It never drops a
+  chunk: `extractiveChunkSummary()` preserves failed chunks locally, then one
+  synthesis call answers the final question in a natural voice. The prompt
+  forbids part headers, conversation summaries, and extraction labels. If
+  synthesis fails, a smaller-context retry runs; if that also fails, the
+  Worker returns a clean 502 instead of dumping summaries into the chat.
 - `isTokenLimitError()` only inspects failed results (`result.ok === false`).
   Successful replies may legitimately contain “TPM”, “context length”, or
   “token limit”; scanning their content caused a false `413` after a completed
