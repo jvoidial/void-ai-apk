@@ -94,6 +94,10 @@ class FakeWorker(BaseHTTPRequestHandler):
             self._send({"version": "test", "modes": ["fast"], "tools": ["time"]})
         elif self.path == "/diagnose":
             self._send({"ok": True, "diagnose": "test"})
+        elif self.path == "/brain":
+            self._send({"layers": ["coherence", "reflex"], "tick_count": 4})
+        elif self.path.startswith("/vortex"):
+            self._send({"ok": True, "vortex": {"seed": "test", "portal": "PORTAL"}})
         elif self.path == "/protein/status":
             self._send({"ok": True, "phase": 2})
         else:
@@ -197,6 +201,15 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(client.worker.capabilities()["tools"], ["time"])
         self.assertTrue(client.worker.diagnose()["ok"])
         self.assertEqual(FakeWorker.requests[-1]["path"], "/diagnose")
+
+    def test_worker_phb_brain_and_vortex(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        self.assertEqual(client.worker.brain()["tick_count"], 4)
+        self.assertEqual(FakeWorker.requests[-1]["path"], "/brain")
+        vortex = client.worker.vortex(seed="smoke", steps=24, attempts=4)
+        self.assertEqual(vortex["vortex"]["portal"], "PORTAL")
+        self.assertIn("seed=smoke", FakeWorker.requests[-1]["path"])
+        self.assertIn("steps=24", FakeWorker.requests[-1]["path"])
 
     def test_worker_conversations(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
@@ -440,6 +453,20 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn('"status": "ok"', output.getvalue())
         self.assertEqual(FakeWorker.requests[-1]["path"], "/health")
+
+    def test_cli_brain_and_vortex(self):
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["brain", "--worker-url", self.base_url,
+                         "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["tick_count"], 4)
+        self.assertEqual(FakeWorker.requests[-1]["path"], "/brain")
+
+        with redirect_stdout(io.StringIO()) as output:
+            code = main(["vortex", "--seed", "smoke", "--steps", "24",
+                         "--worker-url", self.base_url, "--gate-key", "gate", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["vortex"]["portal"], "PORTAL")
 
     def test_cli_capabilities_and_api(self):
         with redirect_stdout(io.StringIO()) as output:

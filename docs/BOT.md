@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.8.19-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.8.19-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.8.20-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.8.20-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -284,3 +284,15 @@ github, predict, protein, builder
 python3 -m unittest tests.test_bot_cli -v
 python3 -m unittest discover -s tests
 ```
+
+
+## PHB smoke check
+
+```sh
+voidai brain --worker-url "$VOIDAI_WORKER_URL" --gate-key "$VOIDAI_WORKER_KEY" --json
+voidai vortex --seed smoke-phb --steps 24 --attempts 4 --worker-url "$VOIDAI_WORKER_URL" --gate-key "$VOIDAI_WORKER_KEY" --json
+```
+
+A healthy Worker returns six PHB layers, a resonance signal, a topology map,
+and a Vortex packet with `portal`, `veil`, and `energy`. The Python BOT uses the
+same route through `VoidBot.ask()` and its SDK client.

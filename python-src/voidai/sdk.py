@@ -208,6 +208,23 @@ class WorkerResource(_Resource):
             "GET", self._client._worker_url("/source"), timeout=timeout
         )
 
+    def brain(self, timeout=None):
+        """Read the live PHB resonance, activation vector, and topology."""
+        return self._client._request(
+            "GET", self._client._worker_url("/brain"), timeout=timeout
+        )
+
+    def vortex(self, seed="voidai", steps=60, attempts=12, timeout=None):
+        """Read a deterministic symbolic Vortex snapshot."""
+        query = urllib.parse.urlencode({
+            "seed": str(seed)[:200],
+            "steps": max(4, min(240, int(steps))),
+            "attempts": max(1, min(50, int(attempts))),
+        })
+        return self._client._request(
+            "GET", self._client._worker_url("/vortex") + "?" + query, timeout=timeout
+        )
+
 
 class VoidAIClient:
     """Small client for VOIDAI's Worker protocol or any OpenAI-compatible API.

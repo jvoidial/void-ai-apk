@@ -45,6 +45,8 @@ Worker:
   health                            GET /health
   capabilities                      GET /capabilities
   diagnose                          GET /diagnose
+  brain                             GET /brain (PHB resonance and topology)
+  vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
   api PATH [--method] [--data]      call any Worker path
   conversations list|save|delete    archived conversation operations
   protein status|fold|design[-llm]  protein studio operations
@@ -187,6 +189,35 @@ def cmd_diagnose(argv):
     args = parser.parse_args(argv)
     try:
         data = _client(args, require_worker=True).worker.diagnose()
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, config.redact_data(data))
+    return 0
+
+
+def cmd_brain(argv):
+    parser = argparse.ArgumentParser(prog="voidai brain", description="Read the live PHB brain state.")
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        data = _client(args, require_worker=True).worker.brain()
+    except (VoidAIError, ValueError) as exc:
+        return _fail(args, exc, 3)
+    _emit(args, config.redact_data(data))
+    return 0
+
+
+def cmd_vortex(argv):
+    parser = argparse.ArgumentParser(prog="voidai vortex", description="Read a symbolic Vortex snapshot.")
+    parser.add_argument("--seed", default="voidai")
+    parser.add_argument("--steps", type=int, default=60)
+    parser.add_argument("--attempts", type=int, default=12)
+    _add_connection(parser)
+    args = parser.parse_args(argv)
+    try:
+        data = _client(args, require_worker=True).worker.vortex(
+            seed=args.seed, steps=args.steps, attempts=args.attempts,
+        )
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
     _emit(args, config.redact_data(data))
@@ -826,6 +857,8 @@ COMMANDS = {
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,
+    "brain": cmd_brain,
+    "vortex": cmd_vortex,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

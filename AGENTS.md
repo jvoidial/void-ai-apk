@@ -508,6 +508,10 @@ does not prove persistence.
   `qwen/qwen3-32b`; the current Groq key has no access to them.
 - `localForecastResult()` is the deterministic prediction fallback, used when
   every provider fails in predict mode.
+- PHB smoke path: `voidai brain` and `voidai vortex --seed ...` read the live
+  Worker; `VoidAIClient.worker.brain()` / `.vortex()` expose the same packet to
+  Python. `VoidBot.ask()` adds the PHB system prompt and Alice continuity before
+  the Worker call. These are symbolic states, not sentience or physics.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

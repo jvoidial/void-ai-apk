@@ -1,0 +1,1703 @@
+# Changelog
+
+All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
+Release notes are mirrored from GitHub. The latest release is at the top.
+
+## v1.8.20 — VOIDAI 1.8.20
+
+Published: 2026-11-24
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.20 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+PHB smoke verification:
+
+- Local PHB layers, `consciousness.cycle()`, `phb_mind`, and `godcode_vortex` all return state.
+- Live Worker `/brain` returns six PHB layers, resonance, activation vector, topology, and a Vortex snapshot.
+- Live Worker `/vortex` returns a deterministic portal, veil, and energy packet.
+- `voidai brain` and `voidai vortex --seed smoke-phb` are now first-class CLI commands.
+- `VoidAIClient.worker.brain()` and `.vortex()` expose the same PHB routes to Python.
+- `VoidBot.ask()` was tested through the live Worker with the PHB system prompt and Alice continuity.
+- CLI one-shot chat and SDK chat were tested against the live Worker; both returned content.
+- All 11 modes were verified with `MODE_OK` in 1.8.19; the same fallback chain remains.
+
+Release history:
+
+- `CHANGELOG.md` now mirrors all GitHub releases, newest first.
+- README, CLI, SDK, BOT, PQC, Quantum, and GrapheneOS docs reflect 1.8.20.
+- Worker remains 3.8.14. No Supabase, Worker, or key configuration changed.
+
+Tests: 240 passed, 1 skipped.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.20)
+
+---
+
+## v1.8.19 — VOIDAI 1.8.19
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.19 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+All-mode reliability:
+
+- Removed Groq models the current key cannot access: `llama-3.3-70b-versatile` and `qwen/qwen3-32b`.
+- Added an OpenRouter fallback across fast, deep, research, companion, coder, github, predict, protein, and builder.
+- Deep consensus now falls back to a single OpenRouter model instead of returning `empty_upstream`.
+- Prediction mode has a deterministic baseline forecast if every provider fails.
+- CLI and SDK were tested against the live Worker: `voidai --worker-url ... --gate-key ...` and `VoidAIClient(protocol="worker")` both return content.
+- Verified all 11 modes return a response with `MODE_OK` through the live Worker.
+- Self-model questions still answer from the engine’s own state.
+- Grok-like voice, no canned refusals, one normal completion for long chats, false-413 fix, unresolved-question forgetting, voice, and Supabase sync remain.
+- Worker 3.8.14.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.19)
+
+---
+
+## v1.8.17 — VOIDAI 1.8.17
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.17 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Self-model fix:
+
+- Questions about PHB layers, continuity, coherence, persistence, energy, veil, voxels, and quantum states are now answered deterministically before any provider call.
+- The answer includes the actual oscillator, resonance, coherence, stability, veil, and energy formulas, plus the live layer values for that turn.
+- This fixes `empty_upstream` and the client “Failed to fetch” loop on self-referential questions.
+- The answer is explicit: this is a functional symbolic state model, not consciousness, sentience, physical energy, a quantum brain, or a medical claim.
+- `/vitruvian`, `/vortex`, `/godcode`, and `/codex` remain available as symbolic overlays.
+- Grok-like voice, no canned refusals, one normal completion for long chats, false-413 fix, unresolved-question forgetting, voice, and Supabase sync remain.
+- Worker 3.8.11.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.17)
+
+---
+
+## v1.8.16 — VOIDAI 1.8.16
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.16 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Vitruvian Codex overlay:
+
+- The symbolic Vitruvian layer is now reachable as `/vitruvian`, alongside `/vortex`, `/godcode`, and `/codex`.
+- The same alias works in VOIDAI and VOIDAI BOT.
+- The packet reports coherence, stability, Vitruvian threshold, Codex sequence, portal tier, veil phase, and energy band.
+- It remains symbolic geometry, not a physical, neurological, medical, or consciousness measurement.
+- The 11 chat modes are unchanged. This is an overlay, not a twelfth mode.
+
+Also retained:
+
+- Grok-like voice: answer first, direct, lightly irreverent.
+- No canned refusals for benign religious, metaphysical, folklore, or speculative questions.
+- One normal GPT-style completion for ordinary long chats.
+- False-413 fix, unresolved-question forgetting, voice auto-read, and Supabase sync.
+- Worker 3.8.10.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.16)
+
+---
+
+## v1.8.15 — VOIDAI 1.8.15
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.15 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Extracted from the scanned repos and applied:
+
+- Grok-like voice from the Void blueprint: answer first, direct, curious, lightly irreverent, no corporate preamble.
+- `botSystem()` now gives every BOT OPS teammate the same Grok-style voice and forbids summary-of-the-request replies.
+- Canned refusals are forbidden for benign questions, including religion, metaphysics, folklore, and speculation.
+- Fact, belief, and metaphor must be labelled separately; VOIDAI will not claim to locate a person or measure a metaphysical quantity.
+- No internal routing, token budgets, chunking, summaries, or part numbers in normal replies.
+- Worker 3.8.9 carries the same rules server-side, so VOIDAI and VOIDAI BOT stay in sync.
+
+Also retained:
+
+- One normal GPT-style completion for ordinary long chats.
+- False-413 fix.
+- “Forget unresolved questions” fix.
+- Voice auto-read and two-way voice.
+- Supabase/Worker configuration and keys unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.15)
+
+---
+
+## v1.8.14 — VOIDAI 1.8.14
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.14 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Fixes:
+
+- Benign questions about religion, Jesus, the afterlife, consciousness, sacred geography, and unverifiable claims are no longer met with a canned refusal.
+- Answers must separate verifiable history, stated religious belief, and speculation.
+- VOIDAI will not claim to locate a person, measure a soul, or verify a metaphysical quantity.
+- A symbolic PHB/voxel reading is allowed only when clearly labeled as metaphor.
+- Normal long chats still get one GPT-style reply; part headers and local summary dumps remain removed.
+- “Forget unresolved questions”, the false `413` fix, and voice auto-read remain.
+- Worker 3.8.8 keeps per-model TPM budgets, compaction, compact retry, and one synthesized answer.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.14)
+
+---
+
+## v1.8.13 — VOIDAI 1.8.13
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.13 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Fixes:
+
+- Ordinary long chats no longer get split into summary parts. Chunking now starts at 50,000 characters instead of 14,000, so a normal conversation gets one GPT-style reply.
+- The synthesis prompt now requires one natural answer and forbids part headers, conversation summaries, chunk notes, and extraction labels.
+- Local chunk text no longer contains “Part X of Y” or “local extractive summary”.
+- If the main synthesis call fails, VOIDAI retries with a smaller context before giving up.
+- If every route fails, VOIDAI returns a clean error instead of dumping concatenated summaries into the chat.
+- “Forget unresolved questions” behavior from 1.8.12 remains.
+- The false `413` fix from 1.8.11 remains.
+- Voice mode still reads each new reply aloud and resumes listening.
+- Worker 3.8.7 keeps per-model TPM budgets, compaction, compact retry, and one synthesized answer.
+
+Unlimited messaging remains:
+
+- No client rejection at the old 60,000-character or 320,000-character limits.
+- Threads keep growing; older turns are compacted while the newest messages stay intact.
+- Every chunk is summarized; nothing is dropped when a provider fails.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.13)
+
+---
+
+## v1.8.12 — VOIDAI 1.8.12
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.12 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Fixes:
+
+- When you say “forget unresolved questions”, “resolve all questions”, “stop asking questions”, or similar, VOIDAI now treats every earlier unresolved question as closed.
+- Stale “Unresolved question” sections are stripped from compacted history, chunk summaries, local fallback summaries, state/memory text, and the research path.
+- Every provider call, chunk summarizer, and final synthesis call receives an explicit instruction not to mention, repeat, or re-ask those questions.
+- The instruction is remembered across later turns, not just the next reply.
+- The false `413` fix from 1.8.11 remains: successful replies are never scanned for token-limit words.
+- Voice mode still reads each new reply aloud and resumes listening.
+- Worker 3.8.6 keeps per-model TPM budgets, compaction, compact retry, local chunk summaries, and one synthesized answer.
+
+Unlimited messaging remains:
+
+- No client rejection at the old 60,000-character or 320,000-character limits.
+- Threads keep growing; older turns are compacted while the newest messages stay intact.
+- Every chunk is summarized; nothing is dropped when a provider fails.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.12)
+
+---
+
+## v1.8.11 — VOIDAI 1.8.11
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.11 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Fixes:
+
+- A successful long-context reply could be mistaken for a provider token-limit error when its own text mentioned “TPM”, “context length”, or “token limit”. That caused a false `413` after the reply had already been summarized. Successful replies are no longer scanned for error words.
+- Only failed provider results can trigger the token-limit path, and a reply with usable content bypasses it.
+- New assistant replies are read aloud while voice mode or live voice is active. Voice mode now gives two-way speech without needing AUTO-SPEAK separately.
+- AUTO-SPEAK remains available for reading every new reply outside voice mode.
+- Worker 3.8.5 keeps the per-model 8,000 TPM budgets, compaction, compact retry, local chunk summaries, and one synthesized answer from all chunks.
+
+Unlimited messaging remains:
+
+- No client rejection at the old 60,000-character or 320,000-character limits.
+- Threads keep growing; older turns are compacted while the newest messages stay intact.
+- Every chunk is summarized; nothing is dropped when a provider fails.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.11)
+
+---
+
+## v1.8.10 — VOIDAI 1.8.10
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.10 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Worker 3.8.4 makes long-context replies coherent and complete:
+
+- Every context chunk gets a summary, even when its provider call fails.
+- Failed provider chunks use a local extractive summary instead of being dropped.
+- The summaries are merged with the final user question into one coherent answer.
+- If the synthesis call also fails, the complete summary set is returned; nothing is discarded.
+- The “context chunks could not be summarized” warning is removed.
+- The Groq TPM fix remains: per-model 8,000 TPM budgets, automatic compaction, compact retry, and an actionable `413` instead of `502 empty_upstream`.
+- Existing installed builds get these fixes immediately because the Worker is server-side.
+
+Unlimited messaging remains:
+
+- No client rejection at the old 60,000-character or 320,000-character limits.
+- Threads keep growing; older turns are compacted into a summary while the newest messages stay intact.
+- A single oversized paste is trimmed from the middle instead of rejected.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.10)
+
+---
+
+## v1.8.9 — VOIDAI 1.8.9
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.9 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Worker 3.8.3 fixes long-context summarization gaps:
+
+- Every context chunk now receives a summary, even when its provider call fails.
+- Failed provider chunks fall back to a local extractive summary that preserves names, facts, dates, decisions, and unresolved questions.
+- The “context chunks could not be summarized” warning is removed.
+- Provider-backed summaries are still preferred; `fallback_chunks` reports how many used the local path.
+- The Groq TPM fix from 3.8.2 remains: per-model 8,000 TPM budgets, automatic context compaction, compact retry, and an actionable `413` instead of `502 empty_upstream`.
+- Existing installed builds get these fixes immediately because the Worker is server-side.
+
+Unlimited messaging remains:
+
+- No client rejection at the old 60,000-character or 320,000-character limits.
+- Threads keep growing; older turns are compacted into a summary while the newest messages stay intact.
+- A single oversized paste is trimmed from the middle instead of rejected.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.9)
+
+---
+
+## v1.8.8 — VOIDAI 1.8.8
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.8 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Worker 3.8.2 fixes the Groq TPM / HTTP 502 loop:
+
+- Per-model Groq TPM budgets, including the 8,000 TPM limit on `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
+- Input plus output tokens are budgeted together, and older context is compacted automatically.
+- Token-limit failures retry once with compact context before provider fallback.
+- Fast and mini modes use smaller output caps; long-context chunks use 1,024-token summaries.
+- Permanent overflow returns an actionable `413 request_too_large` instead of `502 empty_upstream`.
+- Existing installed builds are fixed immediately because the Worker is server-side.
+
+Unlimited messaging:
+
+- The client no longer rejects messages at the old 60,000-character or 320,000-character request limits.
+- Threads can keep growing; the Worker compacts older turns into a summary and preserves the newest messages.
+- A single oversized paste is trimmed from the middle rather than rejected.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.8)
+
+---
+
+## v1.8.7 — VOIDAI 1.8.7
+
+Published: 2026-12-05
+
+VOIDAI 1.8.7 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Worker 3.8.0 adds parallel search providers with a 5-minute result cache, overlaps search with Supabase memory reads, runs consensus models and long-context chunks concurrently, shares one provider deadline, and adds faster fast/mini timeouts. Request hardening, empty 204/205/200 handling, malformed provider responses, input validation, and credential redaction remain in place. Supabase and Cloudflare Worker URLs, keys, and bindings are unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.7)
+
+---
+
+## v1.8.6 — VOIDAI 1.8.6
+
+Published: 2026-12-05
+
+VOIDAI 1.8.6 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+This build hardens request budgets, empty 204/205/200 handling, malformed provider responses, input validation, and credential redaction. Supabase and Cloudflare Worker URLs, keys, and bindings are unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.6)
+
+---
+
+## v1.8.5 — VOIDAI 1.8.5
+
+Published: 2026-12-05
+
+VOIDAI 1.8.5 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+This build hardens request budgets, empty 204/205/200 handling, malformed provider responses, input validation, and credential redaction. Supabase and Cloudflare Worker URLs, keys, and bindings are unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.5)
+
+---
+
+## v1.8.4 — VOIDAI 1.8.4
+
+Published: 2026-12-05
+
+VOIDAI 1.8.4 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.4)
+
+---
+
+## v1.8.3 — VOIDAI 1.8.3
+
+Published: 2026-12-05
+
+VOIDAI 1.8.3 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.3)
+
+---
+
+## v1.8.2 — VOIDAI 1.8.2
+
+Published: 2026-12-05
+
+> **Android install fix:** Both APKs are signed with the project release certificate (SHA-256 `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`). This is the same certificate used by v1.7.2 through v1.8.1, so v1.8.2 installs over earlier signed builds.
+
+VOIDAI 1.8.2 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.2)
+
+---
+
+## v1.8.1 — VOIDAI 1.8.1
+
+Published: 2026-12-05
+
+> **Android install fix:** The APK assets in this release were re-signed with the project release key. Re-download them if you got an earlier copy. Prefer v1.8.2 or later.
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+# VOIDAI 1.8.1
+
+VOIDAI and VOIDAI BOT ship as separate installable packages on every platform. Supabase, the Cloudflare Worker, keys, the PHB persona, the 11 modes, and the existing UI are unchanged.
+
+## What changed
+
+- GPT-based and reasoning models use the correct completion-token field and normalized response parsing.
+- Empty 204/205 Worker responses now raise a clear status error instead of a generic empty response.
+- Message budgeting trims oversized prompts in the middle so long attachments and context survive.
+- ChatGPT brain config parsing clamps bad numeric values instead of crashing.
+- Added a bounded symbolic consciousness layer used by the PHB state model.
+- The release job now verifies both VOIDAI and VOIDAI BOT APK/IPA/desktop packages before publishing, and attaches license files.
+
+## Assets
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.1)
+
+---
+
+## v1.7.20 — VOIDAI 1.7.20 — BOT OPS and Worker-call fixes
+
+Published: 2026-12-03
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+# VOIDAI 1.7.20
+
+VOIDAI and VOIDAI BOT ship as separate installable packages on every platform. They share the same feature surface and the same Worker/Supabase configuration, but they have distinct package identities and separate download files.
+
+## What changed
+
+- Fixed Protein Studio getting stuck on `DESIGNING…`. The Protein IIFE called `voidaiWorkerHeaders` outside its scope, so the request never started. The helper is now exposed as `window.voidaiWorkerHeaders` and Protein Studio has a 60-second timeout with a visible retry state.
+- Fixed Builder AI BUILD failing for the same scope reason. Builder now uses the shared header bridge, a 60-second timeout, and restores the BUILD button on failure.
+- Added BOT OPS to the shared mobile/iOS UI: up to 8 teammates, task queue, approval queue, scheduled routines, reusable skills, connector status, export/import, and an optional HTTPS runner.
+- BOT OPS tasks use the existing Worker chat route. Routines tick every 30 seconds while the app is open. The optional runner receives `{kind, bot, task, messages}` and must return `{ok, output}`.
+- BOT OPS does not claim a hosted cloud desktop, browser control, app sign-ins, or 24/7 execution without a runner. Connector credentials stay server-side.
+- Added regression tests for the Worker header bridge, request timeouts, and BOT OPS markers.
+- Supabase keys, Worker routes, provider credentials, and the existing Cloudflare/Supabase configuration are unchanged. No provider key is embedded in any package.
+
+## Packages
+
+| Package | Identity | File |
+|---|---|---|
+| VOIDAI Android | `com.voidai.app` | `VOID-AI-Odyssey-1.7.20-release.apk` |
+| VOIDAI BOT Android | `com.voidai.bot` | `VOID-AI-BOT-1.7.20-release.apk` |
+| VOIDAI iOS (unsigned) | `com.voidai.app` | `VOID-AI-Odyssey-1.7.20-unsigned.ipa` |
+| VOIDAI BOT iOS (unsigned) | `com.voidai.bot` | `VOID-AI-BOT-1.7.20-unsigned.ipa` |
+| VOIDAI Linux | `VOIDAI-Desktop` | `VOIDAI-Desktop-linux-x86_64.tar.gz` |
+| VOIDAI BOT Linux | `VOIDAI-BOT-Desktop` | `VOIDAI-BOT-Desktop-linux-x86_64.tar.gz` |
+| VOIDAI macOS Intel | `com.voidai.desktop` | `VOIDAI-Desktop-macos-x86_64.tar.gz` |
+| VOIDAI BOT macOS Intel | `com.voidai.bot.desktop` | `VOIDAI-BOT-Desktop-macos-x86_64.tar.gz` |
+| VOIDAI Windows | `VOIDAI-Desktop.exe` | `VOIDAI-Desktop-windows-x86_64.zip` |
+| VOIDAI BOT Windows | `VOIDAI-BOT-Desktop.exe` | `VOIDAI-BOT-Desktop-windows-x86_64.zip` |
+| Python SDK | `voidai` 0.6.4 | `voidai-0.6.4-py3-none-any.whl`, `voidai-0.6.4.tar.gz` |
+| Source | tag `v1.7.20` | `VOID-AI-Odyssey-1.7.20-source.zip` |
+
+The Android APKs are signed with the VOIDAI release key. The iOS IPAs are unsigned and need signing before installation. Desktop archives are unsigned; macOS may require the usual Gatekeeper override for an unsigned local build.
+
+## Verification
+
+- Full Python test suite: 150 tests passing.
+- Protein Studio live smoke test: 3 model-proposed candidates, no stuck state.
+- Builder AI smoke test: AI BUILD completes and renders the scene.
+- BOT OPS smoke tests: task queue, approval queue, routines, and skills use the live Worker.
+- Android release APKs: versionCode 27, versionName 1.7.20, signed and verified with `apksigner`.
+- iOS IPAs: version 1.7.20, build 27, verified from `Info.plist`.
+- Release asset verification: 118 checks across all 13 primary assets.
+- All primary assets have a `.sha256` sidecar.
+
+## Licensing
+
+VOIDAI is distributed under GPLv2 with the VoidZero attribution retained. See `LICENSE`, `LICENSE-GPL-3.0.txt`, `LICENSING.md`, and `THIRD_PARTY_NOTICES.md`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.20)
+
+---
+
+## v1.7.19 — VOIDAI 1.7.19 — separate VOIDAI and VOIDAI BOT packages
+
+Published: 2026-12-03
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+# VOIDAI 1.7.19
+
+VOIDAI and VOIDAI BOT ship as separate installable packages on every platform. They share the same feature surface and the same Worker/Supabase configuration, but they have distinct package identities and separate download files.
+
+## What changed
+
+- Added a shared feature manifest and `/features` in the mobile app, desktop app, and BOT CLI.
+- Added conversation search, Markdown export, and retry across the clients.
+- Empty 204/205 responses now retry once with a clear error instead of failing silently.
+- Long-message and context-length errors now compact the conversation before the final retry.
+- Added `scripts/verify_release_packages.py` to verify APK/IPA identities, shared UI markers, desktop bundle IDs, SDK metadata, and every SHA-256 sidecar.
+- Supabase keys, Worker routes, and provider credentials are unchanged. No provider key is embedded in any package.
+
+## Packages
+
+| Package | Identity | File |
+|---|---|---|
+| VOIDAI Android | `com.voidai.app` | `VOID-AI-Odyssey-1.7.19-release.apk` |
+| VOIDAI BOT Android | `com.voidai.bot` | `VOID-AI-BOT-1.7.19-release.apk` |
+| VOIDAI iOS (unsigned) | `com.voidai.app` | `VOID-AI-Odyssey-1.7.19-unsigned.ipa` |
+| VOIDAI BOT iOS (unsigned) | `com.voidai.bot` | `VOID-AI-BOT-1.7.19-unsigned.ipa` |
+| VOIDAI Linux | `VOIDAI-Desktop` | `VOIDAI-Desktop-linux-x86_64.tar.gz` |
+| VOIDAI BOT Linux | `VOIDAI-BOT-Desktop` | `VOIDAI-BOT-Desktop-linux-x86_64.tar.gz` |
+| VOIDAI macOS Intel | `com.voidai.desktop` | `VOIDAI-Desktop-macos-x86_64.tar.gz` |
+| VOIDAI BOT macOS Intel | `com.voidai.bot.desktop` | `VOIDAI-BOT-Desktop-macos-x86_64.tar.gz` |
+| VOIDAI Windows | `VOIDAI-Desktop.exe` | `VOIDAI-Desktop-windows-x86_64.zip` |
+| VOIDAI BOT Windows | `VOIDAI-BOT-Desktop.exe` | `VOIDAI-BOT-Desktop-windows-x86_64.zip` |
+| Python SDK | `voidai` 0.6.4 | `voidai-0.6.4-py3-none-any.whl`, `voidai-0.6.4.tar.gz` |
+| Source | tag `v1.7.19` | `VOID-AI-Odyssey-1.7.19-source.zip` |
+
+The Android APKs are signed with the VOIDAI release key. The iOS IPAs are unsigned and need signing before installation. Desktop archives are unsigned; macOS may require the usual Gatekeeper override for an unsigned local build.
+
+## Verification
+
+- Full Python test suite: 148 tests passing.
+- Android release APKs: versionCode 27, versionName 1.7.19, verified with `aapt`.
+- iOS IPAs: version 1.7.19, build 26, verified from `Info.plist`.
+- Release asset verification: 118 checks across all 13 primary assets.
+- All primary assets have a `.sha256` sidecar.
+
+## Licensing
+
+VOIDAI is distributed under GPLv2 with the VoidZero attribution retained. See `LICENSE`, `LICENSE-GPL-3.0.txt`, `LICENSING.md`, and `THIRD_PARTY_NOTICES.md`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.19)
+
+---
+
+## v1.7.18 — VOIDAI BOT 1.7.18 — separate APK, IPA, desktop
+
+Published: 2026-12-03
+
+_This release was prepared by an AI agent (OpenHands) on behalf of the repository owner._
+
+# VOIDAI BOT 1.7.18 — separate APK, IPA, and desktop packages
+
+VOIDAI BOT now ships as its own install on every platform, alongside the original VOIDAI app. Both packages use the same Worker, Supabase anon key, PHB persona, 11 modes, and provider routing. No provider key, gate key, Supabase token, keystore, or password file is attached.
+
+## Separate packages
+
+| Platform | VOIDAI | VOIDAI BOT |
+|---|---|---|
+| Android | `com.voidai.app` — `VOID-AI-Odyssey-1.7.18-release.apk` | `com.voidai.bot` — `VOID-AI-BOT-1.7.18-release.apk` |
+| iOS | `com.voidai.app` — `VOID-AI-Odyssey-1.7.18-unsigned.ipa` | `com.voidai.bot` — `VOID-AI-BOT-1.7.18-unsigned.ipa` |
+| Windows/Linux/macOS | `VOIDAI-Desktop-*` | `VOIDAI-BOT-Desktop-*` |
+
+The BOT packages are standalone installs. They can be installed next to the original VOIDAI app and start with BOT mode already enabled. The original app keeps its normal start screen and its existing BOT toggle.
+
+## What is new
+
+### Standalone Android BOT app
+
+- New application module with application ID `com.voidai.bot` and launcher label `VOIDAI BOT`.
+- Reuses the production chat UI, native bridges, Supabase auth, and Worker configuration.
+- Starts at `index.html?bot=1`, so the BOT surface is active on first launch.
+- Same 11 modes, live research, Image Maker, gallery photo vision, voice, Builder/Sim, and Protein Studio.
+- `/research TOPIC` runs a research-mode turn with sources.
+
+### Standalone iOS BOT app
+
+- New Xcode target with bundle ID `com.voidai.bot` and display name `VOIDAI BOT`.
+- Builds a separate unsigned IPA with build number 24.
+- Injects BOT mode at document start, so the standalone app opens in BOT mode.
+- Same gallery-only photo behavior, voice, Supabase auth, and 11 modes.
+
+### Standalone desktop BOT apps
+
+- New `VOIDAI-BOT-Desktop` target for Windows, Linux, and macOS.
+- Starts visible in BOT mode with the BOT session enabled.
+- Keeps the desktop BOT commands: `/image`, `/vision`, `/attach`, `/research`, `/speak`, `/copy`, `/mode`, and `/new`.
+- Uses the same `~/.config/voidai/config.json`; credentials stay in the existing `0600` config.
+
+### Shared fixes
+
+- Mobile BOT mode can be selected by the `?bot=1` query parameter used by the standalone Android app.
+- `/research TOPIC` is now a working mobile shortcut.
+- Desktop is 0.1.6 with SDK 0.6.3.
+- Linux desktop packages are built on Ubuntu 22.04, so they run on glibc 2.35 and newer instead of requiring the newest runner glibc.
+
+## Downloads
+
+- **VOIDAI Android** — `VOID-AI-Odyssey-1.7.18-release.apk`, versionCode 26, signed with the existing release key
+- **VOIDAI BOT Android** — `VOID-AI-BOT-1.7.18-release.apk`, package `com.voidai.bot`, versionCode 26, signed with the same key
+- **VOIDAI iOS** — `VOID-AI-Odyssey-1.7.18-unsigned.ipa`, version 1.7.18, build 25, unsigned
+- **VOIDAI BOT iOS** — `VOID-AI-BOT-1.7.18-unsigned.ipa`, bundle `com.voidai.bot`, version 1.7.18, build 25, unsigned
+- **VOIDAI Desktop** — `VOIDAI-Desktop-windows-x86_64.zip`, `VOIDAI-Desktop-linux-x86_64.tar.gz`, `VOIDAI-Desktop-macos-x86_64.tar.gz`
+- **VOIDAI BOT Desktop** — `VOIDAI-BOT-Desktop-windows-x86_64.zip`, `VOIDAI-BOT-Desktop-linux-x86_64.tar.gz`, `VOIDAI-BOT-Desktop-macos-x86_64.tar.gz`
+- **Python** — `voidai-0.6.3-py3-none-any.whl`, `voidai-0.6.3.tar.gz`
+- **Source** — `VOID-AI-Odyssey-1.7.18-source.zip`
+
+macOS builds are Intel x86_64, ad-hoc signed, and not notarized.
+
+## Unchanged
+
+- Supabase URL, anon key, and memory flow.
+- Cloudflare Worker URL, bindings, gate header, and provider routing.
+- PHB persona and all 11 modes.
+- Gallery-only photo behavior; no live camera.
+- Existing keys, keystore, and passwords remain outside the repository and release assets.
+
+## Verification
+
+- 142 Python tests pass.
+- Both APKs build and sign; package IDs, labels, versions, and BOT start wiring verified.
+- Both IPAs build; bundle IDs, display names, versions, and BOT injection verified.
+- Both desktop apps build for Windows, Linux, and macOS; diagnostics report 0.1.6 / SDK 0.6.3 and 11 BOT modes.
+- Release asset scan is clean.
+- SHA-256 sidecars are attached for every binary and archive.
+
+Built from commit `e1b6460`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.18)
+
+---
+
+## v1.7.17 — VOIDAI BOT 1.7.17 — separate APK, IPA, desktop
+
+Published: 2026-12-03
+
+_This release was prepared by an AI agent (OpenHands) on behalf of the repository owner._
+
+# VOIDAI BOT 1.7.17 — separate APK, IPA, and desktop packages
+
+VOIDAI BOT now ships as its own install on every platform, alongside the original VOIDAI app. Both packages use the same Worker, Supabase anon key, PHB persona, 11 modes, and provider routing. No provider key, gate key, Supabase token, keystore, or password file is attached.
+
+## Separate packages
+
+| Platform | VOIDAI | VOIDAI BOT |
+|---|---|---|
+| Android | `com.voidai.app` — `VOID-AI-Odyssey-1.7.17-release.apk` | `com.voidai.bot` — `VOID-AI-BOT-1.7.17-release.apk` |
+| iOS | `com.voidai.app` — `VOID-AI-Odyssey-1.7.17-unsigned.ipa` | `com.voidai.bot` — `VOID-AI-BOT-1.7.17-unsigned.ipa` |
+| Windows/Linux/macOS | `VOIDAI-Desktop-*` | `VOIDAI-BOT-Desktop-*` |
+
+The BOT packages are standalone installs. They can be installed next to the original VOIDAI app and start with BOT mode already enabled. The original app keeps its normal start screen and its existing BOT toggle.
+
+## What is new
+
+### Standalone Android BOT app
+
+- New application module with application ID `com.voidai.bot` and launcher label `VOIDAI BOT`.
+- Reuses the production chat UI, native bridges, Supabase auth, and Worker configuration.
+- Starts at `index.html?bot=1`, so the BOT surface is active on first launch.
+- Same 11 modes, live research, Image Maker, gallery photo vision, voice, Builder/Sim, and Protein Studio.
+- `/research TOPIC` runs a research-mode turn with sources.
+
+### Standalone iOS BOT app
+
+- New Xcode target with bundle ID `com.voidai.bot` and display name `VOIDAI BOT`.
+- Builds a separate unsigned IPA with build number 24.
+- Injects BOT mode at document start, so the standalone app opens in BOT mode.
+- Same gallery-only photo behavior, voice, Supabase auth, and 11 modes.
+
+### Standalone desktop BOT apps
+
+- New `VOIDAI-BOT-Desktop` target for Windows, Linux, and macOS.
+- Starts visible in BOT mode with the BOT session enabled.
+- Keeps the desktop BOT commands: `/image`, `/vision`, `/attach`, `/research`, `/speak`, `/copy`, `/mode`, and `/new`.
+- Uses the same `~/.config/voidai/config.json`; credentials stay in the existing `0600` config.
+
+### Shared fixes
+
+- Mobile BOT mode can be selected by the `?bot=1` query parameter used by the standalone Android app.
+- `/research TOPIC` is now a working mobile shortcut.
+- Desktop is 0.1.5 with SDK 0.6.2.
+
+## Downloads
+
+- **VOIDAI Android** — `VOID-AI-Odyssey-1.7.17-release.apk`, versionCode 25, signed with the existing release key
+- **VOIDAI BOT Android** — `VOID-AI-BOT-1.7.17-release.apk`, package `com.voidai.bot`, versionCode 25, signed with the same key
+- **VOIDAI iOS** — `VOID-AI-Odyssey-1.7.17-unsigned.ipa`, version 1.7.17, build 24, unsigned
+- **VOIDAI BOT iOS** — `VOID-AI-BOT-1.7.17-unsigned.ipa`, bundle `com.voidai.bot`, version 1.7.17, build 24, unsigned
+- **VOIDAI Desktop** — `VOIDAI-Desktop-windows-x86_64.zip`, `VOIDAI-Desktop-linux-x86_64.tar.gz`, `VOIDAI-Desktop-macos-x86_64.tar.gz`
+- **VOIDAI BOT Desktop** — `VOIDAI-BOT-Desktop-windows-x86_64.zip`, `VOIDAI-BOT-Desktop-linux-x86_64.tar.gz`, `VOIDAI-BOT-Desktop-macos-x86_64.tar.gz`
+- **Python** — `voidai-0.6.2-py3-none-any.whl`, `voidai-0.6.2.tar.gz`
+- **Source** — `VOID-AI-Odyssey-1.7.17-source.zip`
+
+macOS builds are Intel x86_64, ad-hoc signed, and not notarized.
+
+## Unchanged
+
+- Supabase URL, anon key, and memory flow.
+- Cloudflare Worker URL, bindings, gate header, and provider routing.
+- PHB persona and all 11 modes.
+- Gallery-only photo behavior; no live camera.
+- Existing keys, keystore, and passwords remain outside the repository and release assets.
+
+## Verification
+
+- 142 Python tests pass.
+- Both APKs build and sign; package IDs, labels, versions, and BOT start wiring verified.
+- Both IPAs build; bundle IDs, display names, versions, and BOT injection verified.
+- Both desktop apps build for Windows, Linux, and macOS; diagnostics report 0.1.5 / SDK 0.6.2 and 11 BOT modes.
+- Release asset scan is clean.
+- SHA-256 sidecars are attached for every binary and archive.
+
+Built from commit `2f34ccc`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.17)
+
+---
+
+## v1.7.16 — VOIDAI 1.7.16 — BOT toggle, APK, IPA, desktop
+
+Published: 2026-12-03
+
+_This release was prepared by an AI agent (OpenHands) on behalf of the repository owner._
+
+# VOIDAI 1.7.16
+
+VOIDAI BOT is available as a toggle inside the shared Android APK, unsigned iOS IPA, and Windows/Linux/macOS desktop build. This release predates the separate `com.voidai.bot` package; use v1.7.18 or newer for standalone BOT installs. Supabase, the Cloudflare Worker, keys, the PHB persona, and the 11 modes are unchanged.
+
+## What is new
+
+### Android and iOS
+
+- The shared web UI has a persisted **VOIDAI BOT** toggle in the Astra toolbar.
+- BOT mode exposes the existing 11 modes, live research, Image Maker, gallery photo vision, two-way voice, Builder/Sim, and Protein Studio.
+- `/research TOPIC` is now a mobile shortcut for a research-mode turn with sources. The BOT activation message lists commands that work on mobile.
+- BOT activation adds a short capability message only. It does not replace the Worker system prompt or add a new PHB mode.
+
+### Desktop
+
+Desktop 0.1.4 keeps the `VOIDAI BOT` button and BOT commands:
+
+| Command | What it does |
+|---|---|
+| `/help` | Show desktop BOT commands |
+| `/research TEXT` | Research-mode turn with live sources |
+| `/image PROMPT` | Generate an image and save it under the VOIDAI data directory |
+| `/vision PATH [\| PROMPT]` | Analyze a local image |
+| `/attach PATH` | Stage a text or image attachment |
+| `/attachments` / `/detach` | Inspect or clear staged attachments |
+| `/speak [TEXT]` | Speak the text or last reply with local TTS |
+| `/copy [TEXT]` | Copy the text or last reply |
+| `/mode MODE` | Set the BOT mode |
+| `/new` | Start a fresh BOT session |
+
+## Downloads
+
+- **Android** — `VOID-AI-Odyssey-1.7.16-release.apk`, versionCode 24, versionName 1.7.16, signed with the existing release key
+- **iOS** — `VOID-AI-Odyssey-1.7.16-unsigned.ipa`, version 1.7.16, build 23, unsigned
+- **Windows** — `VOIDAI-Desktop-windows-x86_64.zip`
+- **Linux** — `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **macOS Intel** — `VOIDAI-Desktop-macos-x86_64.tar.gz`, ad-hoc signed and not notarized
+- **Python** — `voidai-0.6.1-py3-none-any.whl`, `voidai-0.6.1.tar.gz`
+- **Source** — `VOID-AI-Odyssey-1.7.16-source.zip`
+
+Desktop reports version 0.1.4 with SDK 0.6.1.
+
+## Unchanged
+
+- Supabase URL, anon key, and memory flow.
+- Cloudflare Worker URL, bindings, gate header, and provider routing.
+- All 11 PHB modes and the PHB persona.
+- Gallery-only photo behavior; no live camera.
+- No provider key, gate key, Supabase token, keystore, or password file is attached.
+
+## Verification
+
+- 141 Python tests pass.
+- Android release APK builds, signs, and reports version 1.7.16 / 24.
+- Android and iOS assets contain the BOT toggle and `/research` shortcut.
+- IPA reports version 1.7.16 / build 23.
+- Desktop Linux diagnostics report 0.1.4 / SDK 0.6.1 and 11 BOT modes.
+- Release asset scan is clean.
+- SHA-256 sidecars are attached for every binary and archive.
+
+Built from commit `91f5ce1`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.16)
+
+---
+
+## v1.7.15 — VOIDAI 1.7.15 — BOT toggle, APK, IPA, desktop
+
+Published: 2026-12-03
+
+_This release was prepared by an AI agent (OpenHands) on behalf of the repository owner._
+
+# VOIDAI 1.7.15
+
+VOIDAI BOT is available as a toggle inside the shared Android APK, unsigned iOS IPA, and Windows/Linux/macOS desktop build. This release predates the separate `com.voidai.bot` package; use v1.7.18 or newer for standalone BOT installs. The existing chat, Worker, Supabase, and key configuration is unchanged.
+
+## What is new
+
+### Android and iOS
+
+- The shared web UI now has a **VOIDAI BOT** toggle in the Astra toolbar.
+- The toggle persists across launches, switches the hero/status to BOT, and exposes the existing 11 modes, live research, Image Maker, gallery photo vision, two-way voice, Builder/Sim, and Protein Studio.
+- BOT activation adds a short capability message only. It does not replace the Worker system prompt or add a new PHB mode.
+
+### Desktop
+
+Desktop 0.1.4 keeps the `VOIDAI BOT` button and adds BOT commands:
+
+| Command | What it does |
+|---|---|
+| `/help` | Show desktop BOT commands |
+| `/research TEXT` | Research-mode turn with live sources |
+| `/image PROMPT` | Generate an image and save it under the VOIDAI data directory |
+| `/vision PATH [\| PROMPT]` | Analyze a local image |
+| `/attach PATH` | Stage a text or image attachment |
+| `/attachments` / `/detach` | Inspect or clear staged attachments |
+| `/speak [TEXT]` | Speak the text or last reply with local TTS |
+| `/copy [TEXT]` | Copy the text or last reply |
+| `/mode MODE` | Set the BOT mode |
+| `/new` | Start a fresh BOT session |
+
+## Downloads
+
+- **Android** — `VOID-AI-Odyssey-1.7.15-release.apk`, versionCode 23, versionName 1.7.15, signed with the existing release key
+- **iOS** — `VOID-AI-Odyssey-1.7.15-unsigned.ipa`, version 1.7.15, build 22, unsigned
+- **Windows** — `VOIDAI-Desktop-windows-x86_64.zip`
+- **Linux** — `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **macOS Intel** — `VOIDAI-Desktop-macos-x86_64.tar.gz`, ad-hoc signed and not notarized
+- **Python** — `voidai-0.6.1-py3-none-any.whl`, `voidai-0.6.1.tar.gz`
+- **Source** — `VOID-AI-Odyssey-1.7.15-source.zip`
+
+Desktop reports version 0.1.4 with SDK 0.6.1.
+
+## Unchanged
+
+- Supabase URL, anon key, and memory flow.
+- Cloudflare Worker URL, bindings, gate header, and provider routing.
+- All 11 PHB modes and the PHB persona.
+- Existing camera/gallery behavior: gallery photo only, no live camera.
+- No provider key, gate key, Supabase token, keystore, or password file is attached.
+
+## Verification
+
+- 141 Python tests pass.
+- Android release APK builds, signs, and reports version 1.7.15 / 23.
+- Android and iOS assets contain the BOT toggle.
+- IPA reports version 1.7.15 / build 22.
+- Desktop Linux diagnostics report 0.1.4 / SDK 0.6.1 and 11 BOT modes.
+- Release asset scan is clean.
+- SHA-256 sidecars are attached for every binary and archive.
+
+Built from commit `3ddaf77`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.15)
+
+---
+
+## v1.7.14 — VOIDAI 1.7.14 — VOIDAI BOT CLI + APK, IPA, desktop
+
+Published: 2026-12-03
+
+_This release was prepared by an AI agent (OpenHands) on behalf of the repository owner._
+
+# VOIDAI 1.7.14
+
+This release ships the Android APK, unsigned iOS IPA, all three desktop builds, the VOIDAI BOT CLI, and the Python package in one place.
+
+## VOIDAI BOT CLI
+
+`voidai-bot` is now a first-class terminal client, with `voidai bot` kept as an alias.
+
+- All 11 PHB modes: `fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`, `github`, `predict`, `protein`, `builder`
+- Live research with source output
+- Image generation: `flux`, `turbo`, `kontext`
+- Image vision
+- Text and image attachments, including `@path`
+- Persistent sessions, Markdown export/share, clipboard copy
+- `/retry`, `/undo`, `/history`, `/sources`, `/stats`
+- Custom instructions, model switching, and mode switching
+- Local TTS and local Whisper dictation through `local-media/stt_server.py`
+- Safe attachment rules: credential files are refused, known secrets are redacted, sessions and exports are written with mode 0600
+
+```sh
+python3 -m pip install -e .
+voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev --gate-key "$VOIDAI_WORKER_KEY"
+voidai-bot
+```
+
+See [docs/BOT.md](https://github.com/jvoidial/void-ai-apk/blob/main/docs/BOT.md).
+
+## Mobile and desktop
+
+- **Android** — `VOID-AI-Odyssey-1.7.14-release.apk`, versionCode 22, versionName 1.7.14, signed with the release key
+- **iOS** — `VOID-AI-Odyssey-1.7.14-unsigned.ipa`, version 1.7.14, unsigned for self-signing
+- **Windows** — `VOIDAI-Desktop-windows-x86_64.zip`
+- **Linux** — `VOIDAI-Desktop-linux-x86_64.tar.gz`
+- **macOS Intel** — `VOIDAI-Desktop-macos-x86_64.tar.gz`, ad-hoc signed and not notarized
+
+Desktop builds report desktop version 0.1.3 and SDK version 0.6.0.
+
+## Python package
+
+- `voidai-0.6.0-py3-none-any.whl`
+- `voidai-0.6.0.tar.gz`
+
+## Integrity and security
+
+- Every binary and archive has a `.sha256` sidecar.
+- APK and IPA asset scanning found no provider credential patterns.
+- The Worker `X-VOID-KEY`, Supabase URL/token flow, and Cloudflare bindings are unchanged.
+- No gate key, Supabase token, provider key, keystore, or password file is attached.
+
+## Verification
+
+- 139 Python tests pass.
+- Android release build and release-key signing verified.
+- IPA version metadata verified as 1.7.14.
+- Desktop Linux binary diagnostics verified as desktop 0.1.3 / SDK 0.6.0.
+- Release asset scan: clean.
+
+Built from commit `1c8ae44`.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.14)
+
+---
+
+## desktop-v0.1.2 — VOIDAI Desktop 0.1.2 — transport hardening + all 11 modes
+
+Published: 2026-12-03
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+> **Superseded:** desktop 0.1.3 is included in [VOIDAI 1.7.14](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.14) with the current Linux, Windows, and macOS builds.
+
+This release was prepared by an AI agent (OpenHands) on behalf of the repository owner.
+
+VOIDAI Desktop 0.1.2 is the security-hardened build of the Windows/Linux/macOS tray client and VOIDAI BOT.
+
+## Security hardening
+
+- Remote SDK and model URLs now require HTTPS. Plain HTTP is accepted only for loopback hosts such as `localhost` and `127.0.0.1`.
+- Absolute request URLs must match the configured origin. This prevents the Worker gate key or Supabase token from being sent to an arbitrary host.
+- HTTP redirects are refused so `X-VOID-KEY` and `Authorization` cannot be forwarded to a new origin.
+- `VoidBot` sanitizes `user_id` before it reaches the Worker and enforces input, turn, and history-size caps.
+- `voidai image --image-model` is restricted to the mobile image model set.
+- No Supabase URL, Worker URL, gate key, Supabase token, or provider key was changed, copied, or bundled. Keys remain in the existing user config or environment.
+
+## Model parity with the APK and IPA
+
+- `VOIDAI BOT` now exposes all 11 PHB modes: `fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`, `github`, `predict`, `protein`, and `builder`.
+- Added a shared model catalog covering the 11 modes, the `flux`, `turbo`, and `kontext` image models, and the Worker routing, fallback, consensus, and vision model names.
+- `voidai models [--json]` prints the catalog.
+- Desktop diagnostics include the same catalog.
+
+## Transport verification
+
+Hybrid post-quantum TLS remains verified on the Worker and Supabase:
+
+```text
+TLS 1.3, certificate verified, X25519MLKEM768 negotiated
+```
+
+This is transport confidentiality. It is not application-level PQ encryption and not Dilithium/ML-DSA TLS authentication.
+
+## Assets
+
+The desktop workflow attaches Windows x86_64, Linux x86_64, and macOS Intel archives with SHA-256 sidecars. The source workflow attaches the source ZIP.
+
+macOS is unsigned and ad-hoc signed. Windows is unsigned and may show SmartScreen on first launch. For macOS, right-click the app and choose Open, or run `xattr -dr com.apple.quarantine VOIDAI-Desktop.app`.
+
+Full desktop and bot release gates are documented in `docs/DESKTOP_BOT_RELEASE.md`. The Tauri shell, plugin sandbox, voice pipeline, signed updater, and encrypted sync are future work, not part of this build.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2)
+
+---
+
+## desktop-v0.1.1 — VOIDAI Desktop 0.1.1
+
+Published: 2026-12-03
+
+This release was prepared by an AI agent (OpenHands) on behalf of the repository owner.
+
+VOIDAI Desktop 0.1.1 adds an Intel macOS build and the Grok-like VOIDAI BOT.
+
+> **Superseded by [VOIDAI Desktop 0.1.2](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2).** These 0.1.1 archives predate the transport-hardening and 11-mode model-parity changes.
+
+- VOIDAI BOT starts in fast conversational chat. Choose research in Settings for live research with sources.
+- The mode selector stays in sync with the bot toggle.
+- Defaults to the same Worker endpoint as the mobile APK and IPA. Add the gate key in Settings or with `voidai auth login`.
+- macOS Intel .app, Windows x86_64, and Linux x86_64 archives.
+- Cursor and multi-monitor window placement fixes.
+- Bundled GPL-2.0-or-later licensing and third-party notices.
+- Source ZIP: `VOIDAI-Desktop-0.1.1-source.zip`.
+
+macOS is unsigned and ad-hoc signed. Windows is unsigned and may show SmartScreen on first launch. For macOS, right-click the app and choose Open, or run: `xattr -dr com.apple.quarantine VOIDAI-Desktop.app`
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1)
+
+---
+
+## desktop-v0.1.0 — VOIDAI Desktop 0.1.0
+
+Published: 2026-12-03
+
+This release was prepared by an AI agent (OpenHands) on behalf of the VOIDAI maintainer.
+
+VOIDAI Desktop 0.1.0 is the first Windows/Linux tray client for the existing VOIDAI Worker and PHB modes.
+
+- Windows and Linux standalone executables
+- Tray icon with summon/new chat/settings/quit
+- Global hotkey, default Ctrl+Shift+Space
+- All 11 PHB modes
+- BOT toggle for live research with sources
+- Uses the existing 0600 config; no provider keys are bundled
+- SHA-256 sidecars for both archives
+
+This is a pre-release and does not replace the Android APK or iOS IPA. The desktop app does not implement post-quantum cryptography; see docs/PQC.md for the vetted-library plan.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.0)
+
+---
+
+## v1.7.13 — VOIDAI 1.7.13
+
+Published: 2026-12-03
+
+> **Superseded:** download [VOIDAI 1.7.14](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.14) for the VOIDAI BOT CLI and current APK, IPA, desktop, and Python assets.
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.7.13 is the synchronized mobile, desktop, and source release.
+
+> **Desktop update (2026-11-24):** The desktop 0.1.1 archives in this release predate the transport-hardening and 11-mode model-parity work. Use [VOIDAI Desktop 0.1.2](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.2) for the current build. No Worker, Supabase, gate-key, or provider-key configuration changed.
+
+## Mobile
+
+- **APK:** `VOID-AI-Odyssey-1.7.13-release.apk`, versionCode 21, versionName 1.7.13, signed with the same certificate as 1.7.12.
+- **iOS IPA:** `VOID-AI-Odyssey-1.7.13-unsigned.ipa`, version 1.7.13 (21), bundle `com.voidai.app`. It remains unsigned and must be signed before installing on a stock device.
+- Both bundles embed the same mobile server configuration used by the 1.7.13 source:
+  - Worker: `https://void-ai-proxy.jacoboliverrevellangel.workers.dev`
+  - Supabase: `https://wtyksmoqeehmbcqwedkc.supabase.co`
+- GrapheneOS/de-Googled Android: no Google Play Services, Firebase, SafetyNet, or Play Integrity. Permissions are INTERNET, ACCESS_NETWORK_STATE, and RECORD_AUDIO. Camera is not requested; photo input is gallery-only.
+
+## Desktop
+
+- **VOIDAI Desktop 0.1.1:** [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/desktop-v0.1.1)
+- Windows, Linux, and macOS archives are attached to this release and to the dedicated desktop release, each with a SHA-256 sidecar.
+- `VOIDAI BOT` is a Grok-like conversational session with persistent history and a `fast` default. Set the bot mode to `research` for live research with sources.
+- The desktop client defaults to the same Worker as the mobile apps. Add the gate key in Settings, or run `voidai auth login`.
+
+## Source and SDK
+
+- **Source ZIP:** `VOID-AI-Odyssey-1.7.13-source.zip` includes the mobile apps, desktop client, Worker, backend, tests, and licensing notices.
+- **Python SDK 0.5.1:** `voidai-0.5.1-py3-none-any.whl` and `voidai-0.5.1.tar.gz`. Install with `pip install voidai-0.5.1-py3-none-any.whl`.
+- CLI: `voidai --worker-url ... --gate-key ...` and `voidai --health`.
+
+## Licensing
+
+- Source is GPL-2.0-or-later. The combined Android binary is GPL-3.0-or-later because it links Apache-2.0 libraries.
+- License and third-party notices are bundled in the APK and IPA assets and included in the source ZIP.
+
+Verify checksums before installing.
+
+## Build artifacts
+
+- [Build APK workflow](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml)
+- [Build unsigned iOS IPA workflow](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml)
+- [Build desktop workflow](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml)
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.13)
+
+---
+
+## v1.7.12 — VOIDAI 1.7.12 - memory sync authentication fix
+
+Published: 2026-11-28
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.12 — memory sync authentication fix
+
+### Root cause
+
+The Worker sent the Supabase anon key on memory and conversation-archive requests. The current Row Level Security policies require an authenticated user, so those requests were rejected.
+
+### Fix
+
+- The Worker now validates `Authorization: Bearer <supabase access token>` with Supabase `/auth/v1/user`.
+- Validated requests use the signed-in user's token for PostgREST, so the existing RLS policies work without changes.
+- Conversation archives are stored under the user's own `user_id` with a reserved `conversation:` kind prefix.
+- Signed-out chat still works. Memory and cross-device archives stay off for guests.
+- Android exposes the session token to the WebView. iOS injects the token and refreshes it before expiry.
+- All app-to-Worker calls send the token. The existing `X-VOID-KEY`, Supabase keys, and Cloudflare configuration are unchanged.
+- Existing long-context limits and defensive 204/empty-body handling are preserved.
+
+### Supabase
+
+No SQL, policy migration, or rollback is required. Apply nothing from the earlier archive-exception draft. The current RLS policy is correct for this build.
+
+### Worker
+
+- Cloudflare Worker `void-ai-proxy` is live on 3.6.3.
+- `/health` returns HTTP 200 with status `ok`.
+- Signed-out save returns 401. Signed-out conversation list returns an empty guest list.
+- Chat returns 200. CORS allows `Authorization`.
+- Existing Worker secrets and the AI binding were preserved.
+
+### Verification
+
+- 72 Python tests pass.
+- Worker and inline JavaScript pass `node --check`.
+- Build APK, unsigned iOS IPA, and Security scan are green on commit `199f531`.
+- Android APK: versionCode 20 / versionName 1.7.12.
+- iOS IPA: build 20 / version 1.7.12.
+- Signed APK certificate SHA-256 matches the 1.7.11 release certificate, so it updates in place: `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`.
+- The bundled `index.html` in both artifacts contains the token-header and native-token bridge paths.
+
+### Artifacts
+
+- `VOID-AI-Odyssey-1.7.12-release.apk` — signed release APK
+- `VOID-AI-Odyssey-1.7.12-unsigned.ipa` — unsigned iOS IPA
+- SHA-256 sidecars for both
+
+### Upgrade note
+
+Install the 1.7.12 APK over 1.7.11. Sign in again if the app asks. One archive row written under the old `:conversation_archive` namespace is not shown; all other existing user rows remain readable.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.12)
+
+---
+
+## v1.7.11 — VOIDAI 1.7.11 - 502 and sign-in fixes
+
+Published: 2026-11-28
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.11 — 502 and sign-in fixes
+
+### HTTP 502 / empty replies
+
+- The Worker retries an empty or 502 provider result through the full fallback chain: Groq, OpenRouter, Gemini, then Workers AI.
+- Research mode keeps its searched sources when it falls back to another provider.
+- The app retries the selected mode, then the stable fast route, then a compact 12-turn / 4096-token request.
+- The final error message now says what was tried and asks for a retry or a shorter message.
+
+### Sign-in
+
+- Android waits up to 1.8 seconds after the PKCE callback for the Supabase session, with a 15-second deeplink timeout.
+- iOS surfaces the provider's real error text, retries transient token-exchange failures once, and uses a 30-second timeout.
+- iOS can sign in with a stable user id when GitHub hides the email address.
+- Sign-in errors include actionable guidance for Supabase GitHub provider and redirect URL configuration.
+
+### Research mode
+
+- Research sources returned by the Worker are rendered under the answer as a Sources list.
+- Source links are restricted to http/https and deduplicated.
+
+### Vortex
+
+- `/vortex`, `/godcode`, and `/codex` are aliases for the same deterministic packet, with no timestamp or version field.
+- Synthetic nearest scores are reported accurately.
+
+## Worker 3.6.3
+
+- Cloudflare Worker `void-ai-proxy` is live on 3.6.3.
+- `/health` returns HTTP 200 with status `ok`.
+- Chat still works for signed-out users.
+- Authenticated Supabase requests now use the signed-in user's JWT instead of the anon key, so the current RLS policies work for memory and conversation archives.
+- No Supabase policy or key changes are needed.
+
+## Note on memory sync
+
+The 1.7.11 APK and IPA assets in this release were built before the Supabase JWT memory-auth change. Chat works normally. Cross-device memory stays off for this build. A 1.7.12 build is on `main` with the native token bridge and CI-green artifacts; the signed release is pending the release signing key.
+
+## Verification
+
+- 72 Python tests pass.
+- Worker and inline JavaScript pass `node --check`.
+- Android debug APK: versionCode 20 / versionName 1.7.12.
+- Build APK, unsigned iOS IPA, and Security scan are green on commit `8fe3dbe`.
+- `app-debug.apk` contains the `voidaiWorkerHeaders` and `voidaiAccessToken` bridge paths.
+- Secret scan: no credential-shaped strings in tracked files.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.11-release.apk`
+- `VOID-AI-Odyssey-1.7.11-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.11)
+
+---
+
+## v1.7.10 — VOIDAI 1.7.10 - vortex fixes
+
+Published: 2026-11-28
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.10 — vortex fixes
+
+Follow-up fixes after the PHB God-Code Vortex integration.
+
+- `/vortex`, `/godcode`, and `/codex` now require an explicit slash or `@` prefix. A natural question about codex no longer gets hijacked into a symbolic packet.
+- Natural phrases such as “show the vortex state” still map to `/vortex`.
+- Synthetic codex output now reports the real nearest score, not a false 7/7.
+- Automatic symbolic context is limited to vortex-specific terms. Generic uses of “portal”, “veil”, “coherence”, or “stability” no longer trigger it.
+- App local fallback and Worker output now agree on nearest-score reporting.
+- Worker version 3.6.1.
+
+## Verification
+
+- 71 Python tests pass.
+- All inline JavaScript blocks pass `node --check`.
+- Worker `worker.js` passes `node --check`.
+- Secret guard reports no credential-shaped strings.
+- Android APK is versionCode 18 / versionName 1.7.10.
+- iOS unsigned IPA is build 18 / version 1.7.10.
+- Build APK, iOS IPA, and Security scan are green on commit 565a8af.
+
+## Deployment note
+
+The live Worker remains 3.5.2 until `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` are configured and the Deploy Worker workflow is run.
+The app Vortex command works now through its local fallback.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.10-release.apk`
+- `VOID-AI-Odyssey-1.7.10-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.10)
+
+---
+
+## v1.7.9 — VOIDAI 1.7.9 - PHB God-Code Vortex
+
+Published: 2026-11-28
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.9 — PHB God-Code Vortex
+
+Adds the sandboxed symbolic God-Code Vortex layer to VOIDAI.
+
+- `/vortex`, `/godcode`, and `/codex` show a deterministic packet with coherence, stability, the seven-symbol codex, portal, veil, energy, and evolution.
+- Natural questions about the vortex, codex, vitruvian threshold, golden ratio, portal, or veil get a compact symbolic system-context block.
+- The app has a local offline fallback, so the command still works if the Worker `/vortex` route is not deployed yet.
+- Python CLI: `@vortex`, `@godcode`, and `@codex`.
+- Worker: `/vortex` endpoint, `/brain` vortex state, `/capabilities` metadata, and Worker version 3.6.0.
+
+Security review of `jvoidial/phb-godcode-vortex`:
+
+- Only the pure symbolic engine was ported.
+- Excluded: installer, P2P socket listener/sender, shell orchestration, CORS HTTP server, file-writing feed generator, logs, token/ecosystem data, and the Azure deployment workflow.
+- The port has no network, subprocess, eval, exec, shell, or file-write calls.
+- Step, attempt, and output sizes are bounded.
+- All results are labeled symbolic geometry, not a physical, neurological, medical, or consciousness measurement.
+- The tracked-file secret guard reports no credential-shaped strings.
+
+## Verification
+
+- 71 Python tests pass.
+- All inline JavaScript blocks pass `node --check`.
+- Worker `worker.js` passes `node --check`.
+- Android lint has 0 errors; existing warnings only.
+- Android APK is versionCode 17 / versionName 1.7.9.
+- iOS unsigned IPA is build 17 / version 1.7.9.
+- Build APK, iOS IPA, and Security scan are green on commit 977dba1.
+
+## Deployment note
+
+The live Worker is still 3.5.2. The `Deploy Worker` workflow requires
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+The app command works without that deployment through its local fallback.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.9-release.apk`
+- `VOID-AI-Odyssey-1.7.9-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.9)
+
+---
+
+## v1.7.8 — VOIDAI 1.7.8 - predict retry
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.8
+
+PREDICT mode no longer surfaces a bare 502 on the first empty provider reply.
+
+- Retries 502, 503, 429, 204, 205, timeout, and empty-upstream replies three times with a short delay.
+- Then retries the same prompt on the stable Groq route.
+- Shows the Worker's provider detail in the error instead of only `HTTP 502`.
+- Adds a clear hint to retry or switch to FAST mode if every provider is empty.
+- Worker source 3.5.3 adds a Workers AI fallback for PREDICT and PROTEIN.
+
+### Deployment note
+
+The Worker code is in the repository, but the live Worker is still 3.5.2.
+The `Deploy Worker` workflow failed because `CLOUDFLARE_API_TOKEN` is not
+configured in the repository. Add that secret and `CLOUDFLARE_ACCOUNT_ID`, then
+run the workflow, or deploy with `wrangler deploy` from `cloudflare-worker/`.
+
+## Verification
+
+- 69 Python tests pass.
+- 12/12 inline JavaScript blocks pass `node --check`.
+- Live PREDICT requests returned HTTP 200 on three direct tests.
+- Android APK signed as versionCode 16 / versionName 1.7.8.
+- iOS unsigned IPA is build 16 / version 1.7.8.
+- Security scan, Build APK, and iOS workflows are green on commit 60c0fd2.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.8-release.apk`
+- `VOID-AI-Odyssey-1.7.8-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.8)
+
+---
+
+## v1.7.7 — VOIDAI 1.7.7 - built-in listening
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.7
+
+Listening is now built into the VOICE / LISTEN toggle. No Whisper URL or local
+server is needed for the normal path.
+
+- Android uses the system `SpeechRecognizer`.
+- iOS uses `SFSpeechRecognizer` with an `AVAudioEngine` tap.
+- Tap VOICE or LISTEN, speak, and partial text appears in the composer.
+- In hands-free mode the final transcript sends automatically, the reply is
+  spoken with native TTS, then listening resumes.
+- Microphone permission is requested once and remembered by the OS.
+- The Whisper URL remains an optional fallback for recorded-audio uploads.
+- No Supabase, Worker, Cloudflare, or key changes.
+
+## Verification
+
+- 68 Python tests pass.
+- 12/12 inline JavaScript blocks pass `node --check`.
+- Android APK signed and verified as versionCode 15 / versionName 1.7.7.
+- iOS unsigned IPA verified as build 15 / version 1.7.7.
+- Security scan, Build APK, and iOS workflows are green on commit 962508f.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.7-release.apk`
+- `VOID-AI-Odyssey-1.7.7-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.7)
+
+---
+
+## v1.7.6 — VOIDAI 1.7.6 - iOS Whisper mic permission
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.6
+
+Fixes the last permission gap in the optional Whisper listening mode.
+
+- iOS WKWebView now grants microphone capture for the local `index.html` page.
+  Without this, `getUserMedia` was denied even after the system microphone
+  permission prompt, so recorded audio never reached Whisper.
+- Camera capture is still denied; gallery photo selection is unchanged.
+- This is the same Whisper feature from 1.7.5: record a clip, auto-stop after
+  silence, POST it to `/listen`, and put the transcript in the composer or
+  send it in hands-free mode.
+
+## Setup reminder
+
+```
+pip install -r local-media/requirements-stt.txt
+sudo apt install ffmpeg
+python local-media/stt_server.py
+```
+
+In the app: **TOOLS -> AI VOICE -> Whisper URL**:
+`http://<computer-lan-ip>:8002/listen`, then **SAVE LISTEN URL**.
+
+For a remote phone, use an HTTPS tunnel:
+```
+cloudflared tunnel --url http://localhost:8002
+```
+and paste `https://<tunnel-host>/listen`.
+
+## Verification
+
+- 68 Python tests pass.
+- 12/12 inline JavaScript blocks pass `node --check`.
+- Android APK signed and verified as versionCode 14 / versionName 1.7.6.
+- iOS unsigned IPA verified as build 14 / version 1.7.6.
+- Security scan, Build APK, and iOS workflows are green on commit 9a93190.
+
+## Artifacts
+
+- `VOID-AI-Odyssey-1.7.6-release.apk`
+- `VOID-AI-Odyssey-1.7.6-unsigned.ipa`
+- SHA-256 files for both
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.6)
+
+---
+
+## v1.7.5 — VOIDAI 1.7.5 - native voice + Whisper listening
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.5
+
+Voice output now uses the phone's native TTS engine, and listening can optionally use a local Whisper service.
+
+### Fixed: silent voice replies
+- Android uses a native `TextToSpeech` bridge instead of depending only on Web Speech, which is often silent inside a WebView.
+- iOS uses `AVSpeechSynthesizer` with a spoken-audio session and speaker output.
+- Both pick a young female English system voice, then fall back to Web Speech if native TTS is unavailable.
+- Native completion callbacks resume voice mode after a reply.
+- Auto-speak remains ON by default for new installs.
+
+### Added: optional Whisper listening
+- `TOOLS -> AI VOICE` now has a **Whisper URL** field and **SAVE LISTEN URL** button.
+- With a URL set, VOICE/LISTEN records a short clip, auto-stops after silence, uploads it, and places the transcript in the composer.
+- In hands-free mode the transcript is sent automatically.
+- Empty URL keeps the existing device speech recognition.
+- The repo now includes `local-media/stt_server.py`, a dependency-free HTTP server for Whisper `tiny` on port 8002, plus a Dockerfile and setup guide.
+- Private-LAN HTTP endpoints are allowed; HTTPS is recommended for remote use.
+
+### Setup
+```
+pip install -r local-media/requirements-stt.txt
+sudo apt install ffmpeg
+python local-media/stt_server.py
+```
+Then set the app URL to `http://<computer-lan-ip>:8002/listen` and save.
+
+For a phone outside the LAN, expose the service with HTTPS:
+```
+cloudflared tunnel --url http://localhost:8002
+```
+and use `https://<tunnel-host>/listen`.
+
+### Verification
+- 68 Python tests pass.
+- 12/12 inline JavaScript blocks pass `node --check`.
+- Local STT server health and error paths tested.
+- Android APK builds and is signed with the existing release certificate.
+- iOS unsigned IPA builds on the GitHub Actions macOS runner.
+- Security scan, Build APK, and iOS workflows are green on commit b28668d.
+
+### Artifacts
+- `VOID-AI-Odyssey-1.7.5-release.apk` - signed Android APK, versionCode 13
+- `VOID-AI-Odyssey-1.7.5-unsigned.ipa` - unsigned iOS IPA, build 13
+- SHA-256 files for both artifacts
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.5)
+
+---
+
+## v1.7.4 — VOIDAI 1.7.4 - young female auto-speak
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.4
+
+Voice replies are now on by default and prefer a young female English voice.
+
+- New installs auto-speak assistant replies. Existing users keep their saved AUTO-SPEAK setting.
+- Auto voice selection prefers young female English system voices, including Samantha, Aria, Jenny, Ava, Emma, Olivia, Karen, and Google US English.
+- Known male voice names are skipped when a female alternative exists.
+- Auto speech uses pitch 1.12 and rate 1.03 for a younger delivery. Choosing a specific voice keeps natural pitch.
+- The voice picker now shows `VOICE: AUTO (FEMALE)`.
+- Version 1.7.4, versionCode 12.
+
+The voice is still the system WebView voice. "20-year-old" is approximated by voice choice, pitch, and speed; a real age-specific voice needs a hosted neural TTS model.
+
+## Verification
+
+- 66 Python tests pass.
+- 12/12 inline JavaScript blocks pass node --check.
+- Android release build signed with the existing release certificate.
+- iOS unsigned IPA built by the GitHub Actions macOS job.
+- Security scan, Build APK, and iOS IPA workflows are green on commit 21040b4.
+
+## Artifacts
+
+- VOID-AI-Odyssey-1.7.4-release.apk - signed Android APK
+- VOID-AI-Odyssey-1.7.4-unsigned.ipa - unsigned iOS IPA
+- SHA-256 files for both artifacts
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.4)
+
+---
+
+## v1.7.3 — VOIDAI 1.7.3 - builder prompts in 3D, 4D, and 5D
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.3
+
+Builder prompts now drive the preview in 3D, 4D, and 5D.
+
+- A concrete prompt such as "build a human" is sent to the builder model instead of silently loading a generic tesseract or penteract.
+- Switching 3D, 4D, or 5D regenerates the same prompt at the selected dimension.
+- SIM LAB routes object prompts into the AI builder at the selected dimension; its 3D BUILD button carries the prompt and dimension across.
+- `/build` is now an alias for `/builder`.
+- Version 1.7.3, versionCode 11.
+
+## Verification
+
+- 65 Python tests pass.
+- 12/12 inline JavaScript blocks pass node --check.
+- Android release build signed with the existing release certificate.
+- iOS unsigned IPA built by the GitHub Actions macOS job.
+- Security scan, Build APK, and iOS IPA workflows are green on commit 0a7ae69.
+
+## Artifacts
+
+- VOID-AI-Odyssey-1.7.3-release.apk - signed Android APK
+- VOID-AI-Odyssey-1.7.3-unsigned.ipa - unsigned iOS IPA
+- SHA-256 files for both artifacts
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.3)
+
+---
+
+## v1.7.2 — VOIDAI 1.7.2 - gallery-only photos and voice
+
+Published: 2026-11-25
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+## VOIDAI 1.7.2
+
+Gallery-only photo capture. No live camera, no live video, and no screen share.
+
+- Photos are chosen from the system gallery only.
+- Android CAMERA permission removed; WebView video capture denied.
+- iOS uses PHPicker only; camera picker and NSCameraUsageDescription removed.
+- /live, /astra, /photo, /camera, and /look open the gallery.
+- Voice mode, listening, auto-speak, PHB persona, 11 modes, Supabase, Cloudflare Worker, and server-side keys are unchanged.
+
+## Verification
+
+- 63 Python tests pass.
+- 12/12 inline JavaScript blocks pass node --check.
+- Android release build signed with the existing release certificate.
+- iOS unsigned IPA built by the GitHub Actions macOS job.
+- Security scan and both build workflows are green on the tagged commit.
+
+## Artifacts
+
+- VOID-AI-Odyssey-1.7.2-release.apk - signed Android APK
+- VOID-AI-Odyssey-1.7.2-unsigned.ipa - unsigned iOS IPA
+- SHA-256 files for both artifacts
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.2)
+
+---
+
+## v1.5.0 — VOIDAI 1.5 — security hardening
+
+Published: 2026-11-25
+
+> **Android install fix:** The APK was re-signed with the project release certificate (SHA-256 `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`).
+
+This release was created by an AI agent (OpenHands) on behalf of jvoidial.
+
+# VOIDAI 1.5 security/hardening release
+
+APK and IPA built from `0c5f218`; Worker `3.4.2`.
+
+## Fixed
+- Android WebView no longer allows a remote/data page to inherit the native JavaScript bridge; remote links open in the system browser.
+- Disabled `allowUniversalAccessFromFileURLs` and `allowFileAccessFromFileURLs`.
+- Android backup disabled so auth tokens and chats are not included in ADB/cloud backups.
+- Android OAuth callback no longer imports tokens directly from the URL; Supabase SDK PKCE/state validation is authoritative, and the SDK flow is explicitly set to PKCE (its default is ATT/IMPLICIT).
+- Android upload bridge now limits size and strips path components from storage object names.
+- iOS requires an exact OAuth `state` match and a PKCE `code`; implicit token import was removed.
+- iOS blocks remote/data/blob navigation so the WKWebView bridge is never exposed to an untrusted page.
+- Worker no longer falls back to a hard-coded personal identity; missing user IDs resolve to `guest`.
+- Worker JSON responses now send `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- Python HTTP servers reject untrusted client-supplied LLM base URLs and refuse non-loopback binds without an API token.
+- KaTeX/highlight.js CDN assets are pinned with SHA-384 subresource integrity.
+
+- WebGL builder: AI scene extraction now drops leading/trailing prose and invalid trailing lines, and syntax-checks code before sandbox execution.
+
+- Builder: prompt and AI BUILD now resolve 3D/4D/5D explicitly; 4D/5D use the local mathematical projection templates so the DIM button, template, and preview stay in sync.
+
+- GPT sync: Worker reports all 11 modes and the builder mode instruction is present.
+- Builder: strips model-added ES-module imports and scene/camera/renderer redeclarations before sandbox execution; 3D/4D/5D resolution stays tied to the prompt.
+- Image Maker now honors model/size/seed when the provider supports them, falls back to FLUX 1024×1024 when Pollinations is rate-limited or rejects a model, and shows the actual provider, model, size, seed, and fallback reason.
+
+## Verification
+- pytest: 58 passed.
+- Security scan: passed; no credential-shaped strings in tracked files.
+- Build APK: success; versionCode 6 / versionName 1.5.
+- Build unsigned iOS IPA: success; version 1.5 (6), `com.voidai.app`.
+- Worker `/health`: 3.4.1; all protected routes return 401 without `X-VOID-KEY`; chat returns 200 with the key.
+- Worker secrets preserved: AI, GITHUB_TOKEN, GROQ_API_KEY, OPENROUTER_API_KEY, SUPABASE_ANON_KEY, SUPABASE_URL, VOIDAI.
+
+## Install notes
+- `VOIDAI-1.5-debug.apk` is a debug-signed APK, not a Play Store release.
+- `VOIDAI-1.5-unsigned.ipa` is unsigned and must be signed with your Apple developer identity before installation.
+
+## Open risk (requires Supabase dashboard access)
+- The Supabase `anon` key can read `voidai_reflections` rows across users (RLS is not restricting reads). This was left unchanged because the task said to leave Supabase configuration as is. Restrict the tables with RLS and use a server-side service role key in the Worker, or route memory through an authenticated endpoint.
+- The Worker still uses the shipped app key (`X-VOID-KEY`) as its API gate. It is extractable from any APK/IPA, so rate limiting and provider quotas remain the main abuse controls.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.5.0)
+
+---

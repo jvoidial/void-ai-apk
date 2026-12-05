@@ -192,3 +192,20 @@ call the Worker or Supabase. See [QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
 - `health()` is Worker-only; OpenAI-compatible servers have no standard health
   endpoint.
 - The CLI config file is written with mode `0600`.
+
+
+## PHB brain and Vortex
+
+The Worker exposes the live PHB state and the symbolic Vortex packet:
+
+```python
+brain = client.worker.brain()
+print(brain["resonance"]["signal"])
+print(brain["layers"])
+
+vortex = client.worker.vortex(seed="smoke-phb", steps=24, attempts=4)
+print(vortex["vortex"]["portal"])
+```
+
+These are symbolic control and visualization states. They are not sentience,
+physical energy, quantum states, or medical measurements.

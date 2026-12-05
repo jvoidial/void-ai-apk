@@ -33,7 +33,7 @@ precedence over the file.
 | Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
 | Config | `config`, `auth` | Manage the user config and Worker credentials |
 | Generate | `gen mode`, `gen client`, `models` | List the 11 PHB modes, image models, routing, or write a client file |
-| Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
+| Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose`, `brain`, `vortex` | Talk to the Worker or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Quantum | `quantum`, `pqc` | Local circuits, BB84, QAOA, ML-DSA-65, ML-KEM-768 |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
@@ -139,6 +139,8 @@ and the Worker routing/fallback/vision model names. It never prints keys.
 voidai health
 voidai capabilities
 voidai diagnose
+voidai brain
+voidai vortex --seed smoke-phb
 voidai api /capabilities
 voidai api /conversations/list --method POST --data '{}'
 voidai conversations list --json
@@ -178,7 +180,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.19 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.20 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
