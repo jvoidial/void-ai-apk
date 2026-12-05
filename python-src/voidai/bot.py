@@ -18,6 +18,7 @@ from . import config, consciousness, nora, phb
 DEFAULT_BOT_MODE = "research"
 BOT_MODES = tuple(phb.MODES)
 MAX_INPUT_CHARS = 32000
+MAX_PROMPT_CHARS = MAX_INPUT_CHARS + 12000
 MAX_HISTORY_CHARS = 64000
 MAX_TURNS = 64
 MAX_ATTACHMENTS = 8
@@ -184,27 +185,30 @@ class VoidBot:
     def _compose_prompt(self, text, attachments, mode=None):
         system_block = ""
         selected_mode = mode or self.mode
+        phb_state = phb.nudge(phb.load_state(self.user_id), text)
+        phb.save_state(phb_state, self.user_id)
+        system_block += "[PHB SYSTEM]\n%s\n\n" % phb.system_prompt(selected_mode, state=phb_state)
         workspace = consciousness.cycle(
             text, user=self.user_id, mode=selected_mode,
-            phb_state=phb.load_state(self.user_id), nora_state=nora.load(self.user_id),
+            phb_state=phb_state, nora_state=nora.load(self.user_id),
         )
-        workspace_context = consciousness.context(user=self.user_id, mode=selected_mode, snapshot=workspace)
+        workspace_context = consciousness.continuity_note(self.user_id, snapshot=workspace)
         if workspace_context:
-            system_block += "[SYMBOLIC WORKSPACE]\n%s\n\n" % workspace_context
+            system_block += "[ALICE CONTINUITY]\n%s\n\n" % workspace_context
         if nora.has_context(self.user_id, text):
             system_block += "[NORA CONTEXT]\n%s\n\n" % nora.context(self.user_id, text)
         if self.system.strip():
             system_block += "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
         if not attachments and not system_block:
             prompt = config.redact(text)
-            if len(prompt) > MAX_INPUT_CHARS:
-                raise ValueError("message exceeds %d characters" % MAX_INPUT_CHARS)
+            if len(prompt) > MAX_PROMPT_CHARS:
+                raise ValueError("message exceeds %d characters" % MAX_PROMPT_CHARS)
             return prompt
         header = "[USER]\n%s" % config.redact(text)
         if not attachments:
             prompt = system_block + header
-            if len(prompt) > MAX_INPUT_CHARS:
-                raise ValueError("message exceeds %d characters" % MAX_INPUT_CHARS)
+            if len(prompt) > MAX_PROMPT_CHARS:
+                raise ValueError("message exceeds %d characters" % MAX_PROMPT_CHARS)
             return prompt
 
         blocks = []
@@ -217,7 +221,7 @@ class VoidBot:
                 label = "FILE"
             blocks.append((attachment, label, content))
 
-        budget = MAX_INPUT_CHARS - len(system_block) - len(header) - 240
+        budget = MAX_PROMPT_CHARS - len(system_block) - len(header) - 240
         if budget < 400:
             raise ValueError("message plus attachments exceeds %d characters" % MAX_INPUT_CHARS)
         share = max(400, budget // max(1, len(blocks)))
@@ -232,8 +236,8 @@ class VoidBot:
                 )
             )
         prompt = system_block + "\n\n".join(rendered) + "\n\n" + header
-        if len(prompt) > MAX_INPUT_CHARS:
-            raise ValueError("message plus attachments exceeds %d characters" % MAX_INPUT_CHARS)
+        if len(prompt) > MAX_PROMPT_CHARS:
+            raise ValueError("message plus attachments exceeds %d characters" % MAX_PROMPT_CHARS)
         return prompt
 
     def _send(self, prompt, mode, max_tokens, temperature, source_text=""):
@@ -256,6 +260,10 @@ class VoidBot:
         if source_text:
             nora.observe(source_text, result.text, self.user_id)
         consciousness.reflect(result.text, user=self.user_id)
+        phb.save_state(
+            phb.reflect(phb.load_state(self.user_id), source_text, result.text),
+            self.user_id,
+        )
         if not self.title and prompt:
             first = prompt.split("[USER]", 1)[-1].strip().splitlines()[0]
             self.title = first[:80] or "VOIDAI BOT session"

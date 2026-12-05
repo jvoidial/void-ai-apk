@@ -313,7 +313,7 @@ def checkin(user=None):
 
 def _summary(state):
     lines = [
-        "NORA HUMAN TOUCH",
+        "ALICE CONTINUITY (NORA HUMAN TOUCH)",
         "- persona: " + PERSONA,
         "- name: " + (state["name"] or "(not shared)"),
         "- tone: " + state["tone"],

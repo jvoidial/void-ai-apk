@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.8.2-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.8.2-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.8.3-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.8.3-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -39,7 +39,7 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/quantum [CMD]` | Local statevector circuits, BB84 QKD, and QAOA Max-Cut |
 | `/qkd [BITS] [eve]` | BB84 key-exchange simulation |
 | `/mind [status|sync|goal TEXT]` | Five-axis PHB mind state |
-| `/consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]` | Functional symbolic workspace, veil threshold, voxel energy, and self-model |
+| `/consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]` | Functional continuity workspace and self-model |
 | `/nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT|clear]` | Local human-touch memory and check-ins |
 | `/pqc [status|keygen|sign|verify]` | Optional ML-DSA-65 and ML-KEM-768 tooling |
 | `/mode MODE` | Set the BOT mode |

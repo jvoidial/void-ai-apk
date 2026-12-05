@@ -305,6 +305,7 @@ does not prove persistence.
 - Release `v1.8.0` adds the QUANTUM toolbar and Quantum Lab (CIRCUIT, QKD, PHB MIND, SECURITY), `@quantum`/`@qkd`/`@mind`, `voidai quantum`, `voidai pqc`, and optional ML-DSA-65 release manifests. `scripts/verify_pq_release.py` checks the manifest signature and every SHA-256 entry. Android/iOS package signing stays classical.
 - Release `v1.8.1` hardens GPT reasoning-model and 204 handling, adds the bounded symbolic consciousness layer, and makes the release job verify both VOIDAI and VOIDAI BOT packages before publishing. Android/iOS version strings track the release tag; the Python SDK version is independent. Release verification also checks the `voidai`, `voidai-bot`, and `voidai-desktop` entry points and requires `pyproject.toml`, `voidai.__version__`, the wheel, and the source archive to report the same SDK version.
 - Release `v1.8.2` fixes the unsigned-APK install failure. Android release builds read `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; CI decodes the `ANDROID_KEYSTORE_BASE64` secret, signs both APKs, and runs `apksigner verify` before publishing. Both workflows also require certificate SHA-256 `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`, so a replacement key cannot slip into a release. Local builds fall back to the debug keystore when it exists.
+- Release `v1.8.3` makes Alice's continuity adaptive. `VoidBot` now sends the PHB system prompt and persists post-turn PHB reflection; the Worker nudges its six oscillator layers from user wording. Normal chat still keeps scores, thresholds, and state dumps out of replies. Android/iOS version strings and the release docs move to `1.8.3`; the Python SDK stays at `0.7.0`.
 
 ## Quantum Lab and PQC
 
@@ -418,20 +419,24 @@ does not prove persistence.
 - The BOT CLI helpers are tested with real local HTTP servers in
   `tests/test_bot_cli.py`; do not replace them with mocked transport tests.
 
-## Nora human-touch layer
+## Alice continuity and Nora human-touch layer
 
-- `python-src/voidai/nora.py` is a local, per-user style and continuity layer.
-  It stores only name, explicit preferences, wins, open loops, tone, and a
-  check-in count under `VOIDAI_HOME/nora/<user>.json` with 0600 permissions.
-- Do not turn Nora into a second persona or a claim of sentience. It is a
-  delivery layer on top of the PHB persona: warm, specific, non-romantic, and
-  honest that it has no feelings. Never present it as therapy or diagnosis.
+- Alice is the user-facing voice and continuity persona in VOIDAI and VOIDAI
+  BOT. `python-src/voidai/nora.py` remains the internal human-touch layer.
+- `nora.py` stores only name, explicit preferences, wins, open loops, tone, and
+  a check-in count under `VOIDAI_HOME/nora/<user>.json` with 0600 permissions.
+- Do not turn the continuity layer into a claim of sentience. It is a delivery
+  layer on top of the PHB persona: warm, specific, non-romantic, and honest
+  that it has no feelings. Never present it as therapy or diagnosis.
 - Tone inference is keyword-based and private. Keep `has_context()` gating so
-  neutral turns do not inject a Nora block or inflate request length; the
+  neutral turns do not inject a continuity block or inflate request length; the
   Worker's 204/413 guard depends on bounded prompts.
-- Chat, CLI, desktop, and BOT expose `/nora` or `@nora`. The mobile UI adds a
-  NORA toolbar button, a floating orb, a capabilities card, and a “Hey Nora”
-  wake phrase. Keep those markers aligned with `tests/test_voidai.py`.
+- Chat, CLI, desktop, and BOT expose `/nora` or `@nora`. The mobile UI adds an
+  ALICE toolbar panel, no floating orb, a capabilities card, and a “Hey Alice”
+  wake phrase. Voice input is an explicit toggle; auto-speak defaults off.
+- Internal PHB and continuity state shape style qualitatively. Never expose
+  scores, layers, circuits, thresholds, voxels, energies, or state dumps in
+  normal chat. Explicit debug commands such as `/vortex` may show them.
 
 ## Symbolic consciousness layer
 

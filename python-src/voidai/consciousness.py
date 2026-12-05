@@ -140,6 +140,8 @@ def _default_state():
             "checks": [],
         },
         "narrative": [],
+        "last_text": "",
+        "last_reply": "",
         "updated_at": 0,
     }
 
@@ -211,6 +213,8 @@ def _normalize(data):
             for item in narrative[-MAX_NARRATIVE:]
             if isinstance(item, dict) and _clean(item.get("text"))
         ]
+    state["last_text"] = _clean(data.get("last_text"), 300)
+    state["last_reply"] = _clean(data.get("last_reply"), 300)
     try:
         state["updated_at"] = int(data.get("updated_at") or 0)
     except (TypeError, ValueError):
@@ -506,6 +510,7 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "self_model": self_model,
         "metacognition": meta,
         "narrative": narrative[-MAX_NARRATIVE:],
+        "last_text": _clean(text, 300),
         "updated_at": _now(),
     }
     save(state, user)
@@ -534,6 +539,7 @@ def reflect(reply, user=None, error=False):
             "ts": _now(),
         })
         state["narrative"] = state["narrative"][-MAX_NARRATIVE:]
+    state["last_reply"] = _clean(reply, 300)
     state["updated_at"] = _now()
     save(state, user)
     return snapshot(user, state)
@@ -574,6 +580,52 @@ def _summary(state):
     if state.get("narrative"):
         lines.append("- narrative: " + state["narrative"][-1]["text"])
     lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
+def _natural_thread(text):
+    text = re.sub(r"^Broadcast \[[^\]]+\]:\s*", "", str(text or ""))
+    text = re.sub(r"^Outcome:\s*", "", text)
+    return _clean(text, 220)
+
+
+def continuity_note(user=None, snapshot=None):
+    """Natural continuity hint for Alice without exposing scores or telemetry."""
+    state = snapshot if isinstance(snapshot, dict) else load(user)
+    if not state.get("cycle"):
+        return ""
+    lines = ["ALICE CONTINUITY:"]
+    narrative = state.get("narrative") or []
+    thread = _natural_thread(state.get("last_text"))
+    if not thread and narrative:
+        thread = _natural_thread(narrative[-1].get("text"))
+    if thread:
+        lines.append("- Recent thread: " + thread[:1].upper() + thread[1:])
+    focus = (state.get("attention") or {}).get("focus")
+    focus_labels = {
+        "task": "the current task",
+        "intent": "the user's goal",
+        "memory": "shared context",
+        "goal": "the active goal",
+        "nora": "the user's tone",
+        "voxel": "a symbolic detail",
+        "phb": "the current style",
+    }
+    if focus and focus != "below-veil":
+        lines.append("- Current focus: " + focus_labels.get(focus, _clean(focus, 120)))
+    attention = state.get("attention") or {}
+    if attention.get("crossed"):
+        lines.append("- Presence: one focus is clear; answer from it.")
+    else:
+        lines.append("- Presence: no single focus dominates; answer directly and ask one question if needed.")
+    workspace = state.get("workspace") or []
+    if workspace:
+        energy = float(workspace[0].get("energy") or 0.0)
+        if energy >= 0.6:
+            lines.append("- The recent context is strong; use it.")
+        elif energy <= 0.3:
+            lines.append("- Keep the thread light; do not overfit old context.")
+    lines.append("- Use this naturally. Do not quote metrics or internal state.")
     return "\n".join(lines)
 
 

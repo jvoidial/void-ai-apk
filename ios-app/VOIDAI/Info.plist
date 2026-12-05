@@ -45,9 +45,9 @@
 <key>NSPhotoLibraryUsageDescription</key>
 <string>Attach an image to a VOIDAI message.</string>
 <key>NSMicrophoneUsageDescription</key>
-<string>VOIDAI uses the microphone for hands-free voice conversation and spoken replies.</string>
+<string>VOIDAI uses the microphone for optional voice input and spoken replies.</string>
 <key>NSSpeechRecognitionUsageDescription</key>
-<string>VOIDAI uses speech recognition to turn your voice into messages during hands-free conversation.</string>
+<string>VOIDAI uses speech recognition to turn your voice into messages when you enable voice input.</string>
 <key>CFBundleURLTypes</key>
 <array>
 <dict>

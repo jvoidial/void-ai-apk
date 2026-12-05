@@ -15,7 +15,7 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import VoidAIClient
+from voidai import VoidAIClient, phb
 from voidai.bot import MAX_HISTORY_CHARS, MAX_INPUT_CHARS, VoidBot
 from voidai.cli import main
 from voidai_desktop import settings
@@ -81,7 +81,9 @@ class DesktopTests(unittest.TestCase):
         messages = request["body"]["messages"]
         self.assertEqual(len(messages), 1)
         self.assertEqual(messages[0]["role"], "user")
-        self.assertIn("[SYMBOLIC WORKSPACE]", messages[0]["content"])
+        self.assertIn("[ALICE CONTINUITY]", messages[0]["content"])
+        self.assertIn("[PHB SYSTEM]", messages[0]["content"])
+        self.assertIn("Your name is Alice", messages[0]["content"])
         self.assertTrue(messages[0]["content"].endswith("hello"))
 
         bot.ask("again")
@@ -91,6 +93,17 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(len(bot.history), 4)
         bot.reset()
         self.assertEqual(bot.history, [])
+
+    def test_bot_adapts_phb_layers_after_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"VOIDAI_HOME": tmp}, clear=False):
+                bot = VoidBot(self._client(), mode="research", user_id="adapt-user")
+                before = phb.load_state("adapt-user")
+                bot.ask("help me debug this error and remember the thread")
+                after = phb.load_state("adapt-user")
+                self.assertGreaterEqual(after["narrative"], before["narrative"])
+                self.assertGreater(after["intent"], before["intent"])
+                self.assertGreater(after["working"], before["working"])
 
     def test_bot_rejects_empty_and_unknown_modes(self):
         bot = VoidBot(self._client(), mode="research")

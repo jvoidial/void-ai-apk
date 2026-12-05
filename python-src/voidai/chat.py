@@ -109,7 +109,7 @@ def _command(uid, text):
     if text in ("@sync", "@sync now"):
         state = phb.sync(phb.load_state(uid))
         phb.save_state(state, uid)
-        return True, "Synced.\n" + phb.describe(state)
+        return True, "Synced. I re-anchored the thread and kept the recent context."
     if text in ("@recap", "@recap now"):
         last = _last_answer.get(uid, "").strip()
         if not last:
@@ -193,27 +193,18 @@ def _memory_context(uid, user_text, kind):
         lines.append("Code/math/science context:")
         lines.append(code_ctx)
 
-    vortex_context = godcode_vortex.prompt_context(user_text, user=uid)
-    if vortex_context:
-        lines.append(vortex_context)
-
     counts = summary(uid)
     if counts:
         lines.append("Memory counts: " + ", ".join("%s=%d" % item for item in sorted(counts.items())))
-    mind = phb_mind.snapshot(uid)
-    lines.append(
-        "PHB mind coherence %.3f, distance %.3f, focus %s" % (
-            mind["coherence"], mind["distance"],
-            ", ".join("%s=%.2f" % (axis, mind["axes"][axis]) for axis in phb_mind.AXES),
-        )
-    )
     if nora.has_context(uid, user_text):
         lines.append(nora.context(uid, user_text))
 
     graph_info = ingest(user_text, user=uid)
     topic, _ = engine_for(uid).add_voxel(graph_info["concepts"], kind, user_text)
     lines.append("Continuity topic: %s (%d items)" % (topic, len(engine_for(uid).threads[topic])))
-    lines.append("Extracted concepts: " + ", ".join(graph_info["concepts"][:10]))
+    continuity = consciousness.continuity_note(uid)
+    if continuity:
+        lines.append(continuity)
 
     context = "\n".join(lines)
     if len(context) > MAX_CONTEXT_CHARS:
@@ -272,9 +263,6 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
         goal=phb_mind.load(uid)["goal"],
     )
     context = _memory_context(uid, text, kind)
-    workspace_context = consciousness.context(user=uid, mode=selected_mode, snapshot=workspace)
-    if workspace_context:
-        context = (context + "\n\n" + workspace_context) if context else workspace_context
     messages = [{"role": "system", "content": phb.system_prompt(selected_mode, state=state)}]
     if context:
         messages.append({"role": "system", "content": "INTERNAL CONTEXT (do not quote verbatim):\n" + context})
@@ -305,5 +293,4 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
 def system_prompt_for(user_id=None, mode="fast"):
     uid = user_key(user_id=user_id)
     prompt = phb.system_prompt(mode=mode, state=phb.load_state(uid))
-    workspace = consciousness.context(user=uid, mode=mode)
-    return (prompt + "\n\n" + workspace) if workspace else prompt
+    return prompt

@@ -265,11 +265,19 @@ class PHBTests(BaseCase):
         from voidai import phb
         prompt = phb.system_prompt("deep")
         for token in ("PHB BASIS", "phb-human-agent-v2", "PHB LAYERS",
+                      "ALICE PRESENCE", "Your name is Alice", "Current style:",
                       "REASONING CIRCUITS", "coherence", "reflex", "working",
                       "circuit", "intent", "narrative",
                       "not a physiological or medical measurement", "built by Jacob"):
             self.assertIn(token, prompt)
         self.assertIn("step by step", prompt)
+
+    def test_prompt_does_not_expose_internal_telemetry(self):
+        from voidai import phb
+        prompt = phb.system_prompt("deep")
+        for token in ("veil threshold", "temporal energy decay", "0.0-1.0",
+                      "coherence is below reflex", "intent is low"):
+            self.assertNotIn(token, prompt)
 
     def test_nudge_moves_layers_and_clamps(self):
         from voidai import phb
@@ -347,10 +355,9 @@ class ChatCommandTests(BaseCase):
                 chat.answer(user_id="recap-user", user_text="@recap", client=Stub()),
                 "Recap: First sentence.",
             )
-            self.assertIn(
-                "PHB layers",
-                chat.answer(user_id="recap-user", user_text="@sync", client=Stub()),
-            )
+            sync_reply = chat.answer(user_id="recap-user", user_text="@sync", client=Stub())
+            self.assertIn("Synced.", sync_reply)
+            self.assertNotIn("coherence", sync_reply.lower())
             from voidai import phb
             self.assertGreater(
                 phb.load_state("recap-user")["narrative"],
@@ -961,7 +968,7 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("function stopVoiceMode()", html)
         self.assertIn("function resumeVoice()", html)
         self.assertIn("state.voiceMode || state.liveVoice", html)
-        self.assertIn("data-va-tool=\"mic\" title=\"Two-way voice conversation\"", html)
+        self.assertIn("data-va-tool=\"mic\" aria-pressed=\"false\" title=\"Toggle voice input\"", html)
         self.assertIn("id=\"voidai-voice-chip\"", html)
         self.assertIn("id=\"va-voice-select\"", html)
         self.assertIn("function populateVoiceSelects()", html)
@@ -1114,6 +1121,11 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("pathname === '/vortex'", worker)
         self.assertIn("vortex: buildVortexSnapshot('brain', 24, 4)", worker)
         self.assertIn("godcode_vortex", worker)
+        self.assertIn("ALICE PERSONA", worker)
+        self.assertIn("ALICE PRESENCE", worker)
+        self.assertNotIn("vortexPromptBlock(userText", worker)
+        self.assertNotIn("YOUR CURRENT MIND STATE", worker)
+        self.assertIn("## CONTINUITY AND VOICE", worker)
 
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()
@@ -1152,8 +1164,8 @@ process.stdout.write(JSON.stringify(out));
         capture = Capture()
         chat.answer(user_id="vortex-user", user_text="show the vortex coherence state", client=capture)
         combined = "\n".join(str(m.get("content", "")) for m in capture.messages)
-        self.assertIn("PHB GOD-CODE VORTEX", combined)
-        self.assertIn("symbolic geometry", combined)
+        self.assertNotIn("PHB GOD-CODE VORTEX", combined)
+        self.assertNotIn("symbolic geometry", combined)
 
     def test_whisper_listening_path_and_service(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
@@ -1234,9 +1246,9 @@ process.stdout.write(JSON.stringify(out));
         finally:
             os.unlink(path)
         self.assertEqual(picked, ["Samantha", "Karen", "English (United States)", "Thomas"])
-        self.assertIn("savedAutoSpeak === null ? true", html)
-        self.assertIn("u.pitch = state.voiceURI ? 1.0 : 1.12", html)
-        self.assertIn("VOICE: AUTO (FEMALE)", html)
+        self.assertIn("savedAutoSpeak === '1'", html)
+        self.assertIn("u.pitch = 1.0", html)
+        self.assertIn("ALICE VOICE: AUTO", html)
 
     def test_builder_routes_object_prompts_by_dimension(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
@@ -1555,15 +1567,19 @@ class NoraHumanTouchTests(unittest.TestCase):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()
         for marker in (
-            "voidai-nora-orb",
             'data-va-tool="nora"',
-            "NORA HUMAN TOUCH",
+            'data-va-tool="mic"',
+            "VOICE: OFF",
+            "state.autoSpeak = savedAutoSpeak === '1'",
+            "function voiceScore",
+            "ALICE CONTINUITY",
             "noraHasWake",
             "nora-listening",
             "noraCommand",
             "va-nora-summary",
         ):
             self.assertIn(marker, html)
+        self.assertNotIn("voidai-nora-orb", html)
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
         self.assertIn("NORA HUMAN TOUCH", worker)

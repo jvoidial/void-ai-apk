@@ -14,15 +14,15 @@ with BOT mode enabled.
 | Live research with sources | Yes | Yes | `/research`, research mode |
 | Image generation | Yes | Yes | Image Maker, `/image` |
 | Image understanding | Yes | Yes | Gallery photo, `/vision` |
-| Voice input/output | Yes | Yes | Mic, TTS, continuous voice |
+| Voice input/output | Yes | Yes | Optional mic toggle, TTS, spoken replies |
 | Attachments | Yes | Yes | Images on mobile; text/images on desktop and CLI |
 | History and Supabase sync | Yes | Yes | Conversations sidebar |
 | Conversation search | Yes | Yes | Sidebar search |
 | Share/export Markdown | Yes | Yes | Sidebar export, CLI `/export`, desktop `/export` |
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
-| Symbolic consciousness | Yes | Yes | `/consciousness`, veil threshold, voxel energy, temporal decay, self-model |
-| Nora human touch | Yes | Yes | NORA toolbar/orb, `/nora`, “Hey Nora” voice loop |
+| Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
+| Alice continuity | Yes | Yes | ALICE toolbar panel, `/nora`, “Hey Alice” voice input, Nora human-touch layer |
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |
 | Protein Studio | Yes | Yes | Protein tab, `/fold`, `/design` |
 | BOT OPS | Yes | Yes | BOT OPS panel, `/botops` |
@@ -51,20 +51,24 @@ exposes `voidai.quantum` and `voidai.phb_mind`. See [QUANTUM.md](QUANTUM.md).
 The lab is local-only. It makes no hardware, speedup, quantum-advantage, or
 quantum-proof claim. BB84 is a simulation, not a deployed QKD link.
 
-## Symbolic consciousness
+## Alice continuity engine
 
-`python-src/voidai/consciousness.py` adds a functional symbolic global
-workspace to the PHB persona. Each turn:
+`python-src/voidai/consciousness.py` gives Alice a bounded continuity workspace
+on top of the PHB persona. Each turn:
 
-1. Builds candidate symbols from intent, concepts, PHB layer signals, Nora tone,
-   recent memory, the active goal, and the prior narrative.
-2. Gives each candidate an energy score. A `veil` threshold decides whether the
-   winner is broadcast.
-3. Decays old workspace energy by `TEMPORAL_DECAY` per cycle and drops items
-   below `ENERGY_THRESHOLD`.
+1. Builds candidate context from intent, concepts, PHB layer signals, tone,
+   recent memory, the active goal, and the prior thread.
+2. Selects one focus and keeps a small recent-context set.
+3. Fades old context and drops what is no longer relevant.
 4. Updates a self-model, attention schema, metacognitive checks, and a bounded
    narrative thread.
-5. Injects a compact workspace block into the model prompt.
+5. Injects a short natural continuity note into the model prompt. Normal chat
+   never prints raw scores, thresholds, or state dumps.
+6. Adapts the six PHB layers after the turn and persists them, so pacing,
+   intent, working context, and narrative continuity carry forward. The BOT
+   surface receives the PHB system prompt and the same post-turn reflection as
+   the main chat. The Worker also nudges its six oscillator layers from the
+   user's wording.
 
 It is exposed as `@consciousness` in chat and `/consciousness` in the BOT CLI
 and desktop app. It is a control architecture, not sentience. The prompt and

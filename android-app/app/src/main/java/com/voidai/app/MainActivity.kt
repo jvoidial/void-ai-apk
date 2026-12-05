@@ -13,6 +13,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.util.Base64
 import android.util.Log
 import org.json.JSONObject
@@ -566,6 +567,8 @@ class MainActivity : AppCompatActivity() {
                     ttsReady = language != TextToSpeech.LANG_MISSING_DATA && language != TextToSpeech.LANG_NOT_SUPPORTED
                 }
                 selectFemaleTtsVoice(engine)
+                engine.setPitch(1.0f)
+                engine.setSpeechRate(0.98f)
                 engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
                     override fun onDone(utteranceId: String?) = notifyTtsDone(utteranceId)
@@ -587,19 +590,34 @@ class MainActivity : AppCompatActivity() {
             val maleRegex = Regex("\\b(david|mark|daniel|alex|fred|tom|aaron|adam|guy|matthew|joey|brian|russell|rishi|oliver|arthur|george|james|ryan|eric|christopher)\\b")
             val female = listOf("female", "samantha", "victoria", "karen", "moira", "tessa", "fiona", "allison", "ava", "susan", "zoe", "serena", "aria", "jenny", "zira", "alexa", "kate", "nicky", "kathy", "veena", "joanna", "salli", "kimberly", "ivy", "kendra", "emma", "amy", "olivia", "sophie", "michelle", "natasha", "clara", "hazel", "sonia", "libby", "emily")
             val young = listOf("aria", "jenny", "ava", "emma", "olivia", "samantha", "michelle", "zoe", "serena")
-            val english = voices.filter { it.locale.language.equals("en", true) }
-            val us = english.filter { it.locale.country.equals("US", true) }
-            val pool = if (us.isNotEmpty()) us else english
-            val candidates = pool.filter { voice ->
+            val naturalNames = listOf("natural", "neural", "enhanced", "premium", "studio", "hd")
+            val roboticNames = listOf("espeak", "pico", "compact", "robot", "festival", "flite")
+
+            fun score(voice: Voice): Int {
                 val name = voice.name.lowercase(Locale.US)
-                female.any { name.contains(it) } &&
-                    !maleRegex.containsMatchIn(name) && !name.contains("#male") && !name.contains("male_1") && !name.contains("male_2")
+                var value = 0
+                if (!voice.locale.language.equals("en", true)) return -1000
+                value += if (voice.locale.country.equals("US", true)) 40 else 15
+                if (voice.quality >= Voice.QUALITY_HIGH) value += 40
+                if (voice.quality >= Voice.QUALITY_VERY_HIGH) value += 20
+                if (!voice.isNetworkConnectionRequired) value += 5
+                if (name.contains("google")) value += 30
+                if (name.contains("samsung")) value += 20
+                if (naturalNames.any { name.contains(it) }) value += 35
+                if (roboticNames.any { name.contains(it) }) value -= 100
+                if (maleRegex.containsMatchIn(name) || name.contains("#male") || name.contains("male_1") || name.contains("male_2")) value -= 200
+                if (female.any { name.contains(it) }) value += 25
+                if (young.any { name.contains(it) }) value += 10
+                return value
             }
-            val chosen = candidates.firstOrNull { voice ->
-                val name = voice.name.lowercase(Locale.US)
-                young.any { name.contains(it) }
-            } ?: candidates.firstOrNull() ?: pool.firstOrNull()
-            if (chosen != null) engine.voice = chosen
+
+            val chosen = voices
+                .filter { it.locale.language.equals("en", true) }
+                .maxByOrNull { score(it) }
+            if (chosen != null) {
+                engine.voice = chosen
+                engine.setLanguage(chosen.locale)
+            }
         } catch (e: Exception) {
             Log.w("VOIDAI", "tts voice select failed: ${redact(e.message)}")
         }

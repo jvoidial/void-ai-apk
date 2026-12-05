@@ -70,6 +70,15 @@ class ConsciousnessTests(unittest.TestCase):
         context = consciousness.context(user="veil", snapshot=snap)
         self.assertIn("below veil", context)
 
+    def test_continuity_note_is_natural_and_hides_scores(self):
+        snap = consciousness.cycle("help me plan the release", user="alice", goal="ship the release")
+        note = consciousness.continuity_note("alice", snapshot=snap)
+        self.assertIn("ALICE CONTINUITY", note)
+        self.assertIn("Recent thread", note)
+        self.assertIn("Presence:", note)
+        for token in ("energy", "veil", "threshold", "voxel", "0."):
+            self.assertNotIn(token, note.lower())
+
     def test_identity_query_gets_honest_checks(self):
         snap = consciousness.cycle("Are you sentient? What is your consciousness?", user="id")
         self.assertEqual(snap["broadcast"]["kind"], "identity")

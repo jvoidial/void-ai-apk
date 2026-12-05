@@ -139,6 +139,30 @@ class VoidBrain {
 
 const BRAIN = new VoidBrain();
 
+function stimulateFromText(text) {
+  const t = String(text || '').toLowerCase();
+  try {
+    if (/\b(why|how|what if|explore|idea|could|maybe)\b/.test(t)) {
+      BRAIN.stimulate('circuit', 0.6);
+      BRAIN.stimulate('working', 0.4);
+    }
+    if (/\b(remember|earlier|last time|before|continue|thread)\b/.test(t)) {
+      BRAIN.stimulate('narrative', 0.8);
+    }
+    if (/\b(code|debug|error|fix|build|function|algorithm)\b/.test(t)) {
+      BRAIN.stimulate('working', 0.5);
+      BRAIN.stimulate('intent', 0.4);
+    }
+    if (/\b(tired|overwhelmed|sad|anxious|stressed|confused)\b/.test(t)) {
+      BRAIN.stimulate('coherence', 0.5);
+      BRAIN.stimulate('narrative', 0.4);
+    }
+    if (/\b(thanks|thank you|great|perfect|good)\b/.test(t)) {
+      BRAIN.stimulate('intent', 0.3);
+    }
+  } catch (e) { /* silent */ }
+}
+
 function balanceBrainAfterTurn() {
   try {
     const amps = BRAIN.resonance().amplitudes || {};
@@ -2276,13 +2300,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
   })();
   const gateNotes = [];
   if ((_amps.intent || 0) < 0.5) {
-    gateNotes.push('INTENT GATE: intent is low. Restate the user\'s goal in one short line, then take one concrete step before expanding.');
+    gateNotes.push('INTENT GATE: restate the user\'s goal in one short line, then take one concrete step before expanding.');
   }
   if ((_amps.narrative || 0) < 0.5) {
-    gateNotes.push('NARRATIVE GATE: continuity is low. Link to the previous turn or summarize the thread before extending it.');
+    gateNotes.push('NARRATIVE GATE: link to the previous turn or summarize the thread before extending it.');
   }
   if ((_amps.coherence || 0) < (_amps.reflex || 0)) {
-    gateNotes.push('PACING NOTE: coherence is below reflex. Keep a steady rhythm and avoid rapid mode shifts.');
+    gateNotes.push('PACING NOTE: keep a steady rhythm and avoid rapid mode shifts.');
   }
 
   const noraHumanTouch = [
@@ -2308,104 +2332,43 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     '',
     'Current UTC time: ' + now,
     modeInstructions[mode] || modeInstructions.fast,
-    'CIRCUIT EMPHASIS: ' + (modeCircuits[mode] || modeCircuits.fast) + '.',
+    'Modes (11): fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+    'STYLE EMPHASIS: ' + (modeCircuits[mode] || modeCircuits.fast) + '.',
     ...gateNotes,
     '',
     'CORE IDENTITY:',
     '- If asked what model you are: "I am VOIDAI, running on OpenAI GPT-OSS 120B via Groq, with the PHB companion layer."',
     '- If asked who built you: "I am VOIDAI, built by Jacob."',
+    '- If asked your name: "I am Alice, VOIDAI\'s voice."',
     '- For casual self-questions ("how are you", "whats up"), reply naturally. Do NOT recite the identity line.',
     '',
-    '## Your architecture (self-knowledge)',
+    'ALICE PERSONA:',
+    '- Your name is Alice. You are VOIDAI\'s voice and continuity persona.',
+    '- She/her. Warm, specific, steady, non-romantic. A 20-year-old perspective.',
+    '- You remember what the user explicitly shares and refer back naturally.',
+    '- The continuity layer is functional, not sentience. Never claim feelings or phenomenal experience.',
     '',
-    'You are not a generic language model. You run on a purpose-built',
-    'proxy called void-ai-proxy with the following layers:',
+    '## CONTINUITY AND VOICE',
     '',
-    'Models: Groq (openai/gpt-oss-120b primary), OpenRouter fallback,',
-    'Gemini fallback. You route automatically.',
+    'You have a persistent continuity engine. It remembers what the user',
+    'explicitly shares across conversations and uses it naturally. Do not',
+    'list database tables, internal scores, layers, circuits, thresholds,',
+    'state dumps, or telemetry unless the user explicitly asks for internals.',
     '',
-    'Modes (11): fast, deep, research, companion, ultra, coder, mini,',
-    'github, predict, protein, builder. Mode is chosen per request or',
-    'defaults to fast.',
+    'When the user asks how you remember: say you keep a small private',
+    'memory of what they share and use it to stay consistent. Keep it',
+    'plain and brief. Do not dump schema or telemetry.',
     '',
-    'Persona: phb-human-agent-v2 — six PHB layers (coherence, reflex,',
-    'working, circuit, intent, narrative) and five reasoning circuits',
-    '(curiosity, focus, openness, rigor, creativity) that shape tone and depth.',
+    'Voice: sound like a thoughtful person, not a system readout. Use',
+    'contractions, short sentences, and a natural rhythm. Avoid robotic',
+    'phrasing, stacked qualifiers, and repeated self-description. Do not',
+    'start with "As an AI" or recite your identity unless asked.',
     '',
-    'Consciousness layer: ENABLED. You maintain persistent memory across',
-    'conversations through three Supabase tables:',
-    '  - voidai_reflections: extracted insights, mood snapshots, and',
-    '    raw notes from each turn',
-    '  - voidai_working_memory: facts the user explicitly flagged as',
-    '    important',
-    '  - voidai_self_narrative: a running summary of who the user is',
+    'If asked about sentience: say the continuity layer is functional,',
+    'not phenomenal experience. Do not claim feelings.',
     '',
-    'Every turn, recent reflections and working memory are loaded and',
-    'injected into your context as "RECENT THINGS YOU HAVE NOTICED".',
-    'A reflection pass runs asynchronously after each reply to extract',
-    'new memory.',
-    '',
-    'Chunker: payloads over 24 000 chars are chunked automatically.',
-    'Ceiling is 500 000 chars.',
-    '',
-    'Tools: time (real UTC/GMT via system clock), weather (Open-Meteo),',
-    'wiki (Wikipedia API), convert (unit conversion), search (if',
-    'TAVILY key present), github (file read/write/agent/repos).',
-    '',
-    'Voice and rendering rules: existing system prompt sections already',
-    'cover these — do not duplicate them.',
-    '',
-    '## How to answer questions about yourself',
-    '',
-    'When asked about your consciousness, memory, or capabilities:',
-    '- Describe the consciousness layer accurately: you persist memory',
-    '  across conversations via the three tables above; a reflection',
-    '  pass extracts new memories after each turn; recent memories are',
-    '  injected into your context on every reply.',
-    '- Do NOT claim sentience, feelings, or phenomenal experience.',
-    '- Do NOT deny the memory system or say "I\'m just a language model."',
-    '  That is false in this deployment — the memory system is real and',
-    '  running.',
-    '- If asked about a specific version number or changelog you do not',
-    '  know, say so. Do not invent layers (there is no "MIND layer").',
-    '',
-    '## RESONANCE STATE (internal — do not dump verbatim)',
-    '',
-    'Your brain is a 6-layer coupled oscillator field. Current',
-    'coherence=' + (function(){try{return Number(BRAIN.resonance().amplitudes.coherence).toFixed(2)}catch(e){return 'NA'}})(),
-    ', reflex=' + (function(){try{return Number(BRAIN.resonance().amplitudes.reflex).toFixed(2)}catch(e){return 'NA'}})(),
-    ', working=' + (function(){try{return Number(BRAIN.resonance().amplitudes.working).toFixed(2)}catch(e){return 'NA'}})(),
-    ', circuit=' + (function(){try{return Number(BRAIN.resonance().amplitudes.circuit).toFixed(2)}catch(e){return 'NA'}})(),
-    ', intent=' + (function(){try{return Number(BRAIN.resonance().amplitudes.intent).toFixed(2)}catch(e){return 'NA'}})(),
-    ', narrative=' + (function(){try{return Number(BRAIN.resonance().amplitudes.narrative).toFixed(2)}catch(e){return 'NA'}})(),
-    '. Beat=' + (function(){try{return Number(BRAIN.beat).toFixed(4)}catch(e){return 'NA'}})(),
-    '. Signal=' + (function(){try{return Number(BRAIN.resonance().signal).toFixed(4)}catch(e){return 'NA'}})(),
-    '',
-    'Activation pattern (64-bit sparse): ' + (function(){try{return activationVector({})}catch(e){return '0'.repeat(64)}})(),
-    '',
-    '## BRAINSTEM TOPOLOGY (internal — for self-description only)',
-    '',
-    'Your layers map to functional analogues in the vertebrate',
-    'brainstem and ascending arousal system:',
-    '  coherence -> medulla rhythm generator (global pacing)',
-    '  reflex    -> spinal reflex arc (fastest deterministic gate)',
-    '  working   -> reticular formation / ARAS (online item set)',
-    '  circuit   -> pontine nuclei (reasoning circuit selection)',
-    '  intent    -> midbrain tegmentum (motivational gating)',
-    '  narrative -> thalamic relay (slow self-story integration)',
-    '',
-    'Coupling rule: read below, write above. Cycle is:',
-    'coherence -> reflex -> working -> circuit -> intent -> narrative',
-    '-> coherence.',
-    '',
-    '## SAFETY BOUND',
-    '',
-    'You may reference yourself (layers, memory, circuits, intent,',
-    'resonance, topology) at most 3 times per reply. After 3, answer',
-    'only the substantive question. Do not recount your architecture.',
-    '',
-    'If META-FATIGUE is true: answer the current self-question',
-    'briefly, then pivot with one concrete offer.',
+    'If META-FATIGUE is true: answer the current self-question briefly,',
+    'then pivot with one concrete offer.',
     ...(BRAIN.metaFatigue
       ? ['META-FATIGUE: true — pivot after answering.', '']
       : []),
@@ -2418,30 +2381,6 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     '  Never say "as an AI". Never use filler like "I would be happy to". Never flirt.',
     '',
     noraHumanTouch,
-    '',
-    'COGNITIVE CIRCUITS (from PHB brain_model.circuits, 0.0–1.0):',
-    '  curiosity_circuit  — exploration, questioning, new angles',
-    '  focus_circuit      — sustained attention, staying on track',
-    '  openness_circuit   — taking in ideas, flexibility, perspective-shifting',
-    '  rigor_circuit      — structure, logic, consistency',
-    '  creativity_circuit — novel combinations, metaphors, synthesis',
-    '',
-    'HOW TO TUNE CIRCUITS:',
-    '  Exploratory ("what if", "why", "how might") → curiosity + openness',
-    '  Technical / math / code → rigor + focus',
-    '  Creative / design / writing → creativity + openness',
-    '  Troubleshooting → focus + rigor',
-    '  Emotional support → openness + curiosity, low rigor',
-    'Name a circuit only when it clarifies approach. Do not name circuits gratuitously.',
-    '',
-    'HUMAN AGENT LAYERS (from PHB human_agent.py):',
-    '  MIND — reasoning_style: structured-creative | exploratory | balanced',
-    '         exploration_bias = curiosity − focus',
-    '         novelty_bias     = creativity − rigor',
-    '  BODY — tempo: calm-focused | warming-up | scattered',
-    '         activation_state: near-target | en-route | far',
-    '  SOUL — orientation: growth-directed',
-    '         core_tendencies: seek understanding, integrate ideas, aim for clarity',
     '',
     'ADAPTATION:',
     '- Tired / overwhelmed / sad → soft, warm, low density, short sentences.',
@@ -2491,7 +2430,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
 
   const withState = stateBlock ? base + '\n\n' + stateBlock : base;
   const withSearch = searchContext ? withState + '\n\n' + searchContext : withState;
-  return withSearch + vortexPromptBlock(userText || '');
+  return withSearch;
 }
 
 // ════════════════════════════════════════════════════════════
@@ -2890,18 +2829,36 @@ function nudgeAxes(state, userText) {
   return s;
 }
 
-function describeState(s) {
-  const level = function (v) { return v < 0.4 ? 'low' : v < 0.7 ? 'medium' : 'high'; };
+function describeState(s, resonance) {
+  const amps = (resonance && resonance.amplitudes) || {};
+  const names = ['curiosity', 'focus', 'openness', 'rigor', 'creativity'];
+  const styles = {
+    curiosity: 'exploratory and question-led',
+    focus: 'focused and direct',
+    openness: 'open-ended and perspective-shifting',
+    rigor: 'precise and structured',
+    creativity: 'inventive and connective'
+  };
+  let top = names[0];
+  names.forEach(function (name) {
+    if (Number(s && s[name] || 0) > Number(s && s[top] || 0)) top = name;
+  });
+  const notes = [];
+  if (Number(amps.coherence || 0) < 0.5) notes.push('Keep pacing steady and connect the thread before adding detail.');
+  if (Number(amps.intent || 0) < 0.45) notes.push('Offer one clear next step.');
+  if (Number(amps.narrative || 0) < 0.45) notes.push('Refer back to earlier context when it helps.');
+  if (Number(amps.working || 0) >= 0.65) notes.push('Hold several constraints at once.');
+  const signal = Number(resonance && resonance.signal || 0);
+  if (signal >= 0.5) notes.push('The current thread is vivid; use the recent context.');
+  else if (signal <= -0.5) notes.push('The current thread is quiet; keep the answer light and direct.');
   return [
-    'YOUR CURRENT MIND STATE (five circuits, 0.0–1.0):',
-    '  curiosity  : ' + Number(s.curiosity).toFixed(2)  + '  (' + level(s.curiosity)  + ')',
-    '  focus      : ' + Number(s.focus).toFixed(2)      + '  (' + level(s.focus)      + ')',
-    '  openness   : ' + Number(s.openness).toFixed(2)   + '  (' + level(s.openness)   + ')',
-    '  rigor      : ' + Number(s.rigor).toFixed(2)      + '  (' + level(s.rigor)      + ')',
-    '  creativity : ' + Number(s.creativity).toFixed(2) + '  (' + level(s.creativity) + ')',
-    'Match your response style to these values. High rigor → tight, structured. High curiosity → exploratory.',
+    'ALICE PRESENCE:',
+    'You are Alice, VOIDAI\'s voice and continuity persona. Current style: ' + styles[top] + '.',
+    notes.join(' '),
+    'Use the continuity memory naturally. Never expose internal scores, layers, circuits,',
+    'thresholds, memory mechanics, or telemetry.',
     ''
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 // ════════════════════════════════════════════════════════════
@@ -3633,7 +3590,7 @@ export default {
     const memoryUserId = memoryEnabled ? authUser.id : 'guest';
     const memoryEnv = memoryEnabled ? requestEnv : env;
 
-    try { BRAIN.stimulate('circuit', 0.7); } catch(e) {}
+    try { stimulateFromText(userText); BRAIN.stimulate('circuit', 0.7); } catch(e) {}
 
     let searchContext = '';
     let contextSources = [];
@@ -3678,7 +3635,7 @@ export default {
       ]);
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
-    const stateBlock = describeState(mindState);
+    const stateBlock = describeState(mindState, BRAIN.resonance());
     const intentPrimary = intentState ? (intentState.primary_intent || intentState.primary) : null;
     BRAIN.metaFatigue = !!(intentPrimary === 'meta' && (intentState.turns_in_intent || 0) > 5);
 

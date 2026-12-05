@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.2-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.2-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.2-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.2-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.3-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.3-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.3-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.3-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.2/VOID-AI-Odyssey-1.8.2-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.3/VOID-AI-Odyssey-1.8.3-source.zip)
 
 The Android APKs are signed with the project release key and install with
 `adb install` or a normal sideload. The iOS IPAs remain unsigned and need
@@ -30,8 +30,8 @@ AltStore, Sideloadly, or your own certificate.
 - Time & units — timezone clock, C-F, km-mi, kg-lb, m-ft
 - Image vision — attach a photo, downscaled on-device, analyzed through a Groq → OpenRouter → Gemini → Workers AI fallback chain
 - Image Maker tab — prompt, FLUX/TURBO/KONTEXT model, size, seed, preview, copy prompt, and download
-- Astra media layer — gallery photo vision, voice input, spoken replies, and a continuous voice loop
-- Voice output — native auto-speak with a young female English voice preferred, plus a voice picker and speed control
+- Astra media layer — gallery photo vision, optional voice input, and spoken replies
+- Voice output — natural/neural female English voices preferred, robotic and novelty voices penalized, plus a voice picker and speed control
 - Optional Whisper listening — record a clip and send it to a local Whisper service (see `local-media/README.md`)
 - Eleven modes — fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/simulator
 - Conversation history — saved chats, search, switch, delete, share/export Markdown, retry the last turn, restore after reload, clear, and per-turn persistence including errors and tool commands
@@ -41,8 +41,8 @@ AltStore, Sideloadly, or your own certificate.
 - VOIDAI BOT CLI — `voidai-bot` / `voidai bot` with all 11 modes, web research, image generation, vision, safe file attachments, sessions, Markdown export/share, local TTS, and local Whisper dictation
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - BOT OPS — multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, and an optional HTTPS runner (`/botops`)
-- PHB layers — coherence, reflex, working, circuit, intent, narrative
-- Nora human touch — tone matching, check-ins, explicit preferences, wins, open loops, and a Siri-like “Hey Nora” hands-free voice loop
+- PHB layers — coherence, reflex, working, circuit, intent, narrative; they shape pacing and focus qualitatively, not as chat telemetry
+- Alice continuity persona — warm human voice and cross-turn continuity, explicit preferences, wins, open loops, and optional push-to-talk voice input
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
 - Sign-in — GitHub OAuth via Supabase (Android + iOS)
 - Storage — per-user files, RLS-isolated
@@ -51,7 +51,7 @@ AltStore, Sideloadly, or your own certificate.
 ### Astra photo and voice
 
 Tap **PHOTO** to choose a still image from the gallery. Type a question and send
-it, or tap **VOICE** for a hands-free loop: VOIDAI transcribes your speech, sends
+it, or tap **VOICE** to toggle voice input: VOIDAI transcribes your speech, sends
 the turn, and speaks the answer. **MIC** dictates into the composer, **READ**
 speaks the last reply, and **TOOLS** opens the mode, routing, PHB, and capability
 panel.
@@ -226,7 +226,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.2); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.3); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
