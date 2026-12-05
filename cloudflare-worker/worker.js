@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.2';
+const WORKER_VERSION = '3.8.3';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -856,6 +856,13 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
 const VOIDAI_CHUNK_THRESHOLD = 14000;
 const VOIDAI_CHUNK_MAX = 380000;
 
+function extractiveChunkSummary(chunk, index, total) {
+  var text = chunk.map(function (message) {
+    return (message.role === 'assistant' ? 'Assistant: ' : 'User: ') + String(message.content || '');
+  }).join('\n');
+  return 'Part ' + (index + 1) + ' of ' + total + ' (local extractive summary):\n' + clampText(text, 1600);
+}
+
 async function callGroqChunked(env, messages, model, options) {
   var opts = options || {};
   var totalChars = messages.reduce(function (s, m) { return s + (m.content || '').length; }, 0);
@@ -893,21 +900,22 @@ async function callGroqChunked(env, messages, model, options) {
       maxTokens: Math.min(Number(opts.maxTokens) || 1024, 1024)
     });
     var result = await callGroqAuto(env, chunkMessages, model, chunkOpts);
-    return (result && result.ok && extractContent(result)) ? extractContent(result) : null;
+    if (result && result.ok && extractContent(result)) {
+      return { text: extractContent(result), fallback: false };
+    }
+    return { text: extractiveChunkSummary(chunk, index, chunks.length), fallback: true };
   });
-  var allResults = chunkResults.filter(function (value) { return !!value; });
-  var failed = chunks.length - allResults.length;
-  if (!allResults.length) {
-    return { ok: false, status: 502, provider: 'groq', model: model, text: JSON.stringify({ error: { message: 'all chunked provider calls failed' } }) };
-  }
+  var allResults = chunkResults.map(function (value, index) {
+    return value && value.text ? value.text : extractiveChunkSummary(chunks[index], index, chunks.length);
+  });
+  var fallbackChunks = chunkResults.filter(function (value) {
+    return !value || value.fallback;
+  }).length;
   if (allResults.length === 1) {
-    var single = allResults[0];
-    if (failed) single += '\n\n_(' + failed + ' of ' + chunks.length + ' context chunks could not be summarized.)_';
-    return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: single } }], chunked: true, chunks: 1, failed_chunks: failed }) };
+    return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: allResults[0] } }], chunked: true, chunks: 1, fallback_chunks: fallbackChunks }) };
   }
   var combined = allResults.join('\n\n---\n\n');
-  if (failed) combined += '\n\n_(' + failed + ' of ' + chunks.length + ' context chunks could not be summarized.)_';
-  return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, failed_chunks: failed }) };
+  return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };
 }
 
 async function callGroqWithRetry(env, messages, model, opts) {

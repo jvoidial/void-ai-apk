@@ -874,7 +874,10 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("const MAX_TOTAL_CHARS = 60000;", worker)
         self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 14000;", worker)
         self.assertIn("const VOIDAI_CHUNK_MAX = 380000;", worker)
-        self.assertIn("failed_chunks", worker)
+        self.assertIn("fallback_chunks", worker)
+        self.assertIn("function extractiveChunkSummary", worker)
+        self.assertIn("local extractive summary", worker)
+        self.assertNotIn("could not be summarized", worker)
 
     def test_worker_compacts_groq_requests_to_tpm_budget(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
