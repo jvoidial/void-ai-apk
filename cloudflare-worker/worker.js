@@ -16,7 +16,7 @@ const FAST_MODEL = 'openai/gpt-oss-20b';
 const PROVIDER_TIMEOUT_MS = 18000;
 const FAST_PROVIDER_TIMEOUT_MS = 9000;
 const MINI_PROVIDER_TIMEOUT_MS = 7000;
-const PROVIDER_TOTAL_BUDGET_MS = 32000;
+const PROVIDER_TOTAL_BUDGET_MS = 24000;
 const PROVIDER_RETRY_BASE_MS = 350;
 const PROVIDER_RETRY_MAX_MS = 1800;
 const SEARCH_CACHE_TTL_SECONDS = 300;
@@ -25,7 +25,6 @@ const GROQ_DEFAULT_TPM = 8000;
 const GROQ_TPM_LIMITS = {
   'openai/gpt-oss-20b': 8000,
   'openai/gpt-oss-120b': 8000,
-  'llama-3.1-8b-instant': 6000,
 };
 const GROQ_OUTPUT_RESERVE_TOKENS = 2048;
 const GROQ_SAFETY_TOKENS = 512;
@@ -53,12 +52,11 @@ const IMAGE_BLOCK_RE = /\b(csam|child\s*(porn|sexual|abuse)|underage|nsfw|nude|n
 // ── Consensus model pool ──
 const CONSENSUS_MODELS = [
   'openai/gpt-oss-120b',
-  'openai/gpt-oss-20b',
-  'llama-3.1-8b-instant'
+  'openai/gpt-oss-20b'
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.15';
+const WORKER_VERSION = '3.8.22';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -995,9 +993,18 @@ async function callGroqAuto(env, messages, model, opts) {
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   var result = await callGroqWithRetry(env, messages, model, Object.assign({}, opts, { deadline: deadline }));
   if (result.ok && extractContent(result)) return result;
+  var retryAfter = Number((result && result.retryAfter) || 0);
+  if (retryAfter > 0 && retryAfter <= 8000 && Date.now() + retryAfter < deadline) {
+    await sleep(retryAfter + 250);
+    var retryResult = await callGroqWithRetry(env, messages, model, Object.assign({}, opts, {
+      deadline: Math.min(deadline, Date.now() + 12000)
+    }));
+    if (retryResult && retryResult.ok && extractContent(retryResult)) return retryResult;
+    result = retryResult || result;
+  }
   var fallbackMessages = compactMessagesForTokens(messages, 5000);
   var fallbackOpts = Object.assign({}, opts, {
-    deadline: Math.max(deadline, Date.now() + 22000),
+    deadline: Math.min(deadline, Date.now() + 12000),
     maxTokens: Math.min(Number(opts.maxTokens) || 2048, 2048)
   });
   if (env.OPENROUTER_API_KEY && Date.now() < fallbackOpts.deadline) {
@@ -1021,9 +1028,87 @@ async function callGroqAuto(env, messages, model, opts) {
   return result;
 }
 
+async function probeWorkersModels(env) {
+  const models = [
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    '@cf/meta/llama-3.2-3b-instruct',
+    '@cf/meta/llama-4-scout-17b-16e-instruct',
+    '@cf/qwen/qwen2.5-coder-32b-instruct',
+    '@cf/qwen/qwq-32b',
+    '@cf/google/gemma-3-12b-it',
+    '@cf/mistralai/mistral-small-3.1-24b-instruct'
+  ];
+  const messages = [{ role: 'user', content: 'Reply with exactly AI_OK' }];
+  return await Promise.all(models.map(async function (model) {
+    try {
+      const result = await Promise.race([
+        env.AI.run(model, { messages: messages, max_tokens: 16, temperature: 0 }),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, 8000); })
+      ]);
+      const text = result && (result.response || result.text || result.result);
+      return { model: model, ok: !!(text && String(text).trim()), text: String(text || '').slice(0, 80),
+        error: text && String(text).trim() ? '' : 'empty response' };
+    } catch (e) {
+      return { model: model, ok: false, text: '', error: redactSecrets(String(e && e.message || e), env).slice(0, 300) };
+    }
+  }));
+}
+
+async function probeProviders(env) {
+  const messages = [{ role: 'user', content: 'Reply with exactly PROVIDER_OK' }];
+  const out = { groq: null, openrouter: null, workers_ai: null };
+  try {
+    const r = await callModelGeneric('openai/gpt-oss-20b', messages, env, {
+      maxTokens: 16, deadline: Date.now() + 8000, providerTimeoutMs: 7000
+    });
+    out.groq = { ok: !!(r && r.ok), status: r ? r.status : 0, model: 'openai/gpt-oss-20b',
+      error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 220) : '' };
+  } catch (e) { out.groq = { ok: false, status: 0, error: String(e).slice(0, 220) }; }
+  try {
+    const r = await callOpenRouter(messages, env, env.OPENROUTER_FALLBACK_MODEL || 'nvidia/nemotron-3.5-lightning:free', {
+      maxTokens: 16, deadline: Date.now() + 10000, providerTimeoutMs: 8000
+    });
+    out.openrouter = { ok: !!(r && r.ok), status: r ? r.status : 0,
+      model: (r && r.model) || 'nvidia/nemotron-3.5-lightning:free',
+      error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 220) : '' };
+  } catch (e) { out.openrouter = { ok: false, status: 0, error: String(e).slice(0, 220) }; }
+  try {
+    const r = await callWorkersText(messages, env, { maxTokens: 16, deadline: Date.now() + 10000 });
+    out.workers_ai = { ok: !!(r && r.ok), status: r ? r.status : 0,
+      model: (r && r.model) || '@cf/meta/llama-3.1-8b-instruct',
+      error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 220) : '' };
+  } catch (e) { out.workers_ai = { ok: false, status: 0, error: String(e).slice(0, 220) }; }
+  const groqModels = [
+    'openai/gpt-oss-20b', 'openai/gpt-oss-120b',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'moonshotai/kimi-k2-instruct-0905',
+    'deepseek-r1-distill-llama-70b',
+    'qwen/qwen3-32b'
+  ];
+  out.groq_models = await Promise.all(groqModels.map(async function (model) {
+    try {
+      const r = await callModelGeneric(model, messages, env, {
+        maxTokens: 16, deadline: Date.now() + 8000, providerTimeoutMs: 7000
+      });
+      return { model: model, ok: !!(r && r.ok), status: r ? r.status : 0,
+        error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 260) : '' };
+    } catch (e) {
+      return { model: model, ok: false, status: 0, error: String(e).slice(0, 260) };
+    }
+  }));
+  out.workers_models = await probeWorkersModels(env);
+  return out;
+}
+
 async function callWorkersText(messages, env, opts) {
   opts = opts || {};
-  var models = ['@cf/meta/llama-3.1-8b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+  var models = [
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    '@cf/meta/llama-3.2-3b-instruct',
+    '@cf/meta/llama-4-scout-17b-16e-instruct',
+    '@cf/qwen/qwen2.5-coder-32b-instruct'
+  ];
   var errors = [];
   for (var i = 0; i < models.length; i++) {
     try {
@@ -3300,8 +3385,48 @@ function wantsStateDetail(text) {
 function wantsSelfModel(text) {
   const lower = String(text || '').toLowerCase();
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
-  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
+  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
   return selfRef && topic;
+}
+
+function localChatFallbackResult(userText, mode, prior, state, resonance) {
+  var retryAfter = Number((prior && prior.retryAfter) || 0);
+  var retryLine = retryAfter > 0
+    ? 'The provider asked me to retry in about ' + Math.ceil(retryAfter) + ' seconds.'
+    : 'The provider quota is exhausted for now; retry in a few minutes.';
+  var answer;
+  if (wantsSelfModel(userText)) {
+    answer = selfModelAnswer(state || defaultMindState(), resonance || BRAIN.resonance());
+  } else if (mode === 'predict') {
+    return localForecastResult(userText);
+  } else {
+    answer = [
+      '**VOIDAI local mode.** The upstream model is temporarily out of quota, so I cannot generate a fresh model answer right now. I am still running the PHB state and memory locally.',
+      '',
+      retryLine,
+      '',
+      'What still works:',
+      '- PHB state, continuity, and conversation history.',
+      '- `/brain`, `/vortex`, `/capabilities`, and self-model questions.',
+      '- Retry the same message when the quota resets.',
+      '',
+      'Your message was received: "' + String(userText || '').replace(/\s+/g, ' ').slice(0, 300) + '"'
+    ].join('\n');
+  }
+  return {
+    ok: true,
+    status: 200,
+    provider: 'local-fallback',
+    model: 'voidai-local',
+    retryAfter: retryAfter,
+    text: JSON.stringify({
+      choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+      mode: mode,
+      model_used: 'voidai-local',
+      provider: 'local-fallback',
+      retry_after_seconds: retryAfter || null
+    })
+  };
 }
 
 function localForecastResult(userText) {
@@ -3955,6 +4080,11 @@ export default {
       });
     }
 
+    if (new URL(request.url).pathname === '/diagnose/providers' && request.method === 'GET') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      return json({ ok: true, version: WORKER_VERSION, providers: await probeProviders(env) });
+    }
+
     if (new URL(request.url).pathname === '/brain' && request.method === 'GET') {
       const brainKey = request.headers.get('X-VOID-KEY') || '';
       if (!timingSafeEqual(brainKey, env.VOIDAI)) {
@@ -4393,7 +4523,7 @@ export default {
     if ((!result || !result.ok || !extractContent(result)) && mode === 'predict') {
       result = localForecastResult(userText);
     }
-    const resultHasContent = result && result.ok && typeof result.text === 'string' &&
+    let resultHasContent = result && result.ok && typeof result.text === 'string' &&
       result.text.trim() && extractContent(result);
     if (!resultHasContent) {
       const providerStatus = result ? result.status : 0;
@@ -4405,6 +4535,11 @@ export default {
           if (emergency && emergency.ok && extractContent(emergency)) result = emergency;
         } catch (e) {}
       }
+    }
+
+    if (!resultHasContent) {
+      const local = localChatFallbackResult(userText, mode, result, mindState, turnResonance);
+      if (local) { result = local; resultHasContent = true; }
     }
 
     if (!resultHasContent && result && (result.status === 413 || isTokenLimitError(result))) {

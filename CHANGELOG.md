@@ -3,6 +3,48 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.22 — VOIDAI 1.8.22
+
+Published: 2026-12-05
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.22 is a hotfix for the "Failed to fetch" / blank-message failure.
+
+Root cause: the upstream free quotas were exhausted at the same time:
+- Groq daily token limit for `openai/gpt-oss-120b` and `openai/gpt-oss-20b`.
+- OpenRouter free-models daily limit.
+- Cloudflare Workers AI daily neuron allocation.
+
+When all three failed, the Worker returned a 502 `empty_upstream`. The app retried, then showed a raw fetch error and no answer. The Worker now keeps the turn and returns a local response instead of a blank.
+
+Changes:
+- Added `localChatFallbackResult` for every mode. It returns the deterministic PHB self-model answer for self/consciousness questions, the baseline forecast for predict mode, and a clear local-mode message for other turns.
+- Broadened self-model detection to include "are you alive", "life", and "sentient", so those questions work even when every upstream provider is down.
+- Removed the dead `llama-3.1-8b-instant` route and the deprecated Workers AI model names.
+- Added `/diagnose/providers` for live provider and model status. It reports Groq, OpenRouter, Workers AI, and per-model results without exposing keys.
+- Added a short retry-after wait when Groq says the quota resets within 8 seconds.
+- Capped the provider fallback window so a turn finishes before the client timeout.
+- The client now maps raw `Failed to fetch` / `TypeError` failures to a clear network error and keeps the message for Retry.
+- Worker 3.8.22.
+
+Verified:
+- All 11 modes return the PHB self-model answer for "are you alive" while upstream quota is exhausted.
+- Fast, deep, and builder return the local-mode message instead of a blank when the quota is exhausted.
+- A normal "say hello" turn returned `openai/gpt-oss-120b` once quota was available.
+- Tests: 242 passed, 1 skipped.
+
+What to expect:
+- The app no longer goes blank. It shows a local-mode answer with a retry hint.
+- Full GPT answers return automatically when the Groq/OpenRouter/Workers AI quota resets. The Groq daily limit resets on the provider's schedule; OpenRouter free models and Workers AI reset daily.
+- For uninterrupted GPT answers, add an OpenRouter credit or a second Groq key in the Worker secrets. The Worker URL, Supabase project, gate key, and existing keys are unchanged.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.22)
+
+---
+
 ## v1.8.21 — VOIDAI 1.8.21
 
 Published: 2026-11-24

@@ -908,7 +908,22 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertNotIn("llama-3.3-70b-versatile", worker)
         self.assertIn("localForecastResult", worker)
         self.assertIn("VOIDAI baseline forecast", worker)
-        self.assertIn("Math.max(deadline, Date.now() + 22000)", worker)
+        self.assertIn("Math.min(deadline, Date.now() + 12000)", worker)
+
+    def test_worker_has_local_chat_fallback_and_provider_probe(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn("localChatFallbackResult", worker)
+        self.assertIn("voidai-local", worker)
+        self.assertIn("provider: 'local-fallback'", worker)
+        self.assertIn("alive|life", worker)
+        self.assertIn("/diagnose/providers", worker)
+        self.assertIn("probeWorkersModels", worker)
+        self.assertNotIn("llama-3.1-8b-instant", worker)
+        self.assertIn("network error — the Worker did not answer", app)
+        self.assertIn("local PHB tools still work", app)
 
     def test_worker_answers_self_model_questions_deterministically(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),

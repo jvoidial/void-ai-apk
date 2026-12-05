@@ -13,7 +13,6 @@ FALLBACK_PROVIDERS = ("openrouter", "gemini", "workers-ai")
 CONSENSUS_MODELS = (
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
-    "llama-3.1-8b-instant",
 )
 IMAGE_MODELS = ("flux", "turbo", "kontext")
 IMAGE_MODEL_LABELS = {"flux": "FLUX", "turbo": "TURBO", "kontext": "KONTEXT"}

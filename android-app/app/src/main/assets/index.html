@@ -792,8 +792,8 @@ window.voidaiToggleSidebar = function() {
   var MAX_SEND_CHARS = 2000000;
   var MAX_REQUEST_CHARS = 2000000;
   var COMPACT_REQUEST_CHARS = 120000;
-  var REPLY_TIMEOUT_MS = 120000;
-  var REQUEST_TIMEOUT_MS = 60000;
+  var REPLY_TIMEOUT_MS = 90000;
+  var REQUEST_TIMEOUT_MS = 45000;
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
@@ -2116,6 +2116,11 @@ window.voidaiToggleSidebar = function() {
         if (err && err.name === 'AbortError') {
           throw new Error('request timed out after ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + 's');
         }
+        if (err && (err.name === 'TypeError' || /failed to fetch|networkerror|load failed/i.test(String(err.message || '')))) {
+          var netErr = new Error('network error — the Worker did not answer. Check your connection, then retry.');
+          netErr.network = true;
+          throw netErr;
+        }
         throw err;
       }).finally(function() {
         clearTimeout(requestTimer);
@@ -2192,7 +2197,7 @@ window.voidaiToggleSidebar = function() {
       clearTimeout(timeout);
       hideThinking();
       var m = err.message || String(err);
-      var hint = m.indexOf('413') >= 0 ? '\n\nThe message is too long — try splitting it into smaller parts.' : (/empty_upstream|empty_message|HTTP 502|HTTP 503/i.test(m) ? '\n\nVOIDAI retried on the stable route and with compact context. Retry once; if it persists, shorten the message or switch modes.' : '\n\nTry again.');
+      var hint = m.indexOf('413') >= 0 ? '\n\nThe message is too long — try splitting it into smaller parts.' : (/network error|failed to fetch|networkerror/i.test(m) ? '\n\nThe request did not reach the Worker. Check your connection, then tap Retry.' : (/empty_upstream|empty_message|HTTP 502|HTTP 503|local mode/i.test(m) ? '\n\nVOIDAI retried the stable route and kept your message. Retry once the upstream quota resets; local PHB tools still work.' : '\n\nTry again.'));
       var chatErr = '**Error:** ' + m + hint;
       addMsg('assistant', chatErr);
       recordTurn(null, chatErr);
