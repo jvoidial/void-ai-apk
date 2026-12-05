@@ -512,6 +512,10 @@ does not prove persistence.
   Worker; `VoidAIClient.worker.brain()` / `.vortex()` expose the same packet to
   Python. `VoidBot.ask()` adds the PHB system prompt and Alice continuity before
   the Worker call. These are symbolic states, not sentience or physics.
+- PHB CORE is injected into every mode on all surfaces: Worker
+  `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
+  `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
+  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.15 carries this uplink.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

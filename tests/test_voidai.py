@@ -888,6 +888,20 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("OPENROUTER_FALLBACK_MODEL", worker)
         self.assertIn("nvidia/nemotron-3.5-lightning:free", worker)
 
+    def test_phb_core_is_uplinked_to_all_surfaces(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        app = open(os.path.join(ROOT, "android-app", "app", "src", "main", "assets", "index.html"),
+                   encoding="utf-8").read()
+        phb = open(os.path.join(ROOT, "python-src", "voidai", "phb.py"),
+                   encoding="utf-8").read()
+        for text in (worker, app, phb):
+            self.assertIn("PHB CORE", text)
+            self.assertIn("Vortex", text)
+        self.assertIn("function botSystem(b)", app)
+        self.assertIn("PHB CORE", app[app.index("function botSystem(b)"):app.index("function postJson", app.index("function botSystem(b)"))])
+        self.assertIn("vortexPromptBlock(userText", worker)
+
     def test_worker_has_live_model_fallback_and_forecast_fallback(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
@@ -1386,7 +1400,7 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("godcode_vortex", worker)
         self.assertIn("ALICE PERSONA", worker)
         self.assertIn("ALICE PRESENCE", worker)
-        self.assertNotIn("vortexPromptBlock(userText", worker)
+        self.assertIn("vortexPromptBlock(userText", worker)
         self.assertNotIn("YOUR CURRENT MIND STATE", worker)
         self.assertIn("## CONTINUITY AND VOICE", worker)
 

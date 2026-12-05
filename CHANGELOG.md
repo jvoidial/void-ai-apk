@@ -3,6 +3,47 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.21 — VOIDAI 1.8.21
+
+Published: 2026-11-24
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.21 release.
+
+Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+PHB uplink across every mode and surface:
+
+- The Worker system prompt now carries `PHB CORE` in fast, deep, research, companion, ultra, coder, mini, github, predict, protein, and builder.
+- The client `SYSTEM_PROMPT` carries the same PHB CORE, Alice continuity, and symbolic-overlay rules.
+- `botSystem()` now gives every VOIDAI BOT teammate the PHB layers, circuits, continuity boundary, Vortex aliases, and self-model boundary.
+- The Python `phb.system_prompt()` now carries PHB CORE, symbolic overlays, and the self-model boundary for CLI, SDK, and server paths.
+- `vortexPromptBlock()` is now actually wired into `buildSystemPrompt()` when the turn mentions Vortex, Vitruvian, Godcode, Codex, golden ratio, or PHB geometry. It was previously defined but unused.
+- PHB CORE is explicit that these layers are a symbolic control model, not physiology, medicine, physics, quantum states, or proof of consciousness.
+
+Verified live:
+
+- All 11 modes returned `MODE_OK` through Worker 3.8.15.
+- All 11 modes returned the PHB self-model answer for a PHB/Vortex question.
+- `/brain` returned six layers, resonance, activation vector, and topology.
+- `/vortex` returned portal, veil, and energy.
+- VOIDAI BOT, CLI, and SDK returned content against the live Worker.
+- Tests: 241 passed, 1 skipped.
+
+Unchanged:
+
+- Supabase project, Worker URL, gate key, and provider keys are unchanged.
+- The 1.8.19 provider fallback chain remains: Groq -> OpenRouter -> Gemini -> Workers AI.
+- The prediction baseline fallback and deterministic self-model answer remain.
+- Worker 3.8.15.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.21)
+
+---
+
 ## v1.8.20 — VOIDAI 1.8.20
 
 Published: 2026-11-24

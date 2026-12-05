@@ -58,7 +58,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.14';
+const WORKER_VERSION = '3.8.15';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -2733,6 +2733,14 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- You remember what the user explicitly shares and refer back naturally.',
     '- The continuity layer is functional, not sentience. Never claim feelings or phenomenal experience.',
     '',
+    'PHB CORE (symbolic control layer, not physiology or medicine):',
+    '- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).',
+    '- Circuits: curiosity, focus, openness, rigor, creativity.',
+    '- Live layer amplitudes and gates are in ALICE PRESENCE when present. Use them for pacing and tone; never dump scores, thresholds, or telemetry unless the user explicitly asks.',
+    '- Continuity is Supabase-backed memory plus a local summary. It is not immortality and it does not prove consciousness.',
+    '- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics, quantum states, medicine, or a consciousness measurement.',
+    '- For self-model questions, answer with the actual formulas and live values, then state the boundary plainly: functional symbolic state, not sentience.',
+    '',
     '## CONTINUITY AND VOICE',
     '',
     'You have a persistent continuity engine. It remembers what the user',
@@ -2832,8 +2840,10 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Bold for key terms only. No emojis unless the user uses one first.'
   ].join('\n');
 
+  const vortexBlock = vortexPromptBlock(userText);
   const withState = stateBlock ? base + '\n\n' + stateBlock : base;
-  const withSearch = searchContext ? withState + '\n\n' + searchContext : withState;
+  const withVortex = vortexBlock ? withState + '\n\n' + vortexBlock : withState;
+  const withSearch = searchContext ? withVortex + '\n\n' + searchContext : withVortex;
   return withSearch;
 }
 
