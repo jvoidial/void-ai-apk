@@ -500,6 +500,13 @@ does not prove persistence.
   every provider/summarizer/synthesis call gets an explicit do-not-repeat
   instruction. Do not remove that instruction when editing prompts; it is the
   fix for stale unresolved questions resurfacing after the user closes them.
+- `buildSystemPrompt()` includes a RELIGION, METAPHYSICS, AND UNVERIFIABLE
+  QUESTIONS section. Benign questions about Jesus, religion, the afterlife,
+  sacred geography, consciousness, or “magic” must be answered with clear
+  labels for history, belief, and speculation, not refused. Never claim to
+  locate a person or measure a metaphysical quantity. A PHB/voxel reading is
+  allowed only as an explicitly labeled metaphor. Do not remove this section;
+  it prevents canned refusals on benign speculative prompts.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
