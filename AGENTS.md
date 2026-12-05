@@ -370,6 +370,11 @@ does not prove persistence.
   without KAT tests.
 - Gate tokens must use `timingSafeEqual` (Worker) or `hmac.compare_digest`
   (Python). Do not reintroduce `==` / `!==` comparisons.
+- OpenAI reasoning models (`o1`/`o3`/`o4`/`gpt-5`) use
+  `max_completion_tokens` and omit `temperature`. Normalize replies from
+  string, content-part list, legacy `choices[0].text`, or `output_text`.
+  Worker protocol still sends `max_tokens`; do not leak OpenAI-only fields into
+  the Worker payload.
 
 ## Desktop & Bot 0.6.0 security gates
 

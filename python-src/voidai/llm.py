@@ -14,6 +14,7 @@ import urllib.request
 from . import config, netsec
 
 VALID_ROLES = ("system", "user", "assistant")
+REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
 
 
 class LLMError(RuntimeError):
@@ -21,6 +22,43 @@ class LLMError(RuntimeError):
         super().__init__(config.redact(message))
         self.status = status
         self.body = config.redact(body)
+
+
+def _is_reasoning_model(model):
+    name = str(model or "").rsplit("/", 1)[-1].lower()
+    return name.startswith(REASONING_PREFIXES)
+
+
+def _content_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return _content_text(value.get("text") or value.get("content"))
+    if isinstance(value, list):
+        parts = []
+        for part in value:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict):
+                text = part.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+                elif isinstance(part.get("content"), str):
+                    parts.append(part["content"])
+        return "\n".join(part for part in parts if part)
+    return str(value)
+
+
+def _chat_payload(model, messages, max_tokens, temperature, reasoning=True):
+    payload = {"model": model, "messages": _clean_messages(messages)}
+    if reasoning and _is_reasoning_model(model):
+        payload["max_completion_tokens"] = int(max_tokens)
+    else:
+        payload["max_tokens"] = int(max_tokens)
+        payload["temperature"] = float(temperature if temperature is not None else 0.6)
+    return payload
 
 
 def _clean_messages(messages):
@@ -80,12 +118,9 @@ class LLMClient:
                 "No API key configured. Set OPENAI_API_KEY (or VOIDAI_GPT_KEY), "
                 "or point --base-url at a local model server."
             )
-        payload = {
-            "model": model or self.model,
-            "messages": _clean_messages(messages),
-            "max_tokens": int(max_tokens),
-            "temperature": float(temperature),
-        }
+        payload = _chat_payload(
+            model or self.model, messages, max_tokens, temperature, reasoning=True
+        )
         body = json.dumps(payload).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
@@ -160,13 +195,19 @@ class LLMClient:
             data = json.loads(raw)
         except ValueError:
             raise LLMError("Model endpoint returned non-JSON: " + raw.strip()[:200])
-        choices = data.get("choices") if isinstance(data, dict) else None
-        if not choices:
-            error = data.get("error") if isinstance(data, dict) else None
+        if not isinstance(data, dict):
+            raise LLMError("Model endpoint returned an unexpected response")
+        choices = data.get("choices")
+        if choices:
+            choice = choices[0] if isinstance(choices[0], dict) else {}
+            message = choice.get("message") or {}
+            content = _content_text(message.get("content"))
+            if not content:
+                content = _content_text(choice.get("text"))
+        else:
+            content = _content_text(data.get("output_text"))
+        if not content:
+            error = data.get("error")
             detail = error.get("message") if isinstance(error, dict) else (error or data)
             raise LLMError("No choices in response: %s" % (detail,))
-        message = choices[0].get("message") or {}
-        content = message.get("content")
-        if content is None:
-            raise LLMError("Response contained no message content")
-        return str(content)
+        return content

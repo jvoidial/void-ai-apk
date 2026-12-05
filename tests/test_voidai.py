@@ -55,6 +55,41 @@ class FakeOpenAI(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if model == "list-content-model":
+            body = json.dumps({"choices": [{"message": {"content": [
+                {"type": "text", "text": "part one"},
+                {"type": "text", "text": "part two"},
+            ]}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if model == "dict-content-model":
+            body = json.dumps({"choices": [{"message": {"content": {"text": "dict text"}}}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if model == "legacy-model":
+            body = json.dumps({"choices": [{"text": "legacy text"}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if model == "responses-model":
+            body = json.dumps({"output_text": "responses text"}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         last_user = ""
         for message in reversed(payload.get("messages") or []):
             if message.get("role") == "user":
@@ -151,6 +186,45 @@ class LLMClientTests(BaseCase):
         self.assertIn("Empty response", str(caught.exception))
         self.assertEqual(caught.exception.status, 204)
         self.assertEqual(len(FakeOpenAI.requests) - before, 2)
+
+    def test_reasoning_model_uses_completion_token_field(self):
+        from voidai.llm import LLMClient
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
+            reply = LLMClient().chat([{"role": "user", "content": "hi"}],
+                                     model="gpt-5-test", max_tokens=321)
+        self.assertEqual(reply, "ECHO: hi")
+        payload = FakeOpenAI.requests[-1]
+        self.assertEqual(payload["max_completion_tokens"], 321)
+        self.assertNotIn("max_tokens", payload)
+        self.assertNotIn("temperature", payload)
+
+    def test_content_part_list_is_joined(self):
+        from voidai.llm import LLMClient
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
+            reply = LLMClient().chat([{"role": "user", "content": "hi"}],
+                                     model="list-content-model")
+        self.assertEqual(reply, "part one\npart two")
+
+    def test_dict_content_text_is_supported(self):
+        from voidai.llm import LLMClient
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
+            reply = LLMClient().chat([{"role": "user", "content": "hi"}],
+                                     model="dict-content-model")
+        self.assertEqual(reply, "dict text")
+
+    def test_legacy_completion_text_is_supported(self):
+        from voidai.llm import LLMClient
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
+            reply = LLMClient().chat([{"role": "user", "content": "hi"}],
+                                     model="legacy-model")
+        self.assertEqual(reply, "legacy text")
+
+    def test_responses_output_text_is_supported(self):
+        from voidai.llm import LLMClient
+        with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
+            reply = LLMClient().chat([{"role": "user", "content": "hi"}],
+                                     model="responses-model")
+        self.assertEqual(reply, "responses text")
 
     def test_http_error_raises(self):
         from voidai.llm import LLMClient, LLMError

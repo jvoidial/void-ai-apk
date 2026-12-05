@@ -65,8 +65,11 @@ class FakeWorker(BaseHTTPRequestHandler):
             self.send_header("Location", "/steal")
             self.end_headers()
         else:
+            content = "worker reply"
+            if body.get("model") == "list-model":
+                content = [{"type": "text", "text": "worker reply"}]
             self._send({
-                "choices": [{"message": {"content": "worker reply"}}],
+                "choices": [{"message": {"content": content}}],
                 "mode": body.get("mode", "fast"),
                 "model_used": "test-model",
                 "sources": [{"title": "source", "url": "https://example.com"}],
@@ -148,6 +151,28 @@ class SDKTests(unittest.TestCase):
         self.assertNotIn("x-void-key", request["headers"])
         self.assertNotIn("mode", request["body"])
         self.assertNotIn("user_id", request["body"])
+
+    def test_openai_reasoning_model_uses_completion_tokens(self):
+        client = VoidAIClient(
+            base_url=self.base_url + "/v1",
+            api_key="model-secret",
+            model="gpt-5-test",
+            protocol="openai",
+        )
+        client.chat("hello", max_tokens=123)
+        body = FakeWorker.requests[-1]["body"]
+        self.assertEqual(body["max_completion_tokens"], 123)
+        self.assertNotIn("max_tokens", body)
+        self.assertNotIn("temperature", body)
+
+    def test_openai_content_part_list_is_joined(self):
+        client = VoidAIClient(
+            base_url=self.base_url + "/v1",
+            api_key="model-secret",
+            model="list-model",
+            protocol="openai",
+        )
+        self.assertEqual(client.chat("hello").text, "worker reply")
 
     def test_worker_capabilities_and_diagnose(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")

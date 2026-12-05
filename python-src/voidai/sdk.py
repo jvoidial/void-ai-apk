@@ -13,7 +13,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from . import __version__, config, netsec
-from .llm import _clean_messages
+from .llm import _chat_payload, _content_text
 
 
 class VoidAIError(RuntimeError):
@@ -52,12 +52,10 @@ class ChatResource(_Resource):
                temperature=0.6, model=None, timeout=None):
         if isinstance(messages, str):
             messages = [{"role": "user", "content": messages}]
-        payload = {
-            "model": model or self._client.model,
-            "messages": _clean_messages(messages),
-            "max_tokens": int(max_tokens),
-            "temperature": float(temperature),
-        }
+        payload = _chat_payload(
+            model or self._client.model, messages, max_tokens, temperature,
+            reasoning=self._client.protocol != "worker",
+        )
         # `mode` and `user_id` are VOIDAI Worker extensions; strict
         # OpenAI-compatible providers reject unknown fields.
         if self._client.protocol == "worker":
@@ -82,8 +80,13 @@ class ChatResource(_Resource):
                     )
                 detail = error.get("message") if isinstance(error, dict) else error
                 raise VoidAIError("No choices in response: %s" % (detail,))
-            content = (choices[0].get("message") or {}).get("content")
-            if content is None or not str(content).strip():
+            choice = choices[0] if isinstance(choices[0], dict) else {}
+            content = _content_text((choice.get("message") or {}).get("content"))
+            if not content:
+                content = _content_text(choice.get("text"))
+            if not content and isinstance(data, dict):
+                content = _content_text(data.get("output_text"))
+            if not content:
                 if attempt + 1 < attempts:
                     time.sleep(0.5 * (attempt + 1))
                     continue

@@ -57,7 +57,9 @@ class LicenseTests(unittest.TestCase):
             self.assertIn("../" + name, project)
 
     def test_cli_metadata_declares_license(self):
-        self.assertIn('license = { text = "GPL-2.0-or-later" }', read("pyproject.toml"))
+        project = read("pyproject.toml")
+        self.assertIn('license = "GPL-2.0-or-later"', project)
+        self.assertIn('license-files = ["LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md"]', project)
 
 
 class GrapheneOSTests(unittest.TestCase):

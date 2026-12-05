@@ -113,6 +113,11 @@ client = VoidAIClient(
 print(client.chat("Hello").text)
 ```
 
+Reasoning models (`o1`, `o3`, `o4`, and `gpt-5` families) automatically use
+`max_completion_tokens` and omit `temperature`, which some OpenAI reasoning
+endpoints reject. Replies are normalized from a string, a content-part list, a
+legacy `choices[0].text` field, or a Responses-style `output_text` field.
+
 ## CLI
 
 Local PHB mode is unchanged:
