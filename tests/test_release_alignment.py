@@ -59,9 +59,11 @@ class ReleaseAlignmentTests(unittest.TestCase):
             self.assertIn("signingConfig signingConfigs.release", build)
 
     def test_release_workflows_verify_apk_signatures(self):
+        fingerprint = "47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784"
         for path in (".github/workflows/release.yml", ".github/workflows/release-check.yml"):
             workflow = read(path)
             self.assertIn('apksigner" verify', workflow)
+            self.assertIn(fingerprint, workflow)
         self.assertIn("ANDROID_KEYSTORE_BASE64", read(".github/workflows/release.yml"))
 
     def test_android_packages_share_a_version(self):

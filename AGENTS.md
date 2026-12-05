@@ -56,7 +56,12 @@ VOIDAI has five runtime surfaces:
 - Android CI (`build.yml`) runs `./gradlew assembleDebug` and uploads `void-ai-debug`.
 - Release signing material is kept outside the repo at
   `/workspace/voidai-signing/`; never copy the keystore or password file into
-  `downloads/` because that directory is web-served.
+  `downloads/` because that directory is web-served. Android releases use
+  `voidai-release.jks`, alias `voidai`, certificate SHA-256
+  `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`.
+  Never generate a replacement key: the certificate must stay stable so later
+  versions can install over earlier ones. GitHub Actions secrets mirror this
+  keystore.
 - iOS CI (`.github/workflows/ios-unsigned.yml`) needs an Intel macOS runner in this
   repo. `macos-14` resolves to an unsupported arm64 configuration; use
   `macos-15-intel` (or another Intel label that the account supports).
@@ -299,7 +304,7 @@ does not prove persistence.
 - Release `v1.7.20` ships the synchronized feature surface, fixes Protein Studio and Builder AI calls that were outside the main IIFE scope, adds BOT OPS to the shared mobile/iOS UI, and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
 - Release `v1.8.0` adds the QUANTUM toolbar and Quantum Lab (CIRCUIT, QKD, PHB MIND, SECURITY), `@quantum`/`@qkd`/`@mind`, `voidai quantum`, `voidai pqc`, and optional ML-DSA-65 release manifests. `scripts/verify_pq_release.py` checks the manifest signature and every SHA-256 entry. Android/iOS package signing stays classical.
 - Release `v1.8.1` hardens GPT reasoning-model and 204 handling, adds the bounded symbolic consciousness layer, and makes the release job verify both VOIDAI and VOIDAI BOT packages before publishing. Android/iOS version strings track the release tag; the Python SDK version is independent. Release verification also checks the `voidai`, `voidai-bot`, and `voidai-desktop` entry points and requires `pyproject.toml`, `voidai.__version__`, the wheel, and the source archive to report the same SDK version.
-- Release `v1.8.2` fixes the unsigned-APK install failure. Android release builds read `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; CI decodes the `ANDROID_KEYSTORE_BASE64` secret, signs both APKs, and runs `apksigner verify` before publishing. Keep the release keystore stable so later versions can update installed apps. Local builds fall back to the debug keystore when it exists.
+- Release `v1.8.2` fixes the unsigned-APK install failure. Android release builds read `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; CI decodes the `ANDROID_KEYSTORE_BASE64` secret, signs both APKs, and runs `apksigner verify` before publishing. Both workflows also require certificate SHA-256 `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`, so a replacement key cannot slip into a release. Local builds fall back to the debug keystore when it exists.
 
 ## Quantum Lab and PQC
 

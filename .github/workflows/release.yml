@@ -14,6 +14,7 @@ permissions:
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  ANDROID_SIGNING_CERT_SHA256: 47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784
 
 jobs:
   source:
@@ -98,8 +99,10 @@ jobs:
           version="${RELEASE_TAG#v}"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          "$apksigner" verify --verbose "VOID-AI-Odyssey-${version}-release.apk"
-          "$apksigner" verify --verbose "VOID-AI-BOT-${version}-release.apk"
+          for apk in "VOID-AI-Odyssey-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk"; do
+            "$apksigner" verify --verbose "$apk"
+            "$apksigner" verify --print-certs "$apk" | grep -Fq "SHA-256 digest: ${ANDROID_SIGNING_CERT_SHA256}"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: release-android

@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ANDROID_SIGNING_CERT_SHA256: 47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -51,8 +54,10 @@ jobs:
           sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           apksigner="$(find "$sdk_root/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          "$apksigner" verify --verbose "release-assets/VOID-AI-Odyssey-${version}-release.apk"
-          "$apksigner" verify --verbose "release-assets/VOID-AI-BOT-${version}-release.apk"
+          for apk in "release-assets/VOID-AI-Odyssey-${version}-release.apk" "release-assets/VOID-AI-BOT-${version}-release.apk"; do
+            "$apksigner" verify --verbose "$apk"
+            "$apksigner" verify --print-certs "$apk" | grep -Fq "SHA-256 digest: ${ANDROID_SIGNING_CERT_SHA256}"
+          done
 
       - name: Verify ML-DSA-65 release manifest
         if: ${{ hashFiles('release-assets/release-manifest.json') != '' }}
