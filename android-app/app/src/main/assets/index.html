@@ -782,6 +782,7 @@ window.voidaiToggleSidebar = function() {
   var MAX_REQUEST_CHARS = 320000;
   var COMPACT_REQUEST_CHARS = 90000;
   var REPLY_TIMEOUT_MS = 120000;
+  var REQUEST_TIMEOUT_MS = 60000;
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
@@ -2068,9 +2069,12 @@ window.voidaiToggleSidebar = function() {
     function postChat(mode, compact) {
       var effectiveMode = mode || requestedMode;
       var turnLimit = compact ? 12 : HISTORY_TURNS;
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var requestTimer = controller ? setTimeout(function() { controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
       return fetch(PROXY_URL, {
         method: 'POST',
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
+        signal: controller ? controller.signal : undefined,
         body: JSON.stringify({
           messages: fitWireMessages(history.filter(function(m) {
             return m.role !== 'system';
@@ -2089,11 +2093,21 @@ window.voidaiToggleSidebar = function() {
           if (!res.ok) {
             var msg = data && data.error && (data.error.message || data.error);
             var detail = data && data.error && data.error.detail;
-            throw new Error('HTTP ' + res.status + (msg ? ': ' + msg : '') + (detail ? ' — ' + detail : ''));
+            var error = new Error('HTTP ' + res.status + (msg ? ': ' + msg : '') + (detail ? ' — ' + detail : ''));
+            error.status = res.status;
+            error.retryAfter = Number(res.headers.get('Retry-After') || 0) || 0;
+            throw error;
           }
           if (!data) throw new Error('empty response (HTTP ' + res.status + ')');
           return data;
         });
+      }).catch(function(err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('request timed out after ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + 's');
+        }
+        throw err;
+      }).finally(function() {
+        clearTimeout(requestTimer);
       });
     }
 
@@ -2104,10 +2118,11 @@ window.voidaiToggleSidebar = function() {
     function postChatWithRetry(mode, attempts, compact) {
       return postChat(mode, compact).catch(function(err) {
         var m = (err && err.message) || String(err);
-        var transient = /empty response|empty_upstream|empty_message|HTTP 204|HTTP 205|HTTP 429|HTTP 500|HTTP 502|HTTP 503|timed out|timeout/i.test(m);
+        var transient = /empty response|empty_upstream|empty_message|HTTP 204|HTTP 205|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|timed out|timeout/i.test(m);
         if (transient && attempts > 1) {
           status('provider busy · retrying…');
-          var wait = 1500 + (3 - attempts) * 1200;
+          var wait = 700 + Math.pow(2, 3 - attempts) * 450 + Math.floor(Math.random() * 250);
+          if (err && err.retryAfter) wait = Math.max(wait, Math.min(5000, err.retryAfter * 1000));
           return retryDelay(wait).then(function() {
             return postChatWithRetry(mode, attempts - 1, compact);
           });
@@ -2122,9 +2137,9 @@ window.voidaiToggleSidebar = function() {
       var contextFailure = /HTTP 413|context length|maximum context|request too large|message too long|too many tokens/i.test(m);
       if (contextFailure) {
         status('message too long · compacting context…');
-        return postChatWithRetry('fast', 2, true);
+        return postChatWithRetry(requestedMode || 'fast', 2, true);
       }
-      var routeFailure = /model|provider|unavailable|no endpoints|no models|empty_upstream|empty_message|HTTP 404|HTTP 429|HTTP 500|HTTP 502|HTTP 503|404|429|500|502|503/i.test(m);
+      var routeFailure = /model|provider|unavailable|no endpoints|no models|empty_upstream|empty_message|HTTP 404|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|404|408|425|429|500|502|503|504|529/i.test(m);
       if (!routeFailure) throw err;
       if (requestedMode && requestedMode !== 'fast') {
         status('route unavailable · retrying on the stable Groq route…');

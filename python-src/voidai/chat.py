@@ -221,8 +221,8 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     uid = user_key(user_id=user_id, session_id=session_id)
     if history is not None and not isinstance(history, list):
         raise ValueError("history must be a list")
-    if mode is not None and not isinstance(mode, str):
-        raise ValueError("mode must be a string")
+    if mode is not None:
+        mode = phb.normalize_mode(mode)
     text = str(user_text or "").strip()
     if not text:
         return ""
@@ -282,7 +282,8 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
                 messages.append({"role": item["role"], "content": str(item["content"])})
     messages.append({"role": "user", "content": text})
 
-    reply = (client or LLMClient()).chat(messages, max_tokens=4096, temperature=0.6)
+    temperature = 0.4 if selected_mode == "predict" else 0.6
+    reply = (client or LLMClient()).chat(messages, max_tokens=4096, temperature=temperature)
     _last_answer[uid] = reply
     nora.observe(text, reply, uid)
     consciousness.reflect(reply, user=uid)

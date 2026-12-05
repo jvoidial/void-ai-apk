@@ -35,7 +35,10 @@ _SECRET_ENV_NAMES = (
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
     "VOIDAI_SERVER_TOKEN", "VOIDAI_BACKEND_TOKEN", "VOIDAI_TOKEN",
     "VOIDAI_API_KEY", "VOIDAI_WORKER_KEY", "VOIDAI_SUPABASE_TOKEN",
-    "VOIDAI_STT_TOKEN", "PHB_API_TOKEN",
+    "VOIDAI_STT_TOKEN", "PHB_API_TOKEN", "GITHUB_TOKEN", "CF_SOURCE_TOKEN",
+    "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "HF_TOKEN",
+    "REPLICATE_API_TOKEN", "DEEPSEEK_API_KEY", "MISTRAL_API_KEY",
+    "ANTHROPIC_API_KEY", "SERPER_API_KEY",
 )
 
 
@@ -147,6 +150,8 @@ def redact(value) -> str:
     text = re.sub(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b",
                   "[redacted-jwt]", text)
     text = re.sub(r"\b(?:sk|rk|pk)-[A-Za-z0-9_-]{16,}\b", "[redacted-key]", text)
+    text = re.sub(r"\b(?:gsk|hf|r8|glpat|xai|pplx)[_-][A-Za-z0-9_-]{12,}\b",
+                  "[redacted-key]", text)
     text = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b", "[redacted-token]", text)
     text = re.sub(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b", "[redacted-token]", text)
     text = re.sub(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "[redacted-token]", text)
@@ -240,7 +245,8 @@ def base_url() -> str:
 
 
 def model() -> str:
-    return config_value("model", "OPENAI_MODEL", "VOIDAI_MODEL", default=DEFAULT_MODEL)
+    default = "openai/gpt-4o-mini" if base_url() == OPENROUTER_BASE_URL else DEFAULT_MODEL
+    return config_value("model", "OPENAI_MODEL", "VOIDAI_MODEL", "OPENROUTER_MODEL", default=default)
 
 
 def server_token() -> str:

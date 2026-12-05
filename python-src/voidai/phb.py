@@ -61,6 +61,32 @@ MODES = {
     "builder": "Design simulations and buildable scenes: spec the objects, physics, budgets, then give runnable bounded code.",
 }
 
+MODE_ALIASES = {
+    "think": "deep",
+    "search": "research",
+    "bio": "protein",
+    "future": "predict",
+    "sim": "builder",
+    "simulation": "builder",
+    "build": "builder",
+    "builder/sim": "builder",
+    "simulator": "builder",
+    "code": "coder",
+}
+
+
+def normalize_mode(value):
+    """Return one of the eleven canonical modes or raise ``ValueError``."""
+    if value is None:
+        return "fast"
+    if not isinstance(value, str):
+        raise ValueError("mode must be a string")
+    selected = MODE_ALIASES.get(value.strip().lower(), value.strip().lower())
+    if selected not in MODES:
+        raise ValueError("unknown mode: %s" % value)
+    return selected
+
+
 MODE_CIRCUITS = {
     "fast": ("curiosity", "openness"),
     "deep": ("rigor", "focus"),

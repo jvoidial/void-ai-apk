@@ -98,6 +98,8 @@ def api_config():
     else:
         key, endpoint, model = "", explicit_endpoint or DEFAULT_ENDPOINT, explicit_model or DEFAULT_MODEL
 
+    if not explicit_model and "openrouter.ai" in endpoint:
+        model = "openai/gpt-4o-mini"
     return key.strip(), endpoint, model
 
 

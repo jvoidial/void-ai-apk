@@ -169,6 +169,12 @@ class BaseCase(unittest.TestCase):
 
 
 class LLMClientTests(BaseCase):
+    def test_retry_after_seconds_is_bounded(self):
+        from voidai.llm import _retry_after_seconds
+        self.assertEqual(_retry_after_seconds({"Retry-After": "2"}), 2.0)
+        self.assertEqual(_retry_after_seconds({"Retry-After": "999"}), 5.0)
+        self.assertEqual(_retry_after_seconds({}), 0.0)
+
     def test_success(self):
         from voidai.llm import LLMClient
         with patched_env(OPENAI_API_KEY="k", OPENAI_BASE_URL=self.base_url):
@@ -261,6 +267,17 @@ class LLMClientTests(BaseCase):
 
 
 class PHBTests(BaseCase):
+    def test_mode_normalizer_accepts_aliases_and_rejects_unknown(self):
+        from voidai import phb
+        self.assertEqual(phb.normalize_mode("THINK"), "deep")
+        self.assertEqual(phb.normalize_mode("sim"), "builder")
+        self.assertEqual(phb.normalize_mode("builder/sim"), "builder")
+        self.assertEqual(phb.normalize_mode(None), "fast")
+        with self.assertRaises(ValueError):
+            phb.normalize_mode("not-a-mode")
+        with self.assertRaises(ValueError):
+            phb.normalize_mode(3)
+
     def test_prompt_contains_basis(self):
         from voidai import phb
         prompt = phb.system_prompt("deep")
@@ -428,6 +445,27 @@ class ConfigTests(BaseCase):
         self.assertTrue(fallback)
         self.assertNotIn("/", fallback)
         self.assertNotIn("..", fallback)
+
+    def test_openrouter_default_model_is_namespaced(self):
+        from voidai import config
+        with patched_env(
+            OPENAI_API_KEY=None, OPENROUTER_API_KEY="or-key",
+            OPENAI_BASE_URL=None, VOIDAI_BASE_URL=None,
+            OPENAI_MODEL=None, VOIDAI_MODEL=None,
+            VOIDAI_CONFIG=os.path.join(self.home, "missing-config.json"),
+        ):
+            self.assertEqual(config.base_url(), "https://openrouter.ai/api/v1")
+            self.assertEqual(config.model(), "openai/gpt-4o-mini")
+
+    def test_redacts_provider_key_shapes(self):
+        from voidai import config
+        text = config.redact(
+            "gsk_" + "a" * 24 + " hf_" + "b" * 24 + " github_pat_" + "c" * 30
+        )
+        self.assertNotIn("gsk_aaaaaaaa", text)
+        self.assertNotIn("hf_bbbbbbbb", text)
+        self.assertNotIn("github_pat_cccc", text)
+        self.assertIn("[redacted", text)
 
     def test_redacts_secret_values_and_urls(self):
         from voidai import config
@@ -922,6 +960,22 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("shouldPerformDownload", view)
         self.assertIn("data:image/png", view)
 
+    def test_worker_provider_resilience_covers_all_modes(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        for marker in (
+            "fetchWithTimeout", "Retry-After", "RETRYABLE_PROVIDER_STATUS",
+            "providerFallbacks", "FAST_MODEL", "llama-3.3-70b-versatile",
+            "mode:protein", "mode:builder", "X-VOIDAI-Provider",
+            "const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;",
+            "if (liveRe.test(userText) && !weatherRe.test(userText)) return 'research';",
+        ):
+            self.assertIn(marker, worker)
+        self.assertIn("fallback: providerFallbacks(env).join(', ') || 'none'", worker)
+        self.assertNotIn("cohere/north-mini-code:free", worker)
+        self.assertIn("OPENROUTER_CODER_MODEL", worker)
+        self.assertIn("source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN)", worker)
+
     def test_worker_has_no_hardcoded_identity_fallback(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
@@ -973,6 +1027,13 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("var researchCmd = text.match", html)
         self.assertIn("requestedMode = 'research'", html)
         self.assertIn("botParam = new URLSearchParams", html)
+
+    def test_frontend_chat_has_timeout_and_retry_after(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        for marker in ("REQUEST_TIMEOUT_MS", "AbortController", "error.retryAfter",
+                       "HTTP 408", "HTTP 529"):
+            self.assertIn(marker, html)
 
     def test_helper_scopes_share_worker_headers_and_timeouts(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

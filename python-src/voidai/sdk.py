@@ -13,7 +13,10 @@ import urllib.request
 from dataclasses import dataclass, field
 
 from . import __version__, config, netsec
-from .llm import _chat_payload, _content_text, fit_messages
+from .llm import (
+    RETRYABLE_STATUS, _chat_payload, _content_text, _retry_after_seconds,
+    _retry_delay, fit_messages,
+)
 
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 
@@ -66,7 +69,8 @@ class ChatResource(_Resource):
         # OpenAI-compatible providers reject unknown fields.
         if self._client.protocol == "worker":
             if mode:
-                payload["mode"] = mode
+                from .phb import normalize_mode
+                payload["mode"] = normalize_mode(mode)
             if user_id:
                 payload["user_id"] = user_id
         attempts = max(1, self._client.max_retries + 1)
@@ -79,7 +83,7 @@ class ChatResource(_Resource):
                 error = data.get("error") if isinstance(data, dict) else data
                 if isinstance(data, dict) and not data:
                     if attempt + 1 < attempts:
-                        time.sleep(0.5 * (attempt + 1))
+                        time.sleep(_retry_delay(attempt))
                         continue
                     raise VoidAIError(
                         "Empty response from Worker (HTTP %s; 204/205 or blank body)" % status,
@@ -340,9 +344,9 @@ class VoidAIClient:
                 if len(raw) > MAX_RESPONSE_BYTES:
                     raw = raw[:MAX_RESPONSE_BYTES]
                 text = raw.decode("utf-8", "replace")
-                if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
+                if exc.code in RETRYABLE_STATUS and attempt < self.max_retries:
                     attempt += 1
-                    time.sleep(0.5 * attempt)
+                    time.sleep(_retry_delay(attempt, _retry_after_seconds(exc.headers)))
                     continue
                 raise VoidAIError(
                     self._error_message(exc.code, text), status=exc.code, body=text

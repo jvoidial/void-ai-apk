@@ -12,6 +12,12 @@ const MAX_TOTAL_CHARS = 320000;
 const MAX_IMAGE_CHARS = 12 * 1024 * 1024;
 const DEFAULT_MAX_TOKENS = 4096;
 const MAX_MAX_TOKENS = 8192;
+const FAST_MODEL = 'openai/gpt-oss-20b';
+const PROVIDER_TIMEOUT_MS = 18000;
+const PROVIDER_TOTAL_BUDGET_MS = 32000;
+const PROVIDER_RETRY_BASE_MS = 350;
+const PROVIDER_RETRY_MAX_MS = 1800;
+const RETRYABLE_PROVIDER_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
 const RATE_WINDOW = 60000;
 const RATE_MAX = 40;
 
@@ -36,10 +42,8 @@ const IMAGE_BLOCK_RE = /\b(csam|child\s*(porn|sexual|abuse)|underage|nsfw|nude|n
 const CONSENSUS_MODELS = [
   'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
-  'deepseek-ai/deepseek-r1-distill-qwen-32b',
-  'qwen/qwen3-32b',
-  'qwen/qwen3-8b',
   'llama-3.3-70b-versatile',
+  'qwen/qwen3-32b',
   'llama-3.1-8b-instant'
 ];
  
@@ -192,9 +196,10 @@ const BRAINSTEM_TOPOLOGY = {
 };
 
 const CONCEPTS = [
-  'model:groq','model:openrouter','model:gemini',
+  'model:groq','model:openrouter','model:gemini','model:workers-ai',
   'mode:fast','mode:deep','mode:research','mode:companion',
   'mode:ultra','mode:coder','mode:mini','mode:github','mode:predict',
+  'mode:protein','mode:builder',
   'circuit:curiosity','circuit:focus','circuit:openness',
   'circuit:rigor','circuit:creativity',
   'mem:reflections','mem:working','mem:narrative','mem:intent',
@@ -206,7 +211,7 @@ const CONCEPTS = [
   'reserved:1','reserved:2','reserved:3','reserved:4','reserved:5','reserved:6','reserved:7','reserved:8',
   'reserved:9','reserved:10','reserved:11','reserved:12','reserved:13','reserved:14','reserved:15','reserved:16',
   'reserved:17','reserved:18','reserved:19','reserved:20','reserved:21','reserved:22','reserved:23','reserved:24',
-  'reserved:25','reserved:26','reserved:27','reserved:28','reserved:29','reserved:30','reserved:31','reserved:32'
+  'reserved:25','reserved:26','reserved:27','reserved:28'
 ];
 
 function activationVector(ctx) {
@@ -221,6 +226,7 @@ function activationVector(ctx) {
         if (prov === 'groq' && (!c.provider || c.provider === 'groq')) on = true;
         if (prov === 'openrouter' && c.provider === 'openrouter') on = true;
         if (prov === 'gemini' && c.provider === 'gemini') on = true;
+        if (prov === 'workers-ai' && c.provider === 'workers-ai') on = true;
       } else if (concept.indexOf('mode:') === 0) {
         if (c.mode && concept === 'mode:' + c.mode) on = true;
       } else if (concept.indexOf('circuit:') === 0) {
@@ -296,14 +302,14 @@ async function authenticateUser(request, env) {
   var header = request.headers.get('Authorization') || '';
   if (!/^Bearer\s+/i.test(header)) return null;
   var token = header.replace(/^Bearer\s+/i, '').trim();
-  if (!token) return null;
+  if (!token || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
   try {
-    var res = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
+    var res = await fetchWithTimeout(env.SUPABASE_URL + '/auth/v1/user', {
       headers: {
         'apikey': env.SUPABASE_ANON_KEY,
         'Authorization': 'Bearer ' + token
       }
-    });
+    }, 6000);
     if (!res.ok) return null;
     var user = null;
     try { user = await res.json(); } catch (e) {}
@@ -316,15 +322,18 @@ async function authenticateUser(request, env) {
 
 async function sbFetch(env, path, opts) {
   opts = opts || {};
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    throw new Error('Supabase is not configured');
+  }
   var url = env.SUPABASE_URL + path;
-  var headers = opts.headers || {};
+  var headers = Object.assign({}, opts.headers || {});
   var bearer = env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
   headers['apikey'] = env.SUPABASE_ANON_KEY;
   headers['Authorization'] = 'Bearer ' + bearer;
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
-  return await fetch(url, fetchOpts);
+  return await fetchWithTimeout(url, fetchOpts, 10000);
 }
 
 // Supabase/PostgREST answers 201/204 with an empty body for writes, so
@@ -758,7 +767,8 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
       + 'intent (object with primary and confidence 0-1).\n\n'
       + 'User: ' + (userText || '').slice(0, 500) + '\n\n'
       + 'Assistant: ' + (assistantText || '').slice(0, 500);
-    var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    if (!env.GROQ_API_KEY) return;
+    var res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
       body: JSON.stringify({
@@ -767,7 +777,7 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
         max_tokens: 300,
         temperature: 0.2
       })
-    });
+    }, 8000);
     var data = await readJsonSafe(res, {});
     var content = data.choices && data.choices[0] && data.choices[0].message
       && data.choices[0].message.content || '{}';
@@ -839,7 +849,7 @@ async function callGroqChunked(env, messages, model, options) {
     return await callGroqAuto(env, messages, model, opts);
   }
   if (totalChars > VOIDAI_CHUNK_MAX) {
-    return { ok: false, status: 413, text: JSON.stringify({ error: { message: 'payload exceeds ' + VOIDAI_CHUNK_MAX + ' char limit' } }) };
+    return { ok: false, status: 413, provider: 'groq', model: model, text: JSON.stringify({ error: { message: 'payload exceeds ' + VOIDAI_CHUNK_MAX + ' char limit' } }) };
   }
   var systemMsg = messages.filter(function (m) { return m.role === 'system'; });
   var userMsgs = messages.filter(function (m) { return m.role !== 'system'; });
@@ -874,52 +884,74 @@ async function callGroqChunked(env, messages, model, options) {
     }
   }
   if (!allResults.length) {
-    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'all chunked provider calls failed' } }) };
+    return { ok: false, status: 502, provider: 'groq', model: model, text: JSON.stringify({ error: { message: 'all chunked provider calls failed' } }) };
   }
   if (allResults.length === 1) {
-    return { ok: true, status: 200, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: allResults[0] } }] }) };
+    var single = allResults[0];
+    if (failed) single += '\n\n_(' + failed + ' of ' + chunks.length + ' context chunks could not be summarized.)_';
+    return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: single } }], chunked: true, chunks: 1, failed_chunks: failed }) };
   }
   var combined = allResults.join('\n\n---\n\n');
   if (failed) combined += '\n\n_(' + failed + ' of ' + chunks.length + ' context chunks could not be summarized.)_';
-  return { ok: true, status: 200, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, failed_chunks: failed }) };
+  return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, failed_chunks: failed }) };
 }
 
 async function callGroqWithRetry(env, messages, model, opts) {
-  var maxRetries = 2;
+  opts = opts || {};
+  var requested = model || DEFAULT_MODEL;
+  var models = [];
+  [requested, env.FAST_MODEL || FAST_MODEL, 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'].forEach(function (name) {
+    if (name && models.indexOf(name) === -1) models.push(name);
+  });
+  var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   var last = null;
-  for (var i = 0; i <= maxRetries; i++) {
-    var result = await callModelGeneric(model || DEFAULT_MODEL, messages, env, opts);
-    last = result;
-    if (result && result.ok && typeof result.text === 'string' && result.text.trim()) return result;
-    // 204/205 or a zero-length 200 is an empty success; retry and then fall back.
-    if (result && result.status !== 429 && result.status !== 503 &&
-        result.status !== 200 && result.status !== 204 && result.status !== 205) return result;
-    if (i < maxRetries) await new Promise(function (r) { setTimeout(r, 2000); });
+  for (var mi = 0; mi < models.length; mi++) {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (Date.now() >= deadline) break;
+      var result = await callModelGeneric(models[mi], messages, env, Object.assign({}, opts, { deadline: deadline }));
+      last = result;
+      if (result && result.ok && typeof result.text === 'string' && result.text.trim()) return result;
+      var status = result ? result.status : 0;
+      if (status === 401 || status === 403) return result;
+      if (status === 400 || status === 413) return result;
+      var empty = status === 200 || status === 204 || status === 205 || status === 0;
+      if ((empty || RETRYABLE_PROVIDER_STATUS.has(status)) && attempt === 0) {
+        await sleep(providerDelay(attempt, result && result.retryAfter));
+        continue;
+      }
+      break;
+    }
+    if (Date.now() >= deadline) break;
+    if (mi < models.length - 1) await sleep(120 + Math.floor(Math.random() * 180));
   }
   if (last && last.ok && !(last.text || '').trim()) {
-    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'empty groq response' } }) };
+    return { ok: false, status: 502, provider: 'groq', model: last.model || requested,
+      text: JSON.stringify({ error: { message: 'empty groq response' } }) };
   }
-  return last || { ok: false, status: 503, text: JSON.stringify({ error: { message: 'groq unavailable after retries' } }) };
+  return last || { ok: false, status: 503, provider: 'groq', model: requested,
+    text: JSON.stringify({ error: { message: 'groq unavailable after retries' } }) };
 }
 
 async function callGroqAuto(env, messages, model, opts) {
-  var result = await callGroqWithRetry(env, messages, model, opts);
+  opts = opts || {};
+  var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  var result = await callGroqWithRetry(env, messages, model, Object.assign({}, opts, { deadline: deadline }));
   if (result.ok && extractContent(result)) return result;
-  if (env.OPENROUTER_API_KEY) {
+  if (env.OPENROUTER_API_KEY && Date.now() < deadline) {
     try {
-      var orResult = await callOpenRouter(messages, env, 'openai/gpt-oss-120b', opts);
+      var orResult = await callOpenRouter(messages, env, 'openai/gpt-oss-120b', Object.assign({}, opts, { deadline: deadline }));
       if (orResult.ok && extractContent(orResult)) return orResult;
     } catch (e) {}
   }
-  if (env.GEMINI_API_KEY) {
+  if (env.GEMINI_API_KEY && Date.now() < deadline) {
     try {
-      var gem = await callGemini(messages, env);
+      var gem = await callGemini(messages, env, Object.assign({}, opts, { deadline: deadline }));
       if (gem && gem.ok && extractContent(gem)) return gem;
     } catch (e) {}
   }
-  if (env.AI) {
+  if (env.AI && Date.now() < deadline) {
     try {
-      var wa = await callWorkersText(messages, env, opts);
+      var wa = await callWorkersText(messages, env, Object.assign({}, opts, { deadline: deadline }));
       if (wa && wa.ok && extractContent(wa)) return wa;
     } catch (e) {}
   }
@@ -932,16 +964,26 @@ async function callWorkersText(messages, env, opts) {
   var errors = [];
   for (var i = 0; i < models.length; i++) {
     try {
-      var result = await env.AI.run(models[i], {
+      var remaining = opts.deadline ? opts.deadline - Date.now() : 15000;
+      if (remaining <= 0) throw new Error('workers-ai deadline exceeded');
+      var runPromise = env.AI.run(models[i], {
         messages: messages,
         max_tokens: Math.min(opts.maxTokens || 4096, 4096),
         temperature: opts.temperature != null ? opts.temperature : 0.5
       });
+      var result = await Promise.race([
+        runPromise,
+        new Promise(function (_, reject) {
+          setTimeout(function () { reject(new Error('workers-ai timeout')); }, Math.min(15000, remaining));
+        })
+      ]);
       var text = result && (result.response || result.text || result.result);
       if (text && String(text).trim()) {
         return {
           ok: true,
           status: 200,
+          provider: 'workers-ai',
+          model: models[i],
           text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: String(text) } }], model: models[i] })
         };
       }
@@ -950,7 +992,8 @@ async function callWorkersText(messages, env, opts) {
       errors.push(models[i] + ': ' + (e.message || String(e)));
     }
   }
-  return { ok: false, status: 502, text: JSON.stringify({ error: { message: errors.join(' | ') } }) };
+  return { ok: false, status: 502, provider: 'workers-ai',
+    text: JSON.stringify({ error: { message: errors.join(' | ') } }) };
 }
 
 // ════════════════════════════════════════════════════════════
@@ -964,11 +1007,43 @@ function json(obj, status) {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-VOID-KEY',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-VOID-KEY',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer'
     }
   });
+}
+
+function sleep(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, Math.max(0, ms)); });
+}
+
+function retryAfterMs(response) {
+  try {
+    const raw = response && response.headers && response.headers.get('Retry-After');
+    if (!raw) return 0;
+    const seconds = Number(raw);
+    if (Number.isFinite(seconds)) return Math.min(5000, Math.max(0, seconds * 1000));
+    const at = Date.parse(raw);
+    if (Number.isFinite(at)) return Math.min(5000, Math.max(0, at - Date.now()));
+  } catch (e) {}
+  return 0;
+}
+
+function providerDelay(attempt, retryAfter) {
+  const base = Math.min(PROVIDER_RETRY_MAX_MS, PROVIDER_RETRY_BASE_MS * Math.pow(2, attempt));
+  const jitter = Math.floor(Math.random() * Math.max(1, Math.floor(base * 0.35)));
+  return Math.max(base + jitter, retryAfter || 0);
+}
+
+async function fetchWithTimeout(url, init, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, Math.max(1000, timeoutMs || PROVIDER_TIMEOUT_MS));
+  try {
+    return await fetch(url, Object.assign({}, init || {}, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function timingSafeEqual(a, b) {
@@ -990,12 +1065,22 @@ function safeUserId(value) {
   return id || 'guest';
 }
 
+function providerFallbacks(env) {
+  var out = [];
+  if (env && env.OPENROUTER_API_KEY) out.push('openrouter');
+  if (env && env.GEMINI_API_KEY) out.push('gemini');
+  if (env && env.AI) out.push('workers-ai');
+  return out;
+}
+
 function redactSecrets(value, env) {
   if (value == null) return value;
   let out = String(value);
   const names = ['GEMINI_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'TAVILY_API_KEY',
     'PROTEIN_DESIGN_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY',
-    'SUPABASE_TOKEN', 'CF_SOURCE_TOKEN', 'GITHUB_TOKEN', 'VOIDAI'];
+    'SUPABASE_TOKEN', 'CF_SOURCE_TOKEN', 'CF_ACCOUNT_ID', 'GITHUB_TOKEN',
+    'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'HF_TOKEN',
+    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'VOIDAI'];
   if (env) {
     for (const name of names) {
       const secret = env[name];
@@ -1007,6 +1092,10 @@ function redactSecrets(value, env) {
   return out
     .replace(/([?&](?:key|api_key|apikey|token|access_token)=)[^&\s"']+/gi, '$1[redacted]')
     .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{8,}/gi, '$1[redacted]')
+    .replace(/\b(?:sk-or-v1|gsk|glpat|hf|r8|sk)[_-][A-Za-z0-9_-]{12,}\b/g, '[redacted-key]')
+    .replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/g, '[redacted-token]')
+    .replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, '[redacted-key]')
+    .replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, '[redacted-key]')
     .replace(/((?:api[_-]?key|token|secret)\s*["']?\s*[:=]\s*["']?)[A-Za-z0-9._~+\/-]{8,}/gi, '$1[redacted]');
 }
 
@@ -1022,7 +1111,7 @@ function appendNote(r, note) {
     const parsed = JSON.parse(r.text);
     if (parsed.choices && parsed.choices[0] && parsed.choices[0].message) {
       parsed.choices[0].message.content = (parsed.choices[0].message.content || '') + note;
-      return { ok: true, status: 200, text: JSON.stringify(parsed) };
+      return Object.assign({}, r, { ok: true, status: 200, text: JSON.stringify(parsed) });
     }
   } catch (e) {}
   return r;
@@ -1834,96 +1923,106 @@ async function getWiki(query) {
 // WEB SEARCH — Perplexity-style multi-source answer engine
 // ════════════════════════════════════════════════════════════
 
-async function searchWeb(query, env) {
-  // 1. Keyed Tavily if a key is bound
-  if (env.TAVILY_API_KEY) {
-    try {
-      const r = await fetch('https://api.tavily.com/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          api_key: env.TAVILY_API_KEY,
-          query: query.slice(0, 400),
-          max_results: 8,
-          search_depth: 'advanced',
-          include_answer: true,
-          include_raw_content: false
-        })
-      });
-      const d = await r.json();
+async function tavilyKeyed(query, env) {
+  try {
+    const r = await fetchWithTimeout('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: env.TAVILY_API_KEY,
+        query: query.slice(0, 400),
+        max_results: 8,
+        search_depth: 'advanced',
+        include_answer: true,
+        include_raw_content: false
+      })
+    }, 9000);
+    if (!r.ok) return { text: '', sources: [] };
+    const d = await r.json();
 
-      if (!d || (!Array.isArray(d.results) || !d.results.length) && !d.answer) {
-        return { text: '', sources: [] };
-      }
-
-      let sourcePack = '';
-      const sources = [];
-
-      if (d.answer) {
-        sourcePack += 'TAVILY INSTANT ANSWER:\n' + d.answer + '\n\n';
-      }
-
-      if (Array.isArray(d.results)) {
-        sourcePack += 'SEARCH RESULTS (use these sources, cite inline as [1], [2], etc.):\n';
-        d.results.forEach(function (x, i) {
-          const num = i + 1;
-          sourcePack += '\n[' + num + '] ' + (x.title || 'Untitled') + '\n';
-          sourcePack += '    URL: ' + x.url + '\n';
-          sourcePack += '    ' + ((x.content || '').slice(0, 600)) + '\n';
-          sources.push({ title: x.title || x.url, url: x.url });
-        });
-      }
-
-      if (Array.isArray(d.results) && d.results.length > 0 && env.TAVILY_API_KEY) {
-        const topResults = d.results.slice(0, 3);
-        const fetchPromises = topResults.map(function (x) {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(function() { controller.abort(); }, 5000);
-          return fetch(x.url, {
-            headers: { 'User-Agent': 'VOIDAI/2.0 (research agent)' },
-            signal: controller.signal
-          }).then(function (res) {
-            clearTimeout(timeoutId);
-            return res.text();
-          }).then(function (html) {
-            const text = html
-              .replace(/<script[\s\S]*?<\/script>/gi, '')
-              .replace(/<style[\s\S]*?<\/style>/gi, '')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim()
-              .slice(0, 1500);
-            return { url: x.url, title: x.title, text: text };
-          }).catch(function () { return null; });
-        });
-
-        const fetched = await Promise.all(fetchPromises);
-        const valid = fetched.filter(function (f) { return f && f.text; });
-        if (valid.length) {
-          sourcePack += '\n\nDEEP CONTENT (from page fetches):\n';
-          valid.forEach(function (f, i) {
-            sourcePack += '\n--- ' + f.title + ' ---\n' + f.text + '\n';
-          });
-        }
-      }
-
-      sourcePack += '\n\nINSTRUCTIONS: Synthesize the information above into a comprehensive answer. ' +
-        'Cite sources inline using [1], [2], etc. matching the numbers above. ' +
-        'If sources conflict, note the discrepancy. Prioritize accuracy over completeness.';
-
-      return { text: sourcePack, sources: sources };
-    } catch (e) {
+    if (!d || (!Array.isArray(d.results) || !d.results.length) && !d.answer) {
       return { text: '', sources: [] };
     }
+
+    let sourcePack = '';
+    const sources = [];
+
+    if (d.answer) {
+      sourcePack += 'TAVILY INSTANT ANSWER:\n' + d.answer + '\n\n';
+    }
+
+    if (Array.isArray(d.results)) {
+      sourcePack += 'SEARCH RESULTS (use these sources, cite inline as [1], [2], etc.):\n';
+      d.results.forEach(function (x, i) {
+        const num = i + 1;
+        sourcePack += '\n[' + num + '] ' + (x.title || 'Untitled') + '\n';
+        sourcePack += '    URL: ' + x.url + '\n';
+        sourcePack += '    ' + ((x.content || '').slice(0, 600)) + '\n';
+        sources.push({ title: x.title || x.url, url: x.url });
+      });
+    }
+
+    if (Array.isArray(d.results) && d.results.length > 0 && env.TAVILY_API_KEY) {
+      const topResults = d.results.slice(0, 3);
+      const fetchPromises = topResults.map(function (x) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(function() { controller.abort(); }, 5000);
+        return fetch(x.url, {
+          headers: { 'User-Agent': 'VOIDAI/2.0 (research agent)' },
+          signal: controller.signal
+        }).then(function (res) {
+          clearTimeout(timeoutId);
+          return res.text();
+        }).then(function (html) {
+          const text = html
+            .replace(/<script[\s\S]*?<\/script>/gi, '')
+            .replace(/<style[\s\S]*?<\/style>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 1500);
+          return { url: x.url, title: x.title, text: text };
+        }).catch(function () { return null; });
+      });
+
+      const fetched = await Promise.all(fetchPromises);
+      const valid = fetched.filter(function (f) { return f && f.text; });
+      if (valid.length) {
+        sourcePack += '\n\nDEEP CONTENT (from page fetches):\n';
+        valid.forEach(function (f, i) {
+          sourcePack += '\n--- ' + f.title + ' ---\n' + f.text + '\n';
+        });
+      }
+    }
+
+    sourcePack += '\n\nINSTRUCTIONS: Synthesize the information above into a comprehensive answer. ' +
+      'Cite sources inline using [1], [2], etc. matching the numbers above. ' +
+      'If sources conflict, note the discrepancy. Prioritize accuracy over completeness.';
+
+    return { text: sourcePack, sources: sources };
+  } catch (e) {
+    return { text: '', sources: [] };
   }
+}
+
+async function searchWeb(query, env) {
+  const started = Date.now();
+  const budgetMs = 12000;
+  if (env.TAVILY_API_KEY) {
+    const keyed = await tavilyKeyed(query, env);
+    if (keyed.text) return keyed;
+  }
+  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
 
   // 2. Serper.dev (Google results, if keyed)
   const serper = await serperSearch(query, env);
   if (serper.text) return serper;
+  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
 
   // 3. Keyless Tavily
   const keyless = await tavilyKeyless(query);
   if (keyless.text) return keyless;
+  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
 
   // 4. DuckDuckGo HTML (fixed)
   const ddg = await ddgInstant(query);
@@ -1936,7 +2035,7 @@ async function searchWeb(query, env) {
 // ── Keyless Tavily (no API key required) ──
 async function tavilyKeyless(query) {
   try {
-    const res = await fetch('https://api.tavily.com/search', {
+    const res = await fetchWithTimeout('https://api.tavily.com/search', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1947,7 +2046,7 @@ async function tavilyKeyless(query) {
         max_results: 5,
         search_depth: 'basic'
       })
-    });
+    }, 9000);
     if (!res.ok) return { text: '', sources: [] };
     const d = await res.json();
     if (!d.results || !d.results.length) return { text: '', sources: [] };
@@ -1966,14 +2065,14 @@ async function tavilyKeyless(query) {
 async function serperSearch(query, env) {
   if (!env.SERPER_API_KEY) return { text: '', sources: [] };
   try {
-    const res = await fetch('https://google.serper.dev/search', {
+    const res = await fetchWithTimeout('https://google.serper.dev/search', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-API-KEY': env.SERPER_API_KEY
       },
       body: JSON.stringify({ q: query.slice(0, 400), num: 8 })
-    });
+    }, 9000);
     if (!res.ok) return { text: '', sources: [] };
     const d = await res.json();
     if (!d.organic || !d.organic.length) return { text: '', sources: [] };
@@ -2001,9 +2100,10 @@ async function serperSearch(query, env) {
 // ── DuckDuckGo HTML (keyless, fixed — real web results) ──
 async function ddgInstant(query) {
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(query),
-      { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VOIDAI/2.0)' } }
+      { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VOIDAI/2.0)' } },
+      9000
     );
     if (!res.ok) return { text: '', sources: [] };
     const html = await res.text();
@@ -2333,7 +2433,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
   ].join('\n');
 
   const base = [
-    'You are VOIDAI — running on OpenAI GPT-OSS 120B via Groq, layered with the PHB Human Agent companion framework.',
+    'You are VOIDAI — a PHB Human Agent companion. The Worker selects the serving model per mode and reports the active route in response metadata.',
     '',
     'Current UTC time: ' + now,
     modeInstructions[mode] || modeInstructions.fast,
@@ -2342,7 +2442,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     ...gateNotes,
     '',
     'CORE IDENTITY:',
-    '- If asked what model you are: "I am VOIDAI, running on OpenAI GPT-OSS 120B via Groq, with the PHB companion layer."',
+    '- If asked what model you are: "I am VOIDAI. The Worker selects the model per mode; the active route is in the response metadata." Never claim a specific provider or model when the route says otherwise.',
     '- If asked who built you: "I am VOIDAI, built by Jacob."',
     '- If asked your name: "I am Alice, VOIDAI\'s voice."',
     '- For casual self-questions ("how are you", "whats up"), reply naturally. Do NOT recite the identity line.',
@@ -2442,47 +2542,73 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
 // MODEL CALLERS
 // ════════════════════════════════════════════════════════════
 
-async function callGemini(messages, env) {
+async function callGemini(messages, env, opts) {
+  opts = opts || {};
   if (!env.GEMINI_API_KEY) {
-    return { ok: false, status: 500, text: '{"error":{"message":"no gemini key"}}' };
+    return { ok: false, status: 401, provider: 'gemini', model: 'gemini-2.5-flash',
+      text: '{"error":{"message":"no gemini key"}}' };
   }
+  const model = opts.model || 'gemini-2.5-flash';
   const systemMsg = messages.filter(function (m) { return m.role === 'system'; });
   const chatMsgs = messages.filter(function (m) { return m.role !== 'system'; });
   const contents = chatMsgs.map(function (m) {
     return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content || '') }] };
   });
-  const body = { contents: contents, generationConfig: { maxOutputTokens: 4000, temperature: 0.5 } };
+  const body = {
+    contents: contents,
+    generationConfig: {
+      maxOutputTokens: Math.min(opts.maxTokens || 4000, 8192),
+      temperature: opts.temperature != null ? opts.temperature : 0.5
+    }
+  };
   if (systemMsg.length) {
     body.systemInstruction = { parts: [{ text: systemMsg.map(function (m) { return m.content; }).join('\n') }] };
   }
-  const res = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(body)
+  const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) {
+    return { ok: false, status: 504, provider: 'gemini', model: model,
+      text: JSON.stringify({ error: { message: 'gemini deadline exceeded' } }) };
+  }
+  try {
+    const res = await fetchWithTimeout(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify(body)
+      },
+      Math.min(PROVIDER_TIMEOUT_MS, remaining)
+    );
+    const rawGemini = await res.text();
+    let data = null;
+    try { data = rawGemini ? JSON.parse(rawGemini) : null; } catch (e) {}
+    if (!res.ok) {
+      return { ok: false, status: res.status, provider: 'gemini', model: model,
+        retryAfter: retryAfterMs(res),
+        text: redactSecrets(rawGemini || JSON.stringify({ error: { message: 'gemini error' } }), env) };
     }
-  );
-  const rawGemini = await res.text();
-  let data = null;
-  try { data = rawGemini ? JSON.parse(rawGemini) : null; } catch (e) {}
-  if (!res.ok) {
-    return { ok: false, status: res.status, text: redactSecrets(rawGemini || JSON.stringify({ error: { message: 'gemini error' } }), env) };
+    if (!data) {
+      return { ok: false, status: 502, provider: 'gemini', model: model,
+        text: JSON.stringify({ error: { message: 'empty gemini response' } }) };
+    }
+    const text = (data.candidates && data.candidates[0] && data.candidates[0].content &&
+      data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+      data.candidates[0].content.parts[0].text) || '';
+    if (!text.trim()) {
+      return { ok: false, status: 502, provider: 'gemini', model: model,
+        text: JSON.stringify({ error: { message: 'empty gemini response' } }) };
+    }
+    const wrapped = {
+      id: 'gemini-' + Date.now(), object: 'chat.completion', model: model,
+      choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }]
+    };
+    return { ok: true, status: 200, provider: 'gemini', model: model, text: JSON.stringify(wrapped) };
+  } catch (e) {
+    const timedOut = e && e.name === 'AbortError';
+    return { ok: false, status: timedOut ? 504 : 0, provider: 'gemini', model: model,
+      text: JSON.stringify({ error: { message: timedOut ? 'gemini timeout' : redactSecrets(e.message || 'gemini error', env) } }) };
   }
-  if (!data) {
-    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'empty gemini response' } }) };
-  }
-  const text = (data.candidates && data.candidates[0] && data.candidates[0].content &&
-    data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
-    data.candidates[0].content.parts[0].text) || '';
-  if (!text.trim()) {
-    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'empty gemini response' } }) };
-  }
-  const wrapped = {
-    id: 'gemini-' + Date.now(), object: 'chat.completion', model: 'gemini-2.5-flash',
-    choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }]
-  };
-  return { ok: true, status: 200, text: JSON.stringify(wrapped) };
 }
 
 function visionModelCandidates(primary, fallbacks) {
@@ -2522,11 +2648,11 @@ async function callGroqVision(visionBody, env) {
   const errors = [];
   for (const model of models) {
     try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      const r = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
         body: JSON.stringify(Object.assign({}, visionBody, { model: model }))
-      });
+      }, 30000);
       const text = await r.text();
       if (r.ok && text.trim()) return { ok: true, text: text, model: model };
       errors.push('groq/' + model + ': ' + briefProviderError(text, r.status));
@@ -2539,16 +2665,17 @@ async function callGroqVision(visionBody, env) {
 }
 
 async function callOpenRouterVision(visionBody, env) {
+  if (!env.OPENROUTER_API_KEY) return { ok: false, error: 'no openrouter key' };
   const models = visionModelCandidates(env.VISION_FALLBACK_MODEL, [
-    'google/gemini-2.5-flash',
+    'google/gemini-3.5-flash',
     'openai/gpt-4o-mini',
     'qwen/qwen2.5-vl-72b-instruct',
-    'anthropic/claude-3.5-sonnet'
+    'anthropic/claude-sonnet-5'
   ]);
   const errors = [];
   for (const model of models) {
     try {
-      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const r = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2557,7 +2684,7 @@ async function callOpenRouterVision(visionBody, env) {
           'X-Title': 'VOIDAI'
         },
         body: JSON.stringify(Object.assign({}, visionBody, { model: model }))
-      });
+      }, 30000);
       const text = await r.text();
       if (r.ok && text.trim()) return { ok: true, text: text, model: model };
       errors.push('openrouter/' + model + ': ' + briefProviderError(text, r.status));
@@ -2570,6 +2697,7 @@ async function callOpenRouterVision(visionBody, env) {
 }
 
 async function callGeminiVision(prompt, dataUrl, env) {
+  if (!env.GEMINI_API_KEY) return { ok: false, error: 'no gemini key' };
   const match = dataUrl.match(/^data:([^;]+);base64,(.*)$/s);
   if (!match) return { ok: false, error: 'invalid image data URL' };
   const mime = match[1];
@@ -2582,7 +2710,7 @@ async function callGeminiVision(prompt, dataUrl, env) {
   const errors = [];
   for (const model of models) {
     try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      const r = await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
         body: JSON.stringify({
@@ -2595,7 +2723,7 @@ async function callGeminiVision(prompt, dataUrl, env) {
           }],
           generationConfig: { maxOutputTokens: 1024, temperature: 0.3 }
         })
-      });
+      }, 30000);
       const raw = await r.text();
       if (!r.ok) {
         errors.push('gemini/' + model + ': ' + briefProviderError(raw, r.status));
@@ -2619,6 +2747,7 @@ async function callGeminiVision(prompt, dataUrl, env) {
 }
 
 async function callWorkersVision(prompt, dataUrl, env) {
+  if (!env.AI) return { ok: false, error: 'workers-ai binding missing' };
   const match = dataUrl.match(/^data:[^;]+;base64,(.*)$/s);
   if (!match) return { ok: false, error: 'invalid image data URL' };
   const binary = atob(match[1]);
@@ -2640,46 +2769,46 @@ async function callWorkersVision(prompt, dataUrl, env) {
 }
 
 async function callGroq(messages, env, opts) {
-  opts = opts || {};
-  const maxTok = opts.maxTokens || DEFAULT_MAX_TOKENS;
-  const temp = opts.temperature != null ? opts.temperature : 0.5;
-  const doFetch = function (m, maxTokOverride) {
-    return fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
-      body: JSON.stringify(Object.assign({ model: m, messages: messages, max_tokens: maxTokOverride || maxTok, temperature: temp }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
-    });
-  };
-  let res = await doFetch(DEFAULT_MODEL, maxTok);
-  if (res.status !== 429) { const text = await res.text(); if (text.trim()) return { ok: res.ok, status: res.status, text: text }; }
-  await new Promise(function (r) { setTimeout(r, 2000); });
-  res = await doFetch(DEFAULT_MODEL, maxTok);
-  if (res.status !== 429) { const text = await res.text(); if (text.trim()) return { ok: res.ok, status: res.status, text: text }; }
-  res = await doFetch('openai/gpt-oss-20b', Math.min(maxTok, 3000));
-  if (res.status !== 429) { const text = await res.text(); if (text.trim()) return { ok: res.ok, status: res.status, text: text }; }
-  return await callGroqAuto(env, messages, DEFAULT_MODEL, opts);
+  return await callGroqAuto(env, messages, DEFAULT_MODEL, opts || {});
 }
 
 async function callModelGeneric(model, messages, env, opts) {
   opts = opts || {};
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
-    body: JSON.stringify(Object.assign({
-      model: model,
-      messages: messages,
-      max_tokens: opts.maxTokens || 4000,
-      temperature: opts.temperature != null ? opts.temperature : 0.5
-    }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
-  });
-  const text = await res.text();
-  return { ok: res.ok, status: res.status, text: text };
+  if (!env.GROQ_API_KEY) {
+    return { ok: false, status: 401, provider: 'groq', model: model,
+      text: JSON.stringify({ error: { message: 'no groq key' } }) };
+  }
+  const remaining = opts.deadline ? opts.deadline - Date.now() : PROVIDER_TIMEOUT_MS;
+  if (remaining <= 0) {
+    return { ok: false, status: 504, provider: 'groq', model: model,
+      text: JSON.stringify({ error: { message: 'provider deadline exceeded' } }) };
+  }
+  try {
+    const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
+      body: JSON.stringify(Object.assign({
+        model: model,
+        messages: messages,
+        max_tokens: opts.maxTokens || 4000,
+        temperature: opts.temperature != null ? opts.temperature : 0.5
+      }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
+    }, Math.min(PROVIDER_TIMEOUT_MS, remaining));
+    const text = await res.text();
+    return { ok: res.ok, status: res.status, text: text, provider: 'groq', model: model,
+      retryAfter: retryAfterMs(res) };
+  } catch (e) {
+    const timedOut = e && e.name === 'AbortError';
+    return { ok: false, status: timedOut ? 504 : 0, provider: 'groq', model: model,
+      text: JSON.stringify({ error: { message: 'groq transport: ' + (timedOut ? 'timeout' : (e && e.message) || String(e)) } }) };
+  }
 }
 
 async function withRetry(fn) {
   let r = await fn();
-  if (r && r.status === 429) {
-    await new Promise(function (res) { setTimeout(res, 2000); });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!r || !RETRYABLE_PROVIDER_STATUS.has(r.status)) return r;
+    await sleep(providerDelay(attempt, r.retryAfter));
     r = await fn();
   }
   return r;
@@ -2688,6 +2817,7 @@ async function withRetry(fn) {
 async function callFirstWorkingModel(messages, env, opts, skip) {
   for (const model of CONSENSUS_MODELS) {
     if (skip && model === skip) continue;
+    if (opts && opts.deadline && Date.now() >= opts.deadline) break;
     try {
       const r = await withRetry(function () { return callModelGeneric(model, messages, env, opts); });
       if (r.ok && r.text && r.text.trim() && extractContent(r)) return { res: r, model: model };
@@ -2704,7 +2834,7 @@ async function consensusReply(question, messages, env, opts) {
   const baseOpts = Object.assign({ temperature: 0.3 }, opts || {});
   const first = await callFirstWorkingModel(messages, env, baseOpts);
   if (!first) {
-    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'consensus unavailable: no models responded' } }) };
+    return { ok: false, status: 502, provider: 'groq', text: JSON.stringify({ error: { message: 'consensus unavailable: no models responded' } }) };
   }
   const second = await callFirstWorkingModel(messages, env, baseOpts, first.model);
   if (!second) {
@@ -2774,7 +2904,7 @@ function attachSources(result, sources) {
     const parsed = JSON.parse(result.text);
     if (parsed.choices && parsed.choices[0] && parsed.choices[0].message) {
       parsed.sources = sources;
-      return { ok: result.ok, status: result.status, text: JSON.stringify(parsed) };
+      return Object.assign({}, result, { text: JSON.stringify(parsed) });
     }
   } catch (e) {}
   return result;
@@ -2916,23 +3046,24 @@ function describeState(s, resonance) {
 // ════════════════════════════════════════════════════════════
 
 function detectMode(userText, requestedMode) {
-  if (requestedMode && ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'].includes(requestedMode)) {
-    return requestedMode;
+  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  const aliases = {
+    think: 'deep', search: 'research', bio: 'protein', future: 'predict',
+    sim: 'builder', simulation: 'builder', build: 'builder',
+    'builder/sim': 'builder', simulator: 'builder', code: 'coder'
+  };
+  let requested = String(requestedMode || '').trim().toLowerCase();
+  requested = aliases[requested] || requested;
+  if (modes.indexOf(requested) !== -1) return requested;
+
+  const command = String(userText || '').match(/^\s*[\/@]([a-z]+)\b/i);
+  if (command) {
+    const name = command[1].toLowerCase();
+    const resolved = aliases[name] || name;
+    if (modes.indexOf(resolved) !== -1) return resolved;
   }
-
-  if (/^\s*\/think\b/i.test(userText) || /^\s*\/deep\b/i.test(userText)) return 'deep';
-  if (/^\s*\/search\b/i.test(userText) || /^\s*\/research\b/i.test(userText)) return 'research';
-  if (/^\s*\/companion\b/i.test(userText)) return 'companion';
-  if (/^\s*\/ultra\b/i.test(userText)) return 'ultra';
-  if (/^\s*\/coder\b/i.test(userText)) return 'coder';
-  if (/^\s*\/mini\b/i.test(userText)) return 'mini';
-  if (/^\s*\/builder\b/i.test(userText)) return 'builder';
-  if (/^\s*[\/@]protein\b/i.test(userText)) return 'protein';
-  if (/^\s*[\/@](predict|future)\b/i.test(userText)) return 'predict';
   if (predictRe.test(userText)) return 'predict';
-
-  if (liveRe.test(userText) && !weatherRe.test(userText) && !factRe.test(userText)) return 'research';
-
+  if (liveRe.test(userText) && !weatherRe.test(userText)) return 'research';
   return 'fast';
 }
 
@@ -2943,32 +3074,56 @@ function detectMode(userText, requestedMode) {
 async function callOpenRouter(messages, env, model, opts) {
   opts = opts || {};
   if (!env.OPENROUTER_API_KEY) {
-    return { ok: false, status: 500, text: '{"error":{"message":"no openrouter key"}}' };
+    return { ok: false, status: 401, provider: 'openrouter', model: model,
+      text: '{"error":{"message":"no openrouter key"}}' };
   }
-  try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY,
-        'HTTP-Referer': 'https://void-ai-proxy.jacoboliverrevellangel.workers.dev',
-        'X-Title': 'VOIDAI'
-      },
-      body: JSON.stringify(Object.assign({
-        model: model,
-        messages: messages,
-        max_tokens: opts.maxTokens || DEFAULT_MAX_TOKENS,
-        temperature: opts.temperature != null ? opts.temperature : 0.5
-      }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
-    });
-    const text = await res.text();
-    if (res.status === 204 || res.status === 205 || (res.ok && !text.trim())) {
-      return { ok: false, status: 502, text: '{"error":{"message":"empty openrouter response"}}' };
+  const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  const body = JSON.stringify(Object.assign({
+    model: model,
+    messages: messages,
+    max_tokens: opts.maxTokens || DEFAULT_MAX_TOKENS,
+    temperature: opts.temperature != null ? opts.temperature : 0.5
+  }, opts.responseFormat ? { response_format: opts.responseFormat } : {}));
+  let last = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    try {
+      const res = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + env.OPENROUTER_API_KEY,
+          'HTTP-Referer': 'https://void-ai-proxy.jacoboliverrevellangel.workers.dev',
+          'X-Title': 'VOIDAI'
+        },
+        body: body
+      }, Math.min(PROVIDER_TIMEOUT_MS, remaining));
+      const text = await res.text();
+      if (res.status === 204 || res.status === 205 || (res.ok && !text.trim())) {
+        last = { ok: false, status: 502, provider: 'openrouter', model: model,
+          text: '{"error":{"message":"empty openrouter response"}}' };
+      } else {
+        last = { ok: res.ok, status: res.status, provider: 'openrouter', model: model,
+          text: text, retryAfter: retryAfterMs(res) };
+      }
+      if (!last.ok && RETRYABLE_PROVIDER_STATUS.has(last.status) && attempt === 0) {
+        await sleep(providerDelay(attempt, last.retryAfter));
+        continue;
+      }
+      return last;
+    } catch (e) {
+      const timedOut = e && e.name === 'AbortError';
+      last = { ok: false, status: timedOut ? 504 : 0, provider: 'openrouter', model: model,
+        text: '{"error":{"message":"' + redactSecrets(timedOut ? 'openrouter timeout' : (e.message || 'openrouter error'), env) + '"}}' };
+      if (attempt === 0) {
+        await sleep(providerDelay(attempt, 0));
+        continue;
+      }
     }
-    return { ok: res.ok, status: res.status, text: text };
-  } catch (e) {
-    return { ok: false, status: 500, text: '{"error":{"message":"' + redactSecrets(e.message || 'openrouter error', env) + '"}}' };
   }
+  return last || { ok: false, status: 504, provider: 'openrouter', model: model,
+    text: '{"error":{"message":"openrouter unavailable"}}' };
 }
 
 export default {
@@ -3004,8 +3159,10 @@ export default {
         status: 'ok',
         version: WORKER_VERSION,
         model: DEFAULT_MODEL,
+        fast_model: env.FAST_MODEL || FAST_MODEL,
         provider: 'groq',
-        fallback: env.GEMINI_API_KEY ? 'gemini-2.5-flash' : 'none',
+        fallback: providerFallbacks(env).join(', ') || 'none',
+        fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
         search: !!env.TAVILY_API_KEY,
         modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder'],
@@ -3016,7 +3173,7 @@ export default {
         topology_mapped: true,
         protein_design_llm: true,
         conversation_sync: true,
-        source_route: true,
+        source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         capabilities_route: true,
         self_knowledge: true
       });
@@ -3263,9 +3420,9 @@ export default {
       const authHeaders = { 'Authorization': 'Bearer ' + cfToken };
       let srcResp;
       try {
-        srcResp = await fetch(baseApi + '/v2', { headers: authHeaders });
+        srcResp = await fetchWithTimeout(baseApi + '/v2', { headers: authHeaders }, 10000);
         if (srcResp.status === 404) {
-          srcResp = await fetch(baseApi, { headers: authHeaders });
+          srcResp = await fetchWithTimeout(baseApi, { headers: authHeaders }, 10000);
         }
         if (!srcResp.ok) {
           const errText = await srcResp.text();
@@ -3310,13 +3467,15 @@ export default {
       return json({
         status: 'ok',
         model: DEFAULT_MODEL,
+        fast_model: env.FAST_MODEL || FAST_MODEL,
         provider: 'groq',
-        fallback: env.GEMINI_API_KEY ? 'gemini-2.5-flash' : 'none',
+        fallback: providerFallbacks(env).join(', ') || 'none',
+        fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
         search: !!env.TAVILY_API_KEY,
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         version: WORKER_VERSION,
-        source_route: true,
+        source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         consciousness: true,
         capabilities_route: true,
         self_knowledge: true,
@@ -3400,8 +3559,9 @@ export default {
         version: WORKER_VERSION,
         worker: 'void-ai-proxy',
         model: 'openai/gpt-oss-120b',
+        fast_model: env.FAST_MODEL || FAST_MODEL,
         provider: 'groq',
-        fallbacks: ['openrouter', 'gemini'],
+        fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
         human_touch: {
           persona: 'nora-human-touch-v1',
@@ -3636,6 +3796,7 @@ export default {
     const userText = lastUser ? lastUser.content : '';
     const requestedMode = body.mode || null;
     const mode = detectMode(userText, requestedMode);
+    const requestStartedAt = Date.now();
     const memoryEnabled = !!authUser;
     const memoryUserId = memoryEnabled ? authUser.id : 'guest';
     const memoryEnv = memoryEnabled ? requestEnv : env;
@@ -3718,8 +3879,10 @@ export default {
     let result;
     let resultSources = contextSources;
 
-    const callOpts = { maxTokens: maxTokens };
+    const callOpts = { maxTokens: maxTokens, deadlineMs: PROVIDER_TOTAL_BUDGET_MS };
     if (mode === 'predict') callOpts.temperature = 0.4;
+    const fastModel = env.FAST_MODEL || FAST_MODEL;
+    const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
     if (mode === 'research') {
       result = await researchReply(userText, messages, env, stateBlock, callOpts);
@@ -3728,26 +3891,22 @@ export default {
     } else if (mode === 'companion') {
       result = await callGroq(finalMessages, env, callOpts);
     } else if (mode === 'ultra') {
-      result = await callOpenRouter(finalMessages, env, 'nvidia/nemotron-3-ultra-550b-a55b:free', callOpts);
-      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
+      result = await callOpenRouter(finalMessages, env, env.OPENROUTER_ULTRA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free', callOpts);
+      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
     } else if (mode === 'coder') {
-      result = await callOpenRouter(finalMessages, env, 'cohere/north-mini-code:free', callOpts);
-      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
+      result = await callOpenRouter(finalMessages, env, env.OPENROUTER_CODER_MODEL || 'qwen/qwen3-coder-next', callOpts);
+      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
     } else if (mode === 'mini') {
-      result = await callOpenRouter(finalMessages, env, 'nvidia/nemotron-3.5-lightning:free', callOpts);
-      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
+      result = await callOpenRouter(finalMessages, env, env.OPENROUTER_MINI_MODEL || 'nvidia/nemotron-3.5-lightning:free', callOpts);
+      if (!result || !result.ok) result = await callGroqAuto(env, finalMessages, fastModel, callOpts);
     } else if (mode === 'github') {
-      if (env.GITHUB_TOKEN) {
-        result = await callOpenRouter(finalMessages, env, 'openai/gpt-oss-120b', callOpts);
-      } else {
-        result = await callGroq(finalMessages, env, callOpts);
-      }
+      result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
     } else if (mode === 'predict' || mode === 'protein') {
       result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
     } else if (totalChars > VOIDAI_CHUNK_THRESHOLD) {
       result = await callGroqChunked(env, finalMessages, DEFAULT_MODEL, callOpts);
     } else {
-      result = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
+      result = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
     }
 
     const resultHasContent = result && result.ok && typeof result.text === 'string' &&
@@ -3758,7 +3917,7 @@ export default {
         providerStatus === 403 || providerStatus === 413;
       if (!permanentFailure) {
         try {
-          const emergency = await callGroqAuto(env, finalMessages, DEFAULT_MODEL, callOpts);
+          const emergency = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
           if (emergency && emergency.ok && extractContent(emergency)) result = emergency;
         } catch (e) {}
       }
@@ -3801,18 +3960,37 @@ export default {
       } catch (e) {}
     }
 
+    const elapsedMs = Date.now() - requestStartedAt;
+    const providerUsed = result.provider || 'groq';
+    const modelUsed = result.model || defaultModel;
+    const routeHeaders = {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+      'X-VOIDAI-Provider': providerUsed,
+      'X-VOIDAI-Model': modelUsed,
+      'X-VOIDAI-Elapsed-Ms': String(elapsedMs),
+      'X-VOIDAI-Fallbacks': providerFallbacks(env).join(',')
+    };
     try {
       const parsed = JSON.parse(result.text);
       parsed.mode = mode;
-      parsed.model_used = parsed.model || DEFAULT_MODEL;
+      parsed.provider = providerUsed;
+      parsed.model_used = modelUsed;
+      parsed.route = {
+        provider: providerUsed,
+        model: modelUsed,
+        fallbacks: providerFallbacks(env),
+        elapsed_ms: elapsedMs
+      };
       return new Response(JSON.stringify(parsed), {
         status: result.status,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        headers: routeHeaders
       });
     } catch (e) {
       return new Response(result.text, {
         status: result.status,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        headers: routeHeaders
       });
     }
     } catch (outerErr) {

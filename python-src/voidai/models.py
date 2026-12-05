@@ -9,23 +9,22 @@ from . import phb
 
 
 DEFAULT_CHAT_MODEL = "openai/gpt-oss-120b"
-FALLBACK_PROVIDERS = ("openrouter", "gemini")
+FALLBACK_PROVIDERS = ("openrouter", "gemini", "workers-ai")
 CONSENSUS_MODELS = (
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
-    "deepseek-ai/deepseek-r1-distill-qwen-32b",
-    "qwen/qwen3-32b",
-    "qwen/qwen3-8b",
     "llama-3.3-70b-versatile",
+    "qwen/qwen3-32b",
     "llama-3.1-8b-instant",
 )
 IMAGE_MODELS = ("flux", "turbo", "kontext")
 IMAGE_MODEL_LABELS = {"flux": "FLUX", "turbo": "TURBO", "kontext": "KONTEXT"}
 VISION_GROQ_MODELS = ("meta-llama/llama-4-maverick-17b-128e-instruct",)
 VISION_OPENROUTER_MODELS = (
-    "google/gemini-2.5-flash",
+    "google/gemini-3.5-flash",
+    "openai/gpt-4o-mini",
     "qwen/qwen2.5-vl-72b-instruct",
-    "anthropic/claude-3.5-sonnet",
+    "anthropic/claude-sonnet-5",
 )
 VISION_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash")
 WORKERS_AI_VISION_MODELS = (

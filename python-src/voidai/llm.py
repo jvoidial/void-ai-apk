@@ -6,10 +6,13 @@ used so the CLI runs on a bare Python install.
 """
 
 import json
+import random
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 from . import config, netsec
 
@@ -18,6 +21,7 @@ REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
 MAX_MESSAGE_CHARS = 60000
 MAX_TOTAL_CHARS = 180000
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
+RETRYABLE_STATUS = (408, 425, 429, 500, 502, 503, 504, 529)
 
 
 class LLMError(RuntimeError):
@@ -25,6 +29,28 @@ class LLMError(RuntimeError):
         super().__init__(config.redact(message))
         self.status = status
         self.body = config.redact(body)
+
+
+def _retry_after_seconds(headers):
+    raw = headers.get("Retry-After") if headers else None
+    if not raw:
+        return 0.0
+    try:
+        return min(5.0, max(0.0, float(raw)))
+    except (TypeError, ValueError):
+        pass
+    try:
+        when = parsedate_to_datetime(str(raw))
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return min(5.0, max(0.0, (when - datetime.now(timezone.utc)).total_seconds()))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _retry_delay(attempt, retry_after=0.0):
+    base = min(3.0, 0.35 * (2 ** max(0, attempt)))
+    return min(5.0, max(base + random.uniform(0, 0.15), retry_after or 0.0))
 
 
 def _is_reasoning_model(model):
@@ -216,7 +242,7 @@ class LLMClient:
                 if status in (204, 205) or not raw.strip():
                     if attempt < self.max_retries:
                         attempt += 1
-                        time.sleep(0.5 * attempt)
+                        time.sleep(_retry_delay(attempt, _retry_after_seconds(response.headers)))
                         continue
                     raise LLMError(
                         "Empty response from model endpoint (HTTP %s)" % status,
@@ -227,15 +253,15 @@ class LLMClient:
                 except LLMError as exc:
                     if "no choices" in str(exc).lower() and attempt < self.max_retries:
                         attempt += 1
-                        time.sleep(0.5 * attempt)
+                        time.sleep(_retry_delay(attempt, _retry_after_seconds(response.headers)))
                         continue
                     raise
             except urllib.error.HTTPError as exc:
                 data = exc.read(MAX_RESPONSE_BYTES + 1) if exc.fp else b""
                 raw = data[:MAX_RESPONSE_BYTES].decode("utf-8", "replace")
-                if exc.code in (408, 429, 500, 502, 503, 504) and attempt < self.max_retries:
+                if exc.code in RETRYABLE_STATUS and attempt < self.max_retries:
                     attempt += 1
-                    time.sleep(0.5 * attempt)
+                    time.sleep(_retry_delay(attempt, _retry_after_seconds(exc.headers)))
                     continue
                 raise LLMError(self._error_message(exc.code, raw), status=exc.code, body=raw)
             except urllib.error.URLError as exc:

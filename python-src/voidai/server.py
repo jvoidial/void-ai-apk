@@ -126,7 +126,7 @@ class VoidAIHandler(BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-KEY, X-VOIDAI-USER, X-VOIDAI-TOKEN")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-KEY, X-OPENROUTER-KEY, X-VOID-KEY, X-VOIDAI-USER, X-VOIDAI-TOKEN")
 
     def _send(self, code, payload, content_type="application/json"):
         if isinstance(payload, (dict, list)):
@@ -286,9 +286,10 @@ class VoidAIHandler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "message is required"})
         uid = self._user(body)
         session = config.sanitize_user(body.get("session_id") or uid)
-        mode = body.get("mode") or "fast"
-        if not isinstance(mode, str) or mode not in phb.MODES:
-            return self._send(400, {"error": "unknown mode: %s" % mode})
+        try:
+            mode = phb.normalize_mode(body.get("mode") or "fast")
+        except ValueError as exc:
+            return self._send(400, {"error": str(exc)})
         history = body.get("history")
         if history is not None and not isinstance(history, list):
             return self._send(400, {"error": "history must be a list"})

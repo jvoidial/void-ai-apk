@@ -11,7 +11,7 @@ if not api_key:
     sys.exit(0)
 
 payload = json.dumps({
-    "model": "gpt-3.5-turbo",
+    "model": "openai/gpt-4o-mini",
     "messages": [
         {"role": "system", "content": "You are a research engine. Provide concise factual summaries."},
         {"role": "user", "content": f"Research this: {query}"}

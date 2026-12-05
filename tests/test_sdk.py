@@ -139,6 +139,14 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(request["body"]["user_id"], "alice")
         self.assertEqual(request["body"]["messages"][-1]["content"], "hello")
 
+    def test_worker_chat_normalizes_mode_and_rejects_unknown(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        result = client.chat("hello", mode="THINK")
+        self.assertEqual(result.mode, "deep")
+        self.assertEqual(FakeWorker.requests[-1]["body"]["mode"], "deep")
+        with self.assertRaises(ValueError):
+            client.chat("hello", mode="not-a-mode")
+
     def test_worker_health(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         health = client.health()
