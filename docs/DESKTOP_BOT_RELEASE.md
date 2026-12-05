@@ -2,8 +2,9 @@
 
 Status: design gate, not shipped. This is the implementation brief for the next
 desktop and VOIDAI BOT release. It keeps the existing Worker, Supabase, and PHB
-contracts. It does not authorize key changes, a new PHB mode, or a claim of
-application-level post-quantum cryptography.
+contracts. It does not authorize key changes, a new PHB mode, or a
+“quantum-proof” claim. Optional ML-DSA-65 / ML-KEM-768 tooling is documented in
+[QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
 
 ## Goal
 

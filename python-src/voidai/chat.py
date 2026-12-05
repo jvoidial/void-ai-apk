@@ -7,7 +7,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 
 import re
 
-from . import config, godcode_vortex, phb
+from . import config, godcode_vortex, nora, phb, phb_mind, quantum
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -59,6 +59,11 @@ Knowledge / continuity:
 - @future               : forecast the default AI/AGI/tech outlook
 - @vortex [state|evolve]: symbolic PHB God-Code Vortex packet
 - @godcode or @codex    : aliases for @vortex
+- @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
+- @nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT]
+                         : human-touch state, check-in, and local continuity
+- @quantum [bell|ghz N|maxcut|run ...]: local quantum circuit simulator
+- @qkd [BITS] [eve]     : BB84 key-exchange simulation
 
 Thinking:
 - @reason TEXT          : show reasoning steps
@@ -114,6 +119,23 @@ def _command(uid, text):
     if text in ("@vortex", "@godcode", "@codex") or text.startswith(("@vortex ", "@godcode ", "@codex ")):
         arg = text.split(" ", 1)[1].strip() if " " in text else ""
         reply = godcode_vortex.command(arg, user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@mind" or text.startswith("@mind "):
+        reply = phb_mind.command(text[len("@mind"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@nora" or text.startswith("@nora "):
+        reply = nora.command(text[len("@nora"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@quantum" or text.startswith("@quantum "):
+        reply = quantum.command(text[len("@quantum"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@qkd" or text.startswith("@qkd "):
+        arg = text[len("@qkd"):].strip() or "32"
+        reply = quantum.command("bb84 " + arg, user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text.startswith("@reason "):
@@ -172,6 +194,15 @@ def _memory_context(uid, user_text, kind):
     counts = summary(uid)
     if counts:
         lines.append("Memory counts: " + ", ".join("%s=%d" % item for item in sorted(counts.items())))
+    mind = phb_mind.snapshot(uid)
+    lines.append(
+        "PHB mind coherence %.3f, distance %.3f, focus %s" % (
+            mind["coherence"], mind["distance"],
+            ", ".join("%s=%.2f" % (axis, mind["axes"][axis]) for axis in phb_mind.AXES),
+        )
+    )
+    if nora.has_context(uid, user_text):
+        lines.append(nora.context(uid, user_text))
 
     graph_info = ingest(user_text, user=uid)
     topic, _ = engine_for(uid).add_voxel(graph_info["concepts"], kind, user_text)
@@ -220,6 +251,7 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     if handled:
         return result
 
+    phb_mind.observe(text, uid)
     kind = classify(text)
     store_fragment(kind, text, user=uid)
 
@@ -241,6 +273,7 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
 
     reply = (client or LLMClient()).chat(messages, max_tokens=4096, temperature=0.6)
     _last_answer[uid] = reply
+    nora.observe(text, reply, uid)
 
     # Post-turn reflection: strengthen narrative continuity and rebalance layers.
     phb.save_state(phb.reflect(state, text, reply), uid)

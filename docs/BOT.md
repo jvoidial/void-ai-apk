@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.7.20-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.7.20-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.8.0-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.8.0-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -36,10 +36,31 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/retry` | Regenerate the last turn |
 | `/export [PATH]` | Copy the conversation as Markdown, or write it to a file |
 | `/features` | Show the synchronized VOIDAI and VOIDAI BOT feature list |
+| `/quantum [CMD]` | Local statevector circuits, BB84 QKD, and QAOA Max-Cut |
+| `/qkd [BITS] [eve]` | BB84 key-exchange simulation |
+| `/mind [status|sync|goal TEXT]` | Five-axis PHB mind state |
+| `/nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT|clear]` | Local human-touch memory and check-ins |
+| `/pqc [status|keygen|sign|verify]` | Optional ML-DSA-65 and ML-KEM-768 tooling |
 | `/mode MODE` | Set the BOT mode |
 | `/new` | Start a fresh BOT session |
 
 The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode. See [FEATURES.md](FEATURES.md) for the full matrix and the explicit Grok-style scope.
+
+## Quantum Lab
+
+The shared mobile/iOS UI has a **QUANTUM** toolbar button. It opens four tabs:
+CIRCUIT, QKD, PHB MIND, and SECURITY. The same local engine is available in the
+Python SDK and CLI:
+
+```sh
+voidai quantum bell
+voidai quantum maxcut
+voidai quantum bb84 --eve
+voidai pqc status
+```
+
+The lab runs locally and makes no hardware or speedup claim. See
+[QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
 
 ## BOT OPS
 
@@ -166,6 +187,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/share [PATH]` | Alias for `/export` |
 | `/copy` | Copy the last reply to the clipboard |
 | `/speak on\|off\|TEXT` | Toggle spoken replies or speak text |
+| `/nora [status\|checkin\|name TEXT\|remember TEXT\|win TEXT\|loop TEXT\|clear]` | Local Nora human-touch memory and check-ins |
 | `/stats` | Show session and model statistics |
 | `/reset`, `/new`, `/clear` | Clear the conversation |
 | `/color on\|off` | Toggle ANSI color |
@@ -251,8 +273,8 @@ github, predict, protein, builder
 - Image generation and vision require the Worker.
 - Voice input needs a recorder (`arecord`, `sox rec`, or `ffmpeg`) and the
   local Whisper service.
-- Hybrid TLS is transport confidentiality. The CLI makes no application-level
-  post-quantum claim.
+- Hybrid TLS is transport confidentiality. The CLI offers optional ML-DSA-65
+  and ML-KEM-768 tooling with `voidai[pqc]`; it makes no quantum-proof claim.
 
 ## Tests
 

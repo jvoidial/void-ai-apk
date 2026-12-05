@@ -653,9 +653,11 @@ class ConversationHistorySyncTests(unittest.TestCase):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
         self.assertIn("const MAX_MESSAGES = 200;", worker)
-        self.assertIn("const MAX_CHARS = 40000;", worker)
-        self.assertIn("const MAX_TOTAL_CHARS = 180000;", worker)
+        self.assertIn("const MAX_CHARS = 60000;", worker)
+        self.assertIn("const MAX_TOTAL_CHARS = 320000;", worker)
         self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 180000;", worker)
+        self.assertIn("const VOIDAI_CHUNK_MAX = 380000;", worker)
+        self.assertIn("failed_chunks", worker)
 
     def test_worker_has_scoped_conversation_archive(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
@@ -687,6 +689,10 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("window.voidaiPullCloud();", html)
         self.assertIn("var previous = 'guest';", html)
         self.assertIn("localStorage.setItem('voidai_owner', 'guest')", html)
+        self.assertIn("var MAX_SEND_CHARS = 60000;", html)
+        self.assertIn("var MAX_REQUEST_CHARS = 320000;", html)
+        self.assertIn("fitWireMessages(history.filter", html)
+        self.assertIn("if (res.status === 204 || res.status === 205) return { ok: true, empty: true };", html)
 
     def test_archive_storage_is_bounded_and_deletes_are_batched(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
@@ -774,7 +780,7 @@ class SecurityHardeningTests(unittest.TestCase):
         for route in ["/image", "/vision", "/protein/fold", "/protein/design",
                       "/protein/design-llm", "/brain", "/capabilities", "/diagnose"]:
             self.assertIn("pathname === '%s'" % route, worker)
-        self.assertIn("const MAX_TOTAL_CHARS = 180000;", worker)
+        self.assertIn("const MAX_TOTAL_CHARS = 320000;", worker)
         self.assertIn("code: 'empty_upstream'", worker)
 
     def test_voidai_bot_is_exposed_in_mobile_web_ui(self):
@@ -1341,6 +1347,229 @@ class BackendTests(BaseCase):
             srv.server_close()
 
 
+class QuantumTests(unittest.TestCase):
+    def test_bell_and_ghz_are_correlated(self):
+        from voidai import quantum
+        bell = quantum.bell().run(shots=2000, seed="bell")
+        self.assertEqual({row["bits"] for row in bell["counts"]}, {"00", "11"})
+        self.assertAlmostEqual(bell["states"][0]["probability"], 0.5, places=6)
+        ghz = quantum.ghz(4).run(shots=2000, seed="ghz")
+        self.assertEqual({row["bits"] for row in ghz["counts"]}, {"0000", "1111"})
+
+    def test_program_parser_and_bounds(self):
+        from voidai import quantum
+        circuit = quantum.from_program("H 0; CX 0 1; RZ 1 0.25", qubits=2)
+        result = circuit.run(shots=128, seed="parser")
+        self.assertEqual(result["gate_count"], 3)
+        self.assertLessEqual(quantum.Circuit(99).qubits, quantum.MAX_QUBITS)
+        with self.assertRaises(quantum.QuantumError):
+            quantum.from_program("H 4", qubits=2)
+        with self.assertRaises(quantum.QuantumError):
+            quantum.from_program("NOPE 0", qubits=2)
+
+    def test_bb84_clean_and_eavesdropped(self):
+        from voidai import quantum
+        clean = quantum.bb84(bits=128, seed="clean")
+        self.assertEqual(clean["error_rate"], 0.0)
+        self.assertEqual(clean["status"], "secure")
+        self.assertTrue(clean["key"])
+        dirty = quantum.bb84(bits=256, eavesdropper=True, seed="eve-demo")
+        self.assertGreater(dirty["error_rate"], 0.11)
+        self.assertEqual(dirty["status"], "compromised")
+        self.assertEqual(dirty["key"], [])
+
+    def test_qaoa_maxcut_is_bounded(self):
+        from voidai import quantum
+        result = quantum.maxcut([(0, 1), (1, 2), (2, 3), (3, 0)], layers=2, seed="cut")
+        self.assertEqual(result["optimal_cut"], 4)
+        self.assertGreater(result["best_cut"], 0)
+        self.assertLessEqual(result["best_cut"], result["optimal_cut"])
+        self.assertLessEqual(result["approximation_ratio"], 1.0)
+
+    def test_quantum_command_text(self):
+        from voidai import quantum
+        text = quantum.command("bell", user="alice")
+        self.assertIn("PHB QUANTUM CIRCUIT", text)
+        self.assertIn("Statevector simulation only", text)
+        self.assertIn("BB84", quantum.command("bb84 32", user="alice"))
+
+
+class PHBMindTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp(prefix="voidai-mind-")
+        self.env = patched_env(VOIDAI_HOME=self.home)
+        self.env.__enter__()
+
+    def tearDown(self):
+        self.env.__exit__(None, None, None)
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_mind_is_per_user_and_syncs(self):
+        from voidai import phb_mind
+        before = phb_mind.snapshot("alice")
+        phb_mind.observe("I need to verify this design idea with a test", "alice")
+        after = phb_mind.snapshot("alice")
+        self.assertGreater(after["turns"], before["turns"])
+        self.assertGreater(after["axes"]["rigor"], before["axes"]["rigor"])
+        self.assertEqual(phb_mind.snapshot("bob")["turns"], 0)
+        synced = phb_mind.sync("alice")
+        self.assertGreaterEqual(synced["coherence"], after["coherence"])
+        self.assertIn("PHB MIND", phb_mind.command("status", "alice"))
+
+    def test_mind_goal_and_chat_command(self):
+        from voidai import chat, phb_mind
+        phb_mind.command("goal ship the upgrade", "alice")
+        self.assertEqual(phb_mind.snapshot("alice")["goal"], "ship the upgrade")
+        handled, reply = chat._command("alice", "@mind sync")
+        self.assertTrue(handled)
+        self.assertIn("PHB MIND", reply)
+        handled, reply = chat._command("alice", "@quantum bell")
+        self.assertTrue(handled)
+        self.assertIn("PHB QUANTUM CIRCUIT", reply)
+
+
+class NoraHumanTouchTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp(prefix="voidai-nora-")
+        self.env = patched_env(VOIDAI_HOME=self.home)
+        self.env.__enter__()
+
+    def tearDown(self):
+        self.env.__exit__(None, None, None)
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_nora_state_is_private_and_commands_work(self):
+        from voidai import nora
+        self.assertTrue(nora.detect_tone("I am exhausted and overwhelmed")["support"])
+        self.assertFalse(nora.detect_tone("I am excited about this launch")["support"])
+        nora.command("name Alice", "alice")
+        nora.command("remember I prefer dark mode", "alice")
+        nora.command("win I shipped the fix", "alice")
+        nora.command("loop I need to test the build", "alice")
+        state = nora.snapshot("alice")
+        self.assertEqual(state["name"], "Alice")
+        self.assertIn("I prefer dark mode", state["preferences"])
+        self.assertIn("I shipped the fix", state["wins"])
+        self.assertIn("I need to test the build", state["open_loops"])
+        self.assertEqual(nora.snapshot("bob")["name"], "")
+        context = nora.context("alice", "I am tired and stuck")
+        self.assertIn("NORA HUMAN TOUCH", context)
+        self.assertIn("Alice", context)
+        self.assertIn("dark mode", context)
+        self.assertIn("not a therapist", context.lower())
+
+    def test_nora_is_wired_into_persona_chat_and_cli(self):
+        from voidai import chat, nora, phb
+        prompt = phb.system_prompt("companion")
+        self.assertIn("NORA HUMAN TOUCH", prompt)
+        self.assertIn("not a therapist", prompt.lower())
+        handled, reply = chat._command("alice", "@nora checkin")
+        self.assertTrue(handled)
+        self.assertTrue(reply.startswith("Good "))
+        handled, reply = chat._command("alice", "@nora status")
+        self.assertTrue(handled)
+        self.assertIn("NORA HUMAN TOUCH", reply)
+        desktop = open(os.path.join(ROOT, "python-src", "voidai_desktop", "app.py"),
+                       encoding="utf-8").read()
+        cli = open(os.path.join(ROOT, "python-src", "voidai", "bot_cli.py"),
+                   encoding="utf-8").read()
+        self.assertIn('if command == "/nora"', desktop)
+        self.assertIn("def _cmd_nora", cli)
+        self.assertIn("/nora", cli)
+
+    def test_nora_visual_and_voice_surfaces_are_wired(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        for marker in (
+            "voidai-nora-orb",
+            'data-va-tool="nora"',
+            "NORA HUMAN TOUCH",
+            "noraHasWake",
+            "nora-listening",
+            "noraCommand",
+            "va-nora-summary",
+        ):
+            self.assertIn(marker, html)
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("NORA HUMAN TOUCH", worker)
+        self.assertIn("nora-human-touch-v1", worker)
+        self.assertIn("human_touch", worker)
+
+
+class PQCTests(unittest.TestCase):
+    def test_status_is_honest(self):
+        from voidai import pqc
+        data = pqc.status()
+        self.assertIn("available", data)
+        self.assertIn("package_signing", data)
+        self.assertIn("classical", data["package_signing"].lower())
+
+    def test_mldsa_and_mlkem_roundtrip_when_installed(self):
+        from voidai import pqc
+        if not pqc.status()["available"]:
+            self.skipTest("optional pqc extra is not installed")
+        home = tempfile.mkdtemp(prefix="voidai-pqc-")
+        try:
+            keys = pqc.generate_keypair(home)
+            target = os.path.join(home, "manifest.json")
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write("{\"test\": true}\n")
+            signed = pqc.sign_file(target, keys["private_key"])
+            self.assertTrue(pqc.verify_file(target, signed["path"], keys["public_key"]))
+            kem = pqc.generate_kem_keypair(home)
+            encapsulated = pqc.encapsulate(kem["public_key"])
+            recovered = pqc.decapsulate(kem["private_key"], encapsulated["ciphertext"])
+            self.assertEqual(recovered["shared_secret"], encapsulated["shared_secret"])
+            manifest = pqc.manifest([target], root=home, version="test")
+            self.assertEqual(len(manifest["files"]), 1)
+            self.assertEqual(manifest["files"][0]["name"], "manifest.json")
+        finally:
+            shutil.rmtree(home, ignore_errors=True)
+
+
+class QuantumSurfaceTests(unittest.TestCase):
+    def test_quantum_lab_is_wired_into_shared_ui_and_cli(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        for marker in (
+            'data-va-tool="quantum"',
+            "window.voidaiOpenQuantum = open;",
+            "window.voidaiQuantumCommand = command;",
+            "quantum-modal",
+            "BB84",
+            "QAOA MAX-CUT",
+            "PHB MIND",
+            "ML-DSA-65",
+            "voidai_mind_v1",
+        ):
+            self.assertIn(marker, html)
+        from voidai import features
+        names = {name for name, _detail in features.FEATURES}
+        self.assertIn("Quantum Lab", names)
+        self.assertIn("Post-quantum tooling", names)
+        desktop = open(os.path.join(ROOT, "python-src", "voidai_desktop", "app.py"),
+                       encoding="utf-8").read()
+        cli = open(os.path.join(ROOT, "python-src", "voidai", "bot_cli.py"),
+                   encoding="utf-8").read()
+        self.assertIn('if command == "/quantum"', desktop)
+        self.assertIn("def _cmd_quantum", cli)
+        self.assertIn("def _cmd_pqc", cli)
+
+
+class QuantumCLITests(BaseCase):
+    def test_quantum_and_pqc_cli(self):
+        result = self.cli("quantum", "bell", "--shots", "128", "--seed", "cli")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PHB QUANTUM CIRCUIT", result.stdout)
+        result = self.cli("pqc", "status")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PQC available", result.stdout)
+        result = self.cli("quantum", "maxcut", "--shots", "256", "--seed", "cli")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("QAOA MAX-CUT", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -1361,6 +1590,7 @@ class FeatureSurfaceTests(unittest.TestCase):
             "Share and export",
             "Retry",
             "PHB memory",
+            "Nora human touch",
             "Builder/Simulator",
             "Protein Studio",
             "BOT OPS",

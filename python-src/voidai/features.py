@@ -14,9 +14,12 @@ FEATURES = (
     ("Share and export", "Markdown export, copy, or the platform share sheet"),
     ("Retry", "regenerate the last turn without retyping it"),
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
+    ("Nora human touch", "warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
     ("BOT OPS", "multi-teammate roster, task queue, routines, skills, approvals, connector status, and an optional HTTPS runner"),
+    ("Quantum Lab", "local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, and a five-axis PHB mind state"),
+    ("Post-quantum tooling", "optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script"),
     ("Everyday tools", "weather, time, units, Wikipedia, search, and conversions"),
     ("Separate packages", "VOIDAI and VOIDAI BOT APK, unsigned IPA, and desktop apps"),
 )
@@ -27,6 +30,7 @@ NOT_INCLUDED = (
     "Image editing or inpainting",
     "Projects, team workspaces, or collaboration",
     "Hosted cloud desktop or app sign-ins (BOT OPS provides an HTTPS runner hook instead)",
+    "Quantum hardware, quantum advantage, a deployed QKD link, or a quantum-proof claim",
 )
 
 

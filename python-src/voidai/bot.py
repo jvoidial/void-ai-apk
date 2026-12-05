@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, phb
+from . import config, nora, phb
 
 
 DEFAULT_BOT_MODE = "research"
@@ -183,8 +183,10 @@ class VoidBot:
 
     def _compose_prompt(self, text, attachments):
         system_block = ""
+        if nora.has_context(self.user_id, text):
+            system_block += "[NORA CONTEXT]\n%s\n\n" % nora.context(self.user_id, text)
         if self.system.strip():
-            system_block = "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
+            system_block += "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
         if not attachments and not system_block:
             prompt = config.redact(text)
             if len(prompt) > MAX_INPUT_CHARS:
@@ -226,7 +228,7 @@ class VoidBot:
             raise ValueError("message plus attachments exceeds %d characters" % MAX_INPUT_CHARS)
         return prompt
 
-    def _send(self, prompt, mode, max_tokens, temperature):
+    def _send(self, prompt, mode, max_tokens, temperature, source_text=""):
         result = self.client.chat(
             self.history + [{"role": "user", "content": prompt}],
             mode=mode,
@@ -243,6 +245,8 @@ class VoidBot:
         self.last_sources = list(result.sources or [])
         self.last_mode = result.mode or mode
         self.updated = _utcnow()
+        if source_text:
+            nora.observe(source_text, result.text, self.user_id)
         if not self.title and prompt:
             first = prompt.split("[USER]", 1)[-1].strip().splitlines()[0]
             self.title = first[:80] or "VOIDAI BOT session"
@@ -261,7 +265,7 @@ class VoidBot:
         if selected not in BOT_MODES:
             raise ValueError("unknown bot mode: %s" % selected)
         prompt = self._compose_prompt(text, attachments)
-        return self._send(prompt, selected, max_tokens, temperature)
+        return self._send(prompt, selected, max_tokens, temperature, source_text=text)
 
     def retry(self, max_tokens=2048, temperature=0.5):
         if len(self.history) < 2:
@@ -269,7 +273,7 @@ class VoidBot:
         last_user = self.history[-2]["content"]
         mode = self.last_mode
         del self.history[-2:]
-        return self._send(last_user, mode, max_tokens, temperature)
+        return self._send(last_user, mode, max_tokens, temperature, source_text=last_user)
 
     def undo(self):
         if len(self.history) < 2:

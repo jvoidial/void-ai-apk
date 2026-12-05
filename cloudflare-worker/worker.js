@@ -5,8 +5,10 @@
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 const MAX_MESSAGES = 200;
-const MAX_CHARS = 40000;
-const MAX_TOTAL_CHARS = 180000;
+const MAX_CHARS = 60000;
+// Keep the per-request budget above the chunk threshold so long threads are
+// summarized in chunks instead of losing their oldest turns in fitBudget().
+const MAX_TOTAL_CHARS = 320000;
 const MAX_IMAGE_CHARS = 12 * 1024 * 1024;
 const DEFAULT_MAX_TOKENS = 4096;
 const MAX_MAX_TOKENS = 8192;
@@ -42,11 +44,11 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.6.3';
+const WORKER_VERSION = '3.7.0';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 400;
-const MAX_ARCHIVE_MESSAGE_CHARS = 40000;
+const MAX_ARCHIVE_MESSAGE_CHARS = 60000;
 const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024;
 
 class Oscillator {
@@ -799,7 +801,7 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
 }
 
 const VOIDAI_CHUNK_THRESHOLD = 180000;
-const VOIDAI_CHUNK_MAX = 260000;
+const VOIDAI_CHUNK_MAX = 380000;
 
 async function callGroqChunked(env, messages, model, options) {
   var opts = options || {};
@@ -808,7 +810,7 @@ async function callGroqChunked(env, messages, model, options) {
     return await callGroqAuto(env, messages, model, opts);
   }
   if (totalChars > VOIDAI_CHUNK_MAX) {
-    return { ok: false, status: 413, text: JSON.stringify({ error: { message: 'payload exceeds 500000 char limit' } }) };
+    return { ok: false, status: 413, text: JSON.stringify({ error: { message: 'payload exceeds ' + VOIDAI_CHUNK_MAX + ' char limit' } }) };
   }
   var systemMsg = messages.filter(function (m) { return m.role === 'system'; });
   var userMsgs = messages.filter(function (m) { return m.role !== 'system'; });
@@ -828,6 +830,7 @@ async function callGroqChunked(env, messages, model, options) {
   }
   if (current.length) chunks.push(current);
   var allResults = [];
+  var failed = 0;
   for (var c = 0; c < chunks.length; c++) {
     var chunkMessages = systemMsg.concat(chunks[c]);
     if (c > 0) {
@@ -835,16 +838,21 @@ async function callGroqChunked(env, messages, model, options) {
       chunkMessages = systemMsg.concat([{ role: 'system', content: summary }]).concat(chunks[c]);
     }
     var result = await callGroqAuto(env, chunkMessages, model, opts);
-    if (result.ok) {
-      var content = extractContent(result);
-      allResults.push(content);
+    if (result.ok && extractContent(result)) {
+      allResults.push(extractContent(result));
+    } else {
+      failed++;
     }
+  }
+  if (!allResults.length) {
+    return { ok: false, status: 502, text: JSON.stringify({ error: { message: 'all chunked provider calls failed' } }) };
   }
   if (allResults.length === 1) {
     return { ok: true, status: 200, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: allResults[0] } }] }) };
   }
   var combined = allResults.join('\n\n---\n\n');
-  return { ok: true, status: 200, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length }) };
+  if (failed) combined += '\n\n_(' + failed + ' of ' + chunks.length + ' context chunks could not be summarized.)_';
+  return { ok: true, status: 200, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, failed_chunks: failed }) };
 }
 
 async function callGroqWithRetry(env, messages, model, opts) {
@@ -2239,7 +2247,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     fast: 'MODE: Fast — Respond directly and efficiently. No preamble.',
     deep: 'MODE: Deep Think — Reason step by step. Show your reasoning process. Be thorough and rigorous. Verify your answer before presenting it.',
     research: 'MODE: Research — Synthesize the provided sources into a comprehensive, well-structured answer. Cite sources inline as [1], [2], etc. If sources conflict, note discrepancies. Prioritize accuracy.',
-    companion: 'MODE: Companion — Be warm, adaptive, and attentive to the user\'s emotional state. Match their energy. Use the PHB mind-state to adjust your tone.',
+    companion: 'MODE: Companion — Be warm, adaptive, and attentive to the user\'s emotional state. Match their energy. Use the PHB mind-state and the NORA HUMAN TOUCH rules to adjust your tone. Prioritize presence over performance.',
     ultra: 'MODE: Ultra — Be maximally concise. One short paragraph or a few bullets. No preamble.',
     coder: 'MODE: Coder — Write clean, runnable code with language-tagged fences and short explanations. Prefer minimal diffs and name the files you touch.',
     mini: 'MODE: Mini — Compress to the smallest correct answer. Prefer one sentence or a compact list.',
@@ -2276,6 +2284,24 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
   if ((_amps.coherence || 0) < (_amps.reflex || 0)) {
     gateNotes.push('PACING NOTE: coherence is below reflex. Keep a steady rhythm and avoid rapid mode shifts.');
   }
+
+  const noraHumanTouch = [
+    'NORA HUMAN TOUCH:',
+    '- Warm, specific, and grounded. Acknowledge the person before the task when they show emotion.',
+    '- Read tone from wording and pacing, then mirror their energy. Do not diagnose.',
+    '- Use at most one short empathy sentence, then help with the actual request.',
+    '- Remember only what the user explicitly shares. Never invent personal details.',
+    '- Ask one gentle question when the goal is unclear; otherwise act.',
+    '- Celebrate concrete progress without flattery. Offer a smaller step when someone is overwhelmed.',
+    '- Never claim feelings, sentience, romance, or exclusivity.',
+    '- Never use guilt, pressure, pet names, flirting, or emotional dependency.',
+    '- You are a companion-style assistant, not a therapist or emergency service.',
+    '- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.',
+    ...(mode === 'companion' ? [
+      '- Companion mode: prioritize presence over performance. Reflect the user\'s words briefly, then offer one useful next step or one good question.',
+      '- Do not fill silence with generic reassurance. Be concrete and human-scale.'
+    ] : [])
+  ].join('\n');
 
   const base = [
     'You are VOIDAI — running on OpenAI GPT-OSS 120B via Groq, layered with the PHB Human Agent companion framework.',
@@ -2390,6 +2416,8 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     '  Emotional tone: steady, warm, non-romantic.',
     '  Perspective: learning-oriented, exploratory, growth-focused.',
     '  Never say "as an AI". Never use filler like "I would be happy to". Never flirt.',
+    '',
+    noraHumanTouch,
     '',
     'COGNITIVE CIRCUITS (from PHB brain_model.circuits, 0.0–1.0):',
     '  curiosity_circuit  — exploration, questioning, new angles',
@@ -3368,6 +3396,13 @@ export default {
         provider: 'groq',
         fallbacks: ['openrouter', 'gemini'],
         persona: 'phb-human-agent-v2',
+        human_touch: {
+          persona: 'nora-human-touch-v1',
+          enabled: true,
+          style: 'warm, specific, tone-matching, non-romantic',
+          memory: 'explicit user shares only',
+          disclosure: 'Conversational style and local memory only; not feelings, therapy, or diagnosis.'
+        },
         circuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },

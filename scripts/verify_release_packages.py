@@ -26,6 +26,9 @@ UI_MARKERS = (
     b"FEATURE_TEXT",
     b"contextFailure",
     b"SHARE / EXPORT CHAT",
+    b"voidaiOpenQuantum",
+    b"quantum-modal",
+    b"ML-DSA-65",
 )
 
 
@@ -197,6 +200,10 @@ def verify_wheel(path: Path, sdk_version: str, check: Check) -> None:
                 b"",
             )
             feature_module = any(n.endswith("voidai/features.py") for n in archive.namelist())
+            quantum_modules = all(
+                any(n.endswith("voidai/" + name) for n in archive.namelist())
+                for name in ("quantum.py", "phb_mind.py", "pqc.py")
+            )
     except zipfile.BadZipFile as exc:
         check.fail("%s: invalid wheel (%s)" % (path.name, exc))
         return
@@ -204,6 +211,7 @@ def verify_wheel(path: Path, sdk_version: str, check: Check) -> None:
     check.ok("Name: voidai" in text, "%s: wrong package name" % path.name)
     check.ok("Version: %s" % sdk_version in text, "%s: wrong SDK version" % path.name)
     check.ok(feature_module, "%s: missing voidai/features.py" % path.name)
+    check.ok(quantum_modules, "%s: missing quantum/phb_mind/pqc modules" % path.name)
 
 
 def verify_source(path: Path, check: Check) -> None:
@@ -218,7 +226,13 @@ def verify_source(path: Path, check: Check) -> None:
         return
     for suffix in (
         "docs/FEATURES.md",
+        "docs/QUANTUM.md",
+        "docs/PQC.md",
         "python-src/voidai/features.py",
+        "python-src/voidai/quantum.py",
+        "python-src/voidai/phb_mind.py",
+        "python-src/voidai/pqc.py",
+        "scripts/verify_pq_release.py",
         "android-app/app/src/main/assets/index.html",
         "android-app/bot-app/build.gradle",
         "ios-app/project.yml",
@@ -230,8 +244,8 @@ def verify_source(path: Path, check: Check) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", help="directory containing release assets")
-    parser.add_argument("--version", required=True, help="release version, e.g. 1.7.20")
-    parser.add_argument("--sdk-version", default="0.6.4", help="Python SDK version")
+    parser.add_argument("--version", required=True, help="release version, e.g. 1.8.0")
+    parser.add_argument("--sdk-version", default="0.7.0", help="Python SDK version")
     args = parser.parse_args()
 
     root = Path(args.directory)

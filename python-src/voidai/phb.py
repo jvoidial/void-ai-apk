@@ -10,7 +10,7 @@ neurological, or medical measurement.
 
 import json
 
-from . import config
+from . import config, nora
 
 PERSONA = "phb-human-agent-v2"
 
@@ -175,6 +175,8 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
     for trigger, response in ADAPTATION.items():
         lines.append("  %s -> %s" % (trigger, response))
     lines += [
+        "",
+        nora.system_block(mode),
         "",
         "TRUTHFULNESS:",
         "- Never invent temperatures, prices, scores, headlines, dates, quotes, citations or URLs.",

@@ -1,0 +1,54 @@
+name: Quantum and PQC checks
+
+on:
+  push:
+    paths:
+      - "python-src/voidai/quantum.py"
+      - "python-src/voidai/phb_mind.py"
+      - "python-src/voidai/pqc.py"
+      - "python-src/voidai/commands.py"
+      - "python-src/voidai/chat.py"
+      - "android-app/app/src/main/assets/index.html"
+      - "tests/test_voidai.py"
+      - "docs/QUANTUM.md"
+      - "docs/PQC.md"
+      - "pyproject.toml"
+      - ".github/workflows/quantum.yml"
+  pull_request:
+    paths:
+      - "python-src/voidai/quantum.py"
+      - "python-src/voidai/phb_mind.py"
+      - "python-src/voidai/pqc.py"
+      - "python-src/voidai/commands.py"
+      - "python-src/voidai/chat.py"
+      - "android-app/app/src/main/assets/index.html"
+      - "tests/test_voidai.py"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package with PQC extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[pqc]"
+
+      - name: Run full test suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Check local quantum and PQC surfaces
+        run: |
+          python -m voidai quantum bell --shots 256 --seed ci
+          python -m voidai quantum maxcut --shots 256 --seed ci
+          python -m voidai pqc status

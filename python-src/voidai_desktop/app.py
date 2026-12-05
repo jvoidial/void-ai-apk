@@ -25,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, features, phb
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, features, nora, phb, phb_mind, quantum
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -56,9 +56,10 @@ def _can_import(name):
     return importlib.util.find_spec(name) is not None
 
 
-def diagnostics():
+def diagnostics(bot=False):
     return {
         "name": "voidai-desktop",
+        "variant": "bot" if bot else "main",
         "version": __version__,
         "sdk_version": SDK_VERSION,
         "tkinter": tk is not None,
@@ -401,13 +402,26 @@ class DesktopApp:
                 "system",
                 "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
                 "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
-                "/retry, /export [PATH], /features, /speak [TEXT], /copy, "
-                "/mode MODE, /new.",
+                "/retry, /export [PATH], /features, /quantum [CMD], /qkd [BITS], "
+                "/mind [STATUS|SYNC|GOAL TEXT], /nora [STATUS|CHECKIN|NAME|REMEMBER|WIN|LOOP], "
+                "/speak [TEXT], /copy, /mode MODE, /new.",
                 "muted",
             )
             return True
         if command == "/features":
             self._append("system", features.text(), "muted")
+            return True
+        if command == "/quantum":
+            self._append("system", quantum.command(rest, user=self.bot.user_id), "muted")
+            return True
+        if command == "/qkd":
+            self._append("system", quantum.command("bb84 " + (rest or "64"), user=self.bot.user_id), "muted")
+            return True
+        if command == "/mind":
+            self._append("system", phb_mind.command(rest, user=self.bot.user_id), "muted")
+            return True
+        if command == "/nora":
+            self._append("system", nora.command(rest, user=self.bot.user_id), "muted")
             return True
         if command == "/retry":
             if len(self.bot.history) < 2:
@@ -607,7 +621,7 @@ class DesktopApp:
             self._append(
                 "system",
                 "VOIDAI BOT: " + detail + ". Commands: /image, /vision, /attach, "
-                "/research, /retry, /export, /features, /speak, /copy, /mode, /new.",
+                "/research, /retry, /export, /features, /quantum, /qkd, /mind, /speak, /copy, /mode, /new.",
                 "muted",
             )
         else:
@@ -715,7 +729,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.check:
-        print(json.dumps(diagnostics(), indent=2, sort_keys=True))
+        print(json.dumps(diagnostics(args.bot), indent=2, sort_keys=True))
         return 0
     if tk is None:
         print("VOIDAI Desktop needs Tkinter: %s" % TK_ERROR, file=sys.stderr)

@@ -21,12 +21,44 @@ with BOT mode enabled.
 | Share/export Markdown | Yes | Yes | Sidebar export, CLI `/export`, desktop `/export` |
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
+| Nora human touch | Yes | Yes | NORA toolbar/orb, `/nora`, “Hey Nora” voice loop |
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |
 | Protein Studio | Yes | Yes | Protein tab, `/fold`, `/design` |
 | BOT OPS | Yes | Yes | BOT OPS panel, `/botops` |
+| Quantum Lab | Yes | Yes | QUANTUM toolbar, `/quantum`, `/qkd` |
+| PHB Mind | Yes | Yes | Quantum Lab MIND tab, `/mind` |
+| Post-quantum tooling | Yes | Yes | `voidai pqc`, optional `voidai[pqc]` extra |
 | Weather/time/wiki/convert | Yes | Yes | Natural language and commands |
 | Synchronized feature list | Yes | Yes | `/features` in app, desktop, CLI |
 | Separate install | Yes | Yes | APK, unsigned IPA, desktop archives |
+
+## Quantum Lab
+
+The shared mobile/iOS surface has a **QUANTUM** toolbar button and `/quantum`,
+`/qkd`, and `/mind` commands. The lab has four tabs:
+
+| Tab | Capability |
+|---|---|
+| CIRCUIT | Local statevector simulator for 1–8 qubits with gate programs and probability bars |
+| QKD | BB84 intercept-resend simulation with sifted key and error-rate reporting |
+| PHB MIND | Five-axis symbolic mind state, goal, sync, and recommendations |
+| SECURITY | Honest transport, release-manifest, application-PQC, and package-signing posture |
+
+The desktop app and BOT CLI expose `/quantum`, `/qkd`, and `/mind`. The Python SDK
+exposes `voidai.quantum` and `voidai.phb_mind`. See [QUANTUM.md](QUANTUM.md).
+
+The lab is local-only. It makes no hardware, speedup, quantum-advantage, or
+quantum-proof claim. BB84 is a simulation, not a deployed QKD link.
+
+## Post-quantum security
+
+- Hybrid X25519MLKEM768 TLS is verified by `scripts/check_tls_pq.py`.
+- Optional ML-DSA-65 release-manifest signatures and ML-KEM-768 encapsulation
+  are available with `python -m pip install "voidai[pqc]"`.
+- Android APK and iOS IPA signatures remain platform-classical.
+- The Worker and Supabase configuration are unchanged.
+
+See [PQC.md](PQC.md) for commands and limits.
 
 ## Grok-style comparison
 

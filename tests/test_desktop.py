@@ -168,7 +168,7 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.6.4")
+        self.assertEqual(data["sdk_version"], "0.7.0")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)
@@ -178,6 +178,7 @@ class DesktopTests(unittest.TestCase):
         app.messages = []
         app.pending_attachments = []
         app.settings = {"bot_mode": "fast"}
+        app.bot = type("Bot", (), {"user_id": "alice"})()
         app._append = lambda who, text, tag: app.messages.append((who, text, tag))
         app._set_busy = lambda value: None
         app.mode_var = type("ModeVar", (), {"set": lambda self, value: None})()
@@ -197,6 +198,10 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(app.settings["bot_mode"], "research")
         self.assertTrue(app._handle_bot_command("/features"))
         self.assertTrue(any("Conversation search" in text for _who, text, _tag in app.messages))
+        self.assertTrue(app._handle_bot_command("/quantum bell"))
+        self.assertTrue(any("PHB QUANTUM CIRCUIT" in text for _who, text, _tag in app.messages))
+        self.assertTrue(app._handle_bot_command("/mind"))
+        self.assertTrue(any("PHB MIND" in text for _who, text, _tag in app.messages))
         app.bot = type("Bot", (), {"export_markdown": lambda self: "# exported\n"})()
         with tempfile.TemporaryDirectory() as tmp:
             target = os.path.join(tmp, "chat.md")

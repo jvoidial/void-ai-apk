@@ -6,6 +6,7 @@ the grouped, agent-friendly surface used by modern deployment CLIs.
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import shutil
@@ -13,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, config, phb
+from . import __version__, config, phb, pqc, quantum
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
@@ -47,6 +48,8 @@ Worker:
   protein status|fold|design[-llm]  protein studio operations
   image PROMPT --out FILE           generate an image
   vision IMAGE --prompt TEXT        describe a local image
+  quantum bell|ghz|bb84|maxcut|run  local statevector circuits, BB84, QAOA
+  pqc status|keygen|sign|verify     ML-DSA-65 and ML-KEM-768 tooling
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -282,6 +285,177 @@ def cmd_protein(argv):
         return _fail(args, exc, 3)
     _emit(args, data)
     return 0
+
+
+def cmd_quantum(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai quantum", description="Local quantum circuit and BB84 tools."
+    )
+    sub = parser.add_subparsers(dest="action", required=True)
+    for name in ("bell", "ghz", "bb84", "maxcut", "run", "status"):
+        item = sub.add_parser(name)
+        item.add_argument("--json", action="store_true")
+        item.add_argument("--shots", type=int, default=1024)
+        item.add_argument("--seed", default=None)
+        if name == "ghz":
+            item.add_argument("--qubits", type=int, default=3)
+        if name == "bb84":
+            item.add_argument("--bits", type=int, default=64)
+            item.add_argument("--eve", action="store_true")
+        if name == "maxcut":
+            item.add_argument("--edges", help="JSON list of [left, right] edges")
+            item.add_argument("--layers", type=int, default=2)
+        if name == "run":
+            item.add_argument("--qubits", type=int, default=2)
+            item.add_argument("program", nargs="?", default="H 0; CX 0 1")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "status":
+            data = {
+                "max_qubits": quantum.MAX_QUBITS,
+                "max_gates": quantum.MAX_GATES,
+                "max_shots": quantum.MAX_SHOTS,
+                "disclosure": quantum.DISCLOSURE,
+            }
+            _emit(args, data, "PHB QUANTUM LAB\n- max qubits: %d\n- max gates: %d\n- max shots: %d\n%s" % (
+                data["max_qubits"], data["max_gates"], data["max_shots"], data["disclosure"]))
+            return 0
+        if args.action == "bell":
+            result = quantum.bell().run(shots=args.shots, seed=args.seed)
+            _emit(args, result, quantum._circuit_text(result))
+            return 0
+        if args.action == "ghz":
+            result = quantum.ghz(args.qubits).run(shots=args.shots, seed=args.seed)
+            _emit(args, result, quantum._circuit_text(result))
+            return 0
+        if args.action == "bb84":
+            result = quantum.bb84(bits=args.bits, eavesdropper=args.eve, seed=args.seed)
+            _emit(args, result, quantum._bb84_text(result))
+            return 0
+        if args.action == "maxcut":
+            edges = json.loads(args.edges) if args.edges else [(0, 1), (1, 2), (2, 3), (3, 0)]
+            result = quantum.maxcut(edges, layers=args.layers, shots=args.shots, seed=args.seed)
+            _emit(args, result, quantum._maxcut_text(result))
+            return 0
+        circuit = quantum.from_program(args.program, qubits=args.qubits)
+        result = circuit.run(shots=args.shots, seed=args.seed)
+        _emit(args, result, quantum._circuit_text(result))
+        return 0
+    except quantum.QuantumError as exc:
+        return _fail(args, exc, 2)
+
+
+def _redact_secret(data):
+    visible = dict(data)
+    secret = visible.get("shared_secret")
+    if secret:
+        visible["shared_secret_sha256"] = hashlib.sha256(base64.b64decode(secret)).hexdigest()
+        visible["shared_secret"] = "<withheld; use --show-secret>"
+    return visible
+
+
+def cmd_pqc(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai pqc", description="Post-quantum cryptography tooling."
+    )
+    sub = parser.add_subparsers(dest="action", required=True)
+    status = sub.add_parser("status")
+    status.add_argument("--json", action="store_true")
+    keygen = sub.add_parser("keygen")
+    keygen.add_argument("--out", default=".")
+    keygen.add_argument("--algorithm", default="ML-DSA-65")
+    keygen.add_argument("--force", action="store_true")
+    keygen.add_argument("--json", action="store_true")
+    sign = sub.add_parser("sign")
+    sign.add_argument("file")
+    sign.add_argument("--key", required=True)
+    sign.add_argument("--out", default=None)
+    sign.add_argument("--json", action="store_true")
+    verify = sub.add_parser("verify")
+    verify.add_argument("file")
+    verify.add_argument("--sig", required=True)
+    verify.add_argument("--pub", required=True)
+    verify.add_argument("--json", action="store_true")
+    manifest = sub.add_parser("manifest")
+    manifest.add_argument("paths", nargs="+")
+    manifest.add_argument("--root", default=None)
+    manifest.add_argument("--out", default="release-manifest.json")
+    manifest.add_argument("--version", default="")
+    manifest.add_argument("--sign", action="store_true")
+    manifest.add_argument("--key", default=None)
+    manifest.add_argument("--json", action="store_true")
+    kem = sub.add_parser("kem-keygen")
+    kem.add_argument("--out", default=".")
+    kem.add_argument("--algorithm", default="ML-KEM-768")
+    kem.add_argument("--force", action="store_true")
+    kem.add_argument("--json", action="store_true")
+    enc = sub.add_parser("encapsulate")
+    enc.add_argument("--pub", required=True)
+    enc.add_argument("--show-secret", action="store_true")
+    enc.add_argument("--json", action="store_true")
+    dec = sub.add_parser("decapsulate")
+    dec.add_argument("--key", required=True)
+    dec.add_argument("--ciphertext", required=True)
+    dec.add_argument("--show-secret", action="store_true")
+    dec.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "status":
+            data = pqc.status()
+            _emit(args, data, "\n".join([
+                "PQC available: %s" % data["available"],
+                "cryptography: %s" % (data["cryptography"] or "not installed"),
+                "ML-DSA: %s" % ", ".join(data["mldsa"]),
+                "ML-KEM: %s" % ", ".join(data["mlkem"]),
+                "OpenSSL: %s" % (data["openssl"] or "not found"),
+                data["transport"],
+                data["package_signing"],
+            ]))
+            return 0
+        if args.action == "keygen":
+            data = pqc.generate_keypair(args.out, algorithm=args.algorithm, force=args.force)
+            _emit(args, data, "private: %s\npublic: %s\npublic sha256: %s" % (
+                data["private_key"], data["public_key"], data["public_sha256"]))
+            return 0
+        if args.action == "sign":
+            data = pqc.sign_file(args.file, args.key, args.out)
+            _emit(args, data, "signature: %s\nsha256: %s" % (
+                data["path"], data["signature_sha256"]))
+            return 0
+        if args.action == "verify":
+            ok = pqc.verify_file(args.file, args.sig, args.pub)
+            data = {"ok": ok, "file": args.file, "signature": args.sig, "public_key": args.pub}
+            _emit(args, data, "signature valid" if ok else "signature INVALID")
+            return 0 if ok else 1
+        if args.action == "manifest":
+            data = pqc.manifest(args.paths, root=args.root, version=args.version)
+            target = pqc.write_manifest(data, args.out)
+            signed = None
+            if args.sign:
+                if not args.key:
+                    raise ValueError("--sign requires --key")
+                signed = pqc.sign_file(target, args.key)
+            result = {"manifest": str(target), "files": len(data["files"]), "signature": signed}
+            _emit(args, result, "manifest: %s\nfiles: %d%s" % (
+                target, len(data["files"]),
+                ("\nsignature: " + signed["path"]) if signed else ""))
+            return 0
+        if args.action == "kem-keygen":
+            data = pqc.generate_kem_keypair(args.out, algorithm=args.algorithm, force=args.force)
+            _emit(args, data, "private: %s\npublic: %s" % (data["private_key"], data["public_key"]))
+            return 0
+        if args.action == "encapsulate":
+            data = pqc.encapsulate(args.pub)
+            visible = data if args.show_secret else _redact_secret(data)
+            _emit(args, visible, "ciphertext: %s\nshared_secret: %s" % (
+                visible["ciphertext"], visible["shared_secret"]))
+            return 0
+        data = pqc.decapsulate(args.key, args.ciphertext)
+        visible = data if args.show_secret else _redact_secret(data)
+        _emit(args, visible, "shared_secret: %s" % visible["shared_secret"])
+        return 0
+    except (pqc.PQCUnavailable, ValueError, OSError) as exc:
+        return _fail(args, exc, 2)
 
 
 def cmd_image(argv):
@@ -619,6 +793,8 @@ COMMANDS = {
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,
+    "quantum": cmd_quantum,
+    "pqc": cmd_pqc,
     "image": cmd_image,
     "vision": cmd_vision,
     "init": cmd_init,

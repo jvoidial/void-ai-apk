@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voidai"
-version = "0.6.4"
+version = "0.7.0"
 description = "VOIDAI CLI and SDK - GPT chat with the PHB human-agent basis"
 requires-python = ">=3.9"
 license = { text = "GPL-2.0-or-later" }
@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 brain = ["networkx>=3.0", "pandas>=2.0"]
+pqc = ["cryptography>=51.0"]
 flask = ["flask>=3.0", "flask-cors>=4.0"]
 desktop = [
     "pystray>=0.19.5",

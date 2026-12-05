@@ -294,8 +294,27 @@ does not prove persistence.
 - Version 0.6.0 adds the full `voidai-bot` CLI, attachments, sessions, voice, and the security gates in `docs/DESKTOP_BOT_RELEASE.md`.
 - Version 0.6.3 adds standalone VOIDAI BOT packages for Android (`com.voidai.bot`), iOS (`com.voidai.bot`), and desktop, while keeping the original VOIDAI packages.
 - Version 0.6.4 adds the shared `voidai.features` manifest, `/features` in the app, desktop, and CLI, conversation search and Markdown export, retry, and retry-on-empty 204 handling.
+- Version 0.7.0 adds `voidai.quantum` (statevector circuits, BB84, QAOA Max-Cut), `voidai.phb_mind` (five-axis symbolic state), optional `voidai.pqc` (ML-DSA-65 and ML-KEM-768), and the shared Quantum Lab UI. Keep these local-only; do not move them into the Worker or store secrets in the lab.
 - Release `v1.7.18` publishes both VOIDAI and standalone VOIDAI BOT APKs, unsigned IPAs, and desktop archives. Linux desktop builds run on Ubuntu 22.04 so they require glibc 2.35 or newer.
 - Release `v1.7.20` ships the synchronized feature surface, fixes Protein Studio and Builder AI calls that were outside the main IIFE scope, adds BOT OPS to the shared mobile/iOS UI, and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
+- Release `v1.8.0` adds the QUANTUM toolbar and Quantum Lab (CIRCUIT, QKD, PHB MIND, SECURITY), `@quantum`/`@qkd`/`@mind`, `voidai quantum`, `voidai pqc`, and optional ML-DSA-65 release manifests. `scripts/verify_pq_release.py` checks the manifest signature and every SHA-256 entry. Android/iOS package signing stays classical.
+
+## Quantum Lab and PQC
+
+- `python-src/voidai/quantum.py` is a standard-library statevector simulator for
+  1–8 qubits plus BB84 and QAOA Max-Cut demos. It must stay free of network,
+  subprocess, and file-write calls.
+- `python-src/voidai/phb_mind.py` stores one JSON file per user under the normal
+  `VOIDAI_HOME` user directory. It is a symbolic planning model, not a medical
+  or neuroscience claim.
+- `python-src/voidai/pqc.py` is optional and imports `cryptography` lazily. Do not
+  add a base-install dependency on it.
+- The shared UI must keep the lab local. Do not send circuits, keys, or mind
+  state to the Worker, Supabase, or a third party.
+- Release manifests are signed with ML-DSA-65 over a SHA-256 file list. Publish
+  the manifest, signature, and public key; never publish the private key.
+- Hybrid TLS is verified by `scripts/check_tls_pq.py`. Do not claim a
+  quantum-proof badge, quantum hardware, or a deployed QKD link.
 
 ## Shared feature surface
 
@@ -386,3 +405,18 @@ does not prove persistence.
   claim.
 - The BOT CLI helpers are tested with real local HTTP servers in
   `tests/test_bot_cli.py`; do not replace them with mocked transport tests.
+
+## Nora human-touch layer
+
+- `python-src/voidai/nora.py` is a local, per-user style and continuity layer.
+  It stores only name, explicit preferences, wins, open loops, tone, and a
+  check-in count under `VOIDAI_HOME/nora/<user>.json` with 0600 permissions.
+- Do not turn Nora into a second persona or a claim of sentience. It is a
+  delivery layer on top of the PHB persona: warm, specific, non-romantic, and
+  honest that it has no feelings. Never present it as therapy or diagnosis.
+- Tone inference is keyword-based and private. Keep `has_context()` gating so
+  neutral turns do not inject a Nora block or inflate request length; the
+  Worker's 204/413 guard depends on bounded prompts.
+- Chat, CLI, desktop, and BOT expose `/nora` or `@nora`. The mobile UI adds a
+  NORA toolbar button, a floating orb, a capabilities card, and a “Hey Nora”
+  wake phrase. Keep those markers aligned with `tests/test_voidai.py`.

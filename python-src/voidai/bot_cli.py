@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, config, features, netsec
+from . import __version__, config, features, netsec, nora, phb_mind, pqc, quantum
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -37,6 +37,11 @@ HELP = """VOIDAI BOT commands
 
   /help, ?                 show this help
   /features                show the synchronized VOIDAI feature list
+  /quantum [cmd]           local quantum circuits, BB84, and QAOA Max-Cut
+  /qkd [BITS] [eve]        BB84 key-exchange simulation
+  /mind [status|sync|goal] symbolic five-axis PHB mind state
+  /nora [status|checkin|name|remember|win|loop] human-touch state
+  /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
   /models                  show modes, image models, and Worker routing
   /model [name]            show or set the chat model
@@ -594,6 +599,31 @@ class BotShell:
 
     def _cmd_features(self, rest):
         print(features.text())
+        return True
+
+    def _cmd_quantum(self, rest):
+        print(quantum.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_qkd(self, rest):
+        arg = rest.strip() or "64"
+        print(quantum.command("bb84 " + arg, user=self.bot.user_id))
+        return True
+
+    def _cmd_mind(self, rest):
+        print(phb_mind.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_nora(self, rest):
+        print(nora.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_pqc(self, rest):
+        from . import commands
+        try:
+            commands.cmd_pqc(rest.split() if rest else ["status"])
+        except SystemExit:
+            pass
         return True
 
     def _cmd_mode(self, rest):

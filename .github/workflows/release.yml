@@ -1,0 +1,239 @@
+name: Build and publish release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (for example v1.8.0)
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Build source archive
+        run: |
+          version="${RELEASE_TAG#v}"
+          git archive --format=zip --prefix="void-ai-apk-${version}/" \
+            -o "VOID-AI-Odyssey-${version}-source.zip" HEAD
+          sha256sum "VOID-AI-Odyssey-${version}-source.zip" > "VOID-AI-Odyssey-${version}-source.zip.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-source
+          path: VOID-AI-Odyssey-*-source.zip*
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+          cd dist
+          for f in *; do sha256sum "$f" > "$f.sha256"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-python
+          path: dist/*
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build release APKs
+        working-directory: android-app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease :bot-app:assembleRelease --no-daemon
+      - name: Name APK assets
+        run: |
+          version="${RELEASE_TAG#v}"
+          cp android-app/app/build/outputs/apk/release/app-release-unsigned.apk "VOID-AI-Odyssey-${version}-release.apk"
+          cp android-app/bot-app/build/outputs/apk/release/bot-app-release-unsigned.apk "VOID-AI-BOT-${version}-release.apk"
+          sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
+          sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: VOID-AI-*-release.apk*
+
+  ios:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned IPAs
+        working-directory: ios-app
+        run: ./build-unsigned-ipa.sh
+      - name: Name IPA assets
+        run: |
+          version="${RELEASE_TAG#v}"
+          cp ios-app/build/VOIDAI-unsigned.ipa "VOID-AI-Odyssey-${version}-unsigned.ipa"
+          cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOID-AI-BOT-${version}-unsigned.ipa"
+          shasum -a 256 "VOID-AI-Odyssey-${version}-unsigned.ipa" > "VOID-AI-Odyssey-${version}-unsigned.ipa.sha256"
+          shasum -a 256 "VOID-AI-BOT-${version}-unsigned.ipa" > "VOID-AI-BOT-${version}-unsigned.ipa.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: VOID-AI-*-unsigned.ipa*
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux
+          - os: windows-latest
+            name: windows
+          - os: macos-15-intel
+            name: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Install Linux Tk and tray libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-venv xvfb libx11-6 libxext6 libxrender1 libxtst6
+          python3 -m venv .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Linux'
+        with:
+          python-version: '3.12'
+      - name: Install desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[desktop,desktop-build]"
+      - name: Build main desktop app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/build_desktop.py --archive
+      - name: Build main desktop app
+        if: runner.os != 'Linux'
+        run: python scripts/build_desktop.py --archive
+      - name: Build BOT desktop app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/build_desktop.py --archive --bot
+      - name: Build BOT desktop app
+        if: runner.os != 'Linux'
+        run: python scripts/build_desktop.py --archive --bot
+      - name: Smoke-test Linux diagnostics
+        if: runner.os == 'Linux'
+        run: |
+          ./desktop/dist/VOIDAI-Desktop --check
+          ./desktop/dist/VOIDAI-BOT-Desktop --check
+      - name: Smoke-test Windows diagnostics
+        if: runner.os == 'Windows'
+        run: |
+          .\desktop\dist\VOIDAI-Desktop.exe --check
+          .\desktop\dist\VOIDAI-BOT-Desktop.exe --check
+      - name: Smoke-test macOS diagnostics
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          for app in VOIDAI-Desktop VOIDAI-BOT-Desktop; do
+            if [ -d "desktop/dist/${app}.app" ]; then
+              "./desktop/dist/${app}.app/Contents/MacOS/${app}" --check
+            else
+              "./desktop/dist/${app}" --check
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-desktop-${{ matrix.name }}
+          path: |
+            desktop/dist/*.tar.gz
+            desktop/dist/*.zip
+            desktop/dist/*.sha256
+
+  publish:
+    needs: [source, python, android, ios, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sign release manifest
+        env:
+          PQC_SIGNING_KEY: ${{ secrets.PQC_SIGNING_KEY }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          python -m pip install --upgrade "cryptography>=51"
+          python -m pip install -e .
+          cd release-assets
+          if [ -n "$PQC_SIGNING_KEY" ]; then
+            printf '%s' "$PQC_SIGNING_KEY" > /tmp/pqc-private.pem
+            python -c "from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path('/tmp/pqc-private.pem').read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
+            sign_key=/tmp/pqc-private.pem
+          else
+            python -m voidai pqc keygen --out /tmp/pqc-keys >/dev/null
+            cp /tmp/pqc-keys/ml-dsa-65-public.pem ml-dsa-65-public.pem
+            sign_key=/tmp/pqc-keys/ml-dsa-65-private.pem
+          fi
+          python -m voidai pqc manifest ./* \
+            --root . \
+            --out release-manifest.json \
+            --version "$version"
+          python -m voidai pqc sign release-manifest.json \
+            --key "$sign_key" \
+            --out release-manifest.json.mldsa65.sig
+          rm -f /tmp/pqc-private.pem /tmp/pqc-keys/ml-dsa-65-private.pem
+          sha256sum release-manifest.json release-manifest.json.mldsa65.sig ml-dsa-65-public.pem > release-manifest.sha256
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          notes="$(mktemp)"
+          cat > "$notes" <<EOF
+          VOIDAI ${version} release.
+
+          Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.
+
+          Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
+          EOF
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes"
+          else
+            gh release create "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes" --verify-tag
+          fi
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber

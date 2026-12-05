@@ -35,6 +35,7 @@ precedence over the file.
 | Generate | `gen mode`, `gen client`, `models` | List the 11 PHB modes, image models, routing, or write a client file |
 | Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose` | Talk to the Worker or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
+| Quantum | `quantum`, `pqc` | Local circuits, BB84, QAOA, ML-DSA-65, ML-KEM-768 |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
 
 Every command accepts `--json` where output is structured. That makes the CLI
@@ -102,6 +103,7 @@ The interactive shell keeps a bounded history and supports:
 ```text
 /mode /models /model /system /title
 /attach /detach /image /vision /listen /search
+/quantum /qkd /mind /pqc /nora
 /retry /undo /history /sources
 /save /load /sessions /delete /export /share
 /copy /speak /stats /reset /color /help /quit
@@ -155,6 +157,28 @@ client.protein.status()
 result = client.images.generate("a quiet orbital station")
 result.data  # bytes
 ```
+
+## Quantum and post-quantum commands
+
+```sh
+voidai quantum status
+voidai quantum bell --shots 2048
+voidai quantum ghz --qubits 4
+voidai quantum run --qubits 2 "H 0; CX 0 1"
+voidai quantum bb84 --bits 128 --eve
+voidai quantum maxcut --layers 2
+
+python -m pip install "voidai[pqc]"
+voidai pqc status
+voidai pqc keygen --out .keys
+voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
+voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
+voidai pqc manifest dist/* --root dist --version 1.8.0 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+```
+
+`quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
+Neither command changes the Worker, Supabase, or package-signing configuration.
+See [QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
 
 ## Build and deploy
 

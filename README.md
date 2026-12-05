@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.20-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.7.20-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.7.20-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.7.20-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.0-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.0-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.0-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.0-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.20/VOID-AI-Odyssey-1.7.20-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.0/VOID-AI-Odyssey-1.8.0-source.zip)
 
 ## Features
 
@@ -38,6 +38,7 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - BOT OPS — multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, and an optional HTTPS runner (`/botops`)
 - PHB layers — coherence, reflex, working, circuit, intent, narrative
+- Nora human touch — tone matching, check-ins, explicit preferences, wins, open loops, and a Siri-like “Hey Nora” hands-free voice loop
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
 - Sign-in — GitHub OAuth via Supabase (Android + iOS)
 - Storage — per-user files, RLS-isolated
@@ -100,6 +101,10 @@ Command groups:
     voidai gen mode                # list the 11 PHB modes
     voidai capabilities            # Worker capabilities
     voidai conversations list      # archived conversations
+    voidai quantum bell            # local statevector circuit
+    voidai quantum maxcut          # QAOA Max-Cut demo
+    voidai quantum bb84 --eve      # BB84 key-exchange simulation
+    voidai pqc status              # optional ML-DSA / ML-KEM tooling
     voidai deploy worker --dry-run # show the exact deploy command
     voidai serve                   # local HTTP server
 
@@ -117,6 +122,8 @@ Prediction commands:
 - `@future` forecasts the default AI/AGI/robotics/biotech/energy/quantum outlook.
 - `@predict TOPIC` focuses the forecast on one technology or market.
 - `@vortex`, `@godcode`, or `@codex` prints the symbolic God-Code Vortex packet.
+- `@quantum` runs the local statevector simulator; `@qkd` runs BB84; `@mind`
+  shows the five-axis PHB mind state.
 - `--mode predict "..."` uses the same forecast rules in one-shot or REPL mode.
 
 Forecasts are explicitly speculative: they use horizons, scenarios, leading
@@ -160,10 +167,11 @@ image models, and the Worker routing names.
 
 See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
 [docs/CLI.md](docs/CLI.md) for the full command reference. The desktop client is
-documented in [desktop/README.md](desktop/README.md). Hybrid post-quantum TLS
-is verified and documented in [docs/PQC.md](docs/PQC.md); no application-level
-PQC primitive is claimed or implemented. The next desktop/bot release and its
-security gates are specified in
+documented in [desktop/README.md](desktop/README.md). The local Quantum Lab,
+BB84 simulation, PHB mind state, and optional ML-DSA-65 / ML-KEM-768 tooling are
+documented in [docs/QUANTUM.md](docs/QUANTUM.md). Hybrid post-quantum TLS and
+release-manifest signing are documented in [docs/PQC.md](docs/PQC.md). The next
+desktop/bot release and its security gates are specified in
 [docs/DESKTOP_BOT_RELEASE.md](docs/DESKTOP_BOT_RELEASE.md).
 
 HTTP server (standard library, CORS enabled):
@@ -181,8 +189,9 @@ Run the tests:
 
 `voidai-bot` is the terminal client for VOIDAI BOT. It has all 11 modes, live
 research with sources, image generation, vision, text/image attachments,
-sessions, Markdown export/share, clipboard copy, local TTS, and local Whisper
-dictation. It refuses credential files, redacts known secrets, and stores no
+sessions, Markdown export/share, clipboard copy, local TTS, local Whisper
+dictation, and the Nora human-touch layer with `/nora` check-ins and local
+continuity. It refuses credential files, redacts known secrets, and stores no
 Worker or provider keys.
 
 ```sh
@@ -213,7 +222,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.20); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.0); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA

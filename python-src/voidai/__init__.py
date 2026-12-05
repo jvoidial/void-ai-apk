@@ -1,6 +1,6 @@
 """VOIDAI - GPT chat with the PHB human-agent basis."""
 
-__version__ = "0.6.4"
+__version__ = "0.7.0"
 
 from .bot import VoidBot
 from .sdk import ChatResult, ImageResult, VoidAIClient, VoidAIError

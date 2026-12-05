@@ -146,6 +146,22 @@ class BotCLITests(unittest.TestCase):
         content = BotAPI.requests[-1]["body"]["messages"][-1]["content"]
         self.assertIn("a small test image", content)
 
+    def test_quantum_commands_are_local(self):
+        bot = VoidBot(self._client(), mode="fast", user_id="alice")
+        shell = BotShell(bot, color=False)
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertTrue(shell.handle("@quantum bell"))
+            self.assertTrue(shell.handle("/qkd 32"))
+            self.assertTrue(shell.handle("/mind"))
+            self.assertTrue(shell.handle("/pqc status"))
+        text = output.getvalue()
+        self.assertIn("PHB QUANTUM CIRCUIT", text)
+        self.assertIn("BB84", text)
+        self.assertIn("PHB MIND", text)
+        self.assertIn("PQC available", text)
+        self.assertEqual(BotAPI.requests, [])
+
     def test_session_roundtrip_and_markdown_export(self):
         bot = VoidBot(self._client(), mode="coder", user_id="alice")
         bot.set_system("be concise")

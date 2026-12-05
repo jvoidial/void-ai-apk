@@ -148,6 +148,27 @@ voidai deploy worker --dry-run
 Use `--no-memory` for the local CLI. The Worker decides memory from the
 Supabase token, not from `--no-memory`.
 
+## Local quantum and PQC modules
+
+```python
+from voidai import quantum, phb_mind, pqc
+
+print(quantum.bell().run(shots=1024)["counts"])
+print(quantum.bb84(bits=128, eavesdropper=True)["status"])
+print(quantum.maxcut([(0, 1), (1, 2), (2, 3), (3, 0)])["best_cut"])
+
+phb_mind.observe("verify the design with a test", "alice")
+print(phb_mind.command("sync", "alice"))
+
+if pqc.status()["available"]:
+    keys = pqc.generate_keypair("/secure/keys")
+    print(keys["public_key"])
+```
+
+`quantum` and `phb_mind` are standard-library only. `pqc` imports
+`cryptography` lazily and is installed with `voidai[pqc]`. The modules do not
+call the Worker or Supabase. See [QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
+
 ## Security
 
 - Keep `VOIDAI_WORKER_KEY` and Supabase tokens out of source control.
