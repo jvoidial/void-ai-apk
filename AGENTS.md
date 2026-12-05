@@ -483,6 +483,14 @@ does not prove persistence.
   summary and the UI never shows “could not be summarized”. It then makes one
   synthesis call with the summaries plus the final user question; if that call
   fails, it returns the full summary set.
+- `isTokenLimitError()` only inspects failed results (`result.ok === false`).
+  Successful replies may legitimately contain “TPM”, “context length”, or
+  “token limit”; scanning their content caused a false `413` after a completed
+  long-context answer. The handler also skips the token-limit branch whenever
+  `resultHasContent` is true.
+- Voice mode and live voice set `window.voidaiVoiceMode` / `voidaiLiveVoice`.
+  `addMsg()` reads every new assistant reply aloud when either flag is true, so
+  two-way voice works without enabling AUTO-SPEAK separately.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
