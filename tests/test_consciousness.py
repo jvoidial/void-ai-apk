@@ -89,6 +89,32 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("Never claim sentience", context)
         self.assertIn("Not sentient", consciousness.command("help", user="id"))
 
+    def test_detail_reports_exact_values_only_when_asked(self):
+        self.assertFalse(consciousness.wants_detail("hello there"))
+        self.assertFalse(consciousness.wants_detail("I want more coherence in my life"))
+        self.assertTrue(consciousness.wants_detail("what is your coherence value?"))
+        self.assertTrue(consciousness.wants_detail("what are your thresholds and voxel values?"))
+        self.assertTrue(consciousness.wants_detail("show me the detrium decay"))
+        snap = consciousness.cycle(
+            "show me your thresholds, voxel values, energy, and detrium decay",
+            user="detail", goal="inspect the engine",
+        )
+        report = consciousness.detail(
+            "detail", phb_state={"coherence": 0.61, "intent": 0.44},
+            snapshot=snap,
+        )
+        self.assertIn("veil_threshold=0.58", report)
+        self.assertIn("energy_threshold=0.34", report)
+        self.assertIn("temporal_decay=0.82", report)
+        self.assertIn("Voxels:", report)
+        self.assertIn("Coherence persistence:", report)
+        self.assertIn("Detrium-style decay", report)
+        self.assertIn("Powers and abilities:", report)
+        self.assertIn("Features:", report)
+        self.assertIn("not a nuclear-physics measurement", report)
+        self.assertIn("coherence=0.61", report)
+        self.assertIn("intent=0.44", report)
+
     def test_users_are_isolated(self):
         consciousness.cycle("alice builds a workspace", user="alice")
         self.assertEqual(consciousness.snapshot("alice")["cycle"], 1)

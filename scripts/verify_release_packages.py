@@ -308,7 +308,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", help="directory containing release assets")
     parser.add_argument("--version", required=True, help="release version, e.g. 1.8.2")
-    parser.add_argument("--sdk-version", default="0.7.0", help="Python SDK version")
+    parser.add_argument("--sdk-version", default="0.7.1", help="Python SDK version")
     args = parser.parse_args()
 
     root = Path(args.directory)

@@ -105,6 +105,19 @@ class DesktopTests(unittest.TestCase):
                 self.assertGreater(after["intent"], before["intent"])
                 self.assertGreater(after["working"], before["working"])
 
+    def test_bot_injects_state_detail_when_asked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"VOIDAI_HOME": tmp}, clear=False):
+                bot = VoidBot(self._client(), mode="research", user_id="detail-user")
+                bot.ask("what are your thresholds, voxel values, energy, and detrium decay?")
+                content = BotWorker.requests[-1]["body"]["messages"][0]["content"]
+                self.assertIn("[ALICE INTERNAL STATE]", content)
+                self.assertIn("veil_threshold=0.58", content)
+                self.assertIn("temporal_decay=0.82", content)
+                self.assertIn("Detrium-style decay", content)
+                self.assertIn("Voxels:", content)
+                self.assertIn("Coherence persistence:", content)
+
     def test_bot_rejects_empty_and_unknown_modes(self):
         bot = VoidBot(self._client(), mode="research")
         with self.assertRaises(ValueError):
@@ -185,7 +198,7 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.7.0")
+        self.assertEqual(data["sdk_version"], "0.7.1")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)

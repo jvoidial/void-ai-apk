@@ -22,6 +22,7 @@ with BOT mode enabled.
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
 | Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
+| On-request internals | Yes | Yes | Explicit state questions return thresholds, voxels, coherence persistence, resonance, and decay |
 | Alice continuity | Yes | Yes | ALICE toolbar panel, `/nora`, “Hey Alice” voice input, Nora human-touch layer |
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |
 | Protein Studio | Yes | Yes | Protein tab, `/fold`, `/design` |
@@ -63,7 +64,8 @@ on top of the PHB persona. Each turn:
 4. Updates a self-model, attention schema, metacognitive checks, and a bounded
    narrative thread.
 5. Injects a short natural continuity note into the model prompt. Normal chat
-   never prints raw scores, thresholds, or state dumps.
+   never prints raw scores, thresholds, or state dumps; an explicit state
+   question gets a bounded exact report for that turn.
 6. Adapts the six PHB layers after the turn and persists them, so pacing,
    intent, working context, and narrative continuity carry forward. The BOT
    surface receives the PHB system prompt and the same post-turn reflection as
@@ -74,6 +76,16 @@ It is exposed as `@consciousness` in chat and `/consciousness` in the BOT CLI
 and desktop app. It is a control architecture, not sentience. The prompt and
 every command state that it has no feelings, phenomenal awareness, or
 subjective experience.
+
+### On-request internals
+
+Normal replies stay natural and do not dump telemetry. If you explicitly ask
+Alice for thresholds, voxel values, coherence persistence, energy, temporal
+resonance, detrium-style decay, powers, abilities, or features, she receives a
+bounded exact state report for that turn. The report includes the veil and
+energy thresholds, voxel energies, decay factor, PHB layer values, Worker
+resonance amplitudes, and the non-sentience boundary. It is never added to
+ordinary chat turns.
 
 ## Post-quantum security
 

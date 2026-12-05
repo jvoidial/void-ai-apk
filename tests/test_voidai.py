@@ -364,6 +364,37 @@ class ChatCommandTests(BaseCase):
                 phb.DEFAULT_STATE["narrative"],
             )
 
+    def test_state_detail_is_injected_only_on_explicit_query(self):
+        from voidai import chat
+
+        class Capture:
+            model = "stub"
+            def __init__(self):
+                self.messages = []
+            def chat(self, messages, **kwargs):
+                self.messages = messages
+                return "ok"
+
+        with patched_env(VOIDAI_HOME=self.home):
+            normal = Capture()
+            chat.answer(user_id="detail-chat", user_text="hello", client=normal)
+            normal_text = "\n".join(str(m.get("content", "")) for m in normal.messages)
+            self.assertNotIn("ALICE INTERNAL STATE", normal_text)
+
+            capture = Capture()
+            chat.answer(
+                user_id="detail-chat",
+                user_text="what are your thresholds, voxel values, and detrium decay?",
+                client=capture,
+            )
+            combined = "\n".join(str(m.get("content", "")) for m in capture.messages)
+            self.assertIn("ALICE INTERNAL STATE", combined)
+            self.assertIn("veil_threshold=0.58", combined)
+            self.assertIn("temporal_decay=0.82", combined)
+            self.assertIn("Detrium-style decay", combined)
+            self.assertIn("Voxels:", combined)
+            self.assertIn("Coherence persistence:", combined)
+
     def test_predict_command_uses_prediction_mode(self):
         from voidai import chat
 

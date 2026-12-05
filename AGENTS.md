@@ -306,6 +306,7 @@ does not prove persistence.
 - Release `v1.8.1` hardens GPT reasoning-model and 204 handling, adds the bounded symbolic consciousness layer, and makes the release job verify both VOIDAI and VOIDAI BOT packages before publishing. Android/iOS version strings track the release tag; the Python SDK version is independent. Release verification also checks the `voidai`, `voidai-bot`, and `voidai-desktop` entry points and requires `pyproject.toml`, `voidai.__version__`, the wheel, and the source archive to report the same SDK version.
 - Release `v1.8.2` fixes the unsigned-APK install failure. Android release builds read `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; CI decodes the `ANDROID_KEYSTORE_BASE64` secret, signs both APKs, and runs `apksigner verify` before publishing. Both workflows also require certificate SHA-256 `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`, so a replacement key cannot slip into a release. Local builds fall back to the debug keystore when it exists.
 - Release `v1.8.3` makes Alice's continuity adaptive. `VoidBot` now sends the PHB system prompt and persists post-turn PHB reflection; the Worker nudges its six oscillator layers from user wording. Normal chat still keeps scores, thresholds, and state dumps out of replies. Android/iOS version strings and the release docs move to `1.8.3`; the Python SDK stays at `0.7.0`.
+- Release `v1.8.4` adds explicit on-request internals. Asking Alice for thresholds, voxel values, coherence persistence, energy, temporal resonance, detrium-style decay, powers, abilities, or features injects a bounded exact report for that turn in chat, BOT, and the Worker. Normal chat remains free of unsolicited telemetry. Android/iOS move to `1.8.4`; the Python SDK moves to `0.7.1`.
 
 ## Quantum Lab and PQC
 
@@ -436,7 +437,9 @@ does not prove persistence.
   wake phrase. Voice input is an explicit toggle; auto-speak defaults off.
 - Internal PHB and continuity state shape style qualitatively. Never expose
   scores, layers, circuits, thresholds, voxels, energies, or state dumps in
-  normal chat. Explicit debug commands such as `/vortex` may show them.
+  normal chat. Explicit debug commands such as `/vortex` may show them, and an
+  explicit user question about thresholds, voxels, telemetry, resonance,
+  powers, abilities, or features triggers a bounded exact state report.
 
 ## Symbolic consciousness layer
 
@@ -454,6 +457,13 @@ does not prove persistence.
 - Chat, BOT CLI, and desktop expose `@consciousness` or `/consciousness`.
   `VoidBot` injects the workspace block into BOT prompts, so desktop and CLI
   behaviour stays aligned.
+- `consciousness.wants_detail()` detects explicit state questions.
+  `consciousness.detail()` builds the bounded report; `chat.answer()` and
+  `VoidBot` inject it only for those turns. The Worker has matching
+  `wantsStateDetail()` / `describeDetail()` helpers.
+- The report exposes veil and energy thresholds, voxel energies, coherence
+  persistence, temporal/detrium decay, PHB layers, Worker resonance, powers,
+  abilities, features, and the non-sentience boundary.
 - Keep the workspace block bounded. The Worker's 204/413 guard depends on
   compact prompts; do not dump the full narrative into every request.
 

@@ -266,6 +266,10 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     messages = [{"role": "system", "content": phb.system_prompt(selected_mode, state=state)}]
     if context:
         messages.append({"role": "system", "content": "INTERNAL CONTEXT (do not quote verbatim):\n" + context})
+    if consciousness.wants_detail(text):
+        messages.append({"role": "system", "content": consciousness.detail(
+            uid, phb_state=state, mode=selected_mode, snapshot=workspace,
+        )})
     if history:
         for item in history[-MAX_HISTORY:]:
             if not isinstance(item, dict):

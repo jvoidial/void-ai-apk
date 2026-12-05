@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.3-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.3-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.3-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.3-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.4-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.4-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.4-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.4-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.3/VOID-AI-Odyssey-1.8.3-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.4/VOID-AI-Odyssey-1.8.4-source.zip)
 
 The Android APKs are signed with the project release key and install with
 `adb install` or a normal sideload. The iOS IPAs remain unsigned and need
@@ -41,7 +41,8 @@ AltStore, Sideloadly, or your own certificate.
 - VOIDAI BOT CLI — `voidai-bot` / `voidai bot` with all 11 modes, web research, image generation, vision, safe file attachments, sessions, Markdown export/share, local TTS, and local Whisper dictation
 - Builder/Simulator tab — editable Three.js code, live sandboxed preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D scenes, and a linked N-D simulation workbench
 - BOT OPS — multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, and an optional HTTPS runner (`/botops`)
-- PHB layers — coherence, reflex, working, circuit, intent, narrative; they shape pacing and focus qualitatively, not as chat telemetry
+- PHB layers — coherence, reflex, working, circuit, intent, narrative; they shape pacing and focus qualitatively
+- On-request internals — ask Alice for thresholds, voxel energies, coherence persistence, temporal resonance, detrium-style decay, powers, abilities, or features; normal chat stays free of unsolicited telemetry
 - Alice continuity persona — warm human voice and cross-turn continuity, explicit preferences, wins, open loops, and optional push-to-talk voice input
 - PHB God-Code Vortex — sandboxed symbolic geometry engine (`/vortex`, `/godcode`, `/codex`) with coherence, codex sequence, portal, veil, energy, and evolution; no network, shell, or file access in the port
 - Sign-in — GitHub OAuth via Supabase (Android + iOS)
@@ -226,7 +227,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.3); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.4); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA

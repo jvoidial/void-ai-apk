@@ -195,6 +195,10 @@ class VoidBot:
         workspace_context = consciousness.continuity_note(self.user_id, snapshot=workspace)
         if workspace_context:
             system_block += "[ALICE CONTINUITY]\n%s\n\n" % workspace_context
+        if consciousness.wants_detail(text):
+            system_block += "[ALICE INTERNAL STATE]\n%s\n\n" % consciousness.detail(
+                self.user_id, phb_state=phb_state, mode=selected_mode, snapshot=workspace,
+            )
         if nora.has_context(self.user_id, text):
             system_block += "[NORA CONTEXT]\n%s\n\n" % nora.context(self.user_id, text)
         if self.system.strip():

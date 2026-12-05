@@ -15,6 +15,7 @@ FEATURES = (
     ("Retry", "regenerate the last turn without retyping it"),
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
     ("Symbolic consciousness", "bounded continuity workspace, self-model, and metacognitive checks"),
+    ("On-request internals", "exact thresholds, voxel energies, coherence persistence, resonance, and decay when explicitly asked"),
     ("Alice continuity", "voice persona, warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Nora human touch", "warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),

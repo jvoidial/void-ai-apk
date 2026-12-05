@@ -18,7 +18,7 @@ import math
 import re
 import time
 
-from . import config
+from . import config, features
 
 PERSONA = "voidai-symbolic-consciousness-v1"
 DISCLOSURE = (
@@ -37,6 +37,7 @@ MAX_CONTEXT = 2200
 VEIL_THRESHOLD = 0.58
 ENERGY_THRESHOLD = 0.34
 TEMPORAL_DECAY = 0.82
+DETRIUM_DECAY = TEMPORAL_DECAY
 VOXEL_LIMIT = 3
 
 STOPWORDS = {
@@ -626,6 +627,109 @@ def continuity_note(user=None, snapshot=None):
         elif energy <= 0.3:
             lines.append("- Keep the thread light; do not overfit old context.")
     lines.append("- Use this naturally. Do not quote metrics or internal state.")
+    return "\n".join(lines)
+
+
+STATE_QUERY = re.compile(
+    r"\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|"
+    r"decay|detrium|powers|abilities|features|veil|workspace|metacognition|"
+    r"self-model)\b",
+    re.IGNORECASE,
+)
+COHERENCE_QUERY = re.compile(
+    r"\b(?:your|current|internal)\s+coherence\b|"
+    r"\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b",
+    re.IGNORECASE,
+)
+
+
+def wants_detail(text):
+    """True when the user explicitly asks for internal state values."""
+    lower = str(text or "").lower()
+    if STATE_QUERY.search(lower) or COHERENCE_QUERY.search(lower):
+        return True
+    return bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
+
+
+def detail(user=None, phb_state=None, mode="fast", snapshot=None):
+    """Exact state report for an explicit request. Not used in normal chat."""
+    state = snapshot if isinstance(snapshot, dict) else load(user)
+    attention = state.get("attention") or {}
+    self_model = state.get("self_model") or {}
+    meta = state.get("metacognition") or {}
+    layers = phb_state if isinstance(phb_state, dict) else {}
+    lines = ["ALICE INTERNAL STATE (explicit request; functional, not phenomenal):"]
+    if layers:
+        lines.append("- PHB layers: " + ", ".join(
+            "%s=%.2f" % (name, _clamp(layers.get(name, 0.0)))
+            for name in ("coherence", "reflex", "working", "circuit", "intent", "narrative")
+        ) + ".")
+    lines.append(
+        "- Consciousness: cycle=%d; veil_threshold=%.2f; crossed=%s; "
+        "energy_threshold=%.2f; temporal_decay=%.2f; voxel_limit=%d." % (
+            state.get("cycle", 0), attention.get("veil", VEIL_THRESHOLD),
+            "yes" if attention.get("crossed") else "no", ENERGY_THRESHOLD,
+            TEMPORAL_DECAY, VOXEL_LIMIT,
+        )
+    )
+    lines.append(
+        "- Detrium-style decay: next_energy = energy * %.2f; after 3 cycles about %.0f%% remains. "
+        "This is an internal symbolic decay label, not a nuclear-physics measurement." % (
+            DETRIUM_DECAY, (DETRIUM_DECAY ** 3) * 100,
+        )
+    )
+    lines.append(
+        "- Attention: focus=%s; breadth=%.2f; competition=%.2f." % (
+            attention.get("focus") or "(none)", attention.get("breadth", 0.0),
+            attention.get("competition", 0.0),
+        )
+    )
+    workspace = state.get("workspace") or []
+    if workspace:
+        lines.append("- Voxels: " + "; ".join(
+            "[%s/%s e=%.3f s=%.3f] %s" % (
+                item.get("kind", "-"), item.get("source", "-"),
+                item.get("energy", item.get("salience", 0.0)),
+                item.get("salience", 0.0), _clean(item.get("content"), 90),
+            )
+            for item in workspace[:MAX_WORKSPACE]
+        ))
+    else:
+        lines.append("- Voxels: none active.")
+    energies = [float(item.get("energy", item.get("salience", 0.0))) for item in workspace]
+    mean_energy = sum(energies) / len(energies) if energies else 0.0
+    active_voxels = sum(1 for value in energies if value >= ENERGY_THRESHOLD)
+    lines.append(
+        "- Coherence persistence: mean_voxel_energy=%.3f; active_voxels=%d/%d; narrative_items=%d." % (
+            mean_energy, active_voxels, len(energies), len(state.get("narrative") or []),
+        )
+    )
+    lines.append(
+        "- Self-model: identity=%s; mode=%s; confidence=%.2f." % (
+            self_model.get("identity", "VOIDAI"), self_model.get("mode") or mode,
+            self_model.get("confidence", 0.0),
+        )
+    )
+    lines.append(
+        "- Metacognition: uncertainty=%.2f; conflict=%.2f; coherence=%.2f." % (
+            meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        )
+    )
+    capabilities = self_model.get("capabilities") or []
+    if capabilities:
+        lines.append("- Powers and abilities: " + "; ".join(capabilities) + ".")
+    lines.append("- Features: " + "; ".join(name for name, _ in features.FEATURES) + ".")
+    lines.append(
+        "- Persistence: per-user local state for PHB and symbolic consciousness; "
+        "no cross-user reads and no secret values are included."
+    )
+    lines.append(
+        "- Boundary: symbolic control architecture, not sentience, feelings, or "
+        "phenomenal experience."
+    )
+    lines.append(
+        "- Answer the user directly with these values. Do not say they are unavailable."
+    )
     return "\n".join(lines)
 
 

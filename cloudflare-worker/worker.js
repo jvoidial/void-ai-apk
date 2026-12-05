@@ -138,6 +138,11 @@ class VoidBrain {
 }
 
 const BRAIN = new VoidBrain();
+const WORKER_VEIL_THRESHOLD = 0.58;
+const WORKER_ENERGY_THRESHOLD = 0.34;
+const WORKER_TEMPORAL_DECAY = 0.9;
+const PY_TEMPORAL_DECAY = 0.82;
+const WORKER_VOXEL_LIMIT = 3;
 
 function stimulateFromText(text) {
   const t = String(text || '').toLowerCase();
@@ -2829,6 +2834,51 @@ function nudgeAxes(state, userText) {
   return s;
 }
 
+const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model)\b/i;
+const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b/i;
+
+function wantsStateDetail(text) {
+  const lower = String(text || '').toLowerCase();
+  return STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
+    /\b(your|current|internal)\s+state\b/.test(lower);
+}
+
+function describeDetail(s, resonance) {
+  const amps = (resonance && resonance.amplitudes) || {};
+  const regions = (resonance && resonance.regions) || {};
+  const layers = ['coherence', 'reflex', 'working', 'circuit', 'intent', 'narrative'];
+  const axes = ['curiosity', 'focus', 'openness', 'rigor', 'creativity'];
+  const signal = Number(resonance && resonance.signal || 0);
+  const lines = [
+    'ALICE INTERNAL STATE (explicit request; functional, not phenomenal):',
+    '- PHB layers: ' + layers.map(function (name) {
+      return name + '=' + Number(amps[name] || 0).toFixed(2);
+    }).join(', ') + '.',
+    '- Resonance: signal=' + signal.toFixed(3) + '; beat=' + Number(resonance && resonance.beat || 0).toFixed(3) +
+      '; tick=' + Number(resonance && resonance.tick || 0) + '; temporal_decay=' + WORKER_TEMPORAL_DECAY.toFixed(2) + ' per tick.',
+    '- Thresholds: style coherence<0.50; intent<0.45; narrative<0.45; working>=0.65; continuity_veil=' + WORKER_VEIL_THRESHOLD.toFixed(2) + '; energy=' + WORKER_ENERGY_THRESHOLD.toFixed(2) + '; voxel_limit=' + WORKER_VOXEL_LIMIT + '.',
+    '- Mind axes: ' + axes.map(function (name) {
+      return name + '=' + Number(s && s[name] || 0).toFixed(2);
+    }).join(', ') + '.',
+    '- Layer regions: ' + layers.map(function (name) {
+      return name + '=' + String(regions[name] || 'unmapped');
+    }).join(', ') + '.',
+    '- Voxel workspace: the local continuity engine keeps up to 3 concept voxels; this Worker turn exposes six oscillator layers and five mind axes.',
+    '- Coherence persistence: mean_layer_amplitude=' + (layers.reduce(function (sum, name) {
+      return sum + Number(amps[name] || 0);
+    }, 0) / layers.length).toFixed(3) + '; active_layers=' + layers.filter(function (name) {
+      return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD;
+    }).length + '/6; signal=' + signal.toFixed(3) + '.',
+    '- Detrium-style decay: Worker amplitude_next = amplitude * ' + WORKER_TEMPORAL_DECAY.toFixed(2) + ' per tick; Python voxel energy_next = energy * ' + PY_TEMPORAL_DECAY.toFixed(2) + ' per cycle; after 3 cycles about ' + Math.round(Math.pow(PY_TEMPORAL_DECAY, 3) * 100) + '% remains. This is an internal symbolic decay label, not a nuclear-physics measurement.',
+    '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
+    '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
+    '- Persistence: Supabase mind state, reflections, working memory, and self narrative stay per user; no cross-user reads and no secret values are included.',
+    '- Boundary: symbolic control architecture, not sentience, feelings, or phenomenal experience.',
+    '- Answer the user directly with these values. Do not say they are unavailable.'
+  ];
+  return lines.join('\n');
+}
+
 function describeState(s, resonance) {
   const amps = (resonance && resonance.amplitudes) || {};
   const names = ['curiosity', 'focus', 'openness', 'rigor', 'creativity'];
@@ -3635,7 +3685,9 @@ export default {
       ]);
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
-    const stateBlock = describeState(mindState, BRAIN.resonance());
+    const turnResonance = BRAIN.resonance();
+    const stateBlock = describeState(mindState, turnResonance) +
+      (wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
     const intentPrimary = intentState ? (intentState.primary_intent || intentState.primary) : null;
     BRAIN.metaFatigue = !!(intentPrimary === 'meta' && (intentState.turns_in_intent || 0) > 5);
 
