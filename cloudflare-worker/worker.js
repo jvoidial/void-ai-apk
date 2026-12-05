@@ -14,9 +14,13 @@ const DEFAULT_MAX_TOKENS = 4096;
 const MAX_MAX_TOKENS = 8192;
 const FAST_MODEL = 'openai/gpt-oss-20b';
 const PROVIDER_TIMEOUT_MS = 18000;
+const FAST_PROVIDER_TIMEOUT_MS = 9000;
+const MINI_PROVIDER_TIMEOUT_MS = 7000;
 const PROVIDER_TOTAL_BUDGET_MS = 32000;
 const PROVIDER_RETRY_BASE_MS = 350;
 const PROVIDER_RETRY_MAX_MS = 1800;
+const SEARCH_CACHE_TTL_SECONDS = 300;
+const CHUNK_CONCURRENCY = 3;
 const RETRYABLE_PROVIDER_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
 const RATE_WINDOW = 60000;
 const RATE_MAX = 40;
@@ -48,7 +52,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.7.0';
+const WORKER_VERSION = '3.8.0';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 400;
@@ -868,21 +872,18 @@ async function callGroqChunked(env, messages, model, options) {
     currentLen += msgLen;
   }
   if (current.length) chunks.push(current);
-  var allResults = [];
-  var failed = 0;
-  for (var c = 0; c < chunks.length; c++) {
-    var chunkMessages = systemMsg.concat(chunks[c]);
-    if (c > 0) {
-      var summary = 'Previous chunk summary: ' + (allResults[allResults.length - 1] || '').slice(0, 500);
-      chunkMessages = systemMsg.concat([{ role: 'system', content: summary }]).concat(chunks[c]);
-    }
+  var chunkResults = await mapWithConcurrency(chunks, CHUNK_CONCURRENCY, async function (chunk, index) {
+    var partNote = {
+      role: 'system',
+      content: 'This is part ' + (index + 1) + ' of ' + chunks.length +
+        ' of a long conversation. Summarize only this part, preserving names, facts, dates, decisions, and unresolved questions.'
+    };
+    var chunkMessages = systemMsg.concat([partNote]).concat(chunk);
     var result = await callGroqAuto(env, chunkMessages, model, opts);
-    if (result.ok && extractContent(result)) {
-      allResults.push(extractContent(result));
-    } else {
-      failed++;
-    }
-  }
+    return (result && result.ok && extractContent(result)) ? extractContent(result) : null;
+  });
+  var allResults = chunkResults.filter(function (value) { return !!value; });
+  var failed = chunks.length - allResults.length;
   if (!allResults.length) {
     return { ok: false, status: 502, provider: 'groq', model: model, text: JSON.stringify({ error: { message: 'all chunked provider calls failed' } }) };
   }
@@ -900,7 +901,7 @@ async function callGroqWithRetry(env, messages, model, opts) {
   opts = opts || {};
   var requested = model || DEFAULT_MODEL;
   var models = [];
-  [requested, env.FAST_MODEL || FAST_MODEL, 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'].forEach(function (name) {
+  [requested, env.FAST_MODEL || FAST_MODEL, 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'].forEach(function (name) {
     if (name && models.indexOf(name) === -1) models.push(name);
   });
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
@@ -1158,6 +1159,28 @@ function fitBudget(messages, budget) {
     total += len;
   }
   return out.length ? out : messages.slice(-1);
+}
+
+async function mapWithConcurrency(items, limit, worker) {
+  var results = new Array(items.length);
+  var cursor = 0;
+  var runners = [];
+  var width = Math.max(1, Math.min(limit || 1, items.length || 1));
+  for (var r = 0; r < width; r++) {
+    runners.push((async function () {
+      while (true) {
+        var index = cursor++;
+        if (index >= items.length) return;
+        try {
+          results[index] = await worker(items[index], index);
+        } catch (e) {
+          results[index] = null;
+        }
+      }
+    })());
+  }
+  await Promise.all(runners);
+  return results;
 }
 
 // ════════════════════════════════════════════════════════════
@@ -2005,31 +2028,80 @@ async function tavilyKeyed(query, env) {
   }
 }
 
-async function searchWeb(query, env) {
-  const started = Date.now();
-  const budgetMs = 12000;
-  if (env.TAVILY_API_KEY) {
-    const keyed = await tavilyKeyed(query, env);
-    if (keyed.text) return keyed;
-  }
-  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
-
-  // 2. Serper.dev (Google results, if keyed)
-  const serper = await serperSearch(query, env);
-  if (serper.text) return serper;
-  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
-
-  // 3. Keyless Tavily
-  const keyless = await tavilyKeyless(query);
-  if (keyless.text) return keyless;
-  if (Date.now() - started >= budgetMs) return { text: '', sources: [] };
-
-  // 4. DuckDuckGo HTML (fixed)
-  const ddg = await ddgInstant(query);
-  if (ddg.text) return ddg;
-
-  // 5. Nothing worked
+function emptySearchResult() {
   return { text: '', sources: [] };
+}
+
+function firstNonEmptySearch(promises) {
+  return new Promise(function (resolve) {
+    var pending = promises.length;
+    if (!pending) return resolve(emptySearchResult());
+    var done = false;
+    promises.forEach(function (promise) {
+      Promise.resolve(promise).then(function (result) {
+        if (done) return;
+        if (result && result.text) {
+          done = true;
+          resolve(result);
+          return;
+        }
+        pending--;
+        if (pending === 0) resolve(emptySearchResult());
+      }).catch(function () {
+        if (done) return;
+        pending--;
+        if (pending === 0) resolve(emptySearchResult());
+      });
+    });
+  });
+}
+
+async function searchWeb(query, env) {
+  var cache = null;
+  var cacheKey = null;
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      cache = caches.default;
+      cacheKey = new Request('https://voidai.internal/search?q=' + encodeURIComponent(query.slice(0, 400)), { method: 'GET' });
+      var cached = await cache.match(cacheKey);
+      if (cached) {
+        var cachedData = await cached.json();
+        if (cachedData && cachedData.text) return cachedData;
+      }
+    }
+  } catch (e) { /* cache is optional */ }
+
+  var keyed = [];
+  if (env.TAVILY_API_KEY) keyed.push(tavilyKeyed(query, env));
+  if (env.SERPER_API_KEY) keyed.push(serperSearch(query, env));
+  var keyless = function () { return [tavilyKeyless(query), ddgInstant(query)]; };
+  var result = emptySearchResult();
+
+  if (keyed.length) {
+    // Give paid/keyed providers a short head start, then hedge with the
+    // keyless providers instead of waiting for every provider serially.
+    result = await Promise.race([
+      firstNonEmptySearch(keyed),
+      sleep(2500).then(function () { return null; })
+    ]);
+    if (!result || !result.text) {
+      result = await firstNonEmptySearch(keyed.concat([firstNonEmptySearch(keyless())]));
+    }
+  } else {
+    result = await firstNonEmptySearch(keyless());
+  }
+
+  if (result.text && cache && cacheKey) {
+    try {
+      await cache.put(cacheKey, new Response(JSON.stringify(result), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=' + SEARCH_CACHE_TTL_SECONDS
+        }
+      }));
+    } catch (e) { /* cache is optional */ }
+  }
+  return result;
 }
 
 // ── Keyless Tavily (no API key required) ──
@@ -2578,7 +2650,7 @@ async function callGemini(messages, env, opts) {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
         body: JSON.stringify(body)
       },
-      Math.min(PROVIDER_TIMEOUT_MS, remaining)
+      Math.min(opts.providerTimeoutMs || PROVIDER_TIMEOUT_MS, remaining)
     );
     const rawGemini = await res.text();
     let data = null;
@@ -2793,7 +2865,7 @@ async function callModelGeneric(model, messages, env, opts) {
         max_tokens: opts.maxTokens || 4000,
         temperature: opts.temperature != null ? opts.temperature : 0.5
       }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
-    }, Math.min(PROVIDER_TIMEOUT_MS, remaining));
+    }, Math.min(opts.providerTimeoutMs || PROVIDER_TIMEOUT_MS, remaining));
     const text = await res.text();
     return { ok: res.ok, status: res.status, text: text, provider: 'groq', model: model,
       retryAfter: retryAfterMs(res) };
@@ -2832,13 +2904,25 @@ async function callFirstWorkingModel(messages, env, opts, skip) {
 
 async function consensusReply(question, messages, env, opts) {
   const baseOpts = Object.assign({ temperature: 0.3 }, opts || {});
-  const first = await callFirstWorkingModel(messages, env, baseOpts);
-  if (!first) {
+  const pair = await Promise.all([
+    callFirstWorkingModel(messages, env, baseOpts),
+    callFirstWorkingModel(messages, env, baseOpts, CONSENSUS_MODELS[0])
+  ]);
+  const first = pair[0];
+  let second = pair[1];
+  if (!first && !second) {
     return { ok: false, status: 502, provider: 'groq', text: JSON.stringify({ error: { message: 'consensus unavailable: no models responded' } }) };
   }
-  const second = await callFirstWorkingModel(messages, env, baseOpts, first.model);
+  if (!first) return appendNote(second.res, '\n\n_(single-model fallback; consensus unavailable)_');
   if (!second) {
     return appendNote(first.res, '\n\n_(single-model fallback; consensus unavailable)_');
+  }
+  if (first.model === second.model) {
+    const alternate = await callFirstWorkingModel(messages, env, baseOpts, first.model);
+    if (!alternate) {
+      return appendNote(first.res, '\n\n_(single-model fallback; consensus unavailable)_');
+    }
+    second = alternate;
   }
   const ca = extractContent(first.res);
   const cb = extractContent(second.res);
@@ -2872,8 +2956,8 @@ async function consensusReply(question, messages, env, opts) {
 // RESEARCH MODE — Perplexity-style search + synthesize
 // ════════════════════════════════════════════════════════════
 
-async function researchReply(question, messages, env, stateBlock, opts) {
-  const searchResult = await searchWeb(question, env);
+async function researchReply(question, messages, env, stateBlock, opts, preSearch) {
+  const searchResult = preSearch || await searchWeb(question, env);
 
   if (!searchResult.text) {
     if (factRe.test(question)) {
@@ -3098,7 +3182,7 @@ async function callOpenRouter(messages, env, model, opts) {
           'X-Title': 'VOIDAI'
         },
         body: body
-      }, Math.min(PROVIDER_TIMEOUT_MS, remaining));
+      }, Math.min(opts.providerTimeoutMs || PROVIDER_TIMEOUT_MS, remaining));
       const text = await res.text();
       if (res.status === 204 || res.status === 205 || (res.ok && !text.trim())) {
         last = { ok: false, status: 502, provider: 'openrouter', model: model,
@@ -3573,7 +3657,7 @@ export default {
         circuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
-        chunker: { threshold_chars: 24000, max_chars: 500000, modes: ['single', 'chunked'] },
+        chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
         tools: ['time', 'weather', 'wiki', 'convert', 'search', 'github', 'protein_fold', 'protein_design_cpu', 'protein_design_llm', 'image_generate', 'godcode_vortex'],
         endpoints: ['/', '/health', '/diagnose', '/init-consciousness', '/source', '/capabilities', '/brain', '/vortex', '/image', '/vision', '/protein/status', '/protein/fold', '/protein/design', '/protein/design-llm'],
         vortex: {
@@ -3803,47 +3887,47 @@ export default {
 
     try { stimulateFromText(userText); BRAIN.stimulate('circuit', 0.7); } catch(e) {}
 
-    let searchContext = '';
-    let contextSources = [];
-
+    const emptyContext = { text: '', sources: [] };
+    const safeContext = function (promise) {
+      return Promise.resolve(promise).catch(function () { return emptyContext; });
+    };
+    let contextPromise;
     if (timeRe.test(userText)) {
-      const r = getTime(userText);
-      searchContext = r.text;
-      contextSources = r.sources;
+      contextPromise = Promise.resolve(getTime(userText));
     } else if (convertRe.test(userText)) {
-      const r = convertUnits(userText);
-      searchContext = r.text;
-      contextSources = r.sources;
+      contextPromise = Promise.resolve(convertUnits(userText));
     } else if (weatherRe.test(userText)) {
-      const r = await getWeather(userText);
-      searchContext = r.text;
-      contextSources = r.sources;
+      contextPromise = safeContext(getWeather(userText));
     } else if (mode === 'research') {
+      contextPromise = safeContext(searchWeb(userText, env));
     } else if (factRe.test(userText)) {
-      const r = await getWiki(userText, env);
-      searchContext = r.text;
-      contextSources = r.sources;
-    } else if (liveRe.test(userText)) {
-      if (env.TAVILY_API_KEY) {
-        const r = await searchWeb(userText, env);
-        searchContext = r.text;
-        contextSources = r.sources;
-      }
+      contextPromise = safeContext(getWiki(userText, env));
+    } else if (liveRe.test(userText) && env.TAVILY_API_KEY) {
+      contextPromise = safeContext(searchWeb(userText, env));
+    } else {
+      contextPromise = Promise.resolve(emptyContext);
     }
+
+    const memoryPromise = memoryEnabled
+      ? Promise.all([
+          loadMindState(memoryEnv, memoryUserId),
+          loadRecentReflections(memoryEnv, memoryUserId),
+          loadIntentState(memoryUserId, memoryEnv),
+          loadSelfNarrative(memoryEnv, memoryUserId),
+          loadWorkingMemory(memoryEnv, memoryUserId)
+        ])
+      : Promise.resolve(null);
+    const [contextResult, memoryResult] = await Promise.all([contextPromise, memoryPromise]);
+    const searchContext = (contextResult && contextResult.text) || '';
+    const contextSources = (contextResult && contextResult.sources) || [];
 
     let mindState = defaultMindState();
     let recent = [];
     let intentState = null;
     let narrative = null;
     let workingMem = [];
-    if (memoryEnabled) {
-      [mindState, recent, intentState, narrative, workingMem] = await Promise.all([
-        loadMindState(memoryEnv, memoryUserId),
-        loadRecentReflections(memoryEnv, memoryUserId),
-        loadIntentState(memoryUserId, memoryEnv),
-        loadSelfNarrative(memoryEnv, memoryUserId),
-        loadWorkingMemory(memoryEnv, memoryUserId)
-      ]);
+    if (memoryResult) {
+      [mindState, recent, intentState, narrative, workingMem] = memoryResult;
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
@@ -3879,13 +3963,15 @@ export default {
     let result;
     let resultSources = contextSources;
 
-    const callOpts = { maxTokens: maxTokens, deadlineMs: PROVIDER_TOTAL_BUDGET_MS };
+    const callOpts = { maxTokens: maxTokens, deadline: Date.now() + PROVIDER_TOTAL_BUDGET_MS };
     if (mode === 'predict') callOpts.temperature = 0.4;
+    if (mode === 'fast') callOpts.providerTimeoutMs = FAST_PROVIDER_TIMEOUT_MS;
+    if (mode === 'mini') callOpts.providerTimeoutMs = MINI_PROVIDER_TIMEOUT_MS;
     const fastModel = env.FAST_MODEL || FAST_MODEL;
     const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
     if (mode === 'research') {
-      result = await researchReply(userText, messages, env, stateBlock, callOpts);
+      result = await researchReply(userText, messages, env, stateBlock, callOpts, contextResult);
     } else if (mode === 'deep') {
       result = await consensusReply(userText, finalMessages, env, callOpts);
     } else if (mode === 'companion') {
