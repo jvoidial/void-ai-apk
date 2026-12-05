@@ -881,6 +881,15 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("Never output part headers", worker)
         self.assertNotIn("could not be summarized", worker)
 
+    def test_worker_answers_self_model_questions_deterministically(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("wantsSelfModel", worker)
+        self.assertIn("I do not have consciousness or feelings", worker)
+        self.assertIn("phase ← (phase + frequency × dt) mod 1", worker)
+        self.assertIn("Thickness = max", worker.replace("thickness = max", "Thickness = max"))
+        self.assertIn("Voxels", worker)
+
     def test_worker_and_client_use_grok_style_voice(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

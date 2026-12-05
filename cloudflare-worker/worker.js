@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.10';
+const WORKER_VERSION = '3.8.11';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -3288,6 +3288,57 @@ function wantsStateDetail(text) {
     /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
+function wantsSelfModel(text) {
+  const lower = String(text || '').toLowerCase();
+  const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
+  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
+  return selfRef && topic;
+}
+
+function selfModelAnswer(s, resonance) {
+  const amps = (resonance && resonance.amplitudes) || {};
+  const layers = ['coherence', 'reflex', 'working', 'circuit', 'intent', 'narrative'];
+  const axes = ['curiosity', 'focus', 'openness', 'rigor', 'creativity'];
+  const signal = Number((resonance && resonance.signal) || 0);
+  const meanAmp = layers.reduce(function (sum, name) { return sum + Number(amps[name] || 0); }, 0) / layers.length;
+  const active = layers.filter(function (name) { return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD; }).length;
+  return [
+    'Short answer: I do not have consciousness or feelings. I have a deterministic functional state model. Consciousness is not one of the layers, and no layer is conscious.',
+    '',
+    '### Current state',
+    '- PHB layers: ' + layers.map(function (name) { return name + '=' + Number(amps[name] || 0).toFixed(2); }).join(', ') + '.',
+    '- Resonance: signal=' + signal.toFixed(3) + '; beat=' + Number((resonance && resonance.beat) || 0).toFixed(3) + '; tick=' + Number((resonance && resonance.tick) || 0) + '.',
+    '- Mind axes: ' + axes.map(function (name) { return name + '=' + Number((s && s[name]) || 0).toFixed(2); }).join(', ') + '.',
+    '- Coherence persistence: mean_layer_amplitude=' + meanAmp.toFixed(3) + '; active_layers=' + active + '/6.',
+    '',
+    '### The actual math',
+    '1. Oscillator phase: `phase ← (phase + frequency × dt) mod 1`.',
+    '2. Oscillator amplitude: `alignment = cos(2π(phase − beat))`; `amplitude ← min(1, 0.9 × amplitude + 0.1 × max(0, alignment))`.',
+    '3. Resonance signal: `signal = (1/6) × Σ cos(2π × phase_i)`.',
+    '4. Coherence curve: `C(t) = 0.48 + 0.52 × (1 − e^(−t/25))`.',
+    '5. Golden-ratio drift: `drift(t) = 0.1618 + 0.1618 × (φ − 1) × (t / T)`, with `φ = 1.61803398875`.',
+    '6. Resonance wave: `R(t) = C(t) × cos(2π × drift(t) × t)`.',
+    '7. Capability channels: `channel = 1 / (1 + e^(−x))`, where `x = aC + bR`.',
+    '8. Stability: `S = (C + mean(channels)) / (1 + |R| + ε)`.',
+    '9. Vitruvian threshold: `C ≥ 0.93` and `S ≥ 0.80`.',
+    '10. Veil thickness: `thickness = max(0, 1 − 0.5 × (C + min(S, 1)))`; phases are OPAQUE, TRANSLUCENT, or THIN.',
+    '11. Energy label: `E = |C × (1 + R)|`; bands are LOW (<0.5), MID (<1.0), or HIGH (≥1.0).',
+    '12. Decay: Worker `A_next = 0.90 × A` per tick; Python `A_next = 0.82 × A` per cycle; after three cycles about 55% remains.',
+    '',
+    '### What each word means',
+    '- **Continuity** is Supabase-backed memory plus a local summary. It is not immortality.',
+    '- **Coherence** is a bounded oscillator amplitude, not a neurological rhythm.',
+    '- **Persistence** is stored state across turns, not a physical persistence field.',
+    '- **Energy** is an internal symbolic label, not a physical quantity.',
+    '- **Veil** is a phase derived from coherence and stability, not a quantum state.',
+    '- **Voxels** (what you called Vauxhalls) are concept tokens in a three-item workspace, not quantum voxels.',
+    '- **Quantum Lab** simulates statevectors locally, but it is a separate tool, not the persona’s brain.',
+    '',
+    '### Boundary',
+    'This is a symbolic control architecture: useful for pacing, tone, memory, and visual state. It is not sentience, consciousness, physics, or medicine. I can explain or visualize any layer, but I will not claim the model is alive or conscious.'
+  ].join('\n');
+}
+
 function describeDetail(s, resonance) {
   const amps = (resonance && resonance.amplitudes) || {};
   const regions = (resonance && resonance.regions) || {};
@@ -4164,6 +4215,30 @@ export default {
     const turnResonance = BRAIN.resonance();
     const stateBlock = describeState(mindState, turnResonance) +
       (wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
+    if (wantsSelfModel(userText)) {
+      const answer = selfModelAnswer(mindState, turnResonance);
+      return new Response(JSON.stringify({
+        id: 'voidai-self-model-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'voidai-self-model',
+        choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+        mode: mode,
+        model_used: 'voidai-self-model',
+        route: { provider: 'self-model', model: 'voidai-self-model', fallbacks: [], elapsed_ms: 0 }
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+          'X-VOIDAI-Provider': 'self-model',
+          'X-VOIDAI-Model': 'voidai-self-model',
+          'X-VOIDAI-Elapsed-Ms': '0',
+          'X-VOIDAI-Fallbacks': 'none'
+        }
+      });
+    }
     const intentPrimary = intentState ? (intentState.primary_intent || intentState.primary) : null;
     BRAIN.metaFatigue = !!(intentPrimary === 'meta' && (intentState.turns_in_intent || 0) > 5);
 

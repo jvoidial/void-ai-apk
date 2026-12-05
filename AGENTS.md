@@ -500,6 +500,13 @@ does not prove persistence.
   every provider/summarizer/synthesis call gets an explicit do-not-repeat
   instruction. Do not remove that instruction when editing prompts; it is the
   fix for stale unresolved questions resurfacing after the user closes them.
+- `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
+  persistence/energy/veil/voxel/quantum questions deterministically, before any
+  provider call. This prevents `empty_upstream`/“Failed to fetch” on
+  self-referential questions and returns the actual formulas and live values.
+  It must keep the boundary: no consciousness, sentience, physical energy,
+  quantum brain, or medical claim. Do not route these questions through the
+  model again.
 - `buildSystemPrompt()` includes a GROK-LIKE STYLE section: answer first,
   be direct and specific, allow dry wit, disagree when warranted, and never
   emit canned refusals. The client system prompt and `botSystem()` carry the
