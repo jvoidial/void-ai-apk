@@ -888,6 +888,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("function compactMessagesForTokens", worker)
         self.assertIn("function prepareGroqRequest", worker)
         self.assertIn("function isTokenLimitError", worker)
+        self.assertIn("if (!result || result.ok !== false) return false;", worker)
+        self.assertIn("!resultHasContent && result && (result.status === 413", worker)
         self.assertIn("compactRatio: 0.5", worker)
         self.assertIn("request_too_large", worker)
 
@@ -1150,6 +1152,8 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("function populateVoiceSelects()", html)
         self.assertIn("u.voice = voice", html)
         self.assertIn("u.rate = state.voiceRate", html)
+        self.assertIn("window.voidaiVoiceMode = true;", html)
+        self.assertIn("window.voidaiAutoSpeak || window.voidaiVoiceMode || window.voidaiLiveVoice", html)
 
     def test_scene_extraction_drops_trailing_prose(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

@@ -1059,7 +1059,7 @@ window.voidaiToggleSidebar = function() {
     els.messages.appendChild(div);
     renderMath(div);
     if (!silent) scroll();
-    if (!silent && role === 'assistant' && window.voidaiAutoSpeak && typeof window.voidaiSpeak === 'function') {
+    if (!silent && role === 'assistant' && (window.voidaiAutoSpeak || window.voidaiVoiceMode || window.voidaiLiveVoice) && typeof window.voidaiSpeak === 'function') {
       setTimeout(function () { try { window.voidaiSpeak(text); } catch(e) {} }, 60);
     }
     return div;
@@ -6336,6 +6336,7 @@ voidaiReassertSidebar();
   window.voidaiMode = state.mode;
   window.voidaiAutoSpeak = state.autoSpeak;
   window.voidaiLiveVoice = false;
+  window.voidaiVoiceMode = false;
 
   function modeInfo(id) {
     for (var i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i];
@@ -6897,6 +6898,7 @@ voidaiReassertSidebar();
     state.voiceMode = false;
     state.voiceSpeaking = false;
     window.voidaiLiveVoice = false;
+    window.voidaiVoiceMode = false;
     stopMic();
     stopSpeak();
     stopStream(state.stream);
@@ -7275,6 +7277,7 @@ voidaiReassertSidebar();
     }
     closeCap();
     state.voiceMode = true;
+    window.voidaiVoiceMode = true;
     state.voiceSpeaking = false;
     document.body.classList.add('nora-listening');
     startMic(true);
@@ -7285,6 +7288,7 @@ voidaiReassertSidebar();
 
   function stopVoiceMode() {
     state.voiceMode = false;
+    window.voidaiVoiceMode = false;
     state.voiceSpeaking = false;
     document.body.classList.remove('nora-listening');
     stopMic();

@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.4';
+const WORKER_VERSION = '3.8.5';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -1311,7 +1311,8 @@ function prepareGroqRequest(model, messages, opts) {
 }
 
 function isTokenLimitError(result) {
-  var text = result && result.text ? String(result.text) : '';
+  if (!result || result.ok !== false) return false;
+  var text = result.text ? String(result.text) : '';
   return /request too large|tokens per minute|\bTPM\b|context length|maximum context|too many tokens|reduce your message|token limit/i.test(text);
 }
 
@@ -4164,7 +4165,7 @@ export default {
       }
     }
 
-    if (result && (result.status === 413 || isTokenLimitError(result))) {
+    if (!resultHasContent && result && (result.status === 413 || isTokenLimitError(result))) {
       return json({ error: {
         message: 'The message is still too large for the model token budget after compaction. Shorten it or switch modes.',
         code: 'request_too_large',
