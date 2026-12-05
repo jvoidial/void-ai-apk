@@ -774,13 +774,13 @@ window.voidaiToggleSidebar = function() {
   var MEMORY_KEY = 'voidai_chat_v3';
   var USER_KEY = 'voidai_user_id';
   var DEVICE_KEY = 'voidai_device_id';
-  var MAX_MSGS = 500;
-  var HISTORY_TURNS = 200;
-  var MAX_RESTORE_MSGS = 400;
+  var MAX_MSGS = 2000;
+  var HISTORY_TURNS = 1000;
+  var MAX_RESTORE_MSGS = 1000;
   var FUTURE_TOPIC = 'the future of AI, AGI, agentic software, robotics, brain-computer interfaces, synthetic biology, energy, and quantum computing over the next one to ten years';
-  var MAX_SEND_CHARS = 60000;
-  var MAX_REQUEST_CHARS = 320000;
-  var COMPACT_REQUEST_CHARS = 90000;
+  var MAX_SEND_CHARS = 2000000;
+  var MAX_REQUEST_CHARS = 2000000;
+  var COMPACT_REQUEST_CHARS = 120000;
   var REPLY_TIMEOUT_MS = 120000;
   var REQUEST_TIMEOUT_MS = 60000;
   var FEATURE_TEXT = [
@@ -2079,7 +2079,7 @@ window.voidaiToggleSidebar = function() {
           messages: fitWireMessages(history.filter(function(m) {
             return m.role !== 'system';
           }).slice(-turnLimit), compact ? COMPACT_REQUEST_CHARS : MAX_REQUEST_CHARS),
-          max_tokens: compact ? 4096 : (effectiveMode === 'mini' ? 2048 : 8192),
+          max_tokens: compact ? 2048 : (effectiveMode === 'mini' ? 1024 : 4096),
           temperature: effectiveMode === 'predict' ? 0.4 : 0.6,
           mode: effectiveMode || undefined,
           user_id: currentUserId()

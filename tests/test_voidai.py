@@ -869,12 +869,23 @@ class ConversationHistorySyncTests(unittest.TestCase):
     def test_worker_accepts_longer_chat_context(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
-        self.assertIn("const MAX_MESSAGES = 200;", worker)
-        self.assertIn("const MAX_CHARS = 60000;", worker)
-        self.assertIn("const MAX_TOTAL_CHARS = 320000;", worker)
-        self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 180000;", worker)
+        self.assertIn("const MAX_MESSAGES = 2000;", worker)
+        self.assertIn("const MAX_CHARS = 2000000;", worker)
+        self.assertIn("const MAX_TOTAL_CHARS = 60000;", worker)
+        self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 14000;", worker)
         self.assertIn("const VOIDAI_CHUNK_MAX = 380000;", worker)
         self.assertIn("failed_chunks", worker)
+
+    def test_worker_compacts_groq_requests_to_tpm_budget(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("const GROQ_TPM_LIMITS", worker)
+        self.assertIn("'openai/gpt-oss-20b': 8000", worker)
+        self.assertIn("function compactMessagesForTokens", worker)
+        self.assertIn("function prepareGroqRequest", worker)
+        self.assertIn("function isTokenLimitError", worker)
+        self.assertIn("compactRatio: 0.5", worker)
+        self.assertIn("request_too_large", worker)
 
     def test_worker_has_scoped_conversation_archive(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
@@ -892,8 +903,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
     def test_client_restores_and_syncs_full_threads(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()
-        self.assertIn("var HISTORY_TURNS = 200;", html)
-        self.assertIn("var MAX_RESTORE_MSGS = 400;", html)
+        self.assertIn("var HISTORY_TURNS = 1000;", html)
+        self.assertIn("var MAX_RESTORE_MSGS = 1000;", html)
         self.assertIn("window.voidaiPullCloud", html)
         self.assertIn("voidaiCloudQueue", html)
         self.assertIn("voidaiMergeCloud", html)
@@ -906,8 +917,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("window.voidaiPullCloud();", html)
         self.assertIn("var previous = 'guest';", html)
         self.assertIn("localStorage.setItem('voidai_owner', 'guest')", html)
-        self.assertIn("var MAX_SEND_CHARS = 60000;", html)
-        self.assertIn("var MAX_REQUEST_CHARS = 320000;", html)
+        self.assertIn("var MAX_SEND_CHARS = 2000000;", html)
+        self.assertIn("var MAX_REQUEST_CHARS = 2000000;", html)
         self.assertIn("fitWireMessages(history.filter", html)
         self.assertIn("if (res.status === 204 || res.status === 205) return { ok: true, empty: true };", html)
 
@@ -1013,7 +1024,9 @@ class SecurityHardeningTests(unittest.TestCase):
         for route in ["/image", "/vision", "/protein/fold", "/protein/design",
                       "/protein/design-llm", "/brain", "/capabilities", "/diagnose"]:
             self.assertIn("pathname === '%s'" % route, worker)
-        self.assertIn("const MAX_TOTAL_CHARS = 320000;", worker)
+        self.assertIn("const MAX_TOTAL_CHARS = 60000;", worker)
+        self.assertIn("function compressHistory", worker)
+        self.assertIn("EARLIER CONVERSATION SUMMARY", worker)
         self.assertIn("code: 'empty_upstream'", worker)
 
     def test_voidai_bot_is_exposed_in_mobile_web_ui(self):

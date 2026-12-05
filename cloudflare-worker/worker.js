@@ -4,11 +4,11 @@
 // ════════════════════════════════════════════════════════════
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
-const MAX_MESSAGES = 200;
-const MAX_CHARS = 60000;
-// Keep the per-request budget above the chunk threshold so long threads are
-// summarized in chunks instead of losing their oldest turns in fitBudget().
-const MAX_TOTAL_CHARS = 320000;
+const MAX_MESSAGES = 2000;
+const MAX_CHARS = 2000000;
+// Keep the per-request window small enough for provider TPM limits; older
+// turns are compacted into a summary instead of being rejected.
+const MAX_TOTAL_CHARS = 60000;
 const MAX_IMAGE_CHARS = 12 * 1024 * 1024;
 const DEFAULT_MAX_TOKENS = 4096;
 const MAX_MAX_TOKENS = 8192;
@@ -21,6 +21,16 @@ const PROVIDER_RETRY_BASE_MS = 350;
 const PROVIDER_RETRY_MAX_MS = 1800;
 const SEARCH_CACHE_TTL_SECONDS = 300;
 const CHUNK_CONCURRENCY = 3;
+const GROQ_DEFAULT_TPM = 8000;
+const GROQ_TPM_LIMITS = {
+  'openai/gpt-oss-20b': 8000,
+  'openai/gpt-oss-120b': 8000,
+  'llama-3.1-8b-instant': 6000,
+  'llama-3.3-70b-versatile': 12000,
+  'qwen/qwen3-32b': 6000
+};
+const GROQ_OUTPUT_RESERVE_TOKENS = 2048;
+const GROQ_SAFETY_TOKENS = 512;
 const RETRYABLE_PROVIDER_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 529]);
 const RATE_WINDOW = 60000;
 const RATE_MAX = 40;
@@ -52,10 +62,10 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.0';
+const WORKER_VERSION = '3.8.2';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
-const MAX_ARCHIVE_MESSAGES = 400;
+const MAX_ARCHIVE_MESSAGES = 2000;
 const MAX_ARCHIVE_MESSAGE_CHARS = 60000;
 const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024;
 
@@ -843,7 +853,7 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
   }
 }
 
-const VOIDAI_CHUNK_THRESHOLD = 180000;
+const VOIDAI_CHUNK_THRESHOLD = 14000;
 const VOIDAI_CHUNK_MAX = 380000;
 
 async function callGroqChunked(env, messages, model, options) {
@@ -879,7 +889,10 @@ async function callGroqChunked(env, messages, model, options) {
         ' of a long conversation. Summarize only this part, preserving names, facts, dates, decisions, and unresolved questions.'
     };
     var chunkMessages = systemMsg.concat([partNote]).concat(chunk);
-    var result = await callGroqAuto(env, chunkMessages, model, opts);
+    var chunkOpts = Object.assign({}, opts, {
+      maxTokens: Math.min(Number(opts.maxTokens) || 1024, 1024)
+    });
+    var result = await callGroqAuto(env, chunkMessages, model, chunkOpts);
     return (result && result.ok && extractContent(result)) ? extractContent(result) : null;
   });
   var allResults = chunkResults.filter(function (value) { return !!value; });
@@ -914,6 +927,18 @@ async function callGroqWithRetry(env, messages, model, opts) {
       if (result && result.ok && typeof result.text === 'string' && result.text.trim()) return result;
       var status = result ? result.status : 0;
       if (status === 401 || status === 403) return result;
+      if (isTokenLimitError(result) && attempt === 0) {
+        var compactResult = await callModelGeneric(models[mi], messages, env, Object.assign({}, opts, {
+          deadline: deadline,
+          compactRatio: 0.5,
+          maxTokens: Math.min(Number(opts.maxTokens) || 2048, 2048)
+        }));
+        last = compactResult;
+        if (compactResult && compactResult.ok && typeof compactResult.text === 'string' && compactResult.text.trim()) return compactResult;
+        if (compactResult && (compactResult.status === 401 || compactResult.status === 403)) return compactResult;
+        if (!isTokenLimitError(compactResult)) return compactResult;
+        break;
+      }
       if (status === 400 || status === 413) return result;
       var empty = status === 200 || status === 204 || status === 205 || status === 0;
       if ((empty || RETRYABLE_PROVIDER_STATUS.has(status)) && attempt === 0) {
@@ -938,21 +963,26 @@ async function callGroqAuto(env, messages, model, opts) {
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   var result = await callGroqWithRetry(env, messages, model, Object.assign({}, opts, { deadline: deadline }));
   if (result.ok && extractContent(result)) return result;
+  var fallbackMessages = compactMessagesForTokens(messages, 5000);
+  var fallbackOpts = Object.assign({}, opts, {
+    deadline: deadline,
+    maxTokens: Math.min(Number(opts.maxTokens) || 2048, 2048)
+  });
   if (env.OPENROUTER_API_KEY && Date.now() < deadline) {
     try {
-      var orResult = await callOpenRouter(messages, env, 'openai/gpt-oss-120b', Object.assign({}, opts, { deadline: deadline }));
+      var orResult = await callOpenRouter(fallbackMessages, env, 'openai/gpt-oss-120b', fallbackOpts);
       if (orResult.ok && extractContent(orResult)) return orResult;
     } catch (e) {}
   }
   if (env.GEMINI_API_KEY && Date.now() < deadline) {
     try {
-      var gem = await callGemini(messages, env, Object.assign({}, opts, { deadline: deadline }));
+      var gem = await callGemini(fallbackMessages, env, fallbackOpts);
       if (gem && gem.ok && extractContent(gem)) return gem;
     } catch (e) {}
   }
   if (env.AI && Date.now() < deadline) {
     try {
-      var wa = await callWorkersText(messages, env, Object.assign({}, opts, { deadline: deadline }));
+      var wa = await callWorkersText(fallbackMessages, env, fallbackOpts);
       if (wa && wa.ok && extractContent(wa)) return wa;
     } catch (e) {}
   }
@@ -1149,16 +1179,120 @@ function clampText(text, max) {
   return s.slice(0, head) + marker + s.slice(s.length - tail);
 }
 
-function fitBudget(messages, budget) {
-  var out = [];
-  var total = 0;
+function compressHistory(messages, budget) {
+  var total = (messages || []).reduce(function (sum, message) {
+    return sum + String((message && message.content) || '').length;
+  }, 0);
+  if (total <= budget) return messages;
+
+  var recent = [];
+  var recentChars = 0;
+  var recentBudget = Math.floor(budget * 0.75);
   for (var i = messages.length - 1; i >= 0; i--) {
-    var len = messages[i].content.length;
-    if (out.length && total + len > budget) break;
-    out.unshift(messages[i]);
-    total += len;
+    var content = String(messages[i].content || '');
+    if (!recent.length && content.length > recentBudget) content = clampText(content, recentBudget);
+    var length = content.length;
+    if (recent.length && recentChars + length > recentBudget) break;
+    recent.unshift({ role: messages[i].role, content: content });
+    recentChars += length;
   }
-  return out.length ? out : messages.slice(-1);
+
+  var older = messages.slice(0, messages.length - recent.length);
+  var notes = older.map(function (message) {
+    var text = String(message.content || '').replace(/\s+/g, ' ').trim();
+    if (text.length > 420) text = text.slice(0, 220) + ' … ' + text.slice(-180);
+    return (message.role === 'assistant' ? 'Assistant' : 'User') + ': ' + text;
+  }).join('\n');
+  var summaryBudget = Math.max(1000, Math.min(12000, Math.floor(budget * 0.25)));
+  if (notes.length > summaryBudget) notes = notes.slice(0, summaryBudget) + '\n...[older context trimmed]';
+
+  var out = [];
+  if (notes) {
+    out.push({
+      role: 'user',
+      content: 'EARLIER CONVERSATION SUMMARY (auto-compacted, oldest first):\n' + notes +
+        '\n\nContinue from the recent messages below.'
+    });
+  }
+  return out.concat(recent);
+}
+
+function estimateTokens(text) {
+  return Math.ceil(String(text || '').length / 3.5);
+}
+
+function estimateMessagesTokens(messages) {
+  return (messages || []).reduce(function (total, message) {
+    return total + estimateTokens(message && message.content);
+  }, 0);
+}
+
+function compactMessagesForTokens(messages, maxInputTokens) {
+  var budget = Math.max(256, Math.floor(maxInputTokens || 256));
+  var system = [];
+  var rest = [];
+  (messages || []).forEach(function (message) {
+    if (!message || message.content == null) return;
+    var item = { role: message.role, content: String(message.content) };
+    if (message.role === 'system') system.push(item);
+    else rest.push(item);
+  });
+
+  var systemBudget = Math.max(128, Math.floor(budget * 0.45));
+  var systemUsed = 0;
+  var keptSystem = [];
+  system.forEach(function (message) {
+    var maxChars = Math.max(0, Math.floor((systemBudget - systemUsed) * 3.5));
+    if (!message.content || maxChars <= 0) return;
+    var content = message.content;
+    if (content.length > maxChars) content = content.slice(0, maxChars) + '\n...[trimmed]';
+    keptSystem.push({ role: 'system', content: content });
+    systemUsed += estimateTokens(content);
+  });
+
+  var remaining = Math.max(128, budget - systemUsed);
+  var kept = [];
+  for (var i = rest.length - 1; i >= 0; i--) {
+    var content = rest[i].content;
+    if (!content) continue;
+    var tokens = estimateTokens(content);
+    if (kept.length && tokens > remaining) break;
+    if (tokens > remaining) {
+      content = content.slice(-Math.max(64, Math.floor(remaining * 3.5)));
+      tokens = estimateTokens(content);
+    }
+    kept.unshift({ role: rest[i].role, content: content });
+    remaining -= tokens;
+    if (remaining <= 0) break;
+  }
+  return keptSystem.concat(kept);
+}
+
+function prepareGroqRequest(model, messages, opts) {
+  opts = opts || {};
+  var limit = GROQ_TPM_LIMITS[model] || GROQ_DEFAULT_TPM;
+  var requested = Number(opts.maxTokens) > 0 ? Number(opts.maxTokens) : DEFAULT_MAX_TOKENS;
+  var ratio = Number(opts.compactRatio) > 0 ? Math.min(1, Number(opts.compactRatio)) : 1;
+  var inputBudget = Math.max(512, Math.floor((limit - GROQ_OUTPUT_RESERVE_TOKENS) * ratio));
+  var compacted = compactMessagesForTokens(messages, inputBudget);
+  var inputTokens = estimateMessagesTokens(compacted);
+  var maxOut = Math.min(requested, limit - inputTokens - GROQ_SAFETY_TOKENS);
+  if (maxOut < 256) {
+    compacted = compactMessagesForTokens(messages, Math.max(512, Math.floor(inputBudget * 0.6)));
+    inputTokens = estimateMessagesTokens(compacted);
+    maxOut = Math.min(requested, limit - inputTokens - GROQ_SAFETY_TOKENS);
+  }
+  return {
+    messages: compacted,
+    maxTokens: Math.max(256, Math.min(Math.floor(maxOut), MAX_MAX_TOKENS)),
+    inputTokens: inputTokens,
+    limit: limit
+  };
+}
+
+function isTokenLimitError(result) {
+  var text = result && result.text ? String(result.text) : '';
+  return /request too large|tokens per minute|\bTPM\b|context length|maximum context|too many tokens|reduce your message|token limit/i.test(text);
 }
 
 async function mapWithConcurrency(items, limit, worker) {
@@ -2856,19 +2990,20 @@ async function callModelGeneric(model, messages, env, opts) {
       text: JSON.stringify({ error: { message: 'provider deadline exceeded' } }) };
   }
   try {
+    const prepared = prepareGroqRequest(model, messages, opts);
     const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
       body: JSON.stringify(Object.assign({
         model: model,
-        messages: messages,
-        max_tokens: opts.maxTokens || 4000,
+        messages: prepared.messages,
+        max_tokens: prepared.maxTokens,
         temperature: opts.temperature != null ? opts.temperature : 0.5
       }, opts.responseFormat ? { response_format: opts.responseFormat } : {}))
     }, Math.min(opts.providerTimeoutMs || PROVIDER_TIMEOUT_MS, remaining));
     const text = await res.text();
     return { ok: res.ok, status: res.status, text: text, provider: 'groq', model: model,
-      retryAfter: retryAfterMs(res) };
+      retryAfter: retryAfterMs(res), input_tokens: prepared.inputTokens, max_tokens: prepared.maxTokens };
   } catch (e) {
     const timedOut = e && e.name === 'AbortError';
     return { ok: false, status: timedOut ? 504 : 0, provider: 'groq', model: model,
@@ -3866,7 +4001,7 @@ export default {
         return { role: m.role === 'assistant' ? 'assistant' : 'user', content: clampText(m.content, MAX_CHARS) };
       })
       .filter(function (m) { return m.content.length > 0; });
-    messages = fitBudget(messages, MAX_TOTAL_CHARS);
+    messages = compressHistory(messages, MAX_TOTAL_CHARS);
 
     if (!messages.length) return json({ error: { message: 'no messages' } }, 400);
 
@@ -4007,6 +4142,15 @@ export default {
           if (emergency && emergency.ok && extractContent(emergency)) result = emergency;
         } catch (e) {}
       }
+    }
+
+    if (result && (result.status === 413 || isTokenLimitError(result))) {
+      return json({ error: {
+        message: 'The message is still too large for the model token budget after compaction. Shorten it or switch modes.',
+        code: 'request_too_large',
+        retryable: true,
+        detail: redactSecrets(briefProviderError(result.text, result.status), env).slice(0, 300)
+      } }, 413);
     }
 
     if (!result || !result.ok || typeof result.text !== 'string' || !extractContent(result)) {
