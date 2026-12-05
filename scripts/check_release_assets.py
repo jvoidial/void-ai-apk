@@ -52,6 +52,10 @@ def verify_checksum(sidecar: Path, findings: list[tuple[str, str]]) -> None:
         expected, name = match.groups()
         target = sidecar.parent / name
         if not target.is_file():
+            # Some older sidecars were written as "sha256  downloads/file".
+            # Accept that form without requiring a duplicated path.
+            target = sidecar.parent / Path(name).name
+        if not target.is_file():
             findings.append((str(sidecar), "checksum-target-missing"))
             continue
         actual = hashlib.sha256(target.read_bytes()).hexdigest()
