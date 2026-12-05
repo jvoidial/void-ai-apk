@@ -18,7 +18,19 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+try:
+    import tomllib
+except ModuleNotFoundError:
+    tomllib = None
+
 CHECKSUM_LINE = re.compile(r"^([a-fA-F0-9]{64})\s+\*?(.+?)\s*$")
+PACKAGE_VERSION = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
+CLI_MODULES = ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py")
+CLI_ENTRY_POINTS = (
+    "voidai = voidai.cli:main",
+    "voidai-bot = voidai.bot_cli:main",
+    "voidai-desktop = voidai_desktop.app:main",
+)
 UI_MARKERS = (
     b"voidaiSearchConvs",
     b"voidaiExportConv",
@@ -195,39 +207,73 @@ def verify_wheel(path: Path, sdk_version: str, check: Check) -> None:
         return
     try:
         with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
             metadata = next(
-                (archive.read(n) for n in archive.namelist() if n.endswith(".dist-info/METADATA")),
+                (archive.read(n) for n in names if n.endswith(".dist-info/METADATA")),
                 b"",
             )
-            feature_module = any(n.endswith("voidai/features.py") for n in archive.namelist())
+            entry_points = next(
+                (archive.read(n) for n in names if n.endswith(".dist-info/entry_points.txt")),
+                b"",
+            )
+            init_source = next(
+                (archive.read(n) for n in names if n.endswith("voidai/__init__.py")),
+                b"",
+            )
+            feature_module = any(n.endswith("voidai/features.py") for n in names)
             quantum_modules = all(
-                any(n.endswith("voidai/" + name) for n in archive.namelist())
+                any(n.endswith("voidai/" + name) for n in names)
                 for name in ("quantum.py", "phb_mind.py", "pqc.py")
             )
     except zipfile.BadZipFile as exc:
         check.fail("%s: invalid wheel (%s)" % (path.name, exc))
         return
     text = metadata.decode("utf-8", "replace")
+    entry_text = entry_points.decode("utf-8", "replace")
     check.ok("Name: voidai" in text, "%s: wrong package name" % path.name)
     check.ok("Version: %s" % sdk_version in text, "%s: wrong SDK version" % path.name)
     check.ok(feature_module, "%s: missing voidai/features.py" % path.name)
     check.ok(quantum_modules, "%s: missing quantum/phb_mind/pqc modules" % path.name)
+    for module in CLI_MODULES:
+        check.ok(any(n.endswith(module) for n in names),
+                 "%s: missing CLI/SDK module %s" % (path.name, module))
+    for entry in CLI_ENTRY_POINTS:
+        check.ok(entry in entry_text,
+                 "%s: missing console entry point %r" % (path.name, entry))
+    version_match = PACKAGE_VERSION.search(init_source.decode("utf-8", "replace"))
+    check.ok(bool(version_match) and version_match.group(1) == sdk_version,
+             "%s: package __version__ does not match SDK version %s" % (path.name, sdk_version))
 
 
-def verify_source(path: Path, check: Check) -> None:
+def verify_source(path: Path, sdk_version: str, check: Check) -> None:
     if not path.is_file():
         check.fail("%s: missing" % path.name)
         return
     try:
         with zipfile.ZipFile(path) as archive:
             names = set(archive.namelist())
+            project_text = next(
+                (archive.read(n).decode("utf-8", "replace")
+                 for n in names if n.endswith("pyproject.toml")),
+                "",
+            )
+            init_text = next(
+                (archive.read(n).decode("utf-8", "replace")
+                 for n in names if n.endswith("python-src/voidai/__init__.py")),
+                "",
+            )
     except zipfile.BadZipFile as exc:
         check.fail("%s: invalid source zip (%s)" % (path.name, exc))
         return
     for suffix in (
+        "pyproject.toml",
         "docs/FEATURES.md",
         "docs/QUANTUM.md",
         "docs/PQC.md",
+        "python-src/voidai/__init__.py",
+        "python-src/voidai/cli.py",
+        "python-src/voidai/bot_cli.py",
+        "python-src/voidai/sdk.py",
         "python-src/voidai/features.py",
         "python-src/voidai/quantum.py",
         "python-src/voidai/phb_mind.py",
@@ -239,6 +285,23 @@ def verify_source(path: Path, check: Check) -> None:
     ):
         check.ok(any(n.endswith(suffix) for n in names),
                  "%s: source archive missing %s" % (path.name, suffix))
+    project_version = ""
+    if tomllib is not None and project_text:
+        try:
+            project_version = tomllib.loads(project_text).get("project", {}).get("version", "")
+        except tomllib.TOMLDecodeError:
+            project_version = ""
+    if not project_version:
+        match = re.search(r'(?m)^version\s*=\s*"([^"]+)"', project_text)
+        project_version = match.group(1) if match else ""
+    init_match = PACKAGE_VERSION.search(init_text)
+    init_version = init_match.group(1) if init_match else ""
+    check.ok(project_version == sdk_version,
+             "%s: pyproject version %r does not match SDK version %s" % (
+                 path.name, project_version, sdk_version))
+    check.ok(init_version == sdk_version,
+             "%s: __version__ %r does not match SDK version %s" % (
+                 path.name, init_version, sdk_version))
 
 
 def main() -> int:
@@ -282,7 +345,7 @@ def main() -> int:
                          "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
     verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
                  args.sdk_version, check)
-    verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), check)
+    verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), args.sdk_version, check)
 
     if check.errors:
         print("Release package verification failed (%d checks):" % check.checks)

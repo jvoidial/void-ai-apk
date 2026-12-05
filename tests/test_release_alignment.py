@@ -1,0 +1,79 @@
+"""CLI, SDK, mobile, and release-verifier version alignment checks."""
+
+import importlib.util
+import os
+import re
+import unittest
+
+import voidai
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    tomllib = None
+
+
+def read(relative):
+    with open(os.path.join(ROOT, relative), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def project_metadata():
+    text = read("pyproject.toml")
+    if tomllib is not None:
+        return tomllib.loads(text)["project"]
+    version = re.search(r'(?m)^version\s*=\s*"([^"]+)"', text).group(1)
+    scripts = dict(re.findall(r'(?m)^(voidai[^=\s]*)\s*=\s*"([^"]+)"', text))
+    return {"version": version, "scripts": scripts}
+
+
+def release_verifier():
+    path = os.path.join(ROOT, "scripts", "verify_release_packages.py")
+    spec = importlib.util.spec_from_file_location("verify_release_packages", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ReleaseAlignmentTests(unittest.TestCase):
+    def test_package_version_matches_pyproject(self):
+        self.assertEqual(voidai.__version__, project_metadata()["version"])
+
+    def test_console_scripts_match_release_verifier(self):
+        scripts = project_metadata()["scripts"]
+        expected = tuple("%s = %s" % (name, scripts[name])
+                         for name in ("voidai", "voidai-bot", "voidai-desktop"))
+        self.assertEqual(release_verifier().CLI_ENTRY_POINTS, expected)
+
+    def test_release_verifier_checks_cli_and_sdk_modules(self):
+        modules = release_verifier().CLI_MODULES
+        for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):
+            self.assertIn(module, modules)
+
+    def test_android_packages_share_a_version(self):
+        versions = re.findall(
+            r'versionName\s+"([^"]+)"',
+            read("android-app/app/build.gradle") + read("android-app/bot-app/build.gradle"),
+        )
+        codes = re.findall(
+            r"versionCode\s+(\d+)",
+            read("android-app/app/build.gradle") + read("android-app/bot-app/build.gradle"),
+        )
+        self.assertEqual(len(set(versions)), 1)
+        self.assertEqual(len(set(codes)), 1)
+
+    def test_ios_packages_share_the_android_version(self):
+        project = read("ios-app/project.yml")
+        marketing = re.findall(r'MARKETING_VERSION:\s+"([^"]+)"', project)
+        builds = re.findall(r'CURRENT_PROJECT_VERSION:\s+"([^"]+)"', project)
+        android_version = re.search(
+            r'versionName\s+"([^"]+)"', read("android-app/app/build.gradle")
+        ).group(1)
+        self.assertEqual(set(marketing), {android_version})
+        self.assertEqual(len(set(builds)), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

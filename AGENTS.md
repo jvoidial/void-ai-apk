@@ -298,7 +298,7 @@ does not prove persistence.
 - Release `v1.7.18` publishes both VOIDAI and standalone VOIDAI BOT APKs, unsigned IPAs, and desktop archives. Linux desktop builds run on Ubuntu 22.04 so they require glibc 2.35 or newer.
 - Release `v1.7.20` ships the synchronized feature surface, fixes Protein Studio and Builder AI calls that were outside the main IIFE scope, adds BOT OPS to the shared mobile/iOS UI, and keeps the two package families separate. `scripts/verify_release_packages.py` checks APK/IPA identifiers, shared UI markers, desktop bundle IDs, wheel metadata, and every SHA-256 sidecar.
 - Release `v1.8.0` adds the QUANTUM toolbar and Quantum Lab (CIRCUIT, QKD, PHB MIND, SECURITY), `@quantum`/`@qkd`/`@mind`, `voidai quantum`, `voidai pqc`, and optional ML-DSA-65 release manifests. `scripts/verify_pq_release.py` checks the manifest signature and every SHA-256 entry. Android/iOS package signing stays classical.
-- Release `v1.8.1` hardens GPT reasoning-model and 204 handling, adds the bounded symbolic consciousness layer, and makes the release job verify both VOIDAI and VOIDAI BOT packages before publishing. Android/iOS version strings track the release tag; the Python SDK version is independent.
+- Release `v1.8.1` hardens GPT reasoning-model and 204 handling, adds the bounded symbolic consciousness layer, and makes the release job verify both VOIDAI and VOIDAI BOT packages before publishing. Android/iOS version strings track the release tag; the Python SDK version is independent. Release verification also checks the `voidai`, `voidai-bot`, and `voidai-desktop` entry points and requires `pyproject.toml`, `voidai.__version__`, the wheel, and the source archive to report the same SDK version.
 
 ## Quantum Lab and PQC
 
