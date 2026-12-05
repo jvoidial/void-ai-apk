@@ -881,6 +881,17 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("Never output part headers", worker)
         self.assertNotIn("could not be summarized", worker)
 
+    def test_worker_and_client_use_grok_style_voice(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        client = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                   "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn("GROK-LIKE STYLE", worker)
+        self.assertIn("Never use canned refusals", worker)
+        self.assertIn("Grok-like voice", client)
+        self.assertIn("Grok-style VOIDAI BOT teammate", client)
+        self.assertIn("Answer first", client)
+
     def test_worker_allows_benign_religious_and_metaphysical_questions(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

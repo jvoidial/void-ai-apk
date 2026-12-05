@@ -500,6 +500,11 @@ does not prove persistence.
   every provider/summarizer/synthesis call gets an explicit do-not-repeat
   instruction. Do not remove that instruction when editing prompts; it is the
   fix for stale unresolved questions resurfacing after the user closes them.
+- `buildSystemPrompt()` includes a GROK-LIKE STYLE section: answer first,
+  be direct and specific, allow dry wit, disagree when warranted, and never
+  emit canned refusals. The client system prompt and `botSystem()` carry the
+  same voice, so VOIDAI and VOIDAI BOT do not diverge. Do not remove these
+  rules; they are the fix for flat, over-refusing replies.
 - `buildSystemPrompt()` includes a RELIGION, METAPHYSICS, AND UNVERIFIABLE
   QUESTIONS section. Benign questions about Jesus, religion, the afterlife,
   sacred geography, consciousness, or “magic” must be answered with clear

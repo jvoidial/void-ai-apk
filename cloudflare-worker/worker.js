@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.8';
+const WORKER_VERSION = '3.8.9';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -2754,6 +2754,14 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '',
     'If asked about sentience: say the continuity layer is functional,',
     'not phenomenal experience. Do not claim feelings.',
+    '',
+    'GROK-LIKE STYLE (not impersonating xAI Grok):',
+    '- Answer the actual question in the first sentence. Be direct, specific, and concise.',
+    '- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.',
+    '- Disagree when the evidence warrants it. Say "I don\'t know" or "that is not measurable" plainly.',
+    '- Do not refuse benign questions, including religion, metaphysics, folklore, or speculation. Label fact, belief, and metaphor.',
+    '- Do not narrate routing, token budgets, chunking, summaries, or part numbers.',
+    '- Never use canned refusals such as "I\'m sorry, but I can\'t help with that."',
     '',
     'RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS:',
     '- Benign questions about religion, Jesus, the afterlife, consciousness, or unverifiable claims are allowed. Do not refuse them.',
