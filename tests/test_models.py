@@ -62,3 +62,38 @@ class ModelCatalogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatGPTBrainConfigTests(unittest.TestCase):
+    def test_bad_numeric_config_values_fall_back(self):
+        import tempfile
+        from voidai.chatgpt_brain import ChatGPTBrain
+
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump({
+                "model": "gpt-4.1",
+                "max_tokens": "not-a-number",
+                "temperature": "hot",
+            }, handle)
+            path = handle.name
+        try:
+            brain = ChatGPTBrain(path)
+            self.assertEqual(brain.model, "gpt-4.1")
+            self.assertEqual(brain.max_tokens, 2048)
+            self.assertEqual(brain.temperature, 0.7)
+        finally:
+            os.unlink(path)
+
+    def test_numeric_config_values_are_clamped(self):
+        import tempfile
+        from voidai.chatgpt_brain import ChatGPTBrain
+
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump({"max_tokens": 999999, "temperature": -3}, handle)
+            path = handle.name
+        try:
+            brain = ChatGPTBrain(path)
+            self.assertEqual(brain.max_tokens, 32768)
+            self.assertEqual(brain.temperature, 0.0)
+        finally:
+            os.unlink(path)

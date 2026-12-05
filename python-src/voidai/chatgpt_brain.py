@@ -18,6 +18,20 @@ from .llm import LLMClient, LLMError
 DEFAULT_CONFIG = Path.home() / ".config" / "voidai" / "chatgpt.json"
 
 
+def _as_int(value, default):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _as_float(value, default):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
 class ChatGPTBrain:
     def __init__(self, config_path: Optional[str] = None):
         data = {}
@@ -30,9 +44,9 @@ class ChatGPTBrain:
                     data = loaded
             except (OSError, ValueError):
                 data = {}
-        self.model = data.get("model") or config.model()
-        self.max_tokens = int(data.get("max_tokens") or 2048)
-        self.temperature = float(data.get("temperature") if data.get("temperature") is not None else 0.7)
+        self.model = str(data.get("model") or config.model())
+        self.max_tokens = max(1, min(32768, _as_int(data.get("max_tokens"), 2048)))
+        self.temperature = max(0.0, min(2.0, _as_float(data.get("temperature"), 0.7)))
         self.client = LLMClient(
             api_key=data.get("api_key") or None,
             base_url=data.get("base_url") or None,
