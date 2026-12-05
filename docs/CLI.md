@@ -178,7 +178,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.9 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.10 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.

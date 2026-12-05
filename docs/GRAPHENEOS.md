@@ -5,7 +5,7 @@ system WebView and the user's browser for GitHub OAuth.
 
 ## Install
 
-1. Download `VOID-AI-Odyssey-1.8.9-release.apk` from the latest GitHub release.
+1. Download `VOID-AI-Odyssey-1.8.10-release.apk` from the latest GitHub release.
 2. Verify the SHA-256 sidecar.
 3. Allow installs from the file manager or browser used to open the APK.
 4. Install over an older VOIDAI build signed with the same certificate.
@@ -13,7 +13,7 @@ system WebView and the user's browser for GitHub OAuth.
 With ADB:
 
 ```sh
-adb install -r VOID-AI-Odyssey-1.8.9-release.apk
+adb install -r VOID-AI-Odyssey-1.8.10-release.apk
 ```
 
 ## Compatibility check

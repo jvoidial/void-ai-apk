@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.3';
+const WORKER_VERSION = '3.8.4';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -911,8 +911,20 @@ async function callGroqChunked(env, messages, model, options) {
   var fallbackChunks = chunkResults.filter(function (value) {
     return !value || value.fallback;
   }).length;
-  if (allResults.length === 1) {
-    return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: allResults[0] } }], chunked: true, chunks: 1, fallback_chunks: fallbackChunks }) };
+  var lastUser = null;
+  for (var u = userMsgs.length - 1; u >= 0; u--) {
+    if (userMsgs[u].role === 'user') { lastUser = userMsgs[u]; break; }
+  }
+  var synthesisMessages = systemMsg.concat([
+    { role: 'system', content: 'Use the chunk summaries to answer the final user question. Return one coherent answer. Do not repeat the summaries or mention chunking.' },
+    { role: 'user', content: 'Conversation summary:\n' + clampText(allResults.join('\n\n'), 9000) +
+      '\n\nFinal user question:\n' + clampText(lastUser ? lastUser.content : 'Summarize the conversation.', 3000) }
+  ]);
+  var synthesis = await callGroqAuto(env, synthesisMessages, model, Object.assign({}, opts, {
+    maxTokens: Math.min(Number(opts.maxTokens) || 1024, 1024)
+  }));
+  if (synthesis && synthesis.ok && extractContent(synthesis)) {
+    return { ok: true, status: 200, provider: synthesis.provider || 'groq', model: synthesis.model || model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: extractContent(synthesis) } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };
   }
   var combined = allResults.join('\n\n---\n\n');
   return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };

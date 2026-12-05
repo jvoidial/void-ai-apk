@@ -877,6 +877,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("fallback_chunks", worker)
         self.assertIn("function extractiveChunkSummary", worker)
         self.assertIn("local extractive summary", worker)
+        self.assertIn("Use the chunk summaries to answer the final user question.", worker)
         self.assertNotIn("could not be summarized", worker)
 
     def test_worker_compacts_groq_requests_to_tpm_budget(self):
