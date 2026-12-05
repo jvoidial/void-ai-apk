@@ -500,6 +500,14 @@ does not prove persistence.
   every provider/summarizer/synthesis call gets an explicit do-not-repeat
   instruction. Do not remove that instruction when editing prompts; it is the
   fix for stale unresolved questions resurfacing after the user closes them.
+- Provider fallback order: Groq -> OpenRouter (`OPENROUTER_FALLBACK_MODEL`,
+  default `nvidia/nemotron-3.5-lightning:free`) -> Gemini -> Workers AI.
+  `callOpenRouterFallback()` covers fast/deep/research/companion/coder/
+  github/predict/protein/builder; `consensusReply()` uses it when both Groq
+  consensus slots fail. Do not re-add `llama-3.3-70b-versatile` or
+  `qwen/qwen3-32b`; the current Groq key has no access to them.
+- `localForecastResult()` is the deterministic prediction fallback, used when
+  every provider fails in predict mode.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

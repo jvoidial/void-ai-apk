@@ -881,6 +881,21 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("Never output part headers", worker)
         self.assertNotIn("could not be summarized", worker)
 
+    def test_worker_has_openrouter_fallback_for_all_modes(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("callOpenRouterFallback", worker)
+        self.assertIn("OPENROUTER_FALLBACK_MODEL", worker)
+        self.assertIn("nvidia/nemotron-3.5-lightning:free", worker)
+
+    def test_worker_has_live_model_fallback_and_forecast_fallback(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertNotIn("llama-3.3-70b-versatile", worker)
+        self.assertIn("localForecastResult", worker)
+        self.assertIn("VOIDAI baseline forecast", worker)
+        self.assertIn("Math.max(deadline, Date.now() + 22000)", worker)
+
     def test_worker_answers_self_model_questions_deterministically(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
@@ -1050,7 +1065,7 @@ class SecurityHardeningTests(unittest.TestCase):
                       encoding="utf-8").read()
         for marker in (
             "fetchWithTimeout", "Retry-After", "RETRYABLE_PROVIDER_STATUS",
-            "providerFallbacks", "FAST_MODEL", "llama-3.3-70b-versatile",
+            "providerFallbacks", "FAST_MODEL", "openai/gpt-oss-120b",
             "mode:protein", "mode:builder", "X-VOIDAI-Provider",
             "const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;",
             "if (liveRe.test(userText) && !weatherRe.test(userText)) return 'research';",

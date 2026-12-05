@@ -26,8 +26,6 @@ const GROQ_TPM_LIMITS = {
   'openai/gpt-oss-20b': 8000,
   'openai/gpt-oss-120b': 8000,
   'llama-3.1-8b-instant': 6000,
-  'llama-3.3-70b-versatile': 12000,
-  'qwen/qwen3-32b': 6000
 };
 const GROQ_OUTPUT_RESERVE_TOKENS = 2048;
 const GROQ_SAFETY_TOKENS = 512;
@@ -56,13 +54,11 @@ const IMAGE_BLOCK_RE = /\b(csam|child\s*(porn|sexual|abuse)|underage|nsfw|nude|n
 const CONSENSUS_MODELS = [
   'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
-  'llama-3.3-70b-versatile',
-  'qwen/qwen3-32b',
   'llama-3.1-8b-instant'
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.11';
+const WORKER_VERSION = '3.8.14';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -949,13 +945,14 @@ async function callGroqWithRetry(env, messages, model, opts) {
   opts = opts || {};
   var requested = model || DEFAULT_MODEL;
   var models = [];
-  [requested, env.FAST_MODEL || FAST_MODEL, 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'].forEach(function (name) {
+  [requested, env.FAST_MODEL || FAST_MODEL, 'openai/gpt-oss-120b'].forEach(function (name) {
     if (name && models.indexOf(name) === -1) models.push(name);
   });
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   var last = null;
   for (var mi = 0; mi < models.length; mi++) {
-    for (var attempt = 0; attempt < 2; attempt++) {
+    var maxAttempts = opts.providerTimeoutMs ? 1 : 2;
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
       if (Date.now() >= deadline) break;
       var result = await callModelGeneric(models[mi], messages, env, Object.assign({}, opts, { deadline: deadline }));
       last = result;
@@ -1000,13 +997,13 @@ async function callGroqAuto(env, messages, model, opts) {
   if (result.ok && extractContent(result)) return result;
   var fallbackMessages = compactMessagesForTokens(messages, 5000);
   var fallbackOpts = Object.assign({}, opts, {
-    deadline: deadline,
+    deadline: Math.max(deadline, Date.now() + 22000),
     maxTokens: Math.min(Number(opts.maxTokens) || 2048, 2048)
   });
-  if (env.OPENROUTER_API_KEY && Date.now() < deadline) {
+  if (env.OPENROUTER_API_KEY && Date.now() < fallbackOpts.deadline) {
     try {
-      var orResult = await callOpenRouter(fallbackMessages, env, 'openai/gpt-oss-120b', fallbackOpts);
-      if (orResult.ok && extractContent(orResult)) return orResult;
+      var orResult = await callOpenRouterFallback(fallbackMessages, env, fallbackOpts);
+      if (orResult && orResult.ok && extractContent(orResult)) return orResult;
     } catch (e) {}
   }
   if (env.GEMINI_API_KEY && Date.now() < deadline) {
@@ -3142,6 +3139,8 @@ async function consensusReply(question, messages, env, opts) {
   const first = pair[0];
   let second = pair[1];
   if (!first && !second) {
+    const fallback = await callOpenRouterFallback(messages, env, baseOpts);
+    if (fallback) return appendNote(fallback, '\n\n_(single-model fallback; consensus unavailable)_');
     return { ok: false, status: 502, provider: 'groq', text: JSON.stringify({ error: { message: 'consensus unavailable: no models responded' } }) };
   }
   if (!first) return appendNote(second.res, '\n\n_(single-model fallback; consensus unavailable)_');
@@ -3293,6 +3292,53 @@ function wantsSelfModel(text) {
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
   const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
   return selfRef && topic;
+}
+
+function localForecastResult(userText) {
+  const answer = [
+    '**VOIDAI baseline forecast — not live data.** This is a structured projection, not a claim of certainty.',
+    '',
+    '### Life, 2026–2035',
+    '- The near-term gains are boring and real: better diagnostics, mRNA/protein design, continuous monitoring, and cheaper sequencing. Most added healthy years will come from prevention and chronic-disease control, not a single longevity drug.',
+    '- 2028–2032: AI-designed proteins and RNA make drug discovery faster, but clinical trials remain the bottleneck. Expect more precise immunotherapies, organoids, and cell therapies; fewer broad “anti-aging” claims.',
+    '- 2032–2040: epigenetic reprogramming, senolytics, and partial reprogramming move from mouse work into small human trials. Some will fail. The ones that work will likely treat specific tissues, not the whole body.',
+    '- No known result makes biological immortality a near-term engineering target. Cancer suppression, brain preservation, and delivery to every cell are hard constraints.',
+    '',
+    '### AI, 2026–2035',
+    '- 2026–2028: tool-using agents become normal for coding, research, and back-office work. The differentiator is reliability, memory, and verification, not raw benchmark scores.',
+    '- 2028–2032: multimodal models plus world models move into robotics and lab automation. AI systems start proposing and running experiments, with humans auditing the loop.',
+    '- 2032+: continual learning and sample efficiency are the gates. If they improve, autonomous systems become much more useful. If they stall, progress looks more like better software than a new mind.',
+    '- “AGI” remains an undefined target. A system can be excellent at tasks without being conscious, and current architectures do not establish phenomenal experience.',
+    '',
+    '### Breakthroughs most likely to matter',
+    '1. **Protein and RNA design** — cheaper enzymes, vaccines, and targeted therapies.',
+    '2. **Cell therapy and partial reprogramming** — tissue repair, with real cancer and delivery risks.',
+    '3. **Grid-scale storage and better batteries** — the bottleneck for electrification and AI data centers.',
+    '4. **Fusion pilots** — net electricity, not just net gain, is the milestone to watch.',
+    '5. **Quantum error correction** — logical qubits, not physical-qubit counts.',
+    '6. **Biomanufacturing** — food, materials, and chemicals made with engineered cells.',
+    '7. **Brain–computer interfaces** — real medical wins first; consumer telepathy claims later and slower.',
+    '',
+    '### What would falsify this forecast',
+    '- A verified, scalable AGI system by 2028.',
+    '- A clinical intervention that reverses biological age across multiple organs with no cancer signal.',
+    '- Room-temperature ambient-pressure superconductivity.',
+    '- A general robot that learns new physical tasks from one demonstration in an unstructured home.',
+    '',
+    '### Confidence',
+    '- Near-term (2026–2028): **0.65** — direction is clear, timing is not.',
+    '- Mid-term (2028–2032): **0.40** — depends on verification, compute, and trial outcomes.',
+    '- Long-term (2032+): **0.20** — structural uncertainty is too high for a point prediction.',
+    '',
+    'The honest summary: life gets better medicine before it gets radical longevity; AI gets more useful before it gets mysterious; and the breakthroughs that matter will be measured in reliable experiments, not announcements.'
+  ].join('\n');
+  return {
+    ok: true,
+    status: 200,
+    provider: 'self-model',
+    model: 'voidai-forecast',
+    text: JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }], mode: 'predict', model_used: 'voidai-forecast' })
+  };
 }
 
 function selfModelAnswer(s, resonance) {
@@ -3490,6 +3536,26 @@ async function callOpenRouter(messages, env, model, opts) {
   }
   return last || { ok: false, status: 504, provider: 'openrouter', model: model,
     text: '{"error":{"message":"openrouter unavailable"}}' };
+}
+
+async function callOpenRouterFallback(messages, env, opts) {
+  if (!env.OPENROUTER_API_KEY) return null;
+  const models = [
+    env.OPENROUTER_FALLBACK_MODEL || 'nvidia/nemotron-3.5-lightning:free',
+    'openai/gpt-oss-120b',
+    env.OPENROUTER_ULTRA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free'
+  ];
+  const seen = {};
+  for (const model of models) {
+    if (!model || seen[model]) continue;
+    seen[model] = true;
+    if (opts && opts.deadline && Date.now() >= opts.deadline) break;
+    try {
+      const result = await callOpenRouter(messages, env, model, opts || {});
+      if (result && result.ok && extractContent(result)) return result;
+    } catch (e) {}
+  }
+  return null;
 }
 
 export default {
@@ -4314,6 +4380,9 @@ export default {
       result = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
     }
 
+    if ((!result || !result.ok || !extractContent(result)) && mode === 'predict') {
+      result = localForecastResult(userText);
+    }
     const resultHasContent = result && result.ok && typeof result.text === 'string' &&
       result.text.trim() && extractContent(result);
     if (!resultHasContent) {
