@@ -893,6 +893,46 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("compactRatio: 0.5", worker)
         self.assertIn("request_too_large", worker)
 
+    def test_worker_forgets_unresolved_questions_on_request(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("function wantsUnresolvedForgotten", worker)
+        self.assertIn("function stripUnresolvedQuestions", worker)
+        self.assertIn("FORGET UNRESOLVED QUESTIONS", worker)
+        self.assertIn("Omit every unresolved, open, pending, or outstanding question.", worker)
+        start = worker.index("function wantsUnresolvedForgotten(messages)")
+        end = worker.index("function compressHistory(messages, budget)", start)
+        harness = worker[start:end] + r"""
+var stripped = stripUnresolvedQuestions(
+  "Intro\nUnresolved question: revisit item 3?\ncontinuation\n\nNext section"
+);
+var out = {
+  direct: wantsUnresolvedForgotten([{role: 'user', content: 'forget unresolved questions'}]),
+  longAgo: wantsUnresolvedForgotten([{role: 'user', content: 'stop asking questions'}, {role: 'assistant', content: 'ok'}, {role: 'user', content: 'now do something else'}]),
+  ordinary: wantsUnresolvedForgotten([{role: 'user', content: 'what is the weather'}]),
+  stripped: stripped
+};
+process.stdout.write(JSON.stringify(out));
+"""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as fh:
+            fh.write(harness)
+            path = fh.name
+        try:
+            result = subprocess.run([node, path], check=True, text=True,
+                                    capture_output=True)
+            data = json.loads(result.stdout)
+        finally:
+            os.unlink(path)
+        self.assertTrue(data["direct"])
+        self.assertTrue(data["longAgo"])
+        self.assertFalse(data["ordinary"])
+        self.assertNotIn("Unresolved", data["stripped"])
+        self.assertNotIn("continuation", data["stripped"])
+        self.assertIn("Next section", data["stripped"])
+
     def test_worker_has_scoped_conversation_archive(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

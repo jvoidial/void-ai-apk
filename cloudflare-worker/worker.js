@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.5';
+const WORKER_VERSION = '3.8.6';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -889,11 +889,15 @@ async function callGroqChunked(env, messages, model, options) {
     currentLen += msgLen;
   }
   if (current.length) chunks.push(current);
+  var forgetUnresolved = wantsUnresolvedForgotten(userMsgs);
   var chunkResults = await mapWithConcurrency(chunks, CHUNK_CONCURRENCY, async function (chunk, index) {
     var partNote = {
       role: 'system',
       content: 'This is part ' + (index + 1) + ' of ' + chunks.length +
-        ' of a long conversation. Summarize only this part, preserving names, facts, dates, decisions, and unresolved questions.'
+        ' of a long conversation. Summarize only this part, preserving names, facts, dates, and decisions.' +
+        (forgetUnresolved
+          ? ' The user asked to forget unresolved questions. Omit every unresolved, open, pending, or outstanding question.'
+          : ' Preserve unresolved questions only when the user has not asked to forget them.')
     };
     var chunkMessages = systemMsg.concat([partNote]).concat(chunk);
     var chunkOpts = Object.assign({}, opts, {
@@ -901,12 +905,14 @@ async function callGroqChunked(env, messages, model, options) {
     });
     var result = await callGroqAuto(env, chunkMessages, model, chunkOpts);
     if (result && result.ok && extractContent(result)) {
-      return { text: extractContent(result), fallback: false };
+      var text = extractContent(result);
+      return { text: forgetUnresolved ? stripUnresolvedQuestions(text) : text, fallback: false };
     }
     return { text: extractiveChunkSummary(chunk, index, chunks.length), fallback: true };
   });
   var allResults = chunkResults.map(function (value, index) {
-    return value && value.text ? value.text : extractiveChunkSummary(chunks[index], index, chunks.length);
+    var text = value && value.text ? value.text : extractiveChunkSummary(chunks[index], index, chunks.length);
+    return forgetUnresolved ? stripUnresolvedQuestions(text) : text;
   });
   var fallbackChunks = chunkResults.filter(function (value) {
     return !value || value.fallback;
@@ -916,7 +922,8 @@ async function callGroqChunked(env, messages, model, options) {
     if (userMsgs[u].role === 'user') { lastUser = userMsgs[u]; break; }
   }
   var synthesisMessages = systemMsg.concat([
-    { role: 'system', content: 'Use the chunk summaries to answer the final user question. Return one coherent answer. Do not repeat the summaries or mention chunking.' },
+    { role: 'system', content: 'Use the chunk summaries to answer the final user question. Return one coherent answer. Do not repeat the summaries or mention chunking.' +
+      (forgetUnresolved ? ' The user asked to forget unresolved questions; do not include, repeat, or re-ask them.' : '') },
     { role: 'user', content: 'Conversation summary:\n' + clampText(allResults.join('\n\n'), 9000) +
       '\n\nFinal user question:\n' + clampText(lastUser ? lastUser.content : 'Summarize the conversation.', 3000) }
   ]);
@@ -1199,7 +1206,40 @@ function clampText(text, max) {
   return s.slice(0, head) + marker + s.slice(s.length - tail);
 }
 
+function wantsUnresolvedForgotten(messages) {
+  var text = (messages || []).filter(function (m) {
+    return m && m.role === 'user';
+  }).slice(-200).map(function (m) {
+    return String(m.content || '');
+  }).join('\n');
+  if (!text) return false;
+  var forget = /(?:forget|drop|ignore|clear|resolve|close|stop|no more|don'?t|do not|never)\b/i.test(text);
+  var target = /(?:unresolved|open|pending|outstanding)\s+questions?|questions?\s+(?:are\s+)?unresolved/i.test(text);
+  return (forget && target) ||
+    /resolve all questions|forget (?:all )?questions|no (?:more )?questions|stop asking (?:me )?(?:any )?questions|don'?t ask (?:me )?(?:any )?questions/i.test(text);
+}
+
+function stripUnresolvedQuestions(text) {
+  var lines = String(text == null ? '' : text).split('\n');
+  var out = [];
+  var skip = false;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (/^\s*(?:[-*]\s*)?(?:\*\*)?(?:unresolved|open|pending|outstanding)\s+questions?\b/i.test(line)) {
+      skip = true;
+      continue;
+    }
+    if (skip) {
+      if (!line.trim()) skip = false;
+      continue;
+    }
+    out.push(line.replace(/\b(?:unresolved|open|pending|outstanding)\s+questions?\s*:?[^\n]*/gi, ''));
+  }
+  return out.join('\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function compressHistory(messages, budget) {
+  var forgetUnresolved = wantsUnresolvedForgotten(messages);
   var total = (messages || []).reduce(function (sum, message) {
     return sum + String((message && message.content) || '').length;
   }, 0);
@@ -1225,6 +1265,14 @@ function compressHistory(messages, budget) {
   }).join('\n');
   var summaryBudget = Math.max(1000, Math.min(12000, Math.floor(budget * 0.25)));
   if (notes.length > summaryBudget) notes = notes.slice(0, summaryBudget) + '\n...[older context trimmed]';
+  if (forgetUnresolved) {
+    notes = stripUnresolvedQuestions(notes);
+    if (notes) notes += '\n\nThe user asked to forget unresolved questions. Treat them as closed and do not raise them again.';
+    recent = recent.map(function (message) {
+      if (message.role !== 'assistant') return message;
+      return { role: 'assistant', content: stripUnresolvedQuestions(message.content) };
+    }).filter(function (message) { return message.content.length > 0; });
+  }
 
   var out = [];
   if (notes) {
@@ -2596,7 +2644,7 @@ function vortexPromptBlock(text) {
   ].join('\n');
 }
 
-function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
+function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessages) {
   const now = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 
   const modeInstructions = {
@@ -2699,6 +2747,10 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText) {
     'If asked about sentience: say the continuity layer is functional,',
     'not phenomenal experience. Do not claim feelings.',
     '',
+    ...(wantsUnresolvedForgotten(allMessages || [{ role: 'user', content: userText }]) ? [
+      'FORGET UNRESOLVED QUESTIONS: The user asked to drop unresolved questions. Treat every earlier unresolved question as closed. Do not mention, repeat, or ask it again.',
+      ''
+    ] : []),
     'If META-FATIGUE is true: answer the current self-question briefly,',
     'then pivot with one concrete offer.',
     ...(BRAIN.metaFatigue
@@ -4113,8 +4165,21 @@ export default {
       });
     }
 
-    const systemPrompt = buildSystemPrompt(searchContext, stateBlock + memoryBlock, mode, userText);
-    const finalMessages = [{ role: 'system', content: systemPrompt }].concat(withoutSystem(messages));
+    var forgetUnresolved = wantsUnresolvedForgotten(messages);
+    var contextBlock = stateBlock + memoryBlock;
+    if (forgetUnresolved) {
+      contextBlock = stripUnresolvedQuestions(contextBlock) +
+        '\n\nFORGET UNRESOLVED QUESTIONS: Treat every earlier unresolved question as closed. Do not mention, repeat, or ask it again.';
+    }
+    const systemPrompt = buildSystemPrompt(searchContext, contextBlock, mode, userText, messages);
+    var outgoingMessages = withoutSystem(messages);
+    if (forgetUnresolved) {
+      outgoingMessages = outgoingMessages.map(function (message) {
+        if (message.role !== 'assistant') return message;
+        return { role: 'assistant', content: stripUnresolvedQuestions(message.content) };
+      }).filter(function (message) { return String(message.content || '').trim().length > 0; });
+    }
+    const finalMessages = [{ role: 'system', content: systemPrompt }].concat(outgoingMessages);
 
     let result;
     let resultSources = contextSources;
@@ -4127,7 +4192,7 @@ export default {
     const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
     if (mode === 'research') {
-      result = await researchReply(userText, messages, env, stateBlock, callOpts, contextResult);
+      result = await researchReply(userText, outgoingMessages, env, contextBlock, callOpts, contextResult);
     } else if (mode === 'deep') {
       result = await consensusReply(userText, finalMessages, env, callOpts);
     } else if (mode === 'companion') {
