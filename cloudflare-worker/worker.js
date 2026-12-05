@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.6';
+const WORKER_VERSION = '3.8.7';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -853,14 +853,14 @@ async function runReflectionPass(userText, assistantText, userId, env, mode) {
   }
 }
 
-const VOIDAI_CHUNK_THRESHOLD = 14000;
+const VOIDAI_CHUNK_THRESHOLD = 50000;
 const VOIDAI_CHUNK_MAX = 380000;
 
 function extractiveChunkSummary(chunk, index, total) {
   var text = chunk.map(function (message) {
     return (message.role === 'assistant' ? 'Assistant: ' : 'User: ') + String(message.content || '');
   }).join('\n');
-  return 'Part ' + (index + 1) + ' of ' + total + ' (local extractive summary):\n' + clampText(text, 1600);
+  return clampText(text, 2000);
 }
 
 async function callGroqChunked(env, messages, model, options) {
@@ -922,19 +922,27 @@ async function callGroqChunked(env, messages, model, options) {
     if (userMsgs[u].role === 'user') { lastUser = userMsgs[u]; break; }
   }
   var synthesisMessages = systemMsg.concat([
-    { role: 'system', content: 'Use the chunk summaries to answer the final user question. Return one coherent answer. Do not repeat the summaries or mention chunking.' +
+    { role: 'system', content: 'Use the context below to answer the final user question. Answer naturally, as a normal assistant, in one coherent reply. Never mention summaries, parts, chunks, extraction, or fallbacks. Never output part headers or a summary of the conversation.' +
       (forgetUnresolved ? ' The user asked to forget unresolved questions; do not include, repeat, or re-ask them.' : '') },
-    { role: 'user', content: 'Conversation summary:\n' + clampText(allResults.join('\n\n'), 9000) +
-      '\n\nFinal user question:\n' + clampText(lastUser ? lastUser.content : 'Summarize the conversation.', 3000) }
+    { role: 'user', content: 'Context:\n' + clampText(allResults.join('\n\n'), 7000) +
+      '\n\nFinal user question:\n' + clampText(lastUser ? lastUser.content : 'Answer the user.', 2500) }
   ]);
+  synthesisMessages = compactMessagesForTokens(synthesisMessages, 4500);
   var synthesis = await callGroqAuto(env, synthesisMessages, model, Object.assign({}, opts, {
     maxTokens: Math.min(Number(opts.maxTokens) || 1024, 1024)
   }));
   if (synthesis && synthesis.ok && extractContent(synthesis)) {
     return { ok: true, status: 200, provider: synthesis.provider || 'groq', model: synthesis.model || model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: extractContent(synthesis) } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };
   }
-  var combined = allResults.join('\n\n---\n\n');
-  return { ok: true, status: 200, provider: 'groq', model: model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: combined } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };
+  var shortSynthesis = await callGroqAuto(env, systemMsg.slice(0, 1).concat([
+    { role: 'system', content: 'Answer the final user question naturally. Do not mention summaries, parts, chunks, or fallbacks.' },
+    { role: 'user', content: 'Context:\n' + clampText(allResults.join('\n\n'), 2500) +
+      '\n\nFinal user question:\n' + clampText(lastUser ? lastUser.content : 'Answer the user.', 1200) }
+  ]), model, Object.assign({}, opts, { maxTokens: 512 }));
+  if (shortSynthesis && shortSynthesis.ok && extractContent(shortSynthesis)) {
+    return { ok: true, status: 200, provider: shortSynthesis.provider || 'groq', model: shortSynthesis.model || model, text: JSON.stringify({ choices: [{ message: { role: 'assistant', content: extractContent(shortSynthesis) } }], chunked: true, chunks: allResults.length, fallback_chunks: fallbackChunks }) };
+  }
+  return { ok: false, status: 502, provider: 'groq', model: model, text: JSON.stringify({ error: { message: 'the model route did not return an answer; context was kept' } }) };
 }
 
 async function callGroqWithRetry(env, messages, model, opts) {

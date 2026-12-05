@@ -872,12 +872,13 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("const MAX_MESSAGES = 2000;", worker)
         self.assertIn("const MAX_CHARS = 2000000;", worker)
         self.assertIn("const MAX_TOTAL_CHARS = 60000;", worker)
-        self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 14000;", worker)
+        self.assertIn("const VOIDAI_CHUNK_THRESHOLD = 50000;", worker)
         self.assertIn("const VOIDAI_CHUNK_MAX = 380000;", worker)
         self.assertIn("fallback_chunks", worker)
         self.assertIn("function extractiveChunkSummary", worker)
-        self.assertIn("local extractive summary", worker)
-        self.assertIn("Use the chunk summaries to answer the final user question.", worker)
+        self.assertNotIn("local extractive summary", worker)
+        self.assertIn("Answer naturally, as a normal assistant", worker)
+        self.assertIn("Never output part headers", worker)
         self.assertNotIn("could not be summarized", worker)
 
     def test_worker_compacts_groq_requests_to_tpm_budget(self):
