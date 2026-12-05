@@ -1372,7 +1372,7 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("PROXY_URL + '/vortex?seed='", html)
         self.assertIn("function localVortexSnapshot", html)
         self.assertIn("function vortexReply", html)
-        self.assertIn("^[@\\/](vortex|godcode|codex)", html)
+        self.assertIn("^[@\\/](vortex|vitruvian|godcode|codex)", html)
         self.assertIn("v.disclosure", html)
         self.assertIn("postChatWithRetry('fast', 2, true)", html)
         self.assertIn("**Sources**", html)

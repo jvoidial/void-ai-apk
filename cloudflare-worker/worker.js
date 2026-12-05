@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.9';
+const WORKER_VERSION = '3.8.10';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -2645,7 +2645,7 @@ function vortexPromptBlock(text) {
     '',
     'PHB GOD-CODE VORTEX (symbolic context):',
     '- This layer is symbolic geometry, not physics or consciousness.',
-    '- /vortex, /godcode, and /codex are aliases for the same packet; there is no timestamp field.',
+    '- /vortex, /vitruvian, /godcode, and /codex are aliases for the same packet; there is no timestamp field.',
     '- ' + v.summary,
     '- sequence: ' + v.sequence.join(' '),
     '- Use symbols as metaphors. Do not claim measurements or real effects.'

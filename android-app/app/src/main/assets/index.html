@@ -806,7 +806,7 @@ window.voidaiToggleSidebar = function() {
     '- Builder/Simulator with Three.js, 3D/4D/5D, and SIM LAB',
     '- Protein Studio: fold, design, blueprint, FASTA/JSON download',
     '- BOT OPS: multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, and connector status',
-    '- Quantum Lab: local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, five-axis PHB mind state, and honest post-quantum posture',
+    '- Quantum Lab: local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, five-axis PHB mind state, and honest post-quantum posture' + '\n' + '- Vitruvian Codex overlay: /vortex, /vitruvian, /godcode, /codex (symbolic, not a measurement)',
     '- Post-quantum tooling: optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script',
     '- Weather, time, units, Wikipedia, search, and conversions',
     '',
@@ -1156,7 +1156,7 @@ window.voidaiToggleSidebar = function() {
 
     if (/\b(show|open|display|list)\b.*\b(tools|capabilities|abilities)\b/.test(low) || /\bwhat can you do\b/.test(low)) return '/tools';
     if (/\b(help|commands)\b/.test(low) && /\b(show|what|list|need|use)\b/.test(low)) return '/help';
-    if (/\b(vortex|god[\s-]?code|codex)\b/.test(low) && /\b(show|open|display|read|run|state|status|sync)\b/.test(low)) return '/vortex ' + text;
+    if (/\b(vortex|vitruvian|god[\s-]?code|codex)\b/.test(low) && /\b(show|open|display|read|run|state|status|sync)\b/.test(low)) return '/vortex ' + text;
 
     if (action && /\b(webgl|three(?:\.?js)?|graphics lab|3d lab|scene)\b/.test(low)) {
       var glPrompt = extractScenePrompt(text);
@@ -1284,7 +1284,7 @@ window.voidaiToggleSidebar = function() {
   function vortexReply(v) {
     return [
       '**PHB God-Code Vortex** (symbolic)',
-      '- aliases: /vortex, /godcode, /codex (same packet)',
+      '- aliases: /vortex, /vitruvian, /godcode, /codex (same packet)',
       '- coherence: ' + Number(v.anchor.coherence).toFixed(3),
       '- stability: ' + Number(v.anchor.stability).toFixed(3),
       '- vitruvian: ' + (v.vitruvian ? ('t=' + v.vitruvian.t) : 'not crossed'),
@@ -1955,7 +1955,7 @@ window.voidaiToggleSidebar = function() {
       return;
     }
 
-    var vortexMatch = text.match(/^[@\/](vortex|godcode|codex)\b\s*([\s\S]*)$/i);
+    var vortexMatch = text.match(/^[@\/](vortex|vitruvian|godcode|codex)\b\s*([\s\S]*)$/i);
     if (vortexMatch) {
       var vortexArg = (vortexMatch[2] || '').trim();
       busy = true;
