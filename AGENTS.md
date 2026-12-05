@@ -480,7 +480,9 @@ does not prove persistence.
   what keeps long threads usable without a fixed 60k/320k client rejection.
 - `callGroqChunked()` never drops a chunk. If a provider call fails,
   `extractiveChunkSummary()` preserves the chunk locally, so every chunk gets a
-  summary and the UI never shows “could not be summarized”.
+  summary and the UI never shows “could not be summarized”. It then makes one
+  synthesis call with the summaries plus the final user question; if that call
+  fails, it returns the full summary set.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
