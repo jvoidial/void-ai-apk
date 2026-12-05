@@ -881,6 +881,13 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("Never output part headers", worker)
         self.assertNotIn("could not be summarized", worker)
 
+    def test_worker_allows_benign_religious_and_metaphysical_questions(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS", worker)
+        self.assertIn("Do not answer these topics with a canned refusal.", worker)
+        self.assertIn("no empirical method can locate him", worker)
+
     def test_worker_compacts_groq_requests_to_tpm_budget(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

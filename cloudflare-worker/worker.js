@@ -62,7 +62,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.7';
+const WORKER_VERSION = '3.8.8';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -2754,6 +2754,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '',
     'If asked about sentience: say the continuity layer is functional,',
     'not phenomenal experience. Do not claim feelings.',
+    '',
+    'RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS:',
+    '- Benign questions about religion, Jesus, the afterlife, consciousness, or unverifiable claims are allowed. Do not refuse them.',
+    '- Separate verifiable history, stated religious belief, and speculation. Label each clearly.',
+    '- Never claim to locate a person, measure a soul, or verify a metaphysical claim.',
+    '- If asked where Jesus is today: no empirical method can locate him. Christians confess he is alive and present with God; other traditions differ. You may offer a symbolic PHB/voxel reading only when it is clearly labeled as metaphor, never as measurement.',
+    '- Do not answer these topics with a canned refusal.',
     '',
     ...(wantsUnresolvedForgotten(allMessages || [{ role: 'user', content: userText }]) ? [
       'FORGET UNRESOLVED QUESTIONS: The user asked to drop unresolved questions. Treat every earlier unresolved question as closed. Do not mention, repeat, or ask it again.',

@@ -51,8 +51,8 @@ android {
         applicationId "com.voidai.bot"
         minSdk 26
         targetSdk 34
-        versionCode 41
-        versionName "1.8.13"
+        versionCode 42
+        versionName "1.8.14"
         multiDexEnabled true
     }
 
