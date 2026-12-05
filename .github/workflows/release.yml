@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to build (for example v1.8.1)
+        description: Existing tag to build (for example v1.8.2)
         required: true
 
 permissions:
@@ -65,21 +65,41 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Decode Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/voidai-release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/voidai-release.keystore" >> "$GITHUB_ENV"
       - name: Build release APKs
         working-directory: android-app
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease :bot-app:assembleRelease --no-daemon
       - name: Name APK assets
         run: |
           version="${RELEASE_TAG#v}"
-          cp android-app/app/build/outputs/apk/release/app-release-unsigned.apk "VOID-AI-Odyssey-${version}-release.apk"
-          cp android-app/bot-app/build/outputs/apk/release/bot-app-release-unsigned.apk "VOID-AI-BOT-${version}-release.apk"
+          cp android-app/app/build/outputs/apk/release/app-release.apk "VOID-AI-Odyssey-${version}-release.apk"
+          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOID-AI-BOT-${version}-release.apk"
           sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
           sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
+      - name: Verify APK signatures
+        run: |
+          version="${RELEASE_TAG#v}"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          test -n "$apksigner"
+          "$apksigner" verify --verbose "VOID-AI-Odyssey-${version}-release.apk"
+          "$apksigner" verify --verbose "VOID-AI-BOT-${version}-release.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: release-android

@@ -52,6 +52,18 @@ class ReleaseAlignmentTests(unittest.TestCase):
         for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):
             self.assertIn(module, modules)
 
+    def test_android_release_builds_are_signed(self):
+        for path in ("android-app/app/build.gradle", "android-app/bot-app/build.gradle"):
+            build = read(path)
+            self.assertIn("ANDROID_KEYSTORE_PATH", build)
+            self.assertIn("signingConfig signingConfigs.release", build)
+
+    def test_release_workflows_verify_apk_signatures(self):
+        for path in (".github/workflows/release.yml", ".github/workflows/release-check.yml"):
+            workflow = read(path)
+            self.assertIn('apksigner" verify', workflow)
+        self.assertIn("ANDROID_KEYSTORE_BASE64", read(".github/workflows/release.yml"))
+
     def test_android_packages_share_a_version(self):
         versions = re.findall(
             r'versionName\s+"([^"]+)"',
