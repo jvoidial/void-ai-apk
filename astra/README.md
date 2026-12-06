@@ -111,6 +111,20 @@ BASE_URL=http://localhost:8000 ./astra/eval_astra.sh
 The current suite has 15 smoke tests. Expand it to 200-300 prompts before
 trusting the model in production.
 
+## China/Japan source scan
+
+Run the compliance-first source scanner:
+
+```bash
+python3 scripts/astra_source_scan.py --limit-per-org 10
+```
+
+It reads official Hugging Face model metadata only, writes
+`astra/sources/latest.json`, and renders `docs/ASTRA_SOURCE_SCAN.md`. It does
+not download weights, scrape closed-model outputs, or bypass access controls.
+Use the report to shortlist permissively licensed Qwen, DeepSeek, GLM, LLM-jp,
+Rakuten, Sakana, and other China/Japan bases before fine-tuning.
+
 ## Files
 
 - `system_prompt.txt` — the VOIDAI Astra persona and boundary prompt.

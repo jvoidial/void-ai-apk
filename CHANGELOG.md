@@ -22,6 +22,14 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## Astra source scan (post-1.8.30)
+
+- Added `scripts/astra_source_scan.py`, a compliance-first scanner for official
+  Hugging Face metadata from China and Japan model labs.
+- It writes `astra/sources/latest.json` and `docs/ASTRA_SOURCE_SCAN.md`; it does
+  not download weights, scrape closed-model outputs, or bypass access controls.
+- Added `tests/test_astra_source_scan.py`; full suite: 269 passed, 4 skipped.
+
 ## Worker 3.8.35 (post-1.8.29)
 
 - Added `POST /voidai-gpt` to the main Worker: OpenAI-compatible VOIDAI Astra
