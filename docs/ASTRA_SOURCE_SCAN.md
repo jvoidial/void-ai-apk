@@ -1,6 +1,6 @@
 # VOIDAI Astra source scan: China and Japan
 
-Generated: 2026-12-06T04:07:05+00:00
+Generated: 2026-12-06T04:12:42+00:00
 
 Scope: official Hugging Face model metadata only. This scan does not download
 weights, scrape closed-model outputs, or bypass access controls. License status
@@ -27,7 +27,7 @@ is a heuristic, not legal advice.
 | [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | 7B | 5,370,649 | 1,603 | apache-2.0 | permissive | text-generation |
 | [Qwen/Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | 9B | 5,206,593 | 2,414 | apache-2.0 | permissive | image-text-to-text |
 | [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) | 2B | 4,807,770 | 503 | apache-2.0 | permissive | image-text-to-text |
-| [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | 27B | 4,375,122 | 21,051 | apache-2.0 | permissive | image-text-to-text |
+| [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | 27B | 4,375,122 | 21,052 | apache-2.0 | permissive | image-text-to-text |
 | [deepseek-ai/DeepSeek-R1](https://huggingface.co/deepseek-ai/DeepSeek-R1) | ? | 1,929,904 | 13,711 | mit | permissive | text-generation |
 | [tencent/Hy-MT2-7B-GGUF](https://huggingface.co/tencent/Hy-MT2-7B-GGUF) | 7B | 1,290,456 | 104 | apache-2.0 | permissive | ? |
 | [zai-org/GLM-5.2](https://huggingface.co/zai-org/GLM-5.2) | ? | 1,015,335 | 5,107 | mit | permissive | text-generation |

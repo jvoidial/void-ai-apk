@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T04:07:05+00:00",
+  "generated_at": "2026-12-06T04:12:42+00:00",
   "scope": "Hugging Face public model metadata only; no weights downloaded",
   "orgs": [
     {
@@ -492,7 +492,7 @@
       "author": "Qwen",
       "size": "27B",
       "downloads": 4375122,
-      "likes": 21051,
+      "likes": 21052,
       "pipeline_tag": "image-text-to-text",
       "library_name": "transformers",
       "license": "apache-2.0",
