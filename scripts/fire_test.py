@@ -12,6 +12,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python-src"))
+from voidai import config as voidai_config  # noqa: E402
+
 DEFAULT_BASE = "https://void-ai-proxy.jacoboliverrevellangel.workers.dev"
 
 MODES = [
@@ -47,6 +50,12 @@ class FireTest:
         self.timeout = timeout
         self.results = []
 
+    def detail(self, value, limit: int = 180) -> str:
+        text = "" if value is None else str(value)
+        if self.key:
+            text = text.replace(self.key, "[redacted]")
+        return voidai_config.redact(text)[:limit]
+
     def request(self, path: str, method: str = "GET", body=None, timeout=None):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(self.base + path, data=data, method=method)
@@ -64,6 +73,7 @@ class FireTest:
             return exc.code, raw, time.time() - started
 
     def record(self, name: str, status: str, elapsed: float, detail: str):
+        detail = self.detail(detail)
         self.results.append({"name": name, "status": status,
                              "elapsed_s": round(elapsed, 2), "detail": detail})
         print(f"{status:9s} {name:22s} {elapsed:6.2f}s  {detail}")

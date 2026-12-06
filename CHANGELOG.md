@@ -16,6 +16,12 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - `verify_release_packages.py` requires the demo model assets and their SHA-256
   sidecars, so APK, IPA, desktop, Python, source, and demo files are checked in
   one pass.
+- Fire-test output now redacts the gate key, provider tokens, JWT-shaped
+  credentials, and URL userinfo before printing. The live run passed 26 checks
+  with one expected source-route skip and no credential-shaped output.
+- The publish job scans every release asset with `check_release_assets.py`
+  before signing. PQC signing keys use an owner-only temporary file and a
+  cleanup trap.
 - Android moves to `1.8.32` (`versionCode` 60); iOS moves to `1.8.32`
   (`CURRENT_PROJECT_VERSION` 60). Python SDK stays at `0.7.2`.
 - No changes to the Worker, Supabase configuration, keys, PHB persona, all 11

@@ -421,6 +421,8 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install numpy
           python scripts/build_demo_release_assets.py --out-dir release-assets --steps 50
+      - name: Reject credential-shaped release assets
+        run: python3 scripts/check_release_assets.py release-assets
       - name: Verify release packages
         run: |
           version="${RELEASE_TAG#v}"
@@ -434,14 +436,19 @@ jobs:
           python -m pip install --upgrade "cryptography>=51"
           python -m pip install -e .
           cd release-assets
+          umask 077
+          tmp_root="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+          private_key="$(mktemp "$tmp_root/pqc-private.XXXXXX")"
+          generated_keys="$tmp_root/pqc-keys"
+          trap 'rm -f "$private_key"; rm -rf "$generated_keys"' EXIT
           if [ -n "$PQC_SIGNING_KEY" ]; then
-            printf '%s' "$PQC_SIGNING_KEY" > /tmp/pqc-private.pem
-            python -c "from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path('/tmp/pqc-private.pem').read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
-            sign_key=/tmp/pqc-private.pem
+            printf '%s' "$PQC_SIGNING_KEY" > "$private_key"
+            PQC_PRIVATE_KEY="$private_key" python -c "import os; from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path(os.environ['PQC_PRIVATE_KEY']).read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
+            sign_key="$private_key"
           else
-            python -m voidai pqc keygen --out /tmp/pqc-keys >/dev/null
-            cp /tmp/pqc-keys/ml-dsa-65-public.pem ml-dsa-65-public.pem
-            sign_key=/tmp/pqc-keys/ml-dsa-65-private.pem
+            python -m voidai pqc keygen --out "$generated_keys" >/dev/null
+            cp "$generated_keys/ml-dsa-65-public.pem" ml-dsa-65-public.pem
+            sign_key="$generated_keys/ml-dsa-65-private.pem"
           fi
           python -m voidai pqc manifest ./* \
             --root . \
@@ -450,7 +457,6 @@ jobs:
           python -m voidai pqc sign release-manifest.json \
             --key "$sign_key" \
             --out release-manifest.json.mldsa65.sig
-          rm -f /tmp/pqc-private.pem /tmp/pqc-keys/ml-dsa-65-private.pem
           sha256sum release-manifest.json release-manifest.json.mldsa65.sig ml-dsa-65-public.pem > release-manifest.sha256
       - name: Verify manifest covers every asset
         run: |
