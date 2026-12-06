@@ -3,6 +3,32 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.27 — VOIDAI 1.8.27
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.27 makes offline local mode real in both VOIDAI and VOIDAI BOT.
+
+What changed:
+- Added `localOfflineAnswer()` to the shared WebView UI. When the Worker is unreachable, both apps answer greetings, “how are you”, identity, the PHB boundary, time/date, simple math, a clean joke, and capability questions locally.
+- Network errors, timeouts, 429s, and 5xx responses now fall through to offline local mode instead of a raw “Error: network error” bubble.
+- Other questions get an honest offline notice: the message is saved, PHB state and history still work, and the user can retry when the connection returns.
+- Fixed the offline path to add exactly one assistant turn to history.
+- Both apps share the same asset directory, so VOIDAI and VOIDAI BOT get the same behaviour.
+
+Boundary: this is a deterministic local assistant, not an on-device LLM. The on-device model plan is in `docs/OWN_MODEL.md`; the next step there is Gemma 4 E2B through LiteRT-LM.
+
+Verified:
+- Browser test with `fetch` disabled and `XMLHttpRequest` removed: “hi how are you” returned “Running steady in offline mode…” with status `local mode`.
+- Offline identity, boundary, time, math, joke, and capability answers tested directly.
+- Tests: 248 passed, 1 skipped.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.27)
+
+---
+
 ## v1.8.26 — VOIDAI 1.8.26
 
 Published: 2026-12-06

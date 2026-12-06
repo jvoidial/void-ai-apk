@@ -945,6 +945,14 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
         self.assertIn("body = JSON.stringify({", app)
 
+    def test_shared_ui_has_offline_local_mode(self):
+        html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                 "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn("function localOfflineAnswer(", html)
+        self.assertIn("VOIDAI offline local mode", html)
+        self.assertIn("var offline = localOfflineAnswer(naturalText, requestedMode);", html)
+        self.assertIn("status('local mode')", html)
+
     def test_worker_supports_own_openai_compatible_model(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

@@ -1331,6 +1331,57 @@ window.voidaiToggleSidebar = function() {
     return out;
   }
 
+  // Deterministic answers for the no-network case. This keeps both apps useful
+  // when the Worker is unreachable; it is not a replacement for the model.
+  function localOfflineAnswer(text, mode) {
+    var t = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    if (/\b(how are you|how's it going|how are things|how do you feel)\b/.test(t)) {
+      return 'Running steady in offline mode. PHB state and your saved history are still here. What are you working on?';
+    }
+    if (/^(hi|hey|hello|yo|hiya|good (morning|afternoon|evening))\b/.test(t)) {
+      return 'Hey. I’m here in offline mode. What do you want to work on?';
+    }
+    if (/\b(who (built|made|created) you|who is your (builder|creator))\b/.test(t)) {
+      return 'I’m VOIDAI, built by Jacob.';
+    }
+    if (/\b(what model|which model|what llm|which llm)\b/.test(t)) {
+      return 'Offline local mode. The Worker and upstream model are unreachable right now; PHB state and saved history still work.';
+    }
+    if (/\b(are you (conscious|sentient|alive)|do you have feelings)\b/.test(t)) {
+      return 'No. The PHB layer is a functional symbolic control layer, not sentience or phenomenal experience. It still tracks continuity and pacing.';
+    }
+    if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
+      return [
+        '**VOIDAI offline local mode**',
+        '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+        '- PHB state, saved conversation history, `/brain`, `/vortex`, and `/capabilities`.',
+        '- Offline tools: greetings, identity, time/date, simple math, and capability answers.',
+        '- The Worker or upstream model is unreachable right now; retry when the connection is back.'
+      ].join('\n');
+    }
+    if (/\b(what(?:'s| is)? the (?:time|date)|current (?:utc\s+|gmt\s+)?time|what time is it|today'?s date)\b/.test(t)) {
+      return 'Current local time: ' + new Date().toLocaleString() + '.';
+    }
+    var math = t.match(/^(?:what is\s+|calculate\s+)?(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)\s*\??$/i);
+    if (math) {
+      var a = Number(math[1]), b = Number(math[3]);
+      var op = math[2].replace(/[x×]/, '*').replace('÷', '/');
+      var value = null;
+      if (op === '+') value = a + b;
+      else if (op === '-') value = a - b;
+      else if (op === '*') value = a * b;
+      else if (op === '/' && b !== 0) value = a / b;
+      if (value != null && isFinite(value)) {
+        return '**' + math[1] + ' ' + math[2] + ' ' + math[3] + ' = ' + (Math.round(value * 1e10) / 1e10) + '**';
+      }
+    }
+    if (/\b(tell me a joke|make me laugh|a joke)\b/.test(t)) {
+      return 'Why did the neural net go to therapy? Too many unresolved layers.';
+    }
+    return '**VOIDAI offline local mode.** I can’t reach the Worker or the upstream model right now. Your message is saved, and PHB state, conversation history, `/brain`, `/vortex`, and `/capabilities` still work.\n\nI can answer greetings, time, simple math, identity, and capability questions offline. Retry when the connection or quota is back.';
+  }
+
   function send() {
     if (busy) return;
     var text = (els.input.value || '').trim();
@@ -2243,6 +2294,15 @@ window.voidaiToggleSidebar = function() {
       clearTimeout(timeout);
       hideThinking();
       var m = err.message || String(err);
+      var offline = localOfflineAnswer(naturalText, requestedMode);
+      var offlineWorthy = (err && err.network) ||
+        /network error|failed to fetch|networkerror|load failed|timed out|timeout|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|empty_upstream|empty_message|local mode/i.test(m);
+      if (offline && offlineWorthy) {
+        addMsg('assistant', offline);
+        recordTurn(null, offline);
+        status('local mode');
+        return;
+      }
       var hint = m.indexOf('413') >= 0 ? '\n\nThe message is too long — try splitting it into smaller parts.' : (/network error|failed to fetch|networkerror/i.test(m) ? '\n\nThe request did not reach the Worker. Open the Worker /health URL in your phone browser. If that works, tap Retry; if not, switch networks or VPN.' : (/empty_upstream|empty_message|HTTP 502|HTTP 503|local mode/i.test(m) ? '\n\nVOIDAI retried the stable route and kept your message. Retry once the upstream quota resets; local PHB tools still work.' : '\n\nTry again.'));
       var chatErr = '**Error:** ' + m + hint;
       addMsg('assistant', chatErr);

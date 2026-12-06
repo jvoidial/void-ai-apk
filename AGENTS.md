@@ -528,6 +528,12 @@ does not prove persistence.
   and before the last-resort providers. Set `OWN_MODEL_NAME` and optionally
   `OWN_MODEL_KEY`. `docs/OWN_MODEL.md` holds the fine-tune/on-device plan;
   `training/` holds the dataset, QLoRA, and evaluation scaffold.
+- Shared UI offline mode: `localOfflineAnswer()` in
+  `android-app/app/src/main/assets/index.html` handles greetings, identity, PHB
+  boundary, time/date, simple math, jokes, and capabilities when the Worker is
+  unreachable. It is deterministic, not an on-device LLM; see
+  `docs/OWN_MODEL.md` for the LiteRT-LM plan. The BOT app shares this asset
+  directory through Gradle.
 - Mobile chat sends use `sendChatRequest()`: `fetch` first, then an
   `XMLHttpRequest` fallback when a `file://` WebView rejects the request. Do not
   remove the fallback; it is the fix for WebView-only "Failed to fetch" errors.
