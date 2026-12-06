@@ -13,6 +13,7 @@ App assets, published to the GitHub release:
 - Linux, Windows, and macOS desktop archives
 - Python wheel and sdist
 - source ZIP
+- tiny demo GPT/Astra checkpoints, tokenizers, and the demo models index
 - SHA-256 sidecars and the signed ML-DSA-65 manifest
 
 Full model assets, uploaded to Hugging Face:
@@ -49,7 +50,7 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.31 \
+  -f tag=v1.8.32 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \
@@ -125,7 +126,7 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.31
+gh workflow run release-check.yml -f tag=v1.8.32
 ```
 
 The verifier checks APK signatures, IPA package identities, desktop archives,

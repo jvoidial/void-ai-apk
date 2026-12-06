@@ -415,6 +415,12 @@ jobs:
           cp LICENSE LICENSE-GPL-3.0.txt LICENSING.md THIRD_PARTY_NOTICES.md release-assets/
           cd release-assets
           sha256sum LICENSE LICENSE-GPL-3.0.txt LICENSING.md THIRD_PARTY_NOTICES.md > release-licenses.sha256
+      - name: Build demo model assets
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install numpy
+          python scripts/build_demo_release_assets.py --out-dir release-assets --steps 50
       - name: Verify release packages
         run: |
           version="${RELEASE_TAG#v}"
@@ -446,6 +452,14 @@ jobs:
             --out release-manifest.json.mldsa65.sig
           rm -f /tmp/pqc-private.pem /tmp/pqc-keys/ml-dsa-65-private.pem
           sha256sum release-manifest.json release-manifest.json.mldsa65.sig ml-dsa-65-public.pem > release-manifest.sha256
+      - name: Verify manifest covers every asset
+        run: |
+          python3 scripts/verify_pq_release.py \
+            --manifest release-assets/release-manifest.json \
+            --signature release-assets/release-manifest.json.mldsa65.sig \
+            --public-key release-assets/ml-dsa-65-public.pem \
+            --root release-assets \
+            --require-all
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

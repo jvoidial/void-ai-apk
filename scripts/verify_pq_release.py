@@ -25,6 +25,11 @@ def main(argv=None):
     parser.add_argument("--signature", required=True)
     parser.add_argument("--public-key", required=True)
     parser.add_argument("--root", default=None)
+    parser.add_argument(
+        "--require-all",
+        action="store_true",
+        help="fail if the release directory contains an artifact the manifest does not list",
+    )
     args = parser.parse_args(argv)
     try:
         from voidai import pqc
@@ -61,6 +66,23 @@ def main(argv=None):
             print("error: checksum mismatch: %s" % path, file=sys.stderr)
             return 1
         checked += 1
+    if args.require_all:
+        listed = {str(item.get("name") or "") for item in data.get("files") or []}
+        metadata = {
+            "release-manifest.json",
+            "release-manifest.json.mldsa65.sig",
+            "release-manifest.sha256",
+        }
+        unlisted = [
+            path.relative_to(root).as_posix()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+            and path.relative_to(root).as_posix() not in listed
+            and path.relative_to(root).as_posix() not in metadata
+        ]
+        if unlisted:
+            print("error: manifest does not cover: %s" % ", ".join(unlisted), file=sys.stderr)
+            return 1
     print("PQC manifest verified: %d files, ML-DSA-65 signature valid." % checked)
     return 0
 

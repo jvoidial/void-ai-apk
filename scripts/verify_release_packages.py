@@ -73,6 +73,11 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "VOID-AI-Odyssey-%s-source.zip" % version,
         "voidai-%s-py3-none-any.whl" % sdk_version,
         "voidai-%s.tar.gz" % sdk_version,
+        "voidai-gpt-tiny-demo.pt",
+        "voidai-gpt-tiny-demo-tokenizer.json",
+        "voidai-astra-tiny-demo.pt",
+        "voidai-astra-tiny-demo-tokenizer.json",
+        "voidai-models-demo.json",
     ]
 
 

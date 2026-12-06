@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.8.32 — complete release manifest and online demo model assets
+
+Published: 2026-11-24
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- The release job now builds `voidai-gpt-tiny-demo.pt`,
+  `voidai-astra-tiny-demo.pt`, their tokenizers, and `voidai-models-demo.json`
+  before signing the manifest. The demo files are no longer uploaded by hand
+  after the signed manifest is published.
+- `verify_pq_release.py --require-all` now fails if any release artifact is
+  missing from the ML-DSA-65 manifest. Both the publish job and the
+  `release-check` workflow enforce full coverage.
+- `verify_release_packages.py` requires the demo model assets and their SHA-256
+  sidecars, so APK, IPA, desktop, Python, source, and demo files are checked in
+  one pass.
+- Android moves to `1.8.32` (`versionCode` 60); iOS moves to `1.8.32`
+  (`CURRENT_PROJECT_VERSION` 60). Python SDK stays at `0.7.2`.
+- No changes to the Worker, Supabase configuration, keys, PHB persona, all 11
+  modes, or the existing UI.
+
+---
+
 ## v1.8.31 — Astra hosting, automated GPT builds, and full app release
 
 Published: 2026-11-24

@@ -67,4 +67,5 @@ jobs:
             --manifest release-assets/release-manifest.json \
             --signature release-assets/release-manifest.json.mldsa65.sig \
             --public-key release-assets/ml-dsa-65-public.pem \
-            --root release-assets
+            --root release-assets \
+            --require-all
