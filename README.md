@@ -293,6 +293,32 @@ Supabase and Cloudflare sync: apply [`supabase/schema.sql`](supabase/schema.sql)
 with `./scripts/sync_supabase.sh`, deploy with `./scripts/sync_cloudflare.sh`, and
 check both with `./scripts/verify_sync.sh`.
 
+### Hosted VOIDAI GPT on Cloudflare
+
+A hosted OpenAI-compatible endpoint is live on the existing Cloudflare account:
+
+```text
+https://voidai-gpt.jacoboliverrevellangel.workers.dev
+GET  /health
+GET  /v1/models
+POST /v1/chat/completions
+```
+
+It runs OpenAI's open-weight `gpt-oss-20b` with the VOIDAI Astra prompt. No GPU
+and no extra server are required. Chat requires the same `X-VOID-KEY` or
+`Authorization: Bearer` key as the app.
+
+```bash
+curl -s https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completions \
+  -H "Authorization: Bearer $VOIDAI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Who are you?"}],"max_tokens":120}'
+```
+
+Deployment, quota switching, custom-checkpoint hosting, and the Supabase/GitHub
+split are documented in
+[`cloudflare-worker/VOIDAI_GPT_HOSTING.md`](cloudflare-worker/VOIDAI_GPT_HOSTING.md).
+
 The full from-scratch model is in [`voidai-gpt/`](voidai-gpt/README.md): a
 decoder-only transformer with RoPE, RMSNorm, SwiGLU, a byte/GPT-2 tokenizer,
 data preparation, training, evaluation, generation, and an OpenAI-compatible

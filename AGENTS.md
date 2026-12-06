@@ -515,7 +515,7 @@ does not prove persistence.
 - PHB CORE is injected into every mode on all surfaces: Worker
   `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
   `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
-  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.34 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
+  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.35 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on
@@ -536,6 +536,11 @@ does not prove persistence.
   `eval.py`, and an OpenAI-compatible `serve.py`. Configs: tiny, small, base,
   medium, 1b (~1.2B). Tests in `tests/test_voidai_gpt.py` skip when torch is absent.
   Open-weight source policy is `voidai-gpt/MODEL_SOURCES.md`.
+- Hosted VOIDAI GPT: `cloudflare-worker/voidai-gpt-worker.js` +
+  `wrangler.gpt.toml` deploy the `voidai-gpt` Worker. It serves
+  `/v1/chat/completions` with the Astra prompt on Workers AI `gpt-oss-20b`, and
+  falls back through a service binding to `void-ai-proxy` `/voidai-gpt` when
+  `PREFER_UPSTREAM=1`. Docs: `cloudflare-worker/VOIDAI_GPT_HOSTING.md`.
 - Supabase schema and sync: `supabase/schema.sql` plus
   `scripts/sync_supabase.sh`, `scripts/sync_cloudflare.sh`, and
   `scripts/verify_sync.sh`. The Worker reads the public `voidai_models` registry

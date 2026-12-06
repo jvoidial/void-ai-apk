@@ -1,0 +1,11 @@
+name = "voidai-gpt"
+main = "voidai-gpt-worker.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[services]]
+binding = "UPSTREAM"
+service = "void-ai-proxy"

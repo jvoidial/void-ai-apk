@@ -35,6 +35,18 @@ python3 voidai-gpt/generate.py \
 This is a real training run, but the sample is tiny. It proves the pipeline, not
 model quality. Use a GPU and a large licensed corpus for a useful model.
 
+## Hosted without a GPU
+
+A Cloudflare-hosted OpenAI-compatible endpoint is live:
+
+```text
+https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completions
+```
+
+It serves OpenAI's open-weight `gpt-oss-20b` with the VOIDAI Astra prompt. It is
+the hosted persona path, not this from-scratch checkpoint. See
+[`../cloudflare-worker/VOIDAI_GPT_HOSTING.md`](../cloudflare-worker/VOIDAI_GPT_HOSTING.md).
+
 ## Tiny demo checkpoint
 
 The v1.8.29 release includes `voidai-gpt-tiny-demo.pt` and

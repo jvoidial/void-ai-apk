@@ -105,3 +105,17 @@ on conflict (id) do update set
   priority = excluded.priority,
   notes = excluded.notes,
   updated_at = now();
+
+insert into public.voidai_models (id, name, provider, base_url, model, enabled, priority, notes)
+values ('voidai-gpt', 'VOIDAI GPT Hosted', 'openai-compatible',
+        'https://voidai-gpt.jacoboliverrevellangel.workers.dev', 'voidai-gpt', true, 5,
+        'Cloudflare-hosted gpt-oss-20b with the VOIDAI Astra prompt. Metadata only; do not point OWN_MODEL_URL here while that Worker upstreams to void-ai-proxy.')
+on conflict (id) do update set
+  name = excluded.name,
+  provider = excluded.provider,
+  base_url = excluded.base_url,
+  model = excluded.model,
+  enabled = excluded.enabled,
+  priority = excluded.priority,
+  notes = excluded.notes,
+  updated_at = now();

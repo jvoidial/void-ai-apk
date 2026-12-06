@@ -3,6 +3,22 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## Worker 3.8.35 (post-1.8.29)
+
+- Added `POST /voidai-gpt` to the main Worker: OpenAI-compatible VOIDAI Astra
+  route backed by Groq/OpenRouter/Workers AI.
+- Added the dedicated `voidai-gpt` Worker at
+  `https://voidai-gpt.jacoboliverrevellangel.workers.dev` with `/health`,
+  `/v1/models`, and `/v1/chat/completions`.
+- Added a Cloudflare service binding from `voidai-gpt` to `void-ai-proxy`, so
+  Worker-to-Worker calls avoid public fetch and error 1042.
+- Added `PREFER_UPSTREAM` to switch between Workers AI `gpt-oss-20b` and the
+  existing proxy chain when the free Workers AI quota is exhausted.
+- Supabase URLs, keys, and bindings are unchanged.
+- Tests: 256 passed, 1 skipped.
+
+---
+
 ## Worker 3.8.29 (post-1.8.27)
 
 - `OWN_MODEL_PRIMARY=1` tries the hosted VOIDAI model before Groq/OpenRouter.

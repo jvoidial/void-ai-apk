@@ -1,0 +1,39 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKER_DIR = ROOT / "cloudflare-worker"
+
+
+class HostedVoidaiGptTests(unittest.TestCase):
+    def test_dedicated_worker_contract(self):
+        worker = (WORKER_DIR / "voidai-gpt-worker.js").read_text(encoding="utf-8")
+        self.assertIn("@cf/openai/gpt-oss-20b", worker)
+        self.assertIn("/v1/chat/completions", worker)
+        self.assertIn("X-VOID-KEY", worker)
+        self.assertIn("env.UPSTREAM.fetch", worker)
+        self.assertIn("PREFER_UPSTREAM", worker)
+        self.assertNotIn("/debug/", worker)
+        self.assertNotIn("sk-", worker)
+
+    def test_service_binding_config(self):
+        config = (WORKER_DIR / "wrangler.gpt.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "voidai-gpt"', config)
+        self.assertIn('service = "void-ai-proxy"', config)
+        self.assertIn('binding = "UPSTREAM"', config)
+
+    def test_main_worker_route_and_prompt(self):
+        worker = (WORKER_DIR / "worker.js").read_text(encoding="utf-8")
+        self.assertIn("VOIDAI_GPT_SYSTEM_PROMPT", worker)
+        self.assertIn("pathname === '/voidai-gpt'", worker)
+        self.assertIn("VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b'", worker)
+
+    def test_hosting_doc_and_supabase_row(self):
+        doc = (WORKER_DIR / "VOIDAI_GPT_HOSTING.md").read_text(encoding="utf-8")
+        self.assertIn("voidai-gpt.jacoboliverrevellangel.workers.dev", doc)
+        schema = (ROOT / "supabase" / "schema.sql").read_text(encoding="utf-8")
+        self.assertIn("values ('voidai-gpt'", schema)
+
+
+if __name__ == "__main__":
+    unittest.main()

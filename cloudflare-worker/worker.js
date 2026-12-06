@@ -64,7 +64,9 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.34';
+const WORKER_VERSION = '3.8.35';
+const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
+const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -4065,6 +4067,60 @@ export default {
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         capabilities_route: true,
         self_knowledge: true
+      });
+    }
+
+    if (new URL(request.url).pathname === '/voidai-gpt' && request.method === 'GET') {
+      return json({
+        ok: true,
+        model: 'voidai-gpt',
+        base_model: VOIDAI_GPT_MODEL,
+        provider: 'cloudflare-worker',
+        backend: providerFallbacks(env),
+        hosted: true,
+        persona: 'VOIDAI Astra',
+        custom_full_weights: false,
+        endpoints: ['/voidai-gpt']
+      });
+    }
+
+    if (new URL(request.url).pathname === '/voidai-gpt' && request.method === 'POST') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      let gptBody;
+      try { gptBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const rawMessages = Array.isArray(gptBody.messages) ? gptBody.messages : [];
+      const gptMessages = [{ role: 'system', content: VOIDAI_GPT_SYSTEM_PROMPT }];
+      rawMessages.slice(-40).forEach(function (m) {
+        if (!m || m.role === 'system' || m.content == null) return;
+        let content = m.content;
+        if (Array.isArray(content)) content = content.map(function (part) { return (part && part.text) || ''; }).join(' ');
+        content = String(content || '').trim();
+        if (!content) return;
+        gptMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: content.slice(0, 60000) });
+      });
+      if (gptMessages.length < 2) return json({ error: { message: 'messages is required' } }, 400);
+      const gptMax = Math.max(32, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
+      const gptTemp = Math.max(0, Math.min(Number(gptBody.temperature) || 0.7, 1.5));
+      const result = await callGroqAuto(env, gptMessages, VOIDAI_GPT_MODEL, {
+        maxTokens: gptMax, temperature: gptTemp, deadlineMs: 45000
+      });
+      const text = extractContent(result);
+      if (!result || !result.ok || !text) {
+        return json({ error: { message: 'voidai-gpt: ' + (result ? briefProviderError(result.text, result.status) : 'no result') } }, 502);
+      }
+      const promptChars = gptMessages.reduce(function (n, m) { return n + m.content.length; }, 0);
+      return json({
+        id: 'chatcmpl-voidai-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'voidai-gpt',
+        choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }],
+        usage: {
+          prompt_tokens: Math.ceil(promptChars / 4),
+          completion_tokens: Math.ceil(text.length / 4),
+          total_tokens: Math.ceil((promptChars + text.length) / 4)
+        }
       });
     }
 
