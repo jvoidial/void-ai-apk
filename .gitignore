@@ -83,3 +83,5 @@ downloads/
 # Python build output
 dist/
 build/
+
+.agent_tmp/
