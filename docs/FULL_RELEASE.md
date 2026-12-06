@@ -71,6 +71,10 @@ The model job fails before training if `HF_TOKEN`, either HF repo, `gpt_data`
 for a non-`tiny` build, or `astra_data` is missing. This prevents a release from
 silently publishing demos as full models.
 
+App jobs build the requested tag. The model job checks out the repository
+default branch, so an older tag can still use the latest trainer scripts. The
+model metadata records the tag and the Hugging Face repos used for the build.
+
 ## Separate model runs
 
 Use these when you want to build weights without rebuilding the apps:
