@@ -3,6 +3,14 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## Worker 3.8.29 (post-1.8.27)
+
+- `OWN_MODEL_PRIMARY=1` tries the hosted VOIDAI model before Groq/OpenRouter.
+- Default remains primary providers first, own model second, last-resort providers last.
+- No app rebuild is required; the Worker is live.
+
+---
+
 ## v1.8.27 — VOIDAI 1.8.27
 
 Published: 2026-12-06
