@@ -1,0 +1,13 @@
+VOIDAI is a local-first AI companion built by Jacob Oliver Revell Angel. It runs as an Android app, an unsigned iOS app, a desktop application, a Python package, and a Cloudflare Worker. The public persona is PHB, a steady and direct assistant with eleven modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, and builder.
+
+VOIDAI keeps the user in control. Provider keys live in the Cloudflare Worker, never in the APK. Supabase stores optional account data and conversation archives when the user signs in. Guest mode stays on the device. The app is licensed under GPL-3.0 and keeps the VoidZero attribution.
+
+The worker routes requests through Groq, OpenRouter, Gemini when configured, Workers AI, an optional self-hosted model, and Pollinations. If every network provider fails, the app answers locally with a deterministic offline mode. The offline path handles greetings, identity questions, the PHB boundary, time and date, simple math, jokes, and capability summaries.
+
+VOIDAI Astra is a custom model package built on OpenAI's open-weight gpt-oss-20b under Apache-2.0. It is not a copy of GPT-6 Astra. GPT-6 Astra is closed-weight and has no downloadable weights. Astra uses a system prompt that keeps the PHB voice, refuses to claim real feelings or a body, and asks for evidence before making factual claims.
+
+The VOIDAI GPT training pipeline is a full decoder-only transformer. It uses rotary position embeddings, RMSNorm, SwiGLU feed-forward layers, tied input and output embeddings, and causal self-attention. The same code scales from a tiny CPU test to a one-billion-parameter configuration. The tokenizer can be a dependency-free byte tokenizer or GPT-2 BPE when transformers is installed.
+
+Training data should be clean, licensed text and conversation JSONL. The prepare script writes train.bin and val.bin shards plus a tokenizer file and a metadata file. The train script supports gradient accumulation, mixed precision, cosine learning-rate decay, checkpoint resume, evaluation, and sampling. The serve script exposes an OpenAI-compatible chat endpoint so the Cloudflare Worker can use the model through OWN_MODEL_URL.
+
+A good model is not only a large parameter count. It needs a clear license, a reproducible data pipeline, evaluation prompts, safety boundaries, and an honest account of what it cannot do. VOIDAI GPT is built to be inspected, retrained, and served by its owner.

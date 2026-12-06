@@ -1,0 +1,6 @@
+torch>=2.5
+numpy>=1.26
+# Optional, only for --tokenizer gpt2:
+# transformers>=4.45
+# Optional, for downloading open bases:
+# huggingface_hub>=0.26

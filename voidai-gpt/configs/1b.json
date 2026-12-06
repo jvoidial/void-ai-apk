@@ -1,0 +1,12 @@
+{
+  "vocab_size": 260,
+  "block_size": 1024,
+  "n_layer": 24,
+  "n_head": 16,
+  "n_embd": 2048,
+  "dropout": 0.0,
+  "bias": false,
+  "use_rope": true,
+  "use_swiglu": true,
+  "tie_embeddings": true
+}

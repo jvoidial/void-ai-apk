@@ -1,0 +1,7 @@
+out/
+bases/
+data/*.bin
+data/*/train.bin
+data/*/val.bin
+*.pt
+__pycache__/

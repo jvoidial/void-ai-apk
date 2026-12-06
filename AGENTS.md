@@ -531,6 +531,11 @@ does not prove persistence.
 - VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
   not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
   is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.
+- VOIDAI GPT full model: `voidai-gpt/` has the decoder-only transformer
+  (`model.py`), byte/GPT-2 tokenizer, `prepare.py`, `train.py`, `generate.py`,
+  `eval.py`, and an OpenAI-compatible `serve.py`. Configs: tiny, small, base,
+  medium, 1b (~1.2B). Tests in `tests/test_voidai_gpt.py` skip when torch is absent.
+  Open-weight source policy is `voidai-gpt/MODEL_SOURCES.md`.
 - Supabase schema and sync: `supabase/schema.sql` plus
   `scripts/sync_supabase.sh`, `scripts/sync_cloudflare.sh`, and
   `scripts/verify_sync.sh`. The Worker reads the public `voidai_models` registry

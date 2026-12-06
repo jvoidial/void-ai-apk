@@ -11,6 +11,26 @@ Release notes are mirrored from GitHub. The latest release is at the top.
 
 ---
 
+## v1.8.29 — VOIDAI GPT full model pipeline
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Added `voidai-gpt/`: a full decoder-only GPT implementation with RoPE,
+  RMSNorm, SwiGLU, tied embeddings, and causal self-attention.
+- Added tokenizer, data preparation, training, generation, evaluation, and an
+  OpenAI-compatible server. Configs range from a CPU tiny model to ~1.2B.
+- Added `voidai-gpt/MODEL_SOURCES.md` with the legal open-weight GPT-family
+  list. GPT-3/4/5/6 Astra weights are not downloadable and are not copied.
+- Added a tiny demo checkpoint as a release asset so the server can be tested
+  without training.
+- Tests: 252 passed, 1 skipped.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.29)
+
+---
+
 ## v1.8.28 — VOIDAI Astra package and Supabase/Cloudflare sync
 
 Published: 2026-12-06
