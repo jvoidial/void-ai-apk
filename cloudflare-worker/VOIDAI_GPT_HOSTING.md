@@ -174,9 +174,11 @@ Recommended split:
 
 ## Deploy from GitHub Actions
 
-The repository includes `.github/workflows/deploy-gpt.yml`. It deploys
-`wrangler.gpt.toml` when `voidai-gpt-worker.js` changes on `main`, or when run
-manually. Configure these repository secrets first:
+The repository includes `scripts/deploy-gpt.workflow.yml`, a ready-to-copy
+GitHub Actions workflow. Copy it to `.github/workflows/deploy-gpt.yml` in a
+repository where the token has `workflow` scope. It deploys `wrangler.gpt.toml`
+when `voidai-gpt-worker.js` changes on `main`, or when run manually. Configure
+these repository secrets first:
 
 - `CLOUDFLARE_API_TOKEN` with Workers Scripts edit access
 - `CLOUDFLARE_ACCOUNT_ID`
@@ -188,3 +190,13 @@ it is missing:
 cd cloudflare-worker
 npx wrangler secret put VOIDAI --config wrangler.gpt.toml
 ```
+
+
+For a direct deploy without GitHub Actions:
+
+```bash
+./scripts/deploy_gpt_worker.sh
+```
+
+The script runs `wrangler deploy --config wrangler.gpt.toml` from
+`cloudflare-worker/`.
