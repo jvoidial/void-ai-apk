@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.8.31 — Astra hosting, automated GPT builds, and full app release
+
+Published: 2026-11-24
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Added `voidai astra` CLI commands, `VoidAIClient.from_astra()` and
+  `client.astra` in the SDK, `voidai-bot --astra`, and OpenAI-compatible
+  `/v1/chat/completions`, `/v1/models`, `/api/astra/status`, and
+  `/api/astra/chat` local endpoints.
+- Astra now targets either the Cloudflare Worker or a Hugging Face Inference
+  Endpoint / vLLM OpenAI-compatible endpoint. Full custom weights can be hosted
+  on Hugging Face; Cloudflare Workers AI remains the routing and prompt layer.
+- Added `scripts/voidai_gpt_build.py` and the `Build VOIDAI GPT` workflow for
+  from-scratch GPT builds from `tiny` through `1b`, with optional Hugging Face
+  upload through `scripts/hf_publish.py`.
+- Added `docs/ASTRA.md` and `docs/VOIDAI_GPT_BUILD.md`.
+- Android moves to `1.8.31` (`versionCode` 59); iOS moves to `1.8.31`
+  (`CURRENT_PROJECT_VERSION` 59). Python SDK moves to `0.7.2`.
+- Full release assets: VOIDAI and VOIDAI BOT APKs, unsigned IPAs, Linux,
+  Windows, and macOS desktop archives, Python wheel/sdist, source zip, SHA-256
+  sidecars, and the signed release manifest.
+- Supabase URLs, Cloudflare Worker URLs, keys, bindings, PHB persona, all 11
+  modes, and the existing UI are unchanged.
+- Tests: 291 passed, 1 skipped.
+
+---
+
 ## Automated full VOIDAI GPT build (post-1.8.30)
 
 This change was prepared by an AI agent (OpenHands) on behalf of jvoidial.
