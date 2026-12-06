@@ -170,3 +170,21 @@ Recommended split:
 - Cloudflare Workers AI free tier is 10,000 neurons per day.
 - The hosted endpoint caps output at 4,096 tokens.
 - The `VOIDAI` key is required for chat. Health and model listing are public.
+
+
+## Deploy from GitHub Actions
+
+The repository includes `.github/workflows/deploy-gpt.yml`. It deploys
+`wrangler.gpt.toml` when `voidai-gpt-worker.js` changes on `main`, or when run
+manually. Configure these repository secrets first:
+
+- `CLOUDFLARE_API_TOKEN` with Workers Scripts edit access
+- `CLOUDFLARE_ACCOUNT_ID`
+
+The existing `VOIDAI` Worker secret is preserved across deploys. Set it once if
+it is missing:
+
+```bash
+cd cloudflare-worker
+npx wrangler secret put VOIDAI --config wrangler.gpt.toml
+```
