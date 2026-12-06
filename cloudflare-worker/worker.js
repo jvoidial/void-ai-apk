@@ -61,7 +61,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.25';
+const WORKER_VERSION = '3.8.26';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -3766,7 +3766,7 @@ export default {
     if (b.count > RATE_MAX) return json({ error: { message: 'rate limit' } }, 429);
 
     if (new URL(request.url).pathname === '/health' && request.method === 'GET') {
-      return Response.json({
+      return json({
         status: 'ok',
         version: WORKER_VERSION,
         model: DEFAULT_MODEL,

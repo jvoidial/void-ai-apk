@@ -789,8 +789,8 @@ window.voidaiToggleSidebar = function() {
   var HISTORY_TURNS = 1000;
   var MAX_RESTORE_MSGS = 1000;
   var FUTURE_TOPIC = 'the future of AI, AGI, agentic software, robotics, brain-computer interfaces, synthetic biology, energy, and quantum computing over the next one to ten years';
-  var MAX_SEND_CHARS = 2000000;
-  var MAX_REQUEST_CHARS = 2000000;
+  var MAX_SEND_CHARS = 200000;
+  var MAX_REQUEST_CHARS = 500000;
   var COMPACT_REQUEST_CHARS = 120000;
   var REPLY_TIMEOUT_MS = 90000;
   var REQUEST_TIMEOUT_MS = 45000;
@@ -2077,25 +2077,71 @@ window.voidaiToggleSidebar = function() {
       }
     }, REPLY_TIMEOUT_MS);
 
+    function xhrPost(url, headers, body, timeoutMs) {
+      return new Promise(function(resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.timeout = timeoutMs || REQUEST_TIMEOUT_MS;
+        Object.keys(headers || {}).forEach(function(k) {
+          try { xhr.setRequestHeader(k, headers[k]); } catch (e) {}
+        });
+        xhr.onload = function() {
+          resolve({
+            ok: xhr.status >= 200 && xhr.status < 300,
+            status: xhr.status,
+            headers: { get: function(n) { return xhr.getResponseHeader(n); } },
+            text: function() { return Promise.resolve(xhr.responseText || ''); }
+          });
+        };
+        xhr.onerror = function() { reject(new TypeError('Failed to fetch')); };
+        xhr.ontimeout = function() { var e = new Error('timeout'); e.name = 'AbortError'; reject(e); };
+        xhr.onabort = function() { var e = new Error('aborted'); e.name = 'AbortError'; reject(e); };
+        xhr.send(body);
+      });
+    }
+
+    // Some Android WebViews reject cross-origin fetch from file:// pages even
+    // when CORS is correct. XHR uses the same stack but a different code path.
+    function sendChatRequest(headers, body, controller) {
+      if (typeof fetch !== 'function') return xhrPost(PROXY_URL, headers, body, REQUEST_TIMEOUT_MS);
+      var opts = { method: 'POST', headers: headers, body: body };
+      if (controller) opts.signal = controller.signal;
+      return fetch(PROXY_URL, opts).catch(function(err) {
+        if (err && err.name === 'AbortError') throw err;
+        if (typeof XMLHttpRequest === 'undefined') throw err;
+        return xhrPost(PROXY_URL, headers, body, REQUEST_TIMEOUT_MS);
+      });
+    }
+
     function postChat(mode, compact) {
       var effectiveMode = mode || requestedMode;
       var turnLimit = compact ? 12 : HISTORY_TURNS;
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var requestTimer = controller ? setTimeout(function() { controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
-      return fetch(PROXY_URL, {
-        method: 'POST',
-        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
-        signal: controller ? controller.signal : undefined,
-        body: JSON.stringify({
-          messages: fitWireMessages(history.filter(function(m) {
-            return m.role !== 'system';
-          }).slice(-turnLimit), compact ? COMPACT_REQUEST_CHARS : MAX_REQUEST_CHARS),
-          max_tokens: compact ? 2048 : (effectiveMode === 'mini' ? 1024 : 4096),
-          temperature: effectiveMode === 'predict' ? 0.4 : 0.6,
-          mode: effectiveMode || undefined,
-          user_id: currentUserId()
-        })
-      }).then(function(res) {
+      var payload = {
+        messages: fitWireMessages(history.filter(function(m) {
+          return m.role !== 'system';
+        }).slice(-turnLimit), compact ? COMPACT_REQUEST_CHARS : MAX_REQUEST_CHARS),
+        max_tokens: compact ? 2048 : (effectiveMode === 'mini' ? 1024 : 4096),
+        temperature: effectiveMode === 'predict' ? 0.4 : 0.6,
+        mode: effectiveMode || undefined,
+        user_id: currentUserId()
+      };
+      var body;
+      try {
+        body = JSON.stringify(payload);
+      } catch (e) {
+        var lastUser = '';
+        for (var i = history.length - 1; i >= 0; i--) {
+          if (history[i] && history[i].role === 'user') { lastUser = String(history[i].content || ''); break; }
+        }
+        body = JSON.stringify({
+          messages: [{ role: 'user', content: lastUser.slice(-4000) }],
+          max_tokens: 1024, temperature: 0.6,
+          mode: effectiveMode || undefined, user_id: currentUserId()
+        });
+      }
+      return sendChatRequest(window.voidaiWorkerHeaders(VOIDAI_KEY), body, controller).then(function(res) {
         return res.text().then(function(raw) {
           var data = null;
           if (raw && raw.trim()) {
@@ -2117,7 +2163,7 @@ window.voidaiToggleSidebar = function() {
           throw new Error('request timed out after ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + 's');
         }
         if (err && (err.name === 'TypeError' || /failed to fetch|networkerror|load failed/i.test(String(err.message || '')))) {
-          var netErr = new Error('network error — the Worker did not answer. Check your connection, then retry.');
+          var netErr = new Error('network error — the Worker did not answer. Check your connection. If this repeats, open ' + PROXY_URL + '/health in your phone browser; if that fails, your network is blocking workers.dev.');
           netErr.network = true;
           throw netErr;
         }
@@ -2134,9 +2180,9 @@ window.voidaiToggleSidebar = function() {
     function postChatWithRetry(mode, attempts, compact) {
       return postChat(mode, compact).catch(function(err) {
         var m = (err && err.message) || String(err);
-        var transient = /empty response|empty_upstream|empty_message|HTTP 204|HTTP 205|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|timed out|timeout/i.test(m);
+        var transient = /empty response|empty_upstream|empty_message|network error|failed to fetch|networkerror|load failed|HTTP 204|HTTP 205|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|timed out|timeout/i.test(m);
         if (transient && attempts > 1) {
-          status('provider busy · retrying…');
+          status(/network error|failed to fetch|networkerror|load failed/i.test(m) ? 'network blip · retrying…' : 'provider busy · retrying…');
           var wait = 700 + Math.pow(2, 3 - attempts) * 450 + Math.floor(Math.random() * 250);
           if (err && err.retryAfter) wait = Math.max(wait, Math.min(5000, err.retryAfter * 1000));
           return retryDelay(wait).then(function() {
@@ -2197,7 +2243,7 @@ window.voidaiToggleSidebar = function() {
       clearTimeout(timeout);
       hideThinking();
       var m = err.message || String(err);
-      var hint = m.indexOf('413') >= 0 ? '\n\nThe message is too long — try splitting it into smaller parts.' : (/network error|failed to fetch|networkerror/i.test(m) ? '\n\nThe request did not reach the Worker. Check your connection, then tap Retry.' : (/empty_upstream|empty_message|HTTP 502|HTTP 503|local mode/i.test(m) ? '\n\nVOIDAI retried the stable route and kept your message. Retry once the upstream quota resets; local PHB tools still work.' : '\n\nTry again.'));
+      var hint = m.indexOf('413') >= 0 ? '\n\nThe message is too long — try splitting it into smaller parts.' : (/network error|failed to fetch|networkerror/i.test(m) ? '\n\nThe request did not reach the Worker. Open the Worker /health URL in your phone browser. If that works, tap Retry; if not, switch networks or VPN.' : (/empty_upstream|empty_message|HTTP 502|HTTP 503|local mode/i.test(m) ? '\n\nVOIDAI retried the stable route and kept your message. Retry once the upstream quota resets; local PHB tools still work.' : '\n\nTry again.'));
       var chatErr = '**Error:** ' + m + hint;
       addMsg('assistant', chatErr);
       recordTurn(null, chatErr);

@@ -3,6 +3,40 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.24 — VOIDAI 1.8.24
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.24 fixes the remaining "network error — the Worker did not answer" path on mobile WebViews.
+
+What changed:
+- Fixed `GET /health` to return CORS headers. The app's startup probe called `/health` from a `file://` page, could not read the response, and marked the Worker offline.
+- Added an XHR fallback for chat sends. If `fetch` fails with a TypeError from a `file://` WebView, the app retries the same POST through `XMLHttpRequest`.
+- Network errors now retry three times with backoff instead of failing after one attempt.
+- Added a safe JSON body fallback. If the history cannot be serialized, the app sends the last user message instead of failing before the request.
+- Capped the mobile request body at 500k chars and a single message at 200k chars to avoid WebView body failures on long threads.
+- The network error now tells you to open the Worker `/health` URL in the phone browser, so a blocked `workers.dev` network is distinguishable from a transient blip.
+- Worker 3.8.26.
+
+Verified:
+- Browser `fetch` to `/health` and `/` now returns 200 with `Access-Control-Allow-Origin: *`.
+- Cross-origin `XMLHttpRequest` POST returns 200.
+- All 11 modes return `MODE_OK` individually.
+- Tests: 244 passed, 1 skipped.
+
+If it still fails after installing 1.8.24, open this URL in the phone's browser:
+https://void-ai-proxy.jacoboliverrevellangel.workers.dev/health
+
+If that page fails, the phone's network is blocking `workers.dev`; switch Wi-Fi/mobile data or use a VPN. If it loads, the app will now retry and recover.
+
+Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.24)
+
+---
+
 ## v1.8.23 — VOIDAI 1.8.23
 
 Published: 2026-12-05

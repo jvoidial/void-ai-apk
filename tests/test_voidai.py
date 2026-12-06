@@ -927,6 +927,24 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("network error — the Worker did not answer", app)
         self.assertIn("local PHB tools still work", app)
 
+    def test_worker_health_route_has_cors(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("pathname === '/health'", worker)
+        self.assertIn("return json({\n        status: 'ok'", worker)
+        self.assertNotIn("return Response.json({\n        status: 'ok'", worker)
+
+    def test_client_has_xhr_fallback_and_network_retry(self):
+        app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn("function xhrPost(", app)
+        self.assertIn("function sendChatRequest(", app)
+        self.assertIn("xhr.open('POST', url, true)", app)
+        self.assertIn("xhr.onerror = function() { reject(new TypeError('Failed to fetch')); }", app)
+        self.assertIn("network blip · retrying…", app)
+        self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
+        self.assertIn("body = JSON.stringify({", app)
+
     def test_worker_answers_self_model_questions_deterministically(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
@@ -1037,8 +1055,8 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("window.voidaiPullCloud();", html)
         self.assertIn("var previous = 'guest';", html)
         self.assertIn("localStorage.setItem('voidai_owner', 'guest')", html)
-        self.assertIn("var MAX_SEND_CHARS = 2000000;", html)
-        self.assertIn("var MAX_REQUEST_CHARS = 2000000;", html)
+        self.assertIn("var MAX_SEND_CHARS = 200000;", html)
+        self.assertIn("var MAX_REQUEST_CHARS = 500000;", html)
         self.assertIn("fitWireMessages(history.filter", html)
         self.assertIn("if (res.status === 204 || res.status === 205) return { ok: true, empty: true };", html)
 
