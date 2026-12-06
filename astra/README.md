@@ -125,6 +125,21 @@ not download weights, scrape closed-model outputs, or bypass access controls.
 Use the report to shortlist permissively licensed Qwen, DeepSeek, GLM, LLM-jp,
 Rakuten, Sakana, and other China/Japan bases before fine-tuning.
 
+## Full build
+
+Run the complete local pipeline:
+
+```bash
+python3 scripts/astra_full_build.py --mode auto
+```
+
+`auto` uses QLoRA when CUDA and the training extras are present; otherwise it
+runs the tiny CPU build as an end-to-end smoke test. Outputs go to
+`dist/astra-build/` with `manifest.json`, `BUILD.md`, the dataset, corpus, and
+either a tiny checkpoint or a QLoRA adapter. The tiny build proves the pipeline,
+not production quality. A real Astra adapter needs a CUDA host and a reviewed
+5k-20k example dataset.
+
 ## Files
 
 - `system_prompt.txt` — the VOIDAI Astra persona and boundary prompt.

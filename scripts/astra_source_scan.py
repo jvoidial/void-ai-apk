@@ -127,6 +127,49 @@ ORGS: tuple[Org, ...] = (
 )
 
 
+TRAINING_VENDORS: tuple[dict[str, str], ...] = (
+    {"name": "NVIDIA NeMo", "category": "Training framework", "url": "https://www.nvidia.com/en-us/ai-data-science/generative-ai/nemo-framework/"},
+    {"name": "PyTorch", "category": "Training framework", "url": "https://pytorch.org"},
+    {"name": "JAX", "category": "Training framework", "url": "https://jax.readthedocs.io"},
+    {"name": "Megatron-LM", "category": "Training framework", "url": "https://github.com/NVIDIA/Megatron-LM"},
+    {"name": "DeepSpeed", "category": "Training framework", "url": "https://www.deepspeed.ai"},
+    {"name": "Ray Train", "category": "Training orchestration", "url": "https://docs.ray.io/en/latest/train/train.html"},
+    {"name": "Determined AI", "category": "Training platform", "url": "https://www.determined.ai"},
+    {"name": "Unsloth", "category": "QLoRA", "url": "https://unsloth.ai"},
+    {"name": "Axolotl", "category": "Fine-tuning", "url": "https://axolotl.ai"},
+    {"name": "LLaMA-Factory", "category": "Fine-tuning", "url": "https://github.com/hiyouga/LLaMA-Factory"},
+    {"name": "Hugging Face TRL", "category": "Post-training", "url": "https://huggingface.co/docs/trl"},
+    {"name": "AWS SageMaker", "category": "Managed training", "url": "https://aws.amazon.com/sagemaker/"},
+    {"name": "Google Vertex AI", "category": "Managed training", "url": "https://cloud.google.com/vertex-ai"},
+    {"name": "Azure AI Foundry", "category": "Managed training", "url": "https://azure.microsoft.com/en-us/products/ai-foundry"},
+    {"name": "NVIDIA DGX Cloud", "category": "GPU compute", "url": "https://www.nvidia.com/en-us/data-center/dgx-cloud/"},
+    {"name": "Lambda", "category": "GPU compute", "url": "https://lambda.ai"},
+    {"name": "CoreWeave", "category": "GPU compute", "url": "https://www.coreweave.com"},
+    {"name": "RunPod", "category": "GPU compute", "url": "https://www.runpod.io"},
+    {"name": "Modal", "category": "Serverless GPU", "url": "https://modal.com"},
+    {"name": "Together AI", "category": "Fine-tuning and inference", "url": "https://www.together.ai"},
+    {"name": "Fireworks AI", "category": "Fine-tuning and inference", "url": "https://fireworks.ai"},
+    {"name": "Databricks Mosaic AI", "category": "Managed training", "url": "https://www.databricks.com/product/machine-learning"},
+    {"name": "Scale AI", "category": "Data engine", "url": "https://scale.com"},
+    {"name": "Surge AI", "category": "Data engine", "url": "https://www.surgehq.ai"},
+    {"name": "Appen", "category": "Data engine", "url": "https://www.appen.com"},
+    {"name": "Labelbox", "category": "Data labeling", "url": "https://labelbox.com"},
+    {"name": "Snorkel AI", "category": "Programmatic labeling", "url": "https://snorkel.ai"},
+    {"name": "Alibaba Cloud PAI", "category": "China cloud training", "url": "https://www.alibabacloud.com/product/machine-learning"},
+    {"name": "Baidu AI Cloud", "category": "China cloud training", "url": "https://cloud.baidu.com"},
+    {"name": "Tencent Cloud TI", "category": "China cloud training", "url": "https://cloud.tencent.com/product/ti"},
+    {"name": "Huawei Cloud ModelArts", "category": "China cloud training", "url": "https://www.huaweicloud.com/product/modelarts.html"},
+    {"name": "Rakuten AI", "category": "Japan model lab", "url": "https://rakuten.ai"},
+    {"name": "Sakana AI", "category": "Japan model lab", "url": "https://sakana.ai"},
+    {"name": "LLM-jp", "category": "Japan model lab", "url": "https://llm-jp.nii.ac.jp"},
+    {"name": "Preferred Networks", "category": "Japan model lab", "url": "https://www.preferred.jp"},
+    {"name": "Fujitsu Kozuchi", "category": "Japan AI platform", "url": "https://www.fujitsu.com/global/services/ai/kozuchi/"},
+    {"name": "SB Intuitions", "category": "Japan model lab", "url": "https://www.sbintuitions.co.jp"},
+    {"name": "CyberAgent AI Lab", "category": "Japan model lab", "url": "https://www.cyberagent.co.jp/en/technology/ai/"},
+    {"name": "Abeja", "category": "Japan model lab", "url": "https://www.abejainc.com"},
+)
+
+
 ROBOTICS_SOURCES: tuple[dict[str, str], ...] = (
     {
         "name": "Unitree",
@@ -345,6 +388,21 @@ def build_report(document: dict) -> str:
 
     lines.extend(
         [
+            "## Training and compute vendors",
+            "",
+            "These vendors provide training software, compute, data, or regional model",
+            "work. None of them provides GPT-6 Astra weights. Verify current licenses,",
+            "data-residency rules, and export-control constraints before contracting.",
+            "",
+            "| Vendor | Category |",
+            "|---|---|",
+        ]
+    )
+    for item in TRAINING_VENDORS:
+        lines.append(f"| [{item['name']}]({item['url']}) | {item['category']} |")
+    lines.extend(
+        [
+            "",
             "## Humanoid and robotics sources",
             "",
             "These are hardware and embodied-AI companies, not sentient models. Treat",

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T03:54:07+00:00",
+  "generated_at": "2026-12-06T04:07:05+00:00",
   "scope": "Hugging Face public model metadata only; no weights downloaded",
   "orgs": [
     {
@@ -492,7 +492,7 @@
       "author": "Qwen",
       "size": "27B",
       "downloads": 4375122,
-      "likes": 21049,
+      "likes": 21051,
       "pipeline_tag": "image-text-to-text",
       "library_name": "transformers",
       "license": "apache-2.0",
@@ -765,7 +765,7 @@
       "author": "deepseek-ai",
       "size": "",
       "downloads": 626329,
-      "likes": 4949,
+      "likes": 4950,
       "pipeline_tag": "image-text-to-text",
       "library_name": "transformers",
       "license": "mit",
@@ -2245,7 +2245,7 @@
       "author": "baidu",
       "size": "",
       "downloads": 24016,
-      "likes": 1953,
+      "likes": 1954,
       "pipeline_tag": "image-text-to-text",
       "library_name": "transformers",
       "license": "mit",

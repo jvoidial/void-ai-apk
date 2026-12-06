@@ -103,6 +103,8 @@ class ScanTests(unittest.TestCase):
         self.assertIn("China", report)
         self.assertIn("Japan", report)
         self.assertIn("does not download", report)
+        self.assertIn("Training and compute vendors", report)
+        self.assertIn("NVIDIA NeMo", report)
         self.assertIn("not sentient", report)
 
 

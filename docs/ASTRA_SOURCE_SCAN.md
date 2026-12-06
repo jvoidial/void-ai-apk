@@ -1,6 +1,6 @@
 # VOIDAI Astra source scan: China and Japan
 
-Generated: 2026-12-06T03:54:07+00:00
+Generated: 2026-12-06T04:07:05+00:00
 
 Scope: official Hugging Face model metadata only. This scan does not download
 weights, scrape closed-model outputs, or bypass access controls. License status
@@ -27,7 +27,7 @@ is a heuristic, not legal advice.
 | [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | 7B | 5,370,649 | 1,603 | apache-2.0 | permissive | text-generation |
 | [Qwen/Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | 9B | 5,206,593 | 2,414 | apache-2.0 | permissive | image-text-to-text |
 | [Qwen/Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) | 2B | 4,807,770 | 503 | apache-2.0 | permissive | image-text-to-text |
-| [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | 27B | 4,375,122 | 21,049 | apache-2.0 | permissive | image-text-to-text |
+| [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | 27B | 4,375,122 | 21,051 | apache-2.0 | permissive | image-text-to-text |
 | [deepseek-ai/DeepSeek-R1](https://huggingface.co/deepseek-ai/DeepSeek-R1) | ? | 1,929,904 | 13,711 | mit | permissive | text-generation |
 | [tencent/Hy-MT2-7B-GGUF](https://huggingface.co/tencent/Hy-MT2-7B-GGUF) | 7B | 1,290,456 | 104 | apache-2.0 | permissive | ? |
 | [zai-org/GLM-5.2](https://huggingface.co/zai-org/GLM-5.2) | ? | 1,015,335 | 5,107 | mit | permissive | text-generation |
@@ -36,7 +36,7 @@ is a heuristic, not legal advice.
 | [deepseek-ai/DeepSeek-V4-Flash-0731](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731) | ? | 890,742 | 3,985 | mit | permissive | text-generation |
 | [deepseek-ai/DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) | ? | 776,313 | 2,348 | mit | permissive | text-generation |
 | [zai-org/GLM-5.3](https://huggingface.co/zai-org/GLM-5.3) | ? | 637,152 | 2,506 | other | conditional | text-generation |
-| [deepseek-ai/DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) | ? | 626,329 | 4,949 | mit | permissive | image-text-to-text |
+| [deepseek-ai/DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) | ? | 626,329 | 4,950 | mit | permissive | image-text-to-text |
 | [deepseek-ai/DeepSeek-R1-Distill-Qwen-32B](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B) | 32B | 611,691 | 1,651 | mit | permissive | text-generation |
 | [deepseek-ai/DeepSeek-R1-0528-Qwen3-8B](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B) | 8B | 554,435 | 1,104 | mit | permissive | text-generation |
 | [deepseek-ai/DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) | ? | 538,922 | 5,404 | mit | permissive | image-text-to-text |
@@ -84,7 +84,7 @@ is a heuristic, not legal advice.
 | [XiaomiMiMo/MiMo-V2.6-Pro-MOPD](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD) | ? | 26,805 | 53 | mit | permissive | text-generation |
 | [moonshotai/Moonlight-16B-A3B-Instruct](https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct) | 16B | 26,436 | 211 | mit | permissive | text-generation |
 | [internlm/internlm2-7b](https://huggingface.co/internlm/internlm2-7b) | ? | 24,178 | 43 | other | conditional | text-generation |
-| [baidu/Unlimited-SVG](https://huggingface.co/baidu/Unlimited-SVG) | ? | 24,016 | 1,953 | mit | permissive | image-text-to-text |
+| [baidu/Unlimited-SVG](https://huggingface.co/baidu/Unlimited-SVG) | ? | 24,016 | 1,954 | mit | permissive | image-text-to-text |
 | [internlm/internlm2_5-7b-chat](https://huggingface.co/internlm/internlm2_5-7b-chat) | ? | 23,638 | 202 | other | conditional | text-generation |
 | [stepfun-ai/Step-3.7-Flash-GGUF](https://huggingface.co/stepfun-ai/Step-3.7-Flash-GGUF) | ? | 23,545 | 170 | apache-2.0 | permissive | image-text-to-text |
 | [01-ai/Yi-6B-200K](https://huggingface.co/01-ai/Yi-6B-200K) | 6B | 23,012 | 172 | apache-2.0 | permissive | text-generation |
@@ -207,6 +207,54 @@ is a heuristic, not legal advice.
 | [stockmark/stockmark-13b-instruct](https://huggingface.co/stockmark/stockmark-13b-instruct) | ? | 91 | 10 | mit | permissive | text-generation |
 | [Rakuten/RakutenAI-2.0-8x7B-instruct](https://huggingface.co/Rakuten/RakutenAI-2.0-8x7B-instruct) | ? | 80 | 25 | apache-2.0 | permissive | ? |
 | [Rakuten/RakutenAI-2.0-8x7B](https://huggingface.co/Rakuten/RakutenAI-2.0-8x7B) | ? | 43 | 10 | apache-2.0 | permissive | ? |
+
+## Training and compute vendors
+
+These vendors provide training software, compute, data, or regional model
+work. None of them provides GPT-6 Astra weights. Verify current licenses,
+data-residency rules, and export-control constraints before contracting.
+
+| Vendor | Category |
+|---|---|
+| [NVIDIA NeMo](https://www.nvidia.com/en-us/ai-data-science/generative-ai/nemo-framework/) | Training framework |
+| [PyTorch](https://pytorch.org) | Training framework |
+| [JAX](https://jax.readthedocs.io) | Training framework |
+| [Megatron-LM](https://github.com/NVIDIA/Megatron-LM) | Training framework |
+| [DeepSpeed](https://www.deepspeed.ai) | Training framework |
+| [Ray Train](https://docs.ray.io/en/latest/train/train.html) | Training orchestration |
+| [Determined AI](https://www.determined.ai) | Training platform |
+| [Unsloth](https://unsloth.ai) | QLoRA |
+| [Axolotl](https://axolotl.ai) | Fine-tuning |
+| [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory) | Fine-tuning |
+| [Hugging Face TRL](https://huggingface.co/docs/trl) | Post-training |
+| [AWS SageMaker](https://aws.amazon.com/sagemaker/) | Managed training |
+| [Google Vertex AI](https://cloud.google.com/vertex-ai) | Managed training |
+| [Azure AI Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) | Managed training |
+| [NVIDIA DGX Cloud](https://www.nvidia.com/en-us/data-center/dgx-cloud/) | GPU compute |
+| [Lambda](https://lambda.ai) | GPU compute |
+| [CoreWeave](https://www.coreweave.com) | GPU compute |
+| [RunPod](https://www.runpod.io) | GPU compute |
+| [Modal](https://modal.com) | Serverless GPU |
+| [Together AI](https://www.together.ai) | Fine-tuning and inference |
+| [Fireworks AI](https://fireworks.ai) | Fine-tuning and inference |
+| [Databricks Mosaic AI](https://www.databricks.com/product/machine-learning) | Managed training |
+| [Scale AI](https://scale.com) | Data engine |
+| [Surge AI](https://www.surgehq.ai) | Data engine |
+| [Appen](https://www.appen.com) | Data engine |
+| [Labelbox](https://labelbox.com) | Data labeling |
+| [Snorkel AI](https://snorkel.ai) | Programmatic labeling |
+| [Alibaba Cloud PAI](https://www.alibabacloud.com/product/machine-learning) | China cloud training |
+| [Baidu AI Cloud](https://cloud.baidu.com) | China cloud training |
+| [Tencent Cloud TI](https://cloud.tencent.com/product/ti) | China cloud training |
+| [Huawei Cloud ModelArts](https://www.huaweicloud.com/product/modelarts.html) | China cloud training |
+| [Rakuten AI](https://rakuten.ai) | Japan model lab |
+| [Sakana AI](https://sakana.ai) | Japan model lab |
+| [LLM-jp](https://llm-jp.nii.ac.jp) | Japan model lab |
+| [Preferred Networks](https://www.preferred.jp) | Japan model lab |
+| [Fujitsu Kozuchi](https://www.fujitsu.com/global/services/ai/kozuchi/) | Japan AI platform |
+| [SB Intuitions](https://www.sbintuitions.co.jp) | Japan model lab |
+| [CyberAgent AI Lab](https://www.cyberagent.co.jp/en/technology/ai/) | Japan model lab |
+| [Abeja](https://www.abejainc.com) | Japan model lab |
 
 ## Humanoid and robotics sources
 
