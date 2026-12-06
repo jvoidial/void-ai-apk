@@ -35,6 +35,20 @@ python3 voidai-gpt/generate.py \
 This is a real training run, but the sample is tiny. It proves the pipeline, not
 model quality. Use a GPU and a large licensed corpus for a useful model.
 
+## Automated full build
+
+The full from-scratch build is automated:
+
+```bash
+python3 scripts/voidai_gpt_build.py --mode base --data /data/licensed-corpus
+```
+
+The GitHub Actions workflow `.github/workflows/build-voidai-gpt.yml` runs the
+same command on a self-hosted GPU runner and can upload the packaged model to
+Hugging Face. See [docs/VOIDAI_GPT_BUILD.md](../docs/VOIDAI_GPT_BUILD.md) for
+modes, data, artifacts, and the difference between this custom architecture and
+a TGI/vLLM-ready Transformers model.
+
 ## Hosted without a GPU
 
 A Cloudflare-hosted OpenAI-compatible endpoint is live:

@@ -1,5 +1,25 @@
 # Changelog
 
+## Automated full VOIDAI GPT build (post-1.8.30)
+
+This change was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Added `scripts/voidai_gpt_build.py` to prepare a corpus, train any
+  `voidai-gpt` config (`tiny` through `1b`), evaluate, sample, and package a
+  runnable model directory with `config.json`, tokenizer, weights, SHA-256, and
+  `serve.py`.
+- Added `.github/workflows/build-voidai-gpt.yml` for manual GPU builds with
+  optional Hugging Face upload.
+- Added `scripts/hf_publish.py` with a credential-free `--dry-run` mode.
+- Added `docs/VOIDAI_GPT_BUILD.md` with mode, data, runner, artifact, and
+  licensing guidance.
+- The from-scratch GPT remains a custom PyTorch architecture. Hugging Face can
+  store it and a custom Space can serve it, but TGI/vLLM Inference Endpoints
+  need the Astra QLoRA merged Transformers model.
+- Tests: 291 passed, 1 skipped.
+
+---
+
 ## Astra CLI, SDK, API, and Hugging Face hosting (post-1.8.30)
 
 This change was prepared by an AI agent (OpenHands) on behalf of jvoidial.

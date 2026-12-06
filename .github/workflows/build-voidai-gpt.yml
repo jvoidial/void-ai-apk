@@ -1,0 +1,107 @@
+name: Build VOIDAI GPT
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "tiny, small, base, medium, 1b, or auto"
+        required: true
+        default: auto
+        type: choice
+        options: [auto, tiny, small, base, medium, 1b]
+      runner:
+        description: "Runner label. Use ubuntu-latest for tiny, or a self-hosted GPU label."
+        required: true
+        default: ubuntu-latest
+        type: string
+      steps:
+        description: "Optional training steps. Empty uses the mode default."
+        required: false
+        default: ""
+        type: string
+      data:
+        description: "Optional licensed corpus file or directory for --data."
+        required: false
+        default: ""
+        type: string
+      upload_hf:
+        description: "Upload the model directory to the Hugging Face Hub."
+        required: true
+        default: false
+        type: boolean
+      hf_repo:
+        description: "Hugging Face repo id, for example your-org/voidai-gpt-base."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-voidai-gpt
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ inputs.mode }}" = "tiny" ] || [ "${{ inputs.runner }}" = "ubuntu-latest" ]; then
+            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          else
+            python -m pip install -r voidai-gpt/requirements.txt
+          fi
+          python -m pip install numpy
+
+      - name: Build VOIDAI GPT
+        env:
+          MODE: ${{ inputs.mode }}
+          STEPS: ${{ inputs.steps }}
+          DATA: ${{ inputs.data }}
+        run: |
+          args=(--mode "$MODE" --out-dir dist/voidai-gpt-build)
+          if [ -n "$STEPS" ]; then args+=(--steps "$STEPS"); fi
+          if [ -n "$DATA" ]; then args+=(--data "$DATA"); fi
+          python scripts/voidai_gpt_build.py "${args[@]}"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voidai-gpt-build
+          path: dist/voidai-gpt-build
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Install Hugging Face client
+        if: ${{ inputs.upload_hf }}
+        run: python -m pip install huggingface_hub
+
+      - name: Publish to Hugging Face
+        if: ${{ inputs.upload_hf }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: ${{ inputs.hf_repo }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is not configured."
+            exit 1
+          fi
+          if [ -z "$HF_REPO" ]; then
+            echo "::error::hf_repo input is required when upload_hf is true."
+            exit 1
+          fi
+          MODEL_DIR="$(cat dist/voidai-gpt-build/model-dir.txt)"
+          python scripts/hf_publish.py \
+            --model-dir "$MODEL_DIR" \
+            --repo-id "$HF_REPO" \
+            --message "VOIDAI GPT build ${{ github.run_id }}"
