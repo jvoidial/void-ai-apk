@@ -306,7 +306,11 @@ POST /v1/chat/completions
 
 It runs OpenAI's open-weight `gpt-oss-20b` with the VOIDAI Astra prompt. No GPU
 and no extra server are required. Chat requires the same `X-VOID-KEY` or
-`Authorization: Bearer` key as the app.
+`Authorization: Bearer` key as the app. Pass an optional `mode` matching any of
+the 11 app modes; `GET /capabilities` lists the supported modes and aliases.
+When Workers AI is unavailable, the Worker falls back to the main mode-aware
+Worker and forwards the caller's Supabase `Authorization` header so user memory
+still works.
 
 ```bash
 curl -s https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completions \
@@ -318,6 +322,8 @@ curl -s https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completion
 Deployment, quota switching, custom-checkpoint hosting, and the Supabase/GitHub
 split are documented in
 [`cloudflare-worker/VOIDAI_GPT_HOSTING.md`](cloudflare-worker/VOIDAI_GPT_HOSTING.md).
+For a direct deploy, run `./scripts/deploy_gpt_worker.sh`; the ready-to-copy
+GitHub Actions workflow is `scripts/deploy-gpt.workflow.yml`.
 
 ### Live fire test
 
