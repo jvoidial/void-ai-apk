@@ -61,7 +61,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.26';
+const WORKER_VERSION = '3.8.27';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -1033,6 +1033,12 @@ async function callGroqAuto(env, messages, model, opts) {
       if (gem && gem.ok && extractContent(gem)) return gem;
     } catch (e) {}
   }
+  if (Date.now() < fallbackOpts.deadline && (!env || env.POLLINATIONS_FALLBACK !== 'off')) {
+    try {
+      var poll = await callPollinationsText(fallbackMessages, env, fallbackOpts);
+      if (poll && poll.ok && extractContent(poll)) return poll;
+    } catch (e) {}
+  }
   if (env.AI && Date.now() < deadline) {
     try {
       var wa = await callWorkersText(fallbackMessages, env, fallbackOpts);
@@ -1074,7 +1080,7 @@ async function probeWorkersModels(env) {
 
 async function probeProviders(env) {
   const messages = [{ role: 'user', content: 'Reply with exactly PROVIDER_OK' }];
-  const out = { groq: null, openrouter: null, workers_ai: null };
+  const out = { groq: null, openrouter: null, pollinations: null, workers_ai: null };
   try {
     const r = await callModelGeneric('openai/gpt-oss-20b', messages, env, {
       maxTokens: 16, deadline: Date.now() + 8000, providerTimeoutMs: 7000
@@ -1090,6 +1096,14 @@ async function probeProviders(env) {
       model: (r && r.model) || 'nvidia/nemotron-3.5-lightning:free',
       error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 220) : '' };
   } catch (e) { out.openrouter = { ok: false, status: 0, error: String(e).slice(0, 220) }; }
+  try {
+    const r = await callPollinationsText(messages, env, {
+      maxTokens: 16, deadline: Date.now() + 10000, providerTimeoutMs: 9000
+    });
+    out.pollinations = { ok: !!(r && r.ok), status: r ? r.status : 0,
+      model: (r && r.model) || 'openai',
+      error: r && !r.ok ? redactSecrets(briefProviderError(r.text, r.status), env).slice(0, 220) : '' };
+  } catch (e) { out.pollinations = { ok: false, status: 0, error: String(e).slice(0, 220) }; }
   try {
     const r = await callWorkersText(messages, env, { maxTokens: 16, deadline: Date.now() + 10000 });
     out.workers_ai = { ok: !!(r && r.ok), status: r ? r.status : 0,
@@ -1262,6 +1276,7 @@ function providerFallbacks(env) {
   if (env && env.OPENROUTER_API_KEY) out.push('openrouter');
   if (env && env.GEMINI_API_KEY) out.push('gemini');
   if (env && env.AI) out.push('workers-ai');
+  if (!env || env.POLLINATIONS_FALLBACK !== 'off') out.push('pollinations');
   return out;
 }
 
@@ -3433,13 +3448,71 @@ function wantsSelfModel(text) {
   return selfRef && topic;
 }
 
+function localSmallTalkAnswer(userText) {
+  const t = String(userText || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (/\b(how are you|how's it going|how are things|how do you feel)\b/.test(t)) {
+    return 'I’m running steady. PHB state and memory are intact. What are you working on?';
+  }
+  if (/^(hi|hey|hello|yo|hiya|good (morning|afternoon|evening))\b/.test(t)) {
+    return 'Hey. I’m here. What do you want to work on?';
+  }
+  if (/^(thanks|thank you|cheers|nice|great|cool)\b/.test(t)) {
+    return 'Anytime.';
+  }
+  if (/^(bye|goodbye|see you|good night|goodnight)\b/.test(t)) {
+    return 'See you.';
+  }
+  if (/\b(who (built|made|created) you|who is your (builder|creator))\b/.test(t)) {
+    return 'I’m VOIDAI, built by Jacob.';
+  }
+  if (/\b(what model|which model|what llm|which llm)\b/.test(t)) {
+    return 'Local symbolic mode right now. The upstream model is offline; the Worker will route to it again when the quota resets.';
+  }
+  if (/\b(tell me a joke|make me laugh|a joke)\b/.test(t)) {
+    return 'Why did the neural net go to therapy? Too many unresolved layers.';
+  }
+  if (/\b(what(?:'s| is) your name|who are you|what are you)\b/.test(t)) {
+    return 'I’m Alice, VOIDAI’s voice and continuity layer. PHB state, memory, and local tools are running; the upstream model is offline right now.';
+  }
+  if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
+    return [
+      '**VOIDAI local mode**',
+      '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+      '- PHB state, continuity, conversation history, `/brain`, `/vortex`, and `/capabilities`.',
+      '- Local tools: time/date, simple math, features, and self-model answers.',
+      '- The upstream model is offline right now; retry later for a fresh model answer.'
+    ].join('\n');
+  }
+  if (/\b(what(?:'s| is)? the (?:time|date)|current (?:utc\s+|gmt\s+)?time|what time is it|today'?s date)\b/.test(t)) {
+    return 'Current UTC time: ' + new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC.';
+  }
+  const math = t.match(/^(?:what is\s+|calculate\s+)?(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)\s*\??$/i);
+  if (math) {
+    const a = Number(math[1]), b = Number(math[3]);
+    const op = math[2].replace(/[x×]/, '*').replace('÷', '/');
+    let value = null;
+    if (op === '+') value = a + b;
+    else if (op === '-') value = a - b;
+    else if (op === '*') value = a * b;
+    else if (op === '/' && b !== 0) value = a / b;
+    if (value != null && isFinite(value)) {
+      return '**' + math[1] + ' ' + math[2] + ' ' + math[3] + ' = ' + (Math.round(value * 1e10) / 1e10) + '**';
+    }
+  }
+  return '';
+}
+
 function localChatFallbackResult(userText, mode, prior, state, resonance) {
   var retryAfter = Number((prior && prior.retryAfter) || 0);
   var retryLine = retryAfter > 0
     ? 'The provider asked me to retry in about ' + Math.ceil(retryAfter) + ' seconds.'
     : 'The provider quota is exhausted for now; retry in a few minutes.';
   var answer;
-  if (wantsSelfModel(userText)) {
+  var smallTalk = localSmallTalkAnswer(userText);
+  if (smallTalk) {
+    answer = smallTalk;
+  } else if (wantsSelfModel(userText)) {
     answer = selfModelAnswer(state || defaultMindState(), resonance || BRAIN.resonance());
   } else if (mode === 'predict') {
     return localForecastResult(userText);
@@ -3717,12 +3790,61 @@ async function callOpenRouter(messages, env, model, opts) {
     text: '{"error":{"message":"openrouter unavailable"}}' };
 }
 
+async function callPollinationsText(messages, env, opts) {
+  opts = opts || {};
+  const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) {
+    return { ok: false, status: 504, provider: 'pollinations', model: 'openai',
+      text: JSON.stringify({ error: { message: 'pollinations deadline exceeded' } }) };
+  }
+  const body = JSON.stringify({
+    model: (env && env.POLLINATIONS_TEXT_MODEL) || 'openai',
+    messages: messages,
+    max_tokens: Math.min(Number(opts.maxTokens) || 1024, 2048),
+    temperature: opts.temperature != null ? opts.temperature : 0.5
+  });
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (env && env.POLLINATIONS_API_KEY) headers.Authorization = 'Bearer ' + env.POLLINATIONS_API_KEY;
+    const res = await fetchWithTimeout('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: headers,
+      body: body
+    }, Math.min(opts.providerTimeoutMs || 15000, remaining));
+    const raw = await res.text();
+    if (!res.ok || !raw.trim()) {
+      return { ok: false, status: res.status || 502, provider: 'pollinations', model: 'openai',
+        text: JSON.stringify({ error: { message: briefProviderError(raw, res.status) } }) };
+    }
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) {}
+    const text = data && data.choices && data.choices[0] && data.choices[0].message &&
+      data.choices[0].message.content;
+    if (!text || !String(text).trim()) {
+      return { ok: false, status: 502, provider: 'pollinations', model: 'openai',
+        text: JSON.stringify({ error: { message: 'empty pollinations response' } }) };
+    }
+    return { ok: true, status: 200, provider: 'pollinations',
+      model: (data && data.model) || 'openai', text: raw };
+  } catch (e) {
+    const timedOut = e && e.name === 'AbortError';
+    return { ok: false, status: timedOut ? 504 : 0, provider: 'pollinations', model: 'openai',
+      text: JSON.stringify({ error: { message: timedOut ? 'pollinations timeout' : redactSecrets(e.message || 'pollinations error', env) } }) };
+  }
+}
+
 async function callOpenRouterFallback(messages, env, opts) {
   if (!env.OPENROUTER_API_KEY) return null;
   const models = [
     env.OPENROUTER_FALLBACK_MODEL || 'nvidia/nemotron-3.5-lightning:free',
-    'openai/gpt-oss-120b',
-    env.OPENROUTER_ULTRA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free'
+    env.OPENROUTER_ULTRA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'google/gemma-4-31b-it:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'baidu/ernie-5.5-flash-preview:free',
+    'particle-ai/particle-1:free',
+    'scaledown/toolcall:free'
   ];
   const seen = {};
   for (const model of models) {

@@ -3,6 +3,36 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.25 — VOIDAI 1.8.25
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.25 makes both VOIDAI and VOIDAI BOT usable when the main model quota is exhausted.
+
+What changed:
+- Added a last-resort text fallback through Pollinations (`text.pollinations.ai/openai`). It is only called after Groq, OpenRouter, Gemini, and Workers AI fail.
+- Expanded the OpenRouter free-model rotation (Gemma 4, Nemotron Super, Ernie 5.5 Flash, Particle, ScaleDown).
+- Local mode now answers greetings, “how are you”, thanks, goodbyes, identity, builder/creator, model questions, UTC time/date, simple math, a clean joke, and the local capability list.
+- Local mode keeps the honest boundary: PHB state is symbolic, not consciousness, and it says when the upstream model is offline.
+- `POLLINATIONS_API_KEY` is optional for higher Pollinations limits. Set `POLLINATIONS_FALLBACK=off` to disable the last-resort provider entirely.
+- Worker 3.8.27.
+
+Privacy note: Pollinations is a third-party public service. Prompts reach it only when every configured provider fails. If you do not want that, set `POLLINATIONS_FALLBACK=off` in the Worker.
+
+Verified:
+- Live chat on Groq returned a fresh answer for “hi how are you”.
+- `/diagnose/providers` now probes Pollinations alongside Groq, OpenRouter, and Workers AI.
+- Local small-talk, time, math, and capability answers tested directly.
+- Tests: 245 passed, 1 skipped.
+
+Both Android packages (`com.voidai.app`, `com.voidai.bot`) and both iOS bundles (`com.voidai.app`, `com.voidai.bot`) are rebuilt from the same shared UI.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.25)
+
+---
+
 ## v1.8.24 — VOIDAI 1.8.24
 
 Published: 2026-12-06

@@ -945,6 +945,17 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
         self.assertIn("body = JSON.stringify({", app)
 
+    def test_worker_has_pollinations_last_resort_and_local_small_talk(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("async function callPollinationsText(", worker)
+        self.assertIn("https://text.pollinations.ai/openai", worker)
+        self.assertIn("POLLINATIONS_API_KEY", worker)
+        self.assertIn("out.push('pollinations')", worker)
+        self.assertIn("function localSmallTalkAnswer(", worker)
+        self.assertIn("I’m running steady.", worker)
+        self.assertIn("const math = t.match(", worker)
+
     def test_worker_answers_self_model_questions_deterministically(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
