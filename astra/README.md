@@ -88,6 +88,23 @@ docker compose -f astra/docker-compose.yml up
 
 The served model name is `voidai-astra` on port 8000.
 
+## Host full weights on Hugging Face
+
+Cloudflare Workers AI cannot host an arbitrary full checkpoint. Upload the
+merged model to a private Hugging Face repository, create an Inference Endpoint
+with TGI or vLLM, then point VOIDAI at it:
+
+```bash
+export VOIDAI_ASTRA_URL="https://YOUR-ENDPOINT.endpoints.huggingface.cloud"
+export VOIDAI_ASTRA_MODEL="voidai-astra"
+export VOIDAI_ASTRA_KEY="$HF_TOKEN"
+voidai astra doctor
+```
+
+The SDK detects Hugging Face and vLLM URLs and uses their OpenAI-compatible
+`/v1/chat/completions` route. See `docs/ASTRA.md` for the full path, CLI, SDK,
+and API examples.
+
 ## Wire it into VOIDAI
 
 Set these Worker secrets:

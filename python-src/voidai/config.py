@@ -16,6 +16,8 @@ APP_NAME = "voidai"
 DEFAULT_MODEL = "gpt-4o-mini"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_ASTRA_URL = "https://voidai-gpt.jacoboliverrevellangel.workers.dev"
+DEFAULT_ASTRA_MODEL = "voidai-gpt"
 
 _SAFE_USER = re.compile(r"[^A-Za-z0-9._-]+")
 _SAFE_KIND = re.compile(r"[^a-z0-9_-]+")
@@ -35,6 +37,7 @@ _SECRET_ENV_NAMES = (
     "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY",
     "VOIDAI_SERVER_TOKEN", "VOIDAI_BACKEND_TOKEN", "VOIDAI_TOKEN",
     "VOIDAI_API_KEY", "VOIDAI_WORKER_KEY", "VOIDAI_SUPABASE_TOKEN",
+    "VOIDAI_ASTRA_KEY", "ASTRA_KEY",
     "VOIDAI_STT_TOKEN", "PHB_API_TOKEN", "GITHUB_TOKEN", "CF_SOURCE_TOKEN",
     "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "HF_TOKEN",
     "REPLICATE_API_TOKEN", "DEEPSEEK_API_KEY", "MISTRAL_API_KEY",
@@ -102,6 +105,37 @@ def worker_key() -> str:
 
 def supabase_token() -> str:
     return config_value("supabase_token", "VOIDAI_SUPABASE_TOKEN")
+
+
+def astra_url() -> str:
+    """Resolve the Astra Worker URL, falling back to the live deployment."""
+    explicit = config_value("astra_url", "VOIDAI_ASTRA_URL", "ASTRA_URL", default="")
+    return (explicit or worker_url() or DEFAULT_ASTRA_URL).rstrip("/")
+
+
+def _is_huggingface_url(url: str) -> bool:
+    host = str(url or "").split("://", 1)[-1].split("/", 1)[0].lower()
+    return "huggingface" in host or host.endswith(".hf.space")
+
+
+def astra_key() -> str:
+    value = config_value("astra_key", "VOIDAI_ASTRA_KEY", "ASTRA_KEY", default="")
+    if value:
+        return value
+    if _is_huggingface_url(astra_url()):
+        return os.environ.get("HF_TOKEN", "")
+    return ""
+
+
+def astra_model() -> str:
+    explicit = config_value(
+        "astra_model", "VOIDAI_ASTRA_MODEL", "ASTRA_MODEL", default="",
+    )
+    if explicit:
+        return explicit
+    if _is_huggingface_url(astra_url()):
+        return "voidai-astra"
+    return DEFAULT_ASTRA_MODEL
 
 
 def redact_data(value):

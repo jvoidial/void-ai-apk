@@ -32,6 +32,7 @@ WORKERS_AI_CHAT_MODELS = (
     "@cf/meta/llama-3.1-8b-instruct",
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 )
+ASTRA_MODELS = ("voidai-astra", "voidai-gpt")
 
 
 def catalog():
@@ -51,5 +52,11 @@ def catalog():
                 "workers_ai": list(WORKERS_AI_VISION_MODELS),
             },
             "workers_ai_chat": list(WORKERS_AI_CHAT_MODELS),
+            "astra": list(ASTRA_MODELS),
+        },
+        "astra": {
+            "models": list(ASTRA_MODELS),
+            "worker": "voidai-gpt",
+            "full_weights": "Hugging Face Inference Endpoint or vLLM",
         },
     }

@@ -178,9 +178,9 @@ def _build_parser():
     parser = argparse.ArgumentParser(
         prog="voidai",
         description="VOIDAI CLI - GPT chat with the PHB human-agent basis.",
-        epilog="Command groups: init, info, doctor, config, auth, gen, chat, health, "
-               "capabilities, diagnose, api, conversations, protein, image, vision, "
-               "deploy, serve. Run `voidai help` for details.",
+        epilog="Command groups: init, info, doctor, config, auth, gen, chat, bot, "
+               "astra, health, capabilities, diagnose, api, conversations, protein, "
+               "image, vision, deploy, serve. Run `voidai help` for details.",
     )
     parser.add_argument("prompt", nargs="*", help="prompt for a one-shot answer")
     parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")

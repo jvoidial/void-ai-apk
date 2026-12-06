@@ -6,13 +6,14 @@ The client mirrors the resource style of modern deployment SDKs: ``client.chat``
 """
 
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import __version__, config, netsec
+from . import __version__, astra, config, netsec
 from .llm import (
     RETRYABLE_STATUS, _chat_payload, _content_text, _retry_after_seconds,
     _retry_delay, fit_messages,
@@ -189,6 +190,50 @@ class VisionResource(_Resource):
         )
 
 
+class AstraResource(_Resource):
+    """Astra-specific helpers for Worker and Hugging Face endpoints."""
+
+    def status(self, timeout=None):
+        if self._client.protocol != "worker":
+            return {
+                "status": "ok",
+                "model": self._client.model,
+                "base_url": config.redact(self._client.base_url),
+                "protocol": "openai",
+                "key_set": bool(self._client.api_key),
+            }
+        return self._client.health(timeout=timeout)
+
+    def capabilities(self, timeout=None):
+        if self._client.protocol != "worker":
+            from .phb import MODES
+            return {
+                "model": self._client.model,
+                "persona": "VOIDAI Astra",
+                "modes": sorted(MODES),
+                "protocol": "openai",
+            }
+        return self._client.worker.capabilities(timeout=timeout)
+
+    def models(self, timeout=None):
+        if self._client.protocol != "worker":
+            return {
+                "object": "list",
+                "data": [{"id": self._client.model, "object": "model", "owned_by": "voidai"}],
+            }
+        return self._client.request("/v1/models", timeout=timeout)
+
+    def chat(self, messages, mode="companion", user_id=None, **kwargs):
+        if self._client.protocol != "worker":
+            if isinstance(messages, str):
+                messages = [{"role": "user", "content": messages}]
+            messages = list(messages)
+            if not any(item.get("role") == "system" for item in messages):
+                messages.insert(0, {"role": "system", "content": astra.system_prompt(mode)})
+            return self._client.chat(messages, **kwargs)
+        return self._client.chat(messages, mode=mode, user_id=user_id, **kwargs)
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -266,6 +311,41 @@ class VoidAIClient:
         self.images = ImagesResource(self)
         self.vision = VisionResource(self)
         self.worker = WorkerResource(self)
+        self.astra = AstraResource(self)
+        self.astra_profile = False
+
+    @classmethod
+    def from_astra(cls, **overrides):
+        """Build a client for a Worker or Hugging Face-hosted Astra model."""
+        overrides.pop("protocol", None)
+        base_url = (overrides.pop("base_url", None) or config.astra_url()).rstrip("/")
+        host = (urllib.parse.urlparse(base_url).hostname or "").lower()
+        protocol = "worker" if host.endswith(".workers.dev") else "openai"
+        if protocol == "openai" and not (
+            base_url.rstrip("/").endswith("/v1")
+            or base_url.rstrip("/").endswith("/chat/completions")
+        ):
+            base_url = base_url.rstrip("/") + "/v1"
+        gate_key = overrides.pop("gate_key", None)
+        if gate_key is None and protocol == "worker":
+            gate_key = config.astra_key() or config.worker_key()
+        api_key = overrides.pop("api_key", None)
+        if api_key is None:
+            if protocol == "openai":
+                api_key = config.astra_key() or os.environ.get("HF_TOKEN", "") or config.api_key()
+            else:
+                api_key = config.supabase_token()
+        model = overrides.pop("model", None) or config.astra_model()
+        client = cls(
+            base_url=base_url,
+            gate_key=gate_key or None,
+            api_key=api_key or None,
+            model=model,
+            protocol=protocol,
+            **overrides,
+        )
+        client.astra_profile = True
+        return client
 
     @classmethod
     def from_config(cls, **overrides):

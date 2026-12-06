@@ -443,6 +443,15 @@ def _inline_attachments(text):
 
 
 def _client(args):
+    if getattr(args, "astra", False):
+        return VoidAIClient.from_astra(
+            base_url=getattr(args, "worker_url", None) or None,
+            gate_key=getattr(args, "gate_key", None) or None,
+            api_key=getattr(args, "supabase_token", None) or None,
+            model=getattr(args, "model", None) or None,
+            timeout=getattr(args, "timeout", 60),
+            max_retries=getattr(args, "retries", 1),
+        )
     worker = getattr(args, "worker_url", None) or config.worker_url()
     if worker:
         return VoidAIClient(
@@ -930,6 +939,8 @@ def _build_parser():
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--retries", type=int, default=1)
+    parser.add_argument("--astra", action="store_true",
+                        help="use the dedicated VOIDAI Astra Worker")
     parser.add_argument("--worker-url", default=None)
     parser.add_argument("--gate-key", default=None)
     parser.add_argument("--supabase-token", default=None)

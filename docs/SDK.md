@@ -10,8 +10,8 @@ two protocols:
   Worker-only `mode` and `user_id` fields are omitted on this path.
 
 The SDK uses resource namespaces similar to modern deployment SDKs. The
-transport is shared; `chat`, `worker`, `conversations`, `protein`, `images`, and
-`vision` are thin resources over it.
+transport is shared; `chat`, `astra`, `worker`, `conversations`, `protein`,
+`images`, and `vision` are thin resources over it.
 
 ## Install
 
@@ -73,6 +73,11 @@ one.
 client.chat("hello")                 # callable shorthand
 client.chat.create("hello", mode="deep")
 
+client.astra.status()
+client.astra.capabilities()
+client.astra.models()
+client.astra.chat("hello", mode="companion")
+
 client.worker.health()
 client.worker.capabilities()
 client.worker.diagnose()
@@ -110,6 +115,27 @@ caps each message at 60k characters and the whole conversation at 180k
 characters, keeps the system prompt and newest turn, and clips one oversized
 turn from the middle. Empty chat responses are retried once and then raised
 with the real HTTP status in the error.
+
+## Astra example
+
+```python
+from voidai import VoidAIClient
+
+# Cloudflare Worker: https://...workers.dev
+worker = VoidAIClient.from_astra()
+print(worker.astra.status())
+
+# Hugging Face Inference Endpoint or vLLM: custom full weights
+hosted = VoidAIClient.from_astra(
+    base_url="https://YOUR-ENDPOINT.endpoints.huggingface.cloud",
+    model="voidai-astra",
+)
+print(hosted.astra.chat("Who are you?", mode="companion").text)
+```
+
+`from_astra()` uses Worker protocol for `*.workers.dev` and OpenAI-compatible
+protocol for Hugging Face or vLLM. On the OpenAI path it injects the Astra
+system prompt and the selected mode. See [ASTRA.md](ASTRA.md).
 
 ## OpenAI-compatible example
 

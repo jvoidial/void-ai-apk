@@ -9,7 +9,11 @@ Endpoints:
     GET  /api/agents
     GET  /api/memory?user=<id>
     GET  /api/history?user=<id>
+    GET  /api/astra/status
+    GET  /v1/models
     POST /api/chat      {"message", "user_id"?, "session_id"?, "mode"?, "history"?}
+    POST /api/astra/chat {"message" or "messages", "mode"?}
+    POST /v1/chat/completions  OpenAI-compatible chat
     POST /api/tool      {"tool_name", "args"?}
     GET  /web/<path>    static files from VOIDAI_WEB_DIR (optional)
 """
@@ -19,14 +23,17 @@ import json
 import os
 import subprocess
 import sys
+import time
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import chat, config, phb
+from . import astra, chat, config, phb
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
+from .sdk import VoidAIClient, VoidAIError
 
 PKG_DIR = Path(__file__).resolve().parent
 AGENTS_DIR = Path(os.environ.get("VOIDAI_AGENTS_DIR") or (PKG_DIR / "agents"))
@@ -53,7 +60,14 @@ def safe_base_url(value):
         return None
     if host in LOOPBACK_HOSTS or host.endswith(".local"):
         return str(value).rstrip("/")
-    if parsed.scheme == "https" and host in ALLOWED_LLM_HOSTS:
+    allowed = set(ALLOWED_LLM_HOSTS)
+    try:
+        astra_host = (urlparse(config.astra_url()).hostname or "").lower()
+        if astra_host:
+            allowed.add(astra_host)
+    except ValueError:
+        pass
+    if parsed.scheme == "https" and host in allowed:
         return str(value).rstrip("/")
     return None
 
@@ -98,6 +112,66 @@ def run_tool(name, args=None):
         return json.loads(proc.stdout or "{}")
     except ValueError:
         return {"error": "tool returned non-JSON", "stdout": config.redact((proc.stdout or "")[:500])}
+
+
+def _openai_response(model, text, mode, provider):
+    return {
+        "id": "chatcmpl-" + uuid.uuid4().hex[:24],
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": model,
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": text},
+            "finish_reason": "stop",
+        }],
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+        "voidai": {
+            "persona": "VOIDAI Astra",
+            "mode": mode,
+            "provider": provider,
+        },
+    }
+
+
+def _chat_messages(body):
+    messages = body.get("messages")
+    if messages is None:
+        message = body.get("message") or body.get("prompt")
+        if isinstance(message, str) and message.strip():
+            messages = [{"role": "user", "content": message}]
+    if not isinstance(messages, list) or not messages:
+        raise ValueError("messages is required")
+    cleaned = []
+    for item in messages:
+        if not isinstance(item, dict):
+            raise ValueError("each message must be an object")
+        role = item.get("role")
+        if role not in ("system", "user", "assistant"):
+            raise ValueError("invalid role: %r" % (role,))
+        content = item.get("content")
+        if content is None:
+            continue
+        if isinstance(content, list):
+            content = " ".join(
+                str(part.get("text", "")) for part in content if isinstance(part, dict)
+            )
+        if str(content).strip():
+            cleaned.append({"role": role, "content": str(content)})
+    if not cleaned:
+        raise ValueError("messages contained no content")
+    return cleaned
+
+
+def _models_payload():
+    ids = ["voidai-astra", "voidai-gpt", config.astra_model(), config.model()]
+    seen = set()
+    data = []
+    for model in ids:
+        if model and model not in seen:
+            seen.add(model)
+            data.append({"id": model, "object": "model", "owned_by": "voidai"})
+    return {"object": "list", "data": data}
 
 
 def _safe_child(base, relative):
@@ -226,6 +300,20 @@ class VoidAIHandler(BaseHTTPRequestHandler):
                 "llm": client.describe(),
                 "modes": sorted(phb.MODES),
             })
+        if parsed.path == "/v1/models":
+            return self._send(200, _models_payload())
+        if parsed.path == "/api/astra/status":
+            try:
+                client = VoidAIClient.from_astra()
+                health = client.astra.status()
+            except (VoidAIError, ValueError) as exc:
+                return self._send(502, {"error": config.redact(str(exc))})
+            return self._send(200, {
+                "ok": True,
+                "astra": astra.describe(),
+                "protocol": client.protocol,
+                "health": health,
+            })
         if parsed.path == "/api/agents":
             return self._send(200, {"agents": load_agents()})
         if parsed.path == "/api/memory":
@@ -275,10 +363,75 @@ class VoidAIHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/chat":
             return self._chat(body)
+        if parsed.path == "/v1/chat/completions":
+            return self._openai_chat(body)
+        if parsed.path == "/api/astra/chat":
+            return self._astra_chat(body)
         if parsed.path == "/api/tool":
             name = body.get("tool_name") or body.get("tool")
             return self._send(200, {"tool": name, "result": run_tool(name, body.get("args") or body.get("input"))})
         return self._send(404, {"error": "not found"})
+
+    def _openai_chat(self, body):
+        if body.get("stream"):
+            return self._send(400, {"error": "streaming is not supported"})
+        try:
+            messages = _chat_messages(body)
+            mode = phb.normalize_mode(body.get("mode") or "fast")
+            max_tokens = max(1, min(8192, int(body.get("max_tokens") or body.get("max_completion_tokens") or 1024)))
+            temperature = max(0.0, min(2.0, float(body.get("temperature", 0.6))))
+        except (TypeError, ValueError) as exc:
+            return self._send(400, {"error": str(exc)})
+        model = body.get("model") or config.model()
+        if not isinstance(model, str):
+            return self._send(400, {"error": "model must be a string"})
+        base_value = body.get("base_url")
+        base = safe_base_url(base_value) if base_value else None
+        if base_value and not base:
+            return self._send(400, {"error": "base_url not allowed"})
+        try:
+            if astra.is_astra_model(model) and not base:
+                client = VoidAIClient.from_astra()
+                result = client.astra.chat(
+                    messages, mode=mode, user_id=self._user(body),
+                    max_tokens=max_tokens, temperature=temperature,
+                )
+                text = result.text
+                model = result.model or model
+                provider = "voidai-astra-worker" if client.protocol == "worker" else "huggingface-openai"
+            else:
+                client = self._client(body, model=model)
+                prepared = messages
+                if astra.is_astra_model(model) and not any(
+                    item.get("role") == "system" for item in messages
+                ):
+                    prepared = [{"role": "system", "content": astra.system_prompt(mode)}] + messages
+                text = client.chat(prepared, max_tokens=max_tokens, temperature=temperature)
+                provider = "openai-compatible"
+        except (VoidAIError, LLMError) as exc:
+            return self._send(502, {"error": config.redact(str(exc))})
+        except ValueError as exc:
+            return self._send(400, {"error": config.redact(str(exc))})
+        return self._send(200, _openai_response(model, text, mode, provider))
+
+    def _astra_chat(self, body):
+        try:
+            messages = _chat_messages(body)
+            mode = phb.normalize_mode(body.get("mode") or "companion")
+        except ValueError as exc:
+            return self._send(400, {"error": str(exc)})
+        try:
+            result = VoidAIClient.from_astra().astra.chat(
+                messages, mode=mode, user_id=self._user(body),
+            )
+        except (VoidAIError, ValueError) as exc:
+            return self._send(502, {"error": config.redact(str(exc))})
+        return self._send(200, {
+            "response": config.redact(result.text),
+            "mode": result.mode or mode,
+            "model": result.model,
+            "sources": config.redact_data(result.sources),
+        })
 
     def _chat(self, body):
         message = body.get("message") or body.get("prompt")

@@ -1,5 +1,26 @@
 # Changelog
 
+## Astra CLI, SDK, API, and Hugging Face hosting (post-1.8.30)
+
+This change was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Added `voidai astra` with `status`, `capabilities`, `models`, `doctor`,
+  `chat`, and `serve` commands.
+- Added `VoidAIClient.from_astra()` and `client.astra` to the SDK. It selects
+  Worker protocol for `*.workers.dev` and OpenAI-compatible protocol for
+  Hugging Face Inference Endpoints and vLLM.
+- Added `voidai-bot --astra`.
+- Added `GET /v1/models`, `POST /v1/chat/completions`, `GET /api/astra/status`,
+  and `POST /api/astra/chat` to the local API.
+- Added `docs/ASTRA.md` with the Hugging Face full-weight hosting path.
+- Cloudflare Workers AI still cannot host arbitrary full checkpoints; the
+  Worker remains a routing and prompt layer.
+- Supabase URLs, Cloudflare bindings, Worker keys, PHB persona, all 11 modes,
+  and the UI are unchanged.
+- Tests: 283 passed, 1 skipped.
+
+---
+
 ## v1.8.30 — mode-aware VOIDAI GPT Worker and security cleanup
 
 Published: 2026-12-06

@@ -14,14 +14,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, config, netsec, phb, pqc, quantum
+from . import __version__, astra, config, netsec, phb, pqc, quantum
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT_FILE = "voidai.json"
-CONFIG_KEYS = {"model", "mode", "user", "worker_url", "gate_key", "supabase_token"}
+CONFIG_KEYS = {
+    "model", "mode", "user", "worker_url", "gate_key", "supabase_token",
+    "astra_url", "astra_key", "astra_model",
+}
 
 HELP = """VOIDAI CLI
 
@@ -42,6 +45,7 @@ Project:
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
   bot [prompt]                      persistent research bot with source output
+  astra [status|chat|serve|doctor]  VOIDAI Astra profile, chat, and local API
   health                            GET /health
   capabilities                      GET /capabilities
   diagnose                          GET /diagnose
@@ -153,6 +157,7 @@ def cmd_models(argv):
         "PRIMARY: " + data["routing"]["primary"] + " via Groq",
         "FALLBACKS: " + ", ".join(data["routing"]["fallbacks"]),
         "CONSENSUS: " + ", ".join(data["routing"]["consensus"]),
+        "ASTRA: " + ", ".join(data["astra"]["models"]) + " (" + data["astra"]["full_weights"] + ")",
         "VISION: Groq -> OpenRouter -> Gemini -> Workers AI",
     ])
     _emit(args, data, text)
@@ -222,6 +227,164 @@ def cmd_vortex(argv):
         return _fail(args, exc, 3)
     _emit(args, config.redact_data(data))
     return 0
+
+
+def _astra_client(args):
+    overrides = {}
+    if getattr(args, "worker_url", None):
+        overrides["base_url"] = args.worker_url
+    if getattr(args, "gate_key", None):
+        overrides["gate_key"] = args.gate_key
+    if getattr(args, "supabase_token", None):
+        overrides["api_key"] = args.supabase_token
+    if getattr(args, "model", None):
+        overrides["model"] = args.model
+    return VoidAIClient.from_astra(**overrides)
+
+
+def _astra_text(health):
+    modes = health.get("modes") if isinstance(health, dict) else None
+    mode_text = ", ".join(modes) if isinstance(modes, list) else "unknown"
+    return "\n".join([
+        "VOIDAI Astra",
+        "url: %s" % config.redact(config.astra_url()),
+        "model: %s" % config.astra_model(),
+        "status: %s" % (health.get("status") if isinstance(health, dict) else "unknown"),
+        "version: %s" % (health.get("version") if isinstance(health, dict) else "unknown"),
+        "base: %s" % (health.get("base_model") if isinstance(health, dict) else "unknown"),
+        "modes: %s" % mode_text,
+        "key: %s" % ("set" if (config.astra_key() or config.worker_key()) else "unset"),
+    ])
+
+
+def _astra_repl(args, user, mode, client):
+    history = []
+    print("VOIDAI Astra - user=%s mode=%s model=%s" % (user, mode, client.model))
+    print("Type @help for commands, @quit to exit.")
+    while True:
+        try:
+            line = input("astra@%s> " % mode)
+        except EOFError:
+            print()
+            break
+        except KeyboardInterrupt:
+            print()
+            continue
+        text = line.strip()
+        if not text:
+            continue
+        if text in ("@quit", "@exit"):
+            break
+        if text == "@clear":
+            history.clear()
+            print("history cleared")
+            continue
+        if text == "@history":
+            for item in history[-10:]:
+                print("%s: %s" % (item["role"], config.redact(item["content"])))
+            continue
+        if text.startswith("@mode "):
+            wanted = text[len("@mode "):].strip()
+            try:
+                mode = phb.normalize_mode(wanted)
+                print("mode set to %s" % mode)
+            except ValueError:
+                print("modes: " + ", ".join(sorted(phb.MODES)))
+            continue
+        if text == "@help":
+            print("@quit  @clear  @history  @mode MODE")
+            print("Modes: " + ", ".join(sorted(phb.MODES)))
+            continue
+        try:
+            result = client.astra.chat(
+                history + [{"role": "user", "content": text}],
+                mode=mode,
+                user_id=user,
+                max_tokens=getattr(args, "max_tokens", 2048),
+                temperature=getattr(args, "temperature", 0.6),
+            )
+        except (VoidAIError, ValueError) as exc:
+            print("error: %s" % config.redact(str(exc)), file=sys.stderr)
+            continue
+        history.append({"role": "user", "content": config.redact(text)})
+        history.append({"role": "assistant", "content": config.redact(result.text)})
+        del history[:-2 * 32]
+        print(config.redact(result.text))
+    return 0
+
+
+def cmd_astra(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai astra",
+        description="VOIDAI Astra profile, chat, diagnostics, and local API.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    for name in ("status", "capabilities", "models", "doctor"):
+        item = sub.add_parser(name)
+        _add_connection(item)
+    chat = sub.add_parser("chat")
+    _add_connection(chat, model=True)
+    chat.add_argument("prompt", nargs="*", help="one-shot prompt; omit for interactive mode")
+    chat.add_argument("--mode", default="companion", choices=sorted(phb.MODES))
+    chat.add_argument("--user", default=None)
+    chat.add_argument("--max-tokens", type=int, default=2048)
+    chat.add_argument("--temperature", type=float, default=0.6)
+    serve = sub.add_parser("serve")
+    serve.add_argument("--host", default=None)
+    serve.add_argument("--port", type=int, default=None)
+    serve.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = args.action or "status"
+
+    if action == "serve":
+        if args.host:
+            os.environ["VOIDAI_HOST"] = args.host
+        if args.port:
+            os.environ["VOIDAI_PORT"] = str(args.port)
+        from . import server
+        return server.main()
+
+    try:
+        client = _astra_client(args)
+        if action == "status":
+            data = client.astra.status()
+            _emit(args, config.redact_data(data), _astra_text(data))
+            return 0
+        if action == "capabilities":
+            data = client.astra.capabilities()
+            _emit(args, config.redact_data(data))
+            return 0
+        if action == "models":
+            data = client.astra.models()
+            _emit(args, config.redact_data(data))
+            return 0
+        if action == "doctor":
+            health = client.astra.status()
+            caps = client.astra.capabilities()
+            payload = {"status": "ok", "health": health, "capabilities": caps}
+            _emit(args, config.redact_data(payload), _astra_text(health) + "\nready: yes")
+            return 0
+        user = config.sanitize_user(args.user) if args.user else config.default_user()
+        if args.prompt:
+            prompt = " ".join(args.prompt).strip()
+            result = client.astra.chat(
+                [{"role": "user", "content": prompt}],
+                mode=args.mode,
+                user_id=user,
+                max_tokens=args.max_tokens,
+                temperature=args.temperature,
+            )
+            _emit(args, {
+                "reply": config.redact(result.text),
+                "mode": result.mode,
+                "model": result.model,
+                "user": user,
+                "sources": config.redact_data(result.sources),
+            }, config.redact(result.text))
+            return 0
+        return _astra_repl(args, user, args.mode, client)
+    except (VoidAIError, ValueError, OSError) as exc:
+        return _fail(args, exc, 3)
 
 
 def cmd_api(argv):
@@ -703,7 +866,7 @@ def cmd_config(argv):
         if args.key not in CONFIG_KEYS:
             return _fail(args, "unsupported config key", 2)
         value = args.value
-        if args.key == "worker_url":
+        if args.key in ("worker_url", "astra_url"):
             try:
                 value = netsec.validate_base_url(value)
             except ValueError as exc:
@@ -725,6 +888,9 @@ def cmd_auth(argv):
     login.add_argument("--worker-url", default=None)
     login.add_argument("--gate-key", default=None)
     login.add_argument("--supabase-token", default=None)
+    login.add_argument("--astra-url", default=None)
+    login.add_argument("--astra-key", default=None)
+    login.add_argument("--astra-model", default=None)
     login.add_argument("--model", default=None)
     login.add_argument("--mode", default=None)
     login.add_argument("--user", default=None)
@@ -738,11 +904,16 @@ def cmd_auth(argv):
             "worker_url": config.redact(config.worker_url()),
             "gate_key_set": bool(config.worker_key()),
             "supabase_token_set": bool(config.supabase_token()),
+            "astra_url": config.redact(config.astra_url()),
+            "astra_model": config.astra_model(),
+            "astra_key_set": bool(config.astra_key()),
         }
-        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s" % (
+        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s astra_url=%s astra_key=%s" % (
             data["worker_url"] or "unset",
             "set" if data["gate_key_set"] else "unset",
             "set" if data["supabase_token_set"] else "unset",
+            data["astra_url"] or "unset",
+            "set" if data["astra_key_set"] else "unset",
         ))
         return 0
     if args.action == "logout":
@@ -758,13 +929,19 @@ def cmd_auth(argv):
             data["worker_url"] = netsec.validate_base_url(args.worker_url)
         except ValueError as exc:
             return _fail(args, exc, 2)
+    if args.astra_url:
+        try:
+            data["astra_url"] = netsec.validate_base_url(args.astra_url)
+        except ValueError as exc:
+            return _fail(args, exc, 2)
     for key, value in (("gate_key", args.gate_key),
                        ("supabase_token", args.supabase_token), ("model", args.model),
+                       ("astra_key", args.astra_key), ("astra_model", args.astra_model),
                        ("mode", args.mode), ("user", args.user)):
         if value:
             data[key] = value
-    if not data.get("worker_url"):
-        return _fail(args, "login requires --worker-url", 2)
+    if not data.get("worker_url") and not data.get("astra_url"):
+        return _fail(args, "login requires --worker-url or --astra-url", 2)
     path = config.save_config(data)
     print("saved %s" % path)
     return 0
@@ -853,6 +1030,7 @@ def cmd_help(_argv):
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
+    "astra": cmd_astra,
     "models": cmd_models,
     "health": cmd_health,
     "capabilities": cmd_capabilities,

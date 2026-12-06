@@ -171,8 +171,10 @@ if client.protocol == "worker":
 `voidai models` lists the eleven PHB modes, the `flux`/`turbo`/`kontext`
 image models, and the Worker routing names.
 
-See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory, and
-[docs/CLI.md](docs/CLI.md) for the full command reference. The desktop client is
+See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory,
+[docs/CLI.md](docs/CLI.md) for the full command reference, and
+[docs/ASTRA.md](docs/ASTRA.md) for Astra CLI/SDK/API use and Hugging Face
+full-weight hosting. The desktop client is
 documented in [desktop/README.md](desktop/README.md). The local Quantum Lab,
 BB84 simulation, PHB mind state, and optional ML-DSA-65 / ML-KEM-768 tooling are
 documented in [docs/QUANTUM.md](docs/QUANTUM.md). Hybrid post-quantum TLS and

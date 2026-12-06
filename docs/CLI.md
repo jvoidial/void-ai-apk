@@ -33,7 +33,7 @@ precedence over the file.
 | Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
 | Config | `config`, `auth` | Manage the user config and Worker credentials |
 | Generate | `gen mode`, `gen client`, `models` | List the 11 PHB modes, image models, routing, or write a client file |
-| Chat | `chat`, `bot`, `health`, `capabilities`, `diagnose`, `brain`, `vortex` | Talk to the Worker or an OpenAI-compatible API |
+| Chat | `chat`, `bot`, `astra`, `health`, `capabilities`, `diagnose`, `brain`, `vortex` | Talk to the Worker, Astra, or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Quantum | `quantum`, `pqc` | Local circuits, BB84, QAOA, ML-DSA-65, ML-KEM-768 |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
@@ -58,6 +58,8 @@ optionally the Worker `/health` route.
 
 ```sh
 voidai auth login --worker-url https://... --gate-key ... --supabase-token ...
+voidai auth login --astra-url https://YOUR-ENDPOINT.endpoints.huggingface.cloud \
+  --astra-key "$HF_TOKEN" --astra-model voidai-astra
 voidai auth status --json
 voidai auth logout
 
@@ -67,9 +69,10 @@ voidai config set model gpt-4o-mini
 voidai config unset model
 ```
 
-`config set` accepts `model`, `mode`, `user`, `worker_url`, `gate_key`, and
-`supabase_token`. Provider keys stay in environment variables and are never
-written to the config file.
+`config set` accepts `model`, `mode`, `user`, `worker_url`, `gate_key`,
+`supabase_token`, `astra_url`, `astra_key`, and `astra_model`. Worker and Astra
+keys can also stay in environment variables (`VOIDAI_WORKER_KEY`,
+`VOIDAI_ASTRA_KEY`, `HF_TOKEN`) and are never printed.
 
 `auth status` and `config show` never print gate keys or Supabase tokens. They
 report `set` or `unset` instead. Use `auth` for secrets and `config` for
@@ -87,6 +90,20 @@ voidai chat "hello" --worker-url https://...
 The legacy form is unchanged. `voidai chat` is an explicit alias. With a Worker
 URL, chat uses the same protocol as the Android and iOS apps. Without one, it
 uses the local PHB path and an OpenAI-compatible endpoint.
+
+`voidai astra` is the VOIDAI Astra profile. It auto-detects a Cloudflare Worker
+or a Hugging Face/vLLM OpenAI-compatible endpoint:
+
+```sh
+voidai astra status
+voidai astra doctor
+voidai astra chat "hello" --mode companion
+voidai astra serve --port 3000
+voidai-bot --astra
+```
+
+See [ASTRA.md](ASTRA.md) for the Hugging Face full-weight hosting path and the
+OpenAI-compatible API.
 
 `voidai bot` is the VOIDAI BOT terminal client. It is also installed as
 `voidai-bot`:

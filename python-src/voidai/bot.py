@@ -256,7 +256,8 @@ class VoidBot:
         return prompt
 
     def _send(self, prompt, mode, max_tokens, temperature, source_text=""):
-        result = self.client.chat(
+        chat = self.client.astra.chat if getattr(self.client, "astra_profile", False) else self.client.chat
+        result = chat(
             self.history + [{"role": "user", "content": prompt}],
             mode=mode,
             user_id=self.user_id,
