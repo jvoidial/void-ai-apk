@@ -33,7 +33,7 @@ Release notes are mirrored from GitHub. The latest release is at the top.
 - Added `scripts/astra_full_build.py`: source scan, seed data, dataset build,
   CPU tiny smoke build, or CUDA QLoRA build when the training extras are present.
 - Outputs go to `dist/astra-build/` with a manifest and build report.
-- Added `tests/test_astra_source_scan.py`; full suite: 269 passed, 4 skipped.
+- Added `tests/test_astra_source_scan.py`; full suite: 272 passed, 1 skipped.
 
 ## Worker 3.8.35 (post-1.8.29)
 
