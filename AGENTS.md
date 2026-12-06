@@ -587,3 +587,9 @@ does not prove persistence.
 - `408` is treated as retryable alongside `429` and the `5xx` family.
 - Keep Supabase and Worker URLs, gate keys, and service tokens unchanged. These
   fixes are client-side budget and error handling only.
+- Full releases are opt-in in `.github/workflows/release.yml`. Set
+  `build_models=true` on a manual dispatch to build full GPT and Astra weights
+  on a CUDA runner. The job requires `HF_TOKEN`, `gpt_hf_repo`, `astra_hf_repo`,
+  reviewed `gpt_data` and `astra_data`, and uploads weights to Hugging Face
+  while attaching metadata and hashes to the GitHub release. See
+  `docs/FULL_RELEASE.md`.
