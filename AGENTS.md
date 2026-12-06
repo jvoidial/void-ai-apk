@@ -523,6 +523,12 @@ does not prove persistence.
   It must keep the boundary: no consciousness, sentience, physical energy,
   quantum brain, or medical claim. Do not route these questions through the
   model again.
+- Mobile chat sends use `sendChatRequest()`: `fetch` first, then an
+  `XMLHttpRequest` fallback when a `file://` WebView rejects the request. Do not
+  remove the fallback; it is the fix for WebView-only "Failed to fetch" errors.
+  `GET /health` must return CORS headers through the shared `json()` helper, and
+  `postChatWithRetry()` treats `network error` as transient. The mobile request
+  cap is 500k chars per request and 200k per message.
 - `buildSystemPrompt()` includes a GROK-LIKE STYLE section: answer first,
   be direct and specific, allow dry wit, disagree when warranted, and never
   emit canned refusals. The client system prompt and `botSystem()` carry the
