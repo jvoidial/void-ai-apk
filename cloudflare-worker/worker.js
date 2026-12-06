@@ -61,7 +61,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.28';
+const WORKER_VERSION = '3.8.29';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -996,6 +996,14 @@ async function callGroqWithRetry(env, messages, model, opts) {
 async function callGroqAuto(env, messages, model, opts) {
   opts = opts || {};
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  if (env.OWN_MODEL_URL && env.OWN_MODEL_PRIMARY === '1' && Date.now() < deadline) {
+    try {
+      var ownFirst = await callOwnModel(messages, env, Object.assign({}, opts, {
+        deadline: Math.min(deadline, Date.now() + 20000)
+      }));
+      if (ownFirst && ownFirst.ok && extractContent(ownFirst)) return ownFirst;
+    } catch (e) {}
+  }
   if (Date.now() < LEAN_MODE_UNTIL) {
     var leanFirst = await leanGroqResult(messages, env, Object.assign({}, opts, { deadline: Math.min(deadline, Date.now() + 9000) }));
     if (leanFirst && leanFirst.ok && extractContent(leanFirst)) return leanFirst;

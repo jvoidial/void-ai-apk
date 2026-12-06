@@ -91,12 +91,14 @@ Then set Worker secrets:
 npx wrangler secret put OWN_MODEL_URL   # https://your-host.example.com
 npx wrangler secret put OWN_MODEL_KEY   # bearer token, if your host needs one
 npx wrangler secret put OWN_MODEL_NAME  # voidai-phb
+npx wrangler secret put OWN_MODEL_PRIMARY  # 1 to try the own model first
 ```
 
 The Worker already calls an OpenAI-compatible `/v1/chat/completions` endpoint
-when `OWN_MODEL_URL` is present, after Groq/OpenRouter/Gemini and before the
-last-resort providers. The response header reports `x-voidai-provider:
-voidai-own`.
+when `OWN_MODEL_URL` is present. By default it runs after
+Groq/OpenRouter/Gemini and before the last-resort providers. Set
+`OWN_MODEL_PRIMARY=1` to try the own model first. The response header reports
+`x-voidai-provider: voidai-own`.
 
 Cost at load: a single H100 serving a 27B-class model has been measured around
 $0.14 per million output tokens; an 8B model on a 24 GB card is in the same

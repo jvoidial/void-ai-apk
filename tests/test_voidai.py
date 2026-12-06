@@ -960,6 +960,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("env.OWN_MODEL_URL", worker)
         self.assertIn("env.OWN_MODEL_KEY", worker)
         self.assertIn("out.push('voidai-own')", worker)
+        self.assertIn("env.OWN_MODEL_PRIMARY === '1'", worker)
         self.assertIn("/v1/chat/completions", worker)
         self.assertIn("'OWN_MODEL_KEY'", worker)
 
