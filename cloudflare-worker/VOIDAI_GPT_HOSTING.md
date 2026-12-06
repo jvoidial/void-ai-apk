@@ -113,6 +113,34 @@ container. The container needs Python, torch, and the checkpoint. CPU-only is
 fine for the tiny and small configs; the 85M, 304M, and 1.2B configs need a
 GPU host for useful speed.
 
+## Registry RLS
+
+The Worker reads `voidai_models` with the Supabase anon key. If that table has
+RLS enabled, it needs an explicit select policy or `/sync/status` reports
+`model_registry: 0` even when the SQL editor can see the rows.
+
+Apply [`../supabase/registry_rls.sql`](../supabase/registry_rls.sql):
+
+```sql
+grant usage on schema public to anon, authenticated;
+grant select on public.voidai_models to anon, authenticated;
+alter table public.voidai_models enable row level security;
+drop policy if exists voidai_models_read_enabled on public.voidai_models;
+create policy voidai_models_read_enabled
+  on public.voidai_models for select to anon, authenticated
+  using (enabled = true);
+notify pgrst, 'reload schema';
+```
+
+This is select-only. Anon cannot insert, update, or delete registry rows.
+Verified result: `/sync/status` reports `model_registry: 2` and
+`model_registry_ready: true`.
+
+`own_model.configured` can still be `false` because `voidai-astra.base_url` is
+null. The registry row is metadata; it does not become an inference endpoint
+until `base_url` points to a real host. Do not point it at the hosted
+`voidai-gpt` Worker while that Worker upstreams to `void-ai-proxy`.
+
 ## 3. Supabase and GitHub roles
 
 Supabase is the control plane, not an inference runtime. It stores users,

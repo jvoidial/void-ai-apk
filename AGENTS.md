@@ -536,6 +536,9 @@ does not prove persistence.
   `eval.py`, and an OpenAI-compatible `serve.py`. Configs: tiny, small, base,
   medium, 1b (~1.2B). Tests in `tests/test_voidai_gpt.py` skip when torch is absent.
   Open-weight source policy is `voidai-gpt/MODEL_SOURCES.md`.
+- Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
+  Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
+  select and adds an enabled-row policy without anon write access.
 - Hosted VOIDAI GPT: `cloudflare-worker/voidai-gpt-worker.js` +
   `wrangler.gpt.toml` deploy the `voidai-gpt` Worker. It serves
   `/v1/chat/completions` with the Astra prompt on Workers AI `gpt-oss-20b`, and

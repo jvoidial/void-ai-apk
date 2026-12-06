@@ -35,5 +35,17 @@ class HostedVoidaiGptTests(unittest.TestCase):
         self.assertIn("values ('voidai-gpt'", schema)
 
 
+class RegistryRlsTests(unittest.TestCase):
+    def test_registry_rls_is_select_only(self):
+        sql = (ROOT / "supabase" / "registry_rls.sql").read_text(encoding="utf-8")
+        self.assertIn("grant select on public.voidai_models to anon, authenticated", sql)
+        self.assertIn("for select", sql)
+        self.assertIn("using (enabled = true)", sql)
+        self.assertNotIn("for insert", sql)
+        self.assertNotIn("for update", sql)
+        self.assertNotIn("for delete", sql)
+        self.assertIn("notify pgrst", sql)
+
+
 if __name__ == "__main__":
     unittest.main()
