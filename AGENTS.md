@@ -515,7 +515,7 @@ does not prove persistence.
 - PHB CORE is injected into every mode on all surfaces: Worker
   `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
   `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
-  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.33 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
+  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.34 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

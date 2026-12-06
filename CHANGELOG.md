@@ -24,7 +24,7 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   `voidai_models` registry.
 - Added `scripts/sync_supabase.sh`, `scripts/sync_cloudflare.sh`, and
   `scripts/verify_sync.sh`.
-- Worker 3.8.33: `/sync/status`, Supabase model registry lookup with a
+- Worker 3.8.34: `/sync/status`, Supabase model registry lookup with a
   reflection-table fallback, and `OWN_MODEL_PRIMARY` routing.
 - Tests: 249 passed, 1 skipped.
 
