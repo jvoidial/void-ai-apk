@@ -16,6 +16,9 @@ Release notes are mirrored from GitHub. The latest release is at the top.
   existing proxy chain when the free Workers AI quota is exhausted.
 - Supabase URLs, keys, and bindings are unchanged.
 - Tests: 256 passed, 1 skipped.
+- Added `scripts/fire_test.py`: live coverage for all 11 modes, aliases,
+  PHB `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`, and
+  `/voidai-gpt`.
 
 ---
 

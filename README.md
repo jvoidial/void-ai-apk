@@ -319,6 +319,19 @@ Deployment, quota switching, custom-checkpoint hosting, and the Supabase/GitHub
 split are documented in
 [`cloudflare-worker/VOIDAI_GPT_HOSTING.md`](cloudflare-worker/VOIDAI_GPT_HOSTING.md).
 
+### Live fire test
+
+Run the full live check against the Worker:
+
+```bash
+python3 scripts/fire_test.py
+```
+
+It verifies all 11 modes and 10 aliases, `/brain`, `/vortex`,
+`/capabilities`, `/diagnose`, `/sync/status`, and `/voidai-gpt`. Results are
+reported as `PASS` (live model), `DEGRADED` (local fallback because a provider
+quota is exhausted), or `SKIP` (optional source route not configured).
+
 The full from-scratch model is in [`voidai-gpt/`](voidai-gpt/README.md): a
 decoder-only transformer with RoPE, RMSNorm, SwiGLU, a byte/GPT-2 tokenizer,
 data preparation, training, evaluation, generation, and an OpenAI-compatible

@@ -539,6 +539,10 @@ does not prove persistence.
 - Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
   Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
   select and adds an enabled-row policy without anon write access.
+- Live fire test: `python3 scripts/fire_test.py` checks all 11 modes, 10
+  aliases, `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`,
+  and `/voidai-gpt`. `DEGRADED` means a provider quota forced the local
+  fallback; it is not a mode-routing failure.
 - Hosted VOIDAI GPT: `cloudflare-worker/voidai-gpt-worker.js` +
   `wrangler.gpt.toml` deploy the `voidai-gpt` Worker. It serves
   `/v1/chat/completions` with the Astra prompt on Workers AI `gpt-oss-20b`, and
