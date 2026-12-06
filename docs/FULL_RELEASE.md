@@ -75,6 +75,12 @@ App jobs build the requested tag. The model job checks out the repository
 default branch, so an older tag can still use the latest trainer scripts. The
 model metadata records the tag and the Hugging Face repos used for the build.
 
+## Cloud GPU and simulation
+
+For a rented GPU or notebook instead of a GitHub runner, use
+`scripts/cloud_gpu_build.sh`. For a CPU-only end-to-end simulation, use
+`scripts/simulate_full_build.py`. See [CLOUD_GPU.md](CLOUD_GPU.md).
+
 ## Separate model runs
 
 Use these when you want to build weights without rebuilding the apps:

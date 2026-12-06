@@ -21,6 +21,9 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Extended `release.yml` with opt-in full model jobs. One dispatch can build the
   apps, full GPT weights, and merged Astra weights, then upload the models to
   Hugging Face and attach model metadata to the GitHub release.
+- Added `scripts/simulate_full_build.py` for a CPU end-to-end simulation and
+  `scripts/cloud_gpu_build.sh` for full builds on any CUDA host. See
+  `docs/CLOUD_GPU.md`.
 - Added `docs/ASTRA.md` and `docs/VOIDAI_GPT_BUILD.md`.
 - Android moves to `1.8.31` (`versionCode` 59); iOS moves to `1.8.31`
   (`CURRENT_PROJECT_VERSION` 59). Python SDK moves to `0.7.2`.
