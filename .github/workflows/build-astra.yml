@@ -1,0 +1,96 @@
+name: Build VOIDAI Astra
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Self-hosted CUDA runner label."
+        required: true
+        default: gpu
+        type: string
+      base:
+        description: "Open base model for QLoRA."
+        required: true
+        default: unsloth/Qwen3-8B
+        type: string
+      epochs:
+        description: "Training epochs."
+        required: true
+        default: "1"
+        type: string
+      upload_hf:
+        description: "Upload the merged model to the Hugging Face Hub."
+        required: true
+        default: false
+        type: boolean
+      hf_repo:
+        description: "Hugging Face repo id, for example your-org/voidai-astra-8b."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-voidai-astra
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install QLoRA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r training/requirements.txt
+          python -m pip install huggingface_hub
+
+      - name: Build Astra merged model
+        env:
+          BASE: ${{ inputs.base }}
+          EPOCHS: ${{ inputs.epochs }}
+        run: |
+          python scripts/astra_full_build.py \
+            --mode qlora \
+            --skip-scan \
+            --qlora-base "$BASE" \
+            --qlora-epochs "$EPOCHS" \
+            --out-dir dist/astra-build
+
+      - name: Upload Astra build metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: voidai-astra-build
+          path: |
+            dist/astra-build/BUILD.md
+            dist/astra-build/manifest.json
+            dist/astra-build/corpus.jsonl
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish merged model to Hugging Face
+        if: ${{ inputs.upload_hf }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO: ${{ inputs.hf_repo }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is not configured."
+            exit 1
+          fi
+          if [ -z "$HF_REPO" ]; then
+            echo "::error::hf_repo input is required when upload_hf is true."
+            exit 1
+          fi
+          python scripts/hf_publish.py \
+            --model-dir dist/astra-build/qlora/adapter-merged \
+            --repo-id "$HF_REPO" \
+            --message "VOIDAI Astra QLoRA build ${{ github.run_id }}"

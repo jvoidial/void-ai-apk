@@ -16,6 +16,42 @@ does not store a 20B checkpoint.
 
 To host custom full weights, use Hugging Face or your own GPU host.
 
+## Automated QLoRA build
+
+The full-weight path is automated in `.github/workflows/build-astra.yml`. It
+runs on a self-hosted CUDA runner, builds the seed dataset, trains a QLoRA
+adapter, merges it into a 16-bit Transformers checkpoint, and can upload the
+merged directory to Hugging Face.
+
+```bash
+gh workflow run build-astra.yml \
+  -f runner=gpu \
+  -f base=unsloth/Qwen3-8B \
+  -f epochs=1 \
+  -f upload_hf=true \
+  -f hf_repo=your-org/voidai-astra-8b
+```
+
+The same run locally on a CUDA host:
+
+```bash
+python3 -m pip install -r training/requirements.txt
+python3 scripts/astra_full_build.py \
+  --mode qlora \
+  --skip-scan \
+  --qlora-base unsloth/Qwen3-8B \
+  --qlora-epochs 1 \
+  --out-dir dist/astra-build
+```
+
+The merged directory is `dist/astra-build/qlora/adapter-merged`. It contains a
+standard `config.json`, tokenizer files, and `safetensors` weights, so a TGI or
+vLLM Inference Endpoint can serve it. The from-scratch `voidai-gpt` model is a
+different architecture; do not upload that checkpoint to TGI.
+
+A reviewed dataset is still required for a useful model. The repository seed
+data proves the pipeline; it is not a production training set.
+
 ## Hugging Face hosting
 
 1. Merge the QLoRA adapter into a full model directory, then upload it to a

@@ -43,6 +43,13 @@ def run(command: list[str], cwd: Path = ROOT, capture: bool = False) -> subproce
     )
 
 
+def path_label(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -135,7 +142,7 @@ def build_corpus(seed_path: Path, out_path: Path) -> dict:
                 if line.strip():
                     handle.write(line)
                     documents += 1
-    return {"documents": documents, "chars": chars, "path": str(out_path)}
+    return {"documents": documents, "chars": chars, "path": path_label(out_path)}
 
 
 def build_tiny(out_dir: Path, corpus: Path, steps: int) -> dict:
@@ -217,9 +224,9 @@ def build_tiny(out_dir: Path, corpus: Path, steps: int) -> dict:
     sample_path.write_text(generated.stdout, encoding="utf-8")
     print(generated.stdout.strip())
     return {
-        "artifact": str(artifact.relative_to(ROOT)),
-        "tokenizer": str(artifact_tokenizer.relative_to(ROOT)),
-        "sample": str(sample_path.relative_to(ROOT)),
+        "artifact": path_label(artifact),
+        "tokenizer": path_label(artifact_tokenizer),
+        "sample": path_label(sample_path),
         "sha256": {artifact.name: sha256(artifact), artifact_tokenizer.name: sha256(artifact_tokenizer)},
         "steps": steps,
     }
@@ -272,8 +279,8 @@ def build_qlora(out_dir: Path, base_model: str, epochs: float) -> dict:
     )
     return {
         "base_model": base_model,
-        "adapter": str((work / "adapter").relative_to(ROOT)),
-        "merged": str((work / "adapter-merged").relative_to(ROOT)),
+        "adapter": path_label(work / "adapter"),
+        "merged": path_label(work / "adapter-merged"),
         "epochs": epochs,
     }
 

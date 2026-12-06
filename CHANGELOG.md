@@ -16,6 +16,8 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Added `scripts/voidai_gpt_build.py` and the `Build VOIDAI GPT` workflow for
   from-scratch GPT builds from `tiny` through `1b`, with optional Hugging Face
   upload through `scripts/hf_publish.py`.
+- Added the `Build VOIDAI Astra` workflow for a self-hosted CUDA QLoRA run that
+  merges a standard Transformers checkpoint and can upload it to Hugging Face.
 - Added `docs/ASTRA.md` and `docs/VOIDAI_GPT_BUILD.md`.
 - Android moves to `1.8.31` (`versionCode` 59); iOS moves to `1.8.31`
   (`CURRENT_PROJECT_VERSION` 59). Python SDK moves to `0.7.2`.
