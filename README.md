@@ -175,7 +175,9 @@ See [docs/SDK.md](docs/SDK.md) for the Worker protocol and Supabase memory,
 [docs/CLI.md](docs/CLI.md) for the full command reference, and
 [docs/ASTRA.md](docs/ASTRA.md) for Astra CLI/SDK/API use and Hugging Face
 full-weight hosting. The automated from-scratch GPT build is documented in
-[docs/VOIDAI_GPT_BUILD.md](docs/VOIDAI_GPT_BUILD.md). The desktop client is
+[docs/VOIDAI_GPT_BUILD.md](docs/VOIDAI_GPT_BUILD.md). The one-command full
+release, including GPT and Astra weights on a CUDA runner, is documented in
+[docs/FULL_RELEASE.md](docs/FULL_RELEASE.md). The desktop client is
 documented in [desktop/README.md](desktop/README.md). The local Quantum Lab,
 BB84 simulation, PHB mind state, and optional ML-DSA-65 / ML-KEM-768 tooling are
 documented in [docs/QUANTUM.md](docs/QUANTUM.md). Hybrid post-quantum TLS and

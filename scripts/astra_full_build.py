@@ -102,13 +102,16 @@ def build_seed() -> Path:
     return seed_path
 
 
-def build_dataset(seed_path: Path) -> dict:
+def build_dataset(seed_path: Path, data_path: str | None = None) -> dict:
     out_dir = ROOT / "astra" / "data"
+    input_path = Path(data_path).expanduser() if data_path else seed_path
+    if not input_path.exists():
+        raise SystemExit("dataset path does not exist: %s" % input_path)
     run(
         [
             sys.executable,
             "training/build_dataset.py",
-            str(seed_path),
+            str(input_path),
             "--system-prompt-file",
             "astra/system_prompt.txt",
             "--out-dir",
@@ -290,8 +293,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=("auto", "tiny", "qlora"), default="auto")
     parser.add_argument("--out-dir", default="dist/astra-build")
     parser.add_argument("--steps", type=int, default=1200, help="Tiny build training steps")
-    parser.add_argument("--qlora-base", default="unsloth/Qwen3-8B")
+    parser.add_argument("--qlora-base", default="unsloth/gpt-oss-20b")
     parser.add_argument("--qlora-epochs", type=float, default=1.0)
+    parser.add_argument(
+        "--data",
+        default="",
+        help="Reviewed conversation JSON/JSONL for QLoRA. Empty uses the repository seed set.",
+    )
     parser.add_argument("--refresh-scan", action="store_true")
     parser.add_argument("--skip-scan", action="store_true")
     args = parser.parse_args(argv)
@@ -306,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         ensure_scan(args.refresh_scan)
 
     seed_path = build_seed()
-    dataset_counts = build_dataset(seed_path)
+    dataset_counts = build_dataset(seed_path, args.data or None)
     corpus = out_dir / "corpus.jsonl"
     corpus_info = build_corpus(seed_path, corpus)
 
@@ -320,6 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         "mode": mode,
         "seed_examples": sum(1 for line in seed_path.open(encoding="utf-8") if line.strip()),
         "dataset": dataset_counts,
+        "dataset_source": args.data or str(seed_path),
         "corpus": corpus_info,
         "result": result,
         "duration_seconds": round(time.time() - started, 1),

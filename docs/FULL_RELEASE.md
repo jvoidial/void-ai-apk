@@ -1,0 +1,123 @@
+# Full release: apps, GPT, and Astra
+
+`release.yml` builds the app packages and can also build full model weights on
+the same run. The default tag-push path still builds only the app packages.
+Full models are opt-in because they need a CUDA runner and reviewed data.
+
+## What one run produces
+
+App assets, published to the GitHub release:
+
+- VOIDAI and VOIDAI BOT APKs
+- VOIDAI and VOIDAI BOT unsigned IPAs
+- Linux, Windows, and macOS desktop archives
+- Python wheel and sdist
+- source ZIP
+- SHA-256 sidecars and the signed ML-DSA-65 manifest
+
+Full model assets, uploaded to Hugging Face:
+
+- full VOIDAI GPT checkpoint, built from a reviewed text corpus
+- merged VOIDAI Astra QLoRA checkpoint, built on `unsloth/gpt-oss-20b`
+- model metadata and weight hashes attached to the GitHub release
+
+The GitHub release does not store multi-gigabyte weights. It stores the model
+notes and SHA-256 manifest. Hugging Face stores the weights.
+
+## Prerequisites
+
+1. A self-hosted GitHub Actions runner with CUDA. Use the label `gpu`, or pass
+   your own label with `model_runner`.
+2. Enough VRAM:
+   - Astra QLoRA on `gpt-oss-20b`: about 16 GB minimum, 24 GB comfortable.
+   - GPT `base`: one modern GPU.
+   - GPT `1b`: eight or more GPUs, or a long rented run.
+3. Reviewed training data available on the runner:
+   - `gpt_data`: a text, JSON, or JSONL corpus.
+   - `astra_data`: user/assistant JSON or JSONL conversations.
+4. Repository secret `HF_TOKEN` with write access to the two model repos.
+5. Two Hugging Face repositories, for example
+   `your-org/voidai-gpt-base` and `your-org/voidai-astra-20b`.
+
+Do not use closed-model outputs as training data. Do not upload private
+conversations without review and consent.
+
+## One command
+
+The tag must already exist. To build from the current commit, create and push a
+tag first, then dispatch the workflow against it:
+
+```bash
+gh workflow run release.yml \
+  -f tag=v1.8.31 \
+  -f build_models=true \
+  -f model_runner=gpu \
+  -f gpt_mode=base \
+  -f gpt_data=/data/gpt-corpus \
+  -f astra_base=unsloth/gpt-oss-20b \
+  -f astra_epochs=1 \
+  -f astra_data=/data/reviewed-conversations.jsonl \
+  -f gpt_hf_repo=your-org/voidai-gpt-base \
+  -f astra_hf_repo=your-org/voidai-astra-20b
+```
+
+For the 1B GPT configuration:
+
+```bash
+-f gpt_mode=1b
+```
+
+The model job fails before training if `HF_TOKEN`, either HF repo, `gpt_data`
+for a non-`tiny` build, or `astra_data` is missing. This prevents a release from
+silently publishing demos as full models.
+
+## Separate model runs
+
+Use these when you want to build weights without rebuilding the apps:
+
+```bash
+gh workflow run build-voidai-gpt.yml \
+  -f mode=base \
+  -f runner=gpu \
+  -f data=/data/gpt-corpus \
+  -f upload_hf=true \
+  -f hf_repo=your-org/voidai-gpt-base
+
+gh workflow run build-astra.yml \
+  -f runner=gpu \
+  -f base=unsloth/gpt-oss-20b \
+  -f data=/data/reviewed-conversations.jsonl \
+  -f epochs=1 \
+  -f upload_hf=true \
+  -f hf_repo=your-org/voidai-astra-20b
+```
+
+## Serving
+
+The Astra merged model is a standard Transformers checkpoint. Create a TGI or
+vLLM Inference Endpoint for the Hugging Face repo and point the Worker at it:
+
+```bash
+cd cloudflare-worker
+npx wrangler secret put OWN_MODEL_URL
+npx wrangler secret put OWN_MODEL_NAME
+npx wrangler secret put OWN_MODEL_KEY
+npx wrangler secret put OWN_MODEL_PRIMARY
+npx wrangler deploy
+```
+
+The from-scratch VOIDAI GPT is a custom PyTorch architecture. Hugging Face can
+store it, and its packaged `serve.py` can serve it on a GPU host, but TGI and
+vLLM cannot load it as a standard Transformers model.
+
+## Verification
+
+After the release is published:
+
+```bash
+gh workflow run release-check.yml -f tag=v1.8.31
+```
+
+The verifier checks APK signatures, IPA package identities, desktop archives,
+wheel/sdist contents, source ZIP contents, SHA-256 sidecars, and the ML-DSA-65
+manifest. It also scans release assets for credential-shaped strings.

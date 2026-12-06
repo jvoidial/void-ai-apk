@@ -66,6 +66,23 @@ class ReleaseAlignmentTests(unittest.TestCase):
             self.assertIn(fingerprint, workflow)
         self.assertIn("ANDROID_KEYSTORE_BASE64", read(".github/workflows/release.yml"))
 
+    def test_full_release_workflow_builds_models(self):
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("build_models:", workflow)
+        self.assertIn("runs-on: ${{ inputs.model_runner }}", workflow)
+        self.assertIn("scripts/voidai_gpt_build.py", workflow)
+        self.assertIn("scripts/astra_full_build.py", workflow)
+        self.assertIn("--data", workflow)
+        self.assertIn("gpt_hf_repo", workflow)
+        self.assertIn("astra_hf_repo", workflow)
+
+    def test_astra_workflow_uses_reviewed_data_and_merged_base(self):
+        workflow = read(".github/workflows/build-astra.yml")
+        self.assertIn("default: unsloth/gpt-oss-20b", workflow)
+        self.assertIn("data:", workflow)
+        self.assertIn("--data", workflow)
+        self.assertIn("adapter-merged", workflow)
+
     def test_android_packages_share_a_version(self):
         versions = re.findall(
             r'versionName\s+"([^"]+)"',

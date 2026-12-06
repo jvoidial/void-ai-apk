@@ -19,17 +19,18 @@ To host custom full weights, use Hugging Face or your own GPU host.
 ## Automated QLoRA build
 
 The full-weight path is automated in `.github/workflows/build-astra.yml`. It
-runs on a self-hosted CUDA runner, builds the seed dataset, trains a QLoRA
+runs on a self-hosted CUDA runner, builds the reviewed dataset, trains a QLoRA
 adapter, merges it into a 16-bit Transformers checkpoint, and can upload the
 merged directory to Hugging Face.
 
 ```bash
 gh workflow run build-astra.yml \
   -f runner=gpu \
-  -f base=unsloth/Qwen3-8B \
+  -f base=unsloth/gpt-oss-20b \
+  -f data=/data/reviewed-conversations.jsonl \
   -f epochs=1 \
   -f upload_hf=true \
-  -f hf_repo=your-org/voidai-astra-8b
+  -f hf_repo=your-org/voidai-astra-20b
 ```
 
 The same run locally on a CUDA host:
@@ -39,8 +40,9 @@ python3 -m pip install -r training/requirements.txt
 python3 scripts/astra_full_build.py \
   --mode qlora \
   --skip-scan \
-  --qlora-base unsloth/Qwen3-8B \
+  --qlora-base unsloth/gpt-oss-20b \
   --qlora-epochs 1 \
+  --data /data/reviewed-conversations.jsonl \
   --out-dir dist/astra-build
 ```
 

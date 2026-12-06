@@ -11,7 +11,12 @@ on:
       base:
         description: "Open base model for QLoRA."
         required: true
-        default: unsloth/Qwen3-8B
+        default: unsloth/gpt-oss-20b
+        type: string
+      data:
+        description: "Reviewed conversation JSON/JSONL. Empty uses the repository seed set."
+        required: false
+        default: ""
         type: string
       epochs:
         description: "Training epochs."
@@ -57,13 +62,11 @@ jobs:
         env:
           BASE: ${{ inputs.base }}
           EPOCHS: ${{ inputs.epochs }}
+          DATA: ${{ inputs.data }}
         run: |
-          python scripts/astra_full_build.py \
-            --mode qlora \
-            --skip-scan \
-            --qlora-base "$BASE" \
-            --qlora-epochs "$EPOCHS" \
-            --out-dir dist/astra-build
+          args=(--mode qlora --skip-scan --qlora-base "$BASE" --qlora-epochs "$EPOCHS" --out-dir dist/astra-build)
+          if [ -n "$DATA" ]; then args+=(--data "$DATA"); fi
+          python scripts/astra_full_build.py "${args[@]}"
 
       - name: Upload Astra build metadata
         uses: actions/upload-artifact@v4

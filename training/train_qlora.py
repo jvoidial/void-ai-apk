@@ -8,7 +8,7 @@ from pathlib import Path
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-model", default="unsloth/Qwen3-8B")
+    parser.add_argument("--base-model", default="unsloth/gpt-oss-20b")
     parser.add_argument("--train", default="training/data/train.jsonl")
     parser.add_argument("--val", default="training/data/val.jsonl")
     parser.add_argument("--output", default="training/out/voidai-phb-8b")

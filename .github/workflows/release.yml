@@ -8,6 +8,52 @@ on:
       tag:
         description: Existing tag to build (for example v1.8.7)
         required: true
+      build_models:
+        description: Build full GPT and Astra weights on a CUDA runner
+        required: true
+        default: false
+        type: boolean
+      model_runner:
+        description: Self-hosted CUDA runner label for model builds
+        required: true
+        default: gpu
+        type: string
+      gpt_mode:
+        description: GPT config to train
+        required: true
+        default: base
+        type: choice
+        options: [auto, tiny, small, base, medium, 1b]
+      gpt_data:
+        description: Reviewed text/JSON/JSONL corpus for the GPT build
+        required: false
+        default: ""
+        type: string
+      astra_base:
+        description: Open base model for Astra QLoRA
+        required: true
+        default: unsloth/gpt-oss-20b
+        type: string
+      astra_epochs:
+        description: Astra QLoRA epochs
+        required: true
+        default: "1"
+        type: string
+      astra_data:
+        description: Reviewed conversation JSON/JSONL for Astra QLoRA
+        required: false
+        default: ""
+        type: string
+      gpt_hf_repo:
+        description: Hugging Face repo for the full GPT build
+        required: false
+        default: ""
+        type: string
+      astra_hf_repo:
+        description: Hugging Face repo for the merged Astra model
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -203,8 +249,155 @@ jobs:
             desktop/dist/*.zip
             desktop/dist/*.sha256
 
+  models:
+    if: ${{ inputs.build_models }}
+    runs-on: ${{ inputs.model_runner }}
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate model build inputs
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GPT_MODE: ${{ inputs.gpt_mode }}
+          GPT_DATA: ${{ inputs.gpt_data }}
+          ASTRA_DATA: ${{ inputs.astra_data }}
+          GPT_HF_REPO: ${{ inputs.gpt_hf_repo }}
+          ASTRA_HF_REPO: ${{ inputs.astra_hf_repo }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is required for full model builds."
+            exit 1
+          fi
+          if [ -z "$GPT_HF_REPO" ] || [ -z "$ASTRA_HF_REPO" ]; then
+            echo "::error::gpt_hf_repo and astra_hf_repo are required."
+            exit 1
+          fi
+          if [ "$GPT_MODE" != "tiny" ] && [ -z "$GPT_DATA" ]; then
+            echo "::error::gpt_data is required for a full GPT build."
+            exit 1
+          fi
+          if [ -z "$ASTRA_DATA" ]; then
+            echo "::error::astra_data is required for a full Astra build."
+            exit 1
+          fi
+
+      - name: Install model training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r training/requirements.txt
+          python -m pip install numpy huggingface_hub
+
+      - name: Build full GPT
+        env:
+          GPT_MODE: ${{ inputs.gpt_mode }}
+          GPT_DATA: ${{ inputs.gpt_data }}
+        run: |
+          args=(--mode "$GPT_MODE" --out-dir dist/models/gpt)
+          if [ -n "$GPT_DATA" ]; then args+=(--data "$GPT_DATA"); fi
+          python scripts/voidai_gpt_build.py "${args[@]}"
+
+      - name: Publish full GPT to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GPT_HF_REPO: ${{ inputs.gpt_hf_repo }}
+        run: |
+          MODEL_DIR="$(cat dist/models/gpt/model-dir.txt)"
+          python scripts/hf_publish.py \
+            --model-dir "$MODEL_DIR" \
+            --repo-id "$GPT_HF_REPO" \
+            --message "VOIDAI GPT release ${{ env.RELEASE_TAG }}"
+
+      - name: Build Astra QLoRA
+        env:
+          ASTRA_BASE: ${{ inputs.astra_base }}
+          ASTRA_EPOCHS: ${{ inputs.astra_epochs }}
+          ASTRA_DATA: ${{ inputs.astra_data }}
+        run: |
+          args=(--mode qlora --skip-scan --qlora-base "$ASTRA_BASE" --qlora-epochs "$ASTRA_EPOCHS" --out-dir dist/models/astra)
+          if [ -n "$ASTRA_DATA" ]; then args+=(--data "$ASTRA_DATA"); fi
+          python scripts/astra_full_build.py "${args[@]}"
+
+      - name: Publish merged Astra to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ASTRA_HF_REPO: ${{ inputs.astra_hf_repo }}
+        run: |
+          python scripts/hf_publish.py \
+            --model-dir dist/models/astra/qlora/adapter-merged \
+            --repo-id "$ASTRA_HF_REPO" \
+            --message "VOIDAI Astra release ${{ env.RELEASE_TAG }}"
+
+      - name: Collect model metadata
+        env:
+          GPT_DIR_FILE: dist/models/gpt/model-dir.txt
+          ASTRA_DIR: dist/models/astra/qlora/adapter-merged
+        run: |
+          mkdir -p dist/models/release
+          GPT_DIR="$(cat "$GPT_DIR_FILE")"
+          cat > dist/models/release/MODEL_NOTES.md <<EOF
+          ## Full model weights
+
+          Full model builds for ${RELEASE_TAG} were uploaded to Hugging Face:
+
+          - GPT: https://huggingface.co/${{ inputs.gpt_hf_repo }}
+          - Astra: https://huggingface.co/${{ inputs.astra_hf_repo }}
+
+          The GPT artifact is the custom from-scratch VOIDAI GPT architecture.
+          The Astra artifact is a merged 16-bit Transformers checkpoint and can
+          be served by TGI or vLLM. Both were trained from reviewed data supplied
+          to the workflow; no closed-model outputs were used.
+          EOF
+          GPT_DIR="$GPT_DIR" ASTRA_DIR="$ASTRA_DIR" python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          roots = {
+              "gpt": Path(os.environ["GPT_DIR"]),
+              "astra": Path(os.environ["ASTRA_DIR"]),
+          }
+          suffixes = {".pt", ".pth", ".bin", ".safetensors", ".gguf"}
+          manifest = {}
+          for label, root in roots.items():
+              files = sorted(
+                  path for path in root.rglob("*")
+                  if path.is_file() and path.suffix.lower() in suffixes
+              )
+              if not files:
+                  raise SystemExit("no weight files found for %s" % label)
+              manifest[label] = {
+                  "path": str(root),
+                  "files": {
+                      path.name: {
+                          "bytes": path.stat().st_size,
+                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                      }
+                      for path in files
+                  },
+              }
+          Path("dist/models/release/model-sha256.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Upload model metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-models
+          path: dist/models/release
+          if-no-files-found: error
+
   publish:
-    needs: [source, python, android, ios, desktop]
+    needs: [source, python, android, ios, desktop, models]
+    if: ${{ always() && !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -268,6 +461,10 @@ jobs:
 
           Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
           EOF
+          if [ -f release-assets/MODEL_NOTES.md ]; then
+            printf '\n\n' >> "$notes"
+            cat release-assets/MODEL_NOTES.md >> "$notes"
+          fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes"
           else
