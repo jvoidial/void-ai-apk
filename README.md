@@ -278,6 +278,13 @@ Vite, Vitest, Oxlint, Oxfmt, Rolldown, and Vite+ are MIT and compatible with the
 project license. VOIDAI does not use them at runtime. See
 [docs/VOIDZERO.md](docs/VOIDZERO.md) for the safe migration order.
 
+## Own model
+
+See [docs/OWN_MODEL.md](docs/OWN_MODEL.md) for the investigation and 90-day plan
+for a VOIDAI-owned model: QLoRA fine-tuning of an Apache-2.0 base, vLLM serving,
+and an on-device LiteRT-LM fallback. The `training/` directory has the dataset,
+training, and evaluation scaffold.
+
 ## License
 
 VOIDAI is licensed under **GPL-2.0-or-later**.
