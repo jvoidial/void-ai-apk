@@ -34,6 +34,9 @@ const RATE_MAX = 40;
 
 const rateBuckets = new Map();
 let LEAN_MODE_UNTIL = 0;
+let MODEL_REGISTRY_CACHE = { at: 0, rows: [] };
+const MODEL_REGISTRY_USER = '__voidai_registry__';
+const MODEL_REGISTRY_PREFIX = 'model:';
 
 function isDailyQuotaError(result) {
   return /tokens per day|TPD|daily free allocation|free-models-per-day/i.test(String((result && result.text) || ''));
@@ -61,7 +64,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.29';
+const WORKER_VERSION = '3.8.33';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -363,6 +366,52 @@ async function readJsonSafe(res, fallback) {
   }
 }
 
+// Supabase is the public model registry. Secrets stay in Worker secrets.
+async function loadModelRegistry(env) {
+  if (!env || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return [];
+  if (Date.now() - MODEL_REGISTRY_CACHE.at < 60000) return MODEL_REGISTRY_CACHE.rows;
+  try {
+    const res = await sbFetch(env,
+      '/rest/v1/voidai_models?enabled=eq.true&order=priority.asc&limit=20&select=id,name,provider,base_url,model,enabled,priority',
+      { method: 'GET' });
+    const rows = await readJsonSafe(res, []);
+    if (Array.isArray(rows) && rows.length) {
+      MODEL_REGISTRY_CACHE = { at: Date.now(), rows: rows };
+      return rows;
+    }
+  } catch (e) {}
+  // Older projects do not have voidai_models. Keep the registry in the
+  // existing reflections table under a reserved user_id so no DDL is required.
+  try {
+    const res = await sbFetch(env,
+      '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(MODEL_REGISTRY_USER) +
+      '&kind=like.' + encodeURIComponent(MODEL_REGISTRY_PREFIX + '*') +
+      '&order=weight.desc&limit=20&select=kind,content,weight', { method: 'GET' });
+    const rows = await readJsonSafe(res, []);
+    if (Array.isArray(rows)) {
+      const mapped = rows.map(function (row) {
+        try {
+          const data = JSON.parse(row.content || '{}');
+          const id = String(row.kind || '').slice(MODEL_REGISTRY_PREFIX.length);
+          if (!id) return null;
+          return Object.assign({}, data, {
+            id: id,
+            name: data.name || id,
+            provider: data.provider || 'openai-compatible',
+            base_url: data.base_url || '',
+            model: data.model || id,
+            enabled: data.enabled !== false,
+            priority: Number(row.weight) || 100
+          });
+        } catch (e) { return null; }
+      }).filter(Boolean).filter(function (row) { return row.enabled; });
+      MODEL_REGISTRY_CACHE = { at: Date.now(), rows: mapped };
+      return mapped;
+    }
+  } catch (e) {}
+  return MODEL_REGISTRY_CACHE.rows || [];
+}
+
 // PostgREST upserts need a unique constraint on the conflict target. These
 // tables are created without one, so update-then-insert instead of
 // ?on_conflict=user_id, which fails with 42P10 when the index is absent.
@@ -398,18 +447,35 @@ async function initConsciousnessTables(env) {
       'CREATE TABLE IF NOT EXISTS voidai_reflections (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text NOT NULL, turn text, mood text, insight text, note text, created_at timestamptz DEFAULT now());',
       'CREATE TABLE IF NOT EXISTS voidai_working_memory (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text NOT NULL, key text, value text, created_at timestamptz DEFAULT now());',
       'CREATE TABLE IF NOT EXISTS voidai_self_narrative (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text NOT NULL, narrative text, updated_at timestamptz DEFAULT now());',
-      'CREATE TABLE IF NOT EXISTS voidai_intent_state (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text NOT NULL, primary_intent text, confidence float, turns_in_intent int DEFAULT 1, history jsonb, updated_at timestamptz DEFAULT now());'
+      'CREATE TABLE IF NOT EXISTS voidai_intent_state (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id text NOT NULL, primary_intent text, confidence float, turns_in_intent int DEFAULT 1, history jsonb, updated_at timestamptz DEFAULT now());',
+      'ALTER TABLE voidai_reflections ADD COLUMN IF NOT EXISTS kind text;',
+      'ALTER TABLE voidai_reflections ADD COLUMN IF NOT EXISTS content text;',
+      'ALTER TABLE voidai_reflections ADD COLUMN IF NOT EXISTS weight double precision;',
+      'CREATE INDEX IF NOT EXISTS voidai_reflections_user_created_idx ON voidai_reflections (user_id, created_at desc);',
+      'CREATE INDEX IF NOT EXISTS voidai_reflections_user_kind_idx ON voidai_reflections (user_id, kind);',
+      'CREATE TABLE IF NOT EXISTS voidai_models (id text PRIMARY KEY, name text NOT NULL, provider text NOT NULL DEFAULT \'openai-compatible\', base_url text, model text, enabled boolean NOT NULL DEFAULT true, priority integer NOT NULL DEFAULT 100, notes text, updated_at timestamptz DEFAULT now());',
+      'CREATE INDEX IF NOT EXISTS voidai_models_enabled_priority_idx ON voidai_models (enabled, priority);',
+      "INSERT INTO voidai_models (id, name, provider, base_url, model, enabled, priority, notes) VALUES ('voidai-astra', 'VOIDAI Astra', 'openai-compatible', NULL, 'voidai-astra', true, 10, 'Set base_url to the public vLLM/Ollama endpoint. Keep OWN_MODEL_KEY in Worker secrets.') ON CONFLICT (id) DO NOTHING;"
     ];
+    var results = [];
     for (var i = 0; i < sql.length; i++) {
       try {
-        await fetch(env.SUPABASE_URL + '/rest/v1/rpc/exec_sql', {
+        var res = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/exec_sql', {
           method: 'POST',
           headers: { 'apikey': env.SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ sql: sql[i] })
         });
-      } catch (e) {}
+        var text = '';
+        try { text = await res.text(); } catch (e) {}
+        results.push({ ok: res.ok, status: res.status, error: res.ok ? '' : redactSecrets(text, env).slice(0, 240) });
+      } catch (e) {
+        results.push({ ok: false, status: 0, error: redactSecrets(e.message || String(e), env).slice(0, 240) });
+      }
     }
-  } catch (e) {}
+    return { ok: results.every(function (r) { return r.ok; }), results: results };
+  } catch (e) {
+    return { ok: false, results: [], error: redactSecrets(e.message || String(e), env).slice(0, 240) };
+  }
 }
 
 // Full conversation threads are archived in the existing Supabase reflections
@@ -996,7 +1062,7 @@ async function callGroqWithRetry(env, messages, model, opts) {
 async function callGroqAuto(env, messages, model, opts) {
   opts = opts || {};
   var deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
-  if (env.OWN_MODEL_URL && env.OWN_MODEL_PRIMARY === '1' && Date.now() < deadline) {
+  if (env.OWN_MODEL_PRIMARY === '1' && Date.now() < deadline) {
     try {
       var ownFirst = await callOwnModel(messages, env, Object.assign({}, opts, {
         deadline: Math.min(deadline, Date.now() + 20000)
@@ -1290,7 +1356,7 @@ function providerFallbacks(env) {
   if (env && env.OPENROUTER_API_KEY) out.push('openrouter');
   if (env && env.GEMINI_API_KEY) out.push('gemini');
   if (env && env.AI) out.push('workers-ai');
-  if (env && env.OWN_MODEL_URL) out.push('voidai-own');
+  if (env && (env.OWN_MODEL_URL || env.OWN_MODEL_REGISTRY === '1')) out.push('voidai-own');
   if (!env || env.POLLINATIONS_FALLBACK !== 'off') out.push('pollinations');
   return out;
 }
@@ -3805,21 +3871,39 @@ async function callOpenRouter(messages, env, model, opts) {
     text: '{"error":{"message":"openrouter unavailable"}}' };
 }
 
+async function resolveOwnModel(env) {
+  let base = env && env.OWN_MODEL_URL ? String(env.OWN_MODEL_URL) : '';
+  let model = (env && env.OWN_MODEL_NAME) || 'voidai-astra';
+  if (!base) {
+    const rows = await loadModelRegistry(env);
+    const row = rows.find(function (r) {
+      return r && (r.id === 'voidai-astra' || r.name === 'VOIDAI Astra' || r.id === 'voidai-phb');
+    });
+    if (row) {
+      base = row.base_url || '';
+      model = row.model || model;
+    }
+  }
+  return { base: String(base || '').replace(/\/+$/, ''), model: model };
+}
+
 async function callOwnModel(messages, env, opts) {
-  if (!env || !env.OWN_MODEL_URL) return null;
+  if (!env) return null;
   opts = opts || {};
+  const own = await resolveOwnModel(env);
+  if (!own.base) return null;
   const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   const remaining = deadline - Date.now();
   if (remaining <= 0) {
-    return { ok: false, status: 504, provider: 'voidai-own', model: env.OWN_MODEL_NAME || 'voidai-phb',
+    return { ok: false, status: 504, provider: 'voidai-own', model: own.model,
       text: JSON.stringify({ error: { message: 'own model deadline exceeded' } }) };
   }
-  const base = String(env.OWN_MODEL_URL).replace(/\/+$/, '');
+  const base = own.base;
   const url = /\/v1\/chat\/completions$/.test(base) ? base : base + '/v1/chat/completions';
   const headers = { 'Content-Type': 'application/json' };
   if (env.OWN_MODEL_KEY) headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
   const body = JSON.stringify({
-    model: env.OWN_MODEL_NAME || 'voidai-phb',
+    model: own.model,
     messages: messages,
     max_tokens: Math.min(Number(opts.maxTokens) || 1024, 4096),
     temperature: opts.temperature != null ? opts.temperature : 0.5
@@ -3830,7 +3914,7 @@ async function callOwnModel(messages, env, opts) {
     const raw = await res.text();
     if (!res.ok || !raw.trim()) {
       return { ok: false, status: res.status || 502, provider: 'voidai-own',
-        model: env.OWN_MODEL_NAME || 'voidai-phb',
+        model: own.model,
         text: JSON.stringify({ error: { message: briefProviderError(raw, res.status) } }) };
     }
     let data = null;
@@ -3839,15 +3923,15 @@ async function callOwnModel(messages, env, opts) {
       data.choices[0].message.content;
     if (!text || !String(text).trim()) {
       return { ok: false, status: 502, provider: 'voidai-own',
-        model: env.OWN_MODEL_NAME || 'voidai-phb',
+        model: own.model,
         text: JSON.stringify({ error: { message: 'empty own-model response' } }) };
     }
     return { ok: true, status: 200, provider: 'voidai-own',
-      model: (data && data.model) || env.OWN_MODEL_NAME || 'voidai-phb', text: raw };
+      model: (data && data.model) || own.model, text: raw };
   } catch (e) {
     const timedOut = e && e.name === 'AbortError';
     return { ok: false, status: timedOut ? 504 : 0, provider: 'voidai-own',
-      model: env.OWN_MODEL_NAME || 'voidai-phb',
+      model: own.model,
       text: JSON.stringify({ error: { message: timedOut ? 'own model timeout' : redactSecrets(e.message || 'own model error', env) } }) };
   }
 }
@@ -3971,6 +4055,29 @@ export default {
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         capabilities_route: true,
         self_knowledge: true
+      });
+    }
+
+    if (new URL(request.url).pathname === '/sync/status' && request.method === 'GET') {
+      const models = await loadModelRegistry(env);
+      const astra = models.find(function (r) {
+        return r && (r.id === 'voidai-astra' || r.name === 'VOIDAI Astra');
+      });
+      return json({
+        ok: true,
+        version: WORKER_VERSION,
+        cloudflare: { worker: true, deployed: true },
+        supabase: {
+          configured: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+          model_registry: models.length,
+          conversation_sync: true
+        },
+        own_model: {
+          configured: !!(env.OWN_MODEL_URL || (astra && astra.base_url)),
+          name: env.OWN_MODEL_NAME || (astra && astra.model) || null,
+          primary: env.OWN_MODEL_PRIMARY === '1',
+          source: env.OWN_MODEL_URL ? 'worker_secret' : (astra ? 'supabase_registry' : 'none')
+        }
       });
     }
 
@@ -4250,8 +4357,8 @@ export default {
     if (new URL(request.url).pathname === '/init-consciousness' && request.method === 'POST') {
       if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
       try {
-        await initConsciousnessTables(env);
-        return json({ ok: true, message: 'consciousness tables initialized' });
+        var init = await initConsciousnessTables(env);
+        return json({ ok: init.ok, message: init.ok ? 'consciousness tables initialized' : 'some statements failed', results: init.results || [] });
       } catch (e) {
         return json({ ok: false, error: redactSecrets(String(e), env) }, 500);
       }

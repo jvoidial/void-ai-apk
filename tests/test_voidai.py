@@ -945,6 +945,25 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
         self.assertIn("body = JSON.stringify({", app)
 
+    def test_astra_package_and_supabase_sync(self):
+        astra = os.path.join(ROOT, "astra")
+        self.assertTrue(os.path.isdir(astra))
+        modelfile = open(os.path.join(astra, "Modelfile"), encoding="utf-8").read()
+        self.assertIn("FROM gpt-oss:20b", modelfile)
+        self.assertIn("VOIDAI Astra", modelfile)
+        readme = open(os.path.join(astra, "README.md"), encoding="utf-8").read()
+        self.assertIn("not a copy of GPT-6 Astra", readme)
+        self.assertIn("openai/gpt-oss-20b", readme)
+        schema = open(os.path.join(ROOT, "supabase", "schema.sql"), encoding="utf-8").read()
+        self.assertIn("create table if not exists public.voidai_reflections", schema)
+        self.assertIn("create table if not exists public.voidai_models", schema)
+        self.assertIn("voidai-astra", schema)
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"), encoding="utf-8").read()
+        self.assertIn("loadModelRegistry", worker)
+        self.assertIn("resolveOwnModel", worker)
+        self.assertIn("/sync/status", worker)
+        self.assertIn("WORKER_VERSION = '3.8.33'", worker)
+
     def test_shared_ui_has_offline_local_mode(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()

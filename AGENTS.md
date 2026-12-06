@@ -515,7 +515,7 @@ does not prove persistence.
 - PHB CORE is injected into every mode on all surfaces: Worker
   `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
   `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
-  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.29 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
+  Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.33 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on
@@ -528,6 +528,13 @@ does not prove persistence.
   and before the last-resort providers. Set `OWN_MODEL_NAME` and optionally
   `OWN_MODEL_KEY`. `docs/OWN_MODEL.md` holds the fine-tune/on-device plan;
   `training/` holds the dataset, QLoRA, and evaluation scaffold.
+- VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
+  not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
+  is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.
+- Supabase schema and sync: `supabase/schema.sql` plus
+  `scripts/sync_supabase.sh`, `scripts/sync_cloudflare.sh`, and
+  `scripts/verify_sync.sh`. The Worker reads the public `voidai_models` registry
+  (or a reserved `voidai_reflections` row) and exposes `/sync/status`.
 - Shared UI offline mode: `localOfflineAnswer()` in
   `android-app/app/src/main/assets/index.html` handles greetings, identity, PHB
   boundary, time/date, simple math, jokes, and capabilities when the Worker is

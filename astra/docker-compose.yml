@@ -1,0 +1,25 @@
+services:
+  voidai-astra:
+    image: vllm/vllm-openai:latest
+    command:
+      - --model
+      - /models/voidai-astra-merged
+      - --served-model-name
+      - voidai-astra
+      - --max-model-len
+      - "8192"
+      - --gpu-memory-utilization
+      - "0.90"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./out:/models
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HUGGING_FACE_HUB_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

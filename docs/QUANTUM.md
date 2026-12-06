@@ -141,7 +141,7 @@ stays in the signing environment.
 ```sh
 voidai pqc manifest dist/* \
   --root dist \
-  --version 1.8.27 \
+  --version 1.8.28 \
   --out release-manifest.json \
   --sign \
   --key .keys/ml-dsa-65-private.pem

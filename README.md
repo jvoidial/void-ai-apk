@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.27-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.27-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.27-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.27-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.28-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.28-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.28-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.28-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.27/VOID-AI-Odyssey-1.8.27-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.28/VOID-AI-Odyssey-1.8.28-source.zip)
 
 The Android APKs are signed with the project release key and install with
 `adb install` or a normal sideload. The iOS IPAs remain unsigned and need
@@ -228,7 +228,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.27); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.28); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
@@ -284,6 +284,14 @@ See [docs/OWN_MODEL.md](docs/OWN_MODEL.md) for the investigation and 90-day plan
 for a VOIDAI-owned model: QLoRA fine-tuning of an Apache-2.0 base, vLLM serving,
 and an on-device LiteRT-LM fallback. The `training/` directory has the dataset,
 training, and evaluation scaffold.
+
+The custom **VOIDAI Astra** package is in [`astra/`](astra/README.md). It is built
+on OpenAI's Apache-2.0 `gpt-oss-20b`, not GPT-6 Astra, and includes an Ollama
+Modelfile, QLoRA recipe, vLLM serving command, and evaluation suite.
+
+Supabase and Cloudflare sync: apply [`supabase/schema.sql`](supabase/schema.sql)
+with `./scripts/sync_supabase.sh`, deploy with `./scripts/sync_cloudflare.sh`, and
+check both with `./scripts/verify_sync.sh`.
 
 ## License
 

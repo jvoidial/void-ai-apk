@@ -11,6 +11,27 @@ Release notes are mirrored from GitHub. The latest release is at the top.
 
 ---
 
+## v1.8.28 — VOIDAI Astra package and Supabase/Cloudflare sync
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Added `astra/`: VOIDAI Astra custom model package on OpenAI's Apache-2.0
+  `gpt-oss-20b`, with an Ollama Modelfile, QLoRA recipe, vLLM serving, Docker
+  Compose, and model card. It is not a clone of the closed GPT-6 Astra.
+- Added `supabase/schema.sql` for conversations, PHB memory, and the public
+  `voidai_models` registry.
+- Added `scripts/sync_supabase.sh`, `scripts/sync_cloudflare.sh`, and
+  `scripts/verify_sync.sh`.
+- Worker 3.8.33: `/sync/status`, Supabase model registry lookup with a
+  reflection-table fallback, and `OWN_MODEL_PRIMARY` routing.
+- Tests: 249 passed, 1 skipped.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.28)
+
+---
+
 ## v1.8.27 — VOIDAI 1.8.27
 
 Published: 2026-12-06
