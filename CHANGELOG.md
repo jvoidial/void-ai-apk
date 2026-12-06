@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.8.30 — mode-aware VOIDAI GPT Worker and security cleanup
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- `voidai-gpt` Worker 1.1.0 accepts all 11 app modes and aliases, exposes
+  `GET /capabilities`, and keeps the PHB/Astra companion prompt.
+- Workers AI fallback now forwards the caller's Supabase `Authorization` header,
+  preserving user memory through the main mode-aware Worker.
+- Added `scripts/deploy_gpt_worker.sh` and a portable GitHub Actions workflow.
+- Removed hard-coded Telegram, Bitcoin, phone, and demo-account credentials from
+  the affected repositories and purged the leaked values from git history.
+- Android/iOS move to `1.8.30` (`versionCode`/`CURRENT_PROJECT_VERSION` 58).
+- Supabase URLs, keys, Cloudflare bindings, PHB persona, UI, and all 11 modes
+  are unchanged.
+
+---
+
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 

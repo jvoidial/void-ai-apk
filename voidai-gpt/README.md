@@ -49,7 +49,7 @@ the hosted persona path, not this from-scratch checkpoint. See
 
 ## Tiny demo checkpoint
 
-The v1.8.29 release includes `voidai-gpt-tiny-demo.pt` and
+The v1.8.30 release includes `voidai-gpt-tiny-demo.pt` and
 `voidai-gpt-tiny-demo-tokenizer.json`. It is a 0.9M-parameter model trained for
 2,000 steps on the public repository docs. It is useful for testing the server,
 not for production answers.
