@@ -945,6 +945,27 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
         self.assertIn("body = JSON.stringify({", app)
 
+    def test_worker_supports_own_openai_compatible_model(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("async function callOwnModel(", worker)
+        self.assertIn("env.OWN_MODEL_URL", worker)
+        self.assertIn("env.OWN_MODEL_KEY", worker)
+        self.assertIn("out.push('voidai-own')", worker)
+        self.assertIn("/v1/chat/completions", worker)
+        self.assertIn("'OWN_MODEL_KEY'", worker)
+
+    def test_own_model_plan_and_training_scaffold_exist(self):
+        plan = open(os.path.join(ROOT, "docs", "OWN_MODEL.md"),
+                    encoding="utf-8").read()
+        self.assertIn("Qwen3-8B", plan)
+        self.assertIn("LiteRT-LM", plan)
+        self.assertIn("Gemma 4 E2B", plan)
+        self.assertIn("QLoRA", plan)
+        for name in ("build_dataset.py", "train_qlora.py", "eval_local.py",
+                     "eval_prompts.jsonl", "README.md"):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, "training", name)), name)
+
     def test_worker_has_pollinations_last_resort_and_local_small_talk(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

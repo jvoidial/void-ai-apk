@@ -3,6 +3,39 @@
 All VOIDAI, VOIDAI BOT, desktop, and SDK releases for `jvoidial/void-ai-apk`.
 Release notes are mirrored from GitHub. The latest release is at the top.
 
+## v1.8.26 — VOIDAI 1.8.26
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+VOIDAI 1.8.26 adds the integration point for a VOIDAI-owned model and publishes the investigation and training scaffold.
+
+What changed:
+- Added `callOwnModel()`. When `OWN_MODEL_URL` is set, the Worker calls an OpenAI-compatible `/v1/chat/completions` endpoint after Groq/OpenRouter/Gemini and before the last-resort providers. Responses report `x-voidai-provider: voidai-own`.
+- Added optional `OWN_MODEL_NAME` and `OWN_MODEL_KEY`; the key is redacted from diagnostics.
+- Added `docs/OWN_MODEL.md`: hosted QLoRA vs Workers AI LoRA vs on-device LiteRT-LM, costs, licensing, evaluation, and a 90-day plan.
+- Added `training/`: conversation export builder with PII/secret scrubbing, QLoRA trainer, OpenAI-compatible evaluator, and a 15-prompt behaviour suite.
+- Worker 3.8.28.
+
+The plan's recommendation:
+- Do not train a GPT from scratch.
+- Start with a QLoRA fine-tune of Qwen3-8B/14B or gpt-oss-20b (Apache 2.0), served with vLLM.
+- Add Gemma 4 E2B through LiteRT-LM as the offline on-device fallback for Android, then iOS.
+- Use Workers AI LoRA only as a small experiment.
+
+No model weights are included in this release. The scaffold is ready for a GPU run.
+
+Verified:
+- Worker deployed and live chat returned a fresh Groq answer.
+- Dataset builder scrubbed email, phone, and `sk-...` key shapes and removed duplicates.
+- QLoRA trainer dry-run and evaluator CLI work.
+- Tests: 247 passed, 1 skipped.
+
+[Release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.26)
+
+---
+
 ## v1.8.25 — VOIDAI 1.8.25
 
 Published: 2026-12-06

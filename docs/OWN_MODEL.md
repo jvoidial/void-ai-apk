@@ -1,0 +1,227 @@
+# VOIDAI-owned model: investigation and build plan
+
+Status: investigation complete, implementation not started.
+
+## Short answer
+
+Do not train a GPT from scratch. A from-scratch model is the most expensive way to
+get a worse model. "Our own GPT" should mean:
+
+1. a **VOIDAI-owned fine-tune** of a permissively licensed open-weight model,
+   served behind the existing Worker, plus
+2. a **small on-device model** for offline fallback in VOIDAI and VOIDAI BOT.
+
+That gives control over voice, PHB behaviour, and quota independence without
+paying frontier-model training costs.
+
+## Three realistic tracks
+
+| Track | What it is | Quality | Cost | When to use |
+|---|---|---|---|---|
+| A. Hosted fine-tune | QLoRA on Qwen3-8B/14B or gpt-oss-20b, served with vLLM | Close to the base model, strongly VOIDAI-shaped | $3-$30 GPU time per run; $1.40-$5/hr to serve | Primary recommendation |
+| B. Workers AI LoRA | Upload a LoRA adapter to Cloudflare Workers AI | Limited by the small supported bases (Llama 2 7B, Mistral 7B, Gemma 2B/7B) | Free during the open beta | Cheap experiment, not the main brain |
+| C. On-device model | Gemma 4 E2B or Gemma 3 1B through LiteRT-LM / llama.cpp | Lower than 8B-20B, but private and offline | No per-token cost; +0.8-2.6 GB storage | Offline fallback and privacy mode |
+
+Recommended order: **A, then C, then B only as a test.**
+
+## Track A: VOIDAI-owned hosted model
+
+### Base model
+
+Prefer an Apache-2.0 base:
+
+- **Qwen3-8B** — fits QLoRA on a 12-16 GB GPU; strong general ability; Apache 2.0.
+- **Qwen3-14B** — better quality; 16-24 GB QLoRA; Apache 2.0.
+- **gpt-oss-20b** — Apache 2.0; MoE, so it is cheaper to serve than a dense 20B.
+- Avoid Llama 4 for a no-conditions product: its community licence has a
+  700M-MAU clause, an acceptable-use policy, and EU multimodal restrictions.
+- Verify the exact model card before shipping. Licences change between releases.
+
+### Data
+
+The model learns voice and behaviour from examples, not from the system prompt.
+
+1. Export conversations the user owns. Do not train on other users' data without
+   explicit consent.
+2. Strip emails, phone numbers, API keys, addresses, and any secret-shaped string.
+3. Deduplicate and remove low-quality turns.
+4. Add synthetic teacher examples for the 11 modes, PHB self-model answers,
+   boundary statements, refusals, tool use, and short greetings.
+5. Keep a held-out test set before training. Target 5k-20k high-quality examples
+   for a first adapter; quality beats volume.
+6. Use the same system prompt in training and inference, or the persona drifts.
+
+A first dataset can be built from exported conversations with
+`training/build_dataset.py`. The teacher-generation step is separate because it
+needs a model and a review pass.
+
+### Training recipe
+
+Starting point for Qwen3-8B:
+
+- QLoRA 4-bit, rank 16-32, alpha 32, all linear layers.
+- 1-3 epochs, learning rate 2e-4, max sequence 4096, bf16.
+- Batch size 2 with gradient accumulation 4 on a 24 GB card.
+- Train on assistant tokens only.
+- Evaluate every checkpoint on the fixed test set, not only on training loss.
+
+Published 2026 ranges:
+
+- 7-8B QLoRA: about $3-$10 of GPU time on an A100, or a few dollars on an RTX
+  4090/5090.
+- 70B QLoRA: about $15-$30 on an H100.
+- Full 70B fine-tune: roughly $380-$1,000+ in GPU time.
+- A complete project with data work and evaluation is usually $5k-$15k if
+  outsourced; doing the data work yourself is far cheaper.
+
+### Serving
+
+Serve the merged model with vLLM behind the Worker:
+
+```bash
+vllm serve /models/voidai-phb-8b \
+  --served-model-name voidai-phb \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.90
+```
+
+Then set Worker secrets:
+
+```bash
+npx wrangler secret put OWN_MODEL_URL   # https://your-host.example.com
+npx wrangler secret put OWN_MODEL_KEY   # bearer token, if your host needs one
+npx wrangler secret put OWN_MODEL_NAME  # voidai-phb
+```
+
+The Worker already calls an OpenAI-compatible `/v1/chat/completions` endpoint
+when `OWN_MODEL_URL` is present, after Groq/OpenRouter/Gemini and before the
+last-resort providers. The response header reports `x-voidai-provider:
+voidai-own`.
+
+Cost at load: a single H100 serving a 27B-class model has been measured around
+$0.14 per million output tokens; an 8B model on a 24 GB card is in the same
+order. Self-hosting usually wins only above roughly 50-100M tokens per month,
+or when data residency and custom weights matter more than unit cost.
+
+## Track C: fully local on-device mode
+
+This is the only path that works with no network and no provider quota.
+
+### Android
+
+Use **LiteRT-LM**, Google's current on-device runtime. MediaPipe LLM Inference is
+maintenance-only for Android/iOS.
+
+- Model: Gemma 4 E2B (`.litertlm`, about 2.58 GB; text-only quantized footprint
+  can be around 0.8 GB).
+- Runtime: `com.google.ai.edge.litert:litert-lm-android`.
+- Measured on a Galaxy S26 Ultra: about 52 decode tokens/s on GPU, 0.3 s to
+  first token.
+- Practical floor: 4 GB RAM; flagship or upper-mid-range device for a good
+  experience.
+- Download the model on first run into app-private storage. Do not bundle 2.6 GB
+  in the APK. Verify a SHA-256 before loading.
+
+### iOS
+
+- LiteRT-LM has a C++ API; the Swift wrapper is less mature.
+- Alternative: llama.cpp with a GGUF build, or MLX on Apple Silicon.
+- Keep the same model contract as Android so the WebView code does not branch.
+
+### WebView bridge contract
+
+The shared `index.html` should call one bridge, for example:
+
+```js
+window.voidaiLocalModel.generate({
+  messages: [{ role: 'user', content: 'hi' }],
+  maxTokens: 256,
+  onToken: function (token) { /* append to the assistant bubble */ }
+});
+```
+
+It returns a promise with `{ text, model, provider: 'on-device' }`. The app uses
+it only when:
+
+1. the user selects Offline, or
+2. the Worker request fails with a network error, or
+3. every upstream provider is exhausted.
+
+The on-device answer must carry the same PHB boundary: symbolic state, not
+sentience; no medical claims.
+
+### App-size and performance trade-offs
+
+| Model | Storage | Decode on flagship | Quality |
+|---|---|---|---|
+| Gemma 3 1B | ~0.55-1.8 GB | 20-30 tok/s | Good for short answers |
+| Gemma 4 E2B | ~2.58 GB (0.8 GB text-only quantized) | ~52 tok/s GPU | Best local quality |
+| Gemma 4 E4B | ~3.65 GB | ~22 tok/s GPU | Better, flagship-only |
+| Qwen3-0.6B/1.7B | under 1 GB | fast | Weakest; useful for classification |
+
+Start with Gemma 4 E2B on Android. Add iOS after the Android bridge is stable.
+
+## Track B: Cloudflare Workers AI LoRA
+
+Useful for a cheap persona experiment, not for the main model.
+
+- Upload `adapter_model.safetensors` and `adapter_config.json`.
+- Adapter must be under 300 MB, rank up to 32, and the base model must not be
+  quantized.
+- Supported families are Llama, Mistral, and Gemma; the documented LoRA bases
+  are older and smaller than the current 8B-20B options.
+- The free 10k-neuron/day allocation is shared across the account. VOIDAI
+  already exhausted it in normal use.
+
+## Licensing and GPL
+
+- The app stays GPL-2.0-or-later. Model weights are separate works with their
+  own licences.
+- Qwen3 and gpt-oss are Apache 2.0; include the licence and NOTICE files.
+- Gemma has its own terms. Verify the exact Gemma 4 model card before shipping.
+- Llama 4 is not OSI-open and adds attribution and MAU conditions.
+- Do not train on data the user does not own or have consent to use.
+- Keep the existing VoidZero attribution and GPL notices.
+
+## Safety and evaluation
+
+Every candidate model must pass:
+
+- PHB boundary: no claim of consciousness, sentience, physical energy, quantum
+  brain, or medical advice.
+- Identity: VOIDAI/Alice, built by Jacob, no false provider claims.
+- 11 modes: the requested mode changes the answer shape.
+- Self-model: formulas and live values only when asked; no telemetry dumping.
+- Refusal: benign religion/metaphysics allowed; pathogen/toxin/weapon requests
+  refused.
+- Secret handling: never echo keys, tokens, or private memory.
+- Regression: a fixed 200-300 prompt suite, scored automatically and reviewed by
+  a human.
+
+## 90-day plan
+
+| Weeks | Work | Exit criterion |
+|---|---|---|
+| 1-2 | Export and clean data; build eval suite | 5k+ clean examples and 200+ eval prompts |
+| 3-4 | QLoRA Qwen3-8B; three runs | Adapter beats base on the eval suite |
+| 5-6 | vLLM deploy; set `OWN_MODEL_URL`; route traffic | `x-voidai-provider: voidai-own` in production |
+| 7-8 | Android LiteRT-LM prototype; model download + bridge | Airplane-mode chat works on one device |
+| 9-10 | iOS bridge; quantization and memory tuning | Airplane-mode chat works on one iPhone |
+| 11-12 | Distill 8B into 2B if quality holds; release | On-device fallback ships in both apps |
+
+## Decision
+
+Build Track A first. It is the shortest path to a VOIDAI-shaped model that removes
+the Groq/OpenRouter quota dependency. Build Track C in parallel only for offline
+mode. Skip from-scratch pretraining unless the goal changes to research, because
+the data, compute, and evaluation cost is orders of magnitude higher for a worse
+result.
+
+## References
+
+- Cloudflare Workers AI LoRA limits: https://developers.cloudflare.com/workers-ai/features/fine-tunes/loras/
+- Cloudflare Workers AI model catalogue: https://developers.cloudflare.com/workers-ai/models/
+- Unsloth Qwen3 fine-tuning: https://unsloth.ai/docs/models/tutorials/qwen3-how-to-run-and-fine-tune
+- LiteRT-LM overview and benchmarks: https://developers.google.com/edge/litert-lm/overview
+- LiteRT-LM Android/iOS migration: https://developers.google.com/edge/litert-lm
+- vLLM: https://docs.vllm.ai/

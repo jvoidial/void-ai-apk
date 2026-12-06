@@ -61,7 +61,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.27';
+const WORKER_VERSION = '3.8.28';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -1033,6 +1033,12 @@ async function callGroqAuto(env, messages, model, opts) {
       if (gem && gem.ok && extractContent(gem)) return gem;
     } catch (e) {}
   }
+  if (env.OWN_MODEL_URL && Date.now() < fallbackOpts.deadline) {
+    try {
+      var own = await callOwnModel(fallbackMessages, env, fallbackOpts);
+      if (own && own.ok && extractContent(own)) return own;
+    } catch (e) {}
+  }
   if (Date.now() < fallbackOpts.deadline && (!env || env.POLLINATIONS_FALLBACK !== 'off')) {
     try {
       var poll = await callPollinationsText(fallbackMessages, env, fallbackOpts);
@@ -1276,6 +1282,7 @@ function providerFallbacks(env) {
   if (env && env.OPENROUTER_API_KEY) out.push('openrouter');
   if (env && env.GEMINI_API_KEY) out.push('gemini');
   if (env && env.AI) out.push('workers-ai');
+  if (env && env.OWN_MODEL_URL) out.push('voidai-own');
   if (!env || env.POLLINATIONS_FALLBACK !== 'off') out.push('pollinations');
   return out;
 }
@@ -1287,7 +1294,7 @@ function redactSecrets(value, env) {
     'PROTEIN_DESIGN_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY',
     'SUPABASE_TOKEN', 'CF_SOURCE_TOKEN', 'CF_ACCOUNT_ID', 'GITHUB_TOKEN',
     'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'HF_TOKEN',
-    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'VOIDAI'];
+    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'OWN_MODEL_KEY', 'VOIDAI'];
   if (env) {
     for (const name of names) {
       const secret = env[name];
@@ -3788,6 +3795,53 @@ async function callOpenRouter(messages, env, model, opts) {
   }
   return last || { ok: false, status: 504, provider: 'openrouter', model: model,
     text: '{"error":{"message":"openrouter unavailable"}}' };
+}
+
+async function callOwnModel(messages, env, opts) {
+  if (!env || !env.OWN_MODEL_URL) return null;
+  opts = opts || {};
+  const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) {
+    return { ok: false, status: 504, provider: 'voidai-own', model: env.OWN_MODEL_NAME || 'voidai-phb',
+      text: JSON.stringify({ error: { message: 'own model deadline exceeded' } }) };
+  }
+  const base = String(env.OWN_MODEL_URL).replace(/\/+$/, '');
+  const url = /\/v1\/chat\/completions$/.test(base) ? base : base + '/v1/chat/completions';
+  const headers = { 'Content-Type': 'application/json' };
+  if (env.OWN_MODEL_KEY) headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
+  const body = JSON.stringify({
+    model: env.OWN_MODEL_NAME || 'voidai-phb',
+    messages: messages,
+    max_tokens: Math.min(Number(opts.maxTokens) || 1024, 4096),
+    temperature: opts.temperature != null ? opts.temperature : 0.5
+  });
+  try {
+    const res = await fetchWithTimeout(url, { method: 'POST', headers: headers, body: body },
+      Math.min(opts.providerTimeoutMs || 20000, remaining));
+    const raw = await res.text();
+    if (!res.ok || !raw.trim()) {
+      return { ok: false, status: res.status || 502, provider: 'voidai-own',
+        model: env.OWN_MODEL_NAME || 'voidai-phb',
+        text: JSON.stringify({ error: { message: briefProviderError(raw, res.status) } }) };
+    }
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) {}
+    const text = data && data.choices && data.choices[0] && data.choices[0].message &&
+      data.choices[0].message.content;
+    if (!text || !String(text).trim()) {
+      return { ok: false, status: 502, provider: 'voidai-own',
+        model: env.OWN_MODEL_NAME || 'voidai-phb',
+        text: JSON.stringify({ error: { message: 'empty own-model response' } }) };
+    }
+    return { ok: true, status: 200, provider: 'voidai-own',
+      model: (data && data.model) || env.OWN_MODEL_NAME || 'voidai-phb', text: raw };
+  } catch (e) {
+    const timedOut = e && e.name === 'AbortError';
+    return { ok: false, status: timedOut ? 504 : 0, provider: 'voidai-own',
+      model: env.OWN_MODEL_NAME || 'voidai-phb',
+      text: JSON.stringify({ error: { message: timedOut ? 'own model timeout' : redactSecrets(e.message || 'own model error', env) } }) };
+  }
 }
 
 async function callPollinationsText(messages, env, opts) {
