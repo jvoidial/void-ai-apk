@@ -112,12 +112,14 @@ function cleanMessages(input) {
   return out.slice(-40);
 }
 
-async function callUpstream(env, messages, maxTokens, temperature, mode) {
+async function callUpstream(env, messages, maxTokens, temperature, mode, authHeader) {
   if (!env.VOIDAI) return null;
   const url = 'https://void-ai-proxy/';
+  const headers = { 'Content-Type': 'application/json', 'X-VOID-KEY': env.VOIDAI };
+  if (authHeader) headers.Authorization = authHeader;
   const init = {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-VOID-KEY': env.VOIDAI },
+    headers: headers,
     body: JSON.stringify({ messages, mode, max_tokens: maxTokens, temperature })
   };
   let res;
@@ -131,9 +133,9 @@ async function callUpstream(env, messages, maxTokens, temperature, mode) {
   return text ? { text: String(text).trim(), usage: data.usage, provider: 'void-ai-proxy' } : null;
 }
 
-async function chat(env, messages, maxTokens, temperature, mode) {
+async function chat(env, messages, maxTokens, temperature, mode, authHeader) {
   if (env.PREFER_UPSTREAM === '1') {
-    const upstream = await callUpstream(env, messages, maxTokens, temperature, mode);
+    const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
     if (upstream) return upstream;
   }
   const body = {
@@ -147,7 +149,7 @@ async function chat(env, messages, maxTokens, temperature, mode) {
     if (!text || !text.trim()) throw new Error('empty Workers AI response');
     return { text: text.trim(), usage: result && result.usage, provider: 'cloudflare-workers-ai' };
   } catch (aiError) {
-    const upstream = await callUpstream(env, messages, maxTokens, temperature, mode);
+    const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
     if (upstream) return upstream;
     throw aiError;
   }
@@ -218,7 +220,7 @@ export default {
     if (!messages.length) return json({ error: { message: 'messages is required' } }, 400);
     const mode = normalizeMode(body.mode, messages);
     try {
-      const out = await chat(env, messages, body.max_tokens, body.temperature, mode);
+      const out = await chat(env, messages, body.max_tokens, body.temperature, mode, request.headers.get('Authorization'));
       const promptChars = messages.reduce((n, m) => n + m.content.length, 0);
       const provider = out.provider || 'cloudflare-workers-ai';
       return json({
