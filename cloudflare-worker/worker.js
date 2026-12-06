@@ -64,7 +64,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.33';
+const WORKER_VERSION = '3.8.34';
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -366,12 +366,22 @@ async function readJsonSafe(res, fallback) {
   }
 }
 
+// Registry reads must use the anon key, not a signed-in user's token, so the
+// public model row is visible even when user-scoped RLS is enabled.
+async function sbRegistryFetch(env, path) {
+  const headers = {
+    apikey: env.SUPABASE_ANON_KEY,
+    Authorization: 'Bearer ' + env.SUPABASE_ANON_KEY
+  };
+  return await fetchWithTimeout(env.SUPABASE_URL + path, { method: 'GET', headers: headers }, 10000);
+}
+
 // Supabase is the public model registry. Secrets stay in Worker secrets.
 async function loadModelRegistry(env) {
   if (!env || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return [];
   if (Date.now() - MODEL_REGISTRY_CACHE.at < 60000) return MODEL_REGISTRY_CACHE.rows;
   try {
-    const res = await sbFetch(env,
+    const res = await sbRegistryFetch(env,
       '/rest/v1/voidai_models?enabled=eq.true&order=priority.asc&limit=20&select=id,name,provider,base_url,model,enabled,priority',
       { method: 'GET' });
     const rows = await readJsonSafe(res, []);
@@ -383,7 +393,7 @@ async function loadModelRegistry(env) {
   // Older projects do not have voidai_models. Keep the registry in the
   // existing reflections table under a reserved user_id so no DDL is required.
   try {
-    const res = await sbFetch(env,
+    const res = await sbRegistryFetch(env,
       '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(MODEL_REGISTRY_USER) +
       '&kind=like.' + encodeURIComponent(MODEL_REGISTRY_PREFIX + '*') +
       '&order=weight.desc&limit=20&select=kind,content,weight', { method: 'GET' });
@@ -4070,6 +4080,8 @@ export default {
         supabase: {
           configured: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
           model_registry: models.length,
+          model_registry_ready: models.length > 0,
+          hint: models.length ? null : 'Apply supabase/schema.sql with ./scripts/sync_supabase.sh to create voidai_models.',
           conversation_sync: true
         },
         own_model: {
