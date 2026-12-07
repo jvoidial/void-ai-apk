@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.33 — symbolic humanoid state and full-GPT endpoint fix
+
+Published: 2026-12-07
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds Worker `GET /state` and mobile `/state` (aliases `/consciousness`,
+  `/telemetry`, `/brain`) rendering a symbolic humanoid body map with
+  resonance, activation, brainstem topology, thresholds, voxel energies,
+  coherence persistence, and temporal/detrium decay. The surface keeps the
+  "symbolic, not sentient" disclosure.
+- Fixes `POST /voidai-gpt` returning 502 when the reasoning model spent the
+  whole token budget on reasoning and returned empty content. It now enforces a
+  minimum output budget and retries once with a larger budget.
+- Normalizes provider replies from string content, content-part lists, legacy
+  `choices[0].text`, and `output_text`.
+- No changes to the Worker/Supabase URLs, keys, bindings, PHB persona, or the
+  eleven modes.
+
+---
+
 ## v1.8.32 — complete release manifest and online demo model assets
 
 Published: 2026-11-24

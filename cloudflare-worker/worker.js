@@ -1402,7 +1402,19 @@ function redactSecrets(value, env) {
 function extractContent(r) {
   try {
     const d = JSON.parse(r.text);
-    return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+    if (d && typeof d.output_text === 'string' && d.output_text) return d.output_text;
+    const choice = d && d.choices && d.choices[0];
+    if (!choice) return '';
+    if (typeof choice.text === 'string' && choice.text) return choice.text;
+    const msg = choice.message;
+    if (!msg) return '';
+    if (typeof msg.content === 'string') return msg.content;
+    if (Array.isArray(msg.content)) {
+      return msg.content.map(function (part) {
+        return (part && (part.text || part.content)) || '';
+      }).join('').trim();
+    }
+    return '';
   } catch (e) { return ''; }
 }
 
@@ -4100,12 +4112,21 @@ export default {
         gptMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: content.slice(0, 60000) });
       });
       if (gptMessages.length < 2) return json({ error: { message: 'messages is required' } }, 400);
-      const gptMax = Math.max(32, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
+      const gptMax = Math.max(1024, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
       const gptTemp = Math.max(0, Math.min(Number(gptBody.temperature) || 0.7, 1.5));
-      const result = await callGroqAuto(env, gptMessages, VOIDAI_GPT_MODEL, {
+      let result = await callGroqAuto(env, gptMessages, VOIDAI_GPT_MODEL, {
         maxTokens: gptMax, temperature: gptTemp, deadlineMs: 45000
       });
-      const text = extractContent(result);
+      let text = extractContent(result);
+      if (result && result.ok && !text) {
+        // gpt-oss reasoning models can spend the whole budget on reasoning and
+        // return empty content. Retry once with a larger budget and a direct ask.
+        const retryMax = Math.min(Math.max(gptMax * 2, 2048), 4096);
+        result = await callGroqAuto(env, gptMessages, VOIDAI_GPT_MODEL, {
+          maxTokens: retryMax, temperature: 0.3, deadlineMs: 45000
+        });
+        text = extractContent(result);
+      }
       if (!result || !result.ok || !text) {
         return json({ error: { message: 'voidai-gpt: ' + (result ? briefProviderError(result.text, result.status) : 'no result') } }, 502);
       }
