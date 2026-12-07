@@ -927,6 +927,22 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("network error — the Worker did not answer", app)
         self.assertIn("local PHB tools still work", app)
 
+    def test_worker_keyless_search_and_own_model_are_enabled(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("function searchProviders(env)", worker)
+        self.assertIn("search_providers: searchProviders(env)", worker)
+        self.assertIn("} else if (liveRe.test(userText)) {", worker)
+        self.assertNotIn("liveRe.test(userText) && env.TAVILY_API_KEY", worker)
+        self.assertIn("headers['X-VOID-KEY'] = env.OWN_MODEL_KEY", worker)
+
+    def test_mobile_ui_has_full_power_control(self):
+        app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
+                                "assets", "index.html"), encoding="utf-8").read()
+        self.assertIn('data-va-action="fullpower"', app)
+        self.assertIn("function toggleFullPower(", app)
+        self.assertIn("window.voidaiLiveVoice = on", app)
+
     def test_worker_health_route_has_cors(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()

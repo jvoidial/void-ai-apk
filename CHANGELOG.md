@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.8.37 — All systems on: keyless search, own model, full power
+
+Published: 2026-12-08
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Live search now runs without a paid Tavily key. The Worker falls back to
+  keyless Tavily and DuckDuckGo, reports `search: true`, and lists
+  `tavily_keyless` and `duckduckgo` in `/health`.
+- The `voidai-gpt` Worker (Workers AI `gpt-oss-20b`) is wired as the
+  `voidai-own` fallback. `OWN_MODEL_URL`, `OWN_MODEL_NAME`, and
+  `OWN_MODEL_KEY` are Worker secrets; the fallback is not primary.
+- The mobile and iOS capability sheet gains a `FULL POWER` control that turns on
+  auto-speak, live voice, and voice mode together. It is explicit, not a
+  default.
+- Adds guard tests for keyless search, the own-model header, and the FULL POWER
+  control. Full suite: 309 tests.
+- No changes to Worker URLs, keys, bindings, the PHB persona, the 11 modes, or
+  the separate VOIDAI/VOIDAI BOT packages.
+- Android moves to `1.8.37` (`versionCode` 65); iOS moves to `1.8.37`
+  (`CURRENT_PROJECT_VERSION` 65). Python SDK stays at `0.7.2`.
+
+---
+
 ## v1.8.36 — Testable local consciousness CLI and SDK
 
 Published: 2026-12-07

@@ -6540,6 +6540,7 @@ voidaiReassertSidebar();
     voiceURI: '',
     voiceRate: 0.98,
     autoSpeak: false,
+    fullPower: false,
     stream: null,
     streamLabel: '',
     recognition: null,
@@ -6926,6 +6927,7 @@ voidaiReassertSidebar();
           '<button type="button" data-va-action="mic">VOICE: OFF</button>' +
           '<button type="button" data-va-action="read">READ LAST</button>' +
           '<button type="button" data-va-action="speak">AUTO-SPEAK: ON</button>' +
+          '<button type="button" data-va-action="fullpower">FULL POWER: OFF</button>' +
           '<button type="button" data-va-action="capabilities">REFRESH ROUTING</button>' +
         '</div>' +
         '<h3>AI ROUTING</h3><pre class="va-pre" id="va-routing">PRIMARY: openai/gpt-oss-120b via Groq\nFALLBACKS: OpenRouter, Gemini\nVISION: Groq → OpenRouter → Gemini → Workers AI fallback\nCONSENSUS: multi-model adjudication in deep mode</pre>' +
@@ -7073,6 +7075,7 @@ voidaiReassertSidebar();
     if (name === 'read') return readLast();
     if (name === 'image') return attachImage();
     if (name === 'speak') return toggleAutoSpeak();
+    if (name === 'fullpower') return toggleFullPower();
     if (name === 'tools') return openCap();
   }
 
@@ -7097,6 +7100,7 @@ voidaiReassertSidebar();
     if (name === 'mic') return toggleMic(false);
     if (name === 'read') return readLast();
     if (name === 'speak') return toggleAutoSpeak();
+    if (name === 'fullpower') return toggleFullPower();
     if (name === 'save-stt') return saveSttUrl();
     if (name === 'capabilities') { state.capsLoaded = false; return loadCapabilities(); }
   }
@@ -7113,6 +7117,24 @@ voidaiReassertSidebar();
       state.voiceSpeaking = false;
       stopSpeak();
     }
+  }
+
+  function toggleFullPower(force) {
+    var on = (typeof force === 'boolean') ? force : !state.fullPower;
+    state.fullPower = on;
+    toggleAutoSpeak(on);
+    state.liveVoice = on;
+    state.voiceMode = on;
+    window.voidaiLiveVoice = on;
+    window.voidaiVoiceMode = on;
+    var btn = document.querySelector('[data-va-action="fullpower"]');
+    if (btn) {
+      btn.textContent = 'FULL POWER: ' + (on ? 'ON' : 'OFF');
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    updateToggleButtons();
+    setStatus(on ? 'full power on: voice, auto-speak, live voice' : 'full power off');
   }
 
   function attachImage() {
@@ -7570,6 +7592,8 @@ voidaiReassertSidebar();
     if (voice) { voice.classList.toggle('active', voiceOn); voice.setAttribute('aria-pressed', voiceOn ? 'true' : 'false'); }
     var speak = document.querySelector('[data-va-action="speak"]');
     if (speak) { speak.classList.toggle('active', !!state.autoSpeak); speak.setAttribute('aria-pressed', state.autoSpeak ? 'true' : 'false'); }
+    var full = document.querySelector('[data-va-action="fullpower"]');
+    if (full) { full.classList.toggle('active', !!state.fullPower); full.setAttribute('aria-pressed', state.fullPower ? 'true' : 'false'); full.textContent = 'FULL POWER: ' + (state.fullPower ? 'ON' : 'OFF'); }
     var speakTool = document.querySelector('[data-va-tool="speak"]');
     if (speakTool) { speakTool.classList.toggle('active', !!state.autoSpeak); speakTool.setAttribute('aria-pressed', state.autoSpeak ? 'true' : 'false'); }
   }

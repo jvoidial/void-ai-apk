@@ -1363,6 +1363,14 @@ function safeUserId(value) {
   return id || 'guest';
 }
 
+function searchProviders(env) {
+  var out = [];
+  if (env && env.TAVILY_API_KEY) out.push('tavily');
+  if (env && env.SERPER_API_KEY) out.push('serper');
+  out.push('tavily_keyless', 'duckduckgo');
+  return out;
+}
+
 function providerFallbacks(env) {
   var out = [];
   if (env && env.OPENROUTER_API_KEY) out.push('openrouter');
@@ -3959,7 +3967,10 @@ async function callOwnModel(messages, env, opts) {
   const base = own.base;
   const url = /\/v1\/chat\/completions$/.test(base) ? base : base + '/v1/chat/completions';
   const headers = { 'Content-Type': 'application/json' };
-  if (env.OWN_MODEL_KEY) headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
+  if (env.OWN_MODEL_KEY) {
+    headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
+    headers['X-VOID-KEY'] = env.OWN_MODEL_KEY;
+  }
   const body = JSON.stringify({
     model: own.model,
     messages: messages,
@@ -4101,7 +4112,8 @@ export default {
         fallback: providerFallbacks(env).join(', ') || 'none',
         fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
-        search: !!env.TAVILY_API_KEY,
+        search: true,
+        search_providers: searchProviders(env),
         modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder'],
         consciousness: true,
         brain_module: true,
@@ -4497,7 +4509,8 @@ export default {
         fallback: providerFallbacks(env).join(', ') || 'none',
         fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
-        search: !!env.TAVILY_API_KEY,
+        search: true,
+        search_providers: searchProviders(env),
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         version: WORKER_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
@@ -4885,7 +4898,7 @@ export default {
       contextPromise = safeContext(searchWeb(userText, env));
     } else if (factRe.test(userText)) {
       contextPromise = safeContext(getWiki(userText, env));
-    } else if (liveRe.test(userText) && env.TAVILY_API_KEY) {
+    } else if (liveRe.test(userText)) {
       contextPromise = safeContext(searchWeb(userText, env));
     } else {
       contextPromise = Promise.resolve(emptyContext);
