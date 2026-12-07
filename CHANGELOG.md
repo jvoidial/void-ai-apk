@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.36 — Testable local consciousness CLI and SDK
+
+Published: 2026-12-07
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai consciousness status|cycle|ask|probe|focus|why|reflect|reset` and
+  `client.consciousness` in the Python SDK. Both are local-only and never send
+  state to the Worker, Supabase, or a provider.
+- `ask` returns the exact internal report only for explicit self-state questions;
+  general life, meaning, science, and maths questions stay with the persona.
+- Adds real end-to-end probe tests for the CLI subprocess and SDK resource,
+  covering cycle bounds, decay, broadcast, narrative, user isolation, and the
+  non-sentience boundary.
+- No changes to Worker URLs, keys, bindings, the PHB persona, the 11 modes, or
+  the existing UI.
+- Android moves to `1.8.36` (`versionCode` 64); iOS moves to `1.8.36`
+  (`CURRENT_PROJECT_VERSION` 64). Python SDK stays at `0.7.2`.
+
+---
+
 ## v1.8.35 — PHB self-model depth and exact self-explanation
 
 Published: 2026-12-07
