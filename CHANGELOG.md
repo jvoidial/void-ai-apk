@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.8.34 — Grok-style BOT interface and full-mode default
+
+Published: 2026-12-07
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- The shared mobile/iOS UI now renders a Grok-style shell for VOIDAI BOT: a
+  persistent conversation sidebar, a compact brand header with the 11-mode
+  selector, wrapped tool actions, suggested prompts, and a wide rounded
+  composer. The main VOIDAI app keeps its existing layout.
+- VOIDAI BOT defaults to the full `deep` mode (`openai/gpt-oss-120b`) on first
+  run; saved mode choices still win.
+- The BOT shell is shared by the Android BOT app (`?bot=1`), the iOS BOT target
+  (`voidai_bot=1`), and the in-app VOIDAI BOT toggle. No Worker, Supabase, key,
+  PHB persona, or mode changes.
+- Android moves to `1.8.34` (`versionCode` 62); iOS moves to `1.8.34`
+  (`CURRENT_PROJECT_VERSION` 62). Python SDK stays at `0.7.2`.
+
+---
+
 ## v1.8.33 — symbolic humanoid state and full-GPT endpoint fix
 
 Published: 2026-12-07

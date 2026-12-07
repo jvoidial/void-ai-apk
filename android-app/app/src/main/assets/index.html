@@ -8334,5 +8334,186 @@ voidaiReassertSidebar();
 
 </script>
 
+<style id="va-bot-shell-style">
+body.va-bot-shell #hero { display: none !important; }
+body.va-bot-shell #voidai-menu-wrapper { display: none !important; }
+body.va-bot-shell #va-bot-header {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 0 8px; flex-shrink: 0;
+}
+#va-bot-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#va-bot-title { font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: #f4f4f4; line-height: 1.1; }
+#va-bot-sub { font-size: 9px; letter-spacing: .14em; color: #5f5f5f; text-transform: uppercase; margin-top: 2px; }
+#va-bot-menu { display: none; background: #141414; border: 1px solid #2a2a2a; color: #ddd; border-radius: 9px; padding: 7px 10px; font-size: 15px; line-height: 1; cursor: pointer; }
+#va-bot-new { background: #f2f2f2; border: 0; color: #000; border-radius: 999px; padding: 7px 13px; font: 600 11px -apple-system, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+#va-bot-new:hover { background: #fff; }
+body.va-bot-shell #voidai-astra-tools {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 0 !important; backdrop-filter: none !important;
+  flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; margin: 0; min-width: 0; overflow: visible !important;
+}
+body.va-bot-shell #voidai-astra-tools #voidai-mode-chip { max-width: 150px; }
+body.va-bot-shell #signin-bar, body.va-bot-shell #auth-bar { position: static !important; margin-left: 6px; }
+body.va-bot-shell #dock {
+  border-radius: 18px; background: #101010; border: 1px solid #272727;
+  box-shadow: 0 10px 40px rgba(0,0,0,.45); padding: 8px 8px 8px 18px;
+  margin-bottom: 10px;
+}
+body.va-bot-shell #input { font-size: 16px; padding: 12px 0; }
+body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
+#va-bot-suggest { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; padding: 16px 0 8px; }
+#va-bot-suggest button {
+  text-align: left; border: 1px solid #232323; background: #0d0d0d; color: #bdbdbd;
+  border-radius: 13px; padding: 12px 14px; cursor: pointer;
+  font: 12px/1.45 -apple-system, system-ui, sans-serif;
+}
+#va-bot-suggest button:hover { border-color: #454545; background: #141414; color: #fff; }
+#va-bot-suggest b { display: block; color: #ededed; font-size: 12px; margin-bottom: 3px; }
+#va-bot-suggest span { color: #6f6f6f; font-size: 11px; }
+#va-bot-side-brand { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #1d1d1d; }
+#va-bot-side-title { font-size: 16px; font-weight: 600; color: #f2f2f2; letter-spacing: -.01em; }
+#va-bot-side-sub { font-size: 9px; letter-spacing: .14em; color: #5a5a5a; text-transform: uppercase; margin-top: 2px; }
+@media (min-width: 900px) {
+  body.va-bot-shell #voidai-sidebar {
+    left: 0 !important; width: 280px !important; max-width: 280px !important;
+    background: #090909 !important; border-right: 1px solid #1c1c1c !important;
+    padding: 18px 14px !important;
+  }
+  body.va-bot-shell #app { margin-left: 280px; max-width: none; padding: 0 28px; }
+  body.va-bot-shell #messages, body.va-bot-shell #dock,
+  body.va-bot-shell #status, body.va-bot-shell #va-bot-header {
+    width: 100%; max-width: 820px; margin-left: auto; margin-right: auto;
+  }
+}
+@media (max-width: 899px) {
+  body.va-bot-shell #va-bot-menu { display: inline-flex; align-items: center; justify-content: center; }
+  body.va-bot-shell #voidai-astra-tools { flex-wrap: nowrap; overflow-x: auto !important; justify-content: flex-start; }
+}
+</style>
+
+<script id="va-bot-shell-script">
+(function () {
+  function botOn() {
+    try {
+      if (new URLSearchParams(window.location.search).get('bot') === '1') return true;
+      return localStorage.getItem('voidai_bot') === '1';
+    } catch (e) { return false; }
+  }
+  function el(id) { return document.getElementById(id); }
+  function hideSuggest() { var s = el('va-bot-suggest'); if (s) s.remove(); }
+  function renderSuggest() {
+    if (!document.body.classList.contains('va-bot-shell')) return;
+    var msgs = el('messages');
+    if (!msgs || el('va-bot-suggest')) return;
+    if (msgs.querySelectorAll('.msg').length > 1) return;
+    var items = [
+      ['Explain a hard idea', 'Explain quantum entanglement like I am smart but new to physics.'],
+      ['Write code', 'Write a Python function that finds the longest palindromic substring, with tests.'],
+      ['Research a topic', 'Research the current state of small language models and cite sources.'],
+      ['Plan a sprint', 'Plan a focused 7-day learning sprint for building LLM agents.']
+    ];
+    var box = document.createElement('div');
+    box.id = 'va-bot-suggest';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var t = document.createElement('b'); t.textContent = it[0];
+      var s = document.createElement('span'); s.textContent = it[1];
+      b.appendChild(t); b.appendChild(s);
+      b.onclick = function () {
+        hideSuggest();
+        var input = el('input');
+        if (input) {
+          input.value = it[1];
+          var send = el('send');
+          if (send) send.click();
+        }
+      };
+      box.appendChild(b);
+    });
+    msgs.appendChild(box);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function apply(on) {
+    document.body.classList.toggle('va-bot-shell', !!on);
+    var app = el('app');
+    var header = el('va-bot-header');
+    var tools = el('voidai-astra-tools');
+    var signin = el('signin-bar');
+    var auth = el('auth-bar');
+    if (on) {
+      try {
+        if (!localStorage.getItem('voidai_mode') && window.voidaiSetMode) window.voidaiSetMode('deep', false);
+      } catch (e) {}
+      if (!header && app) {
+        header = document.createElement('div');
+        header.id = 'va-bot-header';
+        var brand = document.createElement('div');
+        brand.id = 'va-bot-brand';
+        brand.innerHTML = '<button id="va-bot-menu" type="button" aria-label="Conversations">&#9776;</button>' +
+          '<div><div id="va-bot-title">VOIDAI BOT</div><div id="va-bot-sub">Full assistant &middot; 11 modes</div></div>';
+        header.appendChild(brand);
+        var newBtn = document.createElement('button');
+        newBtn.id = 'va-bot-new';
+        newBtn.type = 'button';
+        newBtn.textContent = '+ New';
+        newBtn.onclick = function () { var n = el('voidai-new-btn'); if (n) n.click(); setTimeout(renderSuggest, 150); };
+        header.appendChild(newBtn);
+        app.insertBefore(header, app.firstChild);
+      }
+      if (header && tools && tools.parentNode !== header) header.appendChild(tools);
+      if (header && signin && signin.parentNode !== header) header.appendChild(signin);
+      if (header && auth && auth.parentNode !== header) header.appendChild(auth);
+      var input = el('input');
+      if (input) {
+        if (!input.dataset.vaOrigPlaceholder) input.dataset.vaOrigPlaceholder = input.placeholder;
+        input.placeholder = 'Message VOIDAI BOT\u2026';
+      }
+      var menu = el('va-bot-menu');
+      if (menu) menu.onclick = function () { if (window.voidaiToggleSidebar) window.voidaiToggleSidebar(); };
+      var sb = el('voidai-sidebar');
+      if (sb && !el('va-bot-side-brand')) {
+        var side = document.createElement('div');
+        side.id = 'va-bot-side-brand';
+        side.innerHTML = '<div id="va-bot-side-title">VOIDAI BOT</div><div id="va-bot-side-sub">Grok-style assistant</div>';
+        sb.insertBefore(side, sb.firstChild);
+      }
+      renderSuggest();
+    } else {
+      if (header) header.remove();
+      var dock = el('dock');
+      if (tools && dock && dock.parentNode) dock.parentNode.insertBefore(tools, dock);
+      if (app && signin && signin.parentNode !== app) app.appendChild(signin);
+      if (app && auth && auth.parentNode !== app) app.appendChild(auth);
+      var sideBrand = el('va-bot-side-brand');
+      if (sideBrand) sideBrand.remove();
+      var inputOff = el('input');
+      if (inputOff && inputOff.dataset.vaOrigPlaceholder) inputOff.placeholder = inputOff.dataset.vaOrigPlaceholder;
+      hideSuggest();
+    }
+  }
+  window.voidaiApplyBotShell = apply;
+  function init() {
+    apply(botOn());
+    var btn = document.querySelector('[data-va-tool="bot"]');
+    if (btn && window.MutationObserver) {
+      new MutationObserver(function () {
+        apply(btn.getAttribute('aria-pressed') === 'true');
+      }).observe(btn, { attributes: true, attributeFilter: ['aria-pressed'] });
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#send')) hideSuggest();
+    if (t && t.closest && t.closest('#voidai-new-btn')) setTimeout(renderSuggest, 150);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'input') hideSuggest();
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
 </body>
 </html>
