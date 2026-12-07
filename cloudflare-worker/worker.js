@@ -3549,8 +3549,12 @@ function wantsStateDetail(text) {
 function wantsSelfModel(text) {
   const lower = String(text || '').toLowerCase();
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
-  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
-  return selfRef && topic;
+  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
+  if (!selfRef || !topic) return false;
+  if (/\b(alive|life)\b/.test(lower) && !/\b(your life|you alive|are you alive|your existence|you exist)\b/.test(lower)) {
+    return false;
+  }
+  return true;
 }
 
 function localSmallTalkAnswer(userText) {
