@@ -204,6 +204,34 @@ voidai pqc manifest dist/* --root dist --version 1.8.35 --out release-manifest.j
 Neither command changes the Worker, Supabase, or package-signing configuration.
 See [QUANTUM.md](QUANTUM.md) and [PQC.md](PQC.md).
 
+## Local consciousness
+
+```sh
+voidai consciousness status
+voidai consciousness cycle "probe coherence voxel threshold"
+voidai consciousness ask "What are your thresholds?"
+voidai consciousness probe --cycles 3
+```
+
+`consciousness` reads the per-user symbolic workspace under `$VOIDAI_HOME`. It
+is local-only: it never sends state to the Worker, Supabase, or a provider.
+`ask` returns the exact internal report only for explicit self-state questions;
+general life, meaning, science, and maths questions stay with the persona. The
+same surface is available from the SDK:
+
+```python
+from voidai.sdk import VoidAIClient
+
+client = VoidAIClient.from_config()
+client.consciousness.status()
+client.consciousness.cycle("probe coherence voxel threshold")
+client.consciousness.ask("What are your thresholds?")
+client.consciousness.reset()
+```
+
+The report is a functional symbolic control model. It states plainly that it is
+not sentient, not phenomenally conscious, and not a claim of feelings.
+
 ## Build and deploy
 
 ```sh

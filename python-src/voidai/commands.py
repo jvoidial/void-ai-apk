@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, astra, config, netsec, phb, pqc, quantum
+from . import __version__, astra, config, consciousness, netsec, phb, pqc, quantum
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
@@ -51,6 +51,7 @@ Worker:
   diagnose                          GET /diagnose
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
+  consciousness [status|cycle|ask|probe]  local symbolic consciousness layer
   api PATH [--method] [--data]      call any Worker path
   conversations list|save|delete    archived conversation operations
   protein status|fold|design[-llm]  protein studio operations
@@ -226,6 +227,93 @@ def cmd_vortex(argv):
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
     _emit(args, config.redact_data(data))
+    return 0
+
+
+def cmd_consciousness(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai consciousness",
+        description="Inspect and exercise the local symbolic consciousness layer.",
+    )
+    parser.add_argument(
+        "action", nargs="?", default="status",
+        help="status, cycle TEXT, focus, why, reflect TEXT, reset, ask TEXT, or probe",
+    )
+    parser.add_argument("text", nargs="*", help="text for cycle, reflect, or ask")
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--cycles", type=int, default=3, help="probe cycles (default: 3)")
+    parser.add_argument("--probe", default="", help="probe text for each cycle")
+    args = parser.parse_args(argv)
+
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    action = (args.action or "status").strip().lower()
+    text = " ".join(args.text).strip()
+
+    if action == "ask":
+        if not text:
+            print("error: usage: voidai consciousness ask TEXT", file=sys.stderr)
+            return 2
+        snapshot = consciousness.cycle(text, user=user)
+        if consciousness.wants_detail(text):
+            kind = "detail"
+            report = consciousness.detail(user=user, snapshot=snapshot)
+        else:
+            kind = "summary"
+            report = consciousness.continuity_note(user, snapshot=snapshot)
+        if args.json:
+            print(json.dumps({
+                "user": user,
+                "kind": kind,
+                "report": report,
+                "snapshot": snapshot,
+                "disclosure": consciousness.DISCLOSURE,
+            }, indent=2, sort_keys=True))
+        else:
+            print(report)
+        return 0
+
+    if action == "probe":
+        probe_text = args.probe or "probe coherence voxel threshold narrative intent"
+        snapshot = None
+        for _ in range(max(1, int(args.cycles))):
+            snapshot = consciousness.cycle(probe_text, user=user)
+        report = consciousness.detail(user=user, snapshot=snapshot)
+        if args.json:
+            print(json.dumps({
+                "user": user,
+                "cycles": snapshot.get("cycle", 0),
+                "report": report,
+                "snapshot": snapshot,
+                "disclosure": consciousness.DISCLOSURE,
+            }, indent=2, sort_keys=True))
+        else:
+            print(consciousness.command("status", user=user))
+            print()
+            print(report)
+        return 0
+
+    if action in ("cycle", "reflect"):
+        if not text:
+            print("error: usage: voidai consciousness %s TEXT" % action, file=sys.stderr)
+            return 2
+        result = consciousness.command("%s %s" % (action, text), user=user)
+    elif action in ("status", "show", "focus", "why", "reset", "clear", "help"):
+        result = consciousness.command("status" if action == "show" else action, user=user)
+    else:
+        print("error: unknown consciousness action: %s" % action, file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps({
+            "user": user,
+            "action": action,
+            "result": result,
+            "snapshot": consciousness.snapshot(user),
+            "disclosure": consciousness.DISCLOSURE,
+        }, indent=2, sort_keys=True))
+    else:
+        print(result)
     return 0
 
 
@@ -1037,6 +1125,7 @@ COMMANDS = {
     "diagnose": cmd_diagnose,
     "brain": cmd_brain,
     "vortex": cmd_vortex,
+    "consciousness": cmd_consciousness,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

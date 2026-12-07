@@ -234,6 +234,51 @@ class AstraResource(_Resource):
         return self._client.chat(messages, mode=mode, user_id=user_id, **kwargs)
 
 
+class ConsciousnessResource(_Resource):
+    """Local symbolic consciousness state. This resource never uses the network."""
+
+    def __init__(self, client, user=None):
+        super().__init__(client)
+        self.user = user
+
+    def _user(self, user=None):
+        return config.sanitize_user(
+            user or self.user or os.environ.get("VOIDAI_USER") or "default"
+        )
+
+    def status(self, user=None):
+        from . import consciousness
+        return consciousness.snapshot(self._user(user))
+
+    def cycle(self, text, mode="fast", user=None, **kwargs):
+        from . import consciousness
+        return consciousness.cycle(text, user=self._user(user), mode=mode, **kwargs)
+
+    def detail(self, user=None, **kwargs):
+        from . import consciousness
+        return consciousness.detail(user=self._user(user), **kwargs)
+
+    def ask(self, text, user=None):
+        from . import consciousness
+        uid = self._user(user)
+        snapshot = consciousness.cycle(text, user=uid)
+        if consciousness.wants_detail(text):
+            return {
+                "kind": "detail",
+                "report": consciousness.detail(user=uid, snapshot=snapshot),
+                "snapshot": snapshot,
+            }
+        return {
+            "kind": "summary",
+            "report": consciousness.continuity_note(uid, snapshot=snapshot),
+            "snapshot": snapshot,
+        }
+
+    def reset(self, user=None):
+        from . import consciousness
+        return consciousness.reset(self._user(user))
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -312,6 +357,7 @@ class VoidAIClient:
         self.vision = VisionResource(self)
         self.worker = WorkerResource(self)
         self.astra = AstraResource(self)
+        self.consciousness = ConsciousnessResource(self)
         self.astra_profile = False
 
     @classmethod
