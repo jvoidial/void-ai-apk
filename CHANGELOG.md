@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.35 — PHB self-model depth and exact self-explanation
+
+Published: 2026-12-07
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- The PHB self-model now explains the brainstem topology, mode-to-circuit
+  routing, intent and narrative, the Vitruvian vortex, and the 11-mode engine
+  map. The report stays bounded and keeps the non-sentience boundary.
+- General life, meaning, science, maths, and "magic" questions go to the
+  persona. Only explicit self-life wording such as "are you alive" or "your
+  life" triggers the deterministic state report.
+- The Python CLI and desktop explicit state report now matches the Worker with
+  the same brain topology, mode map, and Vitruvian threshold.
+- No changes to Worker URLs, keys, bindings, the PHB persona, the 11 modes, or
+  the existing UI.
+- Android moves to `1.8.35` (`versionCode` 63); iOS moves to `1.8.35`
+  (`CURRENT_PROJECT_VERSION` 63). Python SDK stays at `0.7.2`.
+
+---
+
 ## v1.8.34 — Grok-style BOT interface and full-mode default
 
 Published: 2026-12-07
