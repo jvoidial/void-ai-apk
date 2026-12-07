@@ -1414,6 +1414,69 @@ window.voidaiToggleSidebar = function() {
       return;
     }
 
+    var physicsCmd = text.match(/^[@\/]physics\b\s*([\s\S]*)$/i);
+    if (physicsCmd) {
+      addMsg('user', shownText);
+      var physicsRaw = (physicsCmd[1] || '').trim();
+      var physicsHeaders = window.voidaiWorkerHeaders(VOIDAI_KEY);
+      var finishPhysics = function (d) {
+        var body = d && d.ok
+          ? (d.formula
+            ? ('**' + d.formula + '** = ' + d.result + ' ' + d.unit + '\n\n' + (d.disclosure || ''))
+            : ('**Physics formulas**\n\n' + (d.formulas || []).join(', ') + '\n\n' + (d.disclosure || '')))
+          : ('Physics error: ' + ((d && d.error && d.error.message) || (d && d.error) || 'unknown'));
+        addMsg('assistant', body);
+        recordTurn(historyText, body);
+      };
+      if (!physicsRaw || physicsRaw.toLowerCase() === 'list') {
+        fetch(PROXY_URL + '/physics', { headers: physicsHeaders })
+          .then(function (r) { return r.json(); })
+          .then(finishPhysics)
+          .catch(function (e) { addMsg('assistant', 'Physics request failed: ' + e); });
+        return;
+      }
+      var physicsParts = physicsRaw.split(/\s+/);
+      var physicsFormula = physicsParts.shift();
+      var physicsArgs = {};
+      physicsParts.forEach(function (part) {
+        var kv = part.split('=');
+        if (kv.length === 2 && kv[1] !== '') physicsArgs[kv[0]] = Number(kv[1]);
+      });
+      fetch(PROXY_URL + '/physics', {
+        method: 'POST',
+        headers: physicsHeaders,
+        body: JSON.stringify({ formula: physicsFormula, args: physicsArgs })
+      }).then(function (r) { return r.json(); }).then(finishPhysics)
+        .catch(function (e) { addMsg('assistant', 'Physics request failed: ' + e); });
+      return;
+    }
+
+    var medicalCmd = text.match(/^[@\/]medical\b\s*([\s\S]*)$/i);
+    if (medicalCmd) {
+      addMsg('user', shownText);
+      var medicalText = (medicalCmd[1] || '').trim().replace(/^triage\s+/i, '');
+      if (!medicalText) {
+        addMsg('assistant', 'Usage: `/medical triage TEXT`. Not medical advice or diagnosis.');
+        return;
+      }
+      fetch(PROXY_URL + '/medical/triage', {
+        method: 'POST',
+        headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
+        body: JSON.stringify({ symptoms: medicalText, region: 'US' })
+      }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          var body = d && d.ok
+            ? ('**Urgency: ' + String(d.urgency || '').toUpperCase() + '**\n\n' + (d.action || '') +
+              (d.red_flags && d.red_flags.length ? '\n\nRed flags: ' + d.red_flags.join(', ') : '') +
+              '\n\n' + (d.disclosure || ''))
+            : ('Medical helper error: ' + ((d && d.error && d.error.message) || 'unknown'));
+          addMsg('assistant', body);
+          recordTurn(historyText, body);
+        })
+        .catch(function (e) { addMsg('assistant', 'Medical request failed: ' + e); });
+      return;
+    }
+
     var featuresCmd = command === 'features' || command === 'feature';
     if (featuresCmd) {
       addMsg('user', shownText);
@@ -1469,6 +1532,8 @@ window.voidaiToggleSidebar = function() {
         '- `/quantum` — local statevector circuits, BB84 QKD, and QAOA Max-Cut',
         '- `/qkd [BITS] [eve]` — BB84 key-exchange simulation',
         '- `/mind [status|sync|goal TEXT]` — five-axis PHB mind state',
+        '- `/physics list|FORMULA key=value` — deterministic SI physics calculator',
+        '- `/medical triage TEXT` — safety-first triage (not diagnosis)',
         '- `/nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT]` — warm human-touch state',
         '- `/sim` — Canvas N-D workbench',
         '- `/webgl` or `/three` — sandboxed Three.js lab',

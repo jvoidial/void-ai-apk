@@ -1381,6 +1381,145 @@ function providerFallbacks(env) {
   return out;
 }
 
+// ── Deterministic science helpers: physics calculator and medical triage ──
+
+var PHYSICS_DISCLOSURE = 'Deterministic SI calculator. Results assume ideal conditions, consistent units, and the stated formula. This is not a physical simulation, measurement, or professional engineering/safety analysis.';
+
+var PHYSICS_FORMULAS = {
+  force: { args: ['mass', 'acceleration'], units: { mass: 'kg', acceleration: 'm/s^2' }, unit: 'N', description: 'F = m * a.', fn: function (v) { return v.mass * v.acceleration; } },
+  acceleration: { args: ['initial_velocity', 'final_velocity', 'time'], units: { initial_velocity: 'm/s', final_velocity: 'm/s', time: 's' }, unit: 'm/s^2', description: 'a = (v - u) / t.', fn: function (v) { return (v.final_velocity - v.initial_velocity) / nonzero(v.time, 'time'); } },
+  velocity: { args: ['initial_velocity', 'acceleration', 'time'], units: { initial_velocity: 'm/s', acceleration: 'm/s^2', time: 's' }, unit: 'm/s', description: 'v = u + a * t.', fn: function (v) { return v.initial_velocity + v.acceleration * v.time; } },
+  displacement: { args: ['initial_velocity', 'time', 'acceleration'], units: { initial_velocity: 'm/s', time: 's', acceleration: 'm/s^2' }, unit: 'm', description: 's = u * t + 0.5 * a * t^2.', fn: function (v) { return v.initial_velocity * v.time + 0.5 * v.acceleration * v.time * v.time; } },
+  velocity_squared: { args: ['initial_velocity', 'acceleration', 'displacement'], units: { initial_velocity: 'm/s', acceleration: 'm/s^2', displacement: 'm' }, unit: 'm/s', description: 'v = sqrt(u^2 + 2 * a * s).', fn: function (v) { var q = v.initial_velocity * v.initial_velocity + 2 * v.acceleration * v.displacement; if (q < 0) throw new Error('u^2 + 2*a*s is negative'); return Math.sqrt(q); } },
+  weight: { args: ['mass'], units: { mass: 'kg' }, unit: 'N', description: 'W = m * g with g = 9.80665 m/s^2.', fn: function (v) { return v.mass * 9.80665; } },
+  weight_custom_g: { args: ['mass', 'gravity'], units: { mass: 'kg', gravity: 'm/s^2' }, unit: 'N', description: 'W = m * g.', fn: function (v) { return v.mass * v.gravity; } },
+  momentum: { args: ['mass', 'velocity'], units: { mass: 'kg', velocity: 'm/s' }, unit: 'kg*m/s', description: 'p = m * v.', fn: function (v) { return v.mass * v.velocity; } },
+  impulse: { args: ['force', 'time'], units: { force: 'N', time: 's' }, unit: 'N*s', description: 'J = F * t.', fn: function (v) { return v.force * v.time; } },
+  kinetic_energy: { args: ['mass', 'velocity'], units: { mass: 'kg', velocity: 'm/s' }, unit: 'J', description: 'KE = 0.5 * m * v^2.', fn: function (v) { return 0.5 * v.mass * v.velocity * v.velocity; } },
+  potential_energy: { args: ['mass', 'height'], units: { mass: 'kg', height: 'm' }, unit: 'J', description: 'PE = m * g * h with g = 9.80665 m/s^2.', fn: function (v) { return v.mass * 9.80665 * v.height; } },
+  potential_energy_custom_g: { args: ['mass', 'gravity', 'height'], units: { mass: 'kg', gravity: 'm/s^2', height: 'm' }, unit: 'J', description: 'PE = m * g * h.', fn: function (v) { return v.mass * v.gravity * v.height; } },
+  work: { args: ['force', 'distance', 'theta'], defaults: { theta: 0 }, units: { force: 'N', distance: 'm', theta: 'rad' }, unit: 'J', description: 'W = F * d * cos(theta).', fn: function (v) { return v.force * v.distance * Math.cos(v.theta); } },
+  power: { args: ['work', 'time'], units: { work: 'J', time: 's' }, unit: 'W', description: 'P = W / t.', fn: function (v) { return v.work / nonzero(v.time, 'time'); } },
+  density: { args: ['mass', 'volume'], units: { mass: 'kg', volume: 'm^3' }, unit: 'kg/m^3', description: 'rho = m / V.', fn: function (v) { return v.mass / nonzero(v.volume, 'volume'); } },
+  pressure: { args: ['force', 'area'], units: { force: 'N', area: 'm^2' }, unit: 'Pa', description: 'P = F / A.', fn: function (v) { return v.force / nonzero(v.area, 'area'); } },
+  circular_velocity: { args: ['radius', 'period'], units: { radius: 'm', period: 's' }, unit: 'm/s', description: 'v = 2 * pi * r / T.', fn: function (v) { return 2 * Math.PI * v.radius / nonzero(v.period, 'period'); } },
+  centripetal_acceleration: { args: ['velocity', 'radius'], units: { velocity: 'm/s', radius: 'm' }, unit: 'm/s^2', description: 'a = v^2 / r.', fn: function (v) { return v.velocity * v.velocity / nonzero(v.radius, 'radius'); } },
+  gravitational_force: { args: ['mass1', 'mass2', 'distance'], units: { mass1: 'kg', mass2: 'kg', distance: 'm' }, unit: 'N', description: 'F = G * m1 * m2 / r^2.', fn: function (v) { var r = nonzero(v.distance, 'distance'); return 6.67430e-11 * v.mass1 * v.mass2 / (r * r); } },
+  ohm_voltage: { args: ['current', 'resistance'], units: { current: 'A', resistance: 'ohm' }, unit: 'V', description: 'V = I * R.', fn: function (v) { return v.current * v.resistance; } },
+  ohm_current: { args: ['voltage', 'resistance'], units: { voltage: 'V', resistance: 'ohm' }, unit: 'A', description: 'I = V / R.', fn: function (v) { return v.voltage / nonzero(v.resistance, 'resistance'); } },
+  ohm_resistance: { args: ['voltage', 'current'], units: { voltage: 'V', current: 'A' }, unit: 'ohm', description: 'R = V / I.', fn: function (v) { return v.voltage / nonzero(v.current, 'current'); } },
+  electrical_power: { args: ['voltage', 'current'], units: { voltage: 'V', current: 'A' }, unit: 'W', description: 'P = V * I.', fn: function (v) { return v.voltage * v.current; } },
+  wave_speed: { args: ['frequency', 'wavelength'], units: { frequency: 'Hz', wavelength: 'm' }, unit: 'm/s', description: 'v = f * lambda.', fn: function (v) { return v.frequency * v.wavelength; } },
+  wave_frequency: { args: ['speed', 'wavelength'], units: { speed: 'm/s', wavelength: 'm' }, unit: 'Hz', description: 'f = v / lambda.', fn: function (v) { return v.speed / nonzero(v.wavelength, 'wavelength'); } },
+  period: { args: ['frequency'], units: { frequency: 'Hz' }, unit: 's', description: 'T = 1 / f.', fn: function (v) { return 1 / nonzero(v.frequency, 'frequency'); } },
+  ideal_gas_pressure: { args: ['moles', 'temperature', 'volume'], units: { moles: 'mol', temperature: 'K', volume: 'm^3' }, unit: 'Pa', description: 'P = n * R * T / V.', fn: function (v) { return v.moles * 8.314462618 * v.temperature / nonzero(v.volume, 'volume'); } },
+  heat_energy: { args: ['mass', 'specific_heat', 'delta_temperature'], units: { mass: 'kg', specific_heat: 'J/(kg*K)', delta_temperature: 'K' }, unit: 'J', description: 'Q = m * c * deltaT.', fn: function (v) { return v.mass * v.specific_heat * v.delta_temperature; } },
+  photon_energy: { args: ['frequency'], units: { frequency: 'Hz' }, unit: 'J', description: 'E = h * f.', fn: function (v) { return 6.62607015e-34 * v.frequency; } },
+  mass_energy: { args: ['mass'], units: { mass: 'kg' }, unit: 'J', description: 'E = m * c^2.', fn: function (v) { return v.mass * 299792458 * 299792458; } }
+};
+
+var PHYSICS_ALIASES = { newton: 'force', f_ma: 'force', weight_force: 'weight', ke: 'kinetic_energy', pe: 'potential_energy', work_done: 'work', voltage: 'ohm_voltage' };
+
+function nonzero(value, name) {
+  if (value === 0) throw new Error(name + ' must be non-zero');
+  return value;
+}
+
+function physicsLookup(name) {
+  var key = String(name || '').trim().toLowerCase().replace(/-/g, '_').replace(/ /g, '_');
+  if (PHYSICS_ALIASES[key]) key = PHYSICS_ALIASES[key];
+  return PHYSICS_FORMULAS[key] ? { key: key, entry: PHYSICS_FORMULAS[key] } : null;
+}
+
+function solvePhysics(name, values) {
+  var found = physicsLookup(name);
+  if (!found) return { ok: false, error: 'unknown formula: ' + name, code: 'unknown_formula' };
+  var entry = found.entry;
+  var converted = {};
+  var missing = [];
+  for (var i = 0; i < entry.args.length; i++) {
+    var arg = entry.args[i];
+    var raw = values && Object.prototype.hasOwnProperty.call(values, arg) ? values[arg] : (entry.defaults && entry.defaults[arg]);
+    if (raw === undefined) { missing.push(arg); continue; }
+    if (typeof raw !== 'number' || !isFinite(raw)) {
+      return { ok: false, error: arg + ' must be a finite number', code: 'invalid_argument' };
+    }
+    converted[arg] = raw;
+  }
+  if (missing.length) return { ok: false, error: 'missing arguments: ' + missing.join(', '), code: 'missing_arguments' };
+  var result;
+  try { result = entry.fn(converted); }
+  catch (e) { return { ok: false, error: e.message || 'calculation failed', code: 'calculation_error' }; }
+  if (typeof result !== 'number' || !isFinite(result)) return { ok: false, error: 'result is not finite', code: 'invalid_result' };
+  return { ok: true, formula: found.key, result: result, unit: entry.unit, inputs: converted, input_units: entry.units, description: entry.description, disclosure: PHYSICS_DISCLOSURE };
+}
+
+var MEDICAL_DISCLOSURE = 'Not medical advice or diagnosis. This is a safety-first information helper, not a clinically validated triage system. If you think this is an emergency, call your local emergency number now. Always consult a qualified clinician for diagnosis and treatment.';
+var MEDICAL_METHOD = 'keyword safety net; not clinically validated';
+var MEDICAL_NUMBERS = { US: '911', CA: '911', UK: '999', EU: '112', AU: '000', NZ: '111', IN: '112', JP: '119', BR: '192', ZA: '10177', DEFAULT: 'your local emergency number' };
+var MEDICAL_RED_FLAGS = [
+  ['chest pain', 'chest pain or pressure'], ['chest pressure', 'chest pain or pressure'], ['crushing chest', 'chest pain or pressure'],
+  ['shortness of breath', 'difficulty breathing'], ['difficulty breathing', 'difficulty breathing'], ["can't breathe", 'difficulty breathing'], ['cannot breathe', 'difficulty breathing'],
+  ['face droop', 'stroke signs'], ['arm weakness', 'stroke signs'], ['slurred speech', 'stroke signs'], ['sudden confusion', 'stroke signs'],
+  ['worst headache', 'sudden severe headache'], ['severe bleeding', 'severe bleeding'], ['bleeding heavily', 'severe bleeding'],
+  ['unconscious', 'loss of consciousness'], ['passed out', 'loss of consciousness'], ['seizure', 'seizure'],
+  ['throat swelling', 'anaphylaxis'], ['anaphylaxis', 'anaphylaxis'], ['suicidal', 'self-harm or suicide risk'], ['kill myself', 'self-harm or suicide risk'],
+  ['overdose', 'overdose'], ['sudden vision loss', 'sudden vision loss'], ['coughing blood', 'coughing blood'], ['vomiting blood', 'vomiting blood']
+];
+var MEDICAL_URGENT_FLAGS = [
+  ['high fever', 'high fever'], ['fever', 'fever'], ['persistent vomiting', 'persistent vomiting'], ['vomiting', 'vomiting'],
+  ['dehydration', 'dehydration'], ['blood in stool', 'blood in stool'], ['blood in urine', 'blood in urine'], ['severe pain', 'severe pain'],
+  ['worsening', 'worsening symptoms'], ['pregnant', 'pregnancy-related symptoms'], ['pregnancy', 'pregnancy-related symptoms'], ['confusion', 'confusion']
+];
+var MEDICAL_DIAGNOSIS_REQUESTS = ['diagnose me', 'what disease do i have', 'what do i have', 'prescribe', 'what dose', 'how much should i take', 'is it cancer'];
+
+function medicalMatches(text, table) {
+  var found = [];
+  for (var i = 0; i < table.length; i++) {
+    if (text.indexOf(table[i][0]) >= 0 && found.indexOf(table[i][1]) < 0) found.push(table[i][1]);
+  }
+  return found;
+}
+
+function triageMedical(body) {
+  body = body || {};
+  var text = Array.isArray(body.symptoms) ? body.symptoms.join(' ') : String(body.symptoms || '');
+  var lower = text.toLowerCase();
+  var red = medicalMatches(lower, MEDICAL_RED_FLAGS);
+  var urgent = medicalMatches(lower, MEDICAL_URGENT_FLAGS);
+  var age = body.age != null ? Number(body.age) : null;
+  var temp = body.temperature_c != null ? Number(body.temperature_c) : null;
+  if (age != null && age < 0.25 && (lower.indexOf('fever') >= 0 || (temp != null && temp >= 38))) red.push('fever in an infant under 3 months');
+  if (temp != null) {
+    if (temp >= 40) red.push('very high fever (>= 40 C)');
+    else if (temp >= 39.5) urgent.push('high fever (>= 39.5 C)');
+  }
+  var region = String(body.region || 'US').toUpperCase();
+  var number = MEDICAL_NUMBERS[region] || MEDICAL_NUMBERS.DEFAULT;
+  var urgency = red.length ? 'emergency' : (urgent.length ? 'urgent' : 'routine');
+  var action = urgency === 'emergency'
+    ? 'Call ' + number + ' now. Do not drive yourself if you are severely unwell.'
+    : (urgency === 'urgent'
+      ? 'Contact a clinician or urgent care today. If symptoms worsen, call ' + number + '.'
+      : 'Monitor your symptoms and contact a clinician if they persist, worsen, or you are worried.');
+  var refused = MEDICAL_DIAGNOSIS_REQUESTS.some(function (phrase) { return lower.indexOf(phrase) >= 0; });
+  return {
+    ok: true,
+    urgency: urgency,
+    seek_care: urgency !== 'routine',
+    action: action,
+    red_flags: red,
+    urgent_flags: urgent,
+    emergency_number: number,
+    region: region,
+    not_diagnosis: true,
+    diagnosis_refused: refused,
+    diagnosis_note: refused ? 'I cannot diagnose or prescribe. A clinician must examine you and review your history.' : '',
+    method: MEDICAL_METHOD,
+    disclosure: MEDICAL_DISCLOSURE
+  };
+}
+
 function redactSecrets(value, env) {
   if (value == null) return value;
   let out = String(value);
@@ -4121,6 +4260,8 @@ export default {
         activation_bits: 64,
         topology_mapped: true,
         protein_design_llm: true,
+        physics: true,
+        medical: 'triage_only',
         conversation_sync: true,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         capabilities_route: true,
@@ -4515,6 +4656,8 @@ export default {
         version: WORKER_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         consciousness: true,
+        physics: true,
+        medical: 'triage_only',
         capabilities_route: true,
         self_knowledge: true,
         brain_module: true,
@@ -4554,6 +4697,49 @@ export default {
     if (new URL(request.url).pathname === '/diagnose/providers' && request.method === 'GET') {
       if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
       return json({ ok: true, version: WORKER_VERSION, providers: await probeProviders(env) });
+    }
+
+    if (new URL(request.url).pathname === '/physics' && request.method === 'GET') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      return json({
+        ok: true,
+        formulas: Object.keys(PHYSICS_FORMULAS).sort(),
+        aliases: PHYSICS_ALIASES,
+        disclosure: PHYSICS_DISCLOSURE
+      });
+    }
+
+    if (new URL(request.url).pathname === '/physics' && request.method === 'POST') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      let pbody;
+      try { pbody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const result = solvePhysics(pbody && pbody.formula, (pbody && pbody.args) || pbody || {});
+      return json(result, result.ok ? 200 : 400);
+    }
+
+    if (new URL(request.url).pathname === '/medical/status' && request.method === 'GET') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      return json({
+        ok: true,
+        mode: 'triage_only',
+        diagnosis: false,
+        prescription: false,
+        dosing: false,
+        red_flag_count: MEDICAL_RED_FLAGS.length,
+        urgent_flag_count: MEDICAL_URGENT_FLAGS.length,
+        emergency_numbers: MEDICAL_NUMBERS,
+        method: MEDICAL_METHOD,
+        disclosure: MEDICAL_DISCLOSURE
+      });
+    }
+
+    if (new URL(request.url).pathname === '/medical/triage' && request.method === 'POST') {
+      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      let mbody;
+      try { mbody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      return json(triageMedical(mbody || {}));
     }
 
     if (new URL(request.url).pathname === '/brain' && request.method === 'GET') {
@@ -4654,8 +4840,10 @@ export default {
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
-        tools: ['time', 'weather', 'wiki', 'convert', 'search', 'github', 'protein_fold', 'protein_design_cpu', 'protein_design_llm', 'image_generate', 'godcode_vortex'],
-        endpoints: ['/', '/health', '/diagnose', '/init-consciousness', '/source', '/capabilities', '/brain', '/vortex', '/image', '/vision', '/protein/status', '/protein/fold', '/protein/design', '/protein/design-llm'],
+        physics: { enabled: true, formulas: Object.keys(PHYSICS_FORMULAS).length, aliases: Object.keys(PHYSICS_ALIASES).length, disclosure: PHYSICS_DISCLOSURE },
+        medical: { enabled: true, mode: 'triage_only', diagnosis: false, prescription: false, dosing: false, disclosure: MEDICAL_DISCLOSURE },
+        tools: ['time', 'weather', 'wiki', 'convert', 'search', 'github', 'protein_fold', 'protein_design_cpu', 'protein_design_llm', 'image_generate', 'godcode_vortex', 'physics_solve', 'medical_triage'],
+        endpoints: ['/', '/health', '/diagnose', '/init-consciousness', '/source', '/capabilities', '/brain', '/vortex', '/image', '/vision', '/protein/status', '/protein/fold', '/protein/design', '/protein/design-llm', '/physics', '/medical/status', '/medical/triage'],
         vortex: {
           module: 'phb-godcode-vortex',
           mode: 'symbolic',

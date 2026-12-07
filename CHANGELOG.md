@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.38 — physics calculator and safety-first medical triage
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai physics` with 30 deterministic SI formulas across mechanics,
+  energy, electricity, waves, and thermodynamics. Every result carries its
+  formula, units, and a "not a simulation" disclosure.
+- Adds `voidai medical triage|bmi|bsa`, a safety-first urgency router with
+  emergency numbers, red-flag detection, and an explicit no-diagnosis,
+  no-prescription, no-dosing boundary.
+- Adds Worker routes `GET/POST /physics`, `GET /medical/status`, and
+  `POST /medical/triage`, plus `/physics` and `/medical` app commands.
+- Adds `client.physics` and `client.medical` to the Python SDK.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or
+  bindings. Android moves to 1.8.38 (versionCode 66); iOS moves to 1.8.38
+  (CURRENT_PROJECT_VERSION 66). Python SDK stays at 0.7.2.
+
+---
+
 ## v1.8.37 — All systems on: keyless search, own model, full power
 
 Published: 2026-12-08

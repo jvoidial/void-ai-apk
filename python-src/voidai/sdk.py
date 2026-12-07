@@ -279,6 +279,38 @@ class ConsciousnessResource(_Resource):
         return consciousness.reset(self._user(user))
 
 
+class PhysicsResource(_Resource):
+    """Local deterministic physics calculator. This resource never uses the network."""
+
+    def formulas(self):
+        from . import physics
+        return physics.formulas()
+
+    def describe(self, name):
+        from . import physics
+        return physics.describe(name)
+
+    def solve(self, name, **values):
+        from . import physics
+        return physics.solve(name, **values)
+
+
+class MedicalResource(_Resource):
+    """Local safety-first triage helper. This resource never uses the network."""
+
+    def triage(self, symptoms, **kwargs):
+        from . import medical
+        return medical.triage(symptoms, **kwargs)
+
+    def bmi(self, weight_kg, height_m):
+        from . import medical
+        return medical.bmi(weight_kg, height_m)
+
+    def bsa(self, weight_kg, height_cm):
+        from . import medical
+        return medical.bsa(weight_kg, height_cm)
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -358,6 +390,8 @@ class VoidAIClient:
         self.worker = WorkerResource(self)
         self.astra = AstraResource(self)
         self.consciousness = ConsciousnessResource(self)
+        self.physics = PhysicsResource(self)
+        self.medical = MedicalResource(self)
         self.astra_profile = False
 
     @classmethod

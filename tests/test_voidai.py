@@ -936,6 +936,17 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertNotIn("liveRe.test(userText) && env.TAVILY_API_KEY", worker)
         self.assertIn("headers['X-VOID-KEY'] = env.OWN_MODEL_KEY", worker)
 
+    def test_worker_has_physics_and_medical_routes(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("pathname === '/physics'", worker)
+        self.assertIn("pathname === '/medical/triage'", worker)
+        self.assertIn("function solvePhysics(", worker)
+        self.assertIn("function triageMedical(", worker)
+        self.assertIn("Not medical advice or diagnosis", worker)
+        self.assertIn("physics: true", worker)
+        self.assertIn("medical: 'triage_only'", worker)
+
     def test_mobile_ui_has_full_power_control(self):
         app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                 "assets", "index.html"), encoding="utf-8").read()

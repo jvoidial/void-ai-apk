@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, astra, config, consciousness, netsec, phb, pqc, quantum
+from . import __version__, astra, config, consciousness, medical, netsec, phb, physics, pqc, quantum
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
@@ -59,6 +59,10 @@ Worker:
   vision IMAGE --prompt TEXT        describe a local image
   quantum bell|ghz|bb84|maxcut|run  local statevector circuits, BB84, QAOA
   pqc status|keygen|sign|verify     ML-DSA-65 and ML-KEM-768 tooling
+
+Science:
+  physics list|show|solve           deterministic SI physics calculator
+  medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -1115,6 +1119,152 @@ def cmd_help(_argv):
     return 0
 
 
+def cmd_physics(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai physics",
+        description="Deterministic SI physics calculator. Not a simulation or measurement.",
+    )
+    parser.add_argument("action", nargs="?", default="list", help="list, show FORMULA, or solve FORMULA key=value ...")
+    parser.add_argument("formula", nargs="?", help="formula name for show or solve")
+    parser.add_argument("values", nargs="*", help="key=value pairs for solve")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    action = (args.action or "list").strip().lower()
+
+    if action in ("list", "ls", "help"):
+        if args.json:
+            print(json.dumps({"formulas": physics.formulas(), "disclosure": physics.DISCLOSURE}, indent=2, sort_keys=True))
+        else:
+            print(physics.text())
+        return 0
+
+    if action in ("show", "describe", "info"):
+        if not args.formula:
+            print("error: usage: voidai physics show FORMULA", file=sys.stderr)
+            return 2
+        try:
+            meta = physics.describe(args.formula)
+        except physics.PhysicsError as exc:
+            print("error: " + str(exc), file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(meta, indent=2, sort_keys=True))
+        else:
+            print("%s(%s) -> %s" % (meta["name"], ", ".join(meta["args"]), meta["result_unit"]))
+            print(meta["description"])
+            for arg in meta["args"]:
+                print("  %s: %s" % (arg, meta["units"][arg]))
+        return 0
+
+    if action in ("solve", "calc", "compute"):
+        if not args.formula:
+            print("error: usage: voidai physics solve FORMULA key=value ...", file=sys.stderr)
+            return 2
+        values = {}
+        for item in args.values:
+            if "=" not in item:
+                print("error: expected key=value, got %s" % item, file=sys.stderr)
+                return 2
+            key, raw = item.split("=", 1)
+            try:
+                values[key] = float(raw)
+            except ValueError:
+                print("error: %s must be a number" % key, file=sys.stderr)
+                return 2
+        try:
+            result = physics.solve(args.formula, **values)
+        except physics.PhysicsError as exc:
+            print("error: " + str(exc), file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        else:
+            print("%s = %s %s" % (result["formula"], result["result"], result["unit"]))
+            print(result["disclosure"])
+        return 0
+
+    print("error: unknown physics action: %s" % action, file=sys.stderr)
+    return 2
+
+
+def cmd_medical(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai medical",
+        description="Safety-first medical triage and body metrics. Not diagnosis.",
+    )
+    parser.add_argument("action", nargs="?", default="help", help="triage TEXT, bmi, bsa, or help")
+    parser.add_argument("text", nargs="*", help="symptoms for triage")
+    parser.add_argument("--age", type=float, help="age in years")
+    parser.add_argument("--temperature-c", type=float, help="temperature in Celsius")
+    parser.add_argument("--region", default="US", help="emergency-number region (US, UK, EU, AU, ...)")
+    parser.add_argument("--weight-kg", type=float, help="weight in kilograms")
+    parser.add_argument("--height-m", type=float, help="height in metres")
+    parser.add_argument("--height-cm", type=float, help="height in centimetres")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    action = (args.action or "help").strip().lower()
+
+    if action in ("help", "list"):
+        print(medical.text())
+        return 0
+
+    if action == "triage":
+        text = " ".join(args.text).strip()
+        if not text:
+            print("error: usage: voidai medical triage TEXT", file=sys.stderr)
+            return 2
+        result = medical.triage(text, age=args.age, temperature_c=args.temperature_c, region=args.region)
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        else:
+            print("Urgency: %s" % result["urgency"].upper())
+            print(result["action"])
+            if result["red_flags"]:
+                print("Red flags: " + ", ".join(result["red_flags"]))
+            if result["urgent_flags"]:
+                print("Urgent flags: " + ", ".join(result["urgent_flags"]))
+            if result["diagnosis_note"]:
+                print(result["diagnosis_note"])
+            print()
+            print(result["disclosure"])
+        return 0
+
+    if action == "bmi":
+        if args.weight_kg is None or args.height_m is None:
+            print("error: usage: voidai medical bmi --weight-kg KG --height-m M", file=sys.stderr)
+            return 2
+        try:
+            result = medical.bmi(args.weight_kg, args.height_m)
+        except medical.MedicalError as exc:
+            print("error: " + str(exc), file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        else:
+            print("BMI: %s (%s)" % (result["bmi"], result["category"]))
+            print(result["note"])
+        return 0
+
+    if action == "bsa":
+        if args.weight_kg is None or args.height_cm is None:
+            print("error: usage: voidai medical bsa --weight-kg KG --height-cm CM", file=sys.stderr)
+            return 2
+        try:
+            result = medical.bsa(args.weight_kg, args.height_cm)
+        except medical.MedicalError as exc:
+            print("error: " + str(exc), file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        else:
+            print("BSA: %s m^2" % result["bsa_m2"])
+            print(result["formula"])
+        return 0
+
+    print("error: unknown medical action: %s" % action, file=sys.stderr)
+    return 2
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -1126,6 +1276,8 @@ COMMANDS = {
     "brain": cmd_brain,
     "vortex": cmd_vortex,
     "consciousness": cmd_consciousness,
+    "physics": cmd_physics,
+    "medical": cmd_medical,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

@@ -20,6 +20,8 @@ FEATURES = (
     ("Nora human touch", "warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
+    ("Physics calculator", "deterministic SI formulas for mechanics, energy, electricity, waves, and thermodynamics"),
+    ("Medical triage helper", "safety-first urgency routing with emergency numbers and explicit no-diagnosis boundaries"),
     ("BOT OPS", "multi-teammate roster, task queue, routines, skills, approvals, connector status, and an optional HTTPS runner"),
     ("Quantum Lab", "local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, and a five-axis PHB mind state"),
     ("Post-quantum tooling", "optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script"),

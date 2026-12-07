@@ -171,6 +171,15 @@ row if the model response cannot be parsed. Any change here must be followed by
 a real turn and a Supabase row check for `user_id = 'jacob'`; `/health` alone
 does not prove persistence.
 
+## Science helpers (physics and medical)
+
+- `python-src/voidai/physics.py` is a deterministic SI calculator (30 formulas). It is not a simulator or measurement device; every result carries a disclosure.
+- `python-src/voidai/medical.py` is a safety-first triage router, not diagnosis. It detects red flags, routes to `emergency`/`urgent`/`routine`, returns a regional emergency number, and refuses diagnosis, prescription, and dosing requests.
+- CLI: `voidai physics list|show|solve` and `voidai medical triage|bmi|bsa`. SDK: `client.physics` and `client.medical`.
+- Worker: `GET/POST /physics`, `GET /medical/status`, `POST /medical/triage`. The JS formula and red-flag registries must stay aligned with the Python modules.
+- App: `/physics` and `/medical` call the Worker routes; they do not add a mode or change the persona.
+- Keep the no-diagnosis boundary and the emergency-number routing intact.
+
 ## Protein / Bio Phase 2
 
 - `protein` is an additive mode; existing modes are unchanged.

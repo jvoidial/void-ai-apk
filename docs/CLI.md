@@ -197,7 +197,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.37 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.38 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
@@ -231,6 +231,30 @@ client.consciousness.reset()
 
 The report is a functional symbolic control model. It states plainly that it is
 not sentient, not phenomenally conscious, and not a claim of feelings.
+
+## Physics and medical helpers
+
+Deterministic SI calculator:
+
+```sh
+voidai physics list
+voidai physics show kinetic_energy
+voidai physics solve force mass=5 acceleration=2
+voidai physics solve ohm_voltage current=2 resistance=5
+```
+
+Safety-first triage (not diagnosis):
+
+```sh
+voidai medical triage "chest pain" --region UK
+voidai medical triage "fever and vomiting" --age 30
+voidai medical bmi --weight-kg 70 --height-m 1.75
+voidai medical bsa --weight-kg 70 --height-cm 175
+```
+
+The Worker exposes `GET/POST /physics`, `GET /medical/status`, and
+`POST /medical/triage`. The SDK exposes `client.physics.solve(...)` and
+`client.medical.triage(...)`. See [SCIENCE.md](SCIENCE.md).
 
 ## Build and deploy
 

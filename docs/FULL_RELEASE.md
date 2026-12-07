@@ -50,7 +50,7 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.37 \
+  -f tag=v1.8.38 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \
@@ -126,7 +126,7 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.37
+gh workflow run release-check.yml -f tag=v1.8.38
 ```
 
 The verifier checks APK signatures, IPA package identities, desktop archives,
