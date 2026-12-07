@@ -717,6 +717,46 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
             meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
         )
     )
+    from . import phb
+    regions = {
+        "coherence": "medulla-rhythm, global pacing, slowest",
+        "reflex": "spinal-reflex-arc, fastest deterministic response",
+        "working": "reticular-formation, active items held online",
+        "circuit": "pons-nuclei, reasoning circuit selection",
+        "intent": "midbrain-tegmentum, task frame across turns",
+        "narrative": "thalamic-relay, slow self-story summary",
+    }
+    lines.append("- Brain topology (functional analogue): " + "; ".join(
+        "%s=%s (%s)" % (name, regions.get(name, "unmapped"), phb.LAYER_ROLES.get(name, ""))
+        for name in phb.LAYERS
+    ) + ".")
+    lines.append(
+        "- Cycle: coherence -> reflex -> working -> circuit -> intent -> narrative -> coherence; "
+        "coupling: read-below-write-above."
+    )
+    lines.append("- Mode -> circuit: " + "; ".join(
+        "%s=%s" % (name, "+".join(circuits))
+        for name, circuits in sorted(phb.MODE_CIRCUITS.items())
+    ) + ".")
+    if layers:
+        coherence_value = _clamp(layers.get("coherence", 0.0))
+        stability_value = _clamp(sum(_clamp(layers.get(name, 0.0)) for name in phb.LAYERS) / len(phb.LAYERS))
+        lines.append(
+            "- Vitruvian threshold: C>=0.93 and S>=0.80; this turn C=%.3f S=%.3f crossed=%s." % (
+                coherence_value, stability_value,
+                "yes" if coherence_value >= 0.93 and stability_value >= 0.80 else "no",
+            )
+        )
+    lines.append(
+        "- Vitruvian system: symbolic geometry (portal, veil, energy, sequence, meanings, "
+        "deterministic evolution). Full packet: /vortex, /vitruvian, /godcode, /codex. Not physics."
+    )
+    lines.append(
+        "- Modes and engines: 11 modes (fast, deep, research, companion, ultra, coder, mini, "
+        "github, predict, protein, builder); predict uses horizons, scenarios, indicators, "
+        "falsifiers, and confidence; research cites sources; coder returns runnable code; "
+        "builder returns bounded simulation code; protein stays benign and non-pathogenic."
+    )
     capabilities = self_model.get("capabilities") or []
     if capabilities:
         lines.append("- Powers and abilities: " + "; ".join(capabilities) + ".")
