@@ -1,0 +1,66 @@
+"""Symbolic consciousness/mind state surface: Worker /state route and mobile command."""
+
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(relative):
+    with open(os.path.join(ROOT, relative), encoding="utf-8") as handle:
+        return handle.read()
+
+
+class SymbolicStateTests(unittest.TestCase):
+    def test_worker_exposes_state_route(self):
+        worker = read("cloudflare-worker/worker.js")
+        self.assertIn("pathname === '/state'", worker)
+        self.assertIn("describeDetail(mind, resonance)", worker)
+        self.assertIn("worker_temporal_decay", worker)
+        self.assertIn("python_temporal_decay", worker)
+
+    def test_worker_brainstem_topology_maps_all_layers(self):
+        worker = read("cloudflare-worker/worker.js")
+        for region in (
+            "medulla-rhythm",
+            "spinal-reflex-arc",
+            "reticular-formation",
+            "pons-nuclei",
+            "midbrain-tegmentum",
+            "thalamic-relay",
+        ):
+            self.assertIn(region, worker)
+
+    def test_mobile_state_command_maps_humanoid_layers(self):
+        html = read("android-app/app/src/main/assets/index.html")
+        self.assertIn("(state|consciousness|telemetry|brain)", html)
+        self.assertIn("SYMBOLIC HUMANOID STATE", html)
+        for layer in ("coherence", "reflex", "working", "circuit", "intent", "narrative"):
+            self.assertIn("'" + layer + "'", html)
+
+    def test_state_disclosure_is_present(self):
+        disclosure = "Not a physical, neurological, medical, or consciousness measurement"
+        self.assertIn(disclosure, read("android-app/app/src/main/assets/index.html"))
+        self.assertIn(disclosure, read("cloudflare-worker/worker.js"))
+
+    def test_modes_remain_eleven(self):
+        html = read("android-app/app/src/main/assets/index.html")
+        modes = re.findall(r"\{ id: '([a-z]+)', label: '([^']+)'", html)
+        self.assertEqual([m[0] for m in modes], [
+            "fast",
+            "deep",
+            "research",
+            "companion",
+            "ultra",
+            "coder",
+            "mini",
+            "github",
+            "predict",
+            "protein",
+            "builder",
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main()

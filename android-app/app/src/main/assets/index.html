@@ -2010,6 +2010,112 @@ window.voidaiToggleSidebar = function() {
       return;
     }
 
+    var stateMatch = text.match(/^[@\/](state|consciousness|telemetry|brain)\b\s*([\s\S]*)$/i);
+    if (stateMatch) {
+      busy = true;
+      els.input.value = '';
+      els.input.disabled = true;
+      els.send.disabled = true;
+      addMsg('user', shownText);
+      history.push({ role: 'user', content: historyText });
+      status('reading symbolic state…');
+
+      var fmtSymbolicState = function (d) {
+        d = d || {};
+        var res = d.resonance || {};
+        var amps = res.amplitudes || {};
+        var regions = res.regions || {};
+        var topo = (d.topology && d.topology.layers) || {};
+        var pad = function (v, n) {
+          v = String(v);
+          while (v.length < n) v += ' ';
+          return v;
+        };
+        var rows = [
+          ['head', 'coherence'],
+          ['spine', 'reflex'],
+          ['chest', 'working'],
+          ['arms', 'circuit'],
+          ['gut', 'intent'],
+          ['aura', 'narrative']
+        ];
+        var body = rows.map(function (pair) {
+          var name = pair[1];
+          var region = regions[name] || (topo[name] && topo[name].region) || 'unmapped';
+          return pad(pair[0], 7) + pad(name, 11) + Number(amps[name] || 0).toFixed(2) + '  ' + region;
+        }).join('\n');
+        var lines = [
+          '**SYMBOLIC HUMANOID STATE** (functional, not sentient)',
+          '',
+          '```',
+          body,
+          '',
+          'signal ' + Number(res.signal || 0).toFixed(3) + '   beat ' + Number(res.beat || 0).toFixed(3) + '   tick ' + Number(res.tick || 0),
+          'activation ' + String(d.activation || '')
+        ];
+        var th = d.thresholds || {};
+        if (th.veil !== undefined) {
+          lines.push('thresholds veil=' + Number(th.veil).toFixed(2)
+            + ' energy=' + Number(th.energy).toFixed(2)
+            + ' voxel_limit=' + th.voxel_limit
+            + ' worker_decay=' + Number(th.worker_temporal_decay).toFixed(2)
+            + ' python_decay=' + Number(th.python_temporal_decay).toFixed(2));
+        }
+        lines.push('```', '');
+        if (d.detail) lines.push(String(d.detail), '');
+        lines.push('_' + (d.disclosure || 'Symbolic geometry and telemetry only. Not a physical, neurological, medical, or consciousness measurement. Not sentient.') + '_');
+        return lines.join('\n');
+      };
+
+      fetch(PROXY_URL + '/state', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
+        .then(function (r) {
+          if (r.ok) return r.json();
+          if (r.status === 404) {
+            return fetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
+              .then(function (br) {
+                if (!br.ok) throw new Error('HTTP ' + br.status);
+                return br.json();
+              })
+              .then(function (b) {
+                return {
+                  resonance: b.resonance,
+                  activation: b.activation,
+                  topology: b.topology,
+                  detail: 'Worker /state is not deployed yet; showing /brain resonance only. Ask explicitly for thresholds, voxels, telemetry, energy, resonance, and decay to get the bounded report.'
+                };
+              });
+          }
+          return r.text().then(function (raw) {
+            var d = null;
+            try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
+            throw new Error((d && d.error && (d.error.message || d.error)) || ('HTTP ' + r.status));
+          });
+        })
+        .then(function (d) {
+          var reply = fmtSymbolicState(d);
+          addMsg('assistant', reply);
+          history.push({ role: 'assistant', content: reply });
+          saveMemory();
+          if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+          status('symbolic state ready');
+        })
+        .catch(function (e) {
+          var reply = '**State error:** ' + (e.message || 'unknown') + '\n\nAsk explicitly for thresholds, voxels, telemetry, energy, resonance, and decay to get the bounded report.';
+          addMsg('assistant', reply);
+          history.push({ role: 'assistant', content: reply });
+          saveMemory();
+          if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+          status('state error');
+        })
+        .then(function () {
+          busy = false;
+          els.input.disabled = false;
+          els.send.disabled = false;
+          try { els.input.focus(); } catch (e) {}
+        });
+      return;
+    }
+
     var vortexMatch = text.match(/^[@\/](vortex|vitruvian|godcode|codex)\b\s*([\s\S]*)$/i);
     if (vortexMatch) {
       var vortexArg = (vortexMatch[2] || '').trim();

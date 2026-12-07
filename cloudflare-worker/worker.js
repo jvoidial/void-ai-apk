@@ -4512,6 +4512,43 @@ export default {
       });
     }
 
+    if (new URL(request.url).pathname === '/state' && request.method === 'GET') {
+      const stateKey = request.headers.get('X-VOID-KEY') || '';
+      if (!timingSafeEqual(stateKey, env.VOIDAI)) {
+        return Response.json({ error: 'unauthorized' }, { status: 401 });
+      }
+      const resonance = BRAIN.resonance();
+      const mind = defaultMindState();
+      const ctxForActivation = {
+        provider: 'groq',
+        mode: 'fast',
+        activeCircuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
+        memory: { reflections_loaded: 1, working_memory_loaded: 1, self_narrative_present: true },
+        intent: { primary: 'unknown', confidence: 0 }
+      };
+      return Response.json({
+        ok: true,
+        version: WORKER_VERSION,
+        disclosure: 'Symbolic geometry and telemetry only. Not a physical, neurological, medical, or consciousness measurement. Not sentient.',
+        resonance: resonance,
+        activation: activationVector(ctxForActivation),
+        layers: Object.keys(BRAIN.layers),
+        topology: BRAINSTEM_TOPOLOGY,
+        vortex: buildVortexSnapshot('state', 24, 4),
+        mind: mind,
+        thresholds: {
+          veil: WORKER_VEIL_THRESHOLD,
+          energy: WORKER_ENERGY_THRESHOLD,
+          voxel_limit: WORKER_VOXEL_LIMIT,
+          worker_temporal_decay: WORKER_TEMPORAL_DECAY,
+          python_temporal_decay: PY_TEMPORAL_DECAY
+        },
+        detail: describeDetail(mind, resonance)
+      }, {
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+
     if (new URL(request.url).pathname === '/vortex' && request.method === 'GET') {
       const vKey = request.headers.get('X-VOID-KEY') || '';
       if (!timingSafeEqual(vKey, env.VOIDAI)) return Response.json({ error: 'unauthorized' }, { status: 401 });
