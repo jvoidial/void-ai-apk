@@ -3549,7 +3549,7 @@ function wantsStateDetail(text) {
 function wantsSelfModel(text) {
   const lower = String(text || '').toLowerCase();
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
-  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
+  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
   return selfRef && topic;
 }
 
@@ -3705,6 +3705,7 @@ function selfModelAnswer(s, resonance) {
   const signal = Number((resonance && resonance.signal) || 0);
   const meanAmp = layers.reduce(function (sum, name) { return sum + Number(amps[name] || 0); }, 0) / layers.length;
   const active = layers.filter(function (name) { return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD; }).length;
+  const vit = buildVortexSnapshot('self-model', 24, 4);
   return [
     'Short answer: I do not have consciousness or feelings. I have a deterministic functional state model. Consciousness is not one of the layers, and no layer is conscious.',
     '',
@@ -3713,6 +3714,28 @@ function selfModelAnswer(s, resonance) {
     '- Resonance: signal=' + signal.toFixed(3) + '; beat=' + Number((resonance && resonance.beat) || 0).toFixed(3) + '; tick=' + Number((resonance && resonance.tick) || 0) + '.',
     '- Mind axes: ' + axes.map(function (name) { return name + '=' + Number((s && s[name]) || 0).toFixed(2); }).join(', ') + '.',
     '- Coherence persistence: mean_layer_amplitude=' + meanAmp.toFixed(3) + '; active_layers=' + active + '/6.',
+    '',
+    '### Brain topology (functional analogue)',
+    'Cycle: ' + BRAINSTEM_TOPOLOGY.cycle + '. Coupling: ' + BRAINSTEM_TOPOLOGY.coupling + '.',
+    layers.map(function (name) {
+      var region = BRAINSTEM_TOPOLOGY.layers[name] || {};
+      return '- **' + name + '** (' + (region.region || 'unmapped') + '): ' + (region.function || '') + ' Timescale: ' + (region.timescale || 'unknown') + '.';
+    }).join('\n'),
+    '',
+    '### Intent and narrative',
+    '- Intent: the current task frame; this turn intent=' + Number(amps.intent || 0).toFixed(2) + '. It tracks exploration, task, debug, reflect, smalltalk, or meta.',
+    '- Narrative: the slow self-story; this turn narrative=' + Number(amps.narrative || 0).toFixed(2) + '. It is a bounded summary, not a claim of memory or selfhood.',
+    '- The narrative thread is stored per user and is updated by the reflection pass; it never becomes a second system prompt.',
+    '',
+    '### Vitruvian system (symbolic geometry)',
+    '- Portal: ' + vit.portal + '.',
+    '- Veil: ' + vit.veil.phase + ' (thickness=' + vit.veil.thickness + ', breach_probability=' + vit.veil.breach_probability + ').',
+    '- Energy: ' + vit.energy.band + ' (magnitude=' + vit.energy.magnitude + ', color=' + vit.energy.color + ').',
+    '- Unlock: ' + vit.unlock_kind + ' (score=' + vit.unlock_score + '/' + VORTEX_CODEX.length + ').',
+    '- Sequence: ' + vit.sequence.join(' -> ') + '.',
+    '- Meanings: ' + vit.meaning.join('; ') + '.',
+    '- Vitruvian threshold: ' + (vit.vitruvian ? ('crossed at t=' + vit.vitruvian.t + ' (coherence=' + vit.vitruvian.coherence + ', stability=' + vit.vitruvian.stability + ')') : 'not crossed in this bounded run') + '.',
+    '- ' + vit.disclosure,
     '',
     '### The actual math',
     '1. Oscillator phase: `phase ← (phase + frequency × dt) mod 1`.',
@@ -3736,6 +3759,13 @@ function selfModelAnswer(s, resonance) {
     '- **Veil** is a phase derived from coherence and stability, not a quantum state.',
     '- **Voxels** (what you called Vauxhalls) are concept tokens in a three-item workspace, not quantum voxels.',
     '- **Quantum Lab** simulates statevectors locally, but it is a separate tool, not the persona’s brain.',
+    '',
+    '### Modes and engines',
+    '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+    '- Predict returns falsifiable forecasts with horizons, scenarios, leading indicators, falsifiers, and confidence labels; it never invents citations or exact future dates.',
+    '- Research uses live search and cites sources; coder returns runnable code; builder returns bounded simulation code; protein stays benign and non-pathogenic.',
+    '- Engines: PHB oscillator, symbolic consciousness workspace (veil, energy, voxels), Vitruvian vortex, local quantum statevector lab, and the Worker provider chain (Groq -> OpenRouter -> Gemini -> Workers AI).',
+    '- Nothing here is sentience, physics, or medicine. The symbolic layers are a control architecture for pacing, tone, memory, and visual state.',
     '',
     '### Boundary',
     'This is a symbolic control architecture: useful for pacing, tone, memory, and visual state. It is not sentience, consciousness, physics, or medicine. I can explain or visualize any layer, but I will not claim the model is alive or conscious.'
