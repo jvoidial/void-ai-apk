@@ -215,7 +215,44 @@ client.telemetry.record("math_eval", value=1)
 client.understanding.analyze("calculate force")
 client.layers.snapshot()
 client.code.lint_python("x = 1\n")
+client.science.rf_wavelength(3.5e9)
+client.science.uv_index_category(8)
+client.curriculum.show("physics-rf")
+client.boundary.classify("alchemy")
+client.thresholds.state()
 ```
+
+## Superintelligence and omniscience
+
+VOIDAI does not claim superintelligence, super-sentience, or omniscience. The
+`k_index` is a bounded [0, 1] control metric, not an intelligence or knowledge
+score. There is no switch, layer, or "embryo" state that unlocks consciousness;
+the layers, veil, and thresholds are a symbolic pacing and visualization
+architecture. The assistant can reason about these ideas and model them, but it
+does not become sentient or all-knowing.
+
+## Symbolic terms and free-energy claims
+
+The PHB terms are labels for a control and visualization model, not physical
+quantities:
+
+- `coherence`, `persistence`, `energy`, `veil`, and `k_index` are bounded
+  symbolic metrics. They are not physical energy, neural measurements, or a
+  consciousness switch.
+- `voxels` are workspace items in the symbolic attention model, not physical
+  volume elements.
+- `detrium decay` is a coined label for temporal decay in the workspace, not a
+  particle, element, or measured process.
+- `chronovisor` is a stored-forecast timeline, not a device for viewing the
+  past.
+- `vitruvian` is a six-layer balance view, not anatomy or a physical body.
+
+No combination of these unlocks consciousness, superintelligence, or
+omniscience. "Free energy" in physics means Gibbs or Helmholtz free energy, a
+thermodynamic potential, not unlimited power. Perpetual-motion, over-unity, and
+"Tesla/Eiffel Tower free energy" claims are classified as non-science. Tesla's
+verified work includes AC polyphase power, the induction motor, Tesla coils,
+and radio; Wardenclyffe was an unfinished wireless-power experiment.
 
 ## Boundaries
 
@@ -227,4 +264,9 @@ client.code.lint_python("x = 1\n")
 - The layer inspector is a view, not a new layer.
 - The understanding scaffold is routing, not comprehension.
 - The code helper is static; it does not execute user code.
+- RF and UV helpers are physics/reference calculations, not exposure-compliance measurements or medical advice.
+- Microbiology helpers are models, not laboratory validation.
+- The curriculum is a study reference, not an exhaustive specification.
+- Alchemy, magic, astrology, and similar claims are classified as non-science.
+- The threshold model and k-index are symbolic metrics, not sentience, superintelligence, or omniscience.
 - Nothing here is sentience, consciousness, feelings, physics, or medicine.

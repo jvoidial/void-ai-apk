@@ -19,6 +19,7 @@ CATEGORIES = (
     ("alchemy", ("alchem", "philosopher's stone", "transmutation", "elixir of life", "prima materia")),
     ("magic", ("magic", "spell", "ritual", "psychic", "telepathy", "telekinesis", "clairvoyance", "divination")),
     ("astrology", ("astrology", "horoscope", "zodiac", "birth chart")),
+    ("tesla_legend", ("tesla free energy", "tesla eiffel", "wardenclyffe", "eiffel tower free energy")),
     ("perpetual_motion", ("perpetual motion", "free energy", "over-unity", "zero-point energy")),
     ("pseudoscience", ("quantum healing", "detox", "frequency healing", "aura", "water memory", "biofield")),
 )
@@ -27,7 +28,8 @@ REASONS = {
     "alchemy": "Alchemy is a historical precursor to chemistry. Its transmutation and elixir claims are not supported by chemistry or physics.",
     "magic": "Magic, spells, and psychic claims are stage, cultural, or psychological phenomena in this system; they are not empirical mechanisms.",
     "astrology": "Astrology is a cultural and symbolic system; it is not an empirical model of personality or events.",
-    "perpetual_motion": "Perpetual motion and over-unity claims conflict with conservation of energy.",
+    "tesla_legend": "Tesla demonstrated AC polyphase power, the induction motor, Tesla coils, and radio. Wardenclyffe was an unfinished wireless-power experiment, not a verified free-energy system. Eiffel Tower free-energy stories are not supported by the historical record.",
+    "perpetual_motion": "Perpetual motion and over-unity claims conflict with conservation of energy. In physics, free energy is a thermodynamic potential, not unlimited power.",
     "pseudoscience": "The claim uses scientific-sounding language without a testable mechanism or evidence.",
 }
 
@@ -74,7 +76,8 @@ def text() -> str:
         "VOIDAI boundary classifier:",
         "- boundary CLAIM",
         "",
-        "It labels alchemy, magic, astrology, perpetual motion, and similar claims",
+        "It labels alchemy, magic, astrology, Tesla/Eiffel free-energy legends,",
+        "perpetual motion, and similar claims",
         "as non-science. It does not implement them.",
         "",
         DISCLOSURE,

@@ -41,6 +41,8 @@ class CurriculumTests(unittest.TestCase):
         self.assertEqual(alchemy["label"], "not science")
         magic = pseudoscience.classify("teach me a telepathy spell")
         self.assertEqual(magic["category"], "magic")
+        tesla = pseudoscience.classify("Tesla free energy from the Eiffel Tower")
+        self.assertEqual(tesla["category"], "tesla_legend")
         neutral = pseudoscience.classify("explain photosynthesis")
         self.assertEqual(neutral["category"], "unclassified")
         with self.assertRaises(pseudoscience.BoundaryError):

@@ -156,3 +156,6 @@ the 11 modes or the PHB persona.
 - The Worker and Python registries must stay aligned when formulas or red flags
   change. `tests/test_physics.py`, `tests/test_medical.py`, and
   `tests/test_voidai.py` guard the surfaces.
+- "Free energy" means Gibbs or Helmholtz free energy, a thermodynamic
+  potential; it is not unlimited power. Perpetual-motion and
+  "Tesla/Eiffel Tower free energy" claims are classified as non-science.
