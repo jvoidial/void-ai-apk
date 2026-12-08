@@ -137,6 +137,17 @@ VOIDAI has five runtime surfaces:
   confidence labels. Never compile invented citations or exact future dates.
 - `@future` uses `DEFAULT_PREDICTION_TOPIC`; `@predict TOPIC` replaces it.
 
+## Scenario geometry
+
+- `chronovisor.geometry(question)` joins the stored forecast with its scenario
+  branches and returns a probability simplex: dimensions, vertices, centroid,
+  entropy bits, normalized entropy, concentration, dominant branch, and spread.
+- `chronovisor.scenarios()` reads the stored forecast's custom scenarios,
+  indicators, and falsifiers, and falls back to the template only when no
+  forecast exists.
+- `voidai chronovisor geometry` and `voidai predict geometry` expose it. The
+  geometry is symbolic, not physical geometry, past-viewing, or certainty.
+
 ## Supabase memory schema compatibility
 
 Production uses a different memory schema than the Worker's legacy bootstrap DDL:

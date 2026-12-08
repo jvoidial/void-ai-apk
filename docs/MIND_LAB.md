@@ -69,7 +69,9 @@ and a Brier score after resolution.
 
 ```bash
 voidai predict template "Will battery density double by 2030?"
-voidai predict new "Will battery density double by 2030?" --confidence 0.6 --horizon "5 years"
+voidai predict new "Will battery density double by 2030?" --confidence 0.6 --horizon "5 years" \
+  --scenario "fast iteration" --scenario "slow materials" --scenario plateau \
+  --indicator "cell Wh/kg" --falsifier "no 500 Wh/kg demo by 2028"
 voidai predict list
 voidai predict resolve fc-abc123 yes
 voidai predict score
@@ -92,6 +94,20 @@ voidai chronovisor ledger
 
 It is **not** actual past-viewing, not a chronovisor device, and not
 precognition. It only reads stored forecasts and outcomes.
+
+## Scenario geometry
+
+```bash
+voidai chronovisor geometry "Will battery density double by 2030?"
+voidai predict geometry "Will battery density double by 2030?"
+```
+
+The geometry view joins the stored forecast with its scenario branches and
+reports a probability simplex: dimensions, vertices, centroid, entropy in bits,
+normalized entropy, concentration, dominant branch, and spread. Custom
+scenarios share probability equally unless a stored forecast supplies explicit
+probabilities. It is a symbolic probability geometry, not physical geometry,
+not past-viewing, and not certainty.
 
 ## Telemetry and hidden layers
 
@@ -210,7 +226,9 @@ client = VoidAIClient()
 client.math.evaluate("2+3*4")
 client.science.molar_mass("H2O")
 client.predict.new("Will the test pass?", confidence=0.7)
+client.predict.geometry("Will the test pass?")
 client.chronovisor.timeline()
+client.chronovisor.geometry("Will the test pass?")
 client.telemetry.record("math_eval", value=1)
 client.understanding.analyze("calculate force")
 client.layers.snapshot()
@@ -259,6 +277,7 @@ and radio; Wardenclyffe was an unfinished wireless-power experiment.
 - The math engine is a calculator, not a proof assistant.
 - The science module is a reference table, not a lab instrument or medical device.
 - The prediction ledger is structured estimation, not certainty or precognition.
+- The scenario geometry is a probability simplex, not physical geometry.
 - The chronovisor is a symbolic timeline, not past-viewing.
 - Telemetry is bounded and content-free; it is not surveillance.
 - The layer inspector is a view, not a new layer.

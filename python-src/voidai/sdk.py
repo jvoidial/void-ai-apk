@@ -448,6 +448,10 @@ class PredictResource(_Resource):
         from . import predict
         return predict.score(user)
 
+    def geometry(self, question, user=None):
+        from . import chronovisor
+        return chronovisor.geometry(question, user=user)
+
 
 class ChronovisorResource(_Resource):
     """Local symbolic timeline. Not past-viewing and not precognition."""
@@ -456,9 +460,13 @@ class ChronovisorResource(_Resource):
         from . import chronovisor
         return chronovisor.timeline(user=user, limit=limit)
 
-    def scenarios(self, question):
+    def scenarios(self, question, user=None):
         from . import chronovisor
-        return chronovisor.scenarios(question)
+        return chronovisor.scenarios(question, user=user)
+
+    def geometry(self, question, user=None):
+        from . import chronovisor
+        return chronovisor.geometry(question, user=user)
 
     def ledger(self, user=None):
         from . import chronovisor

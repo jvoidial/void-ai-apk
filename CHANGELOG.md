@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.8.42 — scenario geometry for forecasts (not physical geometry)
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai chronovisor geometry QUESTION` and `voidai predict geometry QUESTION`.
+- The geometry view joins a stored forecast with its scenario branches and reports a probability simplex: dimensions, vertices, centroid, entropy in bits, normalized entropy, concentration, dominant branch, and spread.
+- `chronovisor.scenarios()` now reads the stored forecast's custom scenarios, indicators, and falsifiers; it still falls back to the template when no forecast exists.
+- Adds `--scenario`, `--indicator`, and `--falsifier` to `voidai predict new`.
+- Adds SDK `client.predict.geometry()` and `client.chronovisor.geometry()`.
+- The geometry is symbolic, not physical geometry, past-viewing, precognition, or certainty. No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings.
+- Android/iOS move to 1.8.42 (versionCode/CURRENT_PROJECT_VERSION 70). Python SDK moves to 0.7.6.
+
+---
+
 ## v1.8.41 — symbolic threshold model (not sentience)
 
 Published: 2026-12-06

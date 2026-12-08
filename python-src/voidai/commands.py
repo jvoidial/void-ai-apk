@@ -1570,6 +1570,9 @@ def cmd_predict(argv):
     parser.add_argument("-u", "--user", default=None)
     parser.add_argument("--horizon", default=None)
     parser.add_argument("--confidence", type=float, default=0.5)
+    parser.add_argument("--scenario", action="append", default=None, help="scenario branch name; repeatable")
+    parser.add_argument("--indicator", action="append", default=None, help="leading indicator; repeatable")
+    parser.add_argument("--falsifier", action="append", default=None, help="falsifier; repeatable")
     parser.add_argument("--status", default=None)
     parser.add_argument("--notes", default="")
     parser.add_argument("--json", action="store_true")
@@ -1594,12 +1597,37 @@ def cmd_predict(argv):
                     print("  - " + falsifier)
                 print(result["disclosure"])
             return 0
+        if action == "geometry":
+            question = " ".join(values).strip()
+            if not question:
+                print("error: usage: voidai predict geometry QUESTION", file=sys.stderr)
+                return 2
+            result = chronovisor.geometry(question, user=args.user)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                geo = result["geometry"]
+                print("Scenario geometry for: %s" % result["question"])
+                print("dimensions=%s entropy=%.3f bits normalized=%.3f concentration=%.3f dominant=%s spread=%.3f" % (
+                    geo["dimensions"], geo["entropy_bits"], geo["normalized_entropy"],
+                    geo["concentration"], geo["dominant_branch"], geo["spread"],
+                ))
+                print(result["disclosure"])
+            return 0
         if action == "new":
             question = " ".join(values).strip()
             if not question:
                 print("error: usage: voidai predict new QUESTION", file=sys.stderr)
                 return 2
-            result = predict.new(question, horizon=args.horizon, confidence=args.confidence, user=args.user)
+            result = predict.new(
+                question,
+                horizon=args.horizon,
+                confidence=args.confidence,
+                scenarios=args.scenario,
+                indicators=args.indicator,
+                falsifiers=args.falsifier,
+                user=args.user,
+            )
             forecast = result["forecast"]
             if args.json:
                 print(json.dumps(result, indent=2, sort_keys=True))
@@ -1669,7 +1697,7 @@ def cmd_chronovisor(argv):
             if not question:
                 print("error: usage: voidai chronovisor scenarios QUESTION", file=sys.stderr)
                 return 2
-            result = chronovisor.scenarios(question)
+            result = chronovisor.scenarios(question, user=args.user)
             if args.json:
                 print(json.dumps(result, indent=2, sort_keys=True))
             else:
@@ -1677,6 +1705,25 @@ def cmd_chronovisor(argv):
                 for scenario in result["scenarios"]:
                     print("- %s (%.0f%%): %s" % (scenario["name"], 100 * scenario["probability"], scenario["description"]))
                     print("  what would have to be true: " + scenario["what_would_have_to_be_true"])
+                print(result["disclosure"])
+            return 0
+        if action == "geometry":
+            question = " ".join(args.args).strip()
+            if not question:
+                print("error: usage: voidai chronovisor geometry QUESTION", file=sys.stderr)
+                return 2
+            result = chronovisor.geometry(question, user=args.user)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                geo = result["geometry"]
+                print("Scenario geometry for: %s" % result["question"])
+                print("dimensions=%s entropy=%.3f bits normalized=%.3f concentration=%.3f dominant=%s spread=%.3f" % (
+                    geo["dimensions"], geo["entropy_bits"], geo["normalized_entropy"],
+                    geo["concentration"], geo["dominant_branch"], geo["spread"],
+                ))
+                for scenario in result["tree"]["scenarios"]:
+                    print("- %s (%.0f%%)" % (scenario["name"], 100 * scenario["probability"]))
                 print(result["disclosure"])
             return 0
         if action == "ledger":

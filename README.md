@@ -266,6 +266,7 @@ See [docs/SCIENCE.md](docs/SCIENCE.md) for the boundaries and full examples.
 - **Science** — constants, units, molar mass, pH, orbital mechanics, and DNA/RNA: `voidai science convert 1 km m`.
 - **Prediction** — horizons, scenarios, leading indicators, falsifiers, confidence, and Brier calibration: `voidai predict new "Will ...?"`.
 - **Chronovisor** — a symbolic timeline of stored forecasts and outcomes. It is not past-viewing or precognition: `voidai chronovisor timeline`.
+- **Scenario geometry** — a probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread; not physical geometry: `voidai chronovisor geometry "Will ...?"`.
 - **Telemetry and layers** — bounded local metrics and a symbolic hidden-layer inspector: `voidai telemetry`, `voidai layers`.
 - **Understanding** — domain, intent, entities, assumptions, and a tool plan: `voidai understand "calculate force ..."`.
 - **Code** — outline, lint, scaffolds, traceback summaries, JSON, and regex; no execution: `voidai code outline --file path`.

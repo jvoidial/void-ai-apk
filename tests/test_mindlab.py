@@ -55,6 +55,22 @@ class MindLabTests(unittest.TestCase):
         self.assertEqual(len(scenarios["scenarios"]), 3)
         self.assertIn("what_would_have_to_be_true", scenarios["scenarios"][0])
         self.assertIn("forecasts", chronovisor.ledger())
+        geometry = chronovisor.geometry("Will the test pass?")
+        self.assertEqual(geometry["source"], "stored")
+        self.assertEqual(geometry["geometry"]["kind"], "probability_simplex")
+        self.assertEqual(geometry["geometry"]["dimensions"], 3)
+        self.assertAlmostEqual(
+            sum(v["probability"] for v in geometry["geometry"]["vertices"]), 1.0, places=4
+        )
+        self.assertGreater(geometry["geometry"]["entropy_bits"], 0.0)
+        self.assertIn("not physical geometry", geometry["disclosure"])
+
+        predict.new("Will custom branches pass?", scenarios=["alpha", "beta"])
+        custom = chronovisor.scenarios("Will custom branches pass?")
+        self.assertEqual([s["name"] for s in custom["scenarios"]], ["alpha", "beta"])
+        custom_geo = chronovisor.geometry("Will custom branches pass?")
+        self.assertEqual(custom_geo["geometry"]["dimensions"], 2)
+        self.assertAlmostEqual(custom_geo["geometry"]["dominant_probability"], 0.5, places=4)
 
     def test_telemetry(self):
         telemetry.record("math_eval", value=1)
@@ -116,6 +132,18 @@ class MindLabTests(unittest.TestCase):
 
         redirect, stream = capture_stdout()
         with redirect:
+            code = cmd_chronovisor(["geometry", "Will", "the", "test", "pass?"])
+        self.assertEqual(code, 0)
+        self.assertIn("Scenario geometry", stream.getvalue())
+
+        redirect, stream = capture_stdout()
+        with redirect:
+            code = cmd_predict(["geometry", "Will", "the", "test", "pass?"])
+        self.assertEqual(code, 0)
+        self.assertIn("Scenario geometry", stream.getvalue())
+
+        redirect, stream = capture_stdout()
+        with redirect:
             code = cmd_telemetry([])
         self.assertEqual(code, 0)
         self.assertIn("events=", stream.getvalue())
@@ -142,6 +170,10 @@ class MindLabTests(unittest.TestCase):
         self.assertIn("math", client.layers.snapshot()["tools"])
         self.assertEqual(client.predict.score()["total"], 0)
         self.assertEqual(client.chronovisor.timeline()["count"], 0)
+        geometry = client.predict.geometry("Will the test pass?")
+        self.assertEqual(geometry["geometry"]["kind"], "probability_simplex")
+        self.assertEqual(geometry["source"], "template")
+        self.assertEqual(client.chronovisor.geometry("Will the test pass?")["source"], "template")
         self.assertEqual(client.telemetry.snapshot()["total"], 0)
 
 

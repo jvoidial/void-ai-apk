@@ -26,6 +26,7 @@ FEATURES = (
     ("Science reference", "constants, units, molar mass, pH, orbital mechanics, and DNA/RNA helpers"),
     ("Prediction ledger", "horizons, scenarios, leading indicators, falsifiers, confidence, and Brier calibration"),
     ("Chronovisor timeline", "symbolic forecast and outcome timeline; not past-viewing or precognition"),
+    ("Scenario geometry", "probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread; not physical geometry"),
     ("Telemetry and layers", "bounded local metrics and a symbolic hidden-layer inspector"),
     ("Understanding scaffold", "domain, intent, entities, assumptions, and a tool plan"),
     ("Code helper", "outline, lint, scaffolds, traceback summary, JSON, and regex; no execution"),
