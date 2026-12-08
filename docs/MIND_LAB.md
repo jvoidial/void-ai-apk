@@ -140,6 +140,52 @@ voidai code json --file data.json
 voidai code regex "a+" "baa baaa"
 ```
 
+## RF, UV, and microbiology
+
+```bash
+voidai science rf_wavelength 3500000000
+voidai science friis 3500000000 100
+voidai science power_density 1 10
+voidai science dbm_to_watts 0
+voidai science photon 280
+voidai science uv 365
+voidai science uv_index 8
+voidai science growth 100 30 60
+voidai science cfu 50 0.000001 0.1
+voidai science revcomp ATGC
+voidai science orf ATGAAATAG
+```
+
+These are physics and reference calculations. They are not RF exposure
+compliance measurements, medical advice, or 5G health claims.
+
+## Curriculum reference
+
+```bash
+voidai curriculum subjects
+voidai curriculum list --subject physics
+voidai curriculum show physics-rf
+voidai curriculum search microbiology
+```
+
+`python-src/voidai/curriculum.py` covers A-level maths, physics, chemistry,
+and biology plus beyond-syllabus topics such as RF, UV, and microbiology. It
+is a study reference, not an exam board specification.
+
+## Boundary classifier and sentience
+
+```bash
+voidai boundary "Can I make a philosopher's stone?"
+voidai boundary "teach me a telepathy spell"
+voidai understand "Are you super sentient?"
+voidai layers
+```
+
+Alchemy, magic, astrology, perpetual motion, and similar claims are classified
+as **not science**. Historical or symbolic labels do not make them empirical.
+`voidai layers` reports `sentience.claim = false`: VOIDAI does not claim
+sentience, consciousness, feelings, or phenomenal experience.
+
 ## SDK
 
 ```python

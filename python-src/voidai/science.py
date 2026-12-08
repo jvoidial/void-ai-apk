@@ -343,6 +343,174 @@ def gc_content(sequence) -> dict[str, Any]:
     return {"ok": True, "length": len(text), "gc": gc, "gc_fraction": gc / len(text), "disclosure": DISCLOSURE}
 
 
+def rf_wavelength(frequency_hz) -> dict[str, Any]:
+    frequency = _positive("frequency_hz", frequency_hz)
+    return {"ok": True, "frequency_hz": frequency, "wavelength_m": CONSTANTS["c"] / frequency, "disclosure": DISCLOSURE}
+
+
+def rf_frequency(wavelength_m) -> dict[str, Any]:
+    wavelength = _positive("wavelength_m", wavelength_m)
+    return {"ok": True, "wavelength_m": wavelength, "frequency_hz": CONSTANTS["c"] / wavelength, "disclosure": DISCLOSURE}
+
+
+def photon_energy(wavelength_nm) -> dict[str, Any]:
+    wavelength = _positive("wavelength_nm", wavelength_nm) * 1e-9
+    joules = CONSTANTS["h"] * CONSTANTS["c"] / wavelength
+    return {
+        "ok": True,
+        "wavelength_nm": wavelength_nm,
+        "energy_j": joules,
+        "energy_ev": joules / CONSTANTS["e"],
+        "disclosure": DISCLOSURE,
+    }
+
+
+def friis_path_loss(frequency_hz, distance_m) -> dict[str, Any]:
+    frequency = _positive("frequency_hz", frequency_hz)
+    distance = _positive("distance_m", distance_m)
+    loss = 20 * math.log10(4 * math.pi * distance * frequency / CONSTANTS["c"])
+    return {
+        "ok": True,
+        "frequency_hz": frequency,
+        "distance_m": distance,
+        "path_loss_db": loss,
+        "disclosure": DISCLOSURE + " Free-space far-field model only.",
+    }
+
+
+def power_density(power_w, distance_m, gain=1.0) -> dict[str, Any]:
+    power = _positive("power_w", power_w)
+    distance = _positive("distance_m", distance_m)
+    gain_value = _positive("gain", gain)
+    return {
+        "ok": True,
+        "power_w": power,
+        "distance_m": distance,
+        "gain": gain_value,
+        "power_density_w_m2": power * gain_value / (4 * math.pi * distance * distance),
+        "disclosure": DISCLOSURE + " Isotropic far-field estimate; not an exposure compliance measurement.",
+    }
+
+
+def dbm_to_watts(dbm) -> dict[str, Any]:
+    value = float(dbm)
+    return {"ok": True, "dbm": value, "watts": 10 ** ((value - 30) / 10), "disclosure": DISCLOSURE}
+
+
+def watts_to_dbm(watts) -> dict[str, Any]:
+    value = _positive("watts", watts)
+    return {"ok": True, "watts": value, "dbm": 10 * math.log10(value) + 30, "disclosure": DISCLOSURE}
+
+
+def uv_band(wavelength_nm) -> dict[str, Any]:
+    wavelength = _positive("wavelength_nm", wavelength_nm)
+    if wavelength < 100:
+        band = "vacuum UV"
+    elif wavelength < 280:
+        band = "UVC"
+    elif wavelength < 315:
+        band = "UVB"
+    elif wavelength < 400:
+        band = "UVA"
+    elif wavelength < 700:
+        band = "visible"
+    elif wavelength < 1_000_000:
+        band = "infrared"
+    else:
+        band = "far infrared"
+    return {"ok": True, "wavelength_nm": wavelength, "band": band, "disclosure": DISCLOSURE}
+
+
+def uv_index_category(index) -> dict[str, Any]:
+    value = float(index)
+    if value < 0:
+        raise ScienceError("UV index must be non-negative")
+    if value < 3:
+        category, guidance = "low", "Minimal protection needed for most people."
+    elif value < 6:
+        category, guidance = "moderate", "Seek shade at midday and cover exposed skin."
+    elif value < 8:
+        category, guidance = "high", "Protection needed; reduce midday exposure."
+    elif value < 11:
+        category, guidance = "very high", "Extra protection; avoid midday sun."
+    else:
+        category, guidance = "extreme", "Avoid midday sun and use full protection."
+    return {
+        "ok": True,
+        "uv_index": value,
+        "category": category,
+        "guidance": guidance,
+        "disclosure": "Generic UV-index guidance. It is not medical advice; follow local health guidance.",
+    }
+
+
+def bacterial_growth(initial, doubling_time_min, minutes) -> dict[str, Any]:
+    population = _positive("initial", initial)
+    doubling = _positive("doubling_time_min", doubling_time_min)
+    elapsed = float(minutes)
+    if elapsed < 0:
+        raise ScienceError("minutes must be non-negative")
+    return {
+        "ok": True,
+        "initial": population,
+        "doubling_time_min": doubling,
+        "minutes": elapsed,
+        "population": population * 2 ** (elapsed / doubling),
+        "disclosure": DISCLOSURE + " Exponential model with a constant doubling time.",
+    }
+
+
+def cfu_per_ml(colonies, dilution_factor, volume_ml) -> dict[str, Any]:
+    count = float(colonies)
+    if count < 0:
+        raise ScienceError("colonies must be non-negative")
+    dilution = _positive("dilution_factor", dilution_factor)
+    volume = _positive("volume_ml", volume_ml)
+    return {
+        "ok": True,
+        "colonies": count,
+        "dilution_factor": dilution,
+        "volume_ml": volume,
+        "cfu_per_ml": count / (dilution * volume),
+        "disclosure": DISCLOSURE + " Plate-count estimate only.",
+    }
+
+
+def reverse_complement(sequence) -> dict[str, Any]:
+    data = dna_complement(sequence)
+    return {
+        "ok": True,
+        "dna": data["dna"],
+        "reverse_complement": data["complement"][::-1],
+        "disclosure": DISCLOSURE,
+    }
+
+
+def find_orfs(sequence, min_aa=10) -> dict[str, Any]:
+    text = str(sequence or "").strip().upper()
+    if not text or any(char not in "ACGT" for char in text):
+        raise ScienceError("DNA must contain only A, C, G, T")
+    minimum = max(1, int(min_aa))
+    orfs = []
+    for frame in range(3):
+        for start in range(frame, len(text) - 2, 3):
+            if text[start:start + 3] != "ATG":
+                continue
+            for end in range(start, len(text) - 2, 3):
+                if text[end:end + 3] in ("TAA", "TAG", "TGA"):
+                    protein = translate(text[start:end + 3])["protein"]
+                    if len(protein) >= minimum:
+                        orfs.append({
+                            "frame": frame + 1,
+                            "start": start + 1,
+                            "end": end + 3,
+                            "length_aa": len(protein),
+                            "protein": protein,
+                        })
+                    break
+    return {"ok": True, "orfs": orfs[:10], "count": len(orfs), "disclosure": DISCLOSURE}
+
+
 def text() -> str:
     lines = [
         "VOIDAI science (deterministic reference toolkit):",
@@ -354,6 +522,14 @@ def text() -> str:
         "- escape MASS_KG RADIUS_M",
         "- schwarzschild MASS_KG",
         "- dna SEQUENCE | transcribe DNA | translate MRNA | gc SEQUENCE",
+        "- revcomp DNA | orf DNA",
+        "- rf_wavelength FREQ_HZ | rf_frequency WAVELENGTH_M",
+        "- photon WAVELENGTH_NM | uv WAVELENGTH_NM | uv_index INDEX",
+        "- friis FREQ_HZ DISTANCE_M",
+        "- power_density POWER_W DISTANCE_M [GAIN]",
+        "- dbm VALUE (dBm <-> watts)",
+        "- growth N0 DOUBLING_MIN MINUTES",
+        "- cfu COLONIES DILUTION_FRACTION VOLUME_ML",
         "",
         DISCLOSURE,
     ]

@@ -191,6 +191,10 @@ does not prove persistence.
 - `python-src/voidai/layers.py` is a read-only hidden-layer inspector. It shows PHB layers, workspace, tools, prediction score, and telemetry; it does not add a layer.
 - `python-src/voidai/codehelp.py` is static only. It never executes code, writes files, installs packages, or uses the network.
 - CLI: `voidai math|science|understand|predict|chronovisor|telemetry|layers|code`. SDK: `client.math|science|predict|chronovisor|telemetry|understanding|layers|code`.
+- `python-src/voidai/curriculum.py` is a static A-level and beyond topic/formula reference. It is not an exam board specification.
+- `python-src/voidai/pseudoscience.py` classifies alchemy, magic, astrology, and similar claims as non-science. Do not implement or endorse them.
+- `understanding.analyze()` returns domain `boundary` for sentience/consciousness questions and states the no-sentience assumption. `layers.snapshot()` includes `sentience.claim = false`.
+- RF and UV helpers are physics/reference only: no exposure compliance, medical advice, or 5G health claims.
 
 ## Protein / Bio Phase 2
 

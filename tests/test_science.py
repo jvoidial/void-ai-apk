@@ -1,5 +1,6 @@
 import contextlib
 import io
+import math
 import os
 import sys
 import unittest
@@ -65,6 +66,30 @@ class ScienceTests(unittest.TestCase):
         self.assertEqual(science.gc_content("GGCCAT")["gc"], 4)
         with self.assertRaises(science.ScienceError):
             science.dna_complement("ACGU")
+
+    def test_rf_and_uv(self):
+        self.assertAlmostEqual(science.rf_wavelength(3.5e9)["wavelength_m"], 0.0857, places=3)
+        self.assertAlmostEqual(science.rf_frequency(0.0857)["frequency_hz"], 3.5e9, delta=1e7)
+        photon = science.photon_energy(280)
+        self.assertGreater(photon["energy_ev"], 4.0)
+        self.assertEqual(science.uv_band(365)["band"], "UVA")
+        self.assertEqual(science.uv_band(300)["band"], "UVB")
+        self.assertEqual(science.uv_band(254)["band"], "UVC")
+        self.assertEqual(science.uv_index_category(2)["category"], "low")
+        self.assertEqual(science.uv_index_category(11)["category"], "extreme")
+        loss = science.friis_path_loss(3.5e9, 100)
+        self.assertGreater(loss["path_loss_db"], 80)
+        self.assertAlmostEqual(science.dbm_to_watts(0)["watts"], 0.001)
+        self.assertAlmostEqual(science.watts_to_dbm(1)["dbm"], 30)
+        self.assertAlmostEqual(science.power_density(1, 10)["power_density_w_m2"], 1 / (400 * math.pi), places=6)
+
+    def test_microbiology(self):
+        self.assertAlmostEqual(science.bacterial_growth(100, 30, 60)["population"], 400)
+        self.assertAlmostEqual(science.cfu_per_ml(50, 1e-6, 0.1)["cfu_per_ml"], 5e8)
+        self.assertEqual(science.reverse_complement("ATGC")["reverse_complement"], "GCAT")
+        orfs = science.find_orfs("ATGAAATAG", min_aa=1)
+        self.assertEqual(orfs["count"], 1)
+        self.assertEqual(orfs["orfs"][0]["protein"], "MK")
 
     def test_cli(self):
         from voidai.commands import cmd_science

@@ -529,6 +529,38 @@ class CodeResource(_Resource):
         return codehelp.regex_test(pattern, text, flags)
 
 
+class CurriculumResource(_Resource):
+    """Local A-level and beyond reference. Never uses the network."""
+
+    def subjects(self):
+        from . import curriculum
+        return curriculum.subjects()
+
+    def levels(self):
+        from . import curriculum
+        return curriculum.levels()
+
+    def topics(self, subject=None, level=None):
+        from . import curriculum
+        return curriculum.topics(subject, level)
+
+    def show(self, topic):
+        from . import curriculum
+        return curriculum.show(topic)
+
+    def search(self, query):
+        from . import curriculum
+        return curriculum.search(query)
+
+
+class BoundaryResource(_Resource):
+    """Local classifier for alchemy, magic, and similar claims."""
+
+    def classify(self, claim):
+        from . import pseudoscience
+        return pseudoscience.classify(claim)
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -618,6 +650,8 @@ class VoidAIClient:
         self.understanding = UnderstandingResource(self)
         self.layers = LayersResource(self)
         self.code = CodeResource(self)
+        self.curriculum = CurriculumResource(self)
+        self.boundary = BoundaryResource(self)
         self.astra_profile = False
 
     @classmethod

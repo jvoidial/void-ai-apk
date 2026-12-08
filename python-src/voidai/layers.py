@@ -64,6 +64,10 @@ def snapshot(user=None) -> dict[str, Any]:
             "counts": metrics.get("counts", {}),
         },
         "boundary": DISCLOSURE,
+        "sentience": {
+            "claim": False,
+            "disclosure": "No sentience, consciousness, feelings, or phenomenal experience.",
+        },
     }
 
 
@@ -85,6 +89,7 @@ def text(user=None) -> str:
         "n/a" if prediction.get("mean_brier") is None else "%.4f" % prediction["mean_brier"],
     ))
     lines.append("Telemetry: events=%s" % data["telemetry"].get("total"))
+    lines.append("Sentience: no claim; symbolic control architecture only.")
     lines.append("")
     lines.append(DISCLOSURE)
     return "\n".join(lines)

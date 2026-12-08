@@ -197,7 +197,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.39 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.40 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
@@ -272,12 +272,20 @@ voidai telemetry
 voidai layers
 voidai code outline --file python-src/voidai/physics.py
 voidai code lint --file python-src/voidai/physics.py
+voidai science rf_wavelength 3500000000
+voidai science friis 3500000000 100
+voidai science uv 365
+voidai science growth 100 30 60
+voidai curriculum show physics-rf
+voidai boundary "philosopher's stone"
 ```
 
 The prediction ledger stores forecasts under
 `VOIDAI_HOME/users/<id>/predictions.json`. The chronovisor is a symbolic
 timeline, not past-viewing. Telemetry is bounded and rejects message content
-and credentials. The code helper never executes user code. See
+and credentials. The code helper never executes user code. The curriculum is a
+study reference, not an exam board specification. The boundary classifier
+labels alchemy, magic, and similar claims as non-science. See
 [MIND_LAB.md](MIND_LAB.md).
 
 ## Build and deploy

@@ -96,6 +96,58 @@ The shared mobile/iOS UI exposes both helpers:
 The commands call the Worker routes and render the result in chat. They do not
 change the 11 modes, the PHB persona, or the existing UI.
 
+## RF and UV
+
+`voidai science` includes reference calculations for radio and ultraviolet
+physics:
+
+```bash
+voidai science rf_wavelength 3500000000
+voidai science rf_frequency 0.0857
+voidai science friis 3500000000 100
+voidai science power_density 1 10
+voidai science dbm_to_watts 0
+voidai science watts_to_dbm 1
+voidai science photon 280
+voidai science uv 365
+voidai science uv_index 8
+```
+
+- `rf_wavelength` / `rf_frequency` use `c = f lambda`.
+- `friis` is free-space path loss in dB for a far-field isotropic link.
+- `power_density` is `P G / (4 pi d^2)`, an isotropic estimate.
+- `photon` returns photon energy in joules and electronvolts.
+- `uv` classifies UVA/UVB/UVC/visible/infrared bands.
+- `uv_index` uses the WHO-style low/moderate/high/very high/extreme scale.
+
+These are reference calculations, not RF exposure compliance measurements,
+medical advice, or 5G health claims.
+
+## Microbiology and genetics
+
+```bash
+voidai science growth 100 30 60
+voidai science cfu 50 0.000001 0.1
+voidai science revcomp ATGC
+voidai science orf ATGAAATAG
+```
+
+- `growth` uses `N = N0 2^(t/d)` with a constant doubling time.
+- `cfu` estimates CFU/mL from colonies, dilution fraction, and plated volume.
+- `revcomp` returns the reverse complement of a DNA sequence.
+- `orf` finds open reading frames in three forward frames.
+
+These are informational models, not clinical or laboratory validation. For
+diagnosis, treatment, or safety-critical microbiology, use a qualified lab.
+
+## Curriculum and boundary classifier
+
+`voidai curriculum` is a study reference for A-level maths, physics,
+chemistry, and biology plus beyond-syllabus topics such as RF, UV, and
+microbiology. `voidai boundary` classifies alchemy, magic, astrology,
+perpetual motion, and similar claims as non-science. Neither command changes
+the 11 modes or the PHB persona.
+
 ## Boundaries
 
 - Neither helper is sentience, consciousness, physics, or medicine.

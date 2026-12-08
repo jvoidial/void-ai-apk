@@ -82,12 +82,16 @@ class MindLabTests(unittest.TestCase):
         forecast = understanding.analyze("predict the future of battery density")
         self.assertEqual(forecast["domain"], "prediction")
         self.assertEqual(forecast["intent"], "forecast")
+        boundary = understanding.analyze("Are you super sentient?")
+        self.assertEqual(boundary["domain"], "boundary")
+        self.assertIn("no sentience", " ".join(boundary["assumptions"]))
 
     def test_layers(self):
         snapshot = layers.snapshot()
         self.assertEqual(set(snapshot["phb"]), {"coherence", "reflex", "working", "circuit", "intent", "narrative"})
         self.assertEqual(snapshot["tools"]["medical"], "triage_only")
         self.assertIn("not sentience", snapshot["boundary"])
+        self.assertFalse(snapshot["sentience"]["claim"])
 
     def test_cli(self):
         from voidai.commands import cmd_chronovisor, cmd_layers, cmd_predict, cmd_telemetry, cmd_understand

@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, astra, chronovisor, codehelp, config, consciousness, layers, mathlab,
-    medical, netsec, phb, physics, predict, pqc, quantum, science, telemetry,
-    understanding,
+    __version__, astra, chronovisor, codehelp, config, consciousness, curriculum,
+    layers, mathlab, medical, netsec, phb, physics, predict, pseudoscience, pqc,
+    quantum, science, telemetry, understanding,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -77,6 +77,8 @@ Mind Lab:
   telemetry [--json] [--reset]                               bounded local metrics
   layers [--json]                                            hidden-layer inspector
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
+  curriculum list|show|search                                A-level and beyond topic reference
+  boundary CLAIM                                             alchemy/magic/astrology non-science classifier
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -1471,6 +1473,72 @@ def cmd_science(argv):
             result = science.gc_content(values[0])
             emit(result, lambda data: "GC = %.1f%%" % (100 * data["gc_fraction"]))
             return 0
+        if action == "revcomp":
+            _need(values, 1, "voidai science revcomp SEQUENCE")
+            result = science.reverse_complement(values[0])
+            emit(result, lambda data: data["reverse_complement"])
+            return 0
+        if action == "orf":
+            _need(values, 1, "voidai science orf SEQUENCE")
+            result = science.find_orfs(values[0])
+            emit(result, lambda data: "%d ORF(s)" % data["count"])
+            return 0
+        if action == "rf_wavelength":
+            _need(values, 1, "voidai science rf_wavelength FREQ_HZ")
+            result = science.rf_wavelength(float(values[0]))
+            emit(result, lambda data: "wavelength = %s m" % data["wavelength_m"])
+            return 0
+        if action == "rf_frequency":
+            _need(values, 1, "voidai science rf_frequency WAVELENGTH_M")
+            result = science.rf_frequency(float(values[0]))
+            emit(result, lambda data: "frequency = %s Hz" % data["frequency_hz"])
+            return 0
+        if action == "photon":
+            _need(values, 1, "voidai science photon WAVELENGTH_NM")
+            result = science.photon_energy(float(values[0]))
+            emit(result, lambda data: "energy = %s eV" % data["energy_ev"])
+            return 0
+        if action == "uv":
+            _need(values, 1, "voidai science uv WAVELENGTH_NM")
+            result = science.uv_band(float(values[0]))
+            emit(result, lambda data: data["band"])
+            return 0
+        if action == "uv_index":
+            _need(values, 1, "voidai science uv_index INDEX")
+            result = science.uv_index_category(float(values[0]))
+            emit(result, lambda data: "%s: %s" % (data["category"], data["guidance"]))
+            return 0
+        if action == "friis":
+            _need(values, 2, "voidai science friis FREQ_HZ DISTANCE_M")
+            result = science.friis_path_loss(float(values[0]), float(values[1]))
+            emit(result, lambda data: "path loss = %.2f dB" % data["path_loss_db"])
+            return 0
+        if action == "power_density":
+            _need(values, 2, "voidai science power_density POWER_W DISTANCE_M [GAIN]")
+            gain = float(values[2]) if len(values) > 2 else 1.0
+            result = science.power_density(float(values[0]), float(values[1]), gain)
+            emit(result, lambda data: "power density = %s W/m2" % data["power_density_w_m2"])
+            return 0
+        if action == "dbm_to_watts":
+            _need(values, 1, "voidai science dbm_to_watts DBM")
+            result = science.dbm_to_watts(float(values[0]))
+            emit(result, lambda data: "%s dBm = %s W" % (data["dbm"], data["watts"]))
+            return 0
+        if action == "watts_to_dbm":
+            _need(values, 1, "voidai science watts_to_dbm WATTS")
+            result = science.watts_to_dbm(float(values[0]))
+            emit(result, lambda data: "%s W = %s dBm" % (data["watts"], data["dbm"]))
+            return 0
+        if action == "growth":
+            _need(values, 3, "voidai science growth N0 DOUBLING_MIN MINUTES")
+            result = science.bacterial_growth(float(values[0]), float(values[1]), float(values[2]))
+            emit(result, lambda data: "population = %s" % data["population"])
+            return 0
+        if action == "cfu":
+            _need(values, 3, "voidai science cfu COLONIES DILUTION_FRACTION VOLUME_ML")
+            result = science.cfu_per_ml(float(values[0]), float(values[1]), float(values[2]))
+            emit(result, lambda data: "CFU/mL = %s" % data["cfu_per_ml"])
+            return 0
         print("error: unknown science action: %s" % action, file=sys.stderr)
         return 2
     except (ValueError, IndexError) as exc:
@@ -1745,6 +1813,83 @@ def cmd_code(argv):
         return 2
 
 
+def cmd_curriculum(argv):
+    parser = argparse.ArgumentParser(prog="voidai curriculum", description="A-level and beyond topic reference.")
+    parser.add_argument("action", nargs="?", default="list")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--subject", default=None)
+    parser.add_argument("--level", default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "list").strip().lower()
+
+    def emit(payload):
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+            return
+        if "topics" in payload:
+            for topic in payload["topics"]:
+                print("[%s] %s - %s" % (topic["level"], topic["title"], topic["summary"]))
+            print("%d topic(s)" % payload["count"])
+        elif "results" in payload:
+            for topic in payload["results"]:
+                print("[%s] %s - %s" % (topic["level"], topic["title"], topic["summary"]))
+            print("%d result(s)" % payload["count"])
+        elif "subjects" in payload:
+            print("\n".join(payload["subjects"]))
+        elif "levels" in payload:
+            print("\n".join(payload["levels"]))
+        elif "topic" in payload:
+            topic = payload["topic"]
+            print("[%s] %s - %s" % (topic["level"], topic["title"], topic["summary"]))
+            for formula in topic.get("formulas", []):
+                print("- " + formula)
+            print("keywords: " + ", ".join(topic.get("keywords", [])))
+            print(payload["disclosure"])
+
+    try:
+        if action == "subjects":
+            emit(curriculum.subjects())
+            return 0
+        if action == "levels":
+            emit(curriculum.levels())
+            return 0
+        if action == "list":
+            emit(curriculum.topics(args.subject, args.level))
+            return 0
+        if action == "show":
+            emit(curriculum.show(" ".join(args.args)))
+            return 0
+        if action == "search":
+            emit(curriculum.search(" ".join(args.args)))
+            return 0
+        print("error: unknown curriculum action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_boundary(argv):
+    parser = argparse.ArgumentParser(prog="voidai boundary", description="Classify alchemy, magic, and similar claims as non-science.")
+    parser.add_argument("claim", nargs="*")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    claim = " ".join(args.claim).strip()
+    try:
+        result = pseudoscience.classify(claim)
+    except ValueError as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print("%s [%s]" % (result["label"], result["category"]))
+        print(result["reason"])
+        print(result["disclosure"])
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -1766,6 +1911,9 @@ COMMANDS = {
     "telemetry": cmd_telemetry,
     "layers": cmd_layers,
     "code": cmd_code,
+    "curriculum": cmd_curriculum,
+    "boundary": cmd_boundary,
+    "pseudoscience": cmd_boundary,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

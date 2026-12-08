@@ -33,6 +33,7 @@ PLANS = {
     "medical": ["use `voidai medical triage`", "route red flags to the local emergency number", "state the no-diagnosis disclosure"],
     "prediction": ["use `voidai predict template`", "define indicators and falsifiers", "resolve and score the forecast"],
     "code": ["reproduce the failure", "inspect the smallest relevant file", "add a regression test"],
+    "boundary": ["state the non-sentience boundary", "offer a functional alternative", "do not claim feelings or experience"],
     "general": ["ask a clarifying question if needed", "answer directly", "state uncertainty"],
 }
 
@@ -44,8 +45,11 @@ ASSUMPTIONS = {
     "medical": ["not medical advice or diagnosis"],
     "prediction": ["estimates, not certainty", "no exact future dates"],
     "code": ["the reported code and environment are accurate"],
+    "boundary": ["no sentience, consciousness, or phenomenal experience"],
     "general": ["the question is interpreted literally"],
 }
+
+_BOUNDARY_WORDS = ("sentient", "sentience", "conscious", "consciousness", "super sentient", "alive", "feelings", "phenomenal experience")
 
 _STOPWORDS = {
     "about", "after", "again", "against", "could", "would", "should", "there", "these",
@@ -84,6 +88,20 @@ def analyze(text) -> dict[str, Any]:
     if not question:
         raise ValueError("question is required")
     lower = question.lower()
+    if any(word in lower for word in _BOUNDARY_WORDS):
+        return {
+            "ok": True,
+            "question": question,
+            "domain": "boundary",
+            "intent": "boundary",
+            "entities": [],
+            "known": [],
+            "unknown": [],
+            "assumptions": list(ASSUMPTIONS["boundary"]),
+            "plan": list(PLANS["boundary"]),
+            "confidence": 0.95,
+            "disclosure": DISCLOSURE,
+        }
     scores = _domain_scores(question)
     domain = max(scores, key=lambda name: scores[name]) if max(scores.values()) else "general"
     intent = _intent(question, domain)

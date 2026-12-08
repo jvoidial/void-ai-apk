@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.8.40 — RF/UV, microbiology, A-level reference, and non-science boundary
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds RF helpers (`rf_wavelength`, `rf_frequency`, `friis`, `power_density`, `dbm_to_watts`, `watts_to_dbm`) for physics reference, not exposure compliance.
+- Adds UV helpers (`photon`, `uv`, `uv_index`) with UVA/UVB/UVC bands and the WHO-style index scale. Generic guidance only, not medical advice.
+- Adds microbiology helpers (`growth`, `cfu`, `revcomp`, `orf`) and expands the science reference.
+- Adds `voidai curriculum` for A-level maths, physics, chemistry, biology, and beyond topics such as RF, UV, and microbiology. It is a study reference, not an exam board specification.
+- Adds `voidai boundary` / `voidai pseudoscience` to classify alchemy, magic, astrology, perpetual motion, and similar claims as non-science. It does not implement them.
+- `voidai understand` returns domain `boundary` for sentience/consciousness questions. `voidai layers` reports `sentience.claim = false`.
+- Adds SDK resources `client.curriculum` and `client.boundary`.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android moves to 1.8.40 (versionCode 68); iOS moves to 1.8.40 (CURRENT_PROJECT_VERSION 68). Python SDK moves to 0.7.4.
+
+---
+
 ## v1.8.39 — Mind Lab: math, science, prediction, chronovisor, telemetry, code
 
 Published: 2026-12-06
