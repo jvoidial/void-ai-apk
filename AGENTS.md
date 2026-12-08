@@ -355,6 +355,15 @@ does not prove persistence.
 - Three.js is loaded from jsDelivr. If the CDN is blocked, the WebGL lab shows
   an error and the offline Canvas 2D workbench remains available.
 
+## Source route diagnostics
+
+- `/source` reads the deployed Worker script through the Cloudflare API and
+  needs the `CF_ACCOUNT_ID` and `CF_SOURCE_TOKEN` Worker secrets. The token
+  needs `Workers Scripts:Read`; use a scoped token, never the global API key.
+- `/diagnose` checks that API call directly. Do not replace it with a
+  self-fetch to `/source`; a Worker fetching its own route returns a false
+  negative even when `/source` works for clients.
+
 ## Chat transport and auth
 
 - The Worker retries an empty or 502 provider result through `callGroqAuto`
