@@ -143,17 +143,20 @@ def geometry(question, user=None) -> dict[str, Any]:
         probabilities = [1.0 / count] * count
     else:
         probabilities = [value / total for value in probabilities]
-    for item, probability in zip(branches, probabilities):
-        item["probability"] = round(probability, 4)
+    rounded = [round(value, 4) for value in probabilities]
+    if rounded:
+        rounded[-1] = round(rounded[-1] + (1.0 - sum(rounded)), 4)
+    for item, probability in zip(branches, rounded):
+        item["probability"] = probability
     entropy = -sum(p * math.log2(p) for p in probabilities if p > 0)
     max_entropy = math.log2(count) if count > 1 else 0.0
     normalized = entropy / max_entropy if max_entropy else 0.0
     concentration = 1.0 - normalized
-    dominant = max(zip(branches, probabilities), key=lambda pair: pair[1])
-    spread = max(probabilities) - min(probabilities)
+    dominant = max(zip(branches, rounded), key=lambda pair: pair[1])
+    spread = max(rounded) - min(rounded)
     vertices = [
-        {"name": item["name"], "probability": round(probability, 4)}
-        for item, probability in zip(branches, probabilities)
+        {"name": item["name"], "probability": probability}
+        for item, probability in zip(branches, rounded)
     ]
     return {
         "ok": True,

@@ -147,6 +147,8 @@ VOIDAI has five runtime surfaces:
   forecast exists.
 - `voidai chronovisor geometry` and `voidai predict geometry` expose it. The
   geometry is symbolic, not physical geometry, past-viewing, or certainty.
+- Rounded vertex probabilities must sum to exactly 1.0; the last vertex absorbs
+  the rounding residual. Keep the regression test in `tests/test_mindlab.py`.
 
 ## Supabase memory schema compatibility
 

@@ -71,6 +71,9 @@ class MindLabTests(unittest.TestCase):
         custom_geo = chronovisor.geometry("Will custom branches pass?")
         self.assertEqual(custom_geo["geometry"]["dimensions"], 2)
         self.assertAlmostEqual(custom_geo["geometry"]["dominant_probability"], 0.5, places=4)
+        self.assertEqual(
+            sum(item["probability"] for item in custom_geo["tree"]["scenarios"]), 1.0
+        )
 
     def test_telemetry(self):
         telemetry.record("math_eval", value=1)

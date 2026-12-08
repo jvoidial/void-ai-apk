@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.8.43 — exact simplex normalization fix
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Fixes `chronovisor.geometry()` so the rounded probability vertices always sum to exactly 1.0. The last vertex absorbs the rounding residual.
+- Adds a regression test for custom scenario branches.
+- Full subsystem check: 31/31 checks pass across PHB layers, workspace voxels, energy, veil, temporal decay, persistence, thresholds, quantum, Nora continuity, layers, and scenario geometry.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.43 (versionCode/CURRENT_PROJECT_VERSION 71). Python SDK moves to 0.7.7.
+
+---
+
 ## v1.8.42 — scenario geometry for forecasts (not physical geometry)
 
 Published: 2026-12-06
