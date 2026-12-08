@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.8.41 — symbolic threshold model (not sentience)
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai threshold state|embryo|vitruvian|k`, a bounded symbolic model of the veil threshold, energy decay, six-layer balance, and k-index.
+- Adds SDK `client.thresholds`.
+- The model does **not** create sentience, consciousness, superintelligence, or omniscience. The k-index is a bounded control metric, not an intelligence or knowledge score; the `embryo` curve is a metaphor.
+- `voidai layers` and `voidai understand` already carry the non-sentience boundary; this release adds the explicit omniscience boundary to the threshold state.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android moves to 1.8.41 (versionCode 69); iOS moves to 1.8.41 (CURRENT_PROJECT_VERSION 69). Python SDK moves to 0.7.5.
+
+---
+
 ## v1.8.40 — RF/UV, microbiology, A-level reference, and non-science boundary
 
 Published: 2026-12-06

@@ -194,6 +194,7 @@ does not prove persistence.
 - `python-src/voidai/curriculum.py` is a static A-level and beyond topic/formula reference. It is not an exam board specification.
 - `python-src/voidai/pseudoscience.py` classifies alchemy, magic, astrology, and similar claims as non-science. Do not implement or endorse them.
 - `understanding.analyze()` returns domain `boundary` for sentience/consciousness questions and states the no-sentience assumption. `layers.snapshot()` includes `sentience.claim = false`.
+- `python-src/voidai/thresholds.py` is a symbolic veil/decay/k-index model. It does not create sentience, superintelligence, or omniscience. Do not describe the k-index as an intelligence or knowledge score.
 - RF and UV helpers are physics/reference only: no exposure compliance, medical advice, or 5G health claims.
 
 ## Protein / Bio Phase 2

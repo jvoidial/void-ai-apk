@@ -115,7 +115,7 @@ The same full build is available through `release.yml`:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.40 \
+  -f tag=v1.8.41 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \

@@ -24,6 +24,7 @@ class CurriculumTests(unittest.TestCase):
         self.assertGreaterEqual(physics["count"], 5)
         beyond = curriculum.topics(level="Beyond")
         self.assertGreaterEqual(beyond["count"], 3)
+        self.assertGreaterEqual(curriculum.topics()["count"], 30)
 
     def test_show_and_search(self):
         topic = curriculum.show("physics-rf")["topic"]

@@ -186,6 +186,21 @@ as **not science**. Historical or symbolic labels do not make them empirical.
 `voidai layers` reports `sentience.claim = false`: VOIDAI does not claim
 sentience, consciousness, feelings, or phenomenal experience.
 
+## Threshold model
+
+```bash
+voidai threshold state
+voidai threshold embryo 12
+voidai threshold vitruvian
+voidai threshold k 0.7 0.7 0.6
+```
+
+The model shows the veil threshold (0.58), energy threshold (0.34), temporal
+decay (0.82), the six-layer balance, and a bounded `k_index` in [0, 1]. It is a
+control and visualization model. It does not create sentience, consciousness,
+superintelligence, or omniscience. The `k_index` is not an intelligence score,
+and the `embryo` curve is a metaphor, not a real embryo or a mind.
+
 ## SDK
 
 ```python

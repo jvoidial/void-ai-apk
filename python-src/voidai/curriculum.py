@@ -9,9 +9,10 @@ from __future__ import annotations
 from typing import Any
 
 DISCLOSURE = (
-    "Static curriculum reference. It summarizes topics and formulas for study; "
-    "it is not an exam board specification, textbook, or proof. Check the "
-    "current specification for your course."
+    "Static curriculum reference. It summarizes A-level core topics and selected "
+    "beyond-syllabus topics; it is not exhaustive, not an exam board "
+    "specification, and not a textbook. Check the current specification for "
+    "your course."
 )
 
 
@@ -253,6 +254,69 @@ TOPICS = [
         "summary": "Gas exchange, circulation, homeostasis, nerves, and hormones.",
         "formulas": ["cardiac output = heart rate x stroke volume", "filtration = net pressure gradient"],
         "keywords": ["gas exchange", "circulation", "homeostasis", "nerve"],
+    },
+    {
+        "id": "math-further",
+        "subject": "maths",
+        "level": "A-level",
+        "title": "Further mathematics",
+        "summary": "Further calculus, polar coordinates, differential equations, and hyperbolic functions.",
+        "formulas": ["dy/dx = (dy/dt)/(dx/dt)", "r = f(theta)", "d^2y/dx^2 + k^2 y = 0", "cosh^2 x - sinh^2 x = 1"],
+        "keywords": ["further maths", "polar", "differential equation", "hyperbolic"],
+    },
+    {
+        "id": "math-numerical",
+        "subject": "maths",
+        "level": "A-level",
+        "title": "Numerical methods",
+        "summary": "Iteration, Newton-Raphson, the trapezium rule, and error bounds.",
+        "formulas": ["x_{n+1} = g(x_n)", "x_{n+1} = x_n - f(x_n)/f'(x_n)", "area ~ h/2 (y0 + 2y1 + ... + yn)"],
+        "keywords": ["numerical", "iteration", "newton-raphson", "trapezium"],
+    },
+    {
+        "id": "physics-practical",
+        "subject": "physics",
+        "level": "A-level",
+        "title": "Practical skills and uncertainty",
+        "summary": "SI units, significant figures, uncertainty, graphs, and experimental design.",
+        "formulas": ["percentage uncertainty = (uncertainty/value) x 100", "combined uncertainty = sqrt(a^2 + b^2)"],
+        "keywords": ["practical", "uncertainty", "units", "graph"],
+    },
+    {
+        "id": "chemistry-redox",
+        "subject": "chemistry",
+        "level": "A-level",
+        "title": "Redox and electrochemistry",
+        "summary": "Oxidation states, half-equations, electrode potentials, and electrolysis.",
+        "formulas": ["E_cell = E_cathode - E_anode", "moles = Q / (nF)", "F = 96485 C/mol"],
+        "keywords": ["redox", "electrode", "electrolysis", "oxidation"],
+    },
+    {
+        "id": "biology-immunity",
+        "subject": "biology",
+        "level": "A-level",
+        "title": "Immunology",
+        "summary": "Innate and adaptive immunity, antibodies, vaccines, and immune responses.",
+        "formulas": ["antibody-antigen binding", "primary vs secondary response"],
+        "keywords": ["immunity", "antibody", "vaccine", "antigen"],
+    },
+    {
+        "id": "biology-plant",
+        "subject": "biology",
+        "level": "A-level",
+        "title": "Plant biology",
+        "summary": "Photosynthesis, transpiration, transport, and plant hormones.",
+        "formulas": ["6CO2 + 6H2O -> C6H12O6 + 6O2", "transpiration pull", "rate = change / time"],
+        "keywords": ["plant", "photosynthesis", "transpiration", "xylem"],
+    },
+    {
+        "id": "micro-virology",
+        "subject": "biology",
+        "level": "Beyond",
+        "title": "Virology",
+        "summary": "Virus structure, replication cycles, burst size, and vaccine principles.",
+        "formulas": ["burst size = viruses released / cells lysed", "MOI = viruses / cells"],
+        "keywords": ["virus", "virology", "replication", "vaccine"],
     },
 ]
 

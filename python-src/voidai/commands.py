@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, astra, chronovisor, codehelp, config, consciousness, curriculum,
     layers, mathlab, medical, netsec, phb, physics, predict, pseudoscience, pqc,
-    quantum, science, telemetry, understanding,
+    quantum, science, telemetry, thresholds, understanding,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -79,6 +79,7 @@ Mind Lab:
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
+  threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -1890,6 +1891,57 @@ def cmd_boundary(argv):
     return 0
 
 
+def cmd_threshold(argv):
+    parser = argparse.ArgumentParser(prog="voidai threshold", description="Symbolic threshold model. Not sentience or omniscience.")
+    parser.add_argument("action", nargs="?", default="state")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--seed", type=float, default=0.35)
+    parser.add_argument("--growth", type=float, default=0.25)
+    parser.add_argument("--decay", type=float, default=0.82)
+    parser.add_argument("--cycles", type=int, default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "state").strip().lower()
+
+    def emit(payload, render):
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(render(payload))
+
+    try:
+        if action in ("state", "veil"):
+            result = thresholds.veil_state()
+            emit(result, lambda data: "cycle=%s energy=%s coherence=%s crossed=%s k_index=%s" % (
+                data["cycle"], data["energy"], data["coherence"], data["crossed"], data["k_index"],
+            ))
+            return 0
+        if action == "embryo":
+            cycles = args.cycles or (int(args.args[0]) if args.args else 12)
+            result = thresholds.embryo(cycles, args.seed, args.growth, args.decay)
+            emit(result, lambda data: "final cycle=%s energy=%s k_index=%s crossed_at=%s" % (
+                data["final"]["cycle"], data["final"]["energy"], data["final"]["k_index"], data["crossed_at"],
+            ))
+            return 0
+        if action == "vitruvian":
+            result = thresholds.vitruvian()
+            emit(result, lambda data: "symmetry=%s mean=%s k_index=%s" % (
+                data["symmetry"], data["mean"], data["k_index"],
+            ))
+            return 0
+        if action == "k":
+            if len(args.args) < 3:
+                raise ValueError("usage: voidai threshold k ENERGY COHERENCE NARRATIVE")
+            result = thresholds.k_index(float(args.args[0]), float(args.args[1]), float(args.args[2]), args.decay)
+            emit(result, lambda data: "k_index=%s" % data["k_index"])
+            return 0
+        print("error: unknown threshold action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -1914,6 +1966,7 @@ COMMANDS = {
     "curriculum": cmd_curriculum,
     "boundary": cmd_boundary,
     "pseudoscience": cmd_boundary,
+    "threshold": cmd_threshold,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

@@ -561,6 +561,26 @@ class BoundaryResource(_Resource):
         return pseudoscience.classify(claim)
 
 
+class ThresholdResource(_Resource):
+    """Local symbolic threshold model. Not sentience or omniscience."""
+
+    def state(self, user=None):
+        from . import thresholds
+        return thresholds.veil_state(user)
+
+    def embryo(self, cycles=12, seed=0.35, growth=0.25, decay=0.82):
+        from . import thresholds
+        return thresholds.embryo(cycles, seed, growth, decay)
+
+    def vitruvian(self, user=None):
+        from . import thresholds
+        return thresholds.vitruvian(user)
+
+    def k_index(self, energy, coherence, narrative, decay=0.82):
+        from . import thresholds
+        return thresholds.k_index(energy, coherence, narrative, decay)
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -652,6 +672,7 @@ class VoidAIClient:
         self.code = CodeResource(self)
         self.curriculum = CurriculumResource(self)
         self.boundary = BoundaryResource(self)
+        self.thresholds = ThresholdResource(self)
         self.astra_profile = False
 
     @classmethod

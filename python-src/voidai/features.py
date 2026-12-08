@@ -33,6 +33,7 @@ FEATURES = (
     ("Microbiology helpers", "bacterial growth, CFU/mL, reverse complement, and ORF finding"),
     ("A-level reference", "maths, physics, chemistry, biology, and beyond topics with formulas"),
     ("Pseudoscience boundary", "classifies alchemy, magic, astrology, and similar claims as non-science"),
+    ("Threshold model", "symbolic veil, decay, six-layer balance, and a bounded k-index; not sentience"),
     ("BOT OPS", "multi-teammate roster, task queue, routines, skills, approvals, connector status, and an optional HTTPS runner"),
     ("Quantum Lab", "local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, and a five-axis PHB mind state"),
     ("Post-quantum tooling", "optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script"),
