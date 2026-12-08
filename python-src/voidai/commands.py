@@ -14,7 +14,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__, astra, config, consciousness, medical, netsec, phb, physics, pqc, quantum
+from . import (
+    __version__, astra, chronovisor, codehelp, config, consciousness, layers, mathlab,
+    medical, netsec, phb, physics, predict, pqc, quantum, science, telemetry,
+    understanding,
+)
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
@@ -63,6 +67,16 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
+
+Mind Lab:
+  math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
+  science constants|convert|molar|ph|orbit|dna...             deterministic science reference
+  understand TEXT                                            domain, intent, entities, and plan
+  predict template|new|list|resolve|score                    forecast ledger and calibration
+  chronovisor timeline|scenarios|ledger                      symbolic timeline (not past-viewing)
+  telemetry [--json] [--reset]                               bounded local metrics
+  layers [--json]                                            hidden-layer inspector
+  code outline|lint|scaffold|error|json|regex                static code helper (no execution)
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -1265,6 +1279,472 @@ def cmd_medical(argv):
     return 2
 
 
+def _need(values, count, usage):
+    if len(values) < count:
+        raise ValueError("usage: " + usage)
+    return values
+
+
+def cmd_math(argv):
+    parser = argparse.ArgumentParser(prog="voidai math", description="Safe deterministic math engine.")
+    parser.add_argument("action", nargs="?", default="help")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--var", action="append", default=[], help="variable key=value for evaluate")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "help").strip().lower()
+    values = args.args
+
+    def emit(payload, render):
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(render(payload))
+
+    try:
+        if action in ("help", "list"):
+            print(mathlab.text())
+            return 0
+        if action == "evaluate":
+            _need(values, 1, "voidai math evaluate EXPR [--var x=1]")
+            variables = {}
+            for item in args.var:
+                key, _, raw = item.partition("=")
+                if not key or not raw:
+                    raise ValueError("expected --var key=value")
+                variables[key] = float(raw)
+            result = mathlab.evaluate(" ".join(values), variables)
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "solve_linear":
+            _need(values, 2, "voidai math solve_linear A B")
+            result = mathlab.solve_linear(float(values[0]), float(values[1]))
+            emit(result, lambda data: "x = %s" % data["x"])
+            return 0
+        if action == "solve_quadratic":
+            _need(values, 3, "voidai math solve_quadratic A B C")
+            result = mathlab.solve_quadratic(float(values[0]), float(values[1]), float(values[2]))
+
+            def render_quad(data):
+                if data["roots"]:
+                    return "roots: " + ", ".join("%.6g" % root for root in data["roots"])
+                return "complex roots: " + ", ".join("%.6g%+.6gi" % (item["real"], item["imag"]) for item in data["complex_roots"])
+
+            emit(result, render_quad)
+            return 0
+        if action == "derivative":
+            _need(values, 2, "voidai math derivative EXPR X")
+            result = mathlab.derivative(" ".join(values[:-1]), float(values[-1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "integral":
+            _need(values, 3, "voidai math integral EXPR A B")
+            result = mathlab.integral(" ".join(values[:-2]), float(values[-2]), float(values[-1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "stats":
+            _need(values, 1, "voidai math stats V1 V2 ...")
+            result = mathlab.stats([float(value) for value in values])
+            emit(result, lambda data: "count=%d mean=%s median=%s stdev=%s" % (data["count"], data["mean"], data["median"], data["stdev"]))
+            return 0
+        if action == "regression":
+            _need(values, 2, "voidai math regression X1,Y1 X2,Y2 ...")
+            xs, ys = [], []
+            for item in values:
+                x, _, y = item.partition(",")
+                if not x or not y:
+                    raise ValueError("expected X,Y pairs")
+                xs.append(float(x))
+                ys.append(float(y))
+            result = mathlab.linear_regression(xs, ys)
+            emit(result, lambda data: "slope=%s intercept=%s r_squared=%s" % (data["slope"], data["intercept"], data["r_squared"]))
+            return 0
+        if action in ("matrix_det", "matrix_inverse", "matrix_transpose"):
+            _need(values, 1, "voidai math %s ROWS_JSON" % action)
+            rows = json.loads(" ".join(values))
+            result = getattr(mathlab, action)(rows)
+            emit(result, lambda data: json.dumps(data, indent=2, sort_keys=True))
+            return 0
+        if action == "matrix_multiply":
+            _need(values, 2, "voidai math matrix_multiply LEFT_JSON RIGHT_JSON")
+            result = mathlab.matrix_multiply(json.loads(values[0]), json.loads(values[1]))
+            emit(result, lambda data: json.dumps(data, indent=2, sort_keys=True))
+            return 0
+        if action == "primes":
+            _need(values, 1, "voidai math primes LIMIT")
+            result = mathlab.primes(int(values[0]))
+            emit({"ok": True, "primes": result, "disclosure": mathlab.DISCLOSURE}, lambda data: ", ".join(str(value) for value in data["primes"]))
+            return 0
+        if action == "factor":
+            _need(values, 1, "voidai math factor N")
+            result = mathlab.factorize(int(values[0]))
+            emit(result, lambda data: " x ".join("%s^%s" % (key, value) for key, value in data["factors"].items()))
+            return 0
+        if action == "gcd_lcm":
+            _need(values, 2, "voidai math gcd_lcm A B")
+            result = mathlab.gcd_lcm(int(values[0]), int(values[1]))
+            emit(result, lambda data: "gcd=%s lcm=%s" % (data["gcd"], data["lcm"]))
+            return 0
+        print("error: unknown math action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError, json.JSONDecodeError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_science(argv):
+    parser = argparse.ArgumentParser(prog="voidai science", description="Deterministic science reference toolkit.")
+    parser.add_argument("action", nargs="?", default="help")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "help").strip().lower()
+    values = args.args
+
+    def emit(payload, render):
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(render(payload))
+
+    try:
+        if action in ("help", "list"):
+            print(science.text())
+            return 0
+        if action == "constants":
+            result = science.constants()
+            emit(result, lambda data: "\n".join("%s = %s" % item for item in data["constants"].items()))
+            return 0
+        if action == "convert":
+            _need(values, 3, "voidai science convert VALUE FROM TO")
+            result = science.convert(float(values[0]), values[1], values[2])
+            emit(result, lambda data: "%s %s = %s %s" % (data["value"], data["from"], data["result"], data["to"]))
+            return 0
+        if action == "molar":
+            _need(values, 1, "voidai science molar FORMULA")
+            result = science.molar_mass(values[0])
+            emit(result, lambda data: "%s = %s g/mol" % (data["formula"], data["molar_mass_g_mol"]))
+            return 0
+        if action == "ph":
+            _need(values, 1, "voidai science ph CONCENTRATION")
+            result = science.ph(float(values[0]))
+            emit(result, lambda data: "pH = %s" % data["ph"])
+            return 0
+        if action == "dilution":
+            _need(values, 4, "voidai science dilution C1 V1 C2 V2 (use - for the unknown)")
+            parsed = [None if value == "-" else float(value) for value in values[:4]]
+            result = science.dilution(*parsed)
+            emit(result, lambda data: "%s = %s" % (data["solved"], data["value"]))
+            return 0
+        if action == "orbit":
+            _need(values, 2, "voidai science orbit SEMI_MAJOR_AXIS_M CENTRAL_MASS_KG")
+            result = science.orbital_period(float(values[0]), float(values[1]))
+            emit(result, lambda data: "period = %s s (%s days)" % (data["period_s"], data["period_days"]))
+            return 0
+        if action == "escape":
+            _need(values, 2, "voidai science escape MASS_KG RADIUS_M")
+            result = science.escape_velocity(float(values[0]), float(values[1]))
+            emit(result, lambda data: "escape velocity = %s m/s" % data["escape_velocity_m_s"])
+            return 0
+        if action == "schwarzschild":
+            _need(values, 1, "voidai science schwarzschild MASS_KG")
+            result = science.schwarzschild_radius(float(values[0]))
+            emit(result, lambda data: "Schwarzschild radius = %s m" % data["schwarzschild_radius_m"])
+            return 0
+        if action == "dna":
+            _need(values, 1, "voidai science dna SEQUENCE")
+            result = science.dna_complement(values[0])
+            emit(result, lambda data: "complement = %s" % data["complement"])
+            return 0
+        if action == "transcribe":
+            _need(values, 1, "voidai science transcribe DNA")
+            result = science.transcribe(values[0])
+            emit(result, lambda data: "mRNA = %s" % data["mrna"])
+            return 0
+        if action == "translate":
+            _need(values, 1, "voidai science translate MRNA")
+            result = science.translate(values[0])
+            emit(result, lambda data: "protein = %s" % data["protein"])
+            return 0
+        if action == "gc":
+            _need(values, 1, "voidai science gc SEQUENCE")
+            result = science.gc_content(values[0])
+            emit(result, lambda data: "GC = %.1f%%" % (100 * data["gc_fraction"]))
+            return 0
+        print("error: unknown science action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_understand(argv):
+    parser = argparse.ArgumentParser(prog="voidai understand", description="Deterministic question decomposition.")
+    parser.add_argument("text", nargs="*")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    text = " ".join(args.text).strip()
+    if not text:
+        print("error: usage: voidai understand TEXT", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(understanding.analyze(text), indent=2, sort_keys=True))
+    else:
+        print(understanding.text(text))
+    return 0
+
+
+def cmd_predict(argv):
+    parser = argparse.ArgumentParser(prog="voidai predict", description="Structured forecast ledger with calibration.")
+    parser.add_argument("action", nargs="?", default="list")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--horizon", default=None)
+    parser.add_argument("--confidence", type=float, default=0.5)
+    parser.add_argument("--status", default=None)
+    parser.add_argument("--notes", default="")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "list").strip().lower()
+    values = args.args
+    try:
+        if action == "template":
+            question = " ".join(values).strip() or "A question to forecast"
+            result = predict.template(question)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("Forecast template: %s" % result["question"])
+                for scenario in result["scenarios"]:
+                    print("- %s (%.0f%%): %s" % (scenario["name"], 100 * scenario["probability"], scenario["description"]))
+                print("Indicators:")
+                for indicator in result["indicators"]:
+                    print("  - " + indicator)
+                print("Falsifiers:")
+                for falsifier in result["falsifiers"]:
+                    print("  - " + falsifier)
+                print(result["disclosure"])
+            return 0
+        if action == "new":
+            question = " ".join(values).strip()
+            if not question:
+                print("error: usage: voidai predict new QUESTION", file=sys.stderr)
+                return 2
+            result = predict.new(question, horizon=args.horizon, confidence=args.confidence, user=args.user)
+            forecast = result["forecast"]
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("%s [%s] %s (confidence %.2f, horizon %s)" % (
+                    forecast["id"], forecast["status"], forecast["question"], forecast["confidence"], forecast["horizon"],
+                ))
+            return 0
+        if action == "list":
+            result = predict.list_forecasts(user=args.user, status=args.status)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print(predict.text(args.user))
+            return 0
+        if action == "resolve":
+            if len(values) < 2:
+                print("error: usage: voidai predict resolve ID OUTCOME [--notes TEXT]", file=sys.stderr)
+                return 2
+            result = predict.resolve(values[0], values[1], notes=args.notes, user=args.user)
+            forecast = result["forecast"]
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("%s -> %s (brier %s)" % (forecast["id"], forecast["status"], forecast["brier"]))
+            return 0
+        if action == "score":
+            result = predict.score(args.user)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("total=%d open=%d resolved=%d mean_brier=%s" % (
+                    result["total"], result["open"], result["resolved"], result["mean_brier"],
+                ))
+                for bucket in result["buckets"]:
+                    print("  %s-%s: n=%d confidence=%.2f observed=%.2f" % (
+                        bucket["range"][0], bucket["range"][1], bucket["count"],
+                        bucket["mean_confidence"], bucket["observed_rate"],
+                    ))
+            return 0
+        print("error: unknown predict action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_chronovisor(argv):
+    parser = argparse.ArgumentParser(prog="voidai chronovisor", description="Symbolic timeline and forecast ledger. Not past-viewing.")
+    parser.add_argument("action", nargs="?", default="timeline")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "timeline").strip().lower()
+    try:
+        if action == "timeline":
+            result = chronovisor.timeline(user=args.user, limit=args.limit)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print(chronovisor.text(args.user))
+            return 0
+        if action == "scenarios":
+            question = " ".join(args.args).strip()
+            if not question:
+                print("error: usage: voidai chronovisor scenarios QUESTION", file=sys.stderr)
+                return 2
+            result = chronovisor.scenarios(question)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("Scenarios for: %s" % result["question"])
+                for scenario in result["scenarios"]:
+                    print("- %s (%.0f%%): %s" % (scenario["name"], 100 * scenario["probability"], scenario["description"]))
+                    print("  what would have to be true: " + scenario["what_would_have_to_be_true"])
+                print(result["disclosure"])
+            return 0
+        if action == "ledger":
+            result = chronovisor.ledger(args.user)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print(predict.text(args.user))
+            return 0
+        print("error: unknown chronovisor action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, IndexError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_telemetry(argv):
+    parser = argparse.ArgumentParser(prog="voidai telemetry", description="Bounded local telemetry.")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--reset", action="store_true")
+    args = parser.parse_args(argv)
+    if args.reset:
+        result = telemetry.reset(args.user)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else "telemetry reset")
+        return 0
+    if args.json:
+        print(json.dumps(telemetry.snapshot(args.user), indent=2, sort_keys=True))
+    else:
+        print(telemetry.text(args.user))
+    return 0
+
+
+def cmd_layers(argv):
+    parser = argparse.ArgumentParser(prog="voidai layers", description="Symbolic hidden-layer inspector.")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    if args.json:
+        print(json.dumps(layers.snapshot(args.user), indent=2, sort_keys=True))
+    else:
+        print(layers.text(args.user))
+    return 0
+
+
+def cmd_code(argv):
+    parser = argparse.ArgumentParser(prog="voidai code", description="Static code helper. No execution.")
+    parser.add_argument("action", nargs="?", default="help")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--file", default=None)
+    parser.add_argument("--language", default="python")
+    parser.add_argument("--description", default="")
+    parser.add_argument("--kind", default="module")
+    parser.add_argument("--flags", default="")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "help").strip().lower()
+
+    def source():
+        if args.file:
+            try:
+                with open(args.file, "r", encoding="utf-8") as handle:
+                    return handle.read()
+            except OSError as exc:
+                raise codehelp.CodeError("cannot read file: %s" % exc) from exc
+        return " ".join(args.args)
+
+    def emit(payload, render):
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(render(payload))
+
+    try:
+        if action in ("help", "list"):
+            print(codehelp.text())
+            return 0
+        if action == "outline":
+            result = codehelp.outline(source(), args.language)
+            emit(result, lambda data: "\n".join("%s %s (line %s)" % (item["kind"], item["name"], item["line"]) for item in data["items"]) or "(no definitions)")
+            return 0
+        if action == "lint":
+            result = codehelp.lint_python(source())
+            if result["ok"]:
+                emit(result, lambda data: data["message"])
+                return 0
+            error = result["error"]
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("syntax error: %s (line %s)" % (error["message"], error["line"]))
+            return 1
+        if action == "scaffold":
+            name = args.args[0] if args.args else ""
+            if not name:
+                raise codehelp.CodeError("usage: voidai code scaffold NAME")
+            if str(args.language).lower() in ("javascript", "js"):
+                result = codehelp.scaffold_js(name, args.description)
+            else:
+                result = codehelp.scaffold_python(name, args.description, args.kind)
+            emit(result, lambda data: data["code"])
+            return 0
+        if action == "error":
+            result = codehelp.explain_error(source())
+            emit(result, lambda data: "%s: %s" % (
+                (data["exception"] or {}).get("type", "unknown"),
+                (data["exception"] or {}).get("message", ""),
+            ))
+            return 0
+        if action == "json":
+            result = codehelp.format_json(source())
+            if not result["ok"]:
+                if args.json:
+                    print(json.dumps(result, indent=2, sort_keys=True))
+                else:
+                    print("invalid JSON: %s (line %s, column %s)" % (
+                        result["error"]["message"], result["error"]["line"], result["error"]["column"],
+                    ))
+                return 1
+            emit(result, lambda data: data["json"])
+            return 0
+        if action == "regex":
+            if len(args.args) < 2:
+                raise codehelp.CodeError("usage: voidai code regex PATTERN TEXT")
+            result = codehelp.regex_test(args.args[0], args.args[1], args.flags)
+            if not result["ok"]:
+                print("regex error: " + result["error"], file=sys.stderr)
+                return 1
+            emit(result, lambda data: "%d match(es)" % data["count"])
+            return 0
+        print("error: unknown code action: %s" % action, file=sys.stderr)
+        return 2
+    except (ValueError, OSError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -1278,6 +1758,14 @@ COMMANDS = {
     "consciousness": cmd_consciousness,
     "physics": cmd_physics,
     "medical": cmd_medical,
+    "math": cmd_math,
+    "science": cmd_science,
+    "understand": cmd_understand,
+    "predict": cmd_predict,
+    "chronovisor": cmd_chronovisor,
+    "telemetry": cmd_telemetry,
+    "layers": cmd_layers,
+    "code": cmd_code,
     "api": cmd_api,
     "conversations": cmd_conversations,
     "protein": cmd_protein,

@@ -311,6 +311,224 @@ class MedicalResource(_Resource):
         return medical.bsa(weight_kg, height_cm)
 
 
+class MathResource(_Resource):
+    """Local safe deterministic math engine. This resource never uses the network."""
+
+    def evaluate(self, expression, **variables):
+        from . import mathlab
+        return mathlab.evaluate(expression, variables)
+
+    def solve_linear(self, a, b):
+        from . import mathlab
+        return mathlab.solve_linear(a, b)
+
+    def solve_quadratic(self, a, b, c):
+        from . import mathlab
+        return mathlab.solve_quadratic(a, b, c)
+
+    def derivative(self, expression, x, h=1e-6):
+        from . import mathlab
+        return mathlab.derivative(expression, x, h)
+
+    def integral(self, expression, a, b, n=1000):
+        from . import mathlab
+        return mathlab.integral(expression, a, b, n)
+
+    def stats(self, values):
+        from . import mathlab
+        return mathlab.stats(values)
+
+    def regression(self, xs, ys):
+        from . import mathlab
+        return mathlab.linear_regression(xs, ys)
+
+    def matrix_det(self, rows):
+        from . import mathlab
+        return mathlab.matrix_det(rows)
+
+    def matrix_inverse(self, rows):
+        from . import mathlab
+        return mathlab.matrix_inverse(rows)
+
+    def matrix_multiply(self, left, right):
+        from . import mathlab
+        return mathlab.matrix_multiply(left, right)
+
+    def matrix_transpose(self, rows):
+        from . import mathlab
+        return mathlab.matrix_transpose(rows)
+
+    def primes(self, limit):
+        from . import mathlab
+        return mathlab.primes(limit)
+
+    def factorize(self, n):
+        from . import mathlab
+        return mathlab.factorize(n)
+
+    def gcd_lcm(self, a, b):
+        from . import mathlab
+        return mathlab.gcd_lcm(a, b)
+
+
+class ScienceResource(_Resource):
+    """Local deterministic science reference. This resource never uses the network."""
+
+    def constants(self):
+        from . import science
+        return science.constants()
+
+    def convert(self, value, from_unit, to_unit):
+        from . import science
+        return science.convert(value, from_unit, to_unit)
+
+    def molar_mass(self, formula):
+        from . import science
+        return science.molar_mass(formula)
+
+    def ph(self, concentration_mol_l):
+        from . import science
+        return science.ph(concentration_mol_l)
+
+    def dilution(self, c1=None, v1=None, c2=None, v2=None):
+        from . import science
+        return science.dilution(c1, v1, c2, v2)
+
+    def orbital_period(self, semi_major_axis_m, central_mass_kg):
+        from . import science
+        return science.orbital_period(semi_major_axis_m, central_mass_kg)
+
+    def escape_velocity(self, mass_kg, radius_m):
+        from . import science
+        return science.escape_velocity(mass_kg, radius_m)
+
+    def schwarzschild_radius(self, mass_kg):
+        from . import science
+        return science.schwarzschild_radius(mass_kg)
+
+    def dna_complement(self, sequence):
+        from . import science
+        return science.dna_complement(sequence)
+
+    def transcribe(self, dna):
+        from . import science
+        return science.transcribe(dna)
+
+    def translate(self, mrna):
+        from . import science
+        return science.translate(mrna)
+
+    def gc_content(self, sequence):
+        from . import science
+        return science.gc_content(sequence)
+
+
+class PredictResource(_Resource):
+    """Local structured forecast ledger. This resource never uses the network."""
+
+    def template(self, question):
+        from . import predict
+        return predict.template(question)
+
+    def new(self, question, **kwargs):
+        from . import predict
+        return predict.new(question, **kwargs)
+
+    def list(self, status=None, user=None):
+        from . import predict
+        return predict.list_forecasts(user=user, status=status)
+
+    forecasts = list
+
+    def resolve(self, forecast_id, outcome, notes="", user=None):
+        from . import predict
+        return predict.resolve(forecast_id, outcome, notes=notes, user=user)
+
+    def score(self, user=None):
+        from . import predict
+        return predict.score(user)
+
+
+class ChronovisorResource(_Resource):
+    """Local symbolic timeline. Not past-viewing and not precognition."""
+
+    def timeline(self, user=None, limit=30):
+        from . import chronovisor
+        return chronovisor.timeline(user=user, limit=limit)
+
+    def scenarios(self, question):
+        from . import chronovisor
+        return chronovisor.scenarios(question)
+
+    def ledger(self, user=None):
+        from . import chronovisor
+        return chronovisor.ledger(user)
+
+
+class TelemetryResource(_Resource):
+    """Local bounded metrics. No message content or credentials."""
+
+    def record(self, event, user=None, **fields):
+        from . import telemetry
+        return telemetry.record(event, user=user, **fields)
+
+    def snapshot(self, user=None):
+        from . import telemetry
+        return telemetry.snapshot(user)
+
+    def reset(self, user=None):
+        from . import telemetry
+        return telemetry.reset(user)
+
+
+class UnderstandingResource(_Resource):
+    """Local deterministic question decomposition."""
+
+    def analyze(self, text):
+        from . import understanding
+        return understanding.analyze(text)
+
+
+class LayersResource(_Resource):
+    """Local symbolic hidden-layer inspector."""
+
+    def snapshot(self, user=None):
+        from . import layers
+        return layers.snapshot(user)
+
+
+class CodeResource(_Resource):
+    """Local static code helper. It never executes user code."""
+
+    def outline(self, code, language="python"):
+        from . import codehelp
+        return codehelp.outline(code, language)
+
+    def lint_python(self, code):
+        from . import codehelp
+        return codehelp.lint_python(code)
+
+    def scaffold_python(self, name, description="", kind="module"):
+        from . import codehelp
+        return codehelp.scaffold_python(name, description, kind)
+
+    def scaffold_js(self, name, description=""):
+        from . import codehelp
+        return codehelp.scaffold_js(name, description)
+
+    def explain_error(self, traceback_text):
+        from . import codehelp
+        return codehelp.explain_error(traceback_text)
+
+    def format_json(self, text):
+        from . import codehelp
+        return codehelp.format_json(text)
+
+    def regex_test(self, pattern, text, flags=""):
+        from . import codehelp
+        return codehelp.regex_test(pattern, text, flags)
+
+
 class WorkerResource(_Resource):
     def health(self, timeout=None):
         return self._client.health(timeout=timeout)
@@ -392,6 +610,14 @@ class VoidAIClient:
         self.consciousness = ConsciousnessResource(self)
         self.physics = PhysicsResource(self)
         self.medical = MedicalResource(self)
+        self.math = MathResource(self)
+        self.science = ScienceResource(self)
+        self.predict = PredictResource(self)
+        self.chronovisor = ChronovisorResource(self)
+        self.telemetry = TelemetryResource(self)
+        self.understanding = UnderstandingResource(self)
+        self.layers = LayersResource(self)
+        self.code = CodeResource(self)
         self.astra_profile = False
 
     @classmethod

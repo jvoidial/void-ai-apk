@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.8.39 — Mind Lab: math, science, prediction, chronovisor, telemetry, code
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds a safe deterministic math engine (`voidai math`) with expressions, algebra, numerical calculus, matrices, statistics, and number theory.
+- Adds a science reference (`voidai science`) with constants, units, molar mass, pH, dilution, orbital mechanics, and DNA/RNA helpers.
+- Adds a forecast ledger (`voidai predict`) with horizons, scenarios, leading indicators, falsifiers, confidence labels, and Brier calibration.
+- Adds a symbolic chronovisor timeline (`voidai chronovisor`). It displays stored forecasts and outcomes; it is not past-viewing and not precognition.
+- Adds bounded local telemetry (`voidai telemetry`) and a hidden-layer inspector (`voidai layers`). The inspector shows the PHB layers, workspace, tools, prediction score, and telemetry; it does not add a layer.
+- Adds a deterministic understanding scaffold (`voidai understand`) that maps a question to a domain, intent, entities, assumptions, and a tool plan.
+- Adds a static code helper (`voidai code`) for outlines, syntax checks, scaffolds, traceback summaries, JSON formatting, and regex tests. It never executes code.
+- Adds SDK resources `client.math`, `client.science`, `client.predict`, `client.chronovisor`, `client.telemetry`, `client.understanding`, `client.layers`, and `client.code`.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android moves to 1.8.39 (versionCode 67); iOS moves to 1.8.39 (CURRENT_PROJECT_VERSION 67). Python SDK moves to 0.7.3.
+
+---
+
 ## v1.8.38 — physics calculator and safety-first medical triage
 
 Published: 2026-12-06

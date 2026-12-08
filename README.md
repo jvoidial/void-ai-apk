@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.38-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.38-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.38-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.38-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.39-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.39-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.39-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.39-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.38/VOID-AI-Odyssey-1.8.38-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.39/VOID-AI-Odyssey-1.8.39-source.zip)
 
 The Android APKs are signed with the project release key and install with
 `adb install` or a normal sideload. The iOS IPAs remain unsigned and need
@@ -234,7 +234,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.38); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.39); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
@@ -259,6 +259,18 @@ or your own certificate before a stock iPhone will install it. The
 - **Worker routes** — `GET/POST /physics`, `GET /medical/status`, `POST /medical/triage`.
 
 See [docs/SCIENCE.md](docs/SCIENCE.md) for the boundaries and full examples.
+
+## Mind Lab
+
+- **Math** — safe expressions, algebra, calculus, matrices, statistics, and number theory: `voidai math evaluate "2+3*4"`.
+- **Science** — constants, units, molar mass, pH, orbital mechanics, and DNA/RNA: `voidai science convert 1 km m`.
+- **Prediction** — horizons, scenarios, leading indicators, falsifiers, confidence, and Brier calibration: `voidai predict new "Will ...?"`.
+- **Chronovisor** — a symbolic timeline of stored forecasts and outcomes. It is not past-viewing or precognition: `voidai chronovisor timeline`.
+- **Telemetry and layers** — bounded local metrics and a symbolic hidden-layer inspector: `voidai telemetry`, `voidai layers`.
+- **Understanding** — domain, intent, entities, assumptions, and a tool plan: `voidai understand "calculate force ..."`.
+- **Code** — outline, lint, scaffolds, traceback summaries, JSON, and regex; no execution: `voidai code outline --file path`.
+
+See [docs/MIND_LAB.md](docs/MIND_LAB.md) for examples and boundaries.
 
 ## Architecture
 

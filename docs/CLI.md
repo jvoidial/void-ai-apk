@@ -197,7 +197,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.38 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.39 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
@@ -255,6 +255,30 @@ voidai medical bsa --weight-kg 70 --height-cm 175
 The Worker exposes `GET/POST /physics`, `GET /medical/status`, and
 `POST /medical/triage`. The SDK exposes `client.physics.solve(...)` and
 `client.medical.triage(...)`. See [SCIENCE.md](SCIENCE.md).
+
+## Mind Lab
+
+```sh
+voidai math evaluate "2+3*4"
+voidai math solve_quadratic 1 -3 2
+voidai science convert 1 km m
+voidai science molar H2O
+voidai understand "calculate force with mass 5 and acceleration 2"
+voidai predict new "Will battery density double by 2030?" --confidence 0.6
+voidai predict score
+voidai chronovisor timeline
+voidai chronovisor scenarios "Will battery density double by 2030?"
+voidai telemetry
+voidai layers
+voidai code outline --file python-src/voidai/physics.py
+voidai code lint --file python-src/voidai/physics.py
+```
+
+The prediction ledger stores forecasts under
+`VOIDAI_HOME/users/<id>/predictions.json`. The chronovisor is a symbolic
+timeline, not past-viewing. Telemetry is bounded and rejects message content
+and credentials. The code helper never executes user code. See
+[MIND_LAB.md](MIND_LAB.md).
 
 ## Build and deploy
 
