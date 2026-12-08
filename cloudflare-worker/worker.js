@@ -4676,17 +4676,14 @@ export default {
         topology_ok: (typeof BRAINSTEM_TOPOLOGY === 'object' &&
                       Object.keys(BRAINSTEM_TOPOLOGY.layers).length === 6),
         source_route_ok: await (async function () {
+          if (!env.CF_ACCOUNT_ID || !env.CF_SOURCE_TOKEN) return false;
           try {
-            const ctl = new AbortController();
-            const t = setTimeout(function () { ctl.abort(); }, 2000);
-            const selfUrl = new URL(request.url).origin + '/source';
-            const selfResp = await fetch(selfUrl, {
-              method: 'GET',
-              headers: { 'X-VOID-KEY': env.VOIDAI },
-              signal: ctl.signal
-            });
-            clearTimeout(t);
-            return selfResp.status === 200;
+            const srcUrl = 'https://api.cloudflare.com/client/v4/accounts/' + env.CF_ACCOUNT_ID +
+              '/workers/scripts/void-ai-proxy/content/v2';
+            const srcResp = await fetchWithTimeout(srcUrl, {
+              headers: { 'Authorization': 'Bearer ' + env.CF_SOURCE_TOKEN }
+            }, 5000);
+            return srcResp.status === 200;
           } catch (e) {
             return false;
           }
