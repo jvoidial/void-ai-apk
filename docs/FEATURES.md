@@ -22,7 +22,7 @@ with BOT mode enabled.
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
 | Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
-| Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic |
+| Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic with a symbolic band/frequency, not Hz |
 | Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
 | Symbolic calibration | Yes | Yes | `voidai calibrate`; measured KPI sweep, not an unlock claim |
 | Resonance engine | Yes | Yes | RESONANCE toolbar, `/resonance`; local symbolic band, not Hz |

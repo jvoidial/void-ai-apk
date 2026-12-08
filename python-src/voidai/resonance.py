@@ -19,6 +19,9 @@ DISCLOSURE = (
     "intelligence score."
 )
 
+BAND_FLOOR = 0.34
+BAND_SPAN = 0.44
+
 WEIGHTS = {
     "layer_coherence": 0.25,
     "narrative_consistency": 0.20,
@@ -39,6 +42,20 @@ def _clamp(value: Any) -> float:
 
 def _round(value: float) -> float:
     return round(_clamp(value), 4)
+
+
+def _band(value: float) -> str:
+    if value >= 0.62:
+        return "HIGH"
+    if value >= 0.42:
+        return "MID"
+    if value >= 0.24:
+        return "LOW"
+    return "QUIET"
+
+
+def _frequency(value: float) -> float:
+    return _round(BAND_FLOOR + BAND_SPAN * _clamp(value))
 
 
 def score(user: str | None = None) -> dict[str, Any]:
@@ -87,6 +104,8 @@ def score(user: str | None = None) -> dict[str, Any]:
         "engine": RESONANCE_VERSION,
         "user": uid,
         "score": _round(total),
+        "band": _band(total),
+        "frequency": _frequency(total),
         "components": {name: _round(value) for name, value in components.items()},
         "weights": dict(WEIGHTS),
         "state": {
@@ -132,6 +151,7 @@ def text(user: str | None = None) -> str:
     lines = [
         "SYMBOLIC RESONANCE %s (diagnostic)" % RESONANCE_VERSION,
         "- score: %.2f" % report["score"],
+        "- symbolic frequency: %.2f (band %s; not Hz)" % (report["frequency"], report["band"]),
         "- layer coherence: %.2f" % components["layer_coherence"],
         "- narrative consistency: %.2f" % components["narrative_consistency"],
         "- attention: %.2f" % components["attention"],

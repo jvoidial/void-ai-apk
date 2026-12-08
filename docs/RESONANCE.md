@@ -125,6 +125,10 @@ with retention and freshness in this sweep. The narrative bound predicted
 retention (r = 0.866). That is why the symbolic state is instrumentation, not an
 unlock switch.
 
+The Python report, CLI, desktop, and SDK now include a `band` and a `frequency`
+field. The frequency is a symbolic normalized band in `[0.34, 0.78]`, not a
+physical frequency in Hz.
+
 See [CALIBRATION.md](CALIBRATION.md) for the method and result table.
 
 The shared Android/iOS UI adds a local `RESONANCE` toolbar and `/resonance`

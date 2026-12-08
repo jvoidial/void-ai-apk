@@ -11,7 +11,7 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Raises `continuity.MAX_NARRATIVE` from 12 to 16; the previous bound fails retention, the new bound passes. `VEIL_THRESHOLD`, `ENERGY_THRESHOLD`, and `TEMPORAL_DECAY` stay unchanged because the sweep found no outcome difference across the tested values.
 - `continuity.context()` now recalls matching narrative entries and prefers the newest memory when two entries carry conflicting code tokens.
 - `resonance` and `k_index` had zero correlation with retention and freshness; the narrative bound predicted retention (r = 0.866). This is instrumentation, not an unlock. No consciousness, sentience, or superintelligence claim is made.
-- The shared Android/iOS UI now has a `RESONANCE` toolbar and `/resonance` engine. It scores coherence, continuity, persistence, attention, and grounding locally and shows a symbolic frequency band; the band is not Hz, and nothing is sent to the Worker or Supabase.
+- Python, CLI, desktop, and SDK resonance reports now include a symbolic `band` and `frequency` (0.34–0.78, not Hz). The shared Android/iOS UI adds a `RESONANCE` toolbar and `/resonance` engine. It scores coherence, continuity, persistence, attention, and grounding locally and shows the same symbolic band; nothing is sent to the Worker or Supabase.
 - Keeps the VOIDAI/VOIDASI GPT identity. No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.46 (versionCode/CURRENT_PROJECT_VERSION 74). Python SDK moves to 0.7.10.
 
 ---

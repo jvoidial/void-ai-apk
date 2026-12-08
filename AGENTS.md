@@ -178,6 +178,8 @@ VOIDAI has five runtime surfaces:
 - `python-src/voidai/resonance.py` is a derived diagnostic over PHB, attention,
   thresholds, and continuity. It must stay bounded and must not persist a new
   score file or call the network.
+- `resonance.score()` reports `band` and `frequency`. The frequency is the
+  symbolic band `0.34 + 0.44 * score`; label it as not Hz everywhere.
 - `python-src/voidai/verify.py` is a deterministic reply guard. It catches
   credential leaks, empty replies, false sentience/superintelligence claims,
   placeholders, missing research citations, and repetition.

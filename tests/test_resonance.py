@@ -29,6 +29,9 @@ class ResonanceTests(unittest.TestCase):
         initial = resonance.score("alice")
         self.assertGreaterEqual(initial["score"], 0.0)
         self.assertLessEqual(initial["score"], 1.0)
+        self.assertIn(initial["band"], {"HIGH", "MID", "LOW", "QUIET"})
+        self.assertGreaterEqual(initial["frequency"], 0.34)
+        self.assertLessEqual(initial["frequency"], 0.78)
         self.assertEqual(
             set(initial["components"]),
             {"layer_coherence", "narrative_consistency", "attention", "persistence", "threshold", "grounding"},
@@ -47,6 +50,8 @@ class ResonanceTests(unittest.TestCase):
         self.assertFalse(report["boundaries"]["consciousness"])
         self.assertFalse(report["boundaries"]["sentience"])
         self.assertIn("not consciousness", resonance.text("alice"))
+        self.assertIn("symbolic frequency", resonance.text("alice"))
+        self.assertIn("not Hz", resonance.text("alice"))
 
     def test_cli(self):
         from voidai.commands import cmd_resonance
