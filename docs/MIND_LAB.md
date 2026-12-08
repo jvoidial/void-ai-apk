@@ -109,6 +109,25 @@ scenarios share probability equally unless a stored forecast supplies explicit
 probabilities. It is a symbolic probability geometry, not physical geometry,
 not past-viewing, and not certainty.
 
+## Continuity engine 0.1
+
+```bash
+voidai continuity
+voidai continuity tick "Remember the plan: keep the thread."
+voidai continuity context "what do you remember?"
+voidai continuity detail
+voidai continuity reset
+```
+
+The engine composes the PHB layers, top voxels, attention, thresholds, Nora
+state, and the last twelve narrative turns into one local file. Chat and BOT
+record each turn after their existing PHB/Nora/workspace updates. The prompt
+block is gated on continuity words and capped at 1,200 characters.
+
+It is a symbolic state tracker, not consciousness, sentience, or
+superintelligence. The human brain does not run at 10%; essentially all of it is
+in use, and 100% activity is normal.
+
 ## Telemetry and hidden layers
 
 `python-src/voidai/telemetry.py` records bounded local event names and small
@@ -278,6 +297,7 @@ and radio; Wardenclyffe was an unfinished wireless-power experiment.
 - The science module is a reference table, not a lab instrument or medical device.
 - The prediction ledger is structured estimation, not certainty or precognition.
 - The scenario geometry is a probability simplex, not physical geometry.
+- The continuity engine is a symbolic state tracker, not consciousness or superintelligence.
 - The chronovisor is a symbolic timeline, not past-viewing.
 - Telemetry is bounded and content-free; it is not surveillance.
 - The layer inspector is a view, not a new layer.

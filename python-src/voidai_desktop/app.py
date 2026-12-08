@@ -25,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, features, nora, phb, phb_mind, quantum
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, continuity, features, nora, phb, phb_mind, quantum
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -62,6 +62,7 @@ def diagnostics(bot=False):
         "variant": "bot" if bot else "main",
         "version": __version__,
         "sdk_version": SDK_VERSION,
+        "continuity_engine": continuity.ENGINE_VERSION,
         "tkinter": tk is not None,
         "tray": _can_import("pystray") and _can_import("PIL"),
         "hotkey": _can_import("pynput"),
@@ -728,10 +729,14 @@ def main(argv=None):
     parser.add_argument("--show", action="store_true", help="show the window on launch")
     parser.add_argument("--no-tray", action="store_true", help="disable the system tray icon")
     parser.add_argument("--check", action="store_true", help="print desktop diagnostics as JSON")
+    parser.add_argument("--continuity", action="store_true", help="print local continuity engine state")
     parser.add_argument("--bot", action="store_true", help="start in VOIDAI BOT mode")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 
+    if args.continuity:
+        print(continuity.text(config.default_user()))
+        return 0
     if args.check:
         print(json.dumps(diagnostics(args.bot), indent=2, sort_keys=True))
         return 0

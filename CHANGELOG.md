@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.8.44 — continuity engine 0.1
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai continuity` with `state`, `tick`, `context`, `detail`, and `reset`.
+- Composes PHB, workspace voxels, thresholds, Nora, and the narrative thread into `VOIDAI_HOME/users/<id>/continuity.json` (0600).
+- Chat and `VoidBot` record each turn; continuity context is gated on continuity words and capped at 1,200 characters.
+- Adds `client.continuity.*`, `voidai-desktop --continuity`, and `continuity_engine` in desktop diagnostics.
+- Fixes Nora name capture so “My name is Jacob. Remember...” stores `Jacob` instead of the full sentence.
+- The engine is symbolic. It is not consciousness, sentience, or superintelligence. The 10% brain claim is a myth; humans use essentially all of the brain.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.44 (versionCode/CURRENT_PROJECT_VERSION 72). Python SDK moves to 0.7.8.
+
+---
+
 ## v1.8.43 — exact simplex normalization fix
 
 Published: 2026-12-06

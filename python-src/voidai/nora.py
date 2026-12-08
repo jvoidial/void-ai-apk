@@ -73,7 +73,10 @@ STYLE = {
     "neutral": "Be warm and specific. One short acknowledgment at most, then help with the task.",
 }
 
-_NAME_RE = re.compile(r"\b(?:my name is|call me)\s+([A-Za-z][A-Za-z0-9 _.-]{0,40})", re.I)
+_NAME_RE = re.compile(
+    r"\b(?:my name is|call me)\s+([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*){0,2})",
+    re.I,
+)
 _PREF_RE = re.compile(
     r"\b(?:i prefer|i like|i love|i hate|i don't like|i do not like|i can't stand|i cannot stand)\b"
     r"[^.!?\n]{0,120}",

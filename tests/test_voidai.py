@@ -1937,6 +1937,8 @@ class NoraHumanTouchTests(unittest.TestCase):
         self.assertIn("I shipped the fix", state["wins"])
         self.assertIn("I need to test the build", state["open_loops"])
         self.assertEqual(nora.snapshot("bob")["name"], "")
+        nora.observe("My name is Jacob. Remember the plan.", user="bob")
+        self.assertEqual(nora.snapshot("bob")["name"], "Jacob")
         context = nora.context("alice", "I am tired and stuck")
         self.assertIn("NORA HUMAN TOUCH", context)
         self.assertIn("Alice", context)

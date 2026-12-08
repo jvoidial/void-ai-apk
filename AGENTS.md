@@ -150,6 +150,20 @@ VOIDAI has five runtime surfaces:
 - Rounded vertex probabilities must sum to exactly 1.0; the last vertex absorbs
   the rounding residual. Keep the regression test in `tests/test_mindlab.py`.
 
+## Continuity engine 0.1
+
+- `python-src/voidai/continuity.py` composes PHB, workspace, thresholds, and
+  Nora into `VOIDAI_HOME/users/<id>/continuity.json` with 0600 permissions.
+- `record()` is the non-network aggregator used by `chat.answer()` and
+  `VoidBot`; `tick()` runs the local turn pipeline for the CLI and SDK.
+- `context()` is gated on continuity words and capped at 1,200 characters so the
+  Worker 204/413 guard stays intact. Do not inject it on every turn.
+- It is not consciousness, sentience, feelings, or superintelligence. Humans use
+  essentially all of the brain; the "10%" figure is a myth. Keep that boundary
+  in `DISCLOSURE`, `detail()`, CLI, and docs.
+- `voidai continuity`, `voidai-desktop --continuity`, and
+  `client.continuity.*` expose the same local state.
+
 ## Supabase memory schema compatibility
 
 Production uses a different memory schema than the Worker's legacy bootstrap DDL:

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, consciousness, nora, phb
+from . import config, consciousness, continuity, nora, phb
 from .llm import _content_text
 
 
@@ -212,6 +212,9 @@ class VoidBot:
             )
         if nora.has_context(self.user_id, text):
             system_block += "[NORA CONTEXT]\n%s\n\n" % nora.context(self.user_id, text)
+        continuity_context = continuity.context(self.user_id, text)
+        if continuity_context:
+            system_block += "[CONTINUITY ENGINE 0.1]\n%s\n\n" % continuity_context
         if self.system.strip():
             system_block += "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
         if not attachments and not system_block:
@@ -278,9 +281,16 @@ class VoidBot:
         if safe_source:
             nora.observe(safe_source, safe_reply, self.user_id)
         consciousness.reflect(safe_reply, user=self.user_id)
-        phb.save_state(
-            phb.reflect(phb.load_state(self.user_id), safe_source, safe_reply),
-            self.user_id,
+        phb_state = phb.reflect(phb.load_state(self.user_id), safe_source, safe_reply)
+        phb.save_state(phb_state, self.user_id)
+        continuity.record(
+            user=self.user_id,
+            text=safe_source,
+            reply=safe_reply,
+            mode=mode,
+            phb_state=phb_state,
+            snapshot=consciousness.snapshot(self.user_id),
+            nora_state=nora.load(self.user_id),
         )
         if not self.title and prompt:
             first = prompt.split("[USER]", 1)[-1].strip().splitlines()[0]

@@ -7,7 +7,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 
 import re
 
-from . import config, consciousness, godcode_vortex, nora, phb, phb_mind, quantum
+from . import config, consciousness, continuity, godcode_vortex, nora, phb, phb_mind, quantum
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -268,6 +268,9 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     )
     context = _memory_context(uid, text, kind)
     messages = [{"role": "system", "content": phb.system_prompt(selected_mode, state=state)}]
+    continuity_context = continuity.context(uid, text)
+    if continuity_context:
+        messages.append({"role": "system", "content": continuity_context})
     if context:
         messages.append({"role": "system", "content": "INTERNAL CONTEXT (do not quote verbatim):\n" + context})
     if consciousness.wants_detail(text):
@@ -289,7 +292,17 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     consciousness.reflect(reply, user=uid)
 
     # Post-turn reflection: strengthen narrative continuity and rebalance layers.
-    phb.save_state(phb.reflect(state, text, reply), uid)
+    phb_state = phb.reflect(state, text, reply)
+    phb.save_state(phb_state, uid)
+    continuity.record(
+        user=uid,
+        text=text,
+        reply=reply,
+        mode=selected_mode,
+        phb_state=phb_state,
+        snapshot=consciousness.snapshot(uid),
+        nora_state=nora.load(uid),
+    )
 
     if history is not None:
         history.append({"role": "user", "content": text})

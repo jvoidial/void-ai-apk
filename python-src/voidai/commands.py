@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, astra, chronovisor, codehelp, config, consciousness, curriculum,
-    layers, mathlab, medical, netsec, phb, physics, predict, pseudoscience, pqc,
-    quantum, science, telemetry, thresholds, understanding,
+    __version__, astra, chronovisor, codehelp, config, consciousness, continuity,
+    curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
+    pseudoscience, pqc, quantum, science, telemetry, thresholds, understanding,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -1989,6 +1989,60 @@ def cmd_threshold(argv):
         return 2
 
 
+def cmd_continuity(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai continuity",
+        description="Inspect or advance the local symbolic continuity engine 0.1.",
+    )
+    parser.add_argument(
+        "action", nargs="?", default="state",
+        help="state, tick TEXT, context TEXT, detail, or reset",
+    )
+    parser.add_argument("text", nargs="*", help="text for tick or context")
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--reply", default="", help="optional reply for tick")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    action = (args.action or "state").strip().lower()
+    text = " ".join(args.text).strip()
+
+    if action == "tick":
+        if not text:
+            print("error: usage: voidai continuity tick TEXT", file=sys.stderr)
+            return 2
+        result = continuity.tick(user=user, text=text, reply=args.reply)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else continuity.text(user))
+        return 0
+    if action == "context":
+        block = continuity.context(user, text or "what do you remember?")
+        if args.json:
+            print(json.dumps({
+                "ok": True, "user": user, "context": block,
+                "disclosure": continuity.DISCLOSURE,
+            }, indent=2, sort_keys=True))
+        else:
+            print(block or "(no continuity context for this turn)")
+        return 0
+    if action == "detail":
+        print(json.dumps(continuity.detail(user), indent=2, sort_keys=True))
+        return 0
+    if action == "reset":
+        continuity.reset(user)
+        if args.json:
+            print(json.dumps(continuity.snapshot(user), indent=2, sort_keys=True))
+        else:
+            print("continuity reset for %s" % user)
+        return 0
+    state = continuity.snapshot(user)
+    if args.json:
+        print(json.dumps(state, indent=2, sort_keys=True))
+    else:
+        print(continuity.text(user))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -2000,6 +2054,7 @@ COMMANDS = {
     "brain": cmd_brain,
     "vortex": cmd_vortex,
     "consciousness": cmd_consciousness,
+    "continuity": cmd_continuity,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,

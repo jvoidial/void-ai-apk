@@ -279,6 +279,41 @@ class ConsciousnessResource(_Resource):
         return consciousness.reset(self._user(user))
 
 
+class ContinuityResource(_Resource):
+    """Local continuity engine 0.1. This resource never uses the network."""
+
+    def __init__(self, client, user=None):
+        super().__init__(client)
+        self.user = user
+
+    def _user(self, user=None):
+        return config.sanitize_user(
+            user or self.user or os.environ.get("VOIDAI_USER") or "default"
+        )
+
+    def status(self, user=None):
+        from . import continuity
+        return continuity.snapshot(self._user(user))
+
+    def tick(self, text, reply="", mode="fast", user=None):
+        from . import continuity
+        return continuity.tick(
+            user=self._user(user), text=text, reply=reply, mode=mode,
+        )
+
+    def context(self, text="", user=None):
+        from . import continuity
+        return continuity.context(self._user(user), text)
+
+    def detail(self, user=None):
+        from . import continuity
+        return continuity.detail(self._user(user))
+
+    def reset(self, user=None):
+        from . import continuity
+        return continuity.reset(self._user(user))
+
+
 class PhysicsResource(_Resource):
     """Local deterministic physics calculator. This resource never uses the network."""
 
@@ -668,6 +703,7 @@ class VoidAIClient:
         self.worker = WorkerResource(self)
         self.astra = AstraResource(self)
         self.consciousness = ConsciousnessResource(self)
+        self.continuity = ContinuityResource(self)
         self.physics = PhysicsResource(self)
         self.medical = MedicalResource(self)
         self.math = MathResource(self)

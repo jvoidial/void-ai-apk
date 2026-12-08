@@ -281,6 +281,9 @@ voidai boundary "philosopher's stone"
 voidai threshold state
 voidai threshold embryo 12
 voidai threshold vitruvian
+voidai continuity
+voidai continuity tick "Remember the plan: keep the thread."
+voidai continuity context "what do you remember?"
 ```
 
 The prediction ledger stores forecasts under

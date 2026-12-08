@@ -52,8 +52,8 @@ android {
         applicationId "com.voidai.app"
         minSdk 26
         targetSdk 34
-        versionCode 71
-        versionName "1.8.43"
+        versionCode 72
+        versionName "1.8.44"
         multiDexEnabled true
     }
 
