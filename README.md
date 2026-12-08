@@ -268,6 +268,8 @@ See [docs/SCIENCE.md](docs/SCIENCE.md) for the boundaries and full examples.
 - **Chronovisor** — a symbolic timeline of stored forecasts and outcomes. It is not past-viewing or precognition: `voidai chronovisor timeline`.
 - **Scenario geometry** — a probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread; not physical geometry: `voidai chronovisor geometry "Will ...?"`.
 - **Continuity engine 0.1** — composed symbolic state across PHB, workspace, thresholds, and Nora; not consciousness or superintelligence: `voidai continuity`.
+- **Symbolic resonance 0.1** — bounded coherence diagnostic over PHB, attention, thresholds, and continuity; not consciousness: `voidai resonance`.
+- **Verifier 0.1** — deterministic reply checks and an optional one-shot GPT retry: `voidai verify "reply"`.
 - **Telemetry and layers** — bounded local metrics and a symbolic hidden-layer inspector: `voidai telemetry`, `voidai layers`.
 - **Understanding** — domain, intent, entities, assumptions, and a tool plan: `voidai understand "calculate force ..."`.
 - **Code** — outline, lint, scaffolds, traceback summaries, JSON, and regex; no execution: `voidai code outline --file path`.

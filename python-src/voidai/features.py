@@ -28,6 +28,8 @@ FEATURES = (
     ("Chronovisor timeline", "symbolic forecast and outcome timeline; not past-viewing or precognition"),
     ("Scenario geometry", "probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread; not physical geometry"),
     ("Continuity engine 0.1", "composed symbolic state across PHB, workspace, thresholds, and Nora; not consciousness or superintelligence"),
+    ("Symbolic resonance 0.1", "bounded coherence diagnostic over PHB, attention, thresholds, and continuity; not consciousness"),
+    ("Verifier 0.1", "deterministic reply checks with an optional one-shot retry; not a truth oracle"),
     ("Telemetry and layers", "bounded local metrics and a symbolic hidden-layer inspector"),
     ("Understanding scaffold", "domain, intent, entities, assumptions, and a tool plan"),
     ("Code helper", "outline, lint, scaffolds, traceback summary, JSON, and regex; no execution"),

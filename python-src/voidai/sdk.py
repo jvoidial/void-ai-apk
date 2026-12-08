@@ -314,6 +314,49 @@ class ContinuityResource(_Resource):
         return continuity.reset(self._user(user))
 
 
+class ResonanceResource(_Resource):
+    """Local symbolic resonance diagnostic. This resource never uses the network."""
+
+    def __init__(self, client, user=None):
+        super().__init__(client)
+        self.user = user
+
+    def _user(self, user=None):
+        return config.sanitize_user(
+            user or self.user or os.environ.get("VOIDAI_USER") or "default"
+        )
+
+    def status(self, user=None):
+        from . import resonance
+        return resonance.score(self._user(user))
+
+    def detail(self, user=None):
+        from . import resonance
+        return resonance.detail(self._user(user))
+
+    def text(self, user=None):
+        from . import resonance
+        return resonance.text(self._user(user))
+
+
+class VerifyResource(_Resource):
+    """Deterministic output checks. This resource never uses the network."""
+
+    def check(self, reply, prompt="", mode="fast", sources=None, require_citations=None):
+        from . import verify
+        return verify.check(
+            reply,
+            prompt=prompt,
+            mode=mode,
+            sources=sources,
+            require_citations=require_citations,
+        )
+
+    def revision(self, report):
+        from . import verify
+        return verify.revision_block(report)
+
+
 class PhysicsResource(_Resource):
     """Local deterministic physics calculator. This resource never uses the network."""
 
@@ -704,6 +747,8 @@ class VoidAIClient:
         self.astra = AstraResource(self)
         self.consciousness = ConsciousnessResource(self)
         self.continuity = ContinuityResource(self)
+        self.resonance = ResonanceResource(self)
+        self.verify = VerifyResource(self)
         self.physics = PhysicsResource(self)
         self.medical = MedicalResource(self)
         self.math = MathResource(self)

@@ -17,7 +17,8 @@ from pathlib import Path
 from . import (
     __version__, astra, chronovisor, codehelp, config, consciousness, continuity,
     curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
-    pseudoscience, pqc, quantum, science, telemetry, thresholds, understanding,
+    pseudoscience, pqc, quantum, resonance, science, telemetry, thresholds,
+    understanding, verify,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -79,6 +80,9 @@ Mind Lab:
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
+  continuity [state|detail|tick|context|reset]               local symbolic continuity engine
+  resonance [state|detail]                                   local symbolic resonance diagnostic
+  verify [TEXT] [--file] [--mode]                            deterministic reply checks
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
 
 Build:
@@ -2043,6 +2047,55 @@ def cmd_continuity(argv):
     return 0
 
 
+def cmd_resonance(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai resonance",
+        description="Inspect the local symbolic resonance diagnostic.",
+    )
+    parser.add_argument("action", nargs="?", default="state", help="state or detail")
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    action = (args.action or "state").strip().lower()
+    report = resonance.detail(user) if action == "detail" else resonance.score(user)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else resonance.text(user))
+    return 0
+
+
+def cmd_verify(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai verify",
+        description="Run deterministic checks on a reply.",
+    )
+    parser.add_argument("text", nargs="*", help="reply text")
+    parser.add_argument("--file", help="read the reply from a file")
+    parser.add_argument("--prompt", default="", help="original user prompt")
+    parser.add_argument("--mode", default="fast", help="reply mode (research requires citations)")
+    parser.add_argument("--require-citations", action="store_true", default=None)
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    if args.file:
+        try:
+            reply = Path(args.file).read_text(encoding="utf-8")
+        except OSError as exc:
+            print("error: %s" % exc, file=sys.stderr)
+            return 2
+    else:
+        reply = " ".join(args.text).strip()
+
+    report = verify.check(
+        reply,
+        prompt=args.prompt,
+        mode=args.mode,
+        require_citations=args.require_citations,
+    )
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else verify.text(report))
+    return 0 if report["ok"] else 1
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -2055,6 +2108,8 @@ COMMANDS = {
     "vortex": cmd_vortex,
     "consciousness": cmd_consciousness,
     "continuity": cmd_continuity,
+    "resonance": cmd_resonance,
+    "verify": cmd_verify,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,

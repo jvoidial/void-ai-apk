@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.8.45 — symbolic resonance and verifier
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai resonance` and `voidai-desktop --resonance`, a bounded `[0, 1]` coherence diagnostic over PHB, attention, thresholds, and continuity.
+- Adds `voidai verify`, `client.verify`, and `VOIDAI_VERIFY=1` one-shot corrective retries in chat and `VoidBot`.
+- Adds `scripts/eval_resonance.py`, a deterministic network-free evaluation harness; it reports `0.4915 -> 0.6639` across five turns.
+- Adds `client.resonance.*` and desktop diagnostics for the resonance and verifier versions.
+- The instruments are symbolic. They are not consciousness, sentience, or superintelligence; the 10% brain claim remains a myth.
+- No changes to the 11 modes, PHB persona, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.45 (versionCode/CURRENT_PROJECT_VERSION 73). Python SDK moves to 0.7.9.
+
+---
+
 ## v1.8.44 — continuity engine 0.1
 
 Published: 2026-12-06

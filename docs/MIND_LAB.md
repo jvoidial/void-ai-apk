@@ -128,6 +128,28 @@ It is a symbolic state tracker, not consciousness, sentience, or
 superintelligence. The human brain does not run at 10%; essentially all of it is
 in use, and 100% activity is normal.
 
+## Symbolic resonance and verifier
+
+```bash
+voidai resonance
+voidai resonance detail
+voidai verify "reply text"
+voidai verify "answer" --mode research
+```
+
+Resonance combines layer coherence, narrative consistency, attention,
+persistence, threshold, and Nora grounding into a bounded `[0, 1]` diagnostic.
+The verifier checks an answer for empty output, credential leaks, false
+sentience or superintelligence claims, placeholders, missing research
+citations, and repetition. `VOIDAI_VERIFY=1` enables one corrective retry in
+chat and BOT.
+
+The evaluation harness is `python3 scripts/eval_resonance.py`. It is
+deterministic and network-free.
+
+Resonance is a coherence diagnostic, not an intelligence score, and the
+verifier is a guardrail, not a truth oracle.
+
 ## Telemetry and hidden layers
 
 `python-src/voidai/telemetry.py` records bounded local event names and small
@@ -298,6 +320,7 @@ and radio; Wardenclyffe was an unfinished wireless-power experiment.
 - The prediction ledger is structured estimation, not certainty or precognition.
 - The scenario geometry is a probability simplex, not physical geometry.
 - The continuity engine is a symbolic state tracker, not consciousness or superintelligence.
+- The resonance score is coherence, not intelligence or consciousness; the verifier is not a truth oracle.
 - The chronovisor is a symbolic timeline, not past-viewing.
 - Telemetry is bounded and content-free; it is not surveillance.
 - The layer inspector is a view, not a new layer.

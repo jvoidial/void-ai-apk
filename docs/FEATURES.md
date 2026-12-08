@@ -22,6 +22,8 @@ with BOT mode enabled.
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
 | Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
+| Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic |
+| Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
 | On-request internals | Yes | Yes | Explicit state questions return thresholds, voxels, coherence persistence, resonance, and decay |
 | Alice continuity | Yes | Yes | ALICE toolbar panel, `/nora`, “Hey Alice” voice input, Nora human-touch layer |
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |

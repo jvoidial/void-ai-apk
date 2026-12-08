@@ -5,9 +5,10 @@ continuity engine, the code helpers and the LLM client. Both the CLI and the
 HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 """
 
+import os
 import re
 
-from . import config, consciousness, continuity, godcode_vortex, nora, phb, phb_mind, quantum
+from . import config, consciousness, continuity, godcode_vortex, nora, phb, phb_mind, quantum, verify as verify_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -212,7 +213,13 @@ def _memory_context(uid, user_text, kind):
     return context
 
 
-def answer(session_id=None, user_text="", user_id=None, history=None, mode=None, client=None):
+def _verify_enabled(value):
+    if value is not None:
+        return bool(value)
+    return os.environ.get("VOIDAI_VERIFY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def answer(session_id=None, user_text="", user_id=None, history=None, mode=None, client=None, verify=None):
     """Answer one turn.
 
     ``history`` (optional) is a mutable list of ``{"role", "content"}`` dicts.
@@ -286,7 +293,13 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     messages.append({"role": "user", "content": text})
 
     temperature = 0.4 if selected_mode == "predict" else 0.6
-    reply = (client or LLMClient()).chat(messages, max_tokens=4096, temperature=temperature)
+    llm = client or LLMClient()
+    reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
+    if _verify_enabled(verify):
+        report = verify_mod.check(reply, prompt=text, mode=selected_mode)
+        if not report["ok"]:
+            messages.append({"role": "system", "content": verify_mod.revision_block(report)})
+            reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
     _last_answer[uid] = reply
     nora.observe(text, reply, uid)
     consciousness.reflect(reply, user=uid)

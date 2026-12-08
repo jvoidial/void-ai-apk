@@ -140,7 +140,7 @@ class CLIGroupTests(unittest.TestCase):
         code, out, _err = self.run_cli(["info", "--json"])
         self.assertEqual(code, 0)
         info = json.loads(out)
-        self.assertEqual(info["version"], "0.7.8")
+        self.assertEqual(info["version"], "0.7.9")
         self.assertEqual(len(info["modes"]), 11)
 
         code, out, _err = self.run_cli(["doctor", "--json"])

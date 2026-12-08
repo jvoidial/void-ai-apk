@@ -7,17 +7,26 @@ the chat turn, so credentials and raw provider payloads never enter history.
 
 import base64
 import mimetypes
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, consciousness, continuity, nora, phb
+from . import config, consciousness, continuity, nora, phb, verify as verify_mod
 from .llm import _content_text
 
 
 DEFAULT_BOT_MODE = "research"
 BOT_MODES = tuple(phb.MODES)
+
+
+def _verify_enabled(value):
+    if value is not None:
+        return bool(value)
+    return os.environ.get("VOIDAI_VERIFY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 MAX_INPUT_CHARS = 32000
 MAX_PROMPT_CHARS = MAX_INPUT_CHARS + 12000
 MAX_HISTORY_CHARS = 64000
@@ -160,13 +169,14 @@ def _normalize_attachments(values):
 
 
 class VoidBot:
-    def __init__(self, client, mode=DEFAULT_BOT_MODE, user_id=None, max_turns=8):
+    def __init__(self, client, mode=DEFAULT_BOT_MODE, user_id=None, max_turns=8, verify=None):
         if mode not in BOT_MODES:
             raise ValueError("unknown bot mode: %s" % mode)
         self.client = client
         self.mode = mode
         self.user_id = config.sanitize_user(user_id)
         self.max_turns = min(MAX_TURNS, max(1, int(max_turns)))
+        self.verify = verify
         self.history = []
         self.system = ""
         self.title = ""
@@ -267,6 +277,24 @@ class VoidBot:
             max_tokens=max_tokens,
             temperature=temperature,
         )
+        if _verify_enabled(self.verify):
+            report = verify_mod.check(
+                config.redact(result.text),
+                prompt=prompt,
+                mode=mode,
+                sources=result.sources,
+            )
+            if not report["ok"]:
+                result = chat(
+                    self.history + [
+                        {"role": "user", "content": prompt},
+                        {"role": "system", "content": verify_mod.revision_block(report)},
+                    ],
+                    mode=mode,
+                    user_id=self.user_id,
+                    max_tokens=max_tokens,
+                    temperature=temperature,
+                )
         self.history.extend([
             {"role": "user", "content": prompt},
             {"role": "assistant", "content": config.redact(result.text)},

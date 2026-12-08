@@ -16,6 +16,9 @@ VOIDAI has five runtime surfaces:
     # CLI
     PYTHONPATH=python-src python3 -m voidai --user alice "explain quicksort"
     PYTHONPATH=python-src python3 -m voidai --print-system
+    PYTHONPATH=python-src python3 -m voidai resonance
+    PYTHONPATH=python-src python3 -m voidai verify "reply text"
+    python3 scripts/eval_resonance.py
 
     # Desktop client
     python3 -m pip install -e '.[desktop]'
@@ -163,6 +166,21 @@ VOIDAI has five runtime surfaces:
   in `DISCLOSURE`, `detail()`, CLI, and docs.
 - `voidai continuity`, `voidai-desktop --continuity`, and
   `client.continuity.*` expose the same local state.
+
+## Symbolic resonance and verifier
+
+- `python-src/voidai/resonance.py` is a derived diagnostic over PHB, attention,
+  thresholds, and continuity. It must stay bounded and must not persist a new
+  score file or call the network.
+- `python-src/voidai/verify.py` is a deterministic reply guard. It catches
+  credential leaks, empty replies, false sentience/superintelligence claims,
+  placeholders, missing research citations, and repetition.
+- `VOIDAI_VERIFY=1` enables one corrective retry in `chat.answer()` and
+  `VoidBot`. Do not loop the retry; one revision is the contract.
+- `scripts/eval_resonance.py` runs the fixed scenario and exits nonzero on a
+  failed expectation. Keep it network-free.
+- Resonance and verification are not consciousness or superintelligence. Keep
+  the non-claims in docs and CLI output.
 
 ## Supabase memory schema compatibility
 

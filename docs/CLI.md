@@ -284,6 +284,10 @@ voidai threshold vitruvian
 voidai continuity
 voidai continuity tick "Remember the plan: keep the thread."
 voidai continuity context "what do you remember?"
+voidai resonance
+voidai resonance detail
+voidai verify "reply text"
+voidai verify "answer" --mode research
 ```
 
 The prediction ledger stores forecasts under
