@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, astra, chronovisor, codehelp, config, consciousness, continuity,
-    curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
+    __version__, astra, calibration, chronovisor, codehelp, config, consciousness,
+    continuity, curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
     pseudoscience, pqc, quantum, resonance, science, telemetry, thresholds,
     understanding, verify,
 )
@@ -83,6 +83,7 @@ Mind Lab:
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
+  calibrate [--top N]                                        symbolic KPI calibration sweep
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
 
 Build:
@@ -2096,6 +2097,21 @@ def cmd_verify(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_calibrate(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai calibrate",
+        description="Sweep symbolic controller values against retention outcomes.",
+    )
+    parser.add_argument("--top", type=int, default=8, help="number of passing rows to print")
+    parser.add_argument("--quick", action="store_true", help="smaller sweep")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    report = calibration.run(top=args.top, quick=args.quick)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else calibration.text(report))
+    return 0 if report["ok"] else 1
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -2110,6 +2126,7 @@ COMMANDS = {
     "continuity": cmd_continuity,
     "resonance": cmd_resonance,
     "verify": cmd_verify,
+    "calibrate": cmd_calibrate,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,

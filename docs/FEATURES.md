@@ -24,6 +24,8 @@ with BOT mode enabled.
 | Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
 | Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic |
 | Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
+| Symbolic calibration | Yes | Yes | `voidai calibrate`; measured KPI sweep, not an unlock claim |
+| Resonance engine | Yes | Yes | RESONANCE toolbar, `/resonance`; local symbolic band, not Hz |
 | On-request internals | Yes | Yes | Explicit state questions return thresholds, voxels, coherence persistence, resonance, and decay |
 | Alice continuity | Yes | Yes | ALICE toolbar panel, `/nora`, “Hey Alice” voice input, Nora human-touch layer |
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |

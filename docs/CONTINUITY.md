@@ -14,12 +14,14 @@ voidai continuity reset
 The state lives at `VOIDAI_HOME/users/<id>/continuity.json` with `0600`
 permissions. It contains the turn count, a bounded continuity score, the six PHB
 layers, the top voxels, attention, thresholds, a compact Nora summary, and the
-last twelve narrative entries.
+last sixteen narrative entries.
 
 `chat.answer()` and `VoidBot` call `continuity.record()` after their existing
 PHB, Nora, and workspace updates. `continuity.context()` returns a prompt block
 only when the user asks about memory, earlier turns, the thread, or continuity.
-The block is capped at 1,200 characters so it cannot inflate a Worker request.
+It recalls matching narrative entries and prefers the newest entry when two
+memories carry conflicting codes. The block is capped at 1,200 characters so it
+cannot inflate a Worker request.
 
 ```python
 from voidai.sdk import VoidAIClient

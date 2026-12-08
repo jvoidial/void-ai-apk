@@ -1605,7 +1605,9 @@ window.voidaiToggleSidebar = function() {
       'read': 'voidaiReadLast', 'capabilities': 'voidaiShowCapabilities',
       'tools': 'voidaiShowCapabilities', 'mute': 'voidaiStopSpeak',
       'speak': 'voidaiToggleAutoSpeak', 'listen': 'voidaiToggleListen',
-      'listen-off': 'voidaiStopListening', 'attach': 'voidaiAttachImage'
+      'listen-off': 'voidaiStopListening', 'attach': 'voidaiAttachImage',
+      'resonance': 'voidaiOpenResonance', 'resonate': 'voidaiOpenResonance',
+      'frequency': 'voidaiOpenResonance'
     };
     if (simpleTools[command]) {
       var fn = window[simpleTools[command]];
@@ -1629,7 +1631,10 @@ window.voidaiToggleSidebar = function() {
           'tools': 'Opening capabilities and routing.',
           'mute': 'Auto-speak turned off.',
           'speak': 'Auto-speak toggled.',
-          'attach': 'Choose an image to attach.'
+          'attach': 'Choose an image to attach.',
+          'resonance': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.',
+          'resonate': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.',
+          'frequency': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.'
         };
         addMsg('user', shownText);
         fn();
@@ -6946,6 +6951,7 @@ voidaiReassertSidebar();
       '<button type="button" data-va-tool="bot" aria-pressed="false" title="VOIDAI BOT: chat, research, images, vision, voice">VOIDAI BOT</button>' +
       '<button type="button" data-va-tool="botops" title="Multi-teammate roster, tasks, routines, skills, and approvals">BOT OPS</button>' +
       '<button type="button" data-va-tool="quantum" title="Local quantum circuits, BB84 QKD, PHB mind state, and post-quantum posture">QUANTUM</button>' +
+      '<button type="button" data-va-tool="resonance" title="Local symbolic resonance engine over the active thread">RESONANCE</button>' +
       '<select id="voidai-voice-chip" aria-label="Alice voice"><option value="">ALICE VOICE: AUTO</option></select>' +
       '<button type="button" data-va-tool="builder" aria-pressed="false">BUILDER/SIM</button>' +
       '<button type="button" data-va-tool="images" aria-pressed="false">IMAGES</button>' +
@@ -6985,6 +6991,7 @@ voidaiReassertSidebar();
           '<button type="button" data-va-action="bot">VOIDAI BOT: OFF</button>' +
           '<button type="button" data-va-action="botops">BOT OPS</button>' +
           '<button type="button" data-va-action="quantum">QUANTUM LAB</button>' +
+          '<button type="button" data-va-action="resonance">RESONANCE ENGINE</button>' +
           '<button type="button" data-va-action="builder">BUILDER/SIM</button>' +
           '<button type="button" data-va-action="images">IMAGE MAKER</button>' +
           '<button type="button" data-va-action="protein">PROTEIN STUDIO</button>' +
@@ -7020,7 +7027,7 @@ voidaiReassertSidebar();
           '</div>' +
           '<pre id="va-nora-summary"></pre>' +
         '</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“hey Nora” / “talk to Nora” / “start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -7130,6 +7137,7 @@ voidaiReassertSidebar();
     if (name === 'bot') return toggleBot();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'resonance') return (typeof window.voidaiOpenResonance === 'function') ? window.voidaiOpenResonance() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -7155,6 +7163,7 @@ voidaiReassertSidebar();
     if (name === 'bot') return toggleBot();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'resonance') return (typeof window.voidaiOpenResonance === 'function') ? window.voidaiOpenResonance() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
     if (name === 'protein' || name === 'proteinstudio') { if (typeof window.voidaiOpenProtein === 'function') return window.voidaiOpenProtein(); return; }
@@ -8601,6 +8610,401 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+</script>
+
+<script>
+// VOIDAI Resonance Engine 0.1
+// Local, bounded coherence over the active thread. Symbolic frequency is not Hz.
+(function () {
+  'use strict';
+
+  var STORE = 'voidai_resonance_v1';
+  var CONST = { veil: 0.58, energy: 0.34, decay: 0.82, narrative: 16 };
+  var STOP = {
+    about: 1, after: 1, again: 1, against: 1, also: 1, because: 1, been: 1,
+    before: 1, being: 1, between: 1, could: 1, does: 1, doing: 1, from: 1,
+    have: 1, here: 1, into: 1, just: 1, like: 1, make: 1, more: 1, most: 1,
+    much: 1, only: 1, other: 1, over: 1, same: 1, some: 1, such: 1, than: 1,
+    that: 1, their: 1, them: 1, then: 1, there: 1, these: 1, they: 1, this: 1,
+    those: 1, through: 1, under: 1, very: 1, want: 1, well: 1, were: 1,
+    what: 1, when: 1, where: 1, which: 1, while: 1, will: 1, with: 1, would: 1,
+    your: 1, you: 1, tell: 1, know: 1, think: 1, really: 1, still: 1, keep: 1,
+    open: 1, close: 1, please: 1, thanks: 1, thank: 1, yeah: 1, okay: 1
+  };
+
+  var state = load();
+
+  function load() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+    if (!data || typeof data !== 'object') data = {};
+    return {
+      last: data.last && typeof data.last === 'object' ? data.last : null,
+      calibration: data.calibration && typeof data.calibration === 'object' ? data.calibration : null
+    };
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function clamp(value) {
+    value = Number(value);
+    if (!isFinite(value)) return 0;
+    return Math.max(0, Math.min(1, value));
+  }
+
+  function tokens(text) {
+    var words = String(text || '').toLowerCase().match(/[a-z0-9][a-z0-9'-]*/g) || [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i].replace(/^[-']+|[-']+$/g, '');
+      if (word.length < 4 || STOP[word] || seen[word]) continue;
+      seen[word] = true;
+      out.push(word);
+      if (out.length >= 80) break;
+    }
+    return out;
+  }
+
+  function jaccard(left, right) {
+    if (!left.length || !right.length) return 0;
+    var set = {};
+    left.forEach(function (word) { set[word] = true; });
+    var shared = 0;
+    right.forEach(function (word) { if (set[word]) shared++; });
+    return shared / (left.length + right.length - shared);
+  }
+
+  function noraState() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem('voidai_nora_v1') || 'null'); } catch (e) {}
+    return data && typeof data === 'object' ? data : {};
+  }
+
+  function activeThread() {
+    var live = window.voidaiApp && window.voidaiApp.history;
+    if (Array.isArray(live)) {
+      var liveMessages = live.filter(function (item) {
+        return item && (item.role === 'user' || item.role === 'assistant') && item.content;
+      });
+      if (liveMessages.length) return { messages: liveMessages, updated: Date.now(), source: 'live' };
+    }
+    var convs = [];
+    try { convs = JSON.parse(localStorage.getItem('voidai_convs') || '[]'); } catch (e) {}
+    var active = null;
+    try { active = localStorage.getItem('voidai_active_conv'); } catch (e) {}
+    var conv = null;
+    if (Array.isArray(convs)) {
+      for (var i = 0; i < convs.length; i++) {
+        if (convs[i] && (convs[i].id === active || (!conv && i === 0))) conv = convs[i];
+      }
+    }
+    var messages = (conv && Array.isArray(conv.messages) ? conv.messages : []).filter(function (item) {
+      return item && (item.role === 'user' || item.role === 'assistant') && item.content;
+    });
+    return { messages: messages, updated: (conv && conv.updated) || Date.now(), source: 'saved' };
+  }
+
+  function analyze(messages, updated) {
+    var clean = (messages || []).filter(function (item) {
+      return item && (item.role === 'user' || item.role === 'assistant') && item.content;
+    });
+    var userMsgs = clean.filter(function (item) { return item.role === 'user'; });
+    var turns = Math.min(userMsgs.length, clean.filter(function (item) { return item.role === 'assistant'; }).length);
+    if (!clean.length) {
+      return {
+        score: 0, band: 'QUIET', frequency: 0.34, turns: 0, messages: 0, chars: 0,
+        ageDays: 0, source: 'thread',
+        components: { coherence: 0, continuity: 0, persistence: 0, attention: 0, grounding: 0 }
+      };
+    }
+    var stamp = Number(updated);
+    if (!isFinite(stamp) || stamp <= 0) stamp = Date.now();
+    var ageDays = Math.max(0, (Date.now() - stamp) / 86400000);
+    var recency = Math.exp(-ageDays / 10);
+    var depth = Math.min(1, turns / CONST.narrative);
+
+    var pairSum = 0;
+    var pairCount = 0;
+    for (var i = 1; i < clean.length; i++) {
+      if (clean[i - 1].role === 'user' && clean[i].role === 'assistant') {
+        pairSum += jaccard(tokens(clean[i - 1].content), tokens(clean[i].content));
+        pairCount++;
+      }
+    }
+    var coherence = pairCount ? pairSum / pairCount : 0;
+
+    var lastUser = userMsgs.length ? tokens(userMsgs[userMsgs.length - 1].content) : [];
+    var continuitySum = 0;
+    var continuityCount = 0;
+    for (var j = Math.max(0, userMsgs.length - 7); j < userMsgs.length - 1; j++) {
+      continuitySum += jaccard(lastUser, tokens(userMsgs[j].content));
+      continuityCount++;
+    }
+    var continuity = continuityCount ? continuitySum / continuityCount : 0;
+
+    var switches = 0;
+    for (var k = 1; k < clean.length; k++) {
+      if (clean[k].role !== clean[k - 1].role) switches++;
+    }
+    var alternation = clean.length > 1 ? switches / (clean.length - 1) : 0;
+    var lengths = clean.map(function (item) { return String(item.content || '').length; });
+    var average = lengths.length ? lengths.reduce(function (a, b) { return a + b; }, 0) / lengths.length : 0;
+    var balance = average > 0 ? Math.min(1, Math.min.apply(null, lengths) / Math.max.apply(null, lengths)) : 0;
+    var attention = clamp(0.65 * alternation + 0.35 * (0.5 + 0.5 * balance));
+
+    var nora = noraState();
+    var grounding = 0;
+    if (nora.name) grounding += 0.30;
+    if (Array.isArray(nora.preferences) && nora.preferences.length) grounding += 0.20;
+    if (Array.isArray(nora.wins) && nora.wins.length) grounding += 0.10;
+    if (Array.isArray(nora.open_loops) && nora.open_loops.length) grounding += 0.10;
+    var allText = clean.map(function (item) { return String(item.content || ''); }).join(' ').toLowerCase();
+    if (/\b(my name is|call me|remember|i prefer|i like|i don't like)\b/.test(allText)) grounding += 0.20;
+    grounding = clamp(grounding);
+
+    var persistence = clamp(0.55 * depth + 0.45 * recency);
+    var raw = 0.34 * coherence + 0.26 * continuity + 0.18 * persistence + 0.12 * attention + 0.10 * grounding;
+    var score = clamp(raw * (CONST.decay + (1 - CONST.decay) * recency));
+    var band = score >= 0.62 ? 'HIGH' : (score >= 0.42 ? 'MID' : (score >= 0.24 ? 'LOW' : 'QUIET'));
+
+    return {
+      score: score,
+      band: band,
+      frequency: clamp(0.34 + 0.44 * score),
+      turns: turns,
+      messages: clean.length,
+      chars: allText.length,
+      ageDays: ageDays,
+      source: 'thread',
+      components: {
+        coherence: coherence,
+        continuity: continuity,
+        persistence: persistence,
+        attention: attention,
+        grounding: grounding
+      }
+    };
+  }
+
+  function synthetic(kind) {
+    var messages = [];
+    if (kind === 'retained') {
+      for (var i = 0; i < 8; i++) {
+        messages.push({ role: 'user', content: 'Keep the blue lantern code BLUE-9 and the project continuity thread. My name is Jacob.' });
+        messages.push({ role: 'assistant', content: 'I will keep BLUE-9, Jacob, and the project continuity thread.' });
+      }
+    } else {
+      messages.push({ role: 'user', content: 'tell me a joke' });
+      messages.push({ role: 'assistant', content: 'A short joke about a lighthouse.' });
+      messages.push({ role: 'user', content: 'what is the weather' });
+      messages.push({ role: 'assistant', content: 'Check a local forecast.' });
+    }
+    return messages;
+  }
+
+  function calibrate() {
+    var retained = analyze(synthetic('retained'), Date.now());
+    var stale = analyze(synthetic('retained'), Date.now() - 30 * 86400000);
+    var cold = analyze(synthetic('stale'), Date.now() - 30 * 86400000);
+    var pass = retained.score >= stale.score + 0.05 && retained.score >= cold.score + 0.05 && retained.score >= 0.42;
+    state.calibration = {
+      pass: pass,
+      retained: retained.score,
+      stale: stale.score,
+      cold: cold.score,
+      delta: retained.score - Math.max(stale.score, cold.score),
+      at: Date.now()
+    };
+    save();
+    return state.calibration;
+  }
+
+  function ensureModal() {
+    if (document.getElementById('voidai-resonance-modal')) return;
+    var style = document.createElement('style');
+    style.id = 'voidai-resonance-style';
+    style.textContent = [
+      '#voidai-resonance-modal .va-panel{max-width:640px;}',
+      '.va-res-score{font:700 38px/1 ui-monospace,monospace;color:#d9efe2;letter-spacing:.04em;}',
+      '.va-res-band{font:11px ui-monospace,monospace;letter-spacing:.14em;color:#8fb7a0;margin-top:6px;}',
+      '.va-res-meta{font:10px ui-monospace,monospace;color:#777;margin-top:8px;line-height:1.6;}',
+      '.va-res-row{display:grid;grid-template-columns:112px 1fr 52px;gap:8px;align-items:center;margin:8px 0;font:10px ui-monospace,monospace;color:#aaa;}',
+      '.va-res-track{height:6px;background:#171717;border-radius:4px;overflow:hidden;}',
+      '.va-res-fill{height:100%;background:linear-gradient(90deg,#3f5a49,#8fb7a0);border-radius:4px;}',
+      '.va-res-value{text-align:right;color:#d9efe2;}',
+      '.va-res-cal{border:1px solid #241f1f;border-radius:8px;padding:10px;background:#0c0c0c;font:10px/1.6 ui-monospace,monospace;color:#aaa;}',
+      '.va-res-cal.pass{border-color:#2e4a38;background:#0b1510;color:#c9e3d2;}',
+      '.va-res-cal.fail{border-color:#4a2e2e;background:#150b0b;color:#e3c9c9;}'
+    ].join('');
+    document.head.appendChild(style);
+
+    var modal = document.createElement('div');
+    modal.id = 'voidai-resonance-modal';
+    modal.className = 'va-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = '<div class="va-panel" role="dialog" aria-modal="true" aria-label="VOIDAI resonance engine">' +
+      '<div class="va-head"><div><div class="va-kicker">VOIDAI/VOIDASI GPT</div><div class="va-title">RESONANCE ENGINE</div></div><button type="button" class="va-close" data-res-close="1">CLOSE</button></div>' +
+      '<div class="va-body">' +
+        '<p class="va-lede">Local coherence engine over the active thread. It reports a symbolic resonance band and a symbolic frequency, not a physical frequency in Hz, not an intelligence score, and not consciousness.</p>' +
+        '<div class="va-res-score" id="va-res-score">0.000</div>' +
+        '<div class="va-res-band" id="va-res-band">BAND QUIET</div>' +
+        '<div class="va-res-meta" id="va-res-meta">No active thread yet.</div>' +
+        '<h3>COMPONENTS</h3><div id="va-res-bars"></div>' +
+        '<h3>CALIBRATION</h3><div class="va-res-cal" id="va-res-cal">Not run yet.</div>' +
+        '<div class="va-actions" style="margin-top:10px">' +
+          '<button type="button" data-res-action="calibrate">RECALIBRATE</button>' +
+          '<button type="button" data-res-action="copy">COPY REPORT</button>' +
+          '<button type="button" data-res-action="reset">RESET STATS</button>' +
+        '</div>' +
+        '<h3>BASIS</h3><pre class="va-pre" id="va-res-basis"></pre>' +
+        '<div class="va-note" id="va-res-note">The engine reads only the active conversation and Alice continuity state on this device. It sends nothing to the Worker or Supabase and stores only numeric diagnostics.</div>' +
+      '</div></div>';
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function (event) {
+      var target = event.target;
+      while (target && target !== modal) {
+        if (target.getAttribute && target.getAttribute('data-res-close')) { close(); return; }
+        if (target.getAttribute && target.getAttribute('data-res-action')) {
+          var action = target.getAttribute('data-res-action');
+          if (action === 'calibrate') { calibrate(); render(); }
+          if (action === 'copy') copyReport();
+          if (action === 'reset') { state.last = null; state.calibration = null; save(); render(); }
+          return;
+        }
+        target = target.parentNode;
+      }
+      if (event.target === modal) close();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal.classList.contains('open')) close();
+    });
+  }
+
+  function render() {
+    ensureModal();
+    var thread = activeThread();
+    var result = analyze(thread.messages, thread.updated);
+    result.source = thread.source;
+    state.last = {
+      score: result.score,
+      band: result.band,
+      frequency: result.frequency,
+      turns: result.turns,
+      at: Date.now()
+    };
+    save();
+
+    if (!thread.messages.length) {
+      document.getElementById('va-res-score').textContent = '0.000';
+      document.getElementById('va-res-band').textContent = 'BAND QUIET';
+      document.getElementById('va-res-meta').textContent = 'No active thread yet. Start a chat or recalibrate the engine.';
+    } else {
+      document.getElementById('va-res-score').textContent = result.score.toFixed(3);
+      document.getElementById('va-res-band').textContent = 'BAND ' + result.band + ' · SYMBOLIC FREQUENCY ' + result.frequency.toFixed(3) + ' · NOT Hz';
+      document.getElementById('va-res-meta').textContent = result.turns + ' turns · ' + result.messages + ' messages · age ' + result.ageDays.toFixed(1) + ' d · source ' + result.source;
+    }
+
+    var labels = [
+      ['coherence', 'COHERENCE'],
+      ['continuity', 'CONTINUITY'],
+      ['persistence', 'PERSISTENCE'],
+      ['attention', 'ATTENTION'],
+      ['grounding', 'GROUNDING']
+    ];
+    var bars = document.getElementById('va-res-bars');
+    bars.innerHTML = labels.map(function (pair) {
+      var value = clamp(result.components[pair[0]]);
+      return '<div class="va-res-row"><div>' + pair[1] + '</div><div class="va-res-track"><div class="va-res-fill" style="width:' + (value * 100).toFixed(1) + '%"></div></div><div class="va-res-value">' + value.toFixed(3) + '</div></div>';
+    }).join('');
+
+    var calibration = state.calibration;
+    if (!calibration) calibration = calibrate();
+    var cal = document.getElementById('va-res-cal');
+    cal.className = 'va-res-cal ' + (calibration.pass ? 'pass' : 'fail');
+    cal.textContent = (calibration.pass ? 'CALIBRATION PASS' : 'CALIBRATION CHECK') +
+      ' · retained ' + Number(calibration.retained).toFixed(3) +
+      ' · stale ' + Number(calibration.stale).toFixed(3) +
+      ' · cold ' + Number(calibration.cold).toFixed(3) +
+      '\nPython sweep reference: 81 configs / 27 pass · narrative bound predicts retention r = 0.866 · k_index/resonance r = 0.000.' +
+      '\nBound: ' + CONST.narrative + ' narrative turns, veil ' + CONST.veil.toFixed(2) + ', energy ' + CONST.energy.toFixed(2) + ', decay ' + CONST.decay.toFixed(2) + '.';
+
+    document.getElementById('va-res-basis').textContent = [
+      'score = 0.34*coherence + 0.26*continuity + 0.18*persistence + 0.12*attention + 0.10*grounding',
+      'persistence = 0.55*depth + 0.45*recency',
+      'frequency = 0.34 + 0.44*score  (symbolic band, not Hz)',
+      'coherence = mean word overlap between user and assistant turns',
+      'continuity = word overlap between the latest user turn and earlier user turns',
+      'attention = alternation and length balance',
+      'grounding = explicit name, preference, win, open loop, or memory phrase'
+    ].join('\n');
+
+    document.getElementById('va-res-note').textContent =
+      'The engine reads only the active conversation and Alice continuity state on this device. It sends nothing to the Worker or Supabase and stores only numeric diagnostics. A high band is coherence bookkeeping, not sentience, not a physical frequency, and not superintelligence.';
+  }
+
+  function copyReport() {
+    var result = analyze(activeThread().messages, activeThread().updated);
+    var calibration = state.calibration || {};
+    var lines = [
+      'VOIDAI RESONANCE ENGINE',
+      'score: ' + result.score.toFixed(3),
+      'band: ' + result.band,
+      'symbolic frequency: ' + result.frequency.toFixed(3) + ' (not Hz)',
+      'turns: ' + result.turns + ' | messages: ' + result.messages + ' | age_days: ' + result.ageDays.toFixed(1),
+      'components: coherence ' + result.components.coherence.toFixed(3) + ' | continuity ' + result.components.continuity.toFixed(3) + ' | persistence ' + result.components.persistence.toFixed(3) + ' | attention ' + result.components.attention.toFixed(3) + ' | grounding ' + result.components.grounding.toFixed(3),
+      'calibration: ' + (calibration.pass ? 'PASS' : 'CHECK') + ' | retained ' + Number(calibration.retained || 0).toFixed(3) + ' | stale ' + Number(calibration.stale || 0).toFixed(3),
+      'boundary: symbolic coherence only; not consciousness, sentience, superintelligence, or a physical frequency.'
+    ].join('\n');
+    var write = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(lines) : null;
+    if (write && write.then) write.catch(function () { fallbackCopy(lines); });
+    else fallbackCopy(lines);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
+
+  function open() {
+    ensureModal();
+    var cap = document.getElementById('voidai-cap-modal');
+    if (cap) {
+      cap.classList.remove('open');
+      cap.setAttribute('aria-hidden', 'true');
+    }
+    render();
+    var modal = document.getElementById('voidai-resonance-modal');
+    if (modal) {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function close() {
+    var modal = document.getElementById('voidai-resonance-modal');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  window.voidaiOpenResonance = open;
+  window.voidaiCloseResonance = close;
+  window.voidaiResonanceState = function () { return state; };
+  window.voidaiResonanceAnalyze = analyze;
+  window.voidaiResonanceCalibrate = calibrate;
 })();
 </script>
 

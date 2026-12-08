@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.8.46 — symbolic calibration and memory recall
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai calibrate`, `python-src/voidai/calibration.py`, and `scripts/calibrate_kpi.py`; the full sweep runs 81 combinations of veil, energy, decay, and continuity narrative bound.
+- The sweep measures retention after 14 distractors, freshness after an update, prompt size, voxel entropy, and the verifier boundary. 27 configurations pass.
+- Raises `continuity.MAX_NARRATIVE` from 12 to 16; the previous bound fails retention, the new bound passes. `VEIL_THRESHOLD`, `ENERGY_THRESHOLD`, and `TEMPORAL_DECAY` stay unchanged because the sweep found no outcome difference across the tested values.
+- `continuity.context()` now recalls matching narrative entries and prefers the newest memory when two entries carry conflicting code tokens.
+- `resonance` and `k_index` had zero correlation with retention and freshness; the narrative bound predicted retention (r = 0.866). This is instrumentation, not an unlock. No consciousness, sentience, or superintelligence claim is made.
+- The shared Android/iOS UI now has a `RESONANCE` toolbar and `/resonance` engine. It scores coherence, continuity, persistence, attention, and grounding locally and shows a symbolic frequency band; the band is not Hz, and nothing is sent to the Worker or Supabase.
+- Keeps the VOIDAI/VOIDASI GPT identity. No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.46 (versionCode/CURRENT_PROJECT_VERSION 74). Python SDK moves to 0.7.10.
+
+---
+
 ## v1.8.45 — symbolic resonance and verifier
 
 Published: 2026-12-06

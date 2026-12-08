@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from typing import Any
 
 from . import config, consciousness, nora, phb, thresholds
 
 ENGINE_VERSION = "0.1"
-MAX_NARRATIVE = 12
+MAX_NARRATIVE = 16
 MAX_VOXELS = 8
 
 DISCLOSURE = (
@@ -35,6 +36,15 @@ CONTEXT_WORDS = (
     "continuity",
     "what do you know about me",
     "what have we",
+    "what is my",
+    "what was my",
+    "what's my",
+    "what did i",
+    "do you remember",
+    "did i tell",
+    "we discussed",
+    "i told you",
+    "i said",
 )
 
 
@@ -278,6 +288,53 @@ def tick(user: str | None = None, text: str = "", reply: str = "", mode: str = "
     )
 
 
+def _query_terms(text):
+    return {
+        term for term in re.findall(r"[a-z0-9][a-z0-9_-]{2,}", str(text or "").lower())
+        if term not in {
+            "the", "and", "for", "you", "your", "what", "when", "where", "which",
+            "who", "why", "how", "about", "remember", "recall", "memory", "tell",
+            "with", "from", "this", "that", "have", "does", "did", "was", "were",
+            "are", "can", "could", "would", "should", "please", "keep", "thread",
+        }
+    }
+
+
+_CODE_RE = re.compile(r"\b[A-Za-z]{2,}-\d+\b")
+
+
+def _conflicting(left, right):
+    left_codes = set(_CODE_RE.findall(left))
+    right_codes = set(_CODE_RE.findall(right))
+    return bool(left_codes and right_codes and left_codes != right_codes)
+
+
+def _recall(state, text, limit=2):
+    terms = _query_terms(text)
+    if not terms:
+        return []
+    hits = []
+    seen = []
+    for item in reversed(state.get("narrative") or []):
+        value = str(item.get("text") or "").strip()
+        if not value:
+            continue
+        words = set(re.findall(r"[a-z0-9][a-z0-9_-]{2,}", value.lower()))
+        if not (terms & words):
+            continue
+        if any(
+            _conflicting(value, prior_value)
+            or len(words & prior_words) / max(1, len(words | prior_words)) >= 0.4
+            for prior_value, prior_words in seen
+        ):
+            continue
+        hits.append(value[:180])
+        seen.append((value, words))
+        if len(hits) >= limit:
+            break
+    return hits
+
+
 def context(user: str | None = None, text: str = "") -> str:
     """Return a bounded prompt block only when the turn asks about continuity."""
     lowered = str(text or "").lower()
@@ -312,6 +369,8 @@ def context(user: str | None = None, text: str = "") -> str:
     preferences = nora_state.get("preferences") or []
     if preferences:
         lines.append("- preferences: %s" % "; ".join(preferences[:3]))
+    for item in _recall(state, text):
+        lines.append("- recall: %s" % item)
     if state["narrative"]:
         lines.append("- last thread: %s" % state["narrative"][-1].get("text", ""))
     lines.append(DISCLOSURE)

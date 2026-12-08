@@ -18,6 +18,8 @@ VOIDAI has five runtime surfaces:
     PYTHONPATH=python-src python3 -m voidai --print-system
     PYTHONPATH=python-src python3 -m voidai resonance
     PYTHONPATH=python-src python3 -m voidai verify "reply text"
+    PYTHONPATH=python-src python3 -m voidai calibrate
+    python3 scripts/calibrate_kpi.py --quick
     python3 scripts/eval_resonance.py
 
     # Desktop client
@@ -96,9 +98,9 @@ VOIDAI has five runtime surfaces:
 ## Astra layer (web UI)
 
 - `index.html` appends a self-contained Astra script after the main app IIFE. It
-  adds the toolbar (`BUILDER/SIM / IMAGES / CAM / MIC / LISTEN / READ / SPEAK /
-  TOOLS`), mode selector, capability sheet, live camera modal, screen capture,
-  SpeechRecognition dictation, and TTS.
+  adds the toolbar (`QUANTUM / RESONANCE / BUILDER/SIM / IMAGES / CAM / MIC /
+  LISTEN / READ / SPEAK / TOOLS`), mode selector, capability sheet, live camera
+  modal, screen capture, SpeechRecognition dictation, and TTS.
 - Live frame capture draws the current video frame to a canvas and sends a
   downscaled JPEG through the existing `voidaiSendImage` -> `/vision` bridge.
 - Keep the camera fallback: if `getUserMedia` is unavailable or denied, the
@@ -161,6 +163,10 @@ VOIDAI has five runtime surfaces:
   `VoidBot`; `tick()` runs the local turn pipeline for the CLI and SDK.
 - `context()` is gated on continuity words and capped at 1,200 characters so the
   Worker 204/413 guard stays intact. Do not inject it on every turn.
+- The state keeps the last sixteen narrative entries. `context()` recalls
+  matching entries and prefers the newest memory when two entries carry
+  conflicting code tokens. This is the calibrated retention path; do not remove
+  it without re-running `voidai calibrate`.
 - It is not consciousness, sentience, feelings, or superintelligence. Humans use
   essentially all of the brain; the "10%" figure is a myth. Keep that boundary
   in `DISCLOSURE`, `detail()`, CLI, and docs.
@@ -181,6 +187,40 @@ VOIDAI has five runtime surfaces:
   failed expectation. Keep it network-free.
 - Resonance and verification are not consciousness or superintelligence. Keep
   the non-claims in docs and CLI output.
+
+## Symbolic calibration
+
+- `python-src/voidai/calibration.py` sweeps veil, energy, decay, and
+  `continuity.MAX_NARRATIVE` against retention and freshness outcomes.
+  `scripts/calibrate_kpi.py` and `voidai calibrate` expose the same report.
+- Full sweep: 81 configurations, 27 pass. The previous narrative bound of 12
+  fails retention after 14 distractors; 16 passes. `VEIL_THRESHOLD`,
+  `ENERGY_THRESHOLD`, and `TEMPORAL_DECAY` stay unchanged because the sweep found
+  no outcome difference across the tested values.
+- `resonance` and `k_index` had zero correlation with retention and freshness.
+  The narrative bound predicted retention (r = 0.866). Do not describe
+  `k_index` as a capability or unlock metric.
+- Keep the sweep local, temporary-home, and constant-restoring. It must not
+  write to a real user home or call the network.
+- Calibration is instrumentation. It does not claim consciousness, sentience,
+  superintelligence, or an unlocked capability.
+
+## Resonance engine (shared UI)
+
+- The shared `index.html` adds a `RESONANCE` toolbar button, a capabilities
+  action, and `/resonance`, `/resonate`, and `/frequency` commands.
+- The engine scores coherence, continuity, persistence, attention, and grounding
+  over the active thread and exposes a symbolic frequency band. The band is not
+  a physical frequency in Hz and must stay labeled as symbolic.
+- Constants mirror the Python defaults: veil `0.58`, energy `0.34`, decay
+  `0.82`, narrative bound `16`.
+- State is numeric only under localStorage `voidai_resonance_v1`; never store
+  message text, provider keys, gate keys, Supabase tokens, or credentials.
+- The engine reads the active conversation and Alice continuity state locally.
+  It sends nothing to the Worker or Supabase and must not gain a network path.
+- Keep the boundary: resonance is coherence bookkeeping, not consciousness,
+  sentience, superintelligence, or an intelligence score. The mobile panel,
+  CLI, and docs must say so.
 
 ## Supabase memory schema compatibility
 

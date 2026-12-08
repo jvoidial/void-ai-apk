@@ -40,6 +40,10 @@ UI_MARKERS = (
     b"SHARE / EXPORT CHAT",
     b"voidaiOpenQuantum",
     b"quantum-modal",
+    b"voidaiOpenResonance",
+    b"voidai_resonance_v1",
+    b"RESONANCE ENGINE",
+    b"SYMBOLIC FREQUENCY",
     b"ML-DSA-65",
 )
 

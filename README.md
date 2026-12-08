@@ -6,15 +6,15 @@ Android app, unsigned iOS clone, desktop tray client, and VOIDAI BOT terminal CL
 
 ## Download
 
-- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.41-release.apk`
-- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.41-unsigned.ipa`
-- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.41-release.apk`, package `com.voidai.bot`
-- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.41-unsigned.ipa`, bundle `com.voidai.bot`
+- **VOIDAI APK** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.46-release.apk`
+- **VOIDAI iOS IPA (unsigned)** — [latest release](https://github.com/jvoidial/void-ai-apk/releases/latest), download `VOID-AI-Odyssey-1.8.46-unsigned.ipa`
+- **VOIDAI BOT APK (separate package)** — download `VOID-AI-BOT-1.8.46-release.apk`, package `com.voidai.bot`
+- **VOIDAI BOT iOS IPA (unsigned, separate package)** — download `VOID-AI-BOT-1.8.46-unsigned.ipa`, bundle `com.voidai.bot`
 - **VOIDAI Desktop (Windows/Linux/macOS)** — tray client archives attached to this release
 - **VOIDAI BOT Desktop (Windows/Linux/macOS, separate package)** — `VOIDAI-BOT-Desktop-*` archives attached to this release
 - **VOIDAI BOT CLI** — install from source with `pip install -e .`, then run `voidai-bot` or `voidai bot`; see [docs/BOT.md](docs/BOT.md)
 - **Build artifacts** — [Build APK](https://github.com/jvoidial/void-ai-apk/actions/workflows/build.yml), [iOS IPA](https://github.com/jvoidial/void-ai-apk/actions/workflows/ios-unsigned.yml), and [Desktop](https://github.com/jvoidial/void-ai-apk/actions/workflows/desktop.yml) workflows
-- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.41/VOID-AI-Odyssey-1.8.41-source.zip)
+- **Source** — [Download ZIP](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.46/VOID-AI-Odyssey-1.8.46-source.zip)
 
 The Android APKs are signed with the project release key and install with
 `adb install` or a normal sideload. The iOS IPAs remain unsigned and need
@@ -234,7 +234,7 @@ Linux needs `python3-tk` plus the X11 libraries listed in
 [desktop/README.md](desktop/README.md). macOS uses the system Tk and PyObjC;
 the unsigned/ad-hoc build may need Accessibility permission for the global
 hotkey. The desktop executable is built by
-`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.41); it does not replace the
+`scripts/build_desktop.py` and attached to the [desktop release](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.46); it does not replace the
 APK or IPA.
 
 ## iOS unsigned IPA
@@ -269,7 +269,9 @@ See [docs/SCIENCE.md](docs/SCIENCE.md) for the boundaries and full examples.
 - **Scenario geometry** — a probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread; not physical geometry: `voidai chronovisor geometry "Will ...?"`.
 - **Continuity engine 0.1** — composed symbolic state across PHB, workspace, thresholds, and Nora; not consciousness or superintelligence: `voidai continuity`.
 - **Symbolic resonance 0.1** — bounded coherence diagnostic over PHB, attention, thresholds, and continuity; not consciousness: `voidai resonance`.
+- **Resonance engine (mobile)** — RESONANCE toolbar and `/resonance` in the shared Android/iOS UI; local symbolic coherence band over the active thread, not Hz and not consciousness.
 - **Verifier 0.1** — deterministic reply checks and an optional one-shot GPT retry: `voidai verify "reply"`.
+- **Symbolic calibration** — sweeps veil, energy, decay, and narrative bound against retention and freshness outcomes: `voidai calibrate`; see [docs/CALIBRATION.md](docs/CALIBRATION.md).
 - **Telemetry and layers** — bounded local metrics and a symbolic hidden-layer inspector: `voidai telemetry`, `voidai layers`.
 - **Understanding** — domain, intent, entities, assumptions, and a tool plan: `voidai understand "calculate force ..."`.
 - **Code** — outline, lint, scaffolds, traceback summaries, JSON, and regex; no execution: `voidai code outline --file path`.

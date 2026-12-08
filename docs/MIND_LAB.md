@@ -135,6 +135,8 @@ voidai resonance
 voidai resonance detail
 voidai verify "reply text"
 voidai verify "answer" --mode research
+voidai calibrate
+voidai calibrate --json
 ```
 
 Resonance combines layer coherence, narrative consistency, attention,
@@ -146,6 +148,20 @@ chat and BOT.
 
 The evaluation harness is `python3 scripts/eval_resonance.py`. It is
 deterministic and network-free.
+
+`voidai calibrate` sweeps `VEIL_THRESHOLD`, `ENERGY_THRESHOLD`,
+`TEMPORAL_DECAY`, and `continuity.MAX_NARRATIVE` against retention and
+freshness outcomes. The full sweep raised the continuity narrative bound from
+12 to 16 and left the other three defaults unchanged. Resonance and `k_index`
+had no predictive correlation with those outcomes in the sweep; the narrative
+bound did. See [CALIBRATION.md](CALIBRATION.md).
+
+The shared Android/iOS UI also has a local `RESONANCE` toolbar and `/resonance`
+command. It scores coherence, continuity, persistence, attention, and grounding
+over the active thread, shows a symbolic frequency band, and stores only numeric
+diagnostics under `voidai_resonance_v1`. The band is not a physical frequency in
+Hz. It sends nothing to the Worker or Supabase and does not change the PHB
+persona or the 11 modes.
 
 Resonance is a coherence diagnostic, not an intelligence score, and the
 verifier is a guardrail, not a truth oracle.

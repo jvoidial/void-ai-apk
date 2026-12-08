@@ -106,6 +106,33 @@ This is the honest ladder, not a claim that the last step is reachable:
 A higher resonance score does **not** move the ladder. Only measured capability
 gains do.
 
+## Calibration result
+
+`voidai calibrate` sweeps 81 combinations of veil, energy, decay, and the
+continuity narrative bound. It measures retention after 14 distractors,
+freshness after an update, prompt size, voxel entropy, and the verifier boundary.
+
+The full sweep changed one default:
+
+- `continuity.MAX_NARRATIVE` moves from 12 to 16.
+- `VEIL_THRESHOLD`, `ENERGY_THRESHOLD`, and `TEMPORAL_DECAY` stay unchanged
+  because the sweep found no outcome difference across their tested values.
+- Continuity recall now surfaces relevant narrative lines and prefers the
+  newest memory when two entries carry conflicting codes.
+
+The important negative result: `resonance` and `k_index` had zero correlation
+with retention and freshness in this sweep. The narrative bound predicted
+retention (r = 0.866). That is why the symbolic state is instrumentation, not an
+unlock switch.
+
+See [CALIBRATION.md](CALIBRATION.md) for the method and result table.
+
+The shared Android/iOS UI adds a local `RESONANCE` toolbar and `/resonance`
+command. It scores the active thread and shows a symbolic frequency band. That
+band is a normalized diagnostic value, not a physical frequency in Hz. It reads
+only local conversation and Alice continuity state, stores numeric diagnostics,
+and sends nothing to the Worker or Supabase.
+
 ## What would count as progress
 
 - Higher task success on a fixed held-out set.

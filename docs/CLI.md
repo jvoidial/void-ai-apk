@@ -197,7 +197,7 @@ voidai pqc status
 voidai pqc keygen --out .keys
 voidai pqc sign release-manifest.json --key .keys/ml-dsa-65-private.pem
 voidai pqc verify release-manifest.json --sig FILE --pub .keys/ml-dsa-65-public.pem
-voidai pqc manifest dist/* --root dist --version 1.8.41 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
+voidai pqc manifest dist/* --root dist --version 1.8.46 --out release-manifest.json --sign --key .keys/ml-dsa-65-private.pem
 ```
 
 `quantum` is local and dependency-free. `pqc` needs the optional `pqc` extra.
@@ -288,6 +288,8 @@ voidai resonance
 voidai resonance detail
 voidai verify "reply text"
 voidai verify "answer" --mode research
+voidai calibrate
+voidai calibrate --json
 ```
 
 The prediction ledger stores forecasts under
