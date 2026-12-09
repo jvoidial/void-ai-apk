@@ -1538,6 +1538,7 @@ window.voidaiToggleSidebar = function() {
         '- `/sim` — Canvas N-D workbench',
         '- `/webgl` or `/three` — sandboxed Three.js lab',
         '- `/sync` — refresh the PHB six-layer state',
+        '- `/zero` or `/align` — zero point alignment for modes and local symbolic state',
         '- `/vortex` or `/godcode` — symbolic PHB God-Code Vortex packet',
         '- `/recap` — one-line recap',
         '',
@@ -1550,6 +1551,18 @@ window.voidaiToggleSidebar = function() {
       saveMemory();
       if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
       status('ready');
+      return;
+    }
+
+    var zeroCmd = text.match(/^[@\/](zero|zero-point|zeropoint|align)\b/i);
+    if (zeroCmd) {
+      if (typeof window.voidaiZeroPoint === 'function') {
+        window.voidaiZeroPoint();
+      } else {
+        var zeroUnavailable = 'Zero point alignment is not ready yet.';
+        addMsg('assistant', zeroUnavailable);
+        recordTurn(historyText, zeroUnavailable);
+      }
       return;
     }
 
@@ -3880,7 +3893,7 @@ window.voidaiToggleSidebar = function() {
           '<div class="qm-view" data-qm-view="mind">' +
             '<p class="qm-note">A five-axis symbolic self-model adapted from the PHB AI OS mind-state experiments. It is a planning metaphor, not neuroscience or a diagnosis.</p>' +
             '<div id="qm-mind-axes"></div>' +
-            '<div class="qm-row"><input id="qm-mind-goal" class="qm-input" placeholder="one concrete goal" style="flex:1;min-width:220px" /><button id="qm-mind-save" class="qm-btn primary" type="button">SAVE GOAL</button><button id="qm-mind-sync" class="qm-btn" type="button">SYNC TO TARGET</button><button id="qm-mind-reset" class="qm-btn danger" type="button">RESET</button></div>' +
+            '<div class="qm-row"><input id="qm-mind-goal" class="qm-input" placeholder="one concrete goal" style="flex:1;min-width:220px" /><button id="qm-mind-save" class="qm-btn primary" type="button">SAVE GOAL</button><button id="qm-mind-sync" class="qm-btn" type="button">SYNC TO TARGET</button><button id="qm-mind-zero" class="qm-btn" type="button">ZERO POINT</button><button id="qm-mind-reset" class="qm-btn danger" type="button">RESET</button></div>' +
             '<div id="qm-mind-out" class="qm-out"></div>' +
           '</div>' +
           '<div class="qm-view" data-qm-view="security">' +
@@ -3904,6 +3917,7 @@ window.voidaiToggleSidebar = function() {
     qm('qm-qkd-run').addEventListener('click', runQkdFromForm);
     qm('qm-mind-save').addEventListener('click', saveMindGoal);
     qm('qm-mind-sync').addEventListener('click', syncMind);
+    qm('qm-mind-zero').addEventListener('click', zeroMind);
     qm('qm-mind-reset').addEventListener('click', resetMind);
     qm('qm-security-run').addEventListener('click', renderSecurity);
     qm('qm-security-copy').addEventListener('click', copyAuditCommand);
@@ -4065,10 +4079,18 @@ window.voidaiToggleSidebar = function() {
     saveMind(data);
     renderMind();
   }
+  function zeroMind() {
+    var data = loadMind();
+    AXES.forEach(function(axis) { data.axes[axis] = TARGET[axis]; });
+    saveMind(data);
+    renderMind();
+    return mindSummary();
+  }
   function resetMind() {
     saveMind({ axes: Object.assign({}, DEFAULTS), goal: '' });
     renderMind();
   }
+  window.voidaiMindZeroPoint = zeroMind;
   function securityReport() {
     return {
       generated_at: new Date().toISOString(),
@@ -4897,6 +4919,15 @@ window.voidaiToggleSidebar = function() {
     return openSim(input || '');
   };
   window.voidaiCloseSim = closeSim;
+  window.voidaiSimZeroPoint = function() {
+    S.rotX = 0;
+    S.rotY = 0;
+    S.zoom = 1;
+    S.paused = false;
+    S.t = 0;
+    resetCaches();
+    syncUI();
+  };
 
   bind();
   S.stars = makeStars();
@@ -6677,7 +6708,10 @@ voidaiReassertSidebar();
     state.mode = found.id;
     persistMode();
     var chip = document.getElementById('voidai-mode-chip');
-    if (chip) chip.value = found.id;
+    if (chip) {
+      if (chip.tagName === 'SELECT') chip.value = found.id;
+      else chip.textContent = found.label;
+    }
     var buttons = document.querySelectorAll('[data-va-mode]');
     for (var j = 0; j < buttons.length; j++) {
       buttons[j].className = buttons[j].getAttribute('data-va-mode') === found.id ? 'va-mode-btn active' : 'va-mode-btn';
@@ -6693,6 +6727,27 @@ voidaiReassertSidebar();
     return true;
   }
   window.voidaiSetMode = setMode;
+
+  function zeroPointAlign() {
+    setMode('fast', false);
+    if (typeof window.voidaiMindZeroPoint === 'function') {
+      try { window.voidaiMindZeroPoint(); } catch (e) {}
+    }
+    try { localStorage.removeItem('voidai_resonance_v1'); } catch (e) {}
+    if (typeof window.voidaiSimZeroPoint === 'function') {
+      try { window.voidaiSimZeroPoint(); } catch (e) {}
+    }
+    var grid = document.getElementById('va-modes');
+    if (grid) grid.scrollLeft = 0;
+    var text = '**Zero point alignment**\nMode set to FAST. Local PHB mind axes aligned to target, resonance stats cleared, and any open simulation aligned to its zero view. Worker memory, Supabase data, and conversation history were not changed.';
+    addMsg('assistant', text);
+    if (app.history) app.history.push({ role: 'assistant', content: text });
+    if (app.saveMemory) app.saveMemory();
+    if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+    setStatus('zero point');
+    return text;
+  }
+  window.voidaiZeroPoint = zeroPointAlign;
 
   function updateBotUi(announce) {
     var btn = document.querySelector('[data-va-tool="bot"]');
@@ -6729,12 +6784,6 @@ voidaiReassertSidebar();
     return setBot(!state.bot, true);
   }
   window.voidaiSetBot = setBot;
-
-  function modeOptionsHtml() {
-    return MODES.map(function (m) {
-      return '<option value="' + m.id + '">' + m.label + '</option>';
-    }).join('');
-  }
 
   function modeButtonsHtml() {
     return MODES.map(function (m) {
@@ -6946,7 +6995,7 @@ voidaiReassertSidebar();
 
     var tools = document.createElement('div');
     tools.id = 'voidai-astra-tools';
-    tools.innerHTML = '<select id="voidai-mode-chip" aria-label="Reasoning mode">' + modeOptionsHtml() + '</select>' +
+    tools.innerHTML = '<button type="button" id="voidai-mode-chip" aria-haspopup="dialog" title="Choose one of 11 reasoning modes">' + modeInfo(state.mode).label + '</button>' +
       '<button type="button" data-va-tool="nora" class="nora" title="Alice continuity assistant">ALICE</button>' +
       '<button type="button" data-va-tool="bot" aria-pressed="false" title="VOIDAI BOT: chat, research, images, vision, voice">VOIDAI BOT</button>' +
       '<button type="button" data-va-tool="botops" title="Multi-teammate roster, tasks, routines, skills, and approvals">BOT OPS</button>' +
@@ -6976,6 +7025,7 @@ voidaiReassertSidebar();
       '<div class="va-body">' +
         '<p class="va-lede">Quantum Lab for local statevector circuits, BB84 QKD, QAOA Max-Cut, PHB mind state, and an honest post-quantum posture; Builder/Simulator tab for code, live preview, object physics, and 3D/4D/5D scenes; separate Image and Protein Studio tabs; BOT OPS for teammates, tasks, routines, skills, and approvals; gallery photo vision and two-way voice; 11 reasoning modes; PHB Human Agent v2 with Alice continuity persona and optional voice input; persistent memory; and every Worker tool. Protein Studio uses model reasoning and local WebGL only, not a specialized biology model. Provider keys stay server-side; this panel never displays a secret.</p>' +
         '<h3>REASONING MODES (11)</h3><div class="va-grid" id="va-modes">' + modeButtonsHtml() + '</div>' +
+        '<div class="va-actions" style="margin-top:8px"><button type="button" data-va-action="zero-point" title="Select FAST and align local symbolic state to the zero point">ZERO POINT</button></div>' +
         '<h3>AI VOICE</h3><div class="va-actions">' +
           '<select id="va-voice-select" class="va-select" aria-label="AI voice"><option value="">System default</option></select>' +
           '<select id="va-voice-rate" class="va-select" aria-label="Voice speed">' +
@@ -7036,8 +7086,11 @@ voidaiReassertSidebar();
 
     var chip = document.getElementById('voidai-mode-chip');
     if (chip) {
-      chip.value = state.mode;
-      chip.addEventListener('change', function () { setMode(chip.value, true); });
+      chip.textContent = modeInfo(state.mode).label;
+      chip.addEventListener('click', function (event) {
+        event.preventDefault();
+        openModes();
+      });
     }
     populateVoiceSelects();
     if (window.speechSynthesis) {
@@ -7125,6 +7178,18 @@ voidaiReassertSidebar();
     modal.setAttribute('aria-hidden', 'true');
   }
 
+  function openModes() {
+    openCap();
+    setTimeout(function () {
+      var grid = document.getElementById('va-modes');
+      if (!grid) return;
+      if (grid.scrollIntoView) grid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      grid.scrollLeft = 0;
+      var first = grid.querySelector('.va-mode-btn');
+      if (first && first.focus) first.focus();
+    }, 100);
+  }
+
   function runTool(name) {
     if (name === 'nora') {
       openCap();
@@ -7177,6 +7242,7 @@ voidaiReassertSidebar();
     if (name === 'fullpower') return toggleFullPower();
     if (name === 'save-stt') return saveSttUrl();
     if (name === 'capabilities') { state.capsLoaded = false; return loadCapabilities(); }
+    if (name === 'zero-point') return zeroPointAlign();
   }
 
   function toggleAutoSpeak(force) {
