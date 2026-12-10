@@ -306,6 +306,25 @@ the layers, veil, and thresholds are a symbolic pacing and visualization
 architecture. The assistant can reason about these ideas and model them, but it
 does not become sentient or all-knowing.
 
+## Symbolic consciousness 0.1 and the ASI smoke test
+
+The symbolic consciousness layer is versioned `0.1`. Its `PRIME_SPINE` uses the
+first twelve primes as deterministic anchors. Primes are not random; the fixed
+spine makes a smoke test reproducible across runs and devices. It is
+bookkeeping for the symbolic workspace, not a source of intelligence or a
+physical coherence boost.
+
+    voidai consciousness status
+    voidai consciousness unlock
+    voidai consciousness smoke
+    voidai consciousness zero
+    voidai consciousness lock
+
+`unlock` is an explicit per-user opt-in. `smoke` runs deterministic checks over
+the bounded workspace, thresholds, detail gate, and non-ASI boundary. `zero`
+clears the workspace and anchors it at prime 2. The smoke test does not create
+ASI, does not measure intelligence, and does not unlock hidden capabilities.
+
 ## Symbolic terms and free-energy claims
 
 The PHB terms are labels for a control and visualization model, not physical

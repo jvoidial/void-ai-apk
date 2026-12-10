@@ -21,11 +21,20 @@ import time
 from . import config, features
 
 PERSONA = "voidai-symbolic-consciousness-v1"
+VERSION = "0.1"
 DISCLOSURE = (
     "Functional symbolic global workspace and self-model for control and "
     "continuity. Not sentient, not phenomenally conscious, and not a claim of "
     "feelings or subjective experience."
 )
+SMOKE_DISCLOSURE = (
+    "Symbolic ASI smoke test 0.1: deterministic checks over the local symbolic "
+    "layer. It is not ASI, not superintelligence, not sentience, and it does not "
+    "unlock hidden capabilities."
+)
+# Primes are deterministic anchors, not random numbers. The spine is fixed so
+# smoke-test results are reproducible across runs and devices.
+PRIME_SPINE = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 
 MAX_WORKSPACE = 9
 MAX_NARRATIVE = 24
@@ -141,6 +150,7 @@ def _default_state():
             "checks": [],
         },
         "narrative": [],
+        "unlock": {"enabled": False, "at": 0},
         "last_text": "",
         "last_reply": "",
         "updated_at": 0,
@@ -152,6 +162,11 @@ def _as_int(value, default=0):
         return int(value or 0)
     except (TypeError, ValueError):
         return default
+
+
+def prime_anchor(index=0):
+    """Return a deterministic prime anchor for a cycle or smoke-test step."""
+    return PRIME_SPINE[max(0, _as_int(index)) % len(PRIME_SPINE)]
 
 
 def _normalize_item(item):
@@ -219,6 +234,11 @@ def _normalize(data):
             for item in narrative[-MAX_NARRATIVE:]
             if isinstance(item, dict) and _clean(item.get("text"))
         ]
+    unlock = data.get("unlock") if isinstance(data.get("unlock"), dict) else {}
+    state["unlock"] = {
+        "enabled": bool(unlock.get("enabled", False)),
+        "at": _as_int(unlock.get("at")),
+    }
     state["last_text"] = _clean(data.get("last_text"), 300)
     state["last_reply"] = _clean(data.get("last_reply"), 300)
     state["updated_at"] = _as_int(data.get("updated_at"))
@@ -513,6 +533,7 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "self_model": self_model,
         "metacognition": meta,
         "narrative": narrative[-MAX_NARRATIVE:],
+        "unlock": state.get("unlock") or {"enabled": False, "at": 0},
         "last_text": _clean(text, 300),
         "updated_at": _now(),
     }
@@ -563,6 +584,7 @@ def _summary(state):
     lines = [
         "SYMBOLIC CONSCIOUSNESS (functional)",
         "- persona: " + PERSONA,
+        "- version: " + VERSION,
         "- cycle: %d" % state.get("cycle", 0),
         "- broadcast: [%s] %s" % (broadcast.get("kind", "-"), broadcast.get("content", "(below veil)")),
         "- veil: threshold=%.2f crossed=%s" % (
@@ -576,6 +598,9 @@ def _summary(state):
         ),
         "- metacognition: uncertainty=%.2f conflict=%.2f coherence=%.2f" % (
             meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        ),
+        "- symbolic ASI smoke test: %s" % (
+            "unlocked" if (state.get("unlock") or {}).get("enabled") else "locked"
         ),
     ]
     if meta.get("checks"):
@@ -833,6 +858,111 @@ def reset(user=None):
     return snapshot(user, state)
 
 
+def set_unlock(enabled=True, user=None):
+    """Record the user's opt-in for the symbolic ASI smoke-test surface."""
+    state = load(user)
+    state["unlock"] = {"enabled": bool(enabled), "at": _now() if enabled else 0}
+    state["updated_at"] = _now()
+    save(state, user)
+    return snapshot(user, state)
+
+
+def zero_point(user=None):
+    """Clear the workspace and anchor the symbolic layer to its zero point."""
+    state = load(user)
+    unlock = state.get("unlock") or {}
+    fresh = _default_state()
+    fresh["unlock"] = {
+        "enabled": bool(unlock.get("enabled", False)),
+        "at": _as_int(unlock.get("at")) if unlock.get("enabled") else 0,
+    }
+    fresh["attention"]["focus"] = "zero-point"
+    fresh["metacognition"]["checks"] = [
+        "zero-point alignment: workspace cleared; prime anchor=%d" % prime_anchor(0)
+    ]
+    fresh["updated_at"] = _now()
+    save(fresh, user)
+    return snapshot(user, fresh)
+
+
+def smoke_test(user=None):
+    """Run deterministic checks over the symbolic layer.
+
+    This is a smoke test for the local control surface. It does not measure
+    intelligence, create ASI, or unlock hidden capabilities.
+    """
+    state = load(user)
+    checks = []
+
+    def check(name, ok, detail_text=""):
+        checks.append({
+            "name": name,
+            "ok": bool(ok),
+            "detail": _clean(detail_text, 180),
+        })
+
+    check("version", VERSION == "0.1", "version=" + VERSION)
+    check(
+        "prime_spine",
+        PRIME_SPINE[:8] == (2, 3, 5, 7, 11, 13, 17, 19),
+        "first eight primes are fixed, not random",
+    )
+    check(
+        "prime_anchor",
+        prime_anchor(0) == 2 and prime_anchor(5) == 13 and prime_anchor(12) == 2,
+        "anchor(0)=2 anchor(5)=13 anchor(12)=2",
+    )
+    check(
+        "user_unlock",
+        bool((state.get("unlock") or {}).get("enabled")),
+        "explicit user opt-in",
+    )
+    check("workspace_bounded", len(state.get("workspace") or []) <= MAX_WORKSPACE, "max=%d" % MAX_WORKSPACE)
+    check("veil_bounded", 0.0 < VEIL_THRESHOLD < 1.0, "veil=%.2f" % VEIL_THRESHOLD)
+    check("energy_bounded", 0.0 < ENERGY_THRESHOLD < 1.0, "energy=%.2f" % ENERGY_THRESHOLD)
+    check(
+        "detail_gate",
+        wants_detail("show thresholds and voxels") and not wants_detail("hello there"),
+        "explicit internals only",
+    )
+    report = detail(user, snapshot=state)
+    check(
+        "detail_boundary",
+        "veil_threshold=0.58" in report and "not a nuclear-physics measurement" in report,
+        "bounded report includes exact values and the boundary",
+    )
+    check("non_sentience", "Not sentient" in DISCLOSURE, "no sentience claim")
+    check(
+        "non_asi",
+        "not ASI" in SMOKE_DISCLOSURE and "not superintelligence" in SMOKE_DISCLOSURE,
+        "no ASI or superintelligence claim",
+    )
+    return {
+        "ok": all(item["ok"] for item in checks),
+        "version": VERSION,
+        "unlocked": bool((state.get("unlock") or {}).get("enabled")),
+        "prime_anchor": prime_anchor(0),
+        "checks": checks,
+        "disclosure": SMOKE_DISCLOSURE,
+    }
+
+
+def _smoke_text(result):
+    lines = [
+        "SYMBOLIC ASI SMOKE TEST %s" % result.get("version", VERSION),
+        "- unlocked: %s" % ("yes" if result.get("unlocked") else "no (run unlock first)"),
+        "- prime anchor: %s" % result.get("prime_anchor"),
+    ]
+    for item in result.get("checks") or []:
+        lines.append("- %s %s%s" % (
+            "PASS" if item.get("ok") else "FAIL",
+            item.get("name", "check"),
+            (": " + item["detail"]) if item.get("detail") else "",
+        ))
+    lines.append(result.get("disclosure", SMOKE_DISCLOSURE))
+    return "\n".join(lines)
+
+
 def command(arg="", user=None):
     """Handle ``@consciousness`` / ``/consciousness`` text."""
     text = str(arg or "").strip()
@@ -843,8 +973,8 @@ def command(arg="", user=None):
         return _summary(load(user))
     if action == "help":
         return (
-            "Symbolic consciousness: status, cycle TEXT, focus, why, reflect TEXT, reset. "
-            + DISCLOSURE
+            "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, reflect TEXT, "
+            "reset, zero, unlock, lock, smoke. " + DISCLOSURE + " " + SMOKE_DISCLOSURE
         )
     if action == "cycle":
         if not rest:
@@ -888,7 +1018,15 @@ def command(arg="", user=None):
         return _summary(reflect(rest, user=user))
     if action in ("reset", "clear"):
         return _summary(reset(user))
+    if action == "zero":
+        return _summary(zero_point(user))
+    if action == "unlock":
+        return _summary(set_unlock(True, user))
+    if action == "lock":
+        return _summary(set_unlock(False, user))
+    if action == "smoke":
+        return _smoke_text(smoke_test(user))
     return (
         "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
-        "reflect TEXT, or reset."
+        "reflect TEXT, reset, zero, unlock, lock, or smoke."
     )

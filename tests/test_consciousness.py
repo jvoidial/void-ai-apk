@@ -145,6 +145,45 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("SYMBOLIC CONSCIOUSNESS", reply)
         self.assertIn("Not sentient", reply)
 
+    def test_prime_anchors_are_deterministic(self):
+        self.assertEqual(consciousness.VERSION, "0.1")
+        self.assertEqual(consciousness.PRIME_SPINE[:8], (2, 3, 5, 7, 11, 13, 17, 19))
+        self.assertEqual(consciousness.prime_anchor(0), 2)
+        self.assertEqual(consciousness.prime_anchor(5), 13)
+        self.assertEqual(consciousness.prime_anchor(12), 2)
+        self.assertEqual(consciousness.prime_anchor(12), consciousness.prime_anchor(0))
+
+    def test_smoke_test_requires_user_unlock(self):
+        locked = consciousness.smoke_test(user="smoke")
+        self.assertFalse(locked["ok"])
+        self.assertFalse(locked["unlocked"])
+        self.assertIn("FAIL user_unlock", consciousness._smoke_text(locked))
+        consciousness.set_unlock(True, user="smoke")
+        unlocked = consciousness.smoke_test(user="smoke")
+        self.assertTrue(unlocked["ok"])
+        self.assertTrue(unlocked["unlocked"])
+        self.assertIn("not ASI", unlocked["disclosure"])
+        self.assertIn("not superintelligence", unlocked["disclosure"])
+        self.assertIn("PASS user_unlock", consciousness._smoke_text(unlocked))
+
+    def test_zero_point_clears_workspace_and_keeps_unlock(self):
+        consciousness.set_unlock(True, user="zero")
+        consciousness.cycle("build the release plan", user="zero", goal="ship")
+        snap = consciousness.zero_point(user="zero")
+        self.assertEqual(snap["cycle"], 0)
+        self.assertEqual(snap["workspace"], [])
+        self.assertTrue(snap["unlock"]["enabled"])
+        self.assertEqual(snap["attention"]["focus"], "zero-point")
+        self.assertIn("prime anchor=2", " ".join(snap["metacognition"]["checks"]))
+
+    def test_command_supports_zero_unlock_and_smoke(self):
+        self.assertIn("version: 0.1", consciousness.command("status", user="cmd2"))
+        self.assertIn("symbolic ASI smoke test: locked", consciousness.command("status", user="cmd2"))
+        self.assertIn("FAIL user_unlock", consciousness.command("smoke", user="cmd2"))
+        self.assertIn("symbolic ASI smoke test: unlocked", consciousness.command("unlock", user="cmd2"))
+        self.assertIn("PASS user_unlock", consciousness.command("smoke", user="cmd2"))
+        self.assertIn("zero-point", consciousness.command("zero", user="cmd2"))
+
 
 if __name__ == "__main__":
     unittest.main()
