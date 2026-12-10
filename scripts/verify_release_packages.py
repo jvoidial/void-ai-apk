@@ -31,7 +31,7 @@ CLI_ENTRY_POINTS = (
     "voidai-bot = voidai.bot_cli:main",
     "voidai-desktop = voidai_desktop.app:main",
 )
-UI_MARKERS = (
+BASE_UI_MARKERS = (
     b"voidaiSearchConvs",
     b"voidaiExportConv",
     b"voidaiRegenerate",
@@ -40,12 +40,27 @@ UI_MARKERS = (
     b"SHARE / EXPORT CHAT",
     b"voidaiOpenQuantum",
     b"quantum-modal",
+    b"ML-DSA-65",
+)
+RESONANCE_UI_MARKERS = (
     b"voidaiOpenResonance",
     b"voidai_resonance_v1",
     b"RESONANCE ENGINE",
     b"SYMBOLIC FREQUENCY",
-    b"ML-DSA-65",
 )
+UI_MARKERS = BASE_UI_MARKERS + RESONANCE_UI_MARKERS
+RESONANCE_RELEASE = (1, 8, 46)
+
+
+def ui_markers(version: str) -> tuple[bytes, ...]:
+    """Return the UI markers that shipped in the requested release."""
+    try:
+        parsed = tuple(int(part) for part in str(version).split(".")[:3])
+    except ValueError:
+        parsed = ()
+    if parsed and parsed >= RESONANCE_RELEASE:
+        return UI_MARKERS
+    return BASE_UI_MARKERS
 
 
 class Check:
@@ -101,7 +116,8 @@ def verify_sidecar(path: Path, check: Check) -> None:
     check.ok(actual.lower() == expected.lower(), "checksum mismatch: %s" % path.name)
 
 
-def verify_apk(path: Path, package_id: str, other_id: str, check: Check) -> None:
+def verify_apk(path: Path, package_id: str, other_id: str, check: Check,
+               markers=UI_MARKERS) -> None:
     if not path.is_file():
         check.fail("%s: missing" % path.name)
         return
@@ -123,11 +139,12 @@ def verify_apk(path: Path, package_id: str, other_id: str, check: Check) -> None
             other_id.encode("utf-16le") not in manifest,
             "%s: contains the other package id %s" % (path.name, other_id),
         )
-    for marker in UI_MARKERS:
+    for marker in markers:
         check.ok(marker in html, "%s: missing UI marker %r" % (path.name, marker.decode()))
 
 
-def verify_ipa(path: Path, bundle_id: str, display_name: str, check: Check) -> None:
+def verify_ipa(path: Path, bundle_id: str, display_name: str, check: Check,
+               markers=UI_MARKERS) -> None:
     if not path.is_file():
         check.fail("%s: missing" % path.name)
         return
@@ -154,7 +171,7 @@ def verify_ipa(path: Path, bundle_id: str, display_name: str, check: Check) -> N
     check.ok(plist.get("CFBundleDisplayName") == display_name,
              "%s: CFBundleDisplayName is %r, expected %r" % (
                  path.name, plist.get("CFBundleDisplayName"), display_name))
-    for marker in UI_MARKERS:
+    for marker in markers:
         check.ok(marker in html, "%s: missing UI marker %r" % (path.name, marker.decode()))
 
 
@@ -332,14 +349,15 @@ def main() -> int:
         if path.is_file():
             verify_sidecar(path, check)
 
+    markers = ui_markers(args.version)
     verify_apk(root / ("VOID-AI-Odyssey-%s-release.apk" % args.version),
-               "com.voidai.app", "com.voidai.bot", check)
+               "com.voidai.app", "com.voidai.bot", check, markers)
     verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
-               "com.voidai.bot", "", check)
+               "com.voidai.bot", "", check, markers)
     verify_ipa(root / ("VOID-AI-Odyssey-%s-unsigned.ipa" % args.version),
-               "com.voidai.app", "VOIDAI", check)
+               "com.voidai.app", "VOIDAI", check, markers)
     verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
-               "com.voidai.bot", "VOIDAI BOT", check)
+               "com.voidai.bot", "VOIDAI BOT", check, markers)
     verify_desktop_linux(root / "VOIDAI-Desktop-linux-x86_64.tar.gz",
                          "VOIDAI-Desktop", check)
     verify_desktop_linux(root / "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",

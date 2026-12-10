@@ -47,6 +47,14 @@ class ReleaseAlignmentTests(unittest.TestCase):
                          for name in ("voidai", "voidai-bot", "voidai-desktop"))
         self.assertEqual(release_verifier().CLI_ENTRY_POINTS, expected)
 
+    def test_release_verifier_uses_version_aware_ui_markers(self):
+        verifier = release_verifier()
+        legacy = verifier.ui_markers("1.8.32")
+        current = verifier.ui_markers("1.8.46")
+        self.assertNotIn(b"voidaiOpenResonance", legacy)
+        self.assertIn(b"voidaiOpenResonance", current)
+        self.assertTrue(set(legacy).issubset(set(current)))
+
     def test_release_verifier_checks_cli_and_sdk_modules(self):
         modules = release_verifier().CLI_MODULES
         for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):

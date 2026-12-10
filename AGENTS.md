@@ -476,7 +476,9 @@ does not prove persistence.
 - The UI retries empty/204/205 responses, compacts context on length errors,
   and exposes search, share/export, and retry in the conversation sidebar.
 - `scripts/verify_release_packages.py` is part of release verification. Update
-  its expected asset names when release naming changes.
+  its expected asset names when release naming changes. UI markers are
+  version-aware: the resonance markers are required only for `1.8.46` and newer,
+  so the verifier can still check older release assets without false failures.
 
 ## Grouped CLI (0.4.0)
 
