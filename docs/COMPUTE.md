@@ -3,6 +3,10 @@
 VOIDAI runs on three compute tiers. Most verification does not need a
 supercomputer.
 
+The chosen full-model path is the self-hosted CUDA runner label `gpu`. The
+repository does not provision an external HPC cluster, and no HPC allocation is
+configured here.
+
 ## Local CPU
 
 - Runs the full Python test suite, deterministic math/science checks, local
@@ -18,6 +22,10 @@ supercomputer.
 - The `Upgrade and fire test` workflow runs weekly and on manual dispatch. It
   reports dependency updates, audits core requirements, runs the test suite,
   snapshots capabilities, and runs the live Worker fire test.
+- The fire test uses its built-in default Worker URL when the `base_url` input
+  is empty. The workflow must not export an empty `VOIDAI_WORKER_URL`, because
+  that overrides the default. It also propagates the Python exit code, so a
+  failed live test cannot be hidden by `tee`.
 
 ## Self-hosted CUDA runner
 

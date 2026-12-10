@@ -62,6 +62,12 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("scripts/fire_test.py", workflow)
         self.assertIn("issues: write", workflow)
 
+    def test_upgrade_fire_test_uses_default_worker_and_propagates_failure(self):
+        workflow = read(".github/workflows/upgrade-fire.yml")
+        self.assertNotIn("VOIDAI_WORKER_URL: ${{ github.event.inputs.base_url || '' }}", workflow)
+        self.assertIn("INPUT_BASE_URL", workflow)
+        self.assertIn('exit "$status"', workflow)
+
     def test_release_verifier_checks_cli_and_sdk_modules(self):
         modules = release_verifier().CLI_MODULES
         for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):

@@ -129,6 +129,28 @@ After the release is published:
 gh workflow run release-check.yml -f tag=v1.8.46
 ```
 
+For a local check of a downloaded release:
+
+```bash
+mkdir -p release-assets
+gh release download v1.8.46 --dir release-assets
+(cd release-assets && for f in *.sha256; do sha256sum -c "$f"; done)
+python3 scripts/verify_pq_release.py \
+  --manifest release-assets/release-manifest.json \
+  --signature release-assets/release-manifest.json.mldsa65.sig \
+  --public-key release-assets/ml-dsa-65-public.pem \
+  --root release-assets \
+  --require-all
+python3 scripts/verify_release_packages.py \
+  --version 1.8.46 --sdk-version 0.7.10 release-assets
+```
+
 The verifier checks APK signatures, IPA package identities, desktop archives,
 wheel/sdist contents, source ZIP contents, SHA-256 sidecars, and the ML-DSA-65
-manifest. It also scans release assets for credential-shaped strings.
+manifest. `--require-all` fails when an uploaded artifact is missing from the
+manifest. The manifest itself, its signature, and its SHA-256 sidecar are the
+only files excluded from coverage.
+
+v1.8.32 was verified this way: 45 assets, 20 SHA-256 sidecars, a signed
+manifest covering 42 files, and 177 package checks across 18 assets. The
+v1.8.32 release is already published; current main is 1.8.46.

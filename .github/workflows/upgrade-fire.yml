@@ -73,13 +73,16 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.skip_fire_test != 'true' }}
         continue-on-error: true
         env:
-          VOIDAI_WORKER_URL: ${{ github.event.inputs.base_url || '' }}
+          INPUT_BASE_URL: ${{ github.event.inputs.base_url }}
         run: |
           args=()
-          if [ -n "${VOIDAI_WORKER_URL:-}" ]; then
-            args+=(--base "$VOIDAI_WORKER_URL")
+          if [ -n "${INPUT_BASE_URL:-}" ]; then
+            args+=(--base "$INPUT_BASE_URL")
           fi
-          python3 scripts/fire_test.py "${args[@]}" | tee fire-report.txt
+          python3 scripts/fire_test.py "${args[@]}" > fire-report.txt 2>&1
+          status=$?
+          cat fire-report.txt
+          exit "$status"
 
       - name: Build report
         if: always()
