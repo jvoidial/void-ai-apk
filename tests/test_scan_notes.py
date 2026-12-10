@@ -72,8 +72,9 @@ class ScanNoteTests(unittest.TestCase):
         self.assertEqual(scan_notes.summary("bob")["count"], 0)
 
     def test_credential_shaped_text_is_rejected(self):
+        fake_token = "ghp_" + ("a" * 36)
         with self.assertRaises(scan_notes.ScanNoteError):
-            scan_notes.add("bad", "token ghp_abcdefghijklmnopqrstuvwxyz123456", user=self.user)
+            scan_notes.add("bad", "token " + fake_token, user=self.user)
 
     def test_scan_report_includes_note_count(self):
         scan_notes.add("Grimoire note", "Historical manuscript note.", category="manuscript", user=self.user)
