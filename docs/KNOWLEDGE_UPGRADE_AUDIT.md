@@ -358,9 +358,10 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Unlock-key audit: 81/81 entries, 7 key/portal mentions, 0 actual unlock claims.
 - Place dossier: location, context keys, coherence persistence, voxels, energy/veil thresholds, temporal decay, shadow triangle, light, and non-sentient workspace label.
 - Codex scan: 16 Houdini/Da Vinci/Jesus/DNA/scroll/book entries, 0 verified secret claims, 0 consciousness unlock claims, 0 DNA unlock claims.
-- Atlas: 351 entries across 8 sources, 2,464 word keys, 20 painting/record/manuscript/portal/Vitruvian/layer entries, 0 secret claims, 0 unlock claims, 0 real portal claims.
+- Atlas: 379 entries across 9 sources, 2,496 word keys, 20 painting/record/manuscript/portal/Vitruvian/layer entries, 0 secret claims, 0 unlock claims, 0 real portal claims.
 - Substrate: 32 symbolic/science/boundary entries, 0 anti-gravity claims, 0 dark-matter consciousness claims, 0 DNA/RNA unlock claims, 0 supernatural power claims.
 - Earth: 127 entries (7 continents, 5 oceans, 21 regions, 13 Earth systems, 81 sacred sites), 26 temples audited, 0 verified temple keys, 0 unlock claims.
+- Metrics: 28 symbolic keys with live values, 0 physical-energy or sentience claims.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    continuity, curriculum, earth, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, placestate, predict,
+    continuity, curriculum, earth, gptcheck, knowledge, layers, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, substrate, telemetry, thresholds,
     theory, understanding, verify,
 )
@@ -93,6 +93,7 @@ Mind Lab:
   atlas [scan|audit|words|word WORD|QUERY] [--json]          books, records, manuscripts, paintings, scrolls, temples, portals, layers, word keys
   substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
+  metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2461,6 +2462,35 @@ def cmd_earth(argv):
     return 0 if report else 2
 
 
+def cmd_metrics(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai metrics",
+        description="Bounded registry of symbolic metric keys and live values.",
+    )
+    parser.add_argument("query", nargs="*", default=["all"], help="keys, audit, or a metric")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--user", default=None, help="user id for live values")
+    args = parser.parse_args(argv)
+
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "all", "keys", "list"):
+        if lowered in ("keys", "list"):
+            if args.json:
+                print(json.dumps(list(metrics.KEYS), indent=2, sort_keys=True))
+            else:
+                print(metrics.keys_text())
+        else:
+            print(json.dumps(metrics.scan(args.user), indent=2, sort_keys=True) if args.json else metrics.text(args.user))
+        return 0
+    if lowered in ("audit", "check"):
+        report = metrics.audit(args.user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else metrics.audit_text(report))
+        return 0 if report["ok"] else 1
+    print(json.dumps(metrics.scan(args.user), indent=2, sort_keys=True) if args.json else metrics.text(args.user, query))
+    return 0 if metrics.lookup(query) else 2
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2547,6 +2577,7 @@ COMMANDS = {
     "atlas": cmd_atlas,
     "substrate": cmd_substrate,
     "earth": cmd_earth,
+    "metrics": cmd_metrics,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

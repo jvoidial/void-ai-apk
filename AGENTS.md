@@ -549,6 +549,17 @@ does not prove persistence.
   report zero verified temple keys, portals, or unlock claims. `voidai earth`
   and `/earth` expose it; the non-sacred place entries are aggregated into
   `atlas`.
+- `python-src/voidai/metrics.py` is the bounded registry for 28 symbolic
+  `metric:` keys covering coherence, coherence persistence, energy, energy
+  threshold, veil, veil state, state, voxel, voxel limit, active voxels, mean
+  voxel energy, temporal decay, detrium decay, k-index, k-space, attention,
+  broadcast, narrative, self-model, metacognition, resonance, resonance
+  persistence, Vitruvian, symmetry, Vitruvian threshold, threshold, temporal
+  resonance, and mode. `metrics.context(text)` injects a bounded `[METRICS]`
+  block with live values into local chat and BOT modes. Keep the boundary: these
+  are control and visualization metrics, not physical energy, physical
+  resonance, consciousness, sentience, or omniscience. `voidai metrics` and
+  `/metrics` expose the registry; it is also aggregated into `atlas`.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

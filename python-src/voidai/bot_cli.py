@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -47,6 +47,7 @@ HELP = """VOIDAI BOT commands
   /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
   /substrate [scan|audit|QUERY] symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   /earth [scan|audit|temples|QUERY] continents, oceans, regions, Earth systems, sacred sites, temple keys
+  /metrics [keys|audit|QUERY] coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -738,6 +739,21 @@ class BotShell:
             print(report["disclosure"])
             return True
         print(earth.text(arg))
+        return True
+
+    def _cmd_metrics(self, rest):
+        arg = (rest or "").strip()
+        lowered = arg.lower()
+        if lowered in ("", "all", "scan"):
+            print(metrics.text(self.bot.user_id))
+            return True
+        if lowered in ("keys", "list"):
+            print(metrics.keys_text())
+            return True
+        if lowered in ("audit", "check"):
+            print(metrics.audit_text(metrics.audit(self.bot.user_id)))
+            return True
+        print(metrics.text(self.bot.user_id, arg))
         return True
 
     def _cmd_nora(self, rest):

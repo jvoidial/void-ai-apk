@@ -12,9 +12,10 @@ catalogs:
 | `knowledge` | 51 | Wikipedia-linked science and reference entries |
 | `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
 | `earth` | 46 | continents, oceans, regions, Earth systems |
+| `metrics` | 28 | coherence, persistence, energy, veil, voxels, thresholds, decay |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 351 entries and 2,464 word keys.
+Total: 379 entries and 2,496 word keys.
 
 ## Word keys
 

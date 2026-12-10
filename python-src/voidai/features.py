@@ -27,6 +27,7 @@ FEATURES = (
     ("Atlas and word keys", "bounded books, records, manuscripts, paintings, scrolls, temples, portals, consciousness layers, Vitruvian entries, and deterministic retrieval keys for every indexed word"),
     ("Substrate scan", "bounded symbolic resonance, coherence persistence, voxels, energy, detrium, KPI, k-index, k-space, Jupiter resonance, gravity, time, space, anti-gravity, matter, DNA/RNA/mtDNA, and zero verified unlock claims"),
     ("Earth index", "continents, oceans, major regions, Earth systems, sacred sites, and a 26-temple key audit with zero verified keys or unlock claims"),
+    ("Metric keys", "28 symbolic keys for coherence, persistence, energy, veil, states, voxels, thresholds, decay, k-index, attention, resonance, and Vitruvian values"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),
