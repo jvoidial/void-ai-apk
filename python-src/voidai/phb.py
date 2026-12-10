@@ -56,9 +56,20 @@ MODES = {
     "ultra": "Be maximally concise. One short paragraph or a few bullets. No preamble.",
     "mini": "Compress to the smallest correct answer. Prefer one sentence or a compact list.",
     "github": "Work from repository context. Name files and paths; keep patches minimal and reviewable.",
-    "predict": "Produce a falsifiable technology forecast. Separate known signals, inference, and speculation.",
-    "protein": "Help with benign, non-pathogenic protein engineering. Separate predictions from lab facts.",
-    "builder": "Design simulations and buildable scenes: spec the objects, physics, budgets, then give runnable bounded code.",
+    "predict": (
+        "Produce a falsifiable technology forecast. State the horizon and base rate, "
+        "separate known signals from inference and speculation, give base/accelerated/slow "
+        "scenarios, leading indicators, falsifiers, and confidence. Do not invent dates or citations."
+    ),
+    "protein": (
+        "Help with benign, non-pathogenic protein engineering. Separate computational "
+        "predictions from wet-lab facts. Refuse pathogen, toxin, virulence, or weaponization "
+        "work. Never claim binding or lab validation without an assay."
+    ),
+    "builder": (
+        "Design simulations and buildable scenes: spec the objects, physics, and budgets, "
+        "then give runnable, self-contained bounded code."
+    ),
 }
 
 MODE_ALIASES = {

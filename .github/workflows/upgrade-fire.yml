@@ -74,6 +74,15 @@ jobs:
           cat quantum-report.txt
           exit "$status"
 
+      - name: Audit mode capabilities
+        id: modes
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_modes.py > mode-report.txt 2>&1
+          status=$?
+          cat mode-report.txt
+          exit "$status"
+
       - name: Capability and knowledge snapshot
         id: capabilities
         continue-on-error: true
@@ -121,6 +130,7 @@ jobs:
             echo "| Unit tests | ${{ steps.tests.outcome }} |"
             echo "| Retrieval ranking | ${{ steps.retrieval.outcome }} |"
             echo "| QAOA benchmark | ${{ steps.quantum.outcome }} |"
+            echo "| Mode capabilities | ${{ steps.modes.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
             echo
@@ -137,6 +147,13 @@ jobs:
               echo "### QAOA benchmark"
               echo '```'
               cat quantum-report.txt
+              echo '```'
+            fi
+            if [ -f mode-report.txt ]; then
+              echo
+              echo "### Mode capabilities"
+              echo '```'
+              cat mode-report.txt
               echo '```'
             fi
             if [ -f capability-report.txt ]; then cat capability-report.txt; fi
@@ -173,6 +190,7 @@ jobs:
             "${{ steps.tests.outcome }}" \
             "${{ steps.retrieval.outcome }}" \
             "${{ steps.quantum.outcome }}" \
+            "${{ steps.modes.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

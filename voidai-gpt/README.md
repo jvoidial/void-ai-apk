@@ -88,6 +88,32 @@ curl -s http://127.0.0.1:8000/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"What is VOIDAI?"}],"max_tokens":60}'
 ```
 
+## Evaluation suite
+
+`scripts/eval_gpt.py` evaluates a checkpoint without a hosted API:
+
+```bash
+python3 scripts/eval_gpt.py \
+  --ckpt voidai-gpt/out/tiny/ckpt.pt \
+  --tokenizer voidai-gpt/data/tiny/tokenizer.json \
+  --data-dir voidai-gpt/data/tiny
+```
+
+It reports parameter counts, perplexity, deterministic generation, tokens per
+second, and a small Monte Carlo sweep over seeds and temperatures. The same
+harness accepts a 1B checkpoint on a GPU host.
+
+Tiny CPU smoke run from the repository sample:
+
+- 886,400 parameters
+- 120 training steps
+- validation perplexity 18.19
+- deterministic generation: yes
+- 16 new tokens in about 0.03 s on CPU
+
+The tiny model output is mostly noise. That is expected. The run proves the
+pipeline and the evaluation harness, not model quality.
+
 ## Configs
 
 | Config | Layers | Width | Heads | Block | Approx params | Hardware |

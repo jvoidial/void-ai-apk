@@ -60,10 +60,10 @@ VOIDAI has five runtime surfaces:
 
 - Compute tiers and the self-hosted CUDA runner contract are documented in
   `docs/COMPUTE.md`. `upgrade-fire.yml` runs the weekly upgrade scan, core
-  `pip-audit`, full tests, retrieval ranking, QAOA benchmark, capability
-  snapshot, and live Worker fire test. The chosen full-model path is the
-  self-hosted CUDA runner label `gpu`; no external HPC cluster is configured in
-  this repository.
+  `pip-audit`, full tests, retrieval ranking, QAOA benchmark, mode capability
+  audit, capability snapshot, and live Worker fire test. The chosen full-model
+  path is the self-hosted CUDA runner label `gpu`; no external HPC cluster is
+  configured in this repository.
 - Retrieval ranking is measured by `scripts/eval_retrieval.py` over 44 fixed
   queries. Keep top1 >= 0.85 and top3 >= 0.95; the workflow fails below those
   thresholds. The script and the snapshot steps must propagate their exit
@@ -73,6 +73,10 @@ VOIDAI has five runtime surfaces:
   frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
   `expected_ratio` visible so sampling coverage is not mistaken for quantum
   advantage.
+- `scripts/eval_modes.py` audits all 11 mode instructions, aliases, circuits,
+  and Worker `modeInstructions` / `modeCircuits` keys. Keep the capability
+  matrix aligned when mode behavior changes. The audit measures instruction
+  coverage, not intelligence or superintelligence.
 - `upgrade-fire.yml` must use the fire-test default Worker URL when `base_url`
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
@@ -581,6 +585,11 @@ does not prove persistence.
   PQ cryptography until the release gates in that document pass.
 - Do not describe hybrid TLS as Dilithium/ML-DSA authentication. Public CAs
   still issue classical certificates.
+- `scripts/eval_gpt.py` evaluates any `voidai-gpt` checkpoint: parameters,
+  perplexity, deterministic generation, tokens per second, and a Monte Carlo
+  seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny
+  CPU run proves the pipeline, not model quality; full GPT/Astra training needs
+  a CUDA host and a licensed corpus.
 - `voidai.models` is the shared parity catalog for the 11 chat/bot modes, the
   `flux`/`turbo`/`kontext` image models, and Worker routing names. Keep
   `BOT_MODES` aligned with `phb.MODES`; `voidai models` and desktop diagnostics

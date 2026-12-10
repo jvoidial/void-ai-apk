@@ -55,6 +55,29 @@ The repository docs are only a smoke corpus. A useful model needs a large,
 reviewed corpus. Pass it with `--data`; do not train on private conversations or
 on closed-model outputs whose terms forbid it.
 
+## Evaluation suite
+
+`scripts/eval_gpt.py` loads any checkpoint from this pipeline and reports:
+
+- parameter and non-embedding parameter counts
+- validation perplexity when `--data-dir` is supplied
+- deterministic generation for a fixed seed
+- tokens per second
+- a Monte Carlo sweep over seeds and temperatures
+
+```bash
+python3 scripts/eval_gpt.py \
+  --ckpt dist/voidai-gpt-build/voidai-gpt-base/pytorch_model.pt \
+  --tokenizer dist/voidai-gpt-build/voidai-gpt-base/tokenizer.json \
+  --data-dir dist/voidai-gpt-build/data
+```
+
+The harness is CPU/GPU agnostic. Use it on the `tiny` smoke model before a full
+run, then repeat it on the full checkpoint. A 120-step tiny run reaches
+validation perplexity 18.19 and deterministic generation, but its text is not
+useful. Treat perplexity and task prompts as separate signals; neither one
+proves general intelligence.
+
 ## GitHub Actions
 
 The workflow is `.github/workflows/build-voidai-gpt.yml`. It is manual

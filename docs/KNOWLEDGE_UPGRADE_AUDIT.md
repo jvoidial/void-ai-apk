@@ -100,6 +100,54 @@ Findings:
 This increases knowledge about the AI's quantum subsystem. It does not justify
 a quantum-speedup claim or a hardware claim.
 
+## Mode capability audit
+
+`scripts/eval_modes.py` checks all 11 modes against a required-capability
+matrix, then checks aliases, circuit names, and the Worker's
+`modeInstructions` / `modeCircuits` keys.
+
+Before this audit, 8 of 11 local mode instructions were complete:
+
+- `predict` lacked horizon, scenario, leading-indicator, falsifier, and
+  confidence requirements.
+- `protein` lacked the wet-lab boundary and the explicit refusal rule.
+- `builder` lacked the self-contained-code requirement.
+
+The local instructions now match the Worker's required behavior:
+
+- local instructions complete: 11/11
+- aliases valid: 10/10
+- circuits aligned: 11/11
+- Worker instructions aligned: yes
+- Worker circuits aligned: yes
+
+This is instruction coverage and cross-surface alignment. It is not a measure
+of intelligence, and it does not justify a superintelligence claim.
+
+## GPT evaluation suite
+
+`scripts/eval_gpt.py` is the checkpoint evaluation harness. It reports parameter
+counts, validation perplexity, deterministic generation, tokens per second, and
+a Monte Carlo sweep over seeds and temperatures.
+
+A local CPU smoke run trained the 0.9M-parameter tiny config for 120 steps on
+the repository sample:
+
+- parameters: 886,400
+- validation perplexity: 18.19
+- deterministic generation: yes
+- generation speed: 16 tokens in about 0.03 s on CPU
+- Monte Carlo: 3 seeds at 0.2, 0.7, and 1.0 temperature
+
+The text is noise. That is the expected result for a 0.9M model trained on
+2,314 tokens. The run proves the pipeline and the evaluation harness. It is not
+a quality result and it is not evidence of superintelligence.
+
+A full GPT/Astra run needs a CUDA host and a licensed corpus. The harness
+accepts `base`, `medium`, and `1b` checkpoints without code changes. The
+repository's self-hosted runner label is `gpu`; no external HPC cluster is
+configured.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
@@ -147,6 +195,8 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - `test_release_alignment.py`: 12 tests OK.
 - Retrieval ranking: top1 0.955, top3 1.000, retrieval top3 1.000, MRR 0.977.
 - QAOA benchmark: best sampled 1.000, expected 0.815 / 0.659 / 0.661.
+- Mode capability audit: 11/11 complete, Worker aligned.
+- GPT tiny evaluation: 886,400 params, perplexity 18.19, deterministic.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.
@@ -160,6 +210,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - runs the full test suite
 - evaluates retrieval ranking against 44 fixed queries
 - benchmarks QAOA Max-Cut on fixed graphs
+- audits all 11 mode instructions and Worker alignment
 - snapshots capability and knowledge coverage
 - runs the live Worker fire test
 - publishes or updates the rolling report issue

@@ -93,6 +93,24 @@ class GPTEndToEndTests(unittest.TestCase):
             )
             self.assertTrue((out_dir / "ckpt.pt").exists())
 
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "eval_gpt.py"),
+                 "--ckpt", str(out_dir / "ckpt.pt"),
+                 "--tokenizer", str(data_dir / "tokenizer.json"),
+                 "--data-dir", str(data_dir),
+                 "--max-new-tokens", "8",
+                 "--mc-seeds", "2"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=180,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertTrue(payload["ok"])
+            self.assertTrue(payload["deterministic"])
+            self.assertEqual(len(payload["monte_carlo"]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
