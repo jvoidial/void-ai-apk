@@ -190,6 +190,10 @@ voidai bot "summarize today's AI news"
 voidai doctor
 voidai models
 voidai capabilities
+voidai knowledge tree
+voidai retrieve photosynthesis
+voidai asi
+voidai asi plan
 voidai conversations list
 voidai quantum bell
 voidai quantum maxcut

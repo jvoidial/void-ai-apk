@@ -406,6 +406,18 @@ does not prove persistence.
 - Vite/Vitest/Oxlint are MIT and compatible, but do not migrate the single-file
   WebView UI to Vite until the inline JS is modularized and tested.
 
+## Local retrieval, knowledge tree, and capability audit
+
+- `python-src/voidai/knowledge.py` keeps the canonical Wikipedia-linked index.
+  `knowledge.tree()` groups it into root -> group -> domain -> entry paths and
+  must cover every domain with no unmapped branches.
+- `python-src/voidai/retrieval.py` combines knowledge, books, and curriculum
+  into a deterministic local context block. It is not live search.
+- `python-src/voidai/asi.py` is a capability audit and upgrade plan. It must keep
+  the explicit non-ASI, non-superintelligence, non-sentience boundary.
+- CLI: `voidai knowledge tree`, `voidai retrieve`, `voidai asi`.
+  SDK: `client.knowledge.tree()`, `client.retrieval`, `client.asi`.
+
 ## SDK and Worker CLI
 
 - `python-src/voidai/sdk.py` is the public Python client. It supports the

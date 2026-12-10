@@ -18,6 +18,7 @@ FEATURES = (
     ("VOIDASI GPT readiness", "read-only source, config, tokenizer, and tiny forward-pass check"),
     ("Book catalog", "classic-book metadata and Wikipedia/Gutenberg links; no full texts bundled"),
     ("Knowledge index", "Wikipedia-linked local reference entries for science, biology, geography, geometry, prediction, magic, and astronomy"),
+    ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),
     ("Capability audit", "local capability matrix and next-upgrade plan; not an ASI or sentience claim"),
     ("Theory audit", "local KPI, geometry, veil, decay, and claim-boundary check; not a physical unlock"),

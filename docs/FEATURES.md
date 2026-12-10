@@ -35,6 +35,9 @@ with BOT mode enabled.
 | PHB Mind | Yes | Yes | Quantum Lab MIND tab, `/mind` |
 | Post-quantum tooling | Yes | Yes | `voidai pqc`, optional `voidai[pqc]` extra |
 | Weather/time/wiki/convert | Yes | Yes | Natural language and commands |
+| Knowledge index and tree | Yes | Yes | `voidai knowledge`, `voidai knowledge tree` |
+| Local retrieval | Yes | Yes | `voidai retrieve`, SDK `client.retrieval` |
+| Capability audit | Yes | Yes | `voidai asi`, SDK `client.asi`; not an ASI claim |
 | Synchronized feature list | Yes | Yes | `/features` in app, desktop, CLI |
 | Separate install | Yes | Yes | APK, unsigned IPA, desktop archives |
 
