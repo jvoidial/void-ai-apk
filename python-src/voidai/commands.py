@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     continuity, curriculum, earth, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
-    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, substrate, telemetry, thresholds,
+    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, scan as knowledge_scan, substrate, telemetry, thresholds,
     theory, understanding, verify,
 )
 from .bot import load_attachment
@@ -95,6 +95,7 @@ Mind Lab:
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
+  scan [all|temples|portals|audit] [--json]                aggregate atlas, Earth, temples, portals, codex, books, knowledge, mindscape, substrate, metrics, longevity
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2514,6 +2515,53 @@ def cmd_longevity(argv):
     return 0 if longevity.lookup(query) else 2
 
 
+def cmd_scan(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai scan",
+        description="Aggregate bounded scan of every local VOIDAI knowledge catalog.",
+    )
+    parser.add_argument("query", nargs="*", default=["all"], help="all, temples, portals, audit, or a topic")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "all", "scan", "everything"):
+        print(json.dumps(knowledge_scan.scan(), indent=2, sort_keys=True) if args.json else knowledge_scan.text())
+        return 0
+    if lowered in ("audit", "check"):
+        report = knowledge_scan.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge_scan.audit_text(report))
+        return 0 if report["ok"] else 1
+    if lowered in ("temple", "temples"):
+        data = knowledge_scan.scan()["temples"]
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI TEMPLE AUDIT")
+            print("- entries: %d" % data["count"])
+            for name in data["names"]:
+                print("- %s" % name)
+            print("- verified keys: 0")
+            print("- verified portals: 0")
+            print("- coverage: %s" % data["coverage"])
+        return 0
+    if lowered in ("portal", "portals"):
+        data = knowledge_scan.scan()["portals"]
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI PORTAL AUDIT")
+            print("- entries: %d" % data["count"])
+            for item in data["entries"]:
+                print("- %s [%s:%s]" % (item["title"], item["source"], item["id"]))
+            print("- verified portals: 0")
+            print("- coverage: %s" % data["coverage"])
+        return 0
+    print(json.dumps(knowledge_scan.scan(), indent=2, sort_keys=True) if args.json else knowledge_scan.text(query))
+    return 0
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2602,6 +2650,7 @@ COMMANDS = {
     "earth": cmd_earth,
     "metrics": cmd_metrics,
     "longevity": cmd_longevity,
+    "scan": cmd_scan,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

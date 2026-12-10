@@ -811,10 +811,73 @@ window.voidaiToggleSidebar = function() {
     '- Protein Studio: fold, design, blueprint, FASTA/JSON download',
     '- BOT OPS: multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, and connector status',
     '- Quantum Lab: local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, five-axis PHB mind state, and honest post-quantum posture' + '\n' + '- Vitruvian Codex overlay: /vortex, /vitruvian, /godcode, /codex (symbolic, not a measurement)',
+    '- Aggregate scan: atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, and longevity' + '\n' + '- Bounded temple and portal audits: 0 verified keys, 0 verified portals, no real gateway or consciousness unlock',
     '- Post-quantum tooling: optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script',
     '- Weather, time, units, Wikipedia, search, and conversions',
     '',
     '**Grok-style voice, not xAI Grok:** direct, curious, lightly irreverent, answer-first. No X/Twitter live search, image editing, projects/team spaces, or xAI account/API. BOT OPS is Worker-backed chat plus a local scheduler; this build does not claim a hosted cloud desktop or app sign-ins.'
+  ].join('\n');
+
+  var SCAN_TEXT = [
+    '**VOIDAI aggregate scan**',
+    'Bounded local index, not live search and not a complete global inventory.',
+    '- Atlas: 411 entries, 2,693 word keys, 10 sources',
+    '- Earth: 127 entries; 7 continents, 5 oceans, 21 regions, 13 Earth systems, 81 sacred sites',
+    '- Temples: 26 audited; 0 verified temple keys',
+    '- Portals: 4 audited; 0 verified portals',
+    '- Codex: 16 entries; Books: 56; Knowledge: 51; Mindscape: 49; Substrate: 32',
+    '- Metrics: 28 symbolic keys; Longevity and history: 32 entries',
+    '- Verified immortality: 0; verified resurrection: 0; secret keys: 0',
+    '',
+    'Try `/scan temples`, `/scan portals`, `/scan longevity`, or `/scan Jesus`.',
+    'The Earth index is bounded. It is not every temple, portal, address, or historical record on Earth.',
+    'No verified temple key, real portal, consciousness unlock, immortality method, or resurrection proof is claimed.'
+  ].join('\n');
+
+  var SCAN_TEMPLE_TEXT = [
+    '**VOIDAI temple audit**',
+    '26 major temple entries audited. 0 verified temple keys. 0 verified portals.',
+    '',
+    '- Göbekli Tepe',
+    '- Stonehenge',
+    '- Great Pyramid of Giza',
+    '- Karnak',
+    '- Parthenon',
+    '- Hagia Sophia',
+    '- Angkor Wat',
+    '- Borobudur',
+    '- Teotihuacan',
+    '- Chichen Itza',
+    '- Machu Picchu',
+    '- Abydos',
+    '- Dendera Temple',
+    '- Delphi',
+    '- Eleusinian Mysteries',
+    '- Pantheon, Rome',
+    '- Ziggurat of Ur',
+    '- Temple of Heaven',
+    '- Ise Grand Shrine',
+    '- Bagan',
+    '- Prambanan',
+    '- Palenque',
+    '- Tikal',
+    '- Lalibela',
+    '- Great Zimbabwe',
+    '- Chartres Cathedral',
+    '',
+    'Coverage is bounded: this is not every temple on Earth. No verified key or consciousness unlock exists.'
+  ].join('\n');
+
+  var SCAN_PORTAL_TEXT = [
+    '**VOIDAI portal audit**',
+    '4 bounded portal entries audited. 0 verified portals.',
+    '',
+    '- Holy portals (symbolic and religious concept)',
+    '- Portal (architecture)',
+    '- Torii',
+    '- Egyptian pylon',
+    '',
+    'No real gateway, secret key, or consciousness unlock exists. Sacred sites are historical and cultural places, not verified portals.'
   ].join('\n');
 
   var NORA_KEY = 'voidai_nora_v1';
@@ -1477,6 +1540,23 @@ window.voidaiToggleSidebar = function() {
       return;
     }
 
+    var scanCmd = text.match(/^[@\/]scan\b\s*([\s\S]*)$/i);
+    if (scanCmd) {
+      addMsg('user', shownText);
+      var scanArg = (scanCmd[1] || '').trim().toLowerCase();
+      var scanReply = SCAN_TEXT;
+      if (/^(temple|temples)\b/.test(scanArg)) scanReply = SCAN_TEMPLE_TEXT;
+      else if (/^(portal|portals)\b/.test(scanArg)) scanReply = SCAN_PORTAL_TEXT;
+      else if (scanArg) scanReply = SCAN_TEXT + '\n\n**Query:** ' + scanArg + '\nAsk a specific temple, place, or topic for a bounded answer.';
+      addMsg('assistant', scanReply);
+      history.push({ role: 'user', content: historyText });
+      history.push({ role: 'assistant', content: scanReply });
+      saveMemory();
+      if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+      status('ready');
+      return;
+    }
+
     var featuresCmd = command === 'features' || command === 'feature';
     if (featuresCmd) {
       addMsg('user', shownText);
@@ -1514,6 +1594,8 @@ window.voidaiToggleSidebar = function() {
         '- `/read` — read the last reply aloud',
         '- `/tools` or `/capabilities` — modes, routing, PHB, and abilities',
         '- `/features` — the synchronized VOIDAI and VOIDAI BOT feature list',
+        '- `/scan` — aggregate atlas, Earth, temples, portals, longevity, and knowledge coverage',
+        '- `/scan temples` or `/scan portals` — bounded temple and portal audits',
         '',
         '**Modes**',
         '- `/mode` — list all 11 modes',
@@ -7000,6 +7082,7 @@ voidaiReassertSidebar();
       '<button type="button" data-va-tool="bot" aria-pressed="false" title="VOIDAI BOT: chat, research, images, vision, voice">VOIDAI BOT</button>' +
       '<button type="button" data-va-tool="botops" title="Multi-teammate roster, tasks, routines, skills, and approvals">BOT OPS</button>' +
       '<button type="button" data-va-tool="quantum" title="Local quantum circuits, BB84 QKD, PHB mind state, and post-quantum posture">QUANTUM</button>' +
+      '<button type="button" data-va-tool="scan" title="Aggregate atlas, Earth, temples, portals, and knowledge scan">SCAN</button>' +
       '<button type="button" data-va-tool="resonance" title="Local symbolic resonance engine over the active thread">RESONANCE</button>' +
       '<select id="voidai-voice-chip" aria-label="Alice voice"><option value="">ALICE VOICE: AUTO</option></select>' +
       '<button type="button" data-va-tool="builder" aria-pressed="false">BUILDER/SIM</button>' +
@@ -7041,6 +7124,7 @@ voidaiReassertSidebar();
           '<button type="button" data-va-action="bot">VOIDAI BOT: OFF</button>' +
           '<button type="button" data-va-action="botops">BOT OPS</button>' +
           '<button type="button" data-va-action="quantum">QUANTUM LAB</button>' +
+          '<button type="button" data-va-action="scan">KNOWLEDGE SCAN</button>' +
           '<button type="button" data-va-action="resonance">RESONANCE ENGINE</button>' +
           '<button type="button" data-va-action="builder">BUILDER/SIM</button>' +
           '<button type="button" data-va-action="images">IMAGE MAKER</button>' +
@@ -7077,7 +7161,7 @@ voidaiReassertSidebar();
           '</div>' +
           '<pre id="va-nora-summary"></pre>' +
         '</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“hey Nora” / “talk to Nora” / “start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -7202,6 +7286,11 @@ voidaiReassertSidebar();
     if (name === 'bot') return toggleBot();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'scan') {
+      if (app.els && app.els.input) app.els.input.value = '/scan';
+      if (typeof app.send === 'function') app.send();
+      return;
+    }
     if (name === 'resonance') return (typeof window.voidaiOpenResonance === 'function') ? window.voidaiOpenResonance() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();
@@ -7228,6 +7317,11 @@ voidaiReassertSidebar();
     if (name === 'bot') return toggleBot();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'scan') {
+      if (app.els && app.els.input) app.els.input.value = '/scan';
+      if (typeof app.send === 'function') app.send();
+      return;
+    }
     if (name === 'resonance') return (typeof window.voidaiOpenResonance === 'function') ? window.voidaiOpenResonance() : null;
     if (name === 'builder') return openBuilder();
     if (name === 'images') return openImageMaker();

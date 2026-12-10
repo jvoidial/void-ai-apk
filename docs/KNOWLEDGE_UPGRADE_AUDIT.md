@@ -363,6 +363,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Earth: 127 entries (7 continents, 5 oceans, 21 regions, 13 Earth systems, 81 sacred sites), 26 temples audited, 0 verified temple keys, 0 unlock claims.
 - Metrics: 28 symbolic keys with live values, 0 physical-energy or sentience claims.
 - Longevity: 32 entries (16 science, 6 history, 3 belief, 3 philosophy, 3 speculation, 1 symbolic), 0 verified immortality claims, 0 verified resurrection claims, 0 secret keys.
+- Aggregate scan: 411 atlas entries, 2,693 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 56 books, 51 knowledge entries, 49 mindscape entries, 32 substrate entries, 28 metric keys, and 32 longevity entries; 0 verified temple keys, 0 verified portals, 0 secret keys.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,

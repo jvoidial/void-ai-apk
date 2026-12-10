@@ -29,6 +29,7 @@ FEATURES = (
     ("Earth index", "continents, oceans, major regions, Earth systems, sacred sites, and a 26-temple key audit with zero verified keys or unlock claims"),
     ("Metric keys", "28 symbolic keys for coherence, persistence, energy, veil, states, voxels, thresholds, decay, k-index, attention, resonance, and Vitruvian values"),
     ("Longevity and history", "32 bounded entries for aging, healthspan, lifespan, immortality, resurrection, and historical Jesus, with zero verified immortality or resurrection claims"),
+    ("Aggregate scan", "One bounded scan across atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, and longevity; zero verified temple keys, portals, immortality, or resurrection claims"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),

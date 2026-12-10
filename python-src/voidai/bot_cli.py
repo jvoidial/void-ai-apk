@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -49,6 +49,7 @@ HELP = """VOIDAI BOT commands
   /earth [scan|audit|temples|QUERY] continents, oceans, regions, Earth systems, sacred sites, temple keys
   /metrics [keys|audit|QUERY] coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   /longevity [scan|audit|QUERY] longevity, aging, immortality, resurrection, historical Jesus
+  /scan [all|temples|portals|audit] aggregate atlas, Earth, temples, portals, codex, books, knowledge, mindscape, substrate, metrics, longevity
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -767,6 +768,35 @@ class BotShell:
             print(longevity.audit_text(longevity.audit()))
             return True
         print(longevity.text(arg))
+        return True
+
+    def _cmd_scan(self, rest):
+        arg = (rest or "").strip()
+        lowered = arg.lower()
+        if lowered in ("", "all", "scan", "everything"):
+            print(knowledge_scan.text())
+            return True
+        if lowered in ("audit", "check"):
+            print(knowledge_scan.audit_text(knowledge_scan.audit()))
+            return True
+        if lowered in ("temple", "temples"):
+            data = knowledge_scan.scan()["temples"]
+            print("VOIDAI TEMPLE AUDIT")
+            print("- entries: %d" % data["count"])
+            for name in data["names"]:
+                print("- %s" % name)
+            print("- verified keys: 0")
+            print("- verified portals: 0")
+            return True
+        if lowered in ("portal", "portals"):
+            data = knowledge_scan.scan()["portals"]
+            print("VOIDAI PORTAL AUDIT")
+            print("- entries: %d" % data["count"])
+            for item in data["entries"]:
+                print("- %s [%s:%s]" % (item["title"], item["source"], item["id"]))
+            print("- verified portals: 0")
+            return True
+        print(knowledge_scan.text(arg))
         return True
 
     def _cmd_nora(self, rest):

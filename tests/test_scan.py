@@ -1,0 +1,122 @@
+"""Tests for the aggregate knowledge scan."""
+
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "python-src"))
+
+from voidai import atlas, bot, scan
+
+
+class ScanTests(unittest.TestCase):
+    def test_scan_covers_every_catalog(self):
+        data = scan.scan()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["version"], "1.0")
+        self.assertEqual(data["atlas"]["entries"], 411)
+        self.assertEqual(data["atlas"]["word_keys"], 2693)
+        self.assertEqual(data["earth"]["entries"], 127)
+        self.assertEqual(data["earth"]["sacred_sites"], 81)
+        self.assertEqual(data["earth"]["temples"], 26)
+        self.assertEqual(data["temples"]["count"], 26)
+        self.assertEqual(data["portals"]["count"], 4)
+        self.assertEqual(data["codex"]["entries"], 16)
+        self.assertEqual(data["books"]["books"], 56)
+        self.assertEqual(data["knowledge"]["entries"], 51)
+        self.assertEqual(data["mindscape"]["entries"], 49)
+        self.assertEqual(data["substrate"]["entries"], 32)
+        self.assertEqual(data["metrics"]["keys"], 28)
+        self.assertEqual(data["longevity"]["entries"], 32)
+
+    def test_atlas_contains_every_source(self):
+        sources = atlas.scan()["sources"]
+        for name in (
+            "atlas", "books", "codex", "earth", "knowledge", "longevity",
+            "metrics", "mindscape", "sacred", "substrate",
+        ):
+            self.assertIn(name, sources)
+
+    def test_temple_and_portal_audit_has_zero_verified_claims(self):
+        data = scan.scan()
+        self.assertEqual(data["totals"]["verified_temple_keys"], 0)
+        self.assertEqual(data["totals"]["verified_portals"], 0)
+        self.assertEqual(data["totals"]["verified_immortality"], 0)
+        self.assertEqual(data["totals"]["verified_resurrection"], 0)
+        self.assertEqual(data["totals"]["secret_keys"], 0)
+        self.assertEqual(data["temples"]["verified_keys"], [])
+        self.assertEqual(data["temples"]["verified_portals"], [])
+        self.assertEqual(data["portals"]["verified_portals"], [])
+        names = data["temples"]["names"]
+        for expected in ("Göbekli Tepe", "Stonehenge", "Angkor Wat", "Chartres Cathedral"):
+            self.assertIn(expected, names)
+        portal_names = [item["title"] for item in data["portals"]["entries"]]
+        self.assertIn("Holy portals", portal_names)
+        self.assertIn("Torii", portal_names)
+
+    def test_audit_passes(self):
+        report = scan.audit()
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["invalid"], [])
+        self.assertEqual(report["totals"]["verified_temple_keys"], 0)
+        self.assertEqual(report["totals"]["verified_portals"], 0)
+
+    def test_context_triggers_on_scan_topics_and_keeps_boundary(self):
+        text = scan.context("scan all temples portals everywhere on earth")
+        self.assertIn("[SCAN]", text)
+        self.assertIn("411 atlas entries", text)
+        self.assertIn("26 temple entries", text)
+        self.assertIn("4 portal entries", text)
+        self.assertIn("Göbekli Tepe", text)
+        self.assertIn("Holy portals", text)
+        self.assertIn("not live search", text)
+        self.assertIn("No verified temple key", text)
+        self.assertEqual(scan.context("what is a quicksort"), "")
+
+    def test_text_reports_all_catalogs_and_zero_claims(self):
+        text = scan.text()
+        for marker in (
+            "ATLAS: 411 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
+            "PORTALS: 4 audited", "CODEX: 16 entries", "BOOKS: 56 books",
+            "KNOWLEDGE: 51 entries", "MINDSCAPE: 49 entries",
+            "SUBSTRATE: 32 entries", "METRICS: 28 symbolic keys",
+            "LONGEVITY: 32 entries", "verified temple keys: 0",
+            "verified portals: 0", "verified immortality: 0",
+            "verified resurrection: 0", "secret keys: 0",
+        ):
+            self.assertIn(marker, text)
+
+    def test_bot_prompt_includes_aggregate_scan(self):
+        old_home = os.environ.get("VOIDAI_HOME")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                os.environ["VOIDAI_HOME"] = tmp
+                session = bot.VoidBot(None, mode="research", user_id="scan-test")
+                prompt = session._compose_prompt(
+                    "Scan all temples and portals everywhere on earth.",
+                    [],
+                )
+                self.assertIn("[SCAN]", prompt)
+                self.assertIn("26 temple entries", prompt)
+                self.assertIn("4 portal entries", prompt)
+                self.assertIn("No verified temple key", prompt)
+        finally:
+            if old_home is None:
+                os.environ.pop("VOIDAI_HOME", None)
+            else:
+                os.environ["VOIDAI_HOME"] = old_home
+
+    def test_mobile_scan_surface(self):
+        with open(os.path.join(ROOT, "android-app/app/src/main/assets/index.html"), encoding="utf-8") as handle:
+            html = handle.read()
+        self.assertIn('data-va-tool="scan"', html)
+        self.assertIn("SCAN_TEMPLE_TEXT", html)
+        self.assertIn("SCAN_PORTAL_TEXT", html)
+        self.assertIn("`/scan temples`", html)
+        self.assertIn("`/scan portals`", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

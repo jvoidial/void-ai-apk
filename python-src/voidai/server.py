@@ -11,6 +11,7 @@ Endpoints:
     GET  /api/history?user=<id>
     GET  /api/astra/status
     GET  /v1/models
+    GET  /scan?topic=<text>  aggregate bounded knowledge scan
     POST /api/chat      {"message", "user_id"?, "session_id"?, "mode"?, "history"?}
     POST /api/astra/chat {"message" or "messages", "mode"?}
     POST /v1/chat/completions  OpenAI-compatible chat
@@ -30,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, phb
+from . import astra, chat, config, phb, scan as knowledge_scan
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -302,6 +303,14 @@ class VoidAIHandler(BaseHTTPRequestHandler):
             })
         if parsed.path == "/v1/models":
             return self._send(200, _models_payload())
+        if parsed.path in ("/scan", "/api/scan"):
+            query = parse_qs(parsed.query)
+            topic = (query.get("topic") or query.get("q") or [""])[0]
+            return self._send(200, {
+                "ok": True,
+                "scan": knowledge_scan.scan(),
+                "context": knowledge_scan.context(topic) if topic else "",
+            })
         if parsed.path == "/api/astra/status":
             try:
                 client = VoidAIClient.from_astra()

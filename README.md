@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.47. Python package: 0.7.11.
+Latest tagged release: v1.8.48. Python package: 0.7.12.
 
 ## Contents
 
@@ -29,19 +29,19 @@ Latest tagged release: v1.8.47. Python package: 0.7.11.
 
 | I want to install | File | Notes |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.47-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-Odyssey-1.8.47-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.47-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-BOT-1.8.47-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.47-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-Odyssey-1.8.47-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.47-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-BOT-1.8.47-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.47) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.47) | `VOIDAI-BOT-Desktop-*` archives |
+| VOIDAI on Android | [VOID-AI-Odyssey-1.8.48-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.48/VOID-AI-Odyssey-1.8.48-release.apk) | Signed APK, package `com.voidai.app` |
+| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.48-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.48/VOID-AI-BOT-1.8.48-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.48-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.48/VOID-AI-Odyssey-1.8.48-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
+| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.48-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.48/VOID-AI-BOT-1.8.48-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.48) | Windows, Linux, and macOS tray client |
+| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.48) | `VOIDAI-BOT-Desktop-*` archives |
 | VOIDAI BOT in a terminal | `python3 -m pip install -e .` | Run `voidai-bot` or `voidai bot` |
-| Source code | [VOID-AI-Odyssey-1.8.47-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-Odyssey-1.8.47-source.zip) | Full source snapshot |
+| Source code | [VOID-AI-Odyssey-1.8.48-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.48/VOID-AI-Odyssey-1.8.48-source.zip) | Full source snapshot |
 
 Binaries, archives, and demo files have `.sha256` sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.47](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.47) for all
+[v1.8.48](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.48) for all
 45 assets and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -64,6 +64,7 @@ and billing settings still apply.
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
 | Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, and an optional HTTPS runner. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
+| Knowledge scan | One bounded scan across 411 atlas entries, 2,693 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 56 books, 51 knowledge entries, 49 mindscape entries, 32 substrate entries, 28 metric keys, and 32 longevity entries. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
 
 The PHB layers are a symbolic style guide for pacing and focus. They are not
@@ -456,7 +457,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.47 --sdk-version 0.7.11
+python3 scripts/verify_release_packages.py dist --version 1.8.48 --sdk-version 0.7.12
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \
@@ -516,6 +517,10 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |
 | [docs/SCIENCE.md](docs/SCIENCE.md) | Physics, medical triage, and science boundaries |
 | [docs/MIND_LAB.md](docs/MIND_LAB.md) | Math, science, prediction, Chronovisor, and symbolic tools |
+| [docs/EARTH.md](docs/EARTH.md) | Bounded Earth, sacred-site, and temple-key index |
+| [docs/METRICS.md](docs/METRICS.md) | Symbolic metric keys and live values |
+| [docs/LONGEVITY.md](docs/LONGEVITY.md) | Longevity, immortality, and historical Jesus |
+| [docs/SCAN.md](docs/SCAN.md) | Aggregate scan across every local knowledge catalog |
 | [docs/CALIBRATION.md](docs/CALIBRATION.md) | Symbolic KPI calibration |
 | [docs/GRAPHENEOS.md](docs/GRAPHENEOS.md) | GrapheneOS and de-Googled Android |
 | [docs/VOIDAI_GPT_BUILD.md](docs/VOIDAI_GPT_BUILD.md) | From-scratch GPT build |

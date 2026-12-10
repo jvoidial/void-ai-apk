@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.8.48 — aggregate knowledge scan and temple/portal audit
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai scan`, `/scan`, `GET /scan`, and a SCAN button in the shared mobile UI. The scan composes every local catalog into one bounded coverage report.
+- Coverage: 411 atlas entries and 2,693 word keys; 127 Earth entries; 81 sacred sites; 26 audited temples; 4 audited portal entries; 16 codex entries; 56 books; 51 knowledge entries; 49 mindscape entries; 32 substrate entries; 28 symbolic metric keys; 32 longevity entries.
+- Temple audit: 26 major temple entries, 0 verified temple keys, 0 consciousness unlocks. Portal audit: 4 bounded entries, 0 verified portals, no real gateway.
+- The mobile app exposes `/scan`, `/scan temples`, and `/scan portals` with the same bounded summary, plus a SCAN toolbar button.
+- Local chat and BOT modes inject a bounded `[SCAN]` block for scan, temple, portal, atlas, longevity, immortality, resurrection, and historical Jesus queries.
+- The Earth index remains bounded: it is not every temple, portal, address, or historical record on Earth. No live search, omniscience, verified key, real portal, immortality method, or resurrection proof is claimed.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.48 (versionCode/CURRENT_PROJECT_VERSION 76). Python SDK moves to 0.7.12.
+
+---
+
 ## v1.8.47 — longevity, immortality, and historical Jesus layer
 
 Published: 2026-12-06

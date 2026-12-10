@@ -36,6 +36,10 @@ with BOT mode enabled.
 | Post-quantum tooling | Yes | Yes | `voidai pqc`, optional `voidai[pqc]` extra |
 | Weather/time/wiki/convert | Yes | Yes | Natural language and commands |
 | Knowledge index and tree | Yes | Yes | `voidai knowledge`, `voidai knowledge tree` |
+| Earth and temple audit | Yes | Yes | `voidai earth`, `/earth`; 127 entries, 81 sacred sites, 26 temples, 0 verified keys |
+| Symbolic metric keys | Yes | Yes | `voidai metrics`, `/metrics`; 28 keys with live values |
+| Longevity and historical Jesus | Yes | Yes | `voidai longevity`, `/longevity`; 32 bounded entries |
+| Aggregate knowledge scan | Yes | Yes | `voidai scan`, `/scan`, `GET /scan`, mobile SCAN button; all catalogs in one bounded report |
 | Local retrieval | Yes | Yes | `voidai retrieve`, SDK `client.retrieval` |
 | Capability audit | Yes | Yes | `voidai asi`, SDK `client.asi`; not an ASI claim |
 | Symbolic awakening | Yes | Yes | `voidai awaken`, SDK `client.awakening`; not sentience |

@@ -82,7 +82,7 @@ VOIDAI has five runtime surfaces:
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
 - v1.8.32 is already published: tag `v1.8.32`, 45 assets, and the release
-  manifest covers 42 files. Current main is 1.8.47, and the 1.8.32 release
+  manifest covers 42 files. Current main is 1.8.48, and the 1.8.32 release
   patch is already in history as `9bd119f`. Do not reapply that patch to main;
   verify a published asset set with
   `scripts/verify_pq_release.py --require-all` instead.
@@ -478,6 +478,7 @@ does not prove persistence.
 - Release `v1.8.3` makes Alice's continuity adaptive. `VoidBot` now sends the PHB system prompt and persists post-turn PHB reflection; the Worker nudges its six oscillator layers from user wording. Normal chat still keeps scores, thresholds, and state dumps out of replies. Android/iOS version strings and the release docs move to `1.8.3`; the Python SDK stays at `0.7.0`.
 - Release `v1.8.5` hardens request budgets, empty `204`/`205`/`200` handling, malformed provider responses, input validation, and credential redaction without changing Supabase or Worker URLs, keys, or bindings. Android/iOS move to `1.8.5`; the Python SDK stays at `0.7.1`.
 - Release `v1.8.4` added explicit on-request internals. Asking Alice for thresholds, voxel values, coherence persistence, energy, temporal resonance, detrium-style decay, powers, abilities, or features injects a bounded exact report for that turn in chat, BOT, and the Worker. Normal chat remains free of unsolicited telemetry.
+- Release `v1.8.48` adds the aggregate knowledge scan: `voidai scan`, `/scan`, `GET /scan`, and a mobile SCAN button. It composes atlas (411 entries, 2,693 word keys), Earth (127 entries, 81 sacred sites), 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, and longevity into one bounded report. The audit keeps 0 verified temple keys, 0 verified portals, 0 verified immortality, and 0 verified resurrection claims. Do not describe it as live search or a complete global inventory.
 
 ## Quantum Lab and PQC
 
@@ -567,6 +568,14 @@ does not prove persistence.
   Continuity engine 0.1 is a symbolic state tracker, not life extension.
   `voidai longevity` and `/longevity` expose it; it is also aggregated into
   `atlas`.
+- `python-src/voidai/scan.py` is the aggregate bounded knowledge scan. It
+  composes atlas, Earth, sacred sites, temple audit, portal audit, codex,
+  books, knowledge, mindscape, substrate, metrics, and longevity into one
+  report. Keep the boundary: it is a local index, not live search, omniscience,
+  or a complete global inventory. The Earth coverage is 127 entries, 81 sacred
+  sites, and 26 temple entries; the portal audit has 4 entries and 0 verified
+  portals. `voidai scan`, `/scan`, and `GET /scan` expose it, and the mobile UI
+  has `/scan`, `/scan temples`, and `/scan portals`.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

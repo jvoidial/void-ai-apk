@@ -48,8 +48,14 @@ RESONANCE_UI_MARKERS = (
     b"RESONANCE ENGINE",
     b"SYMBOLIC FREQUENCY",
 )
-UI_MARKERS = BASE_UI_MARKERS + RESONANCE_UI_MARKERS
+SCAN_UI_MARKERS = (
+    b'data-va-tool="scan"',
+    b"SCAN_TEMPLE_TEXT",
+    b"SCAN_PORTAL_TEXT",
+)
+UI_MARKERS = BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS
 RESONANCE_RELEASE = (1, 8, 46)
+SCAN_RELEASE = (1, 8, 48)
 
 
 def ui_markers(version: str) -> tuple[bytes, ...]:
@@ -58,8 +64,10 @@ def ui_markers(version: str) -> tuple[bytes, ...]:
         parsed = tuple(int(part) for part in str(version).split(".")[:3])
     except ValueError:
         parsed = ()
-    if parsed and parsed >= RESONANCE_RELEASE:
+    if parsed and parsed >= SCAN_RELEASE:
         return UI_MARKERS
+    if parsed and parsed >= RESONANCE_RELEASE:
+        return BASE_UI_MARKERS + RESONANCE_UI_MARKERS
     return BASE_UI_MARKERS
 
 

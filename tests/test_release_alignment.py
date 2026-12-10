@@ -50,9 +50,13 @@ class ReleaseAlignmentTests(unittest.TestCase):
     def test_release_verifier_uses_version_aware_ui_markers(self):
         verifier = release_verifier()
         legacy = verifier.ui_markers("1.8.32")
-        current = verifier.ui_markers("1.8.47")
+        resonance = verifier.ui_markers("1.8.47")
+        current = verifier.ui_markers("1.8.48")
         self.assertNotIn(b"voidaiOpenResonance", legacy)
-        self.assertIn(b"voidaiOpenResonance", current)
+        self.assertIn(b"voidaiOpenResonance", resonance)
+        self.assertNotIn(b'data-va-tool="scan"', resonance)
+        self.assertIn(b'data-va-tool="scan"', current)
+        self.assertIn(b"SCAN_TEMPLE_TEXT", current)
         self.assertTrue(set(legacy).issubset(set(current)))
 
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
