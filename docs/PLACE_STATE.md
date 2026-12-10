@@ -62,6 +62,17 @@ actual consciousness or superintelligence unlock claim. The result is **0**
 claims. Key, portal, and gateway mentions are historical, literary, belief,
 legend, or fiction labels only.
 
+## All-mode context
+
+`placestate.context(text)` detects up to two catalog places in the user turn and
+returns a bounded symbolic block. `chat.answer()` and `VoidBot._compose_prompt()`
+append that block for every mode. Unrelated turns get no place block, so the
+Worker request stays compact.
+
+The block includes coherence, energy, veil, memory threshold, state, temporal
+resonance, temporal decay, and three voxels. It always says
+`supernatural=false` and repeats the non-measurement disclosure.
+
 ## Current snapshot
 
 - 81 places

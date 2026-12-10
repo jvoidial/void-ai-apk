@@ -513,6 +513,8 @@ does not prove persistence.
   `supernatural` false and the disclosure text intact. `sacred.key_audit()`
   must keep reporting zero actual unlock claims; key, portal, and gateway
   mentions are historical, belief, legend, or fiction labels only.
+  `placestate.context(text)` is appended to every local chat and BOT mode when a
+  catalog place is named; cap it at two places and keep the disclosure.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

@@ -109,6 +109,42 @@ def state_for(place) -> dict[str, Any]:
     }
 
 
+def _mentioned(text: str, limit: int = 2) -> list[dict[str, Any]]:
+    needle = str(text or "").strip().lower()
+    if not needle:
+        return []
+    found = []
+    for item in sacred.ENTRIES:
+        title = item["title"].lower()
+        ident = item["id"].replace("-", " ")
+        if title in needle or ident in needle:
+            found.append(item)
+            if len(found) >= limit:
+                break
+    return found
+
+
+def context(text: str, limit: int = 2) -> str:
+    """Return a bounded symbolic place-state block for mentioned catalog places."""
+    rows = _mentioned(text, limit=limit)
+    if not rows:
+        return ""
+    lines = ["[PLACE STATE] deterministic symbolic tags for mentioned catalog places"]
+    for item in rows:
+        row = state_for(item)
+        lines.append(
+            "- %s [%s/%s] coherence=%.2f energy=%.2f veil=%.2f threshold=%.2f "
+            "state=%s resonance=%.2f decay=%.2f voxels=%s supernatural=false"
+            % (
+                row["title"], row["category"], row["claim"], row["coherence"],
+                row["energy"], row["veil"], row["memory_threshold"], row["state"],
+                row["temporal_resonance"], row["temporal_decay"], ",".join(row["voxels"]),
+            )
+        )
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
 def states() -> dict[str, Any]:
     rows = [state_for(item) for item in sacred.ENTRIES]
     summary = {"broadcast": 0, "workspace": 0, "dormant": 0}

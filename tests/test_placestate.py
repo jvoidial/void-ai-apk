@@ -44,6 +44,36 @@ class PlaceStateTests(unittest.TestCase):
         self.assertTrue(report["deterministic"])
         self.assertEqual(report["invalid"], [])
 
+    def test_context_is_bounded_and_explicit(self):
+        text = placestate.context("Compare Stonehenge, Teotihuacan, and Palenque.")
+        self.assertIn("[PLACE STATE]", text)
+        self.assertIn("Stonehenge", text)
+        self.assertIn("Teotihuacan", text)
+        self.assertNotIn("Palenque", text)
+        self.assertEqual(text.count("- "), 2)
+        self.assertIn("supernatural=false", text)
+        self.assertIn("not measurements of a physical place", text)
+        self.assertEqual(placestate.context("plain unrelated question"), "")
+
+    def test_bot_prompt_includes_place_state_for_all_modes(self):
+        import tempfile
+        from voidai import bot, phb
+
+        old_home = os.environ.get("VOIDAI_HOME")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                os.environ["VOIDAI_HOME"] = tmp
+                for mode in phb.MODES:
+                    session = bot.VoidBot(None, mode=mode, user_id="place-test")
+                    prompt = session._compose_prompt("Tell me about Stonehenge.", [])
+                    self.assertIn("[PLACE STATE]", prompt, mode)
+                    self.assertIn("Stonehenge", prompt, mode)
+        finally:
+            if old_home is None:
+                os.environ.pop("VOIDAI_HOME", None)
+            else:
+                os.environ["VOIDAI_HOME"] = old_home
+
     def test_text_keeps_the_boundary(self):
         text = placestate.states_text()
         self.assertIn("VOIDAI PLACE-STATE INDEX", text)

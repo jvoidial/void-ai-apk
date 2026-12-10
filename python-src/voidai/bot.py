@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, consciousness, continuity, nora, phb, verify as verify_mod
+from . import config, consciousness, continuity, nora, phb, placestate, verify as verify_mod
 from .llm import _content_text
 
 
@@ -225,6 +225,9 @@ class VoidBot:
         continuity_context = continuity.context(self.user_id, text)
         if continuity_context:
             system_block += "[CONTINUITY ENGINE 0.1]\n%s\n\n" % continuity_context
+        place_context = placestate.context(text)
+        if place_context:
+            system_block += place_context + "\n\n"
         if self.system.strip():
             system_block += "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
         if not attachments and not system_block:
