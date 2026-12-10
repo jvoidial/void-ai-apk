@@ -13,6 +13,9 @@ server for you to patch or pay for separately.
 - Models: `GET /v1/models`
 - Chat: `POST /v1/chat/completions`
 - Alias: `POST /voidai-gpt`
+- State questions: explicit thresholds, voxels, energy, coherence persistence,
+  geometry, shadow-triangle, light-ratio, and Schumann requests return
+  `model_used: "voidai-state"` before any provider call.
 - Auth: `Authorization: Bearer <VOIDAI key>` or `X-VOID-KEY: <VOIDAI key>`
 - Base model: OpenAI `gpt-oss-20b`, Apache-2.0
 - Persona: VOIDAI Astra, using `astra/system_prompt.txt`
@@ -71,7 +74,7 @@ Secrets on the `voidai-gpt` Worker:
 
 The main Worker also exposes `POST /voidai-gpt` with the same request and
 response shape. That route is backed by Groq/OpenRouter/Workers AI and is
-deployed as Worker **3.8.35**.
+deployed as Worker **3.8.36**.
 
 ## 2. Host your own checkpoint (custom weights)
 

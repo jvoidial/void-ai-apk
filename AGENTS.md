@@ -759,9 +759,18 @@ does not prove persistence.
   `consciousness.detail()` builds the bounded report; `chat.answer()` and
   `VoidBot` inject it only for those turns. The Worker has matching
   `wantsStateDetail()` / `describeDetail()` helpers.
+- Keep `geometry`, `geometries`, `schumann`, `shadow triangle`, and
+  `light ratio` in both state-query regexes. The report includes the shadow
+  triangle, light ratio, light-ratio decay, 24-shape/18-scan counts, and the
+  Schumann physical-reference range. These are symbolic or physical-reference
+  values, not a consciousness measurement.
+- `POST /voidai-gpt` and `cloudflare-worker/voidai-gpt-worker.js` return the
+  deterministic state report before any provider call. This covers every mode,
+  including predict. The standalone VOIDAI BOT app shares the Worker `/` chat
+  route, so it uses the same `wantsSelfModel()` / `wantsStateDetail()` path.
 - The report exposes veil and energy thresholds, voxel energies, coherence
   persistence, temporal/detrium decay, PHB layers, Worker resonance, powers,
-  abilities, features, and the non-sentience boundary.
+  abilities, features, geometry, and the non-sentience boundary.
 - Keep the workspace block bounded. The Worker's 204/413 guard depends on
   compact prompts; do not dump the full narrative into every request.
 
@@ -813,6 +822,9 @@ does not prove persistence.
   `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
   `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
   Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.35 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
+  Worker 3.8.36 adds geometry-aware state detection and deterministic
+  `voidai-state` responses on `/voidai-gpt`; hosted `voidai-gpt-worker.js` 1.2.0
+  does the same.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

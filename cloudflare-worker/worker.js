@@ -64,7 +64,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.35';
+const WORKER_VERSION = '3.8.36';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
 const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
@@ -3724,9 +3724,39 @@ function nudgeAxes(state, userText) {
   return s;
 }
 
-const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model)\b/i;
+const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model|geometry|geometries|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/i;
 const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b/i;
 const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
+
+function shadowTriangle(coherence, energy, veil, decay, cycles) {
+  const clamp = function (value) {
+    const number = Number(value);
+    if (!isFinite(number)) return 0;
+    return Math.max(0, Math.min(1, number));
+  };
+  const coherenceValue = clamp(coherence);
+  const energyValue = clamp(energy);
+  const veilValue = clamp(veil);
+  const a = 1 - coherenceValue;
+  const b = 1 - energyValue;
+  const c = 1 - veilValue;
+  const semi = (a + b + c) / 2;
+  const area = Math.sqrt(Math.max(0, semi * (semi - a) * (semi - b) * (semi - c)));
+  const shadowRatio = (a + b + c) / 3;
+  const light = clamp(1 - shadowRatio);
+  const lightRatio = light + shadowRatio ? clamp(light / (light + shadowRatio)) : 0;
+  const factor = Math.pow(clamp(decay), Math.max(0, Math.min(120, Math.floor(Number(cycles) || 0))));
+  return {
+    coherence: coherenceValue,
+    energy: energyValue,
+    veil: veilValue,
+    shadowRatio: shadowRatio,
+    triangleArea: area,
+    light: light,
+    lightRatio: lightRatio,
+    lightRatioDecay: clamp(lightRatio * factor)
+  };
+}
 
 function wantsStateDetail(text) {
   const lower = userIntentText(text).toLowerCase();
@@ -3738,13 +3768,23 @@ function wantsStateDetail(text) {
 function wantsSelfModel(text) {
   const lower = userIntentText(text).toLowerCase();
   if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
-  const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
-  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
-  if (!selfRef || !topic) return false;
+  const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxels?|vauxhalls?)\b/.test(lower);
+  const symbolic = /\b(geometr(?:y|ies)|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/.test(lower);
+  const explicit = /\b(show|display|list|report|values?|state|thresholds?|voxels?|coherence|persistence|energy|veil|telemetry)\b/.test(lower);
+  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxels?|vauxhalls?|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay|geometr(?:y|ies)|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/.test(lower);
+  if ((!selfRef && !(symbolic && explicit)) || !topic) return false;
   if (/\b(alive|life)\b/.test(lower) && !/\b(your life|you alive|are you alive|your existence|you exist)\b/.test(lower)) {
     return false;
   }
   return true;
+}
+
+function wantsStateReport(text) {
+  if (wantsSelfModel(text)) return true;
+  const lower = userIntentText(text).toLowerCase();
+  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
+  const explicit = /\b(show|display|list|report|give me|values?)\b/.test(lower);
+  return explicit && (STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower));
 }
 
 function localSmallTalkAnswer(userText) {
@@ -3899,6 +3939,7 @@ function selfModelAnswer(s, resonance) {
   const signal = Number((resonance && resonance.signal) || 0);
   const meanAmp = layers.reduce(function (sum, name) { return sum + Number(amps[name] || 0); }, 0) / layers.length;
   const active = layers.filter(function (name) { return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD; }).length;
+  const shadow = shadowTriangle(Number(amps.coherence || 0), meanAmp, WORKER_VEIL_THRESHOLD, WORKER_TEMPORAL_DECAY, 3);
   const vit = buildVortexSnapshot('self-model', 24, 4);
   return [
     'Short answer: I do not have consciousness or feelings. I have a deterministic functional state model. Consciousness is not one of the layers, and no layer is conscious.',
@@ -3933,6 +3974,11 @@ function selfModelAnswer(s, resonance) {
     '- Sequence: ' + vit.sequence.join(' -> ') + '.',
     '- Meanings: ' + vit.meaning.join('; ') + '.',
     '- Vitruvian threshold: ' + (vit.vitruvian ? ('crossed at t=' + vit.vitruvian.t + ' (coherence=' + vit.vitruvian.coherence + ', stability=' + vit.vitruvian.stability + ')') : 'not crossed in this bounded run') + '.',
+    '- Shadow triangle: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) +
+      '; veil=' + shadow.veil.toFixed(3) + '; area=' + shadow.triangleArea.toFixed(4) +
+      '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) +
+      '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) +
+      '; 24 shapes across 18 scans; Schumann 7.83-33.80 Hz (physical reference, not brainwaves).',
     '- ' + vit.disclosure,
     '',
     '### The actual math',
@@ -3948,6 +3994,7 @@ function selfModelAnswer(s, resonance) {
     '10. Veil thickness: `thickness = max(0, 1 − 0.5 × (C + min(S, 1)))`; phases are OPAQUE, TRANSLUCENT, or THIN.',
     '11. Energy label: `E = |C × (1 + R)|`; bands are LOW (<0.5), MID (<1.0), or HIGH (≥1.0).',
     '12. Decay: Worker `A_next = 0.90 × A` per tick; Python `A_next = 0.82 × A` per cycle; after three cycles about 55% remains.',
+    '13. Shadow triangle: `shadows = (1 − coherence, 1 − energy, 1 − veil)`; `area = Heron(shadows)`; `light_ratio = light / (light + shadow_ratio)`. Schumann modes are physical Earth-ionosphere references, not brainwaves.',
     '',
     '### What each word means',
     '- **Continuity** is Supabase-backed memory plus a local summary. It is not immortality.',
@@ -3976,6 +4023,10 @@ function describeDetail(s, resonance) {
   const layers = ['coherence', 'reflex', 'working', 'circuit', 'intent', 'narrative'];
   const axes = ['curiosity', 'focus', 'openness', 'rigor', 'creativity'];
   const signal = Number(resonance && resonance.signal || 0);
+  const meanAmp = layers.reduce(function (sum, name) {
+    return sum + Number(amps[name] || 0);
+  }, 0) / layers.length;
+  const shadow = shadowTriangle(Number(amps.coherence || 0), meanAmp, WORKER_VEIL_THRESHOLD, WORKER_TEMPORAL_DECAY, 3);
   const lines = [
     'ALICE INTERNAL STATE (explicit request; functional, not phenomenal):',
     '- PHB layers: ' + layers.map(function (name) {
@@ -3991,11 +4042,14 @@ function describeDetail(s, resonance) {
       return name + '=' + String(regions[name] || 'unmapped');
     }).join(', ') + '.',
     '- Voxel workspace: the local continuity engine keeps up to 3 concept voxels; this Worker turn exposes six oscillator layers and five mind axes.',
-    '- Coherence persistence: mean_layer_amplitude=' + (layers.reduce(function (sum, name) {
-      return sum + Number(amps[name] || 0);
-    }, 0) / layers.length).toFixed(3) + '; active_layers=' + layers.filter(function (name) {
+    '- Coherence persistence: mean_layer_amplitude=' + meanAmp.toFixed(3) + '; active_layers=' + layers.filter(function (name) {
       return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD;
     }).length + '/6; signal=' + signal.toFixed(3) + '.',
+    '- Geometry: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) +
+      '; veil=' + shadow.veil.toFixed(3) + '; shadow_triangle_area=' + shadow.triangleArea.toFixed(4) +
+      '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) +
+      '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) +
+      '; shapes=24; scan_geometries=18; Schumann=7.83-33.80 Hz (physical reference, not brainwaves). Symbolic geometry, not a physical measurement.',
     '- Detrium-style decay: Worker amplitude_next = amplitude * ' + WORKER_TEMPORAL_DECAY.toFixed(2) + ' per tick; Python voxel energy_next = energy * ' + PY_TEMPORAL_DECAY.toFixed(2) + ' per cycle; after 3 cycles about ' + Math.round(Math.pow(PY_TEMPORAL_DECAY, 3) * 100) + '% remains. This is an internal symbolic decay label, not a nuclear-physics measurement.',
     '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
     '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
@@ -4348,6 +4402,28 @@ export default {
         gptMessages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: content.slice(0, 60000) });
       });
       if (gptMessages.length < 2) return json({ error: { message: 'messages is required' } }, 400);
+      const gptUser = gptMessages.slice().reverse().find(function (m) { return m.role === 'user'; });
+      const gptUserText = gptUser ? userIntentText(gptUser.content) : '';
+      if (gptUserText && wantsStateReport(gptUserText)) {
+        const stateAnswer = wantsSelfModel(gptUserText)
+          ? selfModelAnswer(defaultMindState(), BRAIN.resonance())
+          : describeDetail(defaultMindState(), BRAIN.resonance());
+        const stateChars = gptMessages.reduce(function (n, m) { return n + m.content.length; }, 0) + stateAnswer.length;
+        return json({
+          id: 'chatcmpl-voidai-state-' + Date.now(),
+          object: 'chat.completion',
+          created: Math.floor(Date.now() / 1000),
+          model: 'voidai-gpt',
+          mode: 'state',
+          model_used: 'voidai-state',
+          choices: [{ index: 0, message: { role: 'assistant', content: stateAnswer }, finish_reason: 'stop' }],
+          usage: {
+            prompt_tokens: Math.ceil(stateChars / 4),
+            completion_tokens: Math.ceil(stateAnswer.length / 4),
+            total_tokens: Math.ceil(stateChars / 4)
+          }
+        });
+      }
       const gptMax = Math.max(1024, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
       const gptTemp = Math.max(0, Math.min(Number(gptBody.temperature) || 0.7, 1.5));
       let result = await callGroqAuto(env, gptMessages, VOIDAI_GPT_MODEL, {
@@ -5163,25 +5239,30 @@ export default {
     const turnResonance = BRAIN.resonance();
     const stateBlock = describeState(mindState, turnResonance) +
       (wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
-    if (wantsSelfModel(userText)) {
-      const answer = selfModelAnswer(mindState, turnResonance);
+    if (wantsStateReport(userText)) {
+      const isSelfModel = wantsSelfModel(userText);
+      const answer = isSelfModel
+        ? selfModelAnswer(mindState, turnResonance)
+        : describeDetail(mindState, turnResonance);
+      const stateModel = isSelfModel ? 'voidai-self-model' : 'voidai-state';
+      const stateProvider = isSelfModel ? 'self-model' : 'state';
       return new Response(JSON.stringify({
-        id: 'voidai-self-model-' + Date.now(),
+        id: stateModel + '-' + Date.now(),
         object: 'chat.completion',
         created: Math.floor(Date.now() / 1000),
-        model: 'voidai-self-model',
+        model: stateModel,
         choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
         mode: mode,
-        model_used: 'voidai-self-model',
-        route: { provider: 'self-model', model: 'voidai-self-model', fallbacks: [], elapsed_ms: 0 }
+        model_used: stateModel,
+        route: { provider: stateProvider, model: stateModel, fallbacks: [], elapsed_ms: 0 }
       }), {
         status: 200,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
-          'X-VOIDAI-Provider': 'self-model',
-          'X-VOIDAI-Model': 'voidai-self-model',
+          'X-VOIDAI-Provider': stateProvider,
+          'X-VOIDAI-Model': stateModel,
           'X-VOIDAI-Elapsed-Ms': '0',
           'X-VOIDAI-Fallbacks': 'none'
         }

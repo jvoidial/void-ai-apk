@@ -103,6 +103,10 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertTrue(consciousness.wants_detail("what is your coherence value?"))
         self.assertTrue(consciousness.wants_detail("what are your thresholds and voxel values?"))
         self.assertTrue(consciousness.wants_detail("show me the detrium decay"))
+        self.assertTrue(consciousness.wants_detail("show geometry and coherence persistence"))
+        self.assertTrue(consciousness.wants_detail("coherence persistence voxels energy thresholds geometry"))
+        self.assertTrue(consciousness.wants_detail("show the shadow triangle and light ratio"))
+        self.assertTrue(consciousness.wants_detail("what is the Schumann reference?"))
         snap = consciousness.cycle(
             "show me your thresholds, voxel values, energy, and detrium decay",
             user="detail", goal="inspect the engine",
@@ -116,6 +120,10 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("temporal_decay=0.82", report)
         self.assertIn("Voxels:", report)
         self.assertIn("Coherence persistence:", report)
+        self.assertIn("Geometry:", report)
+        self.assertIn("shadow_triangle_area=", report)
+        self.assertIn("light_ratio=", report)
+        self.assertIn("Schumann=7.83-33.80 Hz", report)
         self.assertIn("Detrium-style decay", report)
         self.assertIn("Powers and abilities:", report)
         self.assertIn("Features:", report)

@@ -200,6 +200,44 @@ Every candidate model must pass:
 - Regression: a fixed 200-300 prompt suite, scored automatically and reviewed by
   a human.
 
+## LookAtMyQuant / Qwen4-35B-A3B
+
+The LookAtMyQuant (LAMQ) Qwen4-35B-A3B release is real, but the headline needs
+the right units:
+
+- The 3.5 GB tier is **3.5 GB peak RAM plus 10.6 GB cold flash** and about
+  18.6 GB total on disk. It is not a 3.5 GB total model.
+- The same tier reports 85.17% on a 263-item reasoning suite in stock mode and
+  74.90% in fast mode. The BF16 reference is 87.07%.
+- The 14.7 GB tier reports 88.59%, slightly above the BF16 reference on that
+  one suite. That is a small evaluation difference, not a general guarantee
+  that compression always improves a model.
+- "Zero retraining" applies to the 14.7 GB tier. The 3.5 GB tier is built from
+  distilled 2-bit weights, so it is not training-free end to end.
+- It needs MLX on Apple Silicon or CUDA on NVIDIA. The cold-expert and lookup
+  tables stream from storage; prompts stay local when it runs locally.
+
+### Can VOIDAI use it?
+
+Yes for a desktop or self-hosted path, with limits:
+
+- Run a LAMQ-compatible OpenAI server locally, then point the CLI at it:
+  `voidai --base-url http://127.0.0.1:8000/v1 --model <served-name> "prompt"`.
+  Loopback HTTP is allowed for local model servers.
+- For the Worker, set `OWN_MODEL_URL` only to an HTTPS endpoint the Worker can
+  reach. A `127.0.0.1` URL on the Worker would point at Cloudflare, not the
+  user's laptop. Use a tunnel or a self-hosted HTTPS host.
+- Do not bundle the model in the Android or iOS app. The current mobile clients
+  are WebViews; an 18.6 GB checkpoint plus a native MLX/CUDA runtime is outside
+  the APK/IPA model. A native inference bridge and download manager would be a
+  separate project.
+- Keep the separate VOIDAI and VOIDAI BOT packages. LAMQ is an optional model
+  runtime, not a replacement for the Worker, Supabase memory, or the PHB
+  control layer.
+- Do not claim "3.5 GB total", "zero retraining for every tier", or
+  "compression always beats the original". Report peak RAM, cold storage, and
+  the exact evaluation suite.
+
 ## 90-day plan
 
 | Weeks | Work | Exit criterion |

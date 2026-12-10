@@ -32,6 +32,33 @@ class SymbolicStateTests(unittest.TestCase):
         ):
             self.assertIn(token, worker)
 
+    def test_worker_state_detail_covers_geometry_and_voxels_in_all_modes(self):
+        worker = read("cloudflare-worker/worker.js")
+        self.assertIn("shadowTriangle(", worker)
+        self.assertIn("shadow_triangle_area=", worker)
+        self.assertIn("light_ratio=", worker)
+        self.assertIn("Schumann=7.83-33.80 Hz", worker)
+        self.assertIn("wantsStateReport(gptUserText)", worker)
+        self.assertIn("describeDetail(defaultMindState(), BRAIN.resonance())", worker)
+        self.assertLess(
+            worker.index("wantsSelfModel(gptUserText)"),
+            worker.index("callGroqAuto(env, gptMessages"),
+        )
+        self.assertLess(
+            worker.index("if (wantsStateReport(userText)) {"),
+            worker.index("mode === 'predict' || mode === 'protein'"),
+        )
+
+    def test_hosted_voidai_gpt_answers_state_questions_without_a_provider(self):
+        worker = read("cloudflare-worker/voidai-gpt-worker.js")
+        self.assertIn("function wantsStateDetail(", worker)
+        self.assertIn("function stateDetailAnswer(", worker)
+        self.assertIn("wantsStateReport(lastUser.content)", worker)
+        self.assertIn("Shadow triangle uses", worker)
+        self.assertIn("light_ratio", worker)
+        self.assertIn("Schumann reference", worker)
+        self.assertIn("not sentience", worker)
+
     def test_worker_brainstem_topology_maps_all_layers(self):
         worker = read("cloudflare-worker/worker.js")
         for region in (

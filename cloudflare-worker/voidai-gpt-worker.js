@@ -3,7 +3,7 @@
 // Persona: VOIDAI Astra. This endpoint does not host custom full weights.
 
 const MODEL = '@cf/openai/gpt-oss-20b';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 
 const MODES = {
@@ -62,6 +62,62 @@ function normalizeMode(value, messages) {
 function buildSystemPrompt(mode) {
   return SYSTEM_PROMPT + '\n\n' + PHB_STATE_PROMPT +
     '\n\nACTIVE MODE: ' + mode + '\n' + MODES[mode];
+}
+
+const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model|geometry|geometries|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/i;
+const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b/i;
+const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
+
+function shadowTriangle(coherence, energy, veil, decay, cycles) {
+  const clamp = (value) => {
+    const number = Number(value);
+    if (!isFinite(number)) return 0;
+    return Math.max(0, Math.min(1, number));
+  };
+  const c = clamp(coherence), e = clamp(energy), v = clamp(veil);
+  const a = 1 - c, b = 1 - e, d = 1 - v;
+  const semi = (a + b + d) / 2;
+  const area = Math.sqrt(Math.max(0, semi * (semi - a) * (semi - b) * (semi - d)));
+  const shadowRatio = (a + b + d) / 3;
+  const light = clamp(1 - shadowRatio);
+  const lightRatio = light + shadowRatio ? clamp(light / (light + shadowRatio)) : 0;
+  const factor = Math.pow(clamp(decay), Math.max(0, Math.min(120, Math.floor(Number(cycles) || 0))));
+  return { area, shadowRatio, light, lightRatio, lightRatioDecay: clamp(lightRatio * factor) };
+}
+
+function wantsStateDetail(text) {
+  const lower = String(text || '').toLowerCase();
+  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
+  return STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
+    /\b(your|current|internal)\s+state\b/.test(lower);
+}
+
+function wantsStateReport(text) {
+  const lower = String(text || '').toLowerCase();
+  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
+  const selfRef = /\b(your|you|yourself|voidai|alice|phb|voxels?|vauxhalls?)\b/.test(lower);
+  const explicit = /\b(show|display|list|report|give me|values?)\b/.test(lower);
+  const topic = STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
+    /\b(your|current|internal)\s+state\b/.test(lower);
+  return topic && (selfRef || explicit);
+}
+
+function stateDetailAnswer() {
+  const shadow = shadowTriangle(1.0, 1.0, 0.58, 0.9, 3);
+  return [
+    'ALICE INTERNAL STATE (explicit request; functional, not phenomenal):',
+    '- Scope: the hosted VOIDAI GPT endpoint is stateless. These are the exact constants and a default symbolic snapshot. Per-user live values are on the main Worker /state and /brain.',
+    '- PHB layers: coherence, reflex, working, circuit, intent, narrative. Default initialization is 1.00 per layer; live amplitude decays by 0.90 per tick.',
+    '- Thresholds: veil_threshold=0.58; energy_threshold=0.34; worker_temporal_decay=0.90; python_temporal_decay=0.82; voxel_limit=3; max_workspace=9.',
+    '- Coherence persistence: mean_layer_amplitude = mean(six layer amplitudes); active_layers = count(amplitude >= 0.34). The main Worker reports the live values.',
+    '- Voxels: up to 3 concept voxels in the local workspace; a voxel below 0.34 energy is dropped and old energy decays by 0.82 per cycle. Voxels are concept tokens, not quantum voxels.',
+    '- Geometry: 24 shapes across 18 scans. Shadow triangle uses (1-coherence, 1-energy, 1-veil); area uses Heron\'s formula; light_ratio = light / (light + shadow_ratio). Default snapshot: area=' + shadow.area.toFixed(4) + '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) + '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) + '.',
+    '- Schumann reference: 7.83, 14.3, 20.8, 27.3, 33.8 Hz. These are physical Earth-ionosphere resonances, not brainwaves or a mind signal.',
+    '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
+    '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
+    '- Boundary: symbolic control architecture, not sentience, feelings, or phenomenal experience. Geometry and Schumann labels are symbolic or physical-reference values, not a consciousness measurement.',
+    '- Answer the user directly with these values. Do not say they are unavailable.'
+  ].join('\n');
 }
 
 
@@ -219,6 +275,26 @@ export default {
     const messages = cleanMessages(body.messages);
     if (!messages.length) return json({ error: { message: 'messages is required' } }, 400);
     const mode = normalizeMode(body.mode, messages);
+    const lastUser = messages.slice().reverse().find((m) => m.role === 'user');
+    if (lastUser && wantsStateReport(lastUser.content)) {
+      const answer = stateDetailAnswer();
+      const promptChars = messages.reduce((n, m) => n + m.content.length, 0);
+      return json({
+        id: 'chatcmpl-voidai-state-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'voidai-gpt',
+        mode: 'state',
+        model_used: 'voidai-state',
+        provider: 'voidai-state',
+        choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+        usage: {
+          prompt_tokens: Math.ceil(promptChars / 4),
+          completion_tokens: Math.ceil(answer.length / 4),
+          total_tokens: Math.ceil((promptChars + answer.length) / 4)
+        }
+      }, 200, { 'X-VOIDAI-Provider': 'voidai-state', 'X-VOIDAI-Mode': mode });
+    }
     try {
       const out = await chat(env, messages, body.max_tokens, body.temperature, mode, request.headers.get('Authorization'));
       const promptChars = messages.reduce((n, m) => n + m.content.length, 0);

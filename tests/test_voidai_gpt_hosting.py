@@ -13,7 +13,7 @@ class HostedVoidaiGptTests(unittest.TestCase):
         self.assertIn("X-VOID-KEY", worker)
         self.assertIn("env.UPSTREAM.fetch", worker)
         self.assertIn("PREFER_UPSTREAM", worker)
-        self.assertIn("const VERSION = '1.1.0'", worker)
+        self.assertIn("const VERSION = '1.2.0'", worker)
         self.assertIn("const MODES = {", worker)
         self.assertIn("function normalizeMode", worker)
         self.assertIn("/capabilities", worker)

@@ -685,7 +685,8 @@ def continuity_note(user=None, snapshot=None):
 STATE_QUERY = re.compile(
     r"\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|"
     r"decay|detrium|powers|abilities|features|veil|workspace|metacognition|"
-    r"self-model)\b",
+    r"self-model|geometry|geometries|schumann|shadow[\s-]?triangle|"
+    r"light[\s-]?ratio)\b",
     re.IGNORECASE,
 )
 COHERENCE_QUERY = re.compile(
@@ -761,6 +762,26 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
     lines.append(
         "- Coherence persistence: mean_voxel_energy=%.3f; active_voxels=%d/%d; narrative_items=%d." % (
             mean_energy, active_voxels, len(energies), len(state.get("narrative") or []),
+        )
+    )
+    from . import geometry as geometry_module
+    shadow = geometry_module.shadow_triangle(
+        layers.get("coherence", 0.0) if layers else 0.0,
+        mean_energy,
+        attention.get("veil", VEIL_THRESHOLD),
+        TEMPORAL_DECAY,
+        3,
+    )
+    geometry_scan = geometry_module.scan()
+    lines.append(
+        "- Geometry: coherence=%.3f energy=%.3f veil=%.3f; shadow_triangle_area=%.4f; "
+        "shadow_ratio=%.4f; light=%.4f; light_ratio=%.4f; light_ratio_decay=%.4f; "
+        "shapes=%d; scan_geometries=%d; Schumann=7.83-33.80 Hz "
+        "(physical reference, not brainwaves). Symbolic geometry, not a physical measurement." % (
+            shadow["coherence"], shadow["energy"], shadow["veil"], shadow["triangle_area"],
+            shadow["shadow_ratio"], shadow["light"], shadow["light_ratio"],
+            shadow["light_ratio_decay"], geometry_scan["count"],
+            len(geometry_scan["scan_geometries"]),
         )
     )
     lines.append(
