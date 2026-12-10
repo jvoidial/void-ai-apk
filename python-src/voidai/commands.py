@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, config, consciousness,
-    continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, predict,
+    continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, placestate, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, telemetry, thresholds,
     theory, understanding, verify,
 )
@@ -87,7 +87,8 @@ Mind Lab:
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
   theory [--json]                                           audit KPI/geometry/veil/decay claims
   knowledge [QUERY|tree|audit|coverage] [--domain D] [--json]  Wikipedia-linked reference index
-  sacred [QUERY|audit|coverage|keys] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
+  sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
+  places [list|audit|state QUERY] [--json]                    symbolic coherence/energy/voxel place states (not measurement)
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2263,6 +2264,10 @@ def cmd_sacred(argv):
         report = sacred.audit()
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.audit_text(report))
         return 0 if report["ok"] else 1
+    if query.lower() in ("keyaudit", "unlock", "unlockaudit", "keys-audit"):
+        report = sacred.key_audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.key_audit_text(report))
+        return 0 if report["ok"] else 1
     if query.lower() in ("keys", "predict", "chronovisor"):
         report = sacred.predict_keys()
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.predict_text(report))
@@ -2278,6 +2283,41 @@ def cmd_sacred(argv):
         return 2
     print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.text(query, args.category))
     return 0 if report["ok"] else 1
+
+
+def cmd_places(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai places",
+        description="Symbolic coherence, energy, veil, voxel, resonance, and decay tags for catalog places.",
+    )
+    parser.add_argument("action", nargs="?", default="list", help="list, audit, state QUERY, or a place name")
+    parser.add_argument("query", nargs="?", default="", help="place name for 'state'")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    action = args.action.strip().lower()
+    if action in ("list", "states", "all"):
+        report = placestate.states()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else placestate.states_text(report))
+        return 0
+    if action in ("audit", "check"):
+        report = placestate.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else placestate.audit_text(report))
+        return 0 if report["ok"] else 1
+    query = args.query.strip()
+    if action in ("state", "show", "get"):
+        if not query:
+            print("error: usage: voidai places state QUERY", file=sys.stderr)
+            return 2
+    else:
+        query = " ".join(part for part in (args.action, args.query) if part).strip()
+    try:
+        row = placestate.state_for(query)
+    except placestate.PlaceStateError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(row, indent=2, sort_keys=True) if args.json else placestate.state_text(query))
+    return 0
 
 
 def cmd_mindmap(argv):
@@ -2361,6 +2401,7 @@ COMMANDS = {
     "theory": cmd_theory,
     "knowledge": cmd_knowledge,
     "sacred": cmd_sacred,
+    "places": cmd_places,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

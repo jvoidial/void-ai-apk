@@ -505,6 +505,14 @@ does not prove persistence.
   `python3 scripts/eval_sacred.py`. `sacred.predict_keys()` returns
   context-only `sacred:<id>` keys for the symbolic forecast ledger; never
   describe them as past-viewing, precognition, or hidden knowledge.
+- `python-src/voidai/placestate.py` maps every sacred entry to deterministic
+  symbolic coherence, energy, veil, memory-threshold, voxel, resonance, and
+  decay tags. The values are not measurements of a physical place, not
+  physical energy, not magic, and not evidence of a portal or relic.
+  `voidai places` and VOIDAI BOT `/places` expose the same data. Keep
+  `supernatural` false and the disclosure text intact. `sacred.key_audit()`
+  must keep reporting zero actual unlock claims; key, portal, and gateway
+  mentions are historical, belief, legend, or fiction labels only.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

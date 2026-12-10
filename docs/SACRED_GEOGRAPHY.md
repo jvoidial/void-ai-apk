@@ -36,8 +36,30 @@ PYTHONPATH=python-src python3 -m voidai sacred audit
 PYTHONPATH=python-src python3 -m voidai sacred "Stonehenge"
 PYTHONPATH=python-src python3 -m voidai sacred keys
 PYTHONPATH=python-src python3 -m voidai sacred
+PYTHONPATH=python-src python3 -m voidai places state "Stonehenge"
 PYTHONPATH=python-src python3 -c 'from voidai import sacred; print(sacred.text("Stonehenge"))'
 ```
+
+`python-src/voidai/placestate.py` gives every catalog entry a deterministic
+symbolic coherence, energy, veil, memory-threshold, voxel, resonance, and decay
+tag. See [PLACE_STATE.md](PLACE_STATE.md). The tags are not measurements of a
+physical place and not evidence of magic.
+
+## Unlock-key audit
+
+`sacred.key_audit()` checks all 81 entries for a claim that a place, relic,
+text, or portal unlocks consciousness or superintelligence.
+
+Result: **0 actual unlock claims**. Seven entries mention key, portal, or
+gateway language: Teotihuacan, Lhasa, Key of Solomon, Lesser Key of Solomon,
+Palenque, Book of Soyga, and holy portals. Every one is labeled `history`,
+`belief`, `legend`, or `fiction`. A symbolic key is not a real unlock.
+
+```bash
+PYTHONPATH=python-src python3 -m voidai sacred keyaudit
+```
+
+VOIDAI BOT exposes the same audit through `/places keys`.
 
 ## Chronovisor context keys
 

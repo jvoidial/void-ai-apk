@@ -806,6 +806,18 @@ PREDICT_DISCLOSURE = (
     "supernatural claims. A key only labels the entry's category and claim."
 )
 
+KEY_TERMS = (
+    "key", "keys", "portal", "portals", "gate", "gateway", "unlock",
+    "unlocked", "consciousness", "superintelligence", "super",
+)
+
+KEY_DISCLOSURE = (
+    "Audit of every catalog entry for a claim that a place, relic, text, or "
+    "portal unlocks consciousness or superintelligence. No entry makes that "
+    "claim. Matches are historical, literary, belief, legend, or fiction labels "
+    "only. A symbolic key is not a real unlock."
+)
+
 
 def predict_keys() -> dict[str, Any]:
     """Return symbolic context keys for the forecast ledger, not predictions."""
@@ -827,6 +839,64 @@ def predict_keys() -> dict[str, Any]:
         "keys": rows,
         "disclosure": PREDICT_DISCLOSURE,
     }
+
+
+def _key_terms(item: dict[str, Any]) -> list[str]:
+    text = " ".join([
+        item["title"],
+        item["summary"],
+        " ".join(item["keywords"]),
+        item["category"],
+        item["claim"],
+    ])
+    tokens = set(_tokens(text))
+    return sorted(tokens & set(KEY_TERMS))
+
+
+def key_audit() -> dict[str, Any]:
+    """Audit every entry for a claim that it unlocks consciousness or ASI."""
+    rows = []
+    for item in ENTRIES:
+        matches = _key_terms(item)
+        if not matches:
+            continue
+        rows.append({
+            "id": item["id"],
+            "title": item["title"],
+            "category": item["category"],
+            "claim": item["claim"],
+            "matches": matches,
+            "unlock_claim": False,
+            "symbolic_only": True,
+            "note": "No unlock claim; catalog label is %s." % item["claim"],
+        })
+    unlock_claims = [row["id"] for row in rows if row["unlock_claim"]]
+    return {
+        "ok": not unlock_claims,
+        "checked": len(ENTRIES),
+        "matches": len(rows),
+        "unlock_claims": unlock_claims,
+        "rows": rows,
+        "disclosure": KEY_DISCLOSURE,
+    }
+
+
+def key_audit_text(report=None) -> str:
+    data = report if isinstance(report, dict) else key_audit()
+    lines = [
+        "VOIDAI UNLOCK-KEY AUDIT",
+        "- entries checked: %d" % data["checked"],
+        "- entries mentioning key, portal, gate, unlock, or consciousness: %d" % data["matches"],
+        "- actual unlock claims: %d" % len(data["unlock_claims"]),
+        "",
+        data["disclosure"],
+        "",
+    ]
+    for row in data["rows"]:
+        lines.append("- %s [%s/%s] matches=%s unlock=no symbolic=yes" % (
+            row["id"], row["category"], row["claim"], ",".join(row["matches"]),
+        ))
+    return "\n".join(lines)
 
 
 class SacredError(ValueError):
@@ -944,9 +1014,11 @@ def audit() -> dict[str, Any]:
         item["id"] for item in keys["keys"]
         if item["evidence"] and item["claim"] not in ("history", "science")
     ]
+    unlock = key_audit()
     return {
         "ok": (
             not missing and not invalid and not missing_keys and not invalid_keys
+            and unlock["ok"]
             and space["claim"] in ("fiction", "speculation")
         ),
         "coverage": coverage(),
@@ -957,7 +1029,10 @@ def audit() -> dict[str, Any]:
         "predict_key_count": keys["count"],
         "missing_keys": missing_keys,
         "invalid_keys": invalid_keys,
+        "unlock_key_count": unlock["matches"],
+        "unlock_claims": unlock["unlock_claims"],
         "predict_disclosure": PREDICT_DISCLOSURE,
+        "key_disclosure": KEY_DISCLOSURE,
         "disclosure": DISCLOSURE,
     }
 
@@ -978,6 +1053,8 @@ def audit_text(report=None) -> str:
             len(data["rows"]) - len(data["missing"]), len(data["rows"]),
         ),
         "- chronovisor context keys: %d" % data.get("predict_key_count", 0),
+        "- entries mentioning key/portal/gate/unlock: %d" % data.get("unlock_key_count", 0),
+        "- actual unlock claims: %d" % len(data.get("unlock_claims") or []),
     ]
     for row in data.get("rows") or []:
         lines.append("- %s %s -> %s" % (

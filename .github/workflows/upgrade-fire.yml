@@ -101,6 +101,15 @@ jobs:
           cat sacred-report.txt
           exit "$status"
 
+      - name: Audit place-state index
+        id: placestate
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_placestate.py > placestate-report.txt 2>&1
+          status=$?
+          cat placestate-report.txt
+          exit "$status"
+
       - name: Audit mindscape
         id: mindscape
         continue-on-error: true
@@ -160,6 +169,7 @@ jobs:
             echo "| Mode capabilities | ${{ steps.modes.outcome }} |"
             echo "| Symbolic consciousness | ${{ steps.consciousness.outcome }} |"
             echo "| Sacred geography | ${{ steps.sacred.outcome }} |"
+            echo "| Place-state index | ${{ steps.placestate.outcome }} |"
             echo "| Mindscape | ${{ steps.mindscape.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
@@ -198,6 +208,13 @@ jobs:
               echo "### Sacred geography"
               echo '```'
               cat sacred-report.txt
+              echo '```'
+            fi
+            if [ -f placestate-report.txt ]; then
+              echo
+              echo "### Place-state index"
+              echo '```'
+              cat placestate-report.txt
               echo '```'
             fi
             if [ -f mindscape-report.txt ]; then
@@ -244,6 +261,7 @@ jobs:
             "${{ steps.modes.outcome }}" \
             "${{ steps.consciousness.outcome }}" \
             "${{ steps.sacred.outcome }}" \
+            "${{ steps.placestate.outcome }}" \
             "${{ steps.mindscape.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi

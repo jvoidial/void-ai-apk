@@ -37,6 +37,7 @@ class SacredCatalogTests(unittest.TestCase):
         self.assertEqual(report["invalid"], [])
         self.assertEqual(report["missing_keys"], [])
         self.assertEqual(report["invalid_keys"], [])
+        self.assertEqual(report["unlock_claims"], [])
         self.assertEqual(len(report["rows"]), len(sacred.AUDIT_CASES))
 
     def test_relics_and_portals_are_labeled(self):
@@ -52,6 +53,20 @@ class SacredCatalogTests(unittest.TestCase):
         for entry_id, claim in expected.items():
             item = next(value for value in sacred.ENTRIES if value["id"] == entry_id)
             self.assertEqual(item["claim"], claim, entry_id)
+
+    def test_unlock_key_audit_finds_no_real_keys(self):
+        report = sacred.key_audit()
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["checked"], len(sacred.ENTRIES))
+        self.assertEqual(report["unlock_claims"], [])
+        self.assertGreater(report["matches"], 0)
+        for row in report["rows"]:
+            self.assertFalse(row["unlock_claim"], row["id"])
+            self.assertTrue(row["symbolic_only"], row["id"])
+            self.assertIn(row["claim"], sacred.CLAIMS, row["id"])
+        text = sacred.key_audit_text(report)
+        self.assertIn("actual unlock claims: 0", text)
+        self.assertIn("A symbolic key is not a real unlock", text)
 
     def test_chronovisor_keys_are_context_only(self):
         data = sacred.predict_keys()

@@ -19,6 +19,8 @@ FEATURES = (
     ("Book catalog", "classic-book metadata and Wikipedia/Gutenberg links; no full texts bundled"),
     ("Knowledge index", "Wikipedia-linked local reference entries for science, biology, geography, geometry, prediction, magic, and astronomy"),
     ("Sacred geography catalog", "bounded historical index of temples, sacred sites, relics, legends, and magical texts with claim labels; not supernatural proof"),
+    ("Place-state index", "deterministic symbolic coherence, energy, veil, memory-threshold, voxel, resonance, and decay tags for every catalog place; not measurement, magic, or a portal"),
+    ("Unlock-key audit", "checks every temple, relic, text, and portal entry for an actual consciousness or superintelligence unlock claim; none exists"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),

@@ -248,6 +248,38 @@ marks a belief, legend, fiction, or culture entry as evidence.
 A threshold in the symbolic layer is a control gate, not a key to consciousness
 or superintelligence.
 
+## Symbolic place-state index
+
+`python-src/voidai/placestate.py` maps every sacred-geography entry to a
+deterministic symbolic state: coherence, energy, veil, memory threshold,
+three voxels, temporal resonance, temporal decay, and a
+`broadcast`/`workspace`/`dormant` label.
+
+The values are stable hashes of catalog ids plus the PHB constants. They are
+not a scan of every physical place, not measurements, not physical energy, not
+magic, and not evidence of a portal or relic. `supernatural` is always `false`.
+
+Snapshot: **81 places**, 32 broadcast, 22 workspace, 27 dormant. The audit
+checks full coverage, bounded values, three voxels per place, deterministic
+output, and the PHB constants.
+
+Commands:
+
+```bash
+PYTHONPATH=python-src python3 -m voidai places
+PYTHONPATH=python-src python3 -m voidai places audit
+PYTHONPATH=python-src python3 -m voidai places state "Stonehenge"
+```
+
+VOIDAI BOT exposes the same data through `/places`.
+
+`sacred.key_audit()` checks every entry for a claim that a place, relic, text,
+or portal unlocks consciousness or superintelligence. Result: **0 actual unlock
+claims** across 81 entries. Seven entries mention key, portal, or gateway
+language: Teotihuacan, Lhasa, Key of Solomon, Lesser Key of Solomon, Palenque,
+Book of Soyga, and holy portals. Each is labeled `history`, `belief`, `legend`,
+or `fiction`. A symbolic key is not a real unlock.
+
 ## Brain and consciousness mindscape
 
 `python-src/voidai/mindscape.py` adds a bounded map of brain science,
@@ -322,6 +354,8 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Domain benchmark: 24/24 across geometry, science, maths, and coding.
 - Symbolic consciousness audit: 22/22 checks, including the energy gate fix.
 - Sacred geography catalog: 81 entries, 39/39 lookup cases.
+- Place-state index: 81/81 entries, deterministic, 32 broadcast / 22 workspace / 27 dormant.
+- Unlock-key audit: 81/81 entries, 7 key/portal mentions, 0 actual unlock claims.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,

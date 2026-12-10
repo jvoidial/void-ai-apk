@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, config, consciousness, features, netsec, nora, phb_mind, pqc, quantum
+from . import __version__, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -42,6 +42,7 @@ HELP = """VOIDAI BOT commands
   /mind [status|sync|goal] symbolic five-axis PHB mind state
   /consciousness [status|cycle|focus|why|reflect|reset]
                            functional symbolic workspace, veil, and self-model
+  /places [list|audit|keys|QUERY] symbolic place states and unlock-key audit
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -635,6 +636,25 @@ class BotShell:
     def _cmd_consciousness(self, rest):
         print(consciousness.command(rest, user=self.bot.user_id))
         return True
+
+    def _cmd_places(self, rest):
+        arg = rest.strip()
+        if not arg or arg.lower() in ("list", "states", "all"):
+            print(placestate.states_text())
+            return True
+        if arg.lower() in ("audit", "check"):
+            print(placestate.audit_text())
+            return True
+        if arg.lower() in ("keys", "keyaudit", "unlock"):
+            print(sacred.key_audit_text())
+            return True
+        if arg.lower().startswith("state "):
+            arg = arg[6:].strip()
+        print(placestate.state_text(arg))
+        return True
+
+    def _cmd_place(self, rest):
+        return self._cmd_places(rest)
 
     def _cmd_nora(self, rest):
         print(nora.command(rest, user=self.bot.user_id))
