@@ -72,6 +72,9 @@ VOIDAI has five runtime surfaces:
   patch is already in history as `9bd119f`. Do not reapply that patch to main;
   verify a published asset set with
   `scripts/verify_pq_release.py --require-all` instead.
+- The knowledge-tree, capability, dependency, calibration, and compute audit is
+  in `docs/KNOWLEDGE_UPGRADE_AUDIT.md`. Update it when the tree or upgrade plan
+  changes.
 
 - Android CI (`build.yml`) runs `./gradlew assembleDebug` and uploads `void-ai-debug`.
 - Release signing material is kept outside the repo at
