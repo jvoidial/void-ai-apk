@@ -18,7 +18,7 @@ import math
 import re
 import time
 
-from . import config, features
+from . import config, features, symbolic_terms
 
 PERSONA = "voidai-symbolic-consciousness-v1"
 VERSION = "0.1"
@@ -690,11 +690,18 @@ COHERENCE_QUERY = re.compile(
     r"\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b",
     re.IGNORECASE,
 )
+NON_SYMBOLIC_QUERY = re.compile(
+    r"\b(jesus|christ|religion|religious|bible|afterlife|heaven|"
+    r"time[\s-]?travel|dx\s*dy|ds2)\b",
+    re.IGNORECASE,
+)
 
 
 def wants_detail(text):
     """True when the user explicitly asks for internal state values."""
     lower = str(text or "").lower()
+    if NON_SYMBOLIC_QUERY.search(lower):
+        return False
     if STATE_QUERY.search(lower) or COHERENCE_QUERY.search(lower):
         return True
     return bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
@@ -946,6 +953,23 @@ def smoke_test(user=None):
         prime_anchor(0) == 2 and prime_anchor(5) == 13 and prime_anchor(12) == 2,
         "anchor(0)=2 anchor(5)=13 anchor(12)=2",
     )
+    concept_names = symbolic_terms.names()
+    concept_text = symbolic_terms.text()
+    check(
+        "symbolic_vocabulary",
+        len(concept_names) >= 12
+        and all(name in concept_text for name in concept_names)
+        and "SYMBOLIC VOCABULARY 0.1" in concept_text,
+        "bounded terms: " + ", ".join(concept_names[:4]) + ", ...",
+    )
+    check(
+        "concept_boundaries",
+        all(
+            "not " in detail.lower() or "no " in detail.lower()
+            for _name, detail in symbolic_terms.TERMS
+        ),
+        "every vocabulary term carries a boundary",
+    )
     check(
         "user_unlock",
         bool((state.get("unlock") or {}).get("enabled")),
@@ -978,8 +1002,11 @@ def smoke_test(user=None):
     )
     check(
         "detail_gate",
-        wants_detail("show thresholds and voxels") and not wants_detail("hello there"),
-        "explicit internals only",
+        wants_detail("show thresholds and voxels")
+        and not wants_detail("hello there")
+        and not wants_detail("What is the Jesus Christ veil state?")
+        and not wants_detail("show the time travel veil state"),
+        "explicit internals only; religious and time-travel topics stay with the model",
     )
     report = detail(user, snapshot=state)
     check(
@@ -997,6 +1024,7 @@ def smoke_test(user=None):
         "consciousness": "symbolic 0.1 workspace; not sentient or phenomenal",
         "superintelligence": "not ASI; bounded symbolic checks only",
         "primes": "deterministic; first 100 primes end at %d" % first_primes(100)[-1],
+        "vocabulary": "zero point, veil states, threshold decay, primes, circuit/Vitruvian, PHB, Jesus, time travel, ASI boundary",
         "zero_point": "workspace cleared; focus=zero-point; veil=0.58; prime anchor=2",
         "veil": "threshold=%.2f; crossed=%s" % (
             VEIL_THRESHOLD, "yes" if attention.get("crossed") else "no",
@@ -1045,9 +1073,11 @@ def command(arg="", user=None):
     if action == "help":
         return (
             "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, reflect TEXT, "
-            "reset, zero, unlock, lock, smoke, primes [COUNT]. "
+            "reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY]. "
             + DISCLOSURE + " " + SMOKE_DISCLOSURE
         )
+    if action in ("concepts", "concept", "terms", "glossary"):
+        return symbolic_terms.text(rest)
     if action in ("primes", "prime"):
         count = _as_int(rest or 12, 12)
         values = first_primes(count)
@@ -1115,5 +1145,5 @@ def command(arg="", user=None):
         return _smoke_text(smoke_test(user))
     return (
         "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
-        "reflect TEXT, reset, zero, unlock, lock, smoke, or primes [COUNT]."
+        "reflect TEXT, reset, zero, unlock, lock, smoke, primes [COUNT], or concepts [QUERY]."
     )

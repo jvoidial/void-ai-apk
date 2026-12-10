@@ -284,7 +284,7 @@ class PHBTests(BaseCase):
         for token in ("PHB BASIS", "phb-human-agent-v2", "PHB LAYERS",
                       "ALICE PRESENCE", "Your name is Alice", "Current style:",
                       "REASONING CIRCUITS", "coherence", "reflex", "working",
-                      "circuit", "intent", "narrative",
+                      "circuit", "intent", "narrative", "SYMBOLIC VOCABULARY",
                       "not a physiological or medical measurement", "built by Jacob"):
             self.assertIn(token, prompt)
         self.assertIn("step by step", prompt)
@@ -1525,6 +1525,10 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("vortexPromptBlock(userText", worker)
         self.assertNotIn("YOUR CURRENT MIND STATE", worker)
         self.assertIn("## CONTINUITY AND VOICE", worker)
+        self.assertIn("SYMBOLIC VOCABULARY (bounded)", worker)
+        self.assertIn("Jesus/religious questions", worker)
+        self.assertIn("Time travel/dx dy ds2", worker)
+        self.assertIn("NON_SYMBOLIC_QUERY_RE", worker)
 
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()

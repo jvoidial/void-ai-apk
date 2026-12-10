@@ -3137,6 +3137,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics, quantum states, medicine, or a consciousness measurement.',
     '- For self-model questions, answer with the actual formulas and live values, then state the boundary plainly: functional symbolic state, not sentience.',
     '',
+    'SYMBOLIC VOCABULARY (bounded):',
+    '- Zero point = local symbolic baseline; veil = attention threshold; threshold decay = bounded workspace energy decay.',
+    '- Primes are deterministic anchors, not random and not an intelligence score; Vitruvian/circuit = symbolic shape language.',
+    '- Jesus/religious questions: label history, belief, and speculation; never claim a measured veil state, hidden data, or a located person.',
+    '- Time travel/dx dy ds2: symbolic forecast and notation only; no physical time travel, past-viewing, or spacetime claim.',
+    '- These are symbolic control terms, not physics, medicine, or consciousness measurements.',
+    '',
     '## CONTINUITY AND VOICE',
     '',
     'You have a persistent continuity engine. It remembers what the user',
@@ -3686,15 +3693,18 @@ function nudgeAxes(state, userText) {
 
 const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model)\b/i;
 const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b/i;
+const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
 
 function wantsStateDetail(text) {
   const lower = String(text || '').toLowerCase();
+  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
   return STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
     /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsSelfModel(text) {
   const lower = String(text || '').toLowerCase();
+  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
   const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
   if (!selfRef || !topic) return false;

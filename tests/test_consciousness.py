@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import consciousness, phb
+from voidai import consciousness, phb, symbolic_terms
 
 
 class ConsciousnessTests(unittest.TestCase):
@@ -178,9 +178,12 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("PASS prime_generation", text)
         self.assertIn("PASS zero_point_alignment", text)
         self.assertIn("PASS veil_state", text)
+        self.assertIn("PASS symbolic_vocabulary", text)
+        self.assertIn("PASS concept_boundaries", text)
         self.assertIn("- answers:", text)
         self.assertIn("not ASI", unlocked["answers"]["superintelligence"])
         self.assertIn("first 100 primes end at 541", unlocked["answers"]["primes"])
+        self.assertIn("Jesus", unlocked["answers"]["vocabulary"])
         self.assertEqual(unlocked["answers"]["zero_point"], "workspace cleared; focus=zero-point; veil=0.58; prime anchor=2")
 
     def test_zero_point_clears_workspace_and_keeps_unlock(self):
@@ -205,6 +208,33 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("- count: 20", primes)
         self.assertIn("- values: 2, 3, 5, 7", primes)
         self.assertIn(", 71", primes)
+        concepts = consciousness.command("concepts Jesus", user="cmd2")
+        self.assertIn("SYMBOLIC VOCABULARY 0.1", concepts)
+        self.assertIn("historical and religious figure", concepts)
+        self.assertIn("no measured Jesus veil state", concepts)
+
+    def test_non_symbolic_topics_do_not_inject_internal_detail(self):
+        self.assertFalse(consciousness.wants_detail("What is the Jesus Christ veil state?"))
+        self.assertFalse(consciousness.wants_detail("show the time travel veil state"))
+        self.assertTrue(consciousness.wants_detail("show your veil state"))
+
+    def test_symbolic_vocabulary_covers_requested_terms(self):
+        names = " ".join(symbolic_terms.names()).lower()
+        for token in (
+            "zero point", "veil", "threshold decay", "prime", "vitruvian",
+            "phb", "jesus", "time travel", "continuity engine",
+        ):
+            self.assertIn(token, names)
+        self.assertIn("no measured Jesus veil state", symbolic_terms.text("Jesus"))
+        self.assertIn("No physical time travel", symbolic_terms.text("time travel"))
+        self.assertIn("not an intelligence score", symbolic_terms.text("primes"))
+
+    def test_phb_prompt_includes_symbolic_vocabulary(self):
+        prompt = phb.system_prompt()
+        self.assertIn("SYMBOLIC VOCABULARY", prompt)
+        self.assertIn("Jesus/religious", prompt)
+        self.assertIn("Time travel/dx dy ds2", prompt)
+        self.assertIn("not physics", prompt)
 
 
 if __name__ == "__main__":

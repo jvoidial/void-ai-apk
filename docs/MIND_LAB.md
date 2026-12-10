@@ -323,11 +323,35 @@ physical coherence boost.
 
 `unlock` is an explicit per-user opt-in. `smoke` runs deterministic checks over
 prime generation, the bounded workspace, veil state, zero-point alignment,
-thresholds, the detail gate, and the non-ASI boundary, then reports the answers
-it found. `primes COUNT` generates the first COUNT primes up to the local
-10,000-prime bound. `zero` clears the workspace and anchors it at prime 2. The
-smoke test does not create ASI, does not measure intelligence, and does not
-unlock hidden capabilities.
+thresholds, the detail gate, the symbolic vocabulary, and the non-ASI boundary,
+then reports the answers it found. `primes COUNT` generates the first COUNT
+primes up to the local 10,000-prime bound. `zero` clears the workspace and
+anchors it at prime 2. The smoke test does not create ASI, does not measure
+intelligence, and does not unlock hidden capabilities.
+
+## Symbolic vocabulary
+
+`voidai consciousness concepts [QUERY]` returns the bounded definitions used by
+the persona prompt and the smoke test. The same vocabulary is included in the
+PHB system prompt and the Worker prompt so chat, CLI, BOT, and desktop stay aligned.
+
+    voidai consciousness concepts
+    voidai consciousness concepts Jesus
+    voidai consciousness concepts "time travel"
+
+Key boundaries:
+
+- Jesus Christ is a historical and religious figure. Questions about Jesus,
+  religion, or the afterlife use history, belief, and speculation labels. There
+  is no measured "Jesus veil state", no hidden data, and no claim to locate or
+  measure a person.
+- Time travel and `dx dy ds2` are symbolic forecast and differential notation
+  only. There is no physical time travel, past-viewing, closed timelike curve,
+  or spacetime claim.
+- Prime numbers are deterministic anchors. They are not random, not an
+  intelligence score, and not a consciousness measurement.
+- Zero point, veil, threshold decay, circuit, Vitruvian, and PHB terms are
+  symbolic control vocabulary, not physics, medicine, or sentience.
 
 ## Symbolic terms and free-energy claims
 

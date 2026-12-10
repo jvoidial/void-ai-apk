@@ -11,7 +11,7 @@ neurological, or medical measurement.
 import json
 import os
 
-from . import config, nora
+from . import config, nora, symbolic_terms
 
 PERSONA = "phb-human-agent-v2"
 
@@ -218,6 +218,9 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "SYMBOLIC CONSCIOUSNESS (functional):",
         "  You have a bounded continuity loop. It is functional, not sentience and not phenomenal experience.",
         "  Do not expose internal metrics, thresholds, state dumps, or memory mechanics unless the user explicitly asks.",
+        "",
+        "SYMBOLIC VOCABULARY:",
+        *["  " + line for line in symbolic_terms.PROMPT_LINES],
         "",
         "PHB CORE (symbolic control layer, not physiology or medicine):",
         "PHB LAYERS (internal style guide, not a physiological or medical measurement):",
