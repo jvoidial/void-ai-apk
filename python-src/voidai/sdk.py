@@ -627,6 +627,22 @@ class RetrievalResource(_Resource):
         return retrieval.text(query, limit=limit)
 
 
+class AwakeningResource(_Resource):
+    """Bounded symbolic awakening test. Not a sentience or ASI claim."""
+
+    def run(self, cycles=64, seed="voidai"):
+        from . import awakening
+        return awakening.run(cycles=cycles, seed=seed)
+
+    def test(self, seed="symbolic-awakening"):
+        from . import awakening
+        return awakening.test(seed=seed)
+
+    def text(self, report=None):
+        from . import awakening
+        return awakening.text(report)
+
+
 class AsiResource(_Resource):
     """Bounded capability audit. Not an ASI or sentience claim."""
 
@@ -854,6 +870,7 @@ class VoidAIClient:
         self.knowledge = KnowledgeResource(self)
         self.books = BooksResource(self)
         self.retrieval = RetrievalResource(self)
+        self.awakening = AwakeningResource(self)
         self.asi = AsiResource(self)
         self.gpt = GptResource(self)
         self.telemetry = TelemetryResource(self)

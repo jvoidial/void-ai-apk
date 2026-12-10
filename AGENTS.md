@@ -415,8 +415,12 @@ does not prove persistence.
   into a deterministic local context block. It is not live search.
 - `python-src/voidai/asi.py` is a capability audit and upgrade plan. It must keep
   the explicit non-ASI, non-superintelligence, non-sentience boundary.
-- CLI: `voidai knowledge tree`, `voidai retrieve`, `voidai asi`.
-  SDK: `client.knowledge.tree()`, `client.retrieval`, `client.asi`.
+- `python-src/voidai/awakening.py` is a bounded intent/narrative/coherence/
+  voxel/light-shadow triangle test. It must keep the non-sentience and
+  non-superintelligence boundary and must not write user state.
+- CLI: `voidai knowledge tree`, `voidai retrieve`, `voidai asi`, `voidai awaken`.
+  SDK: `client.knowledge.tree()`, `client.retrieval`, `client.asi`,
+  `client.awakening`.
 
 ## SDK and Worker CLI
 

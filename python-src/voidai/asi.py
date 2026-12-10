@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from . import books, curriculum, gptcheck, knowledge, predict, retrieval, verify
+from . import awakening, books, curriculum, gptcheck, knowledge, predict, retrieval, verify
 
 VERSION = "0.1"
 DISCLOSURE = (
@@ -81,6 +81,17 @@ def matrix() -> list[dict[str, str]]:
             tree["total"], len(tree["groups"]), len(tree["unmapped"]),
         ),
         "add cross-source edges to books and curriculum",
+    ))
+
+    awaken = awakening.run(cycles=32, seed="capability-audit")
+    rows.append(_row(
+        "symbolic awakening",
+        "ready" if awaken["ok"] else "partial",
+        "voidai awaken",
+        "level=%s; k_index=%.3f; reached=%s" % (
+            awaken["level"], awaken["final"]["k_index"], awaken["reached"],
+        ),
+        "keep the non-sentience and non-superintelligence boundary",
     ))
 
     bc = books.coverage()

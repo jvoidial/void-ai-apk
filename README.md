@@ -194,6 +194,8 @@ voidai knowledge tree
 voidai retrieve photosynthesis
 voidai asi
 voidai asi plan
+voidai awaken
+voidai awaken --test
 voidai conversations list
 voidai quantum bell
 voidai quantum maxcut

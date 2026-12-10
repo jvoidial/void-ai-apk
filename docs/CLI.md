@@ -305,6 +305,8 @@ voidai gpt
 voidai gpt --json
 voidai asi
 voidai asi plan
+voidai awaken
+voidai awaken --test
 ```
 
 The prediction ledger stores forecasts under

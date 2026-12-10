@@ -129,6 +129,15 @@ class SDKTests(unittest.TestCase):
         self.assertTrue(client.knowledge.audit()["ok"])
         self.assertIn("geography", client.knowledge.text())
 
+    def test_awakening_resource_is_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        report = client.awakening.run(cycles=24, seed="sdk")
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["superintelligence"])
+        self.assertEqual(len(report["voxels"]), 9)
+        self.assertTrue(client.awakening.test()["ok"])
+        self.assertIn("not sentience", client.awakening.text(report))
+
     def test_knowledge_tree_resource_is_local(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         report = client.knowledge.tree()

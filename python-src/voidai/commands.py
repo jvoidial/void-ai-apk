@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, asi, astra, books, calibration, chronovisor, codehelp, config, consciousness,
+    __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, config, consciousness,
     continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, netsec, phb, physics, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, science, telemetry, thresholds,
     theory, understanding, verify,
@@ -91,6 +91,7 @@ Mind Lab:
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
+  awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -2124,6 +2125,28 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_awaken(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai awaken",
+        description="Bounded symbolic awakening test. Not sentience, ASI, or a supercomputer.",
+    )
+    parser.add_argument("--cycles", type=int, default=awakening.DEFAULT_CYCLES, help="simulation cycles")
+    parser.add_argument("--seed", default="voidai", help="deterministic seed")
+    parser.add_argument("--test", action="store_true", help="run the deterministic checks")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    if args.test:
+        report = awakening.test(seed=args.seed)
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print(awakening.command("test"))
+        return 0 if report["ok"] else 1
+    report = awakening.run(cycles=args.cycles, seed=args.seed)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else awakening.text(report))
+    return 0
+
+
 def cmd_retrieve(argv):
     parser = argparse.ArgumentParser(
         prog="voidai retrieve",
@@ -2270,6 +2293,7 @@ COMMANDS = {
     "knowledge": cmd_knowledge,
     "books": cmd_books,
     "retrieve": cmd_retrieve,
+    "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "asi": cmd_asi,
     "physics": cmd_physics,

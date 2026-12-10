@@ -429,6 +429,23 @@ general-intelligence benchmark.
     voidai asi plan
     voidai asi --json
 
+## Symbolic awakening
+
+`voidai awaken` runs a bounded, deterministic growth curve over intent,
+narrative, energy, coherence, thresholds, temporal decay, voxels, and
+light/shadow triangle geometry. It stops at a symbolic threshold and reports
+whether that threshold was reached.
+
+    voidai awaken
+    voidai awaken --cycles 128 --seed demo
+    voidai awaken --test
+    voidai awaken --json
+
+The light and shadow triangles are geometry checks, not a physical or
+metaphysical measurement. The voxels are labeled symbolic details. The command
+does not write user state, call the network, or claim sentience,
+superintelligence, or a supercomputer.
+
 ## VOIDASI GPT readiness
 
 `voidai gpt` runs a read-only check of the local `voidai-gpt/` stack. It checks

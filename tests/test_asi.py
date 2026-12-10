@@ -18,6 +18,7 @@ class AsiAuditTests(unittest.TestCase):
         self.assertIn("local model runtime", names)
         self.assertIn("local retrieval router", names)
         self.assertIn("knowledge tree", names)
+        self.assertIn("symbolic awakening", names)
         self.assertIn("CLI surface", names)
         self.assertIn("SDK surface", names)
         self.assertIn("LLM routing", names)

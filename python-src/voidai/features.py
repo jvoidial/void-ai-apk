@@ -21,6 +21,7 @@ FEATURES = (
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),
     ("Capability audit", "local capability matrix and next-upgrade plan; not an ASI or sentience claim"),
+    ("Symbolic awakening", "bounded intent/narrative/coherence/voxel/geometry test; not sentience or superintelligence"),
     ("Theory audit", "local KPI, geometry, veil, decay, and claim-boundary check; not a physical unlock"),
     ("On-request internals", "exact thresholds, voxel energies, coherence persistence, resonance, and decay when explicitly asked"),
     ("Alice continuity", "voice persona, warm tone matching, check-ins, explicit preferences, wins, and open loops"),
