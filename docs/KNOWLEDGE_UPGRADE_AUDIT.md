@@ -14,7 +14,7 @@ claimed.
 - `scripts/eval_retrieval.py`
 - full `pytest` suite
 - live Worker fire test
-- v1.8.32 release assets and signed manifest
+- v1.8.49 release assets and signed manifest
 
 ## Knowledge tree
 
@@ -366,8 +366,8 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Aggregate scan: 425 atlas entries, 2,782 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 56 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries; 0 verified temple keys, 0 verified portals, 0 secret keys. Local scan notes are per-user and bounded.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
-- v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
-  177 package checks across 18 assets.
+- v1.8.49 release: 45 assets, 25 sidecar entries verified, manifest covers 42
+  files, 233 package checks across 18 assets.
 
 ## What is automated now
 

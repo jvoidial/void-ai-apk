@@ -499,6 +499,10 @@ does not prove persistence.
   state to the Worker, Supabase, or a third party.
 - Release manifests are signed with ML-DSA-65 over a SHA-256 file list. Publish
   the manifest, signature, and public key; never publish the private key.
+- The stable signing key is the `PQC_SIGNING_KEY` Actions secret; a backup may
+  live outside the repo at `/workspace/voidai-signing/`. The v1.8.49 public key
+  fingerprint is `7f7ec92f4975061551fd8e31c8eb6b0931e7e0d6f9bf133663216156596a3bbf`.
+  Keep it stable. Rotating the key breaks continuity with earlier manifests.
 - Hybrid TLS is verified by `scripts/check_tls_pq.py`. Do not claim a
   quantum-proof badge, quantum hardware, or a deployed QKD link.
 
