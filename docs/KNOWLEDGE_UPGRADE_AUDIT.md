@@ -216,6 +216,60 @@ values and a three-item voxel description, but it omitted the exact
 Worker now prints an "Exact threshold keys" block. The live deployment must be
 updated before the public reply changes.
 
+## Sacred geography and magic history catalog
+
+`python-src/voidai/sacred.py` adds a bounded historical and cultural catalog:
+81 entries across temples, sacred sites, sky and space traditions, magical
+texts, and concepts. It is not exhaustive and not a supernatural claim.
+
+Coverage:
+
+- temples: 26
+- sacred sites: 8
+- sky and space: 8
+- magic books: 22
+- concepts: 17, including the Ark of the Covenant, Holy Grail, Holy Chalice of
+  Valencia, holy portals, Shambhala, El Dorado, and Atlantis
+
+`scripts/eval_sacred.py` checks labels, source URLs, and 39 lookup cases. Latest
+run: **39/39 top-3, PASS**.
+
+The catalog keeps the boundary explicit: magic is religion, folklore, stage
+illusion, or fiction. No entry proves a spell, relic, or place has supernatural
+effect. "Space temples" are labeled fiction; no verified temple exists in space.
+The Ark of the Covenant, Holy Grail, Holy Chalice, and holy portals are labeled
+as belief, legend, or fiction, not as located relics or gateways.
+
+`sacred.predict_keys()` emits one `sacred:<id>` context key per entry for the
+symbolic forecast ledger. The keys are context-only. They are not past-viewing,
+not precognition, and not hidden knowledge, and the audit rejects any key that
+marks a belief, legend, fiction, or culture entry as evidence.
+
+A threshold in the symbolic layer is a control gate, not a key to consciousness
+or superintelligence.
+
+## Brain and consciousness mindscape
+
+`python-src/voidai/mindscape.py` adds a bounded map of brain science,
+consciousness theories, practices, history, and VOIDAI's symbolic layer.
+
+Coverage:
+
+- brain: 15
+- theories: 12
+- practices: 8
+- history: 6
+- symbolic: 8
+
+`scripts/eval_mindscape.py` checks labels, source URLs, 20 lookup cases, and
+that the symbolic constants match `voidai.consciousness`. Latest run:
+**20/20 top-3, PASS**.
+
+The map keeps the boundary explicit: no threshold, drug, meditation, or brain
+region unlocks consciousness. The symbolic entries are control and
+visualization models, not phenomenal experience. A high symbolic score is not
+evidence of sentience or superintelligence.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
@@ -267,6 +321,8 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - GPT tiny evaluation: 886,400 params, perplexity 18.19, deterministic.
 - Domain benchmark: 24/24 across geometry, science, maths, and coding.
 - Symbolic consciousness audit: 22/22 checks, including the energy gate fix.
+- Sacred geography catalog: 81 entries, 39/39 lookup cases.
+- Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.

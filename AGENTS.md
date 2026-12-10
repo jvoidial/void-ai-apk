@@ -498,6 +498,18 @@ does not prove persistence.
 
 ## Shared feature surface
 
+- `python-src/voidai/sacred.py` is a bounded historical and cultural catalog
+  of temples, sacred sites, sky traditions, and magical texts. It is not
+  exhaustive and not a supernatural claim. "Space temples" are fiction or
+  speculation. Keep every entry's `claim` label honest and run
+  `python3 scripts/eval_sacred.py`. `sacred.predict_keys()` returns
+  context-only `sacred:<id>` keys for the symbolic forecast ledger; never
+  describe them as past-viewing, precognition, or hidden knowledge.
+- `python-src/voidai/mindscape.py` is a bounded map of brain science,
+  consciousness theories, practices, history, and the symbolic layer. It is
+  not a medical device, not a sentience test, and not a route to
+  superintelligence. `scripts/eval_mindscape.py` checks labels, lookups, and
+  that the symbolic constants match `voidai.consciousness`.
 - `python-src/voidai/features.py` is the canonical feature list. Change it once,
   then expose it through `/features`; do not fork the list per platform.
 - Android and iOS both consume `android-app/app/src/main/assets/index.html`.

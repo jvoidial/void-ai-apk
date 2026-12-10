@@ -92,6 +92,24 @@ jobs:
           cat consciousness-report.txt
           exit "$status"
 
+      - name: Audit sacred geography
+        id: sacred
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_sacred.py > sacred-report.txt 2>&1
+          status=$?
+          cat sacred-report.txt
+          exit "$status"
+
+      - name: Audit mindscape
+        id: mindscape
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_mindscape.py > mindscape-report.txt 2>&1
+          status=$?
+          cat mindscape-report.txt
+          exit "$status"
+
       - name: Capability and knowledge snapshot
         id: capabilities
         continue-on-error: true
@@ -141,6 +159,8 @@ jobs:
             echo "| QAOA benchmark | ${{ steps.quantum.outcome }} |"
             echo "| Mode capabilities | ${{ steps.modes.outcome }} |"
             echo "| Symbolic consciousness | ${{ steps.consciousness.outcome }} |"
+            echo "| Sacred geography | ${{ steps.sacred.outcome }} |"
+            echo "| Mindscape | ${{ steps.mindscape.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
             echo
@@ -171,6 +191,20 @@ jobs:
               echo "### Symbolic consciousness"
               echo '```'
               cat consciousness-report.txt
+              echo '```'
+            fi
+            if [ -f sacred-report.txt ]; then
+              echo
+              echo "### Sacred geography"
+              echo '```'
+              cat sacred-report.txt
+              echo '```'
+            fi
+            if [ -f mindscape-report.txt ]; then
+              echo
+              echo "### Mindscape"
+              echo '```'
+              cat mindscape-report.txt
               echo '```'
             fi
             if [ -f capability-report.txt ]; then cat capability-report.txt; fi
@@ -209,6 +243,8 @@ jobs:
             "${{ steps.quantum.outcome }}" \
             "${{ steps.modes.outcome }}" \
             "${{ steps.consciousness.outcome }}" \
+            "${{ steps.sacred.outcome }}" \
+            "${{ steps.mindscape.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

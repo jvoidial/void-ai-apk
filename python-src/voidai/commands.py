@@ -16,8 +16,8 @@ from pathlib import Path
 
 from . import (
     __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, config, consciousness,
-    continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, netsec, phb, physics, predict,
-    pseudoscience, pqc, quantum, resonance, retrieval, science, telemetry, thresholds,
+    continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, predict,
+    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, telemetry, thresholds,
     theory, understanding, verify,
 )
 from .bot import load_attachment
@@ -87,6 +87,8 @@ Mind Lab:
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
   theory [--json]                                           audit KPI/geometry/veil/decay claims
   knowledge [QUERY|tree|audit|coverage] [--domain D] [--json]  Wikipedia-linked reference index
+  sacred [QUERY|audit|coverage|keys] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
+  mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
@@ -2246,6 +2248,73 @@ def cmd_knowledge(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_sacred(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai sacred",
+        description="Bounded historical catalog of temples, sacred sites, sky traditions, and magical texts.",
+    )
+    parser.add_argument("query", nargs="?", default="", help="topic, 'audit', or 'coverage'")
+    parser.add_argument("--category", default="", help="limit to one category")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = args.query.strip()
+    if query.lower() == "audit":
+        report = sacred.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.audit_text(report))
+        return 0 if report["ok"] else 1
+    if query.lower() in ("keys", "predict", "chronovisor"):
+        report = sacred.predict_keys()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.predict_text(report))
+        return 0
+    if query.lower() in ("", "coverage", "categories"):
+        report = sacred.coverage()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.text())
+        return 0
+    try:
+        report = sacred.lookup(query, category=args.category)
+    except sacred.SacredError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else sacred.text(query, args.category))
+    return 0 if report["ok"] else 1
+
+
+def cmd_mindmap(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai mindmap",
+        description="Bounded map of brain science, consciousness theories, practices, history, and the symbolic layer.",
+    )
+    parser.add_argument("query", nargs="?", default="", help="topic, 'audit', 'coverage', or 'map'")
+    parser.add_argument("--category", default="", help="limit to one category")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = args.query.strip()
+    if query.lower() == "audit":
+        report = mindscape.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else mindscape.audit_text(report))
+        return 0 if report["ok"] else 1
+    if query.lower() == "map":
+        report = mindscape.symbolic_map()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else "\n".join(
+            ["VOIDAI SYMBOLIC MAP"]
+            + ["- %s: %s" % (key, value) for key, value in report.items()]
+        ))
+        return 0
+    if query.lower() in ("", "coverage", "categories"):
+        report = mindscape.coverage()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else mindscape.text())
+        return 0
+    try:
+        report = mindscape.lookup(query, category=args.category)
+    except mindscape.MindscapeError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else mindscape.text(query, args.category))
+    return 0 if report["ok"] else 1
+
+
 def cmd_theory(argv):
     parser = argparse.ArgumentParser(
         prog="voidai theory",
@@ -2291,6 +2360,8 @@ COMMANDS = {
     "calibrate": cmd_calibrate,
     "theory": cmd_theory,
     "knowledge": cmd_knowledge,
+    "sacred": cmd_sacred,
+    "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,
     "awaken": cmd_awaken,
