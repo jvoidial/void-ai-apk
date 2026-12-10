@@ -585,6 +585,10 @@ does not prove persistence.
   PQ cryptography until the release gates in that document pass.
 - Do not describe hybrid TLS as Dilithium/ML-DSA authentication. Public CAs
   still issue classical certificates.
+- `scripts/eval_domains.py` runs 24 live checks across geometry, science,
+  maths, and coding. Keep the checks deterministic and the pass threshold
+  honest; a perfect score on this fixed suite is not a general capability or
+  superintelligence claim.
 - `scripts/eval_gpt.py` evaluates any `voidai-gpt` checkpoint: parameters,
   perplexity, deterministic generation, tokens per second, and a Monte Carlo
   seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny

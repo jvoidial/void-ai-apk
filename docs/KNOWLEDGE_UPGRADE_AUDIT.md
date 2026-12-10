@@ -148,6 +148,30 @@ accepts `base`, `medium`, and `1b` checkpoints without code changes. The
 repository's self-hosted runner label is `gpu`; no external HPC cluster is
 configured.
 
+## Domain benchmark
+
+`scripts/eval_domains.py` runs 24 live checks across geometry, science, maths,
+and coding. Each domain has six cases. The checks are narrow and deterministic:
+a final number, a symbolic expression, a list, or a code fact.
+
+Latest run:
+
+| Domain | Score |
+|---|---:|
+| geometry | 6/6 |
+| science | 6/6 |
+| maths | 6/6 |
+| coding | 6/6 |
+| overall | 24/24 (100%) |
+
+The first run scored 22/24. Both misses were checker bugs, not model errors:
+the model returned `6√3` and `O(log n)` with a non-breaking space. The checker
+now normalizes Unicode whitespace and accepts radical and superscript forms.
+
+This is a small fixed suite. It does not measure general intelligence, and a
+perfect score does not support a superintelligence claim. Add harder,
+held-out cases before treating it as a capability score.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
@@ -197,6 +221,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - QAOA benchmark: best sampled 1.000, expected 0.815 / 0.659 / 0.661.
 - Mode capability audit: 11/11 complete, Worker aligned.
 - GPT tiny evaluation: 886,400 params, perplexity 18.19, deterministic.
+- Domain benchmark: 24/24 across geometry, science, maths, and coding.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.
