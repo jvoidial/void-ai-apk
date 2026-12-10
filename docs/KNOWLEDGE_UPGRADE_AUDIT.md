@@ -72,6 +72,34 @@ MRR 0.977. The script fails below top1 0.85 or top3 0.95.
 The next build is the plan-execute-verify loop, because it turns the existing
 tool plan into a checked executor. The quality benchmark suite follows.
 
+## Quantum investigation
+
+The local quantum lab was used as the bounded investigation surface. This is a
+statevector simulator on a CPU, not quantum hardware.
+
+`scripts/eval_quantum.py` runs QAOA Max-Cut on 10 fixed graphs (3 to 8 nodes)
+for 1, 2, and 3 layers at 4,096 shots.
+
+| Layers | Best sampled ratio | Expected ratio | Most likely ratio |
+|---:|---:|---:|---:|
+| 1 | 1.000 | 0.815 | 0.967 |
+| 2 | 1.000 | 0.659 | 0.742 |
+| 3 | 1.000 | 0.661 | 0.675 |
+
+Findings:
+
+- The best-sampled ratio is 1.000 because 4,096 shots cover every small
+  statevector. This is sampling coverage, not quantum advantage.
+- The expected cut is the honest quality measure. It does not improve with more
+  layers because the angle schedule is fixed, not tuned per graph.
+- `maxcut()` used to label the most frequent bitstring as the best cut. It now
+  reports `best_cut`, `most_likely_cut`, `expected_cut`, and `expected_ratio`.
+- The triangle at layer 2 is the regression case: most likely cut 0, best
+  sampled cut 2.
+
+This increases knowledge about the AI's quantum subsystem. It does not justify
+a quantum-speedup claim or a hardware claim.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
@@ -118,6 +146,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - `pytest`: 459 passed, 8 subtests passed.
 - `test_release_alignment.py`: 12 tests OK.
 - Retrieval ranking: top1 0.955, top3 1.000, retrieval top3 1.000, MRR 0.977.
+- QAOA benchmark: best sampled 1.000, expected 0.815 / 0.659 / 0.661.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.
@@ -130,6 +159,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - runs `pip-audit` on the core requirements
 - runs the full test suite
 - evaluates retrieval ranking against 44 fixed queries
+- benchmarks QAOA Max-Cut on fixed graphs
 - snapshots capability and knowledge coverage
 - runs the live Worker fire test
 - publishes or updates the rolling report issue

@@ -60,13 +60,19 @@ VOIDAI has five runtime surfaces:
 
 - Compute tiers and the self-hosted CUDA runner contract are documented in
   `docs/COMPUTE.md`. `upgrade-fire.yml` runs the weekly upgrade scan, core
-  `pip-audit`, full tests, retrieval ranking, capability snapshot, and live
-  Worker fire test. The chosen full-model path is the self-hosted CUDA runner
-  label `gpu`; no external HPC cluster is configured in this repository.
+  `pip-audit`, full tests, retrieval ranking, QAOA benchmark, capability
+  snapshot, and live Worker fire test. The chosen full-model path is the
+  self-hosted CUDA runner label `gpu`; no external HPC cluster is configured in
+  this repository.
 - Retrieval ranking is measured by `scripts/eval_retrieval.py` over 44 fixed
   queries. Keep top1 >= 0.85 and top3 >= 0.95; the workflow fails below those
   thresholds. The script and the snapshot steps must propagate their exit
   codes, not hide failures behind `tee`.
+- QAOA Max-Cut is benchmarked by `scripts/eval_quantum.py`. `maxcut()` must
+  report the highest cut among sampled bitstrings as `best_cut`, not the most
+  frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
+  `expected_ratio` visible so sampling coverage is not mistaken for quantum
+  advantage.
 - `upgrade-fire.yml` must use the fire-test default Worker URL when `base_url`
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python

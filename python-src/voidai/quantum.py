@@ -472,10 +472,16 @@ def maxcut(edges, qubits=None, layers=1, shots=2048, seed=None):
             circuit.rx(index, 2.0 * beta)
     result = circuit.run(shots=shots, seed=seed)
     counts = result["counts"]
-    best = max(counts, key=lambda item: item["count"])
-    best_bits = best["bits"]
-    best_index = int(best_bits, 2)
+    most_likely = max(counts, key=lambda item: (item["count"], item["bits"]))
+    sampled = [(int(item["bits"], 2), item["count"]) for item in counts]
+    best_index, best_count = max(
+        sampled,
+        key=lambda pair: (_cut_size(pair[0], clean), pair[1], -pair[0]),
+    )
+    best_bits = format(best_index, "0%db" % qubits)
+    best_cut = _cut_size(best_index, clean)
     optimal = max(_cut_size(index, clean) for index in range(1 << qubits))
+    expected_cut = _expected_cut(circuit.probabilities(), clean)
     return {
         "qubits": qubits,
         "edges": [list(edge) for edge in clean],
@@ -483,13 +489,19 @@ def maxcut(edges, qubits=None, layers=1, shots=2048, seed=None):
         "shots": shots,
         "counts": counts,
         "best_bits": best_bits,
-        "best_cut": _cut_size(best_index, clean),
+        "best_count": best_count,
+        "best_cut": best_cut,
+        "most_likely_bits": most_likely["bits"],
+        "most_likely_count": most_likely["count"],
+        "most_likely_cut": _cut_size(int(most_likely["bits"], 2), clean),
         "optimal_cut": optimal,
-        "approximation_ratio": round(
-            (_cut_size(best_index, clean) / optimal) if optimal else 0.0, 6
+        "approximation_ratio": round((best_cut / optimal) if optimal else 0.0, 6),
+        "expected_cut": round(expected_cut, 6),
+        "expected_ratio": round((expected_cut / optimal) if optimal else 0.0, 6),
+        "disclosure": (
+            "QAOA simulation for small graphs. best_cut is the highest cut among "
+            "sampled bitstrings, not evidence of quantum advantage."
         ),
-        "expected_cut": round(_expected_cut(circuit.probabilities(), clean), 6),
-        "disclosure": "QAOA simulation for small graphs. No quantum advantage is claimed.",
     }
 
 
@@ -530,9 +542,15 @@ def _maxcut_text(result):
         "- qubits: %d" % result["qubits"],
         "- edges: %s" % result["edges"],
         "- layers: %d" % result["layers"],
-        "- best cut: %d / optimal %d" % (result["best_cut"], result["optimal_cut"]),
-        "- approximation: %.3f" % result["approximation_ratio"],
-        "- best bits: %s" % result["best_bits"],
+        "- best sampled cut: %d / optimal %d" % (result["best_cut"], result["optimal_cut"]),
+        "- best sampled ratio: %.3f" % result["approximation_ratio"],
+        "- best sampled bits: %s" % result["best_bits"],
+        "- expected cut: %.3f (ratio %.3f)" % (
+            result["expected_cut"], result["expected_ratio"],
+        ),
+        "- most likely cut: %d at %s" % (
+            result["most_likely_cut"], result["most_likely_bits"],
+        ),
         "",
         result["disclosure"],
     ]

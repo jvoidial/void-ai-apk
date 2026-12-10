@@ -65,6 +65,15 @@ jobs:
           cat retrieval-report.txt
           exit "$status"
 
+      - name: Benchmark QAOA Max-Cut
+        id: quantum
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_quantum.py > quantum-report.txt 2>&1
+          status=$?
+          cat quantum-report.txt
+          exit "$status"
+
       - name: Capability and knowledge snapshot
         id: capabilities
         continue-on-error: true
@@ -111,6 +120,7 @@ jobs:
             echo "| pip-audit | ${{ steps.audit.outcome }} |"
             echo "| Unit tests | ${{ steps.tests.outcome }} |"
             echo "| Retrieval ranking | ${{ steps.retrieval.outcome }} |"
+            echo "| QAOA benchmark | ${{ steps.quantum.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
             echo
@@ -120,6 +130,13 @@ jobs:
               echo "### Retrieval ranking"
               echo '```'
               cat retrieval-report.txt
+              echo '```'
+            fi
+            if [ -f quantum-report.txt ]; then
+              echo
+              echo "### QAOA benchmark"
+              echo '```'
+              cat quantum-report.txt
               echo '```'
             fi
             if [ -f capability-report.txt ]; then cat capability-report.txt; fi
@@ -155,6 +172,7 @@ jobs:
             "${{ steps.audit.outcome }}" \
             "${{ steps.tests.outcome }}" \
             "${{ steps.retrieval.outcome }}" \
+            "${{ steps.quantum.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

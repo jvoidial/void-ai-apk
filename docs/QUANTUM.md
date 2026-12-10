@@ -89,6 +89,32 @@ voidai quantum status --json
 
 The BOT CLI and desktop app expose `/quantum`, `/qkd`, and `/mind`.
 
+## QAOA benchmark and limits
+
+`scripts/eval_quantum.py` runs QAOA Max-Cut on 10 fixed graphs (3 to 8 nodes)
+for 1, 2, and 3 layers at 4,096 shots. Results on the local statevector
+simulator:
+
+| Layers | Best sampled ratio | Expected ratio | Most likely ratio |
+|---:|---:|---:|---:|
+| 1 | 1.000 | 0.815 | 0.967 |
+| 2 | 1.000 | 0.659 | 0.742 |
+| 3 | 1.000 | 0.661 | 0.675 |
+
+The best-sampled ratio is 1.000 because 4,096 shots cover every small
+statevector. That is sampling coverage, not quantum advantage. The expected cut
+is the honest quality measure, and it does not improve with more layers because
+the angle schedule is fixed, not tuned per graph.
+
+The benchmark also caught a reporting bug. `maxcut()` used to label the most
+frequent bitstring as the best cut, even when another sampled bitstring had a
+higher cut. It now reports both `best_cut` and `most_likely_cut`, plus
+`expected_ratio`. The triangle at layer 2 is the regression case: most likely
+cut 0, best sampled cut 2.
+
+This is statevector simulation on a CPU. It is not quantum hardware, and it
+does not demonstrate a speedup.
+
 ## PHB mind state
 
 The five axes are curiosity, focus, openness, rigor, and creativity. The target
