@@ -40,6 +40,20 @@ class UpgradeScanTests(unittest.TestCase):
         self.assertEqual(upgrade_scan.classify("==1.2.3", "1.2.3"), "current")
         self.assertEqual(upgrade_scan.classify("", "9.9"), "unbounded")
 
+    def test_classifies_without_packaging(self):
+        old_version = upgrade_scan.Version
+        old_specifier = upgrade_scan.SpecifierSet
+        upgrade_scan.Version = None
+        upgrade_scan.SpecifierSet = None
+        try:
+            self.assertEqual(upgrade_scan.classify("==1.2.3", "1.2.4"), "behind")
+            self.assertEqual(upgrade_scan.classify(">=1.0", "1.5"), "newer")
+            self.assertEqual(upgrade_scan.classify("==1.2.3", "1.2.3"), "current")
+            self.assertEqual(upgrade_scan.classify("", "9.9"), "unbounded")
+        finally:
+            upgrade_scan.Version = old_version
+            upgrade_scan.SpecifierSet = old_specifier
+
     def test_markdown_puts_pinned_behind_first(self):
         rows = [
             {"file": "a.txt", "package": "alpha", "spec": ">=1", "latest": "2", "status": "newer", "error": ""},

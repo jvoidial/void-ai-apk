@@ -57,12 +57,63 @@ def latest_version(package: str, timeout: int = 15) -> str:
     return str((payload.get("info") or {}).get("version") or "")
 
 
+def _simple_version(text: str) -> tuple[int, ...]:
+    match = re.match(r"^\s*(\d+(?:\.\d+)*)", text)
+    if not match:
+        raise ValueError(text)
+    parts = [int(part) for part in match.group(1).split(".")]
+    return tuple((parts + [0, 0, 0, 0])[:4])
+
+
+def _classify_without_packaging(spec: str, latest: str) -> str:
+    if not spec:
+        return "unbounded"
+    try:
+        parsed = _simple_version(latest)
+    except ValueError:
+        return "unknown"
+    lower = None
+    for raw in spec.split(","):
+        match = re.match(r"^(==|>=|<=|>|<|~=|!=)\s*(\d+(?:\.\d+)*)", raw.strip())
+        if not match:
+            return "unknown"
+        operator, target_text = match.groups()
+        target = _simple_version(target_text)
+        if operator == "==":
+            if parsed != target:
+                return "behind"
+            lower = target if lower is None or target > lower else lower
+        elif operator == ">=":
+            if parsed < target:
+                return "behind"
+            lower = target if lower is None or target > lower else lower
+        elif operator == ">":
+            if parsed <= target:
+                return "behind"
+            lower = target if lower is None or target > lower else lower
+        elif operator == "<=":
+            if parsed > target:
+                return "behind"
+        elif operator == "<":
+            if parsed >= target:
+                return "behind"
+        elif operator == "~=":
+            if parsed < target:
+                return "behind"
+            lower = target if lower is None or target > lower else lower
+        elif operator == "!=" and parsed == target:
+            return "behind"
+    if lower is not None and parsed > lower:
+        return "newer"
+    return "current"
+
+
 def classify(spec: str, latest: str) -> str:
     """Describe how the latest version relates to the declared specifier."""
     if not latest:
         return "unavailable"
     if Version is None or SpecifierSet is None:
-        return "unknown"
+        return _classify_without_packaging(spec, latest)
     if not spec:
         return "unbounded"
     try:
