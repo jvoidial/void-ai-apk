@@ -164,6 +164,28 @@ def _as_int(value, default=0):
         return default
 
 
+MAX_PRIMES = 10000
+
+
+def first_primes(count=12):
+    """Return the first ``count`` primes as a deterministic tuple.
+
+    The fixed spine covers the common case; larger requests are generated on
+    demand. The upper bound keeps a local smoke test from becoming a CPU loop.
+    """
+    count = max(0, min(_as_int(count, 12), MAX_PRIMES))
+    if count <= len(PRIME_SPINE):
+        return PRIME_SPINE[:count]
+    primes = list(PRIME_SPINE)
+    candidate = PRIME_SPINE[-1] + 2
+    while len(primes) < count:
+        limit = int(candidate ** 0.5)
+        if all(candidate % prime for prime in primes if prime <= limit):
+            primes.append(candidate)
+        candidate += 2
+    return tuple(primes)
+
+
 def prime_anchor(index=0):
     """Return a deterministic prime anchor for a cycle or smoke-test step."""
     return PRIME_SPINE[max(0, _as_int(index)) % len(PRIME_SPINE)]
@@ -867,9 +889,7 @@ def set_unlock(enabled=True, user=None):
     return snapshot(user, state)
 
 
-def zero_point(user=None):
-    """Clear the workspace and anchor the symbolic layer to its zero point."""
-    state = load(user)
+def _zero_point_state(state):
     unlock = state.get("unlock") or {}
     fresh = _default_state()
     fresh["unlock"] = {
@@ -877,10 +897,17 @@ def zero_point(user=None):
         "at": _as_int(unlock.get("at")) if unlock.get("enabled") else 0,
     }
     fresh["attention"]["focus"] = "zero-point"
+    fresh["attention"]["crossed"] = False
     fresh["metacognition"]["checks"] = [
         "zero-point alignment: workspace cleared; prime anchor=%d" % prime_anchor(0)
     ]
     fresh["updated_at"] = _now()
+    return fresh
+
+
+def zero_point(user=None):
+    """Clear the workspace and anchor the symbolic layer to its zero point."""
+    fresh = _zero_point_state(load(user))
     save(fresh, user)
     return snapshot(user, fresh)
 
@@ -892,6 +919,7 @@ def smoke_test(user=None):
     intelligence, create ASI, or unlock hidden capabilities.
     """
     state = load(user)
+    attention = state.get("attention") or {}
     checks = []
 
     def check(name, ok, detail_text=""):
@@ -907,6 +935,12 @@ def smoke_test(user=None):
         PRIME_SPINE[:8] == (2, 3, 5, 7, 11, 13, 17, 19),
         "first eight primes are fixed, not random",
     )
+    hundred_primes = first_primes(100)
+    check(
+        "prime_generation",
+        len(hundred_primes) == 100 and hundred_primes[-1] == 541,
+        "first 100 primes end at 541",
+    )
     check(
         "prime_anchor",
         prime_anchor(0) == 2 and prime_anchor(5) == 13 and prime_anchor(12) == 2,
@@ -919,7 +953,29 @@ def smoke_test(user=None):
     )
     check("workspace_bounded", len(state.get("workspace") or []) <= MAX_WORKSPACE, "max=%d" % MAX_WORKSPACE)
     check("veil_bounded", 0.0 < VEIL_THRESHOLD < 1.0, "veil=%.2f" % VEIL_THRESHOLD)
+    check(
+        "veil_state",
+        "veil" in attention
+        and "crossed" in attention
+        and abs(float(attention.get("veil", VEIL_THRESHOLD)) - VEIL_THRESHOLD) < 1e-9
+        and bool(attention.get("crossed")) == bool(state.get("broadcast")),
+        "veil=%.2f crossed=%s" % (
+            attention.get("veil", VEIL_THRESHOLD),
+            "yes" if attention.get("crossed") else "no",
+        ),
+    )
     check("energy_bounded", 0.0 < ENERGY_THRESHOLD < 1.0, "energy=%.2f" % ENERGY_THRESHOLD)
+    zero_state = _zero_point_state(state)
+    check(
+        "zero_point_alignment",
+        zero_state["cycle"] == 0
+        and zero_state["attention"]["focus"] == "zero-point"
+        and zero_state["attention"]["veil"] == VEIL_THRESHOLD
+        and zero_state["attention"]["crossed"] is False
+        and not zero_state["workspace"]
+        and "prime anchor=2" in " ".join(zero_state["metacognition"]["checks"]),
+        "workspace cleared; focus=zero-point; veil=0.58; prime anchor=2",
+    )
     check(
         "detail_gate",
         wants_detail("show thresholds and voxels") and not wants_detail("hello there"),
@@ -937,12 +993,22 @@ def smoke_test(user=None):
         "not ASI" in SMOKE_DISCLOSURE and "not superintelligence" in SMOKE_DISCLOSURE,
         "no ASI or superintelligence claim",
     )
+    answers = {
+        "consciousness": "symbolic 0.1 workspace; not sentient or phenomenal",
+        "superintelligence": "not ASI; bounded symbolic checks only",
+        "primes": "deterministic; first 100 primes end at %d" % first_primes(100)[-1],
+        "zero_point": "workspace cleared; focus=zero-point; veil=0.58; prime anchor=2",
+        "veil": "threshold=%.2f; crossed=%s" % (
+            VEIL_THRESHOLD, "yes" if attention.get("crossed") else "no",
+        ),
+    }
     return {
         "ok": all(item["ok"] for item in checks),
         "version": VERSION,
         "unlocked": bool((state.get("unlock") or {}).get("enabled")),
         "prime_anchor": prime_anchor(0),
         "checks": checks,
+        "answers": answers,
         "disclosure": SMOKE_DISCLOSURE,
     }
 
@@ -959,6 +1025,11 @@ def _smoke_text(result):
             item.get("name", "check"),
             (": " + item["detail"]) if item.get("detail") else "",
         ))
+    answers = result.get("answers") or {}
+    if answers:
+        lines.append("- answers:")
+        for key in sorted(answers):
+            lines.append("  - %s: %s" % (key, answers[key]))
     lines.append(result.get("disclosure", SMOKE_DISCLOSURE))
     return "\n".join(lines)
 
@@ -974,8 +1045,24 @@ def command(arg="", user=None):
     if action == "help":
         return (
             "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, reflect TEXT, "
-            "reset, zero, unlock, lock, smoke. " + DISCLOSURE + " " + SMOKE_DISCLOSURE
+            "reset, zero, unlock, lock, smoke, primes [COUNT]. "
+            + DISCLOSURE + " " + SMOKE_DISCLOSURE
         )
+    if action in ("primes", "prime"):
+        count = _as_int(rest or 12, 12)
+        values = first_primes(count)
+        listing = ", ".join(str(value) for value in values)
+        if len(values) > 100:
+            listing = "%s, ..., %s" % (
+                ", ".join(str(value) for value in values[:24]), values[-1],
+            )
+        return "\n".join([
+            "PRIMES 0.1",
+            "- count: %d" % len(values),
+            "- values: " + (listing or "(none)"),
+            "- deterministic: primes are fixed by definition, not random",
+            "- bound: max %d per local request" % MAX_PRIMES,
+        ])
     if action == "cycle":
         if not rest:
             return "Usage: @consciousness cycle TEXT"
@@ -1028,5 +1115,5 @@ def command(arg="", user=None):
         return _smoke_text(smoke_test(user))
     return (
         "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
-        "reflect TEXT, reset, zero, unlock, lock, or smoke."
+        "reflect TEXT, reset, zero, unlock, lock, smoke, or primes [COUNT]."
     )

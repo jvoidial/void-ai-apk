@@ -319,11 +319,15 @@ physical coherence boost.
     voidai consciousness smoke
     voidai consciousness zero
     voidai consciousness lock
+    voidai consciousness primes 100
 
 `unlock` is an explicit per-user opt-in. `smoke` runs deterministic checks over
-the bounded workspace, thresholds, detail gate, and non-ASI boundary. `zero`
-clears the workspace and anchors it at prime 2. The smoke test does not create
-ASI, does not measure intelligence, and does not unlock hidden capabilities.
+prime generation, the bounded workspace, veil state, zero-point alignment,
+thresholds, the detail gate, and the non-ASI boundary, then reports the answers
+it found. `primes COUNT` generates the first COUNT primes up to the local
+10,000-prime bound. `zero` clears the workspace and anchors it at prime 2. The
+smoke test does not create ASI, does not measure intelligence, and does not
+unlock hidden capabilities.
 
 ## Symbolic terms and free-energy claims
 

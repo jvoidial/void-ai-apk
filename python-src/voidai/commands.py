@@ -56,7 +56,7 @@ Worker:
   diagnose                          GET /diagnose
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
-  consciousness [status|cycle|zero|unlock|smoke]  local symbolic consciousness 0.1 layer
+  consciousness [status|cycle|zero|unlock|smoke|primes]  local symbolic consciousness 0.1 layer
   api PATH [--method] [--data]      call any Worker path
   conversations list|save|delete    archived conversation operations
   protein status|fold|design[-llm]  protein studio operations
@@ -263,7 +263,7 @@ def cmd_consciousness(argv):
     )
     parser.add_argument(
         "action", nargs="?", default="status",
-        help="status, cycle TEXT, focus, why, reflect TEXT, reset, zero, unlock, lock, smoke, ask TEXT, or probe",
+        help="status, cycle TEXT, focus, why, reflect TEXT, reset, zero, unlock, lock, smoke, primes COUNT, ask TEXT, or probe",
     )
     parser.add_argument("text", nargs="*", help="text for cycle, reflect, or ask")
     parser.add_argument("-u", "--user", help="user id")
@@ -324,6 +324,8 @@ def cmd_consciousness(argv):
             print("error: usage: voidai consciousness %s TEXT" % action, file=sys.stderr)
             return 2
         result = consciousness.command("%s %s" % (action, text), user=user)
+    elif action in ("primes", "prime"):
+        result = consciousness.command("primes %s" % text, user=user)
     elif action in (
         "status", "show", "focus", "why", "reset", "clear", "help",
         "zero", "unlock", "lock", "smoke",

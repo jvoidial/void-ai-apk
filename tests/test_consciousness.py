@@ -153,6 +153,15 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertEqual(consciousness.prime_anchor(12), 2)
         self.assertEqual(consciousness.prime_anchor(12), consciousness.prime_anchor(0))
 
+    def test_first_primes_generates_beyond_the_spine(self):
+        self.assertEqual(consciousness.first_primes(0), ())
+        self.assertEqual(consciousness.first_primes(12), consciousness.PRIME_SPINE)
+        values = consciousness.first_primes(100)
+        self.assertEqual(len(values), 100)
+        self.assertEqual(values[-1], 541)
+        self.assertEqual(consciousness.first_primes(20)[-1], 71)
+        self.assertLessEqual(len(consciousness.first_primes(20000)), consciousness.MAX_PRIMES)
+
     def test_smoke_test_requires_user_unlock(self):
         locked = consciousness.smoke_test(user="smoke")
         self.assertFalse(locked["ok"])
@@ -164,7 +173,15 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertTrue(unlocked["unlocked"])
         self.assertIn("not ASI", unlocked["disclosure"])
         self.assertIn("not superintelligence", unlocked["disclosure"])
-        self.assertIn("PASS user_unlock", consciousness._smoke_text(unlocked))
+        text = consciousness._smoke_text(unlocked)
+        self.assertIn("PASS user_unlock", text)
+        self.assertIn("PASS prime_generation", text)
+        self.assertIn("PASS zero_point_alignment", text)
+        self.assertIn("PASS veil_state", text)
+        self.assertIn("- answers:", text)
+        self.assertIn("not ASI", unlocked["answers"]["superintelligence"])
+        self.assertIn("first 100 primes end at 541", unlocked["answers"]["primes"])
+        self.assertEqual(unlocked["answers"]["zero_point"], "workspace cleared; focus=zero-point; veil=0.58; prime anchor=2")
 
     def test_zero_point_clears_workspace_and_keeps_unlock(self):
         consciousness.set_unlock(True, user="zero")
@@ -183,6 +200,11 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("symbolic ASI smoke test: unlocked", consciousness.command("unlock", user="cmd2"))
         self.assertIn("PASS user_unlock", consciousness.command("smoke", user="cmd2"))
         self.assertIn("zero-point", consciousness.command("zero", user="cmd2"))
+        primes = consciousness.command("primes 20", user="cmd2")
+        self.assertIn("PRIMES 0.1", primes)
+        self.assertIn("- count: 20", primes)
+        self.assertIn("- values: 2, 3, 5, 7", primes)
+        self.assertIn(", 71", primes)
 
 
 if __name__ == "__main__":
