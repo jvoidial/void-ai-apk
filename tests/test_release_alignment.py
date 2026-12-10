@@ -55,6 +55,13 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn(b"voidaiOpenResonance", current)
         self.assertTrue(set(legacy).issubset(set(current)))
 
+    def test_upgrade_and_fire_test_workflow_is_scheduled(self):
+        workflow = read(".github/workflows/upgrade-fire.yml")
+        self.assertIn("schedule:", workflow)
+        self.assertIn("scripts/upgrade_scan.py", workflow)
+        self.assertIn("scripts/fire_test.py", workflow)
+        self.assertIn("issues: write", workflow)
+
     def test_release_verifier_checks_cli_and_sdk_modules(self):
         modules = release_verifier().CLI_MODULES
         for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):

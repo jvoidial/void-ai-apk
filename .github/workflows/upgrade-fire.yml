@@ -1,0 +1,140 @@
+name: Upgrade and fire test
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Optional Worker base URL for the live fire test
+        required: false
+        default: ''
+      skip_fire_test:
+        description: Skip the live Worker fire test
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upgrade-fire
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pip-audit packaging 'cryptography>=51'
+
+      - name: Find dependency upgrades
+        id: upgrades
+        continue-on-error: true
+        run: |
+          python3 scripts/upgrade_scan.py --out upgrade-report.md
+          cat upgrade-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit core dependencies
+        id: audit
+        continue-on-error: true
+        run: python3 -m pip_audit -r requirements.txt --progress-spinner off
+
+      - name: Run unit tests
+        id: tests
+        continue-on-error: true
+        run: python3 -m pytest -q
+
+      - name: Capability and knowledge snapshot
+        id: capabilities
+        continue-on-error: true
+        run: |
+          {
+            echo "### Capability audit"
+            PYTHONPATH=python-src python3 -m voidai asi plan
+            echo
+            echo "### Knowledge coverage"
+            PYTHONPATH=python-src python3 -m voidai knowledge coverage
+          } | tee capability-report.md
+
+      - name: Fire test live Worker
+        id: fire
+        if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.skip_fire_test != 'true' }}
+        continue-on-error: true
+        env:
+          VOIDAI_WORKER_URL: ${{ github.event.inputs.base_url || '' }}
+        run: |
+          args=()
+          if [ -n "${VOIDAI_WORKER_URL:-}" ]; then
+            args+=(--base "$VOIDAI_WORKER_URL")
+          fi
+          python3 scripts/fire_test.py "${args[@]}" | tee fire-report.txt
+
+      - name: Build report
+        if: always()
+        run: |
+          {
+            echo "## Upgrade and fire-test report"
+            echo
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "| Check | Outcome |"
+            echo "|---|---|"
+            echo "| Upgrade scan | ${{ steps.upgrades.outcome }} |"
+            echo "| pip-audit | ${{ steps.audit.outcome }} |"
+            echo "| Unit tests | ${{ steps.tests.outcome }} |"
+            echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
+            echo "| Fire test | ${{ steps.fire.outcome }} |"
+            echo
+            if [ -f upgrade-report.md ]; then cat upgrade-report.md; fi
+            if [ -f capability-report.md ]; then cat capability-report.md; fi
+            if [ -f fire-report.txt ]; then
+              echo
+              echo "### Fire test"
+              echo '```'
+              cat fire-report.txt
+              echo '```'
+            fi
+          } > report.md
+
+      - name: Publish rolling issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upgrade and fire-test report (rolling)"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file report.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file report.md
+          fi
+
+      - name: Fail when a check failed
+        if: always()
+        run: |
+          failed=0
+          for outcome in \
+            "${{ steps.upgrades.outcome }}" \
+            "${{ steps.audit.outcome }}" \
+            "${{ steps.tests.outcome }}" \
+            "${{ steps.capabilities.outcome }}"; do
+            if [ "$outcome" != "success" ]; then failed=1; fi
+          done
+          if [ "${{ steps.fire.outcome }}" != "success" ] && [ "${{ steps.fire.outcome }}" != "skipped" ]; then
+            failed=1
+          fi
+          exit "$failed"

@@ -58,6 +58,10 @@ VOIDAI has five runtime surfaces:
 
 ## CI notes
 
+- Compute tiers and the self-hosted CUDA runner contract are documented in
+  `docs/COMPUTE.md`. `upgrade-fire.yml` runs the weekly upgrade scan, core
+  `pip-audit`, full tests, capability snapshot, and live Worker fire test.
+
 - Android CI (`build.yml`) runs `./gradlew assembleDebug` and uploads `void-ai-debug`.
 - Release signing material is kept outside the repo at
   `/workspace/voidai-signing/`; never copy the keystore or password file into
