@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, config, consciousness,
+    __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, placestate, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, telemetry, thresholds,
     theory, understanding, verify,
@@ -89,6 +89,7 @@ Mind Lab:
   knowledge [QUERY|tree|audit|coverage] [--domain D] [--json]  Wikipedia-linked reference index
   sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
+  codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2331,6 +2332,29 @@ def cmd_places(argv):
     return 0
 
 
+def cmd_codex(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai codex",
+        description="Bounded Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan.",
+    )
+    parser.add_argument("query", nargs="?", default="scan", help="scan, audit, or an entry name")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = args.query.strip()
+    if query.lower() in ("", "scan", "coverage", "all"):
+        report = codex.scan()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else codex.text())
+        return 0 if report["ok"] else 1
+    if query.lower() in ("audit", "check"):
+        report = codex.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else codex.audit_text(report))
+        return 0 if report["ok"] else 1
+    report = codex.scan(query)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else codex.text(query))
+    return 0 if report["ok"] else 2
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2413,6 +2437,7 @@ COMMANDS = {
     "knowledge": cmd_knowledge,
     "sacred": cmd_sacred,
     "places": cmd_places,
+    "codex": cmd_codex,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

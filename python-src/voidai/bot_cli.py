@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
+from . import __version__, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -43,6 +43,7 @@ HELP = """VOIDAI BOT commands
   /consciousness [status|cycle|focus|why|reflect|reset]
                            functional symbolic workspace, veil, and self-model
   /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
+  /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -662,6 +663,17 @@ class BotShell:
 
     def _cmd_place(self, rest):
         return self._cmd_places(rest)
+
+    def _cmd_codex(self, rest):
+        arg = (rest or "").strip()
+        if arg.lower() in ("", "scan", "all", "coverage"):
+            print(codex.text())
+            return True
+        if arg.lower() in ("audit", "check"):
+            print(codex.audit_text())
+            return True
+        print(codex.text(arg))
+        return True
 
     def _cmd_nora(self, rest):
         print(nora.command(rest, user=self.bot.user_id))

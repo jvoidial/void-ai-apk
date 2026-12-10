@@ -518,6 +518,12 @@ does not prove persistence.
   `placestate.dossier()` adds symbolic keys, coherence persistence, shadow
   triangle, light, veil state, and a `sentient: false` workspace label. The
   `unlock` alias is symbolic only; do not describe it as a real unlock.
+- `python-src/voidai/codex.py` is the bounded Houdini, Da Vinci codex, historical
+  Jesus, DNA, Dead Sea Scrolls, Nag Hammadi, Voynich, and related book/scroll
+  scan. It separates inside content from outside provenance, reports
+  `secrets=[]`, `unlock_claim=false`, and `dna_unlock=false`, and must keep
+  undeciphered texts undeciphered. `voidai codex` and `/codex` expose it; do not
+  claim a real secret, DNA activation, or consciousness unlock.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to
