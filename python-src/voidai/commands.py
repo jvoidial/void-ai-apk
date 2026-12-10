@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, asi, astra, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
+    __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, placestate, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, telemetry, thresholds,
     theory, understanding, verify,
@@ -90,6 +90,7 @@ Mind Lab:
   sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
   codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
+  atlas [scan|audit|words|word WORD|QUERY] [--json]          books, records, manuscripts, paintings, scrolls, temples, portals, layers, word keys
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2355,6 +2356,46 @@ def cmd_codex(argv):
     return 0 if report["ok"] else 2
 
 
+def cmd_atlas(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai atlas",
+        description="Bounded atlas of books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys.",
+    )
+    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, words, word WORD, or an entry name")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "scan", "coverage", "all"):
+        report = atlas.scan()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text())
+        return 0 if report["ok"] else 1
+    if lowered in ("audit", "check"):
+        report = atlas.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.audit_text(report))
+        return 0 if report["ok"] else 1
+    if lowered in ("words", "wordkeys", "keys"):
+        print(json.dumps(atlas.word_keys(), indent=2, sort_keys=True) if args.json else atlas.words_text())
+        return 0
+    if lowered.startswith("word "):
+        report = atlas.word_key(query[5:].strip())
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        elif report["ok"]:
+            print("VOIDAI ATLAS WORD KEY")
+            print("- key: %s" % report["key"])
+            print("- sources: %s" % ", ".join(report["sources"]))
+            print("- entries: %d" % report["count"])
+            print("- sample: %s" % ", ".join(report["entries"][:8]))
+        else:
+            print("error: no word key for %s" % report["word"], file=sys.stderr)
+        return 0 if report["ok"] else 1
+    report = atlas.lookup(query, limit=8)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(query))
+    return 0 if report else 2
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2438,6 +2479,7 @@ COMMANDS = {
     "sacred": cmd_sacred,
     "places": cmd_places,
     "codex": cmd_codex,
+    "atlas": cmd_atlas,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

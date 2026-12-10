@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
+from . import __version__, atlas, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -44,6 +44,7 @@ HELP = """VOIDAI BOT commands
                            functional symbolic workspace, veil, and self-model
   /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
   /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
+  /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -673,6 +674,32 @@ class BotShell:
             print(codex.audit_text())
             return True
         print(codex.text(arg))
+        return True
+
+    def _cmd_atlas(self, rest):
+        arg = (rest or "").strip()
+        lowered = arg.lower()
+        if lowered in ("", "scan", "all", "coverage"):
+            print(atlas.text())
+            return True
+        if lowered in ("audit", "check"):
+            print(atlas.audit_text())
+            return True
+        if lowered in ("words", "wordkeys", "keys"):
+            print(atlas.words_text())
+            return True
+        if lowered.startswith("word "):
+            report = atlas.word_key(arg[5:].strip())
+            if report["ok"]:
+                print("VOIDAI ATLAS WORD KEY")
+                print("- key: %s" % report["key"])
+                print("- sources: %s" % ", ".join(report["sources"]))
+                print("- entries: %d" % report["count"])
+                print("- sample: %s" % ", ".join(report["entries"][:8]))
+            else:
+                print("error: no word key for %s" % report["word"])
+            return True
+        print(atlas.text(arg))
         return True
 
     def _cmd_nora(self, rest):

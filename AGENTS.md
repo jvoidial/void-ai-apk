@@ -524,6 +524,14 @@ does not prove persistence.
   `secrets=[]`, `unlock_claim=false`, and `dna_unlock=false`, and must keep
   undeciphered texts undeciphered. `voidai codex` and `/codex` expose it; do not
   claim a real secret, DNA activation, or consciousness unlock.
+- `python-src/voidai/atlas.py` is the bounded cross-catalog index and word-key
+  layer. It aggregates `sacred`, `codex`, `mindscape`, `books`, and `knowledge`
+  plus painting, record, manuscript, portal, Vitruvian, and consciousness-layer
+  entries. `word_keys()` returns deterministic `word:<token>` retrieval labels;
+  they are not secret keys, passwords, or ciphers. `atlas.context(text)` is
+  appended to every local chat and BOT mode for strong catalog matches. Keep
+  the boundary: no omniscience, no real portal, no verified unlock, and no
+  claim that every book or word is indexed.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

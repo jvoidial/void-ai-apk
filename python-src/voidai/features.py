@@ -24,6 +24,7 @@ FEATURES = (
     ("All-mode place context", "bounded symbolic place-state block in every local chat and BOT mode when a catalog place is named"),
     ("Place dossier", "per-entry symbolic keys, coherence persistence, voxels, thresholds, temporal decay, shadow triangle, light, veil state, and non-sentient workspace label"),
     ("Codex and scroll scan", "bounded Houdini, Da Vinci, historical Jesus, DNA, Dead Sea Scrolls, Nag Hammadi, Voynich, and related book layer scan with zero verified unlock claims"),
+    ("Atlas and word keys", "bounded books, records, manuscripts, paintings, scrolls, temples, portals, consciousness layers, Vitruvian entries, and deterministic retrieval keys for every indexed word"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),
