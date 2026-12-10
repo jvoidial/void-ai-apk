@@ -1073,11 +1073,14 @@ def command(arg="", user=None):
     if action == "help":
         return (
             "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, reflect TEXT, "
-            "reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY]. "
+            "reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY], theory. "
             + DISCLOSURE + " " + SMOKE_DISCLOSURE
         )
     if action in ("concepts", "concept", "terms", "glossary"):
         return symbolic_terms.text(rest)
+    if action in ("theory", "audit"):
+        from . import theory as theory_module
+        return theory_module.text(user=user)
     if action in ("primes", "prime"):
         count = _as_int(rest or 12, 12)
         values = first_primes(count)
@@ -1145,5 +1148,5 @@ def command(arg="", user=None):
         return _smoke_text(smoke_test(user))
     return (
         "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
-        "reflect TEXT, reset, zero, unlock, lock, smoke, primes [COUNT], or concepts [QUERY]."
+        "reflect TEXT, reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY], or theory."
     )

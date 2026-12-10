@@ -290,6 +290,8 @@ voidai verify "reply text"
 voidai verify "answer" --mode research
 voidai calibrate
 voidai calibrate --json
+voidai theory
+voidai theory --json
 ```
 
 The prediction ledger stores forecasts under

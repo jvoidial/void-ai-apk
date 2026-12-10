@@ -212,6 +212,7 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("SYMBOLIC VOCABULARY 0.1", concepts)
         self.assertIn("historical and religious figure", concepts)
         self.assertIn("no measured Jesus veil state", concepts)
+        self.assertIn("VOIDAI THEORY AUDIT", consciousness.command("theory", user="cmd2"))
 
     def test_non_symbolic_topics_do_not_inject_internal_detail(self):
         self.assertFalse(consciousness.wants_detail("What is the Jesus Christ veil state?"))

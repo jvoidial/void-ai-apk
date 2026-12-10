@@ -18,7 +18,7 @@ from . import (
     __version__, astra, calibration, chronovisor, codehelp, config, consciousness,
     continuity, curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
     pseudoscience, pqc, quantum, resonance, science, telemetry, thresholds,
-    understanding, verify,
+    theory, understanding, verify,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -85,6 +85,7 @@ Mind Lab:
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
   calibrate [--top N]                                        symbolic KPI calibration sweep
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
+  theory [--json]                                           audit KPI/geometry/veil/decay claims
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -330,7 +331,7 @@ def cmd_consciousness(argv):
         result = consciousness.command("concepts %s" % text, user=user)
     elif action in (
         "status", "show", "focus", "why", "reset", "clear", "help",
-        "zero", "unlock", "lock", "smoke",
+        "zero", "unlock", "lock", "smoke", "theory",
     ):
         result = consciousness.command("status" if action == "show" else action, user=user)
     else:
@@ -2104,6 +2105,19 @@ def cmd_verify(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_theory(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai theory",
+        description="Audit KPI, geometry, veil, decay, and related symbolic claims.",
+    )
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    report = theory.audit()
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else theory.text(report))
+    return 0 if report["ok"] else 1
+
+
 def cmd_calibrate(argv):
     parser = argparse.ArgumentParser(
         prog="voidai calibrate",
@@ -2134,6 +2148,7 @@ COMMANDS = {
     "resonance": cmd_resonance,
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,
+    "theory": cmd_theory,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,

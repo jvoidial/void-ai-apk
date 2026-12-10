@@ -353,6 +353,22 @@ Key boundaries:
 - Zero point, veil, threshold decay, circuit, Vitruvian, and PHB terms are
   symbolic control vocabulary, not physics, medicine, or sentience.
 
+## Theory audit
+
+`voidai theory` runs the bounded KPI, geometry, veil, and decay checks and
+labels each related claim by evidence status.
+
+    voidai theory
+    voidai theory --json
+
+It reports the local `k_index`, geometry `k_index`, symmetry, energy,
+coherence, narrative, and decay. Those metrics are internally consistent, but
+the audit does not confirm a k-space unlock. The Shroud of Turin, Jesus,
+detrium, and Tesla-unlock claims are labeled unsupported or untestable as
+stated. `detrium` remains a coined label for temporal decay, not a particle.
+The chronovisor remains a stored forecast ledger, not past-viewing. Add explicit
+falsifiers before calling any of this a scientific theory.
+
 ## Symbolic terms and free-energy claims
 
 The PHB terms are labels for a control and visualization model, not physical
