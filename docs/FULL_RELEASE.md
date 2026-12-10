@@ -151,6 +151,6 @@ manifest. `--require-all` fails when an uploaded artifact is missing from the
 manifest. The manifest itself, its signature, and its SHA-256 sidecar are the
 only files excluded from coverage.
 
-v1.8.32 was verified this way: 45 assets, 20 SHA-256 sidecars, a signed
-manifest covering 42 files, and 177 package checks across 18 assets. The
-v1.8.32 release is already published; current main is 1.8.49.
+v1.8.49 was verified this way: 45 assets, 25 SHA-256 sidecar entries, a signed
+manifest covering 42 files, and 233 package checks across 18 assets. The
+v1.8.49 release is published; current main is 1.8.49.
