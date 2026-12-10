@@ -83,6 +83,15 @@ jobs:
           cat mode-report.txt
           exit "$status"
 
+      - name: Audit symbolic consciousness
+        id: consciousness
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_consciousness.py > consciousness-report.txt 2>&1
+          status=$?
+          cat consciousness-report.txt
+          exit "$status"
+
       - name: Capability and knowledge snapshot
         id: capabilities
         continue-on-error: true
@@ -131,6 +140,7 @@ jobs:
             echo "| Retrieval ranking | ${{ steps.retrieval.outcome }} |"
             echo "| QAOA benchmark | ${{ steps.quantum.outcome }} |"
             echo "| Mode capabilities | ${{ steps.modes.outcome }} |"
+            echo "| Symbolic consciousness | ${{ steps.consciousness.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
             echo
@@ -154,6 +164,13 @@ jobs:
               echo "### Mode capabilities"
               echo '```'
               cat mode-report.txt
+              echo '```'
+            fi
+            if [ -f consciousness-report.txt ]; then
+              echo
+              echo "### Symbolic consciousness"
+              echo '```'
+              cat consciousness-report.txt
               echo '```'
             fi
             if [ -f capability-report.txt ]; then cat capability-report.txt; fi
@@ -191,6 +208,7 @@ jobs:
             "${{ steps.retrieval.outcome }}" \
             "${{ steps.quantum.outcome }}" \
             "${{ steps.modes.outcome }}" \
+            "${{ steps.consciousness.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

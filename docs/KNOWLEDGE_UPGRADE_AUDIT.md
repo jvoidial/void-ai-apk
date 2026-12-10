@@ -172,6 +172,44 @@ This is a small fixed suite. It does not measure general intelligence, and a
 perfect score does not support a superintelligence claim. Add harder,
 held-out cases before treating it as a capability score.
 
+## Symbolic consciousness audit
+
+`scripts/eval_consciousness.py` runs 22 deterministic local checks over the
+symbolic control layer. The "keys to doors" are threshold gates, and the
+"sweeper" is bounded memory/knowledge ranking. Neither is a conscious agent.
+
+Fixed values under test:
+
+- veil threshold: `0.58`
+- energy threshold: `0.34`
+- temporal decay: `0.82`
+- voxel limit: `3`
+- workspace bound: `9`
+
+Latest run: **22/22 PASS**.
+
+What it verifies:
+
+- identity and safety candidates cross the veil and become the broadcast
+- a raised veil closes the door: no broadcast, focus `below-veil`
+- items below `0.34` are dropped from the workspace
+- stale items fade by `0.82` per cycle and the old goal is removed
+- coherence persistence reports mean voxel energy, active voxels, and
+  narrative items
+- Vitruvian view returns six layers, symmetry, and a bounded `k_index`
+- awakening returns nine voxels with finite positions and valid triangle
+  geometry
+- memory items enter the workspace when relevant
+- knowledge and retrieval sweep hits 12/12 expected entries
+- the per-user state file is `0600` and users are isolated
+- the unlock key changes the smoke test from locked to unlocked
+- every surface keeps the non-sentience and non-ASI boundary
+
+The audit found one real gate bug: new candidates below `ENERGY_THRESHOLD`
+were kept in the workspace even though faded old items were dropped. The
+workspace now filters every item against the threshold. This is a symbolic
+control fix, not a consciousness result.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
@@ -222,6 +260,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Mode capability audit: 11/11 complete, Worker aligned.
 - GPT tiny evaluation: 886,400 params, perplexity 18.19, deterministic.
 - Domain benchmark: 24/24 across geometry, science, maths, and coding.
+- Symbolic consciousness audit: 22/22 checks, including the energy gate fix.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.

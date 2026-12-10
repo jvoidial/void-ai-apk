@@ -61,6 +61,14 @@ class ConsciousnessTests(unittest.TestCase):
             )
         self.assertEqual(second["cycle"], 2)
 
+    def test_energy_threshold_drops_low_energy_items(self):
+        consciousness.cycle("alpha goal", user="energy", goal="alpha goal")
+        for _ in range(6):
+            snap = consciousness.cycle("ordinary question", user="energy")
+        self.assertTrue(snap["workspace"])
+        for item in snap["workspace"]:
+            self.assertGreaterEqual(item["energy"], consciousness.ENERGY_THRESHOLD)
+
     def test_below_veil_has_no_broadcast(self):
         with patch.object(consciousness, "VEIL_THRESHOLD", 1.1):
             snap = consciousness.cycle("ordinary question", user="veil")

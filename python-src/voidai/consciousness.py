@@ -513,7 +513,10 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         item["energy"] = item["salience"]
         if key not in pool or item["energy"] >= pool[key]["energy"]:
             pool[key] = item
-    ranked = list(pool.values())
+    ranked = [
+        item for item in pool.values()
+        if item["energy"] >= ENERGY_THRESHOLD
+    ]
     ranked.sort(key=lambda item: (-item["energy"], -SOURCE_WEIGHTS.get(item["source"], 0.4), item["symbol"]))
     workspace = ranked[:MAX_WORKSPACE]
     top_item = workspace[0] if workspace else None

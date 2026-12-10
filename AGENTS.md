@@ -644,6 +644,10 @@ does not prove persistence.
 - Each cycle builds candidate symbols, scores energy, broadcasts only after the
   top item crosses `VEIL_THRESHOLD`, and decays old workspace energy by
   `TEMPORAL_DECAY`. Items below `ENERGY_THRESHOLD` are dropped.
+- `scripts/eval_consciousness.py` runs 22 deterministic checks over the veil
+  gate, energy threshold, temporal decay, voxel limits, coherence persistence,
+  Vitruvian layers, memory/knowledge sweeps, unlock key, and the non-sentience
+  boundary. It is an audit of symbolic control, not a sentience test.
 - The layer keeps a self-model, attention schema, metacognitive checks, and a
   bounded narrative thread under
   `VOIDAI_HOME/users/<user>/symbolic_consciousness.json` with 0600 permissions.
