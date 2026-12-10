@@ -126,6 +126,9 @@ VOIDAI has five runtime surfaces:
 - Keep the helper-scope bridge `window.voidaiWorkerHeaders = voidaiWorkerHeaders`
   working. Builder, Image Maker, Protein Studio, and capabilities run in later
   IIFEs and must use the global header builder.
+- The standalone BOT shell is branded `VOIDASI GROK`: Grok-like header, welcome
+  hero, suggestion cards, and attach/mic controls in the composer. Keep the
+  VOIDAI BOT feature set, Worker path, package IDs, and 11 modes unchanged.
 
 ## Astra layer (web UI)
 

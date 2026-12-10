@@ -8647,6 +8647,64 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
   body.va-bot-shell #va-bot-menu { display: inline-flex; align-items: center; justify-content: center; }
   body.va-bot-shell #voidai-astra-tools { flex-wrap: nowrap; overflow-x: auto !important; justify-content: flex-start; }
 }
+
+/* VOIDASI GROK — a Grok-like shell around the full VOIDAI BOT feature set. */
+body.va-bot-shell {
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(255,255,255,.055), transparent 62%),
+    #050505;
+}
+body.va-bot-shell #app { padding-top: 4px; }
+#va-bot-title { display: flex; align-items: baseline; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: #f4f4f4; line-height: 1.1; }
+.va-grok-kicker { font: 600 9px/1 ui-monospace, "SF Mono", monospace; letter-spacing: .22em; color: #8a8a8a; text-transform: uppercase; }
+.va-grok-word { font: 650 22px/1 -apple-system, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.055em; color: #fff; }
+#va-bot-sub { margin-top: 3px; }
+#va-bot-grok-hero { padding: 30px 0 8px; text-align: left; }
+#va-bot-grok-hero .grok-kicker { font: 600 10px/1 ui-monospace, "SF Mono", monospace; letter-spacing: .24em; color: #8a8a8a; text-transform: uppercase; }
+#va-bot-grok-hero .grok-word { margin-top: 5px; font: 650 clamp(42px, 9vw, 68px)/.92 -apple-system, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.075em; color: #f7f7f7; }
+#va-bot-grok-hero p { max-width: 560px; margin: 12px 0 0; color: #7b7b7b; font: 13px/1.55 -apple-system, system-ui, sans-serif; }
+#va-bot-suggest { max-width: 820px; }
+#va-bot-suggest button { background: linear-gradient(180deg, #111, #0b0b0b); }
+#va-bot-suggest button:hover { background: #161616; }
+body.va-bot-shell #dock {
+  border-radius: 26px; background: #0f0f0f; border: 1px solid #2a2a2a;
+  box-shadow: 0 18px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.035);
+  padding: 5px 6px 5px 6px; gap: 2px;
+}
+body.va-bot-shell #input { padding: 13px 4px; }
+#va-bot-attach, #va-bot-mic {
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: transparent; color: #8a8a8a; display: inline-flex;
+  align-items: center; justify-content: center; flex: 0 0 38px;
+  cursor: pointer; padding: 0; transition: background .12s, color .12s;
+}
+#va-bot-attach:hover, #va-bot-mic:hover { background: #1b1b1b; color: #fff; }
+#va-bot-mic.active { background: #242424; color: #fff; }
+#va-bot-attach svg, #va-bot-mic svg { width: 19px; height: 19px; display: block; }
+body.va-bot-shell #voidai-astra-tools {
+  flex-wrap: nowrap !important; overflow-x: auto !important; padding-bottom: 2px !important;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+body.va-bot-shell #voidai-astra-tools::-webkit-scrollbar { display: none; }
+body.va-bot-shell #voidai-astra-tools button,
+body.va-bot-shell #voidai-astra-tools select {
+  background: transparent !important; border-color: transparent !important;
+  color: #8c8c8c !important; border-radius: 999px !important;
+  padding: 6px 9px !important; font-size: 10px !important; white-space: nowrap;
+}
+body.va-bot-shell #voidai-astra-tools button:hover,
+body.va-bot-shell #voidai-astra-tools select:hover {
+  background: #151515 !important; border-color: #2a2a2a !important; color: #fff !important;
+}
+body.va-bot-shell #voidai-astra-tools button.active {
+  background: #1c1c1c !important; border-color: #333 !important; color: #fff !important;
+}
+@media (max-width: 520px) {
+  #va-bot-grok-hero { padding-top: 20px; }
+  #va-bot-grok-hero .grok-word { font-size: 46px; }
+  #va-bot-title { gap: 6px; }
+  .va-grok-word { font-size: 20px; }
+}
 </style>
 
 <script id="va-bot-shell-script">
@@ -8658,11 +8716,20 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
     } catch (e) { return false; }
   }
   function el(id) { return document.getElementById(id); }
-  function hideSuggest() { var s = el('va-bot-suggest'); if (s) s.remove(); }
+  function hideSuggest() {
+    ['va-bot-suggest', 'va-bot-grok-hero'].forEach(function (id) {
+      var s = el(id);
+      if (s) s.remove();
+    });
+  }
   function renderSuggest() {
     if (!document.body.classList.contains('va-bot-shell')) return;
     var msgs = el('messages');
     if (!msgs || el('va-bot-suggest')) return;
+    var existing = msgs.querySelectorAll('.msg');
+    if (existing.length === 1 && /\bready when you are\.?$/i.test((existing[0].innerText || '').trim())) {
+      existing[0].remove();
+    }
     if (msgs.querySelectorAll('.msg').length > 1) return;
     var items = [
       ['Explain a hard idea', 'Explain quantum entanglement like I am smart but new to physics.'],
@@ -8670,6 +8737,14 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
       ['Research a topic', 'Research the current state of small language models and cite sources.'],
       ['Plan a sprint', 'Plan a focused 7-day learning sprint for building LLM agents.']
     ];
+    if (!el('va-bot-grok-hero')) {
+      var hero = document.createElement('div');
+      hero.id = 'va-bot-grok-hero';
+      hero.innerHTML = '<div class="grok-kicker">VOIDASI</div>' +
+        '<div class="grok-word">GROK</div>' +
+        '<p>Same VOIDAI BOT features, now in a Grok-style shell. Ask anything, research the web, write code, build a scene, make an image, or talk it through.</p>';
+      msgs.appendChild(hero);
+    }
     var box = document.createElement('div');
     box.id = 'va-bot-suggest';
     items.forEach(function (it) {
@@ -8709,12 +8784,12 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
         var brand = document.createElement('div');
         brand.id = 'va-bot-brand';
         brand.innerHTML = '<button id="va-bot-menu" type="button" aria-label="Conversations">&#9776;</button>' +
-          '<div><div id="va-bot-title">VOIDAI BOT</div><div id="va-bot-sub">Full assistant &middot; 11 modes</div></div>';
+          '<div><div id="va-bot-title"><span class="va-grok-kicker">VOIDASI</span><span class="va-grok-word">GROK</span></div><div id="va-bot-sub">Grok-style assistant &middot; 11 modes</div></div>';
         header.appendChild(brand);
         var newBtn = document.createElement('button');
         newBtn.id = 'va-bot-new';
         newBtn.type = 'button';
-        newBtn.textContent = '+ New';
+        newBtn.textContent = '+ New chat';
         newBtn.onclick = function () { var n = el('voidai-new-btn'); if (n) n.click(); setTimeout(renderSuggest, 150); };
         header.appendChild(newBtn);
         app.insertBefore(header, app.firstChild);
@@ -8725,7 +8800,43 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
       var input = el('input');
       if (input) {
         if (!input.dataset.vaOrigPlaceholder) input.dataset.vaOrigPlaceholder = input.placeholder;
-        input.placeholder = 'Message VOIDAI BOT\u2026';
+        input.placeholder = 'Ask VOIDASI GROK anything\u2026';
+      }
+      var dock = el('dock');
+      if (dock && !el('va-bot-attach')) {
+        var attach = document.createElement('button');
+        attach.id = 'va-bot-attach';
+        attach.type = 'button';
+        attach.title = 'Attach a photo';
+        attach.setAttribute('aria-label', 'Attach a photo');
+        attach.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+        attach.onclick = function () {
+          var b = document.querySelector('[data-va-tool="camera"]');
+          if (b) b.click();
+        };
+        dock.insertBefore(attach, dock.firstChild);
+      }
+      if (dock && !el('va-bot-mic')) {
+        var mic = document.createElement('button');
+        mic.id = 'va-bot-mic';
+        mic.type = 'button';
+        mic.title = 'Toggle voice input';
+        mic.setAttribute('aria-label', 'Toggle voice input');
+        mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+        mic.onclick = function () {
+          var b = document.querySelector('[data-va-tool="mic"]');
+          if (b) b.click();
+        };
+        var send = el('send');
+        if (send) dock.insertBefore(mic, send); else dock.appendChild(mic);
+      }
+      var micSource = document.querySelector('[data-va-tool="mic"]');
+      if (micSource && window.MutationObserver && !micSource.dataset.vaGrokObserved) {
+        micSource.dataset.vaGrokObserved = '1';
+        new MutationObserver(function () {
+          var m = el('va-bot-mic');
+          if (m) m.classList.toggle('active', micSource.getAttribute('aria-pressed') === 'true');
+        }).observe(micSource, { attributes: true, attributeFilter: ['aria-pressed'] });
       }
       var menu = el('va-bot-menu');
       if (menu) menu.onclick = function () { if (window.voidaiToggleSidebar) window.voidaiToggleSidebar(); };
@@ -8733,7 +8844,7 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
       if (sb && !el('va-bot-side-brand')) {
         var side = document.createElement('div');
         side.id = 'va-bot-side-brand';
-        side.innerHTML = '<div id="va-bot-side-title">VOIDAI BOT</div><div id="va-bot-side-sub">Grok-style assistant</div>';
+        side.innerHTML = '<div id="va-bot-side-title"><span class="va-grok-kicker">VOIDASI</span><span class="va-grok-word">GROK</span></div><div id="va-bot-side-sub">Grok-style assistant</div>';
         sb.insertBefore(side, sb.firstChild);
       }
       renderSuggest();
@@ -8747,6 +8858,10 @@ body.va-bot-shell #send { width: 40px; height: 40px; font-size: 18px; }
       if (sideBrand) sideBrand.remove();
       var inputOff = el('input');
       if (inputOff && inputOff.dataset.vaOrigPlaceholder) inputOff.placeholder = inputOff.dataset.vaOrigPlaceholder;
+      ['va-bot-attach', 'va-bot-mic'].forEach(function (id) {
+        var node = el(id);
+        if (node) node.remove();
+      });
       hideSuggest();
     }
   }

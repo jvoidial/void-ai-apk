@@ -1265,6 +1265,11 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("var researchCmd = text.match", html)
         self.assertIn("requestedMode = 'research'", html)
         self.assertIn("botParam = new URLSearchParams", html)
+        for marker in ("va-bot-grok-hero", "va-bot-attach", "va-bot-mic",
+                       "Ask VOIDASI GROK anything",
+                       '<span class="va-grok-kicker">VOIDASI</span><span class="va-grok-word">GROK</span>',
+                       '<div class="grok-word">GROK</div>'):
+            self.assertIn(marker, html)
 
     def test_frontend_chat_has_timeout_and_retry_after(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

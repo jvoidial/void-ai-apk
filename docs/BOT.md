@@ -20,7 +20,7 @@ The standalone packages use the same Worker, Supabase anon key, gate header,
 
 VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 
-- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. The standalone BOT shell is branded **VOIDASI GROK** with a Grok-like header, welcome hero, suggestion cards, and attach/mic controls in the composer; it keeps the same VOIDAI BOT features and Worker path. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
 - **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
 
 | Command | What it does |
