@@ -9,14 +9,26 @@ import os
 import urllib.error
 import urllib.request
 
+from . import config, netsec
+
 PHB_URL = os.environ.get("PHB_API_URL", "http://localhost:8000").rstrip("/")
 PHB_TOKEN = os.environ.get("PHB_API_TOKEN", "")
 
 
+def _endpoint():
+    try:
+        return netsec.validate_base_url(PHB_URL)
+    except ValueError:
+        return ""
+
+
 def call_phb_persona(session_id: str, user_text: str, timeout: float = 10.0) -> str:
+    endpoint = _endpoint()
+    if not endpoint:
+        return "[PHB persona error] PHB_API_URL must use HTTPS or loopback HTTP"
     payload = {
-        "session_id": session_id,
-        "message": user_text,
+        "session_id": str(session_id)[:200],
+        "message": str(user_text)[:32000],
         "channel": "voidai",
         "mode": "persona",
     }
@@ -24,13 +36,14 @@ def call_phb_persona(session_id: str, user_text: str, timeout: float = 10.0) -> 
     if PHB_TOKEN:
         headers["Authorization"] = "Bearer " + PHB_TOKEN
     request = urllib.request.Request(
-        PHB_URL + "/api/voidai/persona",
+        endpoint + "/api/voidai/persona",
         data=json.dumps(payload).encode("utf-8"),
         headers=headers,
         method="POST",
     )
+    opener = urllib.request.build_opener(netsec.NoRedirectHandler())
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with opener.open(request, timeout=timeout) as response:
             data = response.read(32 * 1024 * 1024 + 1)
             if len(data) > 32 * 1024 * 1024:
                 return "[PHB persona error] response too large"
@@ -46,5 +59,5 @@ def call_phb_persona(session_id: str, user_text: str, timeout: float = 10.0) -> 
     except ValueError:
         return "[PHB persona error] non-JSON response"
     if isinstance(data, dict):
-        return data.get("reply", "[PHB persona: no reply field]")
+        return config.redact(data.get("reply", "[PHB persona: no reply field]"))
     return "[PHB persona: unexpected payload]"

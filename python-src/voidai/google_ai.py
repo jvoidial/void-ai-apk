@@ -13,7 +13,7 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-from . import config
+from . import config, netsec
 
 DEFAULT_CONFIG = Path.home() / "void-ai-apk" / "config" / "google-cloud" / "credentials.json"
 
@@ -37,8 +37,9 @@ class GoogleAIIntegration:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
+        opener = urllib.request.build_opener(netsec.NoRedirectHandler())
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with opener.open(request, timeout=30) as response:
                 data = response.read(32 * 1024 * 1024 + 1)
                 if len(data) > 32 * 1024 * 1024:
                     return {"error": "response too large"}

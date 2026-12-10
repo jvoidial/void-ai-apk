@@ -524,6 +524,20 @@ does not prove persistence.
   Worker protocol still sends `max_tokens`; do not leak OpenAI-only fields into
   the Worker payload.
 
+## External URL and credential gates
+
+- `persona_bridge`, `google_ai`, `tools/search_web.py`, `scripts/fire_test.py`,
+  and `voidai-backend/engine.py` refuse remote plain HTTP and redirects before
+  sending a bearer token, gate key, or provider key. Plain HTTP stays loopback-only.
+- The Worker's `safeRemoteUrl()` applies the same rule to `OWN_MODEL_URL`,
+  registry-provided own-model bases, and `PROTEIN_DESIGN_URL`. Do not fetch a
+  keyed external endpoint from an unvalidated URL.
+- `config.redact`, the backend server, and the Worker redact Supabase (`sbp_`),
+  Cloudflare (`cf_`), and DigitalOcean (`dop_v1_`) token prefixes.
+- `training/requirements.txt` pins `datasets`, `transformers`, `protobuf`, and
+  `fsspec` at patched versions; re-run `pip-audit -r training/requirements.txt`
+  after changing the training stack.
+
 ## Desktop & Bot 0.6.0 security gates
 
 - Read `docs/DESKTOP_BOT_RELEASE.md` before adding desktop, plugin, update,

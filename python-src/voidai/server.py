@@ -41,7 +41,7 @@ TOOLS_DIR = Path(os.environ.get("VOIDAI_TOOLS_DIR") or (PKG_DIR / "tools"))
 WEB_DIR = Path(os.environ.get("VOIDAI_WEB_DIR") or (PKG_DIR / "web"))
 MAX_BODY = 2 * 1024 * 1024
 TOOL_TIMEOUT = 60
-LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 ALLOWED_LLM_HOSTS = {
     "api.openai.com", "api.groq.com", "openrouter.ai",
     "generativelanguage.googleapis.com", "api.deepseek.com",

@@ -31,7 +31,9 @@ else:
 MAX_BODY = 2 * 1024 * 1024
 _SECRET_ENV = (
     "VOIDAI_BACKEND_TOKEN", "VOIDAI_SERVER_TOKEN", "OPENAI_API_KEY",
-    "GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY",
+    "GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY",
+    "VOIDAI_API_KEY", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY",
+    "HF_TOKEN", "CLOUDFLARE_API_TOKEN", "CF_SOURCE_TOKEN",
 )
 
 
@@ -49,6 +51,10 @@ def _redact(value):
                   r"\1[redacted]", text, flags=re.IGNORECASE)
     text = re.sub(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b",
                   "[redacted-jwt]", text)
+    text = re.sub(r"\b(?:sk|rk|pk|gsk|hf|glpat|xai|pplx|sbp|cf|dop_v1)[_-][A-Za-z0-9_-]{12,}\b",
+                  "[redacted-key]", text)
+    text = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b", "[redacted-token]", text)
+    text = re.sub(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b", "[redacted-token]", text)
     return text
 
 

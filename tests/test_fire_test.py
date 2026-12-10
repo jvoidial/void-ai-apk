@@ -23,6 +23,10 @@ class FireTestRedactionTests(unittest.TestCase):
         self.assertNotIn(token, rendered)
         self.assertIn("[redacted", rendered)
 
+    def test_remote_plain_http_base_is_refused(self):
+        with self.assertRaises(SystemExit):
+            fire_test.FireTest("http://example.com", "gate-secret-12345", 1)
+
     def test_detail_redacts_url_userinfo(self):
         test = fire_test.FireTest("https://example.invalid", "gate-secret-12345", 1)
         rendered = test.detail("https://user:password@example.com/path")

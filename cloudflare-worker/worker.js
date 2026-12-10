@@ -1344,6 +1344,19 @@ async function fetchWithTimeout(url, init, timeoutMs) {
   }
 }
 
+function safeRemoteUrl(value) {
+  try {
+    const parsed = new URL(String(value || ''));
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
+    const host = (parsed.hostname || '').toLowerCase();
+    if (!host) return false;
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' && (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]');
+  } catch (e) {
+    return false;
+  }
+}
+
 function timingSafeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const left = new TextEncoder().encode(a);
@@ -1539,7 +1552,7 @@ function redactSecrets(value, env) {
   return out
     .replace(/([?&](?:key|api_key|apikey|token|access_token)=)[^&\s"']+/gi, '$1[redacted]')
     .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{8,}/gi, '$1[redacted]')
-    .replace(/\b(?:sk-or-v1|gsk|glpat|hf|r8|sk)[_-][A-Za-z0-9_-]{12,}\b/g, '[redacted-key]')
+    .replace(/\b(?:sk-or-v1|gsk|glpat|hf|r8|sk|xai|pplx|sbp|cf|dop_v1)[_-][A-Za-z0-9_-]{12,}\b/g, '[redacted-key]')
     .replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/g, '[redacted-token]')
     .replace(/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, '[redacted-key]')
     .replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, '[redacted-key]')
@@ -2277,6 +2290,19 @@ async function proxyProteinDesign(body, env) {
         error: {
           message: 'protein_design_backend_not_configured',
           detail: 'Phase 1 supports ESMFold. Add PROTEIN_DESIGN_URL and optional PROTEIN_DESIGN_KEY for a GPU design backend.'
+        }
+      })
+    };
+  }
+
+  if (!safeRemoteUrl(env.PROTEIN_DESIGN_URL)) {
+    return {
+      ok: false,
+      status: 501,
+      text: JSON.stringify({
+        error: {
+          message: 'protein_design_backend_insecure',
+          detail: 'PROTEIN_DESIGN_URL must use HTTPS, or loopback HTTP for local development.'
         }
       })
     };
@@ -4099,7 +4125,9 @@ async function resolveOwnModel(env) {
       model = row.model || model;
     }
   }
-  return { base: String(base || '').replace(/\/+$/, ''), model: model };
+  base = String(base || '').replace(/\/+$/, '');
+  if (base && !safeRemoteUrl(base)) base = '';
+  return { base: base, model: model };
 }
 
 async function callOwnModel(messages, env, opts) {

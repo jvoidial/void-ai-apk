@@ -200,7 +200,7 @@ def _normalize_item(item):
     salience = round(_clamp(item.get("salience")), 4)
     energy = round(_clamp(item.get("energy", salience)), 4)
     return {
-        "id": _clean(item.get("id"), 40) or "sym-" + hashlib.sha1(content.encode("utf-8")).hexdigest()[:10],
+        "id": _clean(item.get("id"), 40) or "sym-" + hashlib.sha1(content.encode("utf-8"), usedforsecurity=False).hexdigest()[:10],
         "kind": _clean(item.get("kind"), 24) or "symbol",
         "symbol": _clean(item.get("symbol"), 80) or content[:40],
         "content": content,

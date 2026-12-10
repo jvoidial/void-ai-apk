@@ -4,6 +4,7 @@ Connectome Brain Analyzer for VOID AI APK
 """
 import os
 import csv
+import urllib.parse
 import urllib.request
 from io import StringIO
 from pathlib import Path
@@ -32,7 +33,7 @@ def _data_dir():
 def _get_text(url, timeout=15):
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI/0.2"})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310
             data = response.read(32 * 1024 * 1024 + 1)
             if len(data) > 32 * 1024 * 1024:
                 return None
@@ -46,7 +47,8 @@ class BrainAnalyzer:
         self.dataset_id = dataset_id or "ds000243"
 
     def download_tsv(self, ds_id: str) -> str:
-        url = f"https://openneuro.org/crn/datasets/{ds_id}/files/participants.tsv"
+        safe_id = urllib.parse.quote(str(ds_id), safe="")
+        url = f"https://openneuro.org/crn/datasets/{safe_id}/files/participants.tsv"
         text = _get_text(url)
         if text and 'participant_id' in text[:100]:
             return text

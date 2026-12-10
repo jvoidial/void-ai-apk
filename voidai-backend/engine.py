@@ -12,6 +12,7 @@ Environment:
 """
 
 import getpass
+import ipaddress
 import json
 import os
 import re
@@ -73,6 +74,32 @@ def _endpoint(base):
     if base.endswith("/chat/completions"):
         return base
     return base + "/chat/completions"
+
+
+def _safe_endpoint(value):
+    parsed = urllib.parse.urlparse(str(value or ""))
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("http", "https") or not host:
+        return False
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return False
+    try:
+        parsed.port
+    except ValueError:
+        return False
+    if parsed.scheme == "https":
+        return True
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
 
 
 def api_config():
@@ -252,14 +279,17 @@ def call_model(messages: List[Dict[str, str]], user_id: str) -> str:
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = "Bearer " + key
+    if not _safe_endpoint(endpoint):
+        raise RuntimeError("model endpoint must use HTTPS or loopback HTTP")
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload).encode("utf-8"),
         headers=headers,
         method="POST",
     )
+    opener = urllib.request.build_opener(_NoRedirect())
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with opener.open(request, timeout=60) as response:
             raw = response.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", "replace") if exc.fp else ""

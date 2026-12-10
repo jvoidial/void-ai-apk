@@ -123,7 +123,7 @@ def new(question, horizon=None, confidence=0.5, scenarios=None, indicators=None,
     if not 0.0 <= confidence_value <= 1.0:
         raise PredictError("confidence must be between 0 and 1")
     forecast = {
-        "id": "fc-" + hashlib.sha1((base["question"] + _now() + secrets.token_hex(4)).encode()).hexdigest()[:10],
+        "id": "fc-" + hashlib.sha1((base["question"] + _now() + secrets.token_hex(4)).encode(), usedforsecurity=False).hexdigest()[:10],
         "created_at": _now(),
         "question": base["question"],
         "horizon": str(horizon or base["horizon"])[:80],

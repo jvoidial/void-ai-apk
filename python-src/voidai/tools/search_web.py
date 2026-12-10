@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 import json, sys, urllib.request, urllib.error, os
 
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
+
+
+opener = urllib.request.build_opener(_NoRedirect())
+
 data = json.load(sys.stdin)
 query = data.get("query", "")
 
@@ -23,7 +31,7 @@ req.add_header("Content-Type", "application/json")
 req.add_header("Authorization", f"Bearer {api_key}")
 
 try:
-    with urllib.request.urlopen(req, timeout=60) as res:
+    with opener.open(req, timeout=60) as res:
         raw = res.read(32 * 1024 * 1024 + 1)
         if len(raw) > 32 * 1024 * 1024:
             raise ValueError("response too large")

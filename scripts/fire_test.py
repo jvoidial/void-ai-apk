@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python-src"))
-from voidai import config as voidai_config  # noqa: E402
+from voidai import config as voidai_config, netsec  # noqa: E402
 
 DEFAULT_BASE = "https://void-ai-proxy.jacoboliverrevellangel.workers.dev"
 
@@ -45,8 +45,12 @@ def app_key() -> str:
 
 class FireTest:
     def __init__(self, base: str, key: str, timeout: int):
-        self.base = base.rstrip("/")
+        try:
+            self.base = netsec.validate_base_url(base)
+        except ValueError as exc:
+            raise SystemExit("unsafe fire-test base URL: %s" % exc)
         self.key = key
+        self.opener = urllib.request.build_opener(netsec.NoRedirectHandler())
         self.timeout = timeout
         self.results = []
 
@@ -65,7 +69,7 @@ class FireTest:
             req.add_header("Content-Type", "application/json")
         started = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=timeout or self.timeout) as res:
+            with self.opener.open(req, timeout=timeout or self.timeout) as res:
                 raw = res.read().decode("utf-8", "replace")
                 return res.status, raw, time.time() - started
         except urllib.error.HTTPError as exc:
