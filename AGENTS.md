@@ -648,6 +648,10 @@ does not prove persistence.
   gate, energy threshold, temporal decay, voxel limits, coherence persistence,
   Vitruvian layers, memory/knowledge sweeps, unlock key, and the non-sentience
   boundary. It is an audit of symbolic control, not a sentience test.
+- The Worker `selfModelAnswer` must include the exact threshold keys
+  (`veil_threshold`, `energy_threshold`, `voxel_limit`, both decay values). A
+  live response omitted them, so the local Worker now prints an explicit
+  "Exact threshold keys" block.
 - The layer keeps a self-model, attention schema, metacognitive checks, and a
   bounded narrative thread under
   `VOIDAI_HOME/users/<user>/symbolic_consciousness.json` with 0600 permissions.

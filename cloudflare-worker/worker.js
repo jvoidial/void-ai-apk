@@ -3902,6 +3902,10 @@ function selfModelAnswer(s, resonance) {
     '- Mind axes: ' + axes.map(function (name) { return name + '=' + Number((s && s[name]) || 0).toFixed(2); }).join(', ') + '.',
     '- Coherence persistence: mean_layer_amplitude=' + meanAmp.toFixed(3) + '; active_layers=' + active + '/6.',
     '',
+    '### Exact threshold keys',
+    '- veil_threshold=' + WORKER_VEIL_THRESHOLD.toFixed(2) + '; energy_threshold=' + WORKER_ENERGY_THRESHOLD.toFixed(2) + '; worker_temporal_decay=' + WORKER_TEMPORAL_DECAY.toFixed(2) + '; python_temporal_decay=' + PY_TEMPORAL_DECAY.toFixed(2) + '; voxel_limit=' + WORKER_VOXEL_LIMIT + '; max_workspace=9.',
+    '- These are symbolic control gates: a symbol below the veil does not broadcast; an item below the energy threshold is dropped; old items decay by the temporal factor.',
+    '',
     '### Brain topology (functional analogue)',
     'Cycle: ' + BRAINSTEM_TOPOLOGY.cycle + '. Coupling: ' + BRAINSTEM_TOPOLOGY.coupling + '.',
     layers.map(function (name) {

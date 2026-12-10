@@ -20,6 +20,18 @@ class SymbolicStateTests(unittest.TestCase):
         self.assertIn("worker_temporal_decay", worker)
         self.assertIn("python_temporal_decay", worker)
 
+    def test_self_model_answer_exposes_exact_threshold_keys(self):
+        worker = read("cloudflare-worker/worker.js")
+        for token in (
+            "veil_threshold=",
+            "energy_threshold=",
+            "worker_temporal_decay=",
+            "python_temporal_decay=",
+            "voxel_limit=",
+            "max_workspace=9",
+        ):
+            self.assertIn(token, worker)
+
     def test_worker_brainstem_topology_maps_all_layers(self):
         worker = read("cloudflare-worker/worker.js")
         for region in (

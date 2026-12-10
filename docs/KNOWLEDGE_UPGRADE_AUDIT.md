@@ -210,6 +210,12 @@ were kept in the workspace even though faded old items were dropped. The
 workspace now filters every item against the threshold. This is a symbolic
 control fix, not a consciousness result.
 
+A live Worker check found a second gap. `selfModelAnswer` returned layer
+values and a three-item voxel description, but it omitted the exact
+`veil_threshold`, `energy_threshold`, `voxel_limit`, and decay keys. The local
+Worker now prints an "Exact threshold keys" block. The live deployment must be
+updated before the public reply changes.
+
 ## Dependency upgrades
 
 The scanner found 16 packages with newer releases and one unbounded package.
