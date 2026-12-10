@@ -81,10 +81,10 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.32 is already published: tag `v1.8.32`, 45 assets, and the release
-  manifest covers 42 files. Current main is 1.8.49, and the 1.8.32 release
-  patch is already in history as `9bd119f`. Do not reapply that patch to main;
-  verify a published asset set with
+- v1.8.49 is published: tag `v1.8.49`, 45 assets, and the release manifest
+  covers 42 files. The desktop client reports 1.8.49 and the Python SDK is
+  0.7.13. The 1.8.32 release patch is already in history as `9bd119f`. Do not
+  reapply that patch to main; verify a published asset set with
   `scripts/verify_pq_release.py --require-all` instead.
 - The knowledge-tree, capability, dependency, calibration, and compute audit is
   in `docs/KNOWLEDGE_UPGRADE_AUDIT.md`. Update it when the tree or upgrade plan
