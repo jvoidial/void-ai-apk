@@ -69,9 +69,35 @@ returns a bounded symbolic block. `chat.answer()` and `VoidBot._compose_prompt()
 append that block for every mode. Unrelated turns get no place block, so the
 Worker request stays compact.
 
-The block includes coherence, energy, veil, memory threshold, state, temporal
-resonance, temporal decay, and three voxels. It always says
+The block includes coherence, coherence persistence, energy, veil, memory
+threshold, veil state, workspace state, temporal resonance, temporal decay,
+light, shadow triangle, and three voxels. It always says
 `supernatural=false` and repeats the non-measurement disclosure.
+
+## Entry dossier
+
+`placestate.dossier(place)` returns the full symbolic entry view:
+
+- location, category, claim, lore
+- context-only keys (`place:`, `state:`, `veil:`, `claim:`, `voxel:`)
+- coherence and coherence persistence
+- energy, energy threshold, and workspace state
+- veil value and veil state (`above-veil`, `at-threshold`, `below-threshold`)
+- temporal resonance and temporal decay
+- three voxels
+- shadow triangle across coherence, energy, and veil
+- light value
+- consciousness label with `sentient: false`
+- layers and the non-measurement disclosure
+
+```bash
+PYTHONPATH=python-src python3 -m voidai places dossier "Stonehenge"
+PYTHONPATH=python-src python3 -m voidai places unlock "Stonehenge"
+```
+
+`unlock` is an alias for the symbolic dossier. It does not unlock a real place,
+power, or consciousness. `VOIDAI BOT` uses `/places dossier Stonehenge` or
+`/places unlock Stonehenge`.
 
 ## Current snapshot
 

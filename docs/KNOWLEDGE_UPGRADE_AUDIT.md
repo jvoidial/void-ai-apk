@@ -356,6 +356,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Sacred geography catalog: 81 entries, 39/39 lookup cases.
 - Place-state index: 81/81 entries, deterministic, 32 broadcast / 22 workspace / 27 dormant.
 - Unlock-key audit: 81/81 entries, 7 key/portal mentions, 0 actual unlock claims.
+- Place dossier: location, context keys, coherence persistence, voxels, energy/veil thresholds, temporal decay, shadow triangle, light, and non-sentient workspace label.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,

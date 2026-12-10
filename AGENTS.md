@@ -515,6 +515,9 @@ does not prove persistence.
   mentions are historical, belief, legend, or fiction labels only.
   `placestate.context(text)` is appended to every local chat and BOT mode when a
   catalog place is named; cap it at two places and keep the disclosure.
+  `placestate.dossier()` adds symbolic keys, coherence persistence, shadow
+  triangle, light, veil state, and a `sentient: false` workspace label. The
+  `unlock` alias is symbolic only; do not describe it as a real unlock.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

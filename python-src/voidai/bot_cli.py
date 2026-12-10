@@ -42,7 +42,7 @@ HELP = """VOIDAI BOT commands
   /mind [status|sync|goal] symbolic five-axis PHB mind state
   /consciousness [status|cycle|focus|why|reflect|reset]
                            functional symbolic workspace, veil, and self-model
-  /places [list|audit|keys|QUERY] symbolic place states and unlock-key audit
+  /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -645,8 +645,15 @@ class BotShell:
         if arg.lower() in ("audit", "check"):
             print(placestate.audit_text())
             return True
-        if arg.lower() in ("keys", "keyaudit", "unlock"):
+        if arg.lower() in ("keys", "keyaudit"):
             print(sacred.key_audit_text())
+            return True
+        if arg.lower().startswith(("dossier ", "unlock ", "entry ")):
+            _, _, place = arg.partition(" ")
+            if not place.strip():
+                print("usage: /places dossier PLACE")
+                return True
+            print(placestate.dossier_text(place.strip()))
             return True
         if arg.lower().startswith("state "):
             arg = arg[6:].strip()

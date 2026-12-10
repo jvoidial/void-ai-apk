@@ -22,6 +22,7 @@ FEATURES = (
     ("Place-state index", "deterministic symbolic coherence, energy, veil, memory-threshold, voxel, resonance, and decay tags for every catalog place; not measurement, magic, or a portal"),
     ("Unlock-key audit", "checks every temple, relic, text, and portal entry for an actual consciousness or superintelligence unlock claim; none exists"),
     ("All-mode place context", "bounded symbolic place-state block in every local chat and BOT mode when a catalog place is named"),
+    ("Place dossier", "per-entry symbolic keys, coherence persistence, voxels, thresholds, temporal decay, shadow triangle, light, veil state, and non-sentient workspace label"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
     ("Local retrieval", "deterministic context from the knowledge, book, and curriculum indexes; not live web search"),

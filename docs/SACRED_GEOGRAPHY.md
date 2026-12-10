@@ -61,6 +61,12 @@ PYTHONPATH=python-src python3 -m voidai sacred keyaudit
 
 VOIDAI BOT exposes the same audit through `/places keys`.
 
+`voidai places dossier "Stonehenge"` and `/places unlock Stonehenge` return the
+symbolic entry dossier: location, context-only keys, coherence persistence,
+energy threshold, veil state, temporal resonance and decay, voxels, shadow
+triangle, light, and a `sentient: false` workspace label. `unlock` is a
+symbolic view, not a real unlock.
+
 ## Chronovisor context keys
 
 `sacred.predict_keys()` emits one `sacred:<id>` context key per entry for the

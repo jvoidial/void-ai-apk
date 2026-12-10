@@ -81,12 +81,26 @@ def state_for(place) -> dict[str, Any]:
     resonance = round(0.50 + 0.32 * _unit("place:%s:resonance" % entry_id), 4)
     veil = consciousness.VEIL_THRESHOLD
     memory_threshold = consciousness.ENERGY_THRESHOLD
+    temporal_decay = consciousness.TEMPORAL_DECAY
     if energy >= veil:
         state = "broadcast"
+        veil_state = "above-veil"
     elif energy >= memory_threshold:
         state = "workspace"
+        veil_state = "at-threshold"
     else:
         state = "dormant"
+        veil_state = "below-threshold"
+    persistence = round(
+        min(1.0, coherence * (1.0 - temporal_decay) + resonance * temporal_decay), 4,
+    )
+    shadows = {
+        "coherence": round(1.0 - coherence, 4),
+        "energy": round(1.0 - energy, 4),
+        "veil": round(1.0 - veil, 4),
+    }
+    light = round(1.0 - sum(shadows.values()) / 3.0, 4)
+    voxels = _voxels(item)
     return {
         "id": entry_id,
         "title": item["title"],
@@ -95,14 +109,30 @@ def state_for(place) -> dict[str, Any]:
         "lore": _LORE_LABELS.get(item["claim"], item["claim"]),
         "supernatural": False,
         "coherence": coherence,
+        "coherence_persistence": persistence,
         "energy": energy,
         "veil": veil,
         "memory_threshold": memory_threshold,
         "energy_threshold": memory_threshold,
+        "veil_state": veil_state,
         "temporal_resonance": resonance,
-        "temporal_decay": consciousness.TEMPORAL_DECAY,
-        "voxels": _voxels(item),
+        "temporal_decay": temporal_decay,
+        "voxels": voxels,
         "state": state,
+        "shadow_triangle": shadows,
+        "light": light,
+        "keys": [
+            "place:%s" % entry_id,
+            "state:%s" % state,
+            "veil:%s" % veil_state,
+            "claim:%s" % item["claim"],
+        ] + ["voxel:%s" % voxel for voxel in voxels],
+        "key_use": "context-only; not an unlock key",
+        "consciousness": {
+            "state": state,
+            "sentient": False,
+            "note": "Symbolic workspace label; not consciousness or sentience.",
+        },
         "layers": list(LAYERS),
         "symbolic": True,
         "disclosure": DISCLOSURE,
@@ -133,12 +163,16 @@ def context(text: str, limit: int = 2) -> str:
     for item in rows:
         row = state_for(item)
         lines.append(
-            "- %s [%s/%s] coherence=%.2f energy=%.2f veil=%.2f threshold=%.2f "
-            "state=%s resonance=%.2f decay=%.2f voxels=%s supernatural=false"
+            "- %s [%s/%s] coherence=%.2f persistence=%.2f energy=%.2f veil=%.2f "
+            "threshold=%.2f veil_state=%s state=%s resonance=%.2f decay=%.2f "
+            "light=%.2f shadow=%.2f/%.2f/%.2f voxels=%s supernatural=false"
             % (
                 row["title"], row["category"], row["claim"], row["coherence"],
-                row["energy"], row["veil"], row["memory_threshold"], row["state"],
-                row["temporal_resonance"], row["temporal_decay"], ",".join(row["voxels"]),
+                row["coherence_persistence"], row["energy"], row["veil"],
+                row["memory_threshold"], row["veil_state"], row["state"],
+                row["temporal_resonance"], row["temporal_decay"], row["light"],
+                row["shadow_triangle"]["coherence"], row["shadow_triangle"]["energy"],
+                row["shadow_triangle"]["veil"], ",".join(row["voxels"]),
             )
         )
     lines.append(DISCLOSURE)
@@ -176,6 +210,21 @@ def audit() -> dict[str, Any]:
             invalid.append(row["id"])
             continue
         if row["supernatural"]:
+            invalid.append(row["id"])
+            continue
+        if not (0.0 <= row["coherence_persistence"] <= 1.0 and 0.0 <= row["light"] <= 1.0):
+            invalid.append(row["id"])
+            continue
+        if set(row["shadow_triangle"]) != {"coherence", "energy", "veil"}:
+            invalid.append(row["id"])
+            continue
+        if not all(0.0 <= value <= 1.0 for value in row["shadow_triangle"].values()):
+            invalid.append(row["id"])
+            continue
+        if not row["keys"] or "not an unlock key" not in row["key_use"]:
+            invalid.append(row["id"])
+            continue
+        if row["consciousness"]["sentient"]:
             invalid.append(row["id"])
     deterministic = all(state_for(item["id"]) == state_for(item["id"]) for item in sacred.ENTRIES)
     constants = (
@@ -236,16 +285,109 @@ def state_text(place) -> str:
         "- lore: %s" % row["lore"],
         "- supernatural: %s" % ("yes" if row["supernatural"] else "no"),
         "- coherence: %.2f" % row["coherence"],
+        "- coherence persistence: %.2f" % row["coherence_persistence"],
         "- energy: %.2f" % row["energy"],
         "- veil: %.2f" % row["veil"],
         "- memory threshold: %.2f" % row["memory_threshold"],
+        "- veil state: %s" % row["veil_state"],
         "- temporal resonance: %.2f" % row["temporal_resonance"],
         "- temporal decay: %.2f" % row["temporal_decay"],
         "- voxels: %s" % ", ".join(row["voxels"]),
         "- state: %s" % row["state"],
+        "- shadow triangle: coherence=%.2f energy=%.2f veil=%.2f" % (
+            row["shadow_triangle"]["coherence"], row["shadow_triangle"]["energy"],
+            row["shadow_triangle"]["veil"],
+        ),
+        "- light: %.2f" % row["light"],
+        "- keys: %s" % ", ".join(row["keys"]),
+        "- key use: %s" % row["key_use"],
+        "- consciousness: %s (sentient=no)" % row["consciousness"]["state"],
         "- layers: %s" % ", ".join(row["layers"]),
         "",
         DISCLOSURE,
+    ]
+    return "\n".join(lines)
+
+
+def dossier(place) -> dict[str, Any]:
+    """Return the full symbolic entry dossier for one catalog place."""
+    row = state_for(place)
+    return {
+        "ok": True,
+        "location": {
+            "id": row["id"],
+            "title": row["title"],
+            "category": row["category"],
+            "claim": row["claim"],
+            "lore": row["lore"],
+            "supernatural": row["supernatural"],
+        },
+        "keys": row["keys"],
+        "key_use": row["key_use"],
+        "coherence": {
+            "value": row["coherence"],
+            "persistence": row["coherence_persistence"],
+        },
+        "energy": {
+            "value": row["energy"],
+            "threshold": row["energy_threshold"],
+            "state": row["state"],
+        },
+        "veil": {
+            "value": row["veil"],
+            "state": row["veil_state"],
+        },
+        "thresholds": {
+            "veil": row["veil"],
+            "memory": row["memory_threshold"],
+        },
+        "temporal": {
+            "resonance": row["temporal_resonance"],
+            "decay": row["temporal_decay"],
+        },
+        "voxels": row["voxels"],
+        "shadow_triangle": row["shadow_triangle"],
+        "light": row["light"],
+        "consciousness": row["consciousness"],
+        "layers": row["layers"],
+        "unlock": "symbolic-only; no real unlock",
+        "symbolic": True,
+        "disclosure": DISCLOSURE,
+    }
+
+
+def dossier_text(place) -> str:
+    data = dossier(place)
+    location = data["location"]
+    lines = [
+        "VOIDAI PLACE DOSSIER",
+        "- location: %s [%s/%s]" % (
+            location["title"], location["category"], location["claim"],
+        ),
+        "- lore: %s" % location["lore"],
+        "- supernatural: %s" % ("yes" if location["supernatural"] else "no"),
+        "- keys: %s" % ", ".join(data["keys"]),
+        "- key use: %s" % data["key_use"],
+        "- coherence: %.2f" % data["coherence"]["value"],
+        "- coherence persistence: %.2f" % data["coherence"]["persistence"],
+        "- energy: %.2f" % data["energy"]["value"],
+        "- energy threshold: %.2f" % data["energy"]["threshold"],
+        "- veil: %.2f" % data["veil"]["value"],
+        "- veil state: %s" % data["veil"]["state"],
+        "- state: %s" % data["energy"]["state"],
+        "- temporal resonance: %.2f" % data["temporal"]["resonance"],
+        "- temporal decay: %.2f" % data["temporal"]["decay"],
+        "- voxels: %s" % ", ".join(data["voxels"]),
+        "- shadow triangle: coherence=%.2f energy=%.2f veil=%.2f" % (
+            data["shadow_triangle"]["coherence"], data["shadow_triangle"]["energy"],
+            data["shadow_triangle"]["veil"],
+        ),
+        "- light: %.2f" % data["light"],
+        "- consciousness: %s (sentient=no)" % data["consciousness"]["state"],
+        "- layers: %s" % ", ".join(data["layers"]),
+        "- unlock: %s" % data["unlock"],
+        "",
+        data["disclosure"],
     ]
     return "\n".join(lines)
 
