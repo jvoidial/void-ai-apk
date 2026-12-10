@@ -29,6 +29,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn("not live web search", block)
         self.assertIn("Pythagorean", block)
 
+    def test_context_honors_every_max_chars_bound(self):
+        for max_chars in (0, 20, 120, 600):
+            block = retrieval.context("Pythagorean theorem", limit=6, max_chars=max_chars)
+            self.assertLessEqual(len(block), max_chars)
+
     def test_empty_query_is_rejected(self):
         with self.assertRaises(retrieval.RetrievalError):
             retrieval.search("  ")

@@ -135,7 +135,11 @@ def context(query, limit=DEFAULT_LIMIT, max_chars=MAX_CONTEXT_CHARS) -> str:
     lines.append(DISCLOSURE)
     block = "\n".join(lines)
     if len(block) > max_chars:
-        block = block[: max(0, max_chars - 80)].rstrip() + "\n...\n" + DISCLOSURE
+        suffix = "\n...\n" + DISCLOSURE
+        if len(suffix) >= max_chars:
+            block = DISCLOSURE[-max_chars:] if max_chars > 0 else ""
+        else:
+            block = block[: max_chars - len(suffix)].rstrip() + suffix
     return block
 
 

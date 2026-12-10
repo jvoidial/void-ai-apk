@@ -1,7 +1,7 @@
 # Knowledge and system upgrade audit
 
-Audited from `main` at `d78b28e` on 2026-12-06. This is a local CPU and GitHub
-Actions audit. No external HPC allocation was used, and no supercomputer run is
+Audited from `main` on 2026-12-06. This is a local CPU and GitHub Actions
+audit. No external HPC allocation was used, and no supercomputer run is
 claimed.
 
 ## What was checked
@@ -11,13 +11,14 @@ claimed.
 - `voidai theory`
 - `voidai calibrate --quick --top 5`
 - `scripts/upgrade_scan.py`
+- `scripts/eval_retrieval.py`
 - full `pytest` suite
 - live Worker fire test
 - v1.8.32 release assets and signed manifest
 
 ## Knowledge tree
 
-Current state: 46 entries across 9 domains.
+Current state: 51 entries across 10 domains.
 
 | Domain | Entries |
 |---|---:|
@@ -27,24 +28,25 @@ Current state: 46 entries across 9 domains.
 | geography | 12 |
 | geometry | 9 |
 | magic | 2 |
+| mathematics | 5 |
 | physics | 7 |
 | prediction | 4 |
 | science | 1 |
 
-The audit passes its 13 built-in questions. The tree is thin in astronomy,
+The audit passes its 16 built-in questions. The tree is thin in astronomy,
 chemistry, magic-as-stage-magic, and general science. The largest gap is not a
 missing answer engine; it is coverage and source depth.
 
-Recommended additions, in order:
+Mathematics is now covered by probability, statistics, linear algebra,
+calculus, and proof. Recommended additions, in order:
 
 1. General science method, measurement, uncertainty, and replication.
 2. Astronomy: orbits, spectra, stellar life cycle, redshift, and the scale of
    the solar system.
 3. Chemistry: periodic trends, bonding, acids and bases, and reaction energy.
-4. Mathematics: probability, statistics, linear algebra, calculus, and proof.
-5. Computing: algorithms, complexity, networking, and security boundaries.
-6. Medicine: triage, evidence quality, and the "not a diagnosis" boundary.
-7. Prediction: base rates, calibration, and falsifiers.
+4. Computing: algorithms, complexity, networking, and security boundaries.
+5. Medicine: triage, evidence quality, and the "not a diagnosis" boundary.
+6. Prediction: base rates, calibration, and falsifiers.
 
 Each entry needs a short paraphrase, a Wikipedia link, a source date, and a
 falsifier or boundary note. Do not add a claim without a source or derivation.
@@ -54,7 +56,7 @@ falsifier or boundary note. Do not add a claim without a source or derivation.
 `voidai asi plan` reports:
 
 - **P1** plan-execute-verify loop
-- **P1** retrieval rank evaluation
+- **P1** retrieval rank evaluation — implemented
 - **P1** quality benchmark suite
 - **P2** citation support checker
 - **P2** memory consolidation
@@ -62,9 +64,13 @@ falsifier or boundary note. Do not add a claim without a source or derivation.
 - **P3** calibration alerts
 - **P3** model routing policy
 
-The highest-value next build is the plan-execute-verify loop, because it turns
-the existing tool plan into a checked executor. The second is retrieval ranking,
-because the knowledge tree is only useful if the right entry is selected.
+Retrieval ranking is now measured by `scripts/eval_retrieval.py`. It runs 44
+fixed natural-language queries against the local knowledge index and the full
+retrieval router. Current result: top1 0.955, top3 1.000, retrieval top3 1.000,
+MRR 0.977. The script fails below top1 0.85 or top3 0.95.
+
+The next build is the plan-execute-verify loop, because it turns the existing
+tool plan into a checked executor. The quality benchmark suite follows.
 
 ## Dependency upgrades
 
@@ -109,11 +115,43 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 
 ## Verification
 
-- `pytest`: 454 passed, 8 subtests passed.
+- `pytest`: 459 passed, 8 subtests passed.
 - `test_release_alignment.py`: 12 tests OK.
+- Retrieval ranking: top1 0.955, top3 1.000, retrieval top3 1.000, MRR 0.977.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.32 release: 45 assets, 20 sidecars verified, manifest covers 42 files,
   177 package checks across 18 assets.
+
+## What is automated now
+
+`upgrade-fire.yml` runs weekly and on manual dispatch. It now:
+
+- scans dependency files for newer releases
+- runs `pip-audit` on the core requirements
+- runs the full test suite
+- evaluates retrieval ranking against 44 fixed queries
+- snapshots capability and knowledge coverage
+- runs the live Worker fire test
+- publishes or updates the rolling report issue
+- fails when any check fails
+
+The workflow does not edit knowledge automatically. It produces a report and
+fails on regressions. Knowledge changes still need a source, a summary, a
+boundary note, and review.
+
+## What a supercomputer adds
+
+A supercomputer or large GPU allocation adds scale, not automatic truth. It is
+useful for:
+
+- full GPT/Astra training runs
+- large evaluation suites and ensembles
+- large N-body, CFD, climate, plasma, or lattice calculations
+- Monte Carlo uncertainty studies
+
+It does not decide which knowledge is correct. Every result still needs a
+source or derivation, a method, uncertainty, replication, a falsifier, and a
+date before it enters the knowledge layer.
 
 ## Chosen compute
 
@@ -123,5 +161,6 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - External HPC: not configured. Use it only for large simulations, full model
   training, or large Monte Carlo ensembles. It does not make a wrong model right.
 
-The first concrete upgrade to implement is the plan-execute-verify loop, followed
-by retrieval ranking and a quality benchmark.
+Retrieval ranking is implemented and automated in the weekly workflow. The next
+concrete upgrade is the plan-execute-verify loop, followed by a quality
+benchmark suite.

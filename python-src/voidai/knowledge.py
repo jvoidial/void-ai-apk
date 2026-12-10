@@ -7,6 +7,7 @@ textbook, a live search client, or a claim of omniscience.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 DISCLOSURE = (
@@ -249,6 +250,46 @@ ENTRIES = (
         "url": "https://en.wikipedia.org/wiki/Analytic_geometry",
     },
     {
+        "id": "mathematics-probability",
+        "domain": "mathematics",
+        "title": "Probability",
+        "summary": "A number from 0 to 1 for how likely an event is under a model. Conditional probability and Bayes' rule update a prior when evidence arrives.",
+        "keywords": ("probability", "random", "chance", "likelihood", "bayes", "distribution"),
+        "url": "https://en.wikipedia.org/wiki/Probability",
+    },
+    {
+        "id": "mathematics-statistics",
+        "domain": "mathematics",
+        "title": "Statistics",
+        "summary": "Methods for collecting, summarizing, and inferring from data. Mean, median, variance, sampling, and confidence intervals describe uncertainty; correlation is not causation.",
+        "keywords": ("statistics", "mean", "median", "variance", "standard deviation", "sample", "confidence interval"),
+        "url": "https://en.wikipedia.org/wiki/Statistics",
+    },
+    {
+        "id": "mathematics-linear-algebra",
+        "domain": "mathematics",
+        "title": "Linear algebra",
+        "summary": "The study of vectors, matrices, and linear maps. It covers bases, determinants, eigenvalues, and systems of linear equations.",
+        "keywords": ("linear algebra", "vector", "matrix", "eigenvalue", "determinant", "basis", "linear map"),
+        "url": "https://en.wikipedia.org/wiki/Linear_algebra",
+    },
+    {
+        "id": "mathematics-calculus",
+        "domain": "mathematics",
+        "title": "Calculus",
+        "summary": "The mathematics of change and accumulation. Derivatives describe rates and integrals describe totals; limits make both precise.",
+        "keywords": ("calculus", "derivative", "integral", "limit", "rate of change", "gradient"),
+        "url": "https://en.wikipedia.org/wiki/Calculus",
+    },
+    {
+        "id": "mathematics-proof",
+        "domain": "mathematics",
+        "title": "Mathematical proof",
+        "summary": "A finite argument from axioms and established results to a conclusion. Common forms include direct proof, induction, and proof by contradiction.",
+        "keywords": ("mathematical proof", "proof", "theorem", "axiom", "induction", "contradiction"),
+        "url": "https://en.wikipedia.org/wiki/Mathematical_proof",
+    },
+    {
         "id": "prediction-forecasting",
         "domain": "prediction",
         "title": "Forecasting",
@@ -391,7 +432,7 @@ DOMAINS = tuple(sorted({item["domain"] for item in ENTRIES}))
 DOMAIN_GROUPS = (
     ("natural sciences", ("science", "physics", "chemistry", "biology", "astronomy")),
     ("earth and environment", ("geography",)),
-    ("mathematics and structure", ("geometry",)),
+    ("mathematics and structure", ("geometry", "mathematics")),
     ("forecasting and decisions", ("prediction",)),
     ("culture and belief", ("magic",)),
 )
@@ -413,11 +454,30 @@ AUDIT_QUESTIONS = (
     ("astronomy", "What is a black hole?"),
     ("physics", "What is gravity?"),
     ("chemistry", "What is an atom?"),
+    ("mathematics", "What is probability?"),
+    ("mathematics", "What is calculus?"),
+    ("mathematics", "What is a mathematical proof?"),
 )
 
 
 class KnowledgeError(ValueError):
     """Raised when a query is empty."""
+
+
+_STOPWORDS = frozenset(
+    "a an and are as at be been being but by can could did do does for from had "
+    "has have how i if in into is it its me of on or our should tell than that "
+    "the their them then there these they this those to was were what when where "
+    "which who why will with would you your".split()
+)
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def _tokens(text):
+    return [
+        token for token in _TOKEN_RE.findall(str(text or "").lower())
+        if token not in _STOPWORDS
+    ]
 
 
 def _score(item, needle):
@@ -426,6 +486,7 @@ def _score(item, needle):
     score = 0
     title = item["title"].lower()
     domain = item["domain"].lower()
+    query_tokens = set(_tokens(needle))
     if title == needle:
         score += 12
     elif needle in title:
@@ -434,11 +495,20 @@ def _score(item, needle):
         score += 4
     if needle in domain:
         score += 3
+    title_tokens = set(_tokens(title))
+    for token in query_tokens:
+        if token in title_tokens:
+            score += 3
     for keyword in item["keywords"]:
         word = keyword.lower()
         if word == needle:
             score += 5
-        elif needle in word or word in needle:
+        elif word in needle:
+            score += 2
+        keyword_tokens = set(_tokens(word))
+        if query_tokens & keyword_tokens:
+            score += 4
+        elif any(token in word or word in token for token in query_tokens):
             score += 2
     return score
 

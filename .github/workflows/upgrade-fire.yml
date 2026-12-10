@@ -56,6 +56,15 @@ jobs:
         continue-on-error: true
         run: python3 -m pytest -q
 
+      - name: Evaluate retrieval ranking
+        id: retrieval
+        continue-on-error: true
+        run: |
+          python3 scripts/eval_retrieval.py > retrieval-report.txt 2>&1
+          status=$?
+          cat retrieval-report.txt
+          exit "$status"
+
       - name: Capability and knowledge snapshot
         id: capabilities
         continue-on-error: true
@@ -66,7 +75,10 @@ jobs:
             echo
             echo "### Knowledge coverage"
             PYTHONPATH=python-src python3 -m voidai knowledge coverage
-          } | tee capability-report.md
+          } > capability-report.txt 2>&1
+          status=$?
+          cat capability-report.txt
+          exit "$status"
 
       - name: Fire test live Worker
         id: fire
@@ -98,11 +110,19 @@ jobs:
             echo "| Upgrade scan | ${{ steps.upgrades.outcome }} |"
             echo "| pip-audit | ${{ steps.audit.outcome }} |"
             echo "| Unit tests | ${{ steps.tests.outcome }} |"
+            echo "| Retrieval ranking | ${{ steps.retrieval.outcome }} |"
             echo "| Capability snapshot | ${{ steps.capabilities.outcome }} |"
             echo "| Fire test | ${{ steps.fire.outcome }} |"
             echo
             if [ -f upgrade-report.md ]; then cat upgrade-report.md; fi
-            if [ -f capability-report.md ]; then cat capability-report.md; fi
+            if [ -f retrieval-report.txt ]; then
+              echo
+              echo "### Retrieval ranking"
+              echo '```'
+              cat retrieval-report.txt
+              echo '```'
+            fi
+            if [ -f capability-report.txt ]; then cat capability-report.txt; fi
             if [ -f fire-report.txt ]; then
               echo
               echo "### Fire test"
@@ -134,6 +154,7 @@ jobs:
             "${{ steps.upgrades.outcome }}" \
             "${{ steps.audit.outcome }}" \
             "${{ steps.tests.outcome }}" \
+            "${{ steps.retrieval.outcome }}" \
             "${{ steps.capabilities.outcome }}"; do
             if [ "$outcome" != "success" ]; then failed=1; fi
           done

@@ -28,6 +28,30 @@ class KnowledgeTests(unittest.TestCase):
             self.assertEqual(result["matches"][0]["domain"], domain, query)
             self.assertTrue(result["matches"][0]["url"].startswith("https://en.wikipedia.org/"))
 
+    def test_natural_language_queries_rank_the_expected_entry(self):
+        cases = {
+            "What is entropy?": "physics-thermodynamics",
+            "How do vaccines work?": "biology-immune",
+            "How do I make a forecast?": "prediction-forecasting",
+            "What is a derivative?": "mathematics-calculus",
+            "What is a matrix?": "mathematics-linear-algebra",
+        }
+        for query, expected in cases.items():
+            result = knowledge.lookup(query, limit=3)
+            self.assertTrue(result["ok"], query)
+            self.assertEqual(result["matches"][0]["id"], expected, query)
+
+    def test_mathematics_domain_is_indexed_and_grouped(self):
+        self.assertIn("mathematics", knowledge.DOMAINS)
+        report = knowledge.tree()
+        self.assertTrue(report["ok"])
+        self.assertIn("mathematics", {
+            branch["domain"]
+            for group in report["groups"]
+            for branch in group["domains"]
+        })
+        self.assertEqual(knowledge.coverage()["counts"]["mathematics"], 5)
+
     def test_magic_is_labeled_as_culture_or_performance(self):
         result = knowledge.lookup("spell")
         self.assertTrue(result["ok"])
