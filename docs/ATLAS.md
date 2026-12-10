@@ -11,9 +11,10 @@ catalogs:
 | `books` | 56 | classic literature, philosophy, religion, science |
 | `knowledge` | 51 | Wikipedia-linked science and reference entries |
 | `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
+| `earth` | 46 | continents, oceans, regions, Earth systems |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 305 entries and 2,378 word keys.
+Total: 351 entries and 2,464 word keys.
 
 ## Word keys
 

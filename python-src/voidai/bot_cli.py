@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -46,6 +46,7 @@ HELP = """VOIDAI BOT commands
   /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
   /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
   /substrate [scan|audit|QUERY] symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
+  /earth [scan|audit|temples|QUERY] continents, oceans, regions, Earth systems, sacred sites, temple keys
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -713,6 +714,30 @@ class BotShell:
             print(substrate.audit_text())
             return True
         print(substrate.text(arg))
+        return True
+
+    def _cmd_earth(self, rest):
+        arg = (rest or "").strip()
+        lowered = arg.lower()
+        if lowered in ("", "scan", "all", "coverage"):
+            print(earth.text())
+            return True
+        if lowered in ("audit", "check"):
+            print(earth.audit_text())
+            return True
+        if lowered in ("temples", "temple", "keys"):
+            report = earth.temple_key_audit()
+            print("VOIDAI TEMPLE KEY AUDIT")
+            print("- temples: %d" % report["count"])
+            print("- verified keys: %d" % len(report["verified_keys"]))
+            print("- unlock claims: %d" % len(report["unlock_claims"]))
+            for row in report["temples"]:
+                print("- %s [%s] keys=%s unlock=no" % (
+                    row["title"], row["claim"], ", ".join(row["key_mentions"]) or "none",
+                ))
+            print(report["disclosure"])
+            return True
+        print(earth.text(arg))
         return True
 
     def _cmd_nora(self, rest):

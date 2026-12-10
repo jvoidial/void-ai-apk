@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import books, codex, knowledge, mindscape, sacred, substrate
+from . import books, codex, earth, knowledge, mindscape, sacred, substrate
 
 DISCLOSURE = (
     "Bounded local atlas. It indexes catalog metadata, short summaries, and "
@@ -338,6 +338,10 @@ def _aggregate() -> tuple[dict[str, Any], ...]:
         rows.append(_entry("knowledge", item, item["domain"], _knowledge_claim(item["domain"])))
     for item in substrate.ENTRIES:
         rows.append(_entry("substrate", item, item["domain"], item["claim"]))
+    for item in earth.ENTRIES:
+        if item["source"] != "earth":
+            continue
+        rows.append(_entry("earth", item, item["domain"], item["claim"]))
     for item in EXTRA_ENTRIES:
         rows.append(_entry("atlas", item, item["category"], item["claim"]))
     return tuple(rows)
@@ -494,7 +498,7 @@ def audit() -> dict[str, Any]:
 
 
 def context(text: str, limit: int = 3) -> str:
-    rows = lookup(text, limit=limit, min_score=4)
+    rows = lookup(text, limit=limit, min_score=8)
     if not rows:
         return ""
     keys = word_keys_for(text)
@@ -508,8 +512,8 @@ def context(text: str, limit: int = 3) -> str:
     if keys:
         lines.append("word keys: " + ", ".join(keys))
     lines.append(
-        "Word keys are retrieval labels. No real portal, secret, or consciousness "
-        "unlock is claimed. This index is not omniscience."
+        "Word keys are retrieval labels. No real portal, temple key, secret, or "
+        "consciousness unlock is claimed. This index is not omniscience."
     )
     return "\n".join(lines)
 

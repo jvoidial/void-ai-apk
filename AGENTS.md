@@ -542,6 +542,13 @@ does not prove persistence.
   verified unlock, anti-gravity, dark-matter-consciousness, DNA-unlock, and
   supernatural-power claims. `voidai substrate` and `/substrate` expose it; it
   is also aggregated into `atlas`.
+- `python-src/voidai/earth.py` is a bounded Earth index of 7 continents, 5
+  oceans, 21 major regions, 13 Earth systems, and the 81-entry sacred-site
+  catalog. It includes a 26-temple key audit. It must keep the coverage
+  boundary: this is not every location or address on Earth. The audit must
+  report zero verified temple keys, portals, or unlock claims. `voidai earth`
+  and `/earth` expose it; the non-sacred place entries are aggregated into
+  `atlas`.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to
