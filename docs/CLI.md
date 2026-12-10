@@ -292,6 +292,9 @@ voidai calibrate
 voidai calibrate --json
 voidai theory
 voidai theory --json
+voidai knowledge
+voidai knowledge audit
+voidai knowledge "photosynthesis"
 ```
 
 The prediction ledger stores forecasts under

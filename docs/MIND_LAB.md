@@ -369,6 +369,25 @@ stated. `detrium` remains a coined label for temporal decay, not a particle.
 The chronovisor remains a stored forecast ledger, not past-viewing. Add explicit
 falsifiers before calling any of this a scientific theory.
 
+## Knowledge index
+
+`voidai knowledge` is a local Wikipedia-linked reference index. It covers
+science, biology, geography, geometry, prediction, magic, astronomy, physics,
+and chemistry. The summaries are short local paraphrases; each entry links to
+Wikipedia for a fuller source.
+
+    voidai knowledge
+    voidai knowledge audit
+    voidai knowledge "photosynthesis"
+    voidai knowledge "latitude and longitude"
+    voidai knowledge "Pythagorean theorem"
+    voidai knowledge "black swan" --domain prediction
+
+The audit checks representative questions across every domain. A missing
+domain or unmatched question is reported as `FAIL`. The index is not live
+search, not a textbook, and not a claim of omniscience. Magic is labeled as
+performance or cultural belief, never as an empirical mechanism.
+
 ## Symbolic terms and free-energy claims
 
 The PHB terms are labels for a control and visualization model, not physical

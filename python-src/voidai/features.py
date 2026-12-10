@@ -15,6 +15,7 @@ FEATURES = (
     ("Retry", "regenerate the last turn without retyping it"),
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
     ("Symbolic consciousness 0.1", "bounded continuity workspace, self-model, metacognitive checks, deterministic prime anchors and on-demand prime generation, bounded symbolic vocabulary, and a user-unlockable symbolic ASI smoke test; not ASI or sentience"),
+    ("Knowledge index", "Wikipedia-linked local reference entries for science, biology, geography, geometry, prediction, magic, and astronomy"),
     ("Theory audit", "local KPI, geometry, veil, decay, and claim-boundary check; not a physical unlock"),
     ("On-request internals", "exact thresholds, voxel energies, coherence persistence, resonance, and decay when explicitly asked"),
     ("Alice continuity", "voice persona, warm tone matching, check-ins, explicit preferences, wins, and open loops"),

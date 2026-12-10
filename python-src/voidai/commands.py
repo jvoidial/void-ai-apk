@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, astra, calibration, chronovisor, codehelp, config, consciousness,
-    continuity, curriculum, layers, mathlab, medical, netsec, phb, physics, predict,
+    continuity, curriculum, knowledge, layers, mathlab, medical, netsec, phb, physics, predict,
     pseudoscience, pqc, quantum, resonance, science, telemetry, thresholds,
     theory, understanding, verify,
 )
@@ -86,6 +86,7 @@ Mind Lab:
   calibrate [--top N]                                        symbolic KPI calibration sweep
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
   theory [--json]                                           audit KPI/geometry/veil/decay claims
+  knowledge [QUERY|audit|coverage] [--domain D] [--json]     Wikipedia-linked reference index
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -2105,6 +2106,34 @@ def cmd_verify(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_knowledge(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai knowledge",
+        description="Local Wikipedia-linked reference index for science, geography, geometry, and more.",
+    )
+    parser.add_argument("query", nargs="?", default="", help="topic, 'audit', or 'coverage'")
+    parser.add_argument("--domain", default="", help="limit to one domain")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = args.query.strip()
+    if query.lower() == "audit":
+        report = knowledge.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge.audit_text(report))
+        return 0 if report["ok"] else 1
+    if query.lower() in ("", "coverage", "domains"):
+        report = knowledge.coverage()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge.text())
+        return 0
+    try:
+        report = knowledge.lookup(query, domain=args.domain)
+    except knowledge.KnowledgeError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge.text(query, args.domain))
+    return 0 if report["ok"] else 1
+
+
 def cmd_theory(argv):
     parser = argparse.ArgumentParser(
         prog="voidai theory",
@@ -2149,6 +2178,7 @@ COMMANDS = {
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,
     "theory": cmd_theory,
+    "knowledge": cmd_knowledge,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,

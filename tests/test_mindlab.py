@@ -104,6 +104,14 @@ class MindLabTests(unittest.TestCase):
         boundary = understanding.analyze("Are you super sentient?")
         self.assertEqual(boundary["domain"], "boundary")
         self.assertIn("no sentience", " ".join(boundary["assumptions"]))
+        for question, domain in (
+            ("What is latitude and longitude?", "geography"),
+            ("What is the Pythagorean theorem?", "geometry"),
+            ("Is stage magic real?", "magic"),
+            ("What is a black hole?", "astronomy"),
+            ("What is an atom?", "chemistry"),
+        ):
+            self.assertEqual(understanding.analyze(question)["domain"], domain, question)
 
     def test_layers(self):
         snapshot = layers.snapshot()

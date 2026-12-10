@@ -551,6 +551,26 @@ class ChronovisorResource(_Resource):
         return chronovisor.ledger(user)
 
 
+class KnowledgeResource(_Resource):
+    """Local Wikipedia-linked reference index. This resource never uses the network."""
+
+    def lookup(self, query, domain=None, limit=6):
+        from . import knowledge
+        return knowledge.lookup(query, domain=domain, limit=limit)
+
+    def coverage(self):
+        from . import knowledge
+        return knowledge.coverage()
+
+    def audit(self):
+        from . import knowledge
+        return knowledge.audit()
+
+    def text(self, query=None, domain=None):
+        from . import knowledge
+        return knowledge.text(query, domain)
+
+
 class TelemetryResource(_Resource):
     """Local bounded metrics. No message content or credentials."""
 
@@ -755,6 +775,7 @@ class VoidAIClient:
         self.science = ScienceResource(self)
         self.predict = PredictResource(self)
         self.chronovisor = ChronovisorResource(self)
+        self.knowledge = KnowledgeResource(self)
         self.telemetry = TelemetryResource(self)
         self.understanding = UnderstandingResource(self)
         self.layers = LayersResource(self)

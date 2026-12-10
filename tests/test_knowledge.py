@@ -1,0 +1,57 @@
+"""Tests for the local Wikipedia-linked knowledge index."""
+
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "python-src"))
+
+from voidai import knowledge
+
+
+class KnowledgeTests(unittest.TestCase):
+    def test_lookup_across_requested_domains(self):
+        cases = {
+            "photosynthesis": "biology",
+            "latitude": "geography",
+            "Pythagorean theorem": "geometry",
+            "forecast": "prediction",
+            "stage magic": "magic",
+            "black hole": "astronomy",
+            "gravity": "physics",
+            "atom": "chemistry",
+        }
+        for query, domain in cases.items():
+            result = knowledge.lookup(query)
+            self.assertTrue(result["ok"], query)
+            self.assertEqual(result["matches"][0]["domain"], domain, query)
+            self.assertTrue(result["matches"][0]["url"].startswith("https://en.wikipedia.org/"))
+
+    def test_magic_is_labeled_as_culture_or_performance(self):
+        result = knowledge.lookup("spell")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["matches"][0]["domain"], "magic")
+        self.assertIn("not verified empirical", result["matches"][0]["summary"])
+        text = knowledge.text("stage magic")
+        self.assertIn("performance art", text)
+        self.assertIn("not as supernatural power", text)
+
+    def test_audit_covers_all_domains(self):
+        report = knowledge.audit()
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["missing"], [])
+        self.assertGreaterEqual(len(report["coverage"]["domains"]), 8)
+        self.assertGreater(report["coverage"]["entries"], 30)
+
+    def test_text_lists_domains_and_sources(self):
+        listing = knowledge.text()
+        self.assertIn("VOIDAI KNOWLEDGE INDEX", listing)
+        self.assertIn("geography", listing)
+        answer = knowledge.text("Pythagorean theorem")
+        self.assertIn("a^2 + b^2 = c^2", answer)
+        self.assertIn("Source: https://en.wikipedia.org/wiki/Pythagorean_theorem", answer)
+
+
+if __name__ == "__main__":
+    unittest.main()

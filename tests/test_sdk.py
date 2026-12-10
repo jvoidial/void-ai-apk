@@ -121,6 +121,14 @@ class SDKTests(unittest.TestCase):
     def setUp(self):
         FakeWorker.requests.clear()
 
+    def test_knowledge_resource_is_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        result = client.knowledge.lookup("photosynthesis")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["matches"][0]["domain"], "biology")
+        self.assertTrue(client.knowledge.audit()["ok"])
+        self.assertIn("geography", client.knowledge.text())
+
     def test_worker_chat_sends_gate_and_supabase_tokens(self):
         client = VoidAIClient(
             base_url=self.base_url,
