@@ -532,6 +532,16 @@ does not prove persistence.
   appended to every local chat and BOT mode for strong catalog matches. Keep
   the boundary: no omniscience, no real portal, no verified unlock, and no
   claim that every book or word is indexed.
+- `python-src/voidai/substrate.py` separates symbolic resonance, coherence
+  persistence, voxels, energy, detrium KPI, k-index, k-space, consciousness
+  layers, Vitruvian systems, states, thresholds, temporal resonance, powers,
+  abilities, and decay from science entries for Jupiter resonance, gravity,
+  time, space, atoms, dark matter, DNA, RNA, and mtDNA. Boundary entries cover
+  anti-gravity, magic, light/shadow/unknown matter, DNA/RNA unlock, and
+  omniscience. It must keep the symbolic/physics boundary and report zero
+  verified unlock, anti-gravity, dark-matter-consciousness, DNA-unlock, and
+  supernatural-power claims. `voidai substrate` and `/substrate` expose it; it
+  is also aggregated into `atlas`.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to

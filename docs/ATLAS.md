@@ -10,9 +10,10 @@ catalogs:
 | `mindscape` | 49 | brain, consciousness theories, practices, history, symbolic |
 | `books` | 56 | classic literature, philosophy, religion, science |
 | `knowledge` | 51 | Wikipedia-linked science and reference entries |
+| `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 273 entries and 2,265 word keys.
+Total: 305 entries and 2,378 word keys.
 
 ## Word keys
 

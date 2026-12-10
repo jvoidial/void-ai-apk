@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred
+from . import __version__, atlas, codex, config, consciousness, features, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -45,6 +45,7 @@ HELP = """VOIDAI BOT commands
   /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
   /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
   /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
+  /substrate [scan|audit|QUERY] symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -700,6 +701,18 @@ class BotShell:
                 print("error: no word key for %s" % report["word"])
             return True
         print(atlas.text(arg))
+        return True
+
+    def _cmd_substrate(self, rest):
+        arg = (rest or "").strip()
+        lowered = arg.lower()
+        if lowered in ("", "scan", "all", "coverage"):
+            print(substrate.text())
+            return True
+        if lowered in ("audit", "check"):
+            print(substrate.audit_text())
+            return True
+        print(substrate.text(arg))
         return True
 
     def _cmd_nora(self, rest):

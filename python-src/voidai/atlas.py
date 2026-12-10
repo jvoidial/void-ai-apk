@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import books, codex, knowledge, mindscape, sacred
+from . import books, codex, knowledge, mindscape, sacred, substrate
 
 DISCLOSURE = (
     "Bounded local atlas. It indexes catalog metadata, short summaries, and "
@@ -22,7 +22,8 @@ DISCLOSURE = (
 
 CLAIMS = (
     "history", "belief", "legend", "fiction", "science", "culture",
-    "art", "record", "symbolic", "philosophy", "medicine",
+    "art", "record", "symbolic", "philosophy", "medicine", "boundary",
+    "hypothesis",
 )
 
 CATEGORIES = (
@@ -335,6 +336,8 @@ def _aggregate() -> tuple[dict[str, Any], ...]:
         rows.append(_entry("books", item, item["domain"], _book_claim(item["domain"])))
     for item in knowledge.ENTRIES:
         rows.append(_entry("knowledge", item, item["domain"], _knowledge_claim(item["domain"])))
+    for item in substrate.ENTRIES:
+        rows.append(_entry("substrate", item, item["domain"], item["claim"]))
     for item in EXTRA_ENTRIES:
         rows.append(_entry("atlas", item, item["category"], item["claim"]))
     return tuple(rows)
@@ -425,7 +428,17 @@ def lookup(query: str, limit: int = 5, min_score: int = 0) -> list[dict[str, Any
         if score and score >= min_score:
             ranked.append((score, item))
     ranked.sort(key=lambda pair: (-pair[0], pair[1]["title"]))
-    return [item for _, item in ranked[:limit]]
+    result = []
+    seen = set()
+    for _, item in ranked:
+        title = item["title"].lower()
+        if title in seen:
+            continue
+        seen.add(title)
+        result.append(item)
+        if len(result) >= limit:
+            break
+    return result
 
 
 def scan() -> dict[str, Any]:

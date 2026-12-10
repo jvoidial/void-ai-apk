@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, mindscape, netsec, phb, physics, placestate, predict,
-    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, telemetry, thresholds,
+    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, substrate, telemetry, thresholds,
     theory, understanding, verify,
 )
 from .bot import load_attachment
@@ -91,6 +91,7 @@ Mind Lab:
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
   codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
   atlas [scan|audit|words|word WORD|QUERY] [--json]          books, records, manuscripts, paintings, scrolls, temples, portals, layers, word keys
+  substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2396,6 +2397,30 @@ def cmd_atlas(argv):
     return 0 if report else 2
 
 
+def cmd_substrate(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai substrate",
+        description="Bounded scan of symbolic metrics, physics terms, matter, and DNA/RNA.",
+    )
+    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, or a topic")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "scan", "coverage", "all"):
+        report = substrate.scan()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else substrate.text())
+        return 0 if report["ok"] else 1
+    if lowered in ("audit", "check"):
+        report = substrate.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else substrate.audit_text(report))
+        return 0 if report["ok"] else 1
+    report = substrate.scan(query)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else substrate.text(query))
+    return 0 if report["rows"] else 2
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2480,6 +2505,7 @@ COMMANDS = {
     "places": cmd_places,
     "codex": cmd_codex,
     "atlas": cmd_atlas,
+    "substrate": cmd_substrate,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,
