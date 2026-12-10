@@ -296,7 +296,7 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     longevity_context = longevity.context(text)
     if longevity_context:
         messages.append({"role": "system", "content": longevity_context})
-    scan_context = knowledge_scan.context(text)
+    scan_context = knowledge_scan.context(text, user=uid)
     if scan_context:
         messages.append({"role": "system", "content": scan_context})
     if context:

@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -49,7 +49,8 @@ HELP = """VOIDAI BOT commands
   /earth [scan|audit|temples|QUERY] continents, oceans, regions, Earth systems, sacred sites, temple keys
   /metrics [keys|audit|QUERY] coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   /longevity [scan|audit|QUERY] longevity, aging, immortality, resurrection, historical Jesus
-  /scan [all|temples|portals|audit] aggregate atlas, Earth, temples, portals, codex, books, knowledge, mindscape, substrate, metrics, longevity
+  /scan [all|temples|portals|geometry|schumann|shadow|topics|notes|audit]
+  /scan note TITLE | BODY [| CATEGORY] add a local place/topic note
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
   /mode [name]             show or set the PHB mode
@@ -773,14 +774,15 @@ class BotShell:
     def _cmd_scan(self, rest):
         arg = (rest or "").strip()
         lowered = arg.lower()
+        user = self.bot.user_id
         if lowered in ("", "all", "scan", "everything"):
-            print(knowledge_scan.text())
+            print(knowledge_scan.text(user=user))
             return True
         if lowered in ("audit", "check"):
-            print(knowledge_scan.audit_text(knowledge_scan.audit()))
+            print(knowledge_scan.audit_text(knowledge_scan.audit(user)))
             return True
         if lowered in ("temple", "temples"):
-            data = knowledge_scan.scan()["temples"]
+            data = knowledge_scan.scan(user)["temples"]
             print("VOIDAI TEMPLE AUDIT")
             print("- entries: %d" % data["count"])
             for name in data["names"]:
@@ -789,14 +791,70 @@ class BotShell:
             print("- verified portals: 0")
             return True
         if lowered in ("portal", "portals"):
-            data = knowledge_scan.scan()["portals"]
+            data = knowledge_scan.scan(user)["portals"]
             print("VOIDAI PORTAL AUDIT")
             print("- entries: %d" % data["count"])
             for item in data["entries"]:
                 print("- %s [%s:%s]" % (item["title"], item["source"], item["id"]))
             print("- verified portals: 0")
             return True
-        print(knowledge_scan.text(arg))
+        if lowered in ("geometry", "geometries", "shapes"):
+            print(geometry.text())
+            return True
+        if lowered in ("schumann", "schummon"):
+            data = geometry.schumann()
+            print("VOIDAI SCHUMANN RESONANCE (physical reference)")
+            for mode in data["modes"]:
+                print("- mode %d: %.2f Hz (%s)" % (mode["mode"], mode["hz"], mode["label"]))
+            print(data["disclosure"])
+            return True
+        if lowered in ("shadow", "shadow triangle", "light", "light ratio"):
+            data = knowledge_scan.scan(user)["shadow_triangle"]
+            print("VOIDAI SHADOW TRIANGLE (symbolic)")
+            print("- shadows: coherence=%.2f energy=%.2f veil=%.2f" % (
+                data["shadows"]["coherence"], data["shadows"]["energy"], data["shadows"]["veil"],
+            ))
+            print("- area=%.4f light=%.2f light_ratio=%.2f decay=%.2f cycles=%d light_ratio_decay=%.4f" % (
+                data["triangle_area"], data["light"], data["light_ratio"],
+                data["decay"], data["cycles"], data["light_ratio_decay"],
+            ))
+            print(data["note"])
+            return True
+        if lowered in ("topic", "topics", "magic", "manuscripts", "books", "science", "maths", "coding", "consciousness", "superintelligence"):
+            data = knowledge_scan.scan(user)["topics"]
+            print("VOIDAI SCAN TOPICS")
+            for name, row in data.items():
+                print("- %s: %s" % (name, ", ".join("%s=%s" % (key, value) for key, value in row.items())))
+            return True
+        if lowered in ("note", "notes"):
+            print(scan_notes.text(user=user))
+            return True
+        if lowered.startswith("note remove "):
+            result = scan_notes.remove(arg[len("note remove "):].strip(), user=user)
+            print("removed %s; remaining=%d" % (result["removed"], result["count"])
+                  if result["ok"] else "note not found")
+            return True
+        if lowered.startswith("note "):
+            payload = arg[5:].strip()
+            title, sep, body = payload.partition("|")
+            category = "other"
+            if sep and "|" in body:
+                body, _, category = body.partition("|")
+            if not sep or not title.strip() or not body.strip():
+                print("usage: /scan note TITLE | BODY [| CATEGORY]")
+                return True
+            try:
+                result = scan_notes.add(
+                    title.strip(), body.strip(), category=category.strip(), user=user,
+                )
+            except scan_notes.ScanNoteError as exc:
+                print("error: %s" % exc)
+                return True
+            print("saved %s [%s] total=%d" % (
+                result["note"]["id"], result["note"]["category"], result["count"],
+            ))
+            return True
+        print(knowledge_scan.text(arg, user=user))
         return True
 
     def _cmd_nora(self, rest):

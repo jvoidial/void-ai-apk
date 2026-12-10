@@ -811,7 +811,7 @@ window.voidaiToggleSidebar = function() {
     '- Protein Studio: fold, design, blueprint, FASTA/JSON download',
     '- BOT OPS: multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, and connector status',
     '- Quantum Lab: local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, five-axis PHB mind state, and honest post-quantum posture' + '\n' + '- Vitruvian Codex overlay: /vortex, /vitruvian, /godcode, /codex (symbolic, not a measurement)',
-    '- Aggregate scan: atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, and longevity' + '\n' + '- Bounded temple and portal audits: 0 verified keys, 0 verified portals, no real gateway or consciousness unlock',
+    '- Aggregate scan: atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, geometry, Schumann reference, and per-user notes' + '\n' + '- Bounded temple and portal audits: 0 verified keys, 0 verified portals, no real gateway or consciousness unlock' + '\n' + '- Scan notes: add local place/topic information over time with /scan note TITLE | BODY',
     '- Post-quantum tooling: optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script',
     '- Weather, time, units, Wikipedia, search, and conversions',
     '',
@@ -821,18 +821,121 @@ window.voidaiToggleSidebar = function() {
   var SCAN_TEXT = [
     '**VOIDAI aggregate scan**',
     'Bounded local index, not live search and not a complete global inventory.',
-    '- Atlas: 411 entries, 2,693 word keys, 10 sources',
+    '- Atlas: 425 entries, 2,782 word keys, 10 sources',
     '- Earth: 127 entries; 7 continents, 5 oceans, 21 regions, 13 Earth systems, 81 sacred sites',
     '- Temples: 26 audited; 0 verified temple keys',
     '- Portals: 4 audited; 0 verified portals',
-    '- Codex: 16 entries; Books: 56; Knowledge: 51; Mindscape: 49; Substrate: 32',
-    '- Metrics: 28 symbolic keys; Longevity and history: 32 entries',
+    '- Codex: 16 entries; Books: 56; Knowledge: 59; Mindscape: 49; Substrate: 32',
+    '- Metrics: 34 symbolic keys; Geometry: 24 shapes across 18 scans; Place states: 81',
+    '- Longevity and history: 32 entries; scan notes: local and bounded',
     '- Verified immortality: 0; verified resurrection: 0; secret keys: 0',
     '',
-    'Try `/scan temples`, `/scan portals`, `/scan longevity`, or `/scan Jesus`.',
+    'Try `/scan temples`, `/scan portals`, `/scan geometry`, `/scan schumann`, `/scan shadow`, `/scan topics`, or `/scan notes`.',
+    'Add local notes: `/scan note TITLE | BODY [| CATEGORY]`.',
     'The Earth index is bounded. It is not every temple, portal, address, or historical record on Earth.',
     'No verified temple key, real portal, consciousness unlock, immortality method, or resurrection proof is claimed.'
   ].join('\n');
+
+  var SCAN_GEOMETRY_TEXT = [
+    '**VOIDAI symbolic geometry**',
+    '24 shapes across 18 scan sections. Mathematical and symbolic labels, not physical measurements.',
+    '',
+    'Point, line, triangle, rectangle, circle, spiral, wave, arch, tetrahedron, cube, octahedron, dodecahedron, icosahedron, sphere, torus, lattice, network, fractal, simplex, tesseract, penteract, hypersphere, mandala, labyrinth.',
+    '',
+    'Scan shapes: atlas=network/lattice, earth=sphere/torus/mandala, sacred=mandala/labyrinth/triangle, temples=triangle/tetrahedron/arch, portals=arch/torus/circle, codex=rectangle/spiral/labyrinth, books=rectangle/line/network, knowledge=network/lattice/simplex, mindscape=network/fractal/sphere, substrate=lattice/fractal/wave, metrics=simplex/triangle/line, longevity=spiral/line/wave, consciousness=network/tesseract/penteract, resonance=wave/torus/circle, thresholds=triangle/simplex/line, placestate=triangle/tetrahedron/lattice, scan=network/lattice/mandala.',
+    '',
+    'The 4D/5D shapes are mathematical projections, not physical spacetime.'
+  ].join('\n');
+
+  var SCAN_SCHUMANN_TEXT = [
+    '**Schumann resonance (physical reference)**',
+    'Earth-ionosphere cavity resonances, commonly cited near:',
+    '- mode 1: 7.83 Hz (fundamental)',
+    '- mode 2: 14.3 Hz',
+    '- mode 3: 20.8 Hz',
+    '- mode 4: 27.3 Hz',
+    '- mode 5: 33.8 Hz',
+    '',
+    'These are geophysical values, not brainwaves, consciousness, magic, or a portal signal.'
+  ].join('\n');
+
+  var SCAN_SHADOW_TEXT = [
+    '**Shadow triangle and light ratio (symbolic)**',
+    'Shadows: 1-coherence, 1-energy, and 1-veil.',
+    'Area uses Heron\'s formula on the three shadow values.',
+    'light = 1 - mean(shadows); light_ratio = light / (light + mean(shadows)).',
+    'light_ratio_decay = light_ratio * decay^cycles.',
+    '',
+    'These are control-model values, not physical light, shadow, or energy.'
+  ].join('\n');
+
+  var SCAN_TOPICS_TEXT = [
+    '**VOIDAI scan topics**',
+    '- Magic: 5 knowledge entries (stage magic, supernatural belief, history, grimoire)',
+    '- Manuscripts: 8 codex/scroll entries; Books: 56 across 12 domains',
+    '- Science: 19 knowledge entries; Mathematics: 14 (maths + geometry)',
+    '- Coding: 6 knowledge entries and 6 code helpers',
+    '- Consciousness: 49 mindscape entries and the symbolic workspace',
+    '- Superintelligence: bounded audit only; not ASI or superintelligence',
+    '',
+    'Use `/scan note TITLE | BODY [| CATEGORY]` to add local information over time.'
+  ].join('\n');
+
+  var SCAN_NOTES_KEY = 'voidai_scan_notes_v1';
+  var SCAN_NOTE_CATEGORIES = ['temple', 'portal', 'manuscript', 'book', 'magic', 'science', 'math', 'coding', 'consciousness', 'superintelligence', 'geometry', 'resonance', 'other'];
+
+  function scanLooksSecret(value) {
+    var text = String(value || '');
+    return /(?:api[_-]?key|token|secret|password|authorization|bearer)\s*[:=]\s*\S+/i.test(text) ||
+      /(?:sk|rk|pk|gsk|hf|ghp|gho|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{12,}/i.test(text) ||
+      /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text);
+  }
+
+  function scanNotesLoad() {
+    try {
+      var data = JSON.parse(localStorage.getItem(SCAN_NOTES_KEY) || '[]');
+      return Array.isArray(data) ? data.filter(function (n) { return n && n.title && n.body; }).slice(-200) : [];
+    } catch (e) { return []; }
+  }
+
+  function scanNotesSave(notes) {
+    try { localStorage.setItem(SCAN_NOTES_KEY, JSON.stringify(notes.slice(-200))); return true; }
+    catch (e) { return false; }
+  }
+
+  function scanNotesAdd(title, body, category, place) {
+    title = String(title || '').trim();
+    body = String(body || '').trim();
+    category = String(category || 'other').trim().toLowerCase();
+    if (!title || !body) return { ok: false, error: 'title and body are required' };
+    if (scanLooksSecret(title) || scanLooksSecret(body)) return { ok: false, error: 'remove credential-shaped text before saving' };
+    if (SCAN_NOTE_CATEGORIES.indexOf(category) < 0) category = 'other';
+    var notes = scanNotesLoad();
+    var note = {
+      id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      title: title.slice(0, 120), body: body.slice(0, 1200), category: category,
+      place: String(place || '').slice(0, 120), created_at: new Date().toISOString()
+    };
+    notes.push(note);
+    if (!scanNotesSave(notes)) return { ok: false, error: 'local storage is full' };
+    return { ok: true, note: note, count: notes.length };
+  }
+
+  function scanNotesText(query) {
+    var needle = String(query || '').toLowerCase();
+    var notes = scanNotesLoad().filter(function (n) {
+      return !needle || (n.title + ' ' + n.body + ' ' + n.category + ' ' + (n.place || '')).toLowerCase().indexOf(needle) >= 0;
+    });
+    var lines = ['**VOIDAI scan notes**', 'Local to this device. ' + scanNotesLoad().length + ' saved notes. Bounded, redacted, not a verified field report.', ''];
+    if (!notes.length) lines.push('No matching notes. Add one with `/scan note TITLE | BODY [| CATEGORY]`.');
+    notes.slice(-20).reverse().forEach(function (n) {
+      lines.push('- **' + n.title + '** [' + n.category + '] ' + n.body.slice(0, 220));
+      if (n.place) lines.push('  place: ' + n.place);
+    });
+    lines.push('');
+    lines.push('Categories: ' + SCAN_NOTE_CATEGORIES.join(', ') + '.');
+    return lines.join('\n');
+  }
 
   var SCAN_TEMPLE_TEXT = [
     '**VOIDAI temple audit**',
@@ -1543,11 +1646,43 @@ window.voidaiToggleSidebar = function() {
     var scanCmd = text.match(/^[@\/]scan\b\s*([\s\S]*)$/i);
     if (scanCmd) {
       addMsg('user', shownText);
-      var scanArg = (scanCmd[1] || '').trim().toLowerCase();
+      var scanRaw = (scanCmd[1] || '').trim();
+      var scanArg = scanRaw.toLowerCase();
       var scanReply = SCAN_TEXT;
       if (/^(temple|temples)\b/.test(scanArg)) scanReply = SCAN_TEMPLE_TEXT;
       else if (/^(portal|portals)\b/.test(scanArg)) scanReply = SCAN_PORTAL_TEXT;
-      else if (scanArg) scanReply = SCAN_TEXT + '\n\n**Query:** ' + scanArg + '\nAsk a specific temple, place, or topic for a bounded answer.';
+      else if (/^(geometry|geometries|shapes)\b/.test(scanArg)) scanReply = SCAN_GEOMETRY_TEXT;
+      else if (/^(schumann|schummon|resonance)\b/.test(scanArg)) scanReply = SCAN_SCHUMANN_TEXT;
+      else if (/^(shadow|light)\b/.test(scanArg)) scanReply = SCAN_SHADOW_TEXT;
+      else if (/^(topics|magic|manuscripts|books|science|maths|math|coding|consciousness|superintelligence)\b/.test(scanArg)) scanReply = SCAN_TOPICS_TEXT;
+      else if (/^notes?\b/.test(scanArg)) {
+        var noteBody = scanRaw.replace(/^notes?\s*/i, '').trim();
+        if (/^remove\s+/i.test(noteBody)) {
+          var removeId = noteBody.replace(/^remove\s+/i, '').trim();
+          var beforeRemove = scanNotesLoad();
+          var kept = beforeRemove.filter(function (n) { return n.id !== removeId; });
+          if (kept.length === beforeRemove.length) {
+            scanReply = 'Note not found.';
+          } else {
+            scanNotesSave(kept);
+            scanReply = 'Removed ' + removeId + '.';
+          }
+        } else if (noteBody) {
+          var noteParts = noteBody.split('|');
+          if (noteParts.length < 2) {
+            scanReply = 'Use `/scan note TITLE | BODY [| CATEGORY]` to add a note.';
+          } else {
+            var addResult = scanNotesAdd(noteParts[0], noteParts[1], noteParts[2] || 'other');
+            scanReply = addResult.ok
+              ? 'Saved note **' + addResult.note.title + '** [' + addResult.note.category + ']. Total notes: ' + addResult.count + '.'
+              : 'Note error: ' + addResult.error;
+          }
+        } else {
+          scanReply = scanNotesText('');
+        }
+      } else if (scanArg) {
+        scanReply = SCAN_TEXT + '\n\n**Query:** ' + scanArg + '\nAsk a specific temple, place, geometry, Schumann, shadow, topic, or note for a bounded answer.';
+      }
       addMsg('assistant', scanReply);
       history.push({ role: 'user', content: historyText });
       history.push({ role: 'assistant', content: scanReply });

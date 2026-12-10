@@ -50,7 +50,7 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.48 \
+  -f tag=v1.8.49 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \
@@ -126,14 +126,14 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.48
+gh workflow run release-check.yml -f tag=v1.8.49
 ```
 
 For a local check of a downloaded release:
 
 ```bash
 mkdir -p release-assets
-gh release download v1.8.48 --dir release-assets
+gh release download v1.8.49 --dir release-assets
 (cd release-assets && for f in *.sha256; do sha256sum -c "$f"; done)
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
@@ -142,7 +142,7 @@ python3 scripts/verify_pq_release.py \
   --root release-assets \
   --require-all
 python3 scripts/verify_release_packages.py \
-  --version 1.8.48 --sdk-version 0.7.12 release-assets
+  --version 1.8.49 --sdk-version 0.7.13 release-assets
 ```
 
 The verifier checks APK signatures, IPA package identities, desktop archives,
@@ -153,4 +153,4 @@ only files excluded from coverage.
 
 v1.8.32 was verified this way: 45 assets, 20 SHA-256 sidecars, a signed
 manifest covering 42 files, and 177 package checks across 18 assets. The
-v1.8.32 release is already published; current main is 1.8.48.
+v1.8.32 release is already published; current main is 1.8.49.

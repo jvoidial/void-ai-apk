@@ -1620,11 +1620,18 @@ function clampText(text, max) {
   return s.slice(0, head) + marker + s.slice(s.length - tail);
 }
 
+function userIntentText(text) {
+  var raw = String(text == null ? '' : text);
+  var marker = raw.lastIndexOf('[USER]');
+  if (marker >= 0) return raw.slice(marker + 6).trim();
+  return raw.trim();
+}
+
 function wantsUnresolvedForgotten(messages) {
   var text = (messages || []).filter(function (m) {
     return m && m.role === 'user';
   }).slice(-200).map(function (m) {
-    return String(m.content || '');
+    return userIntentText(m.content);
   }).join('\n');
   if (!text) return false;
   var forget = /(?:forget|drop|ignore|clear|resolve|close|stop|no more|don'?t|do not|never)\b/i.test(text);
@@ -3722,14 +3729,14 @@ const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherenc
 const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
 
 function wantsStateDetail(text) {
-  const lower = String(text || '').toLowerCase();
+  const lower = userIntentText(text).toLowerCase();
   if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
   return STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
     /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsSelfModel(text) {
-  const lower = String(text || '').toLowerCase();
+  const lower = userIntentText(text).toLowerCase();
   if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
   const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxel|vauxhall)\b/.test(lower);
   const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxel|vauxhall|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay)\b/.test(lower);
@@ -3741,7 +3748,7 @@ function wantsSelfModel(text) {
 }
 
 function localSmallTalkAnswer(userText) {
-  const t = String(userText || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const t = userIntentText(userText).toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t) return '';
   if (/\b(how are you|how's it going|how are things|how do you feel)\b/.test(t)) {
     return 'I’m running steady. PHB state and memory are intact. What are you working on?';
@@ -5100,7 +5107,7 @@ export default {
     const totalChars = messages.reduce(function (s, m) { return s + m.content.length; }, 0);
 
     const lastUser = messages.slice().reverse().find(function (m) { return m.role === 'user'; });
-    const userText = lastUser ? lastUser.content : '';
+    const userText = userIntentText(lastUser ? lastUser.content : '');
     const requestedMode = body.mode || null;
     const mode = detectMode(userText, requestedMode);
     const requestStartedAt = Date.now();

@@ -14,6 +14,7 @@ class RetrievalTests(unittest.TestCase):
     def test_searches_all_three_indexes(self):
         for query, source in (
             ("photosynthesis", "knowledge"),
+            ("quicksort", "knowledge"),
             ("Pride and Prejudice", "books"),
             ("quadratic", "curriculum"),
         ):

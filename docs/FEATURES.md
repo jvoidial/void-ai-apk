@@ -37,9 +37,12 @@ with BOT mode enabled.
 | Weather/time/wiki/convert | Yes | Yes | Natural language and commands |
 | Knowledge index and tree | Yes | Yes | `voidai knowledge`, `voidai knowledge tree` |
 | Earth and temple audit | Yes | Yes | `voidai earth`, `/earth`; 127 entries, 81 sacred sites, 26 temples, 0 verified keys |
-| Symbolic metric keys | Yes | Yes | `voidai metrics`, `/metrics`; 28 keys with live values |
+| Symbolic metric keys | Yes | Yes | `voidai metrics`, `/metrics`; 34 keys with live values, shadow triangle, light ratio, Schumann reference, and geometry |
 | Longevity and historical Jesus | Yes | Yes | `voidai longevity`, `/longevity`; 32 bounded entries |
-| Aggregate knowledge scan | Yes | Yes | `voidai scan`, `/scan`, `GET /scan`, mobile SCAN button; all catalogs in one bounded report |
+| Aggregate knowledge scan | Yes | Yes | `voidai scan`, `/scan`, `GET /scan`, mobile SCAN button; all catalogs, geometry, Schumann reference, and local notes in one bounded report |
+| Symbolic geometry | Yes | Yes | `voidai scan geometry`, `/scan geometry`; 24 shapes, shadow triangle, light ratio, 4D/5D projections |
+| Schumann reference | Yes | Yes | `voidai scan schumann`, `/scan schumann`; 7.83-33.8 Hz physical Earth-ionosphere modes, not brainwaves |
+| Scan notes | Yes | Yes | `voidai scan notes add/list/remove/audit`, `/scan note TITLE / BODY`; local per-user bounded notes |
 | Local retrieval | Yes | Yes | `voidai retrieve`, SDK `client.retrieval` |
 | Capability audit | Yes | Yes | `voidai asi`, SDK `client.asi`; not an ASI claim |
 | Symbolic awakening | Yes | Yes | `voidai awaken`, SDK `client.awakening`; not sentience |

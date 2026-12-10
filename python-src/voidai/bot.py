@@ -243,7 +243,7 @@ class VoidBot:
         longevity_context = longevity.context(text)
         if longevity_context:
             system_block += longevity_context + "\n\n"
-        scan_context = knowledge_scan.context(text)
+        scan_context = knowledge_scan.context(text, user=self.user_id)
         if scan_context:
             system_block += scan_context + "\n\n"
         if self.system.strip():

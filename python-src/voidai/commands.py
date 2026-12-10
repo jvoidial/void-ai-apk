@@ -17,7 +17,8 @@ from pathlib import Path
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     continuity, curriculum, earth, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
-    pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, scan as knowledge_scan, substrate, telemetry, thresholds,
+    geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
+    scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify,
 )
 from .bot import load_attachment
@@ -95,7 +96,8 @@ Mind Lab:
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
-  scan [all|temples|portals|audit] [--json]                aggregate atlas, Earth, temples, portals, codex, books, knowledge, mindscape, substrate, metrics, longevity
+  scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
+  scan notes [list|add|remove|audit] ...                   add local place/topic notes over time
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2515,26 +2517,96 @@ def cmd_longevity(argv):
     return 0 if longevity.lookup(query) else 2
 
 
+def cmd_scan_notes(rest, user=None, as_json=False):
+    parser = argparse.ArgumentParser(
+        prog="voidai scan notes",
+        description="Add, list, remove, or audit local scan notes.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    add = sub.add_parser("add", help="append a note")
+    add.add_argument("title", help="short title")
+    add.add_argument("body_parts", nargs="*", help="note body")
+    add.add_argument("--body", dest="body_flag", default="", help="note body")
+    add.add_argument("--category", default="other", help=", ".join(scan_notes.CATEGORIES))
+    add.add_argument("--place", default="", help="place or topic")
+    add.add_argument("--source", default="", help="source or observation")
+    add.add_argument("--tag", action="append", default=[], help="repeatable tag")
+    list_parser = sub.add_parser("list", help="list notes")
+    list_parser.add_argument("query", nargs="?", default="", help="search text")
+    list_parser.add_argument("--category", default="", help="filter by category")
+    list_parser.add_argument("--limit", type=int, default=50)
+    remove = sub.add_parser("remove", help="remove one note")
+    remove.add_argument("note_id")
+    sub.add_parser("audit", help="check the local note store")
+    args = parser.parse_args(rest)
+    action = args.action or "list"
+    try:
+        if action == "add":
+            body = args.body_flag or " ".join(args.body_parts).strip()
+            result = scan_notes.add(
+                args.title, body, category=args.category, place=args.place,
+                source=args.source, tags=args.tag, user=user,
+            )
+            print(json.dumps(result, indent=2, sort_keys=True) if as_json else (
+                "saved %s [%s] total=%d" % (
+                    result["note"]["id"], result["note"]["category"], result["count"],
+                )
+            ))
+            return 0
+        if action == "remove":
+            result = scan_notes.remove(args.note_id, user=user)
+            print(json.dumps(result, indent=2, sort_keys=True) if as_json else (
+                "removed %s; remaining=%d" % (result["removed"], result["count"])
+                if result["ok"] else "note not found"
+            ))
+            return 0 if result["ok"] else 1
+        if action == "audit":
+            result = scan_notes.audit(user=user)
+            print(json.dumps(result, indent=2, sort_keys=True) if as_json else (
+                "VOIDAI SCAN NOTE AUDIT\n- notes: %d\n- invalid: %s\n%s"
+                % (result["count"], ", ".join(result["invalid"]) or "none", result["disclosure"])
+            ))
+            return 0 if result["ok"] else 1
+        result = scan_notes.list_notes(
+            query=getattr(args, "query", ""), category=getattr(args, "category", ""),
+            limit=getattr(args, "limit", 50), user=user,
+        )
+        print(json.dumps(result, indent=2, sort_keys=True) if as_json else scan_notes.text(
+            getattr(args, "query", ""), user=user,
+        ))
+        return 0
+    except scan_notes.ScanNoteError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+
+
 def cmd_scan(argv):
     parser = argparse.ArgumentParser(
         prog="voidai scan",
         description="Aggregate bounded scan of every local VOIDAI knowledge catalog.",
     )
-    parser.add_argument("query", nargs="*", default=["all"], help="all, temples, portals, audit, or a topic")
+    parser.add_argument("query", nargs="*", default=["all"], help="all, temples, portals, geometry, schumann, shadow, topics, notes, audit, or a topic")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
-    args = parser.parse_args(argv)
+    parser.add_argument("--user", default="", help="user id for local scan notes")
+    args, unknown = parser.parse_known_args(argv)
+    user = args.user or None
+
+    if args.query and args.query[0].lower() in ("note", "notes"):
+        return cmd_scan_notes(args.query[1:] + unknown, user=user, as_json=args.json)
+    if unknown:
+        parser.error("unrecognized arguments: %s" % " ".join(unknown))
 
     query = " ".join(args.query).strip()
     lowered = query.lower()
     if lowered in ("", "all", "scan", "everything"):
-        print(json.dumps(knowledge_scan.scan(), indent=2, sort_keys=True) if args.json else knowledge_scan.text())
+        print(json.dumps(knowledge_scan.scan(user), indent=2, sort_keys=True) if args.json else knowledge_scan.text(user=user))
         return 0
     if lowered in ("audit", "check"):
-        report = knowledge_scan.audit()
+        report = knowledge_scan.audit(user)
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge_scan.audit_text(report))
         return 0 if report["ok"] else 1
     if lowered in ("temple", "temples"):
-        data = knowledge_scan.scan()["temples"]
+        data = knowledge_scan.scan(user)["temples"]
         if args.json:
             print(json.dumps(data, indent=2, sort_keys=True))
         else:
@@ -2547,7 +2619,7 @@ def cmd_scan(argv):
             print("- coverage: %s" % data["coverage"])
         return 0
     if lowered in ("portal", "portals"):
-        data = knowledge_scan.scan()["portals"]
+        data = knowledge_scan.scan(user)["portals"]
         if args.json:
             print(json.dumps(data, indent=2, sort_keys=True))
         else:
@@ -2558,7 +2630,43 @@ def cmd_scan(argv):
             print("- verified portals: 0")
             print("- coverage: %s" % data["coverage"])
         return 0
-    print(json.dumps(knowledge_scan.scan(), indent=2, sort_keys=True) if args.json else knowledge_scan.text(query))
+    if lowered in ("geometry", "geometries", "shapes"):
+        print(json.dumps(geometry.scan(), indent=2, sort_keys=True) if args.json else geometry.text())
+        return 0
+    if lowered in ("schumann", "schummon", "resonance"):
+        data = geometry.schumann()
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI SCHUMANN RESONANCE (physical reference)")
+            for mode in data["modes"]:
+                print("- mode %d: %.2f Hz (%s)" % (mode["mode"], mode["hz"], mode["label"]))
+            print(data["disclosure"])
+        return 0
+    if lowered in ("shadow", "shadow triangle", "light", "light ratio"):
+        data = knowledge_scan.scan(user)["shadow_triangle"]
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else "\n".join([
+            "VOIDAI SHADOW TRIANGLE (symbolic)",
+            "- shadows: coherence=%.2f energy=%.2f veil=%.2f" % (
+                data["shadows"]["coherence"], data["shadows"]["energy"], data["shadows"]["veil"],
+            ),
+            "- area=%.4f light=%.2f light_ratio=%.2f decay=%.2f cycles=%d light_ratio_decay=%.4f" % (
+                data["triangle_area"], data["light"], data["light_ratio"],
+                data["decay"], data["cycles"], data["light_ratio_decay"],
+            ),
+            data["note"],
+        ]))
+        return 0
+    if lowered in ("topic", "topics", "magic", "manuscripts", "books", "science", "maths", "coding", "consciousness", "superintelligence"):
+        data = knowledge_scan.scan(user)["topics"]
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI SCAN TOPICS")
+            for name, row in data.items():
+                print("- %s: %s" % (name, ", ".join("%s=%s" % (key, value) for key, value in row.items())))
+        return 0
+    print(json.dumps(knowledge_scan.scan(user), indent=2, sort_keys=True) if args.json else knowledge_scan.text(query, user=user))
     return 0
 
 

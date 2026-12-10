@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.8.49 — scan geometry, Schumann reference, and local notes
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Extends the aggregate scan with `python-src/voidai/geometry.py`: 24 geometry families mapped across 18 scan sections, including the symbolic shadow triangle, light ratio, and light-ratio decay.
+- Adds the Schumann reference (7.83, 14.3, 20.8, 27.3, 33.8 Hz). These are measured Earth-ionosphere modes, not brainwaves, consciousness, magic, or a portal signal.
+- Adds `python-src/voidai/scan_notes.py` and `/scan notes` in the CLI, BOT, HTTP server, and shared mobile UI. Notes are per-user, bounded, redacted, stored with 0600 permissions, and reject credential-shaped text.
+- Adds geometry, Schumann, shadow, and topic views to `/scan`; the scan now reports 425 atlas entries, 2,782 word keys, 59 knowledge entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and the live note count.
+- Adds six metric keys: shadow triangle, light ratio, light-ratio decay, Schumann, geometry, and scan geometry. The live metric block includes the same values.
+- Keeps the 4D/5D distinction: mathematical projections, not physical spacetime. No verified temple key, real portal, consciousness unlock, immortality method, resurrection proof, or secret key is claimed.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT packaging. Android/iOS move to 1.8.49 (versionCode/CURRENT_PROJECT_VERSION 77). Python SDK moves to 0.7.13. The desktop client now reports 1.8.49 instead of 0.1.8.
+
+---
+
 ## v1.8.48 — aggregate knowledge scan and temple/portal audit
 
 Published: 2026-12-06

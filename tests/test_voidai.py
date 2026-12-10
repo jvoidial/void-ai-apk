@@ -769,6 +769,30 @@ class ServerTests(BaseCase):
         self.assertEqual(status, 204)
         self.assertEqual(headers.get("Access-Control-Allow-Origin"), "*")
 
+    def test_scan_and_scan_notes(self):
+        status, _, body = self.call("GET", "/scan?topic=geometry")
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual(data["scan"]["geometry"]["count"], 24)
+        self.assertEqual(data["scan"]["schumann"]["fundamental_hz"], 7.83)
+        self.assertIn("geometry", data["context"])
+
+        headers = {"X-VOIDAI-USER": "scan-server"}
+        status, _, body = self.call("POST", "/scan/notes", {
+            "action": "add", "title": "Server note", "body": "A bounded local note.",
+            "category": "science", "user_id": "scan-server",
+        })
+        self.assertEqual(status, 200, body)
+        note = json.loads(body)["note"]
+        status, _, body = self.call("GET", "/scan/notes?query=Server", headers=headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["count"], 1)
+        status, _, body = self.call("POST", "/scan/notes", {
+            "action": "remove", "id": note["id"], "user_id": "scan-server",
+        })
+        self.assertEqual(status, 200)
+        self.assertTrue(json.loads(body)["ok"])
+
     def test_tool(self):
         status, _, body = self.call("POST", "/api/tool",
                                     {"tool_name": "run_router", "args": {"mode": "sync"}})
@@ -1036,6 +1060,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
         self.assertIn("wantsSelfModel", worker)
+        self.assertIn("function userIntentText(", worker)
+        self.assertIn("const userText = userIntentText(lastUser", worker)
         self.assertIn("I do not have consciousness or feelings", worker)
         self.assertIn("phase ← (phase + frequency × dt) mod 1", worker)
         self.assertIn("Thickness = max", worker.replace("thickness = max", "Thickness = max"))
@@ -1079,7 +1105,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("function stripUnresolvedQuestions", worker)
         self.assertIn("FORGET UNRESOLVED QUESTIONS", worker)
         self.assertIn("Omit every unresolved, open, pending, or outstanding question.", worker)
-        start = worker.index("function wantsUnresolvedForgotten(messages)")
+        start = worker.index("function userIntentText(")
         end = worker.index("function compressHistory(messages, budget)", start)
         harness = worker[start:end] + r"""
 var stripped = stripUnresolvedQuestions(

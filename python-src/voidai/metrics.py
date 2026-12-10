@@ -9,13 +9,15 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import consciousness, resonance, thresholds
+from . import consciousness, geometry, resonance, thresholds
 
 DISCLOSURE = (
     "Symbolic metric registry. Coherence, persistence, energy, veil, voxels, "
-    "thresholds, decay, k-index, k-space, resonance, and Vitruvian values are "
-    "local control and visualization metrics. They are not physical energy, "
-    "physical resonance, consciousness, sentience, or omniscience."
+    "thresholds, decay, k-index, k-space, resonance, shadow triangle, light "
+    "ratio, light-ratio decay, geometry, Schumann reference, and Vitruvian "
+    "values are local control and visualization metrics. Schumann modes are "
+    "physical Earth-ionosphere references, not brainwaves. None of this is "
+    "physical energy, consciousness, sentience, or omniscience."
 )
 
 DOC_URL = "https://github.com/jvoidial/void-ai-apk/blob/main/docs/METRICS.md"
@@ -301,6 +303,66 @@ KEYS: tuple[dict[str, Any], ...] = (
         "source": "phb.MODES; phb.MODE_CIRCUITS",
         "keywords": ("mode", "circuit", "phb", "routing"),
     },
+    {
+        "id": "shadow-triangle",
+        "key": "metric:shadow_triangle",
+        "title": "Shadow triangle",
+        "summary": "Three symbolic shadows: 1-coherence, 1-energy, and 1-veil. The triangle area uses Heron's formula.",
+        "formula": "shadows = (1-coherence, 1-energy, 1-veil); area = Heron(shadows)",
+        "range": "[0,1] per shadow; area in [0,1]",
+        "source": "geometry.shadow_triangle",
+        "keywords": ("shadow triangle", "shadow", "triangle", "coherence", "energy", "veil"),
+    },
+    {
+        "id": "light-ratio",
+        "key": "metric:light_ratio",
+        "title": "Light ratio",
+        "summary": "A symbolic ratio of light to light plus shadow, derived from the shadow triangle.",
+        "formula": "light = 1 - mean(shadows); light_ratio = light / (light + mean(shadows))",
+        "range": "[0,1]",
+        "source": "geometry.shadow_triangle",
+        "keywords": ("light ratio", "light", "shadow", "ratio", "triangle"),
+    },
+    {
+        "id": "light-ratio-decay",
+        "key": "metric:light_ratio_decay",
+        "title": "Light ratio decay",
+        "summary": "The light ratio multiplied by temporal decay over a bounded cycle count.",
+        "formula": "light_ratio * decay^cycles",
+        "range": "[0,1]",
+        "source": "geometry.shadow_triangle",
+        "keywords": ("light ratio decay", "light", "decay", "cycles", "shadow"),
+    },
+    {
+        "id": "schumann",
+        "key": "metric:schumann",
+        "title": "Schumann resonance",
+        "summary": "Measured Earth-ionosphere cavity resonances around 7.83, 14.3, 20.8, 27.3, and 33.8 Hz. Physical reference, not brainwaves or consciousness.",
+        "formula": "modes: 7.83, 14.3, 20.8, 27.3, 33.8 Hz",
+        "range": "7.83-33.8 Hz",
+        "source": "geometry.SCHUMANN_MODES",
+        "keywords": ("schumann", "schummon", "resonance", "hz", "earth", "ionosphere"),
+    },
+    {
+        "id": "geometry",
+        "key": "metric:geometry",
+        "title": "Symbolic geometry",
+        "summary": "A catalog of point, line, triangle, platonic solids, torus, lattice, network, fractal, tesseract, penteract, and related shapes.",
+        "formula": "24 bounded geometry families",
+        "range": "0D-5D labels",
+        "source": "geometry.GEOMETRIES",
+        "keywords": ("geometry", "geometries", "shape", "tesseract", "penteract", "simplex", "torus"),
+    },
+    {
+        "id": "scan-geometry",
+        "key": "metric:scan_geometry",
+        "title": "Scan geometry",
+        "summary": "The geometry labels attached to every aggregate scan section, such as atlas, earth, temples, codex, consciousness, and resonance.",
+        "formula": "SCAN_GEOMETRY mapping",
+        "range": "18 scan sections",
+        "source": "geometry.SCAN_GEOMETRY",
+        "keywords": ("scan geometry", "all geometries", "scan shapes", "atlas geometry", "temple geometry"),
+    },
 )
 
 
@@ -367,6 +429,12 @@ def scan(user=None) -> dict[str, Any]:
     ]
     active = sum(1 for value in energies if value >= thresholds.ENERGY_THRESHOLD)
     mean_energy = sum(energies) / len(energies) if energies else 0.0
+    shadow = geometry.shadow_triangle(
+        veil.get("coherence", 0.0), veil.get("energy", 0.0),
+        thresholds.VEIL_THRESHOLD, thresholds.TEMPORAL_DECAY, 3,
+    )
+    schumann_data = geometry.schumann()
+    geometry_data = geometry.scan()
     return {
         "ok": True,
         "keys": len(KEYS),
@@ -391,6 +459,16 @@ def scan(user=None) -> dict[str, Any]:
             "vitruvian_k_index": vit.get("k_index", 0.0),
             "attention": veil.get("attention") or {},
             "metacognition": workspace.get("metacognition") or {},
+            "shadow_triangle": shadow["shadows"],
+            "shadow_triangle_area": shadow["triangle_area"],
+            "shadow_ratio": shadow["shadow_ratio"],
+            "light": shadow["light"],
+            "light_ratio": shadow["light_ratio"],
+            "light_ratio_decay": shadow["light_ratio_decay"],
+            "schumann_fundamental_hz": schumann_data["fundamental_hz"],
+            "schumann_modes": schumann_data["modes"],
+            "geometry_count": geometry_data["count"],
+            "scan_geometries": len(geometry_data["scan_geometries"]),
         },
         "resonance_components": res.get("components") or {},
         "disclosure": DISCLOSURE,
@@ -413,6 +491,8 @@ def audit(user=None) -> dict[str, Any]:
     bounded = (
         "energy", "coherence", "narrative", "k_index", "resonance",
         "symmetry", "vitruvian_k_index", "mean_voxel_energy",
+        "shadow_triangle_area", "shadow_ratio", "light", "light_ratio",
+        "light_ratio_decay",
     )
     for name in bounded:
         value = float(live.get(name, 0.0))
@@ -469,8 +549,9 @@ def context(text: str, limit: int = 10) -> str:
         )
     )
     lines.append(
-        "These are symbolic control values, not physical energy, physical "
-        "resonance, consciousness, or omniscience."
+        "These are symbolic control values. Schumann modes are physical "
+        "Earth-ionosphere references, not brainwaves. None of this is physical "
+        "energy, consciousness, or omniscience."
     )
     return "\n".join(lines)
 
@@ -511,6 +592,17 @@ def text(user=None, query: str = "") -> str:
         "- k-index: %.4f" % live["k_index"],
         "- resonance: %.4f (%s)" % (live["resonance"], live["resonance_band"]),
         "- symmetry: %.4f; vitruvian k-index: %.4f" % (live["symmetry"], live["vitruvian_k_index"]),
+        "- shadow triangle: coherence=%.2f energy=%.2f veil=%.2f area=%.4f" % (
+            live["shadow_triangle"]["coherence"], live["shadow_triangle"]["energy"],
+            live["shadow_triangle"]["veil"], live["shadow_triangle_area"],
+        ),
+        "- light: %.4f; light_ratio: %.4f; light_ratio_decay: %.4f" % (
+            live["light"], live["light_ratio"], live["light_ratio_decay"],
+        ),
+        "- Schumann: %.2f-%.2f Hz (physical reference; not brainwaves or consciousness)" % (
+            live["schumann_fundamental_hz"], live["schumann_modes"][-1]["hz"],
+        ),
+        "- geometry: %d shapes across %d scans" % (live["geometry_count"], live["scan_geometries"]),
         "",
         DISCLOSURE,
     ])

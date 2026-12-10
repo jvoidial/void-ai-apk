@@ -9,14 +9,14 @@ catalogs:
 | `codex` | 16 | Houdini, Da Vinci, Jesus, DNA, scrolls, codices |
 | `mindscape` | 49 | brain, consciousness theories, practices, history, symbolic |
 | `books` | 56 | classic literature, philosophy, religion, science |
-| `knowledge` | 51 | Wikipedia-linked science and reference entries |
+| `knowledge` | 59 | Wikipedia-linked science and reference entries |
 | `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
 | `earth` | 46 | continents, oceans, regions, Earth systems |
-| `metrics` | 28 | coherence, persistence, energy, veil, voxels, thresholds, decay |
+| `metrics` | 34 | coherence, persistence, energy, veil, voxels, thresholds, decay |
 | `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 411 entries and 2,693 word keys.
+Total: 425 entries and 2,782 word keys.
 
 ## Word keys
 

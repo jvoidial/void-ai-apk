@@ -13,7 +13,7 @@ from voidai import atlas, metrics
 class MetricTests(unittest.TestCase):
     def test_registry_covers_requested_keys(self):
         keys = {item["key"] for item in metrics.KEYS}
-        self.assertEqual(len(metrics.KEYS), 28)
+        self.assertEqual(len(metrics.KEYS), 34)
         for expected in (
             "metric:coherence", "metric:coherence_persistence", "metric:energy",
             "metric:energy_threshold", "metric:veil", "metric:veil_state",
@@ -25,6 +25,9 @@ class MetricTests(unittest.TestCase):
             "metric:resonance", "metric:resonance_persistence", "metric:vitruvian",
             "metric:symmetry", "metric:vitruvian_threshold", "metric:threshold",
             "metric:temporal_resonance", "metric:mode",
+            "metric:shadow_triangle", "metric:light_ratio",
+            "metric:light_ratio_decay", "metric:schumann",
+            "metric:geometry", "metric:scan_geometry",
         ):
             self.assertIn(expected, keys)
 
@@ -32,13 +35,15 @@ class MetricTests(unittest.TestCase):
         report = metrics.audit()
         self.assertTrue(report["ok"], report)
         self.assertEqual(report["invalid"], [])
-        self.assertEqual(report["keys"], 28)
+        self.assertEqual(report["keys"], 34)
 
     def test_live_values_are_bounded(self):
         live = metrics.scan()["live"]
         for name in (
             "energy", "coherence", "narrative", "k_index", "resonance",
             "symmetry", "vitruvian_k_index", "mean_voxel_energy",
+            "shadow_triangle_area", "shadow_ratio", "light", "light_ratio",
+            "light_ratio_decay",
         ):
             self.assertGreaterEqual(live[name], 0.0, name)
             self.assertLessEqual(live[name], 1.0, name)
@@ -46,6 +51,9 @@ class MetricTests(unittest.TestCase):
         self.assertEqual(live["energy_threshold"], 0.34)
         self.assertEqual(live["temporal_decay"], 0.82)
         self.assertEqual(live["voxel_limit"], 3)
+        self.assertEqual(live["schumann_fundamental_hz"], 7.83)
+        self.assertEqual(live["geometry_count"], 24)
+        self.assertEqual(live["scan_geometries"], 18)
 
     def test_context_keeps_boundary_and_live_values(self):
         text = metrics.context(
@@ -58,7 +66,7 @@ class MetricTests(unittest.TestCase):
         ):
             self.assertIn(key, text)
         self.assertIn("live: energy=", text)
-        self.assertIn("not physical energy", text)
+        self.assertIn("None of this is physical energy", text)
         self.assertEqual(metrics.context("plain unrelated question"), "")
 
     def test_text_reports_thresholds(self):
@@ -70,7 +78,11 @@ class MetricTests(unittest.TestCase):
         self.assertIn("temporal decay: 0.82", text)
         self.assertIn("voxels:", text)
         self.assertIn("k-index:", text)
-        self.assertIn("not physical energy", text)
+        self.assertIn("shadow triangle:", text)
+        self.assertIn("light_ratio:", text)
+        self.assertIn("Schumann: 7.83", text)
+        self.assertIn("geometry: 24 shapes", text)
+        self.assertIn("None of this is physical energy", text)
 
     def test_atlas_includes_metrics_and_word_keys(self):
         report = atlas.scan()
@@ -93,7 +105,7 @@ class MetricTests(unittest.TestCase):
                 )
                 self.assertIn("[METRICS]", prompt)
                 self.assertIn("metric:coherence_persistence", prompt)
-                self.assertIn("not physical energy", prompt)
+                self.assertIn("None of this is physical energy", prompt)
         finally:
             if old_home is None:
                 os.environ.pop("VOIDAI_HOME", None)

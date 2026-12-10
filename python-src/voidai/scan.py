@@ -2,25 +2,32 @@
 
 The scan composes every local catalog into one coverage report: atlas, earth,
 sacred sites, temples, portals, codex, books, knowledge, mindscape, substrate,
-metrics, and longevity. It is a local index, not live search, omniscience, or a
-complete global inventory.
+metrics, longevity, symbolic geometry, Schumann reference, and per-user scan
+notes. It is a local index, not live search, omniscience, or a complete global
+inventory.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from . import atlas, books, codex, earth, knowledge, longevity, metrics, mindscape, sacred, substrate
+from . import (
+    atlas, books, codex, earth, geometry, knowledge, longevity, metrics,
+    mindscape, placestate, sacred, scan_notes, substrate, thresholds,
+)
 
-SCAN_VERSION = "1.0"
+SCAN_VERSION = "1.1"
 
 DISCLOSURE = (
     "Aggregate bounded knowledge scan. It composes the local atlas, Earth index, "
     "sacred sites, temple audit, portal audit, codex, books, knowledge, "
-    "mindscape, substrate, metrics, and longevity catalogs. It is not live "
-    "search, not omniscience, and not a complete list of every temple, portal, "
-    "place, or historical record on Earth. No verified temple key, real portal, "
-    "consciousness unlock, immortality method, or resurrection proof is claimed."
+    "mindscape, substrate, metrics, longevity, symbolic geometry, and per-user "
+    "scan notes. It is not live search, not omniscience, and not a complete "
+    "list of every temple, portal, place, or historical record on Earth. No "
+    "verified temple key, real portal, consciousness unlock, immortality "
+    "method, or resurrection proof is claimed. Shadow triangles, light ratios, "
+    "and Schumann references are symbolic or physical reference values, not a "
+    "mind signal."
 )
 
 TEMPLE_QUERY_WORDS = {
@@ -53,7 +60,18 @@ def _portals() -> list[dict[str, str]]:
     return unique
 
 
-def scan() -> dict[str, Any]:
+CODING_SURFACES = (
+    "generate_code", "fix_code", "improve_code", "explain_code", "plan_code",
+    "convert_code",
+)
+
+
+def _domain_count(coverage_data: dict[str, Any], names: tuple[str, ...]) -> int:
+    counts = coverage_data.get("counts") or {}
+    return sum(int(counts.get(name, 0)) for name in names)
+
+
+def scan(user=None) -> dict[str, Any]:
     atlas_data = atlas.scan()
     earth_data = earth.scan()
     sacred_data = sacred.coverage()
@@ -62,10 +80,28 @@ def scan() -> dict[str, Any]:
     knowledge_data = knowledge.coverage()
     mindscape_data = mindscape.coverage()
     substrate_data = substrate.scan()
-    metrics_data = metrics.scan()
+    metrics_data = metrics.scan(user)
     longevity_data = longevity.scan()
+    geometry_data = geometry.scan()
+    placestate_data = placestate.states()
+    notes_data = scan_notes.summary(user)
     temples = _temple_names()
     portals = _portals()
+    note_counts = notes_data.get("categories") or {}
+    manuscript_count = sum(
+        1 for item in codex.ENTRIES
+        if item.get("kind") in ("codex", "scroll", "manuscript")
+    )
+    magic_count = _domain_count(knowledge_data, ("magic",))
+    magic_count += sum(
+        1 for item in codex.ENTRIES
+        if "magic" in (item.get("title", "") + " " + " ".join(item.get("keywords") or ())).lower()
+    )
+    science_count = _domain_count(
+        knowledge_data, ("science", "physics", "chemistry", "biology", "astronomy"),
+    )
+    maths_count = _domain_count(knowledge_data, ("mathematics", "geometry"))
+    coding_count = _domain_count(knowledge_data, ("coding",))
 
     return {
         "ok": True,
@@ -131,6 +167,53 @@ def scan() -> dict[str, Any]:
             "entries": longevity_data["count"],
             "claims": longevity_data["claims"],
         },
+        "geometry": {
+            "count": geometry_data["count"],
+            "scans": len(geometry_data["scan_geometries"]),
+            "dimensions": geometry_data["dimensions"],
+            "families": geometry_data["families"],
+            "scan_geometries": geometry_data["scan_geometries"],
+        },
+        "schumann": geometry_data["schumann"],
+        "shadow_triangle": geometry_data["shadow_triangle_sample"],
+        "placestate": {
+            "entries": placestate_data["count"],
+            "summary": placestate_data["summary"],
+        },
+        "notes": notes_data,
+        "topics": {
+            "magic": {
+                "knowledge": magic_count,
+                "notes": note_counts.get("magic", 0),
+            },
+            "manuscripts": {
+                "codex": manuscript_count,
+                "books": books_data["books"],
+                "notes": note_counts.get("manuscript", 0),
+            },
+            "science": {
+                "knowledge": science_count,
+                "notes": note_counts.get("science", 0),
+            },
+            "maths": {
+                "knowledge": maths_count,
+                "notes": note_counts.get("math", 0),
+            },
+            "coding": {
+                "knowledge": coding_count,
+                "helpers": len(CODING_SURFACES),
+                "notes": note_counts.get("coding", 0),
+            },
+            "consciousness": {
+                "mindscape": mindscape_data["entries"],
+                "notes": note_counts.get("consciousness", 0),
+            },
+            "superintelligence": {
+                "surfaces": 2,
+                "status": "bounded audit; not ASI or superintelligence",
+                "notes": note_counts.get("superintelligence", 0),
+            },
+        },
         "totals": {
             "atlas_entries": atlas_data["count"],
             "atlas_word_keys": atlas_data["word_keys"],
@@ -138,6 +221,11 @@ def scan() -> dict[str, Any]:
             "sacred_sites": earth_data["sacred_sites"],
             "temples": len(temples),
             "portal_entries": len(portals),
+            "geometry_entries": geometry_data["count"],
+            "scan_geometries": len(geometry_data["scan_geometries"]),
+            "placestate_entries": placestate_data["count"],
+            "notes": notes_data["count"],
+            "schumann_fundamental_hz": geometry_data["schumann"]["fundamental_hz"],
             "verified_temple_keys": 0,
             "verified_portals": 0,
             "verified_immortality": 0,
@@ -149,8 +237,10 @@ def scan() -> dict[str, Any]:
     }
 
 
-def audit() -> dict[str, Any]:
-    data = scan()
+def audit(user=None) -> dict[str, Any]:
+    data = scan(user)
+    geometry_audit = geometry.audit()
+    notes_audit = scan_notes.audit(user)
     invalid = []
     if data["atlas"]["entries"] < 400:
         invalid.append("atlas-too-small")
@@ -158,13 +248,31 @@ def audit() -> dict[str, Any]:
         invalid.append("temple-count-mismatch")
     if data["portals"]["count"] < 1:
         invalid.append("portal-audit-empty")
+    if data["geometry"]["count"] < 20:
+        invalid.append("geometry-too-small")
+    if data["geometry"]["scans"] < len(data["geometry"]["scan_geometries"]):
+        invalid.append("geometry-scan-map")
+    if data["schumann"]["fundamental_hz"] != 7.83:
+        invalid.append("schumann-fundamental")
+    shadow = data["shadow_triangle"]
+    for name in ("light_ratio", "light_ratio_decay", "shadow_ratio"):
+        if not 0.0 <= float(shadow.get(name, -1.0)) <= 1.0:
+            invalid.append("shadow-triangle:" + name)
+    if not geometry_audit["ok"]:
+        invalid.append("geometry-audit")
+    if not notes_audit["ok"]:
+        invalid.append("notes-audit")
     for key in (
         "verified_temple_keys", "verified_portals", "verified_immortality",
         "verified_resurrection", "secret_keys",
     ):
         if data["totals"].get(key):
             invalid.append(key)
-    for module in ("atlas", "earth", "codex", "books", "knowledge", "mindscape", "substrate", "metrics", "longevity"):
+    for module in (
+        "atlas", "earth", "codex", "books", "knowledge", "mindscape",
+        "substrate", "metrics", "longevity", "geometry", "schumann",
+        "shadow_triangle", "placestate", "notes", "topics",
+    ):
         if not data.get(module):
             invalid.append("missing-" + module)
     return {
@@ -172,15 +280,26 @@ def audit() -> dict[str, Any]:
         "version": SCAN_VERSION,
         "invalid": invalid,
         "totals": data["totals"],
+        "geometry": geometry_audit,
+        "notes": notes_audit,
         "disclosure": DISCLOSURE,
     }
 
 
-def context(text: str, limit: int = 8) -> str:
+def context(text: str, limit: int = 8, user=None) -> str:
     lowered = str(text or "").lower()
-    if not any(word in lowered for word in ("scan", "atlas", "everything", "all knowledge", "temple", "temples", "portal", "portals", "everywhere", "sacred site", "sacred sites", "longevity", "immortality", "resurrection", "jesus")):
+    triggers = (
+        "scan", "atlas", "everything", "all knowledge", "temple", "temples",
+        "portal", "portals", "everywhere", "sacred site", "sacred sites",
+        "longevity", "immortality", "resurrection", "jesus", "geometry",
+        "geometries", "shadow", "light ratio", "schumann", "schummon",
+        "voxel", "coherence", "persistence", "threshold", "decay", "energy",
+        "note", "notes", "manuscript", "book", "magic", "science", "math",
+        "coding", "consciousness", "superintelligence", "tesseract", "penteract",
+    )
+    if not any(word in lowered for word in triggers):
         return ""
-    data = scan()
+    data = scan(user)
     lines = [
         "[SCAN] bounded aggregate knowledge scan: %d atlas entries, %d word keys, %d Earth entries, %d sacred sites, %d temple entries, %d portal entries"
         % (
@@ -194,8 +313,58 @@ def context(text: str, limit: int = 8) -> str:
         lines.append("temples: " + ", ".join(names[:12]) + (" ..." if len(names) > 12 else ""))
     if any(word in lowered for word in ("portal", "portals", "gate", "gateway")):
         lines.append("portals: " + ", ".join(item["title"] for item in data["portals"]["entries"]))
+    if any(word in lowered for word in (
+        "geometry", "geometries", "shadow", "light ratio", "schumann",
+        "schummon", "tesseract", "penteract",
+    )):
+        shadow = data["shadow_triangle"]
+        lines.append(
+            "geometry: %d shapes across %d scans; shadow triangle light_ratio=%.2f "
+            "light_ratio_decay=%.4f; Schumann 7.83-33.8 Hz (physical reference, "
+            "not brainwaves or consciousness)"
+            % (
+                data["geometry"]["count"], data["geometry"]["scans"],
+                shadow["light_ratio"], shadow["light_ratio_decay"],
+            )
+        )
+    if any(word in lowered for word in (
+        "voxel", "coherence", "persistence", "threshold", "decay", "energy",
+        "schumann", "schummon",
+    )):
+        live = metrics.scan(user)["live"]
+        lines.append(
+            "live metrics: coherence=%.2f persistence_energy=%.2f voxels=%d active=%d "
+            "energy_threshold=%.2f veil=%.2f temporal_decay=%.2f k_index=%.2f"
+            % (
+                live.get("coherence", 0.0), live.get("mean_voxel_energy", 0.0),
+                live.get("voxels", 0), live.get("active_voxels", 0),
+                live.get("energy_threshold", thresholds.ENERGY_THRESHOLD),
+                live.get("veil_threshold", thresholds.VEIL_THRESHOLD),
+                live.get("temporal_decay", thresholds.TEMPORAL_DECAY),
+                live.get("k_index", 0.0),
+            )
+        )
     if "longevity" in lowered or "immortality" in lowered or "resurrection" in lowered or "jesus" in lowered:
         lines.append("longevity/history entries: %d; verified immortality=0; verified resurrection=0" % data["longevity"]["entries"])
+    if any(word in lowered for word in (
+        "manuscript", "book", "magic", "science", "math", "coding",
+        "consciousness", "superintelligence", "note", "notes",
+    )):
+        topics = data["topics"]
+        lines.append(
+            "topics: magic=%d manuscripts=%d books=%d science=%d maths=%d "
+            "coding=%d consciousness=%d superintelligence=%s"
+            % (
+                topics["magic"]["knowledge"], topics["manuscripts"]["codex"],
+                topics["manuscripts"]["books"], topics["science"]["knowledge"],
+                topics["maths"]["knowledge"], topics["coding"]["knowledge"],
+                topics["consciousness"]["mindscape"],
+                topics["superintelligence"]["status"],
+            )
+        )
+    notes_block = scan_notes.context(text, user=user, limit=4)
+    if notes_block:
+        lines.append(notes_block)
     lines.append(
         "boundary: local index, not live search or a complete global inventory. "
         "No verified temple key, real portal, consciousness unlock, immortality "
@@ -204,8 +373,8 @@ def context(text: str, limit: int = 8) -> str:
     return "\n".join(lines)
 
 
-def text(query: str = "") -> str:
-    data = scan()
+def text(query: str = "", user=None) -> str:
+    data = scan(user)
     lines = ["VOIDAI AGGREGATE KNOWLEDGE SCAN"]
     lines.append("version: %s" % data["version"])
     lines.append("coverage: %s" % data["coverage"])
@@ -229,7 +398,27 @@ def text(query: str = "") -> str:
     lines.append("MINDSCAPE: %d entries" % data["mindscape"]["entries"])
     lines.append("SUBSTRATE: %d entries" % data["substrate"]["entries"])
     lines.append("METRICS: %d symbolic keys" % data["metrics"]["keys"])
+    lines.append("GEOMETRY: %d shapes across %d scans" % (data["geometry"]["count"], data["geometry"]["scans"]))
+    lines.append("PLACESTATE: %d symbolic place states" % data["placestate"]["entries"])
     lines.append("LONGEVITY: %d entries; 0 verified immortality; 0 verified resurrection" % data["longevity"]["entries"])
+    lines.append("")
+    lines.append("TOPICS")
+    for name, row in data["topics"].items():
+        lines.append("  - %s: %s" % (name, ", ".join("%s=%s" % (key, value) for key, value in row.items())))
+    lines.append("")
+    lines.append("SHADOW TRIANGLE (symbolic)")
+    shadow = data["shadow_triangle"]
+    lines.append("  - shadows: coherence=%.2f energy=%.2f veil=%.2f" % (
+        shadow["shadows"]["coherence"], shadow["shadows"]["energy"], shadow["shadows"]["veil"],
+    ))
+    lines.append("  - area=%.4f light=%.2f light_ratio=%.2f decay=%.2f cycles=%d light_ratio_decay=%.4f" % (
+        shadow["triangle_area"], shadow["light"], shadow["light_ratio"],
+        shadow["decay"], shadow["cycles"], shadow["light_ratio_decay"],
+    ))
+    lines.append("SCHUMANN: %.2f-%.2f Hz (physical Earth-ionosphere reference; not brainwaves or consciousness)" % (
+        data["schumann"]["fundamental_hz"], data["schumann"]["modes"][-1]["hz"],
+    ))
+    lines.append("SCAN NOTES: %d local notes" % data["notes"]["count"])
     lines.append("")
     lines.append("verified temple keys: 0")
     lines.append("verified portals: 0")

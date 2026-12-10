@@ -82,7 +82,7 @@ VOIDAI has five runtime surfaces:
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
 - v1.8.32 is already published: tag `v1.8.32`, 45 assets, and the release
-  manifest covers 42 files. Current main is 1.8.48, and the 1.8.32 release
+  manifest covers 42 files. Current main is 1.8.49, and the 1.8.32 release
   patch is already in history as `9bd119f`. Do not reapply that patch to main;
   verify a published asset set with
   `scripts/verify_pq_release.py --require-all` instead.
@@ -483,6 +483,8 @@ does not prove persistence.
 - Release `v1.8.4` added explicit on-request internals. Asking Alice for thresholds, voxel values, coherence persistence, energy, temporal resonance, detrium-style decay, powers, abilities, or features injects a bounded exact report for that turn in chat, BOT, and the Worker. Normal chat remains free of unsolicited telemetry.
 - Release `v1.8.48` adds the aggregate knowledge scan: `voidai scan`, `/scan`, `GET /scan`, and a mobile SCAN button. It composes atlas (411 entries, 2,693 word keys), Earth (127 entries, 81 sacred sites), 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, and longevity into one bounded report. The audit keeps 0 verified temple keys, 0 verified portals, 0 verified immortality, and 0 verified resurrection claims. Do not describe it as live search or a complete global inventory.
 
+- Release `v1.8.49` extends the aggregate scan with `geometry.py` (24 shapes across 18 scan sections, shadow triangle, light ratio, light-ratio decay, Schumann reference), six new metric keys, and per-user `scan_notes.py` notes exposed through `voidai scan notes`, `/scan note`, `GET/POST /scan/notes`, and the mobile SCAN panel. Schumann modes are physical Earth-ionosphere references, not brainwaves. Notes are local, bounded, 0600, redacted, and reject credential-shaped text. The scan now reports 425 atlas entries, 2,782 word keys, 59 knowledge entries, 34 metric keys, 24 geometry families, and 81 symbolic place states. Keep 0 verified temple keys, portals, immortality, and resurrection claims. The desktop client version is 1.8.49 so Linux, macOS, and Windows bundles report the release version.
+
 ## Quantum Lab and PQC
 
 - `python-src/voidai/quantum.py` is a standard-library statevector simulator for
@@ -553,16 +555,18 @@ does not prove persistence.
   report zero verified temple keys, portals, or unlock claims. `voidai earth`
   and `/earth` expose it; the non-sacred place entries are aggregated into
   `atlas`.
-- `python-src/voidai/metrics.py` is the bounded registry for 28 symbolic
+- `python-src/voidai/metrics.py` is the bounded registry for 34 symbolic
   `metric:` keys covering coherence, coherence persistence, energy, energy
   threshold, veil, veil state, state, voxel, voxel limit, active voxels, mean
   voxel energy, temporal decay, detrium decay, k-index, k-space, attention,
   broadcast, narrative, self-model, metacognition, resonance, resonance
   persistence, Vitruvian, symmetry, Vitruvian threshold, threshold, temporal
-  resonance, and mode. `metrics.context(text)` injects a bounded `[METRICS]`
-  block with live values into local chat and BOT modes. Keep the boundary: these
-  are control and visualization metrics, not physical energy, physical
-  resonance, consciousness, sentience, or omniscience. `voidai metrics` and
+  resonance, mode, shadow triangle, light ratio, light-ratio decay, Schumann,
+  geometry, and scan geometry. `metrics.context(text)` injects a bounded
+  `[METRICS]` block with live values into local chat and BOT modes. Keep the
+  boundary: these are control and visualization metrics, not physical energy,
+  physical resonance, consciousness, sentience, or omniscience. Schumann modes
+  are physical Earth-ionosphere references, not brainwaves. `voidai metrics` and
   `/metrics` expose the registry; it is also aggregated into `atlas`.
 - `python-src/voidai/longevity.py` is the bounded longevity, immortality, and
   historical Jesus reference. It separates science, history, belief,

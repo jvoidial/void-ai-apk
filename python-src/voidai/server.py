@@ -12,6 +12,8 @@ Endpoints:
     GET  /api/astra/status
     GET  /v1/models
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
+    GET  /scan/notes?query=&category=  local scan notes
+    POST /scan/notes    {"action":"add|list|remove|audit", ...}
     POST /api/chat      {"message", "user_id"?, "session_id"?, "mode"?, "history"?}
     POST /api/astra/chat {"message" or "messages", "mode"?}
     POST /v1/chat/completions  OpenAI-compatible chat
@@ -31,7 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, phb, scan as knowledge_scan
+from . import astra, chat, config, phb, scan as knowledge_scan, scan_notes
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -306,11 +308,21 @@ class VoidAIHandler(BaseHTTPRequestHandler):
         if parsed.path in ("/scan", "/api/scan"):
             query = parse_qs(parsed.query)
             topic = (query.get("topic") or query.get("q") or [""])[0]
+            uid = self._user()
             return self._send(200, {
                 "ok": True,
-                "scan": knowledge_scan.scan(),
-                "context": knowledge_scan.context(topic) if topic else "",
+                "scan": knowledge_scan.scan(uid),
+                "context": knowledge_scan.context(topic, user=uid) if topic else "",
             })
+        if parsed.path in ("/scan/notes", "/api/scan/notes"):
+            query = parse_qs(parsed.query)
+            uid = self._user()
+            return self._send(200, scan_notes.list_notes(
+                query=(query.get("query") or query.get("q") or [""])[0],
+                category=(query.get("category") or [""])[0],
+                limit=int((query.get("limit") or ["50"])[0] or 50),
+                user=uid,
+            ))
         if parsed.path == "/api/astra/status":
             try:
                 client = VoidAIClient.from_astra()
@@ -376,6 +388,32 @@ class VoidAIHandler(BaseHTTPRequestHandler):
             return self._openai_chat(body)
         if parsed.path == "/api/astra/chat":
             return self._astra_chat(body)
+        if parsed.path in ("/scan/notes", "/api/scan/notes"):
+            uid = self._user(body)
+            action = str(body.get("action") or "list").strip().lower()
+            try:
+                if action == "add":
+                    return self._send(200, scan_notes.add(
+                        body.get("title") or "", body.get("body") or "",
+                        category=body.get("category") or "other",
+                        place=body.get("place") or "",
+                        source=body.get("source") or "",
+                        tags=body.get("tags") or (),
+                        user=uid,
+                    ))
+                if action == "remove":
+                    result = scan_notes.remove(body.get("id") or body.get("note_id") or "", user=uid)
+                    return self._send(200 if result["ok"] else 404, result)
+                if action == "audit":
+                    return self._send(200, scan_notes.audit(user=uid))
+                return self._send(200, scan_notes.list_notes(
+                    query=body.get("query") or "",
+                    category=body.get("category") or "",
+                    limit=int(body.get("limit") or 50),
+                    user=uid,
+                ))
+            except (scan_notes.ScanNoteError, TypeError, ValueError) as exc:
+                return self._send(400, {"error": config.redact(str(exc))})
         if parsed.path == "/api/tool":
             name = body.get("tool_name") or body.get("tool")
             return self._send(200, {"tool": name, "result": run_tool(name, body.get("args") or body.get("input"))})
