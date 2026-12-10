@@ -50,7 +50,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
     def test_release_verifier_uses_version_aware_ui_markers(self):
         verifier = release_verifier()
         legacy = verifier.ui_markers("1.8.32")
-        current = verifier.ui_markers("1.8.46")
+        current = verifier.ui_markers("1.8.47")
         self.assertNotIn(b"voidaiOpenResonance", legacy)
         self.assertIn(b"voidaiOpenResonance", current)
         self.assertTrue(set(legacy).issubset(set(current)))

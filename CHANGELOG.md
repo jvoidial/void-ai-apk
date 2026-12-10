@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.8.47 — longevity, immortality, and historical Jesus layer
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai longevity`, `python-src/voidai/longevity.py`, and `/longevity` with 32 bounded entries across science, history, belief, philosophy, speculation, and symbolic continuity.
+- Covers longevity, healthspan, lifespan, aging hallmarks, caloric restriction, exercise, sleep, nutrition, genetics, medicine, telomeres, senescence, mTOR, AMPK, epigenetic clocks, longevity escape velocity, immortality, eternal life, resurrection, historical Jesus, Second Temple Judaism, Josephus, Tacitus, Pauline letters, the immortal soul, digital immortality, cryonics, and transhumanism.
+- Labels historical Jesus and resurrection carefully: history for existence and crucifixion, belief for resurrection and divinity. Reports zero verified immortality claims, zero verified resurrection claims, and zero secret keys.
+- Adds a bounded `[LONGEVITY]` context block to local chat and BOT modes, plus atlas word keys for immortality, longevity, resurrection, and Jesus.
+- Keeps continuity engine 0.1 symbolic: it is not life extension, immortality, consciousness, or a resurrection method.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, or bindings. Android/iOS move to 1.8.47 (versionCode/CURRENT_PROJECT_VERSION 75). Python SDK moves to 0.7.11.
+
+---
+
 ## v1.8.46 — symbolic calibration and memory recall
 
 Published: 2026-12-06

@@ -13,9 +13,10 @@ catalogs:
 | `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
 | `earth` | 46 | continents, oceans, regions, Earth systems |
 | `metrics` | 28 | coherence, persistence, energy, veil, voxels, thresholds, decay |
+| `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 379 entries and 2,496 word keys.
+Total: 411 entries and 2,693 word keys.
 
 ## Word keys
 

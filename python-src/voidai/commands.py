@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    continuity, curriculum, earth, gptcheck, knowledge, layers, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
+    continuity, curriculum, earth, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
     pseudoscience, pqc, quantum, resonance, retrieval, sacred, science, substrate, telemetry, thresholds,
     theory, understanding, verify,
 )
@@ -94,6 +94,7 @@ Mind Lab:
   substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
+  longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
@@ -2491,6 +2492,28 @@ def cmd_metrics(argv):
     return 0 if metrics.lookup(query) else 2
 
 
+def cmd_longevity(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai longevity",
+        description="Bounded longevity, aging, immortality, and historical Jesus reference.",
+    )
+    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, or a topic")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "scan", "all"):
+        print(json.dumps(longevity.scan(), indent=2, sort_keys=True) if args.json else longevity.text())
+        return 0
+    if lowered in ("audit", "check"):
+        report = longevity.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else longevity.audit_text(report))
+        return 0 if report["ok"] else 1
+    print(json.dumps(longevity.scan(), indent=2, sort_keys=True) if args.json else longevity.text(query))
+    return 0 if longevity.lookup(query) else 2
+
+
 def cmd_mindmap(argv):
     parser = argparse.ArgumentParser(
         prog="voidai mindmap",
@@ -2578,6 +2601,7 @@ COMMANDS = {
     "substrate": cmd_substrate,
     "earth": cmd_earth,
     "metrics": cmd_metrics,
+    "longevity": cmd_longevity,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,

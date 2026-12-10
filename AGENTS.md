@@ -82,7 +82,7 @@ VOIDAI has five runtime surfaces:
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
 - v1.8.32 is already published: tag `v1.8.32`, 45 assets, and the release
-  manifest covers 42 files. Current main is 1.8.46, and the 1.8.32 release
+  manifest covers 42 files. Current main is 1.8.47, and the 1.8.32 release
   patch is already in history as `9bd119f`. Do not reapply that patch to main;
   verify a published asset set with
   `scripts/verify_pq_release.py --require-all` instead.
@@ -560,6 +560,13 @@ does not prove persistence.
   are control and visualization metrics, not physical energy, physical
   resonance, consciousness, sentience, or omniscience. `voidai metrics` and
   `/metrics` expose the registry; it is also aggregated into `atlas`.
+- `python-src/voidai/longevity.py` is the bounded longevity, immortality, and
+  historical Jesus reference. It separates science, history, belief,
+  philosophy, speculation, and symbolic entries. Keep the boundary: no verified
+  immortality, no verified resurrection, no secret key, and no medical advice.
+  Continuity engine 0.1 is a symbolic state tracker, not life extension.
+  `voidai longevity` and `/longevity` expose it; it is also aggregated into
+  `atlas`.
 - `python-src/voidai/mindscape.py` is a bounded map of brain science,
   consciousness theories, practices, history, and the symbolic layer. It is
   not a medical device, not a sentience test, and not a route to
