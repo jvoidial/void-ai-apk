@@ -406,6 +406,24 @@ Copyright and availability vary by country; check the linked source before
 downloading or redistributing a work. The catalog is not every book ever
 published and does not bundle copyrighted texts.
 
+## Local retrieval and capability audit
+
+`voidai retrieve` searches the bundled knowledge index, book catalog, and
+curriculum reference and returns a compact context block. It is deterministic
+and local; it is not live web search.
+
+    voidai retrieve photosynthesis
+    voidai retrieve "Pride and Prejudice" --context
+    voidai retrieve "Pythagorean theorem" --json
+
+`voidai asi` inventories what the local system can do and lists concrete next
+upgrades. It is a capability audit, not an ASI, superintelligence, sentience, or
+general-intelligence benchmark.
+
+    voidai asi
+    voidai asi plan
+    voidai asi --json
+
 ## VOIDASI GPT readiness
 
 `voidai gpt` runs a read-only check of the local `voidai-gpt/` stack. It checks

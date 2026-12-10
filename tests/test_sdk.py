@@ -143,6 +143,17 @@ class SDKTests(unittest.TestCase):
         self.assertTrue(report["ok"])
         self.assertIn("VOIDASI GPT READINESS", client.gpt.text(report))
 
+    def test_retrieval_and_asi_resources_are_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        result = client.retrieval.search("photosynthesis", limit=2)
+        self.assertTrue(result["ok"])
+        self.assertIn("knowledge", result["sources"])
+        self.assertIn("LOCAL RETRIEVAL CONTEXT", client.retrieval.context("photosynthesis", limit=1))
+        report = client.asi.audit()
+        self.assertTrue(report["ok"])
+        self.assertTrue(client.asi.plan())
+        self.assertIn("not ASI", client.asi.text(report))
+
     def test_worker_chat_sends_gate_and_supabase_tokens(self):
         client = VoidAIClient(
             base_url=self.base_url,

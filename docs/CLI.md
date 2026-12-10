@@ -298,8 +298,12 @@ voidai knowledge "photosynthesis"
 voidai books
 voidai books audit
 voidai books "Pride and Prejudice"
+voidai retrieve photosynthesis
+voidai retrieve "Pride and Prejudice" --context
 voidai gpt
 voidai gpt --json
+voidai asi
+voidai asi plan
 ```
 
 The prediction ledger stores forecasts under

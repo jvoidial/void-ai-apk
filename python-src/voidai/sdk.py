@@ -603,6 +603,42 @@ class KnowledgeResource(_Resource):
         return knowledge.text(query, domain)
 
 
+class RetrievalResource(_Resource):
+    """Local retrieval over knowledge, books, and curriculum."""
+
+    def search(self, query, limit=6):
+        from . import retrieval
+        return retrieval.search(query, limit=limit)
+
+    def context(self, query, limit=6):
+        from . import retrieval
+        return retrieval.context(query, limit=limit)
+
+    def text(self, query=None, limit=6):
+        from . import retrieval
+        return retrieval.text(query, limit=limit)
+
+
+class AsiResource(_Resource):
+    """Bounded capability audit. Not an ASI or sentience claim."""
+
+    def audit(self):
+        from . import asi
+        return asi.audit()
+
+    def matrix(self):
+        from . import asi
+        return asi.matrix()
+
+    def plan(self):
+        from . import asi
+        return asi.recommendations()
+
+    def text(self, report=None):
+        from . import asi
+        return asi.text(report)
+
+
 class TelemetryResource(_Resource):
     """Local bounded metrics. No message content or credentials."""
 
@@ -809,6 +845,8 @@ class VoidAIClient:
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
         self.books = BooksResource(self)
+        self.retrieval = RetrievalResource(self)
+        self.asi = AsiResource(self)
         self.gpt = GptResource(self)
         self.telemetry = TelemetryResource(self)
         self.understanding = UnderstandingResource(self)

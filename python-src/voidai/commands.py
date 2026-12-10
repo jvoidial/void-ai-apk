@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, astra, books, calibration, chronovisor, codehelp, config, consciousness,
+    __version__, asi, astra, books, calibration, chronovisor, codehelp, config, consciousness,
     continuity, curriculum, gptcheck, knowledge, layers, mathlab, medical, netsec, phb, physics, predict,
-    pseudoscience, pqc, quantum, resonance, science, telemetry, thresholds,
+    pseudoscience, pqc, quantum, resonance, retrieval, science, telemetry, thresholds,
     theory, understanding, verify,
 )
 from .bot import load_attachment
@@ -88,7 +88,9 @@ Mind Lab:
   theory [--json]                                           audit KPI/geometry/veil/decay claims
   knowledge [QUERY|audit|coverage] [--domain D] [--json]     Wikipedia-linked reference index
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
+  retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
+  asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
 
 Build:
   deploy worker|android|ios         build or deploy a target
@@ -2122,6 +2124,46 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_retrieve(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai retrieve",
+        description="Local retrieval over the knowledge index, book catalog, and curriculum.",
+    )
+    parser.add_argument("query", nargs="+", help="search text")
+    parser.add_argument("--limit", type=int, default=retrieval.DEFAULT_LIMIT, help="maximum results")
+    parser.add_argument("--context", action="store_true", help="render a compact prompt context block")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query)
+    if args.context:
+        print(retrieval.context(query, limit=args.limit))
+        return 0
+    result = retrieval.search(query, limit=args.limit)
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else retrieval.text(query, limit=args.limit))
+    return 0 if result["ok"] else 1
+
+
+def cmd_asi(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai asi",
+        description="Bounded capability audit and upgrade plan. Not an ASI claim.",
+    )
+    parser.add_argument("action", nargs="?", default="audit", choices=("audit", "matrix", "plan"))
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    if args.action == "plan":
+        if args.json:
+            report = {"ok": True, "version": asi.VERSION, "recommendations": asi.recommendations(),
+                      "disclosure": asi.DISCLOSURE}
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print(asi.command("plan"))
+        return 0
+    report = asi.audit()
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else asi.text(report))
+    return 0 if report["ok"] else 1
+
+
 def cmd_books(argv):
     parser = argparse.ArgumentParser(
         prog="voidai books",
@@ -2223,7 +2265,9 @@ COMMANDS = {
     "theory": cmd_theory,
     "knowledge": cmd_knowledge,
     "books": cmd_books,
+    "retrieve": cmd_retrieve,
     "gpt": cmd_gpt,
+    "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
     "math": cmd_math,
