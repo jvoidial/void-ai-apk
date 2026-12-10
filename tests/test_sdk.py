@@ -129,6 +129,20 @@ class SDKTests(unittest.TestCase):
         self.assertTrue(client.knowledge.audit()["ok"])
         self.assertIn("geography", client.knowledge.text())
 
+    def test_books_resource_is_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        result = client.books.lookup("Pride and Prejudice")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["matches"][0]["author"], "Jane Austen")
+        self.assertTrue(client.books.audit()["ok"])
+        self.assertIn("No full texts are bundled", client.books.text())
+
+    def test_gpt_readiness_resource_is_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        report = client.gpt.check(require_torch=False, smoke=False)
+        self.assertTrue(report["ok"])
+        self.assertIn("VOIDASI GPT READINESS", client.gpt.text(report))
+
     def test_worker_chat_sends_gate_and_supabase_tokens(self):
         client = VoidAIClient(
             base_url=self.base_url,

@@ -1,6 +1,6 @@
-# VOIDAI GPT
+# VOIDAI GPT / VOIDASI GPT
 
-VOIDAI GPT is a complete decoder-only GPT implementation and training pipeline.
+VOIDAI GPT, also written VOIDASI GPT, is a complete decoder-only GPT implementation and training pipeline.
 It is not a wrapper around a hosted API and it is not a copy of GPT-6 Astra. It
 is the full model code: tokenizer, data preparation, transformer, training,
 evaluation, generation, and an OpenAI-compatible server.
@@ -8,6 +8,13 @@ evaluation, generation, and an OpenAI-compatible server.
 The architecture uses RoPE, RMSNorm, SwiGLU, tied embeddings, and causal
 self-attention. The same source scales from a CPU smoke test to a 1B-parameter
 configuration.
+
+## Readiness check
+
+```bash
+voidai gpt
+voidai gpt --require-torch
+```
 
 ## Quick start
 

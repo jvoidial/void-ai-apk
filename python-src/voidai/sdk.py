@@ -551,6 +551,38 @@ class ChronovisorResource(_Resource):
         return chronovisor.ledger(user)
 
 
+class GptResource(_Resource):
+    """Read-only readiness checks for the local VOIDASI GPT stack."""
+
+    def check(self, require_torch=False, smoke=True):
+        from . import gptcheck
+        return gptcheck.check(require_torch=require_torch, smoke=smoke)
+
+    def text(self, report=None):
+        from . import gptcheck
+        return gptcheck.text(report)
+
+
+class BooksResource(_Resource):
+    """Local classic-book catalog. This resource never uses the network."""
+
+    def lookup(self, query, domain=None, limit=8):
+        from . import books
+        return books.lookup(query, domain=domain, limit=limit)
+
+    def coverage(self):
+        from . import books
+        return books.coverage()
+
+    def audit(self):
+        from . import books
+        return books.audit()
+
+    def text(self, query=None, domain=None):
+        from . import books
+        return books.text(query, domain)
+
+
 class KnowledgeResource(_Resource):
     """Local Wikipedia-linked reference index. This resource never uses the network."""
 
@@ -776,6 +808,8 @@ class VoidAIClient:
         self.predict = PredictResource(self)
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
+        self.books = BooksResource(self)
+        self.gpt = GptResource(self)
         self.telemetry = TelemetryResource(self)
         self.understanding = UnderstandingResource(self)
         self.layers = LayersResource(self)

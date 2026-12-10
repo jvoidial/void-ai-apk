@@ -388,6 +388,39 @@ domain or unmatched question is reported as `FAIL`. The index is not live
 search, not a textbook, and not a claim of omniscience. Magic is labeled as
 performance or cultural belief, never as an empirical mechanism.
 
+## Book catalog
+
+`voidai books` is a local catalog of classic books. It stores metadata and short
+summaries, not full texts. Each entry links to Wikipedia and a Project Gutenberg
+search page.
+
+    voidai books
+    voidai books audit
+    voidai books "Pride and Prejudice"
+    voidai books "On the Origin of Species"
+    voidai books "The Art of War"
+
+The catalog covers classics, literature, science fiction, philosophy, politics,
+economics, science, mathematics, psychology, strategy, religion, and history.
+Copyright and availability vary by country; check the linked source before
+downloading or redistributing a work. The catalog is not every book ever
+published and does not bundle copyrighted texts.
+
+## VOIDASI GPT readiness
+
+`voidai gpt` runs a read-only check of the local `voidai-gpt/` stack. It checks
+the source files, configs, sample data, byte tokenizer, and, when PyTorch is
+installed, a tiny forward pass.
+
+    voidai gpt
+    voidai gpt --json
+    voidai gpt --require-torch
+    voidai gpt --no-smoke
+
+The check does not start a server, call a provider, or touch credentials. A
+passing result means the local source and tiny runtime work in this environment;
+it does not prove model quality, training quality, or production capacity.
+
 ## Symbolic terms and free-energy claims
 
 The PHB terms are labels for a control and visualization model, not physical

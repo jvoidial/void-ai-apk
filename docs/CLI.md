@@ -295,6 +295,11 @@ voidai theory --json
 voidai knowledge
 voidai knowledge audit
 voidai knowledge "photosynthesis"
+voidai books
+voidai books audit
+voidai books "Pride and Prejudice"
+voidai gpt
+voidai gpt --json
 ```
 
 The prediction ledger stores forecasts under
