@@ -86,7 +86,7 @@ Mind Lab:
   calibrate [--top N]                                        symbolic KPI calibration sweep
   threshold state|embryo|vitruvian|k                         symbolic veil/decay/k-index model (not sentience)
   theory [--json]                                           audit KPI/geometry/veil/decay claims
-  knowledge [QUERY|audit|coverage] [--domain D] [--json]     Wikipedia-linked reference index
+  knowledge [QUERY|tree|audit|coverage] [--domain D] [--json]  Wikipedia-linked reference index
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
@@ -2205,6 +2205,10 @@ def cmd_knowledge(argv):
     if query.lower() == "audit":
         report = knowledge.audit()
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge.audit_text(report))
+        return 0 if report["ok"] else 1
+    if query.lower() in ("tree", "branches"):
+        report = knowledge.tree()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge.tree_text(report))
         return 0 if report["ok"] else 1
     if query.lower() in ("", "coverage", "domains"):
         report = knowledge.coverage()

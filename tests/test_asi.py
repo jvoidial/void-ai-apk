@@ -17,6 +17,11 @@ class AsiAuditTests(unittest.TestCase):
         names = {item["capability"] for item in report["rows"]}
         self.assertIn("local model runtime", names)
         self.assertIn("local retrieval router", names)
+        self.assertIn("knowledge tree", names)
+        self.assertIn("CLI surface", names)
+        self.assertIn("SDK surface", names)
+        self.assertIn("LLM routing", names)
+        self.assertIn("AGI readiness", names)
         self.assertIn("planning and decomposition", names)
         self.assertIn("sentience / ASI claim", names)
         self.assertGreaterEqual(report["counts"].get("ready", 0), 8)

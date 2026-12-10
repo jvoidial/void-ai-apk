@@ -129,6 +129,13 @@ class SDKTests(unittest.TestCase):
         self.assertTrue(client.knowledge.audit()["ok"])
         self.assertIn("geography", client.knowledge.text())
 
+    def test_knowledge_tree_resource_is_local(self):
+        client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
+        report = client.knowledge.tree()
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["unmapped"], [])
+        self.assertIn("VOIDAI KNOWLEDGE TREE", client.knowledge.tree_text(report))
+
     def test_books_resource_is_local(self):
         client = VoidAIClient(base_url=self.base_url, gate_key="gate", protocol="worker")
         result = client.books.lookup("Pride and Prejudice")

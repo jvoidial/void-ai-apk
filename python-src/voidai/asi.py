@@ -7,6 +7,8 @@ claim. Every status is a local engineering label.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Any
 
 from . import books, curriculum, gptcheck, knowledge, predict, retrieval, verify
@@ -17,6 +19,20 @@ DISCLOSURE = (
     "system. It is not ASI, not superintelligence, not sentient, and this "
     "matrix is not a benchmark of general intelligence."
 )
+
+PACKAGE = Path(__file__).resolve().parent
+
+
+def _count_cli_commands() -> int:
+    text = (PACKAGE / "commands.py").read_text(encoding="utf-8")
+    block = text.split("COMMANDS = {", 1)[-1].split("}", 1)[0]
+    return len(re.findall(r'^\s*"[^"]+":\s*cmd_', block, re.MULTILINE))
+
+
+def _count_sdk_resources() -> int:
+    text = (PACKAGE / "sdk.py").read_text(encoding="utf-8")
+    return len(re.findall(r"self\.\w+\s*=\s*\w+Resource\(self\)", text))
+
 
 STATUS_LABELS = {
     "ready": "ready",
@@ -49,12 +65,22 @@ def matrix() -> list[dict[str, str]]:
     ))
 
     kc = knowledge.coverage()
+    tree = knowledge.tree()
     rows.append(_row(
         "local knowledge index",
         "ready" if kc["entries"] else "missing",
         "voidai knowledge",
         "%d entries across %d domains" % (kc["entries"], len(kc["domains"])),
         "expand coverage and add retrieval ranking tests",
+    ))
+    rows.append(_row(
+        "knowledge tree",
+        "ready" if tree["ok"] else "partial",
+        "voidai knowledge tree",
+        "%d entries in %d groups; unmapped=%d" % (
+            tree["total"], len(tree["groups"]), len(tree["unmapped"]),
+        ),
+        "add cross-source edges to books and curriculum",
     ))
 
     bc = books.coverage()
@@ -126,6 +152,38 @@ def matrix() -> list[dict[str, str]]:
         "Worker /vision and /image",
         "image understanding and generation through the Worker",
         "add local image metadata checks and prompt regression tests",
+    ))
+
+    rows.append(_row(
+        "CLI surface",
+        "ready",
+        "voidai",
+        "%d grouped commands" % _count_cli_commands(),
+        "add command discovery tests and shell completion",
+    ))
+
+    rows.append(_row(
+        "SDK surface",
+        "ready",
+        "voidai.sdk",
+        "%d local and remote resources" % _count_sdk_resources(),
+        "add typed response models and an async client",
+    ))
+
+    rows.append(_row(
+        "LLM routing",
+        "ready",
+        "Worker fallback chain + local GPT",
+        "Groq, OpenRouter, Gemini, Workers AI, local model path",
+        "add quality, cost, and latency scoring to routing",
+    ))
+
+    rows.append(_row(
+        "AGI readiness",
+        "partial",
+        "capability audit",
+        "planning, tool execution, benchmark, and memory gaps remain",
+        "complete the P1 upgrades; still not AGI or a general-intelligence claim",
     ))
 
     rows.append(_row(

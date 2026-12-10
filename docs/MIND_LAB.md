@@ -382,6 +382,11 @@ Wikipedia for a fuller source.
     voidai knowledge "latitude and longitude"
     voidai knowledge "Pythagorean theorem"
     voidai knowledge "black swan" --domain prediction
+    voidai knowledge tree
+    voidai knowledge tree --json
+
+`voidai knowledge tree` renders the root -> group -> domain -> entry tree.
+The tree must cover every domain with no unmapped branches.
 
 The audit checks representative questions across every domain. A missing
 domain or unmatched question is reported as `FAIL`. The index is not live

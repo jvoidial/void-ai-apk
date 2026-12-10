@@ -388,6 +388,17 @@ ENTRIES = (
 
 DOMAINS = tuple(sorted({item["domain"] for item in ENTRIES}))
 
+DOMAIN_GROUPS = (
+    ("natural sciences", ("science", "physics", "chemistry", "biology", "astronomy")),
+    ("earth and environment", ("geography",)),
+    ("mathematics and structure", ("geometry",)),
+    ("forecasting and decisions", ("prediction",)),
+    ("culture and belief", ("magic",)),
+)
+DOMAIN_GROUP_OF = {
+    domain: group for group, domains in DOMAIN_GROUPS for domain in domains
+}
+
 AUDIT_QUESTIONS = (
     ("science", "What is the scientific method?"),
     ("biology", "How does photosynthesis work?"),
@@ -463,6 +474,66 @@ def lookup(query, domain=None, limit=6) -> dict[str, Any]:
         "matches": matches,
         "disclosure": DISCLOSURE,
     }
+
+
+def tree() -> dict[str, Any]:
+    """Return the index as a stable root -> group -> domain -> entry tree."""
+    groups = []
+    for group, domains in DOMAIN_GROUPS:
+        branches = []
+        for domain in domains:
+            entries = [
+                {
+                    "id": item["id"],
+                    "title": item["title"],
+                    "url": item["url"],
+                    "path": "knowledge/%s/%s" % (domain, item["id"]),
+                }
+                for item in ENTRIES
+                if item["domain"] == domain
+            ]
+            if entries:
+                branches.append({
+                    "domain": domain,
+                    "count": len(entries),
+                    "entries": entries,
+                })
+        if branches:
+            groups.append({
+                "name": group,
+                "count": sum(branch["count"] for branch in branches),
+                "domains": branches,
+            })
+    covered = {branch["domain"] for group in groups for branch in group["domains"]}
+    return {
+        "ok": covered == set(DOMAINS),
+        "root": "knowledge",
+        "total": len(ENTRIES),
+        "groups": groups,
+        "unmapped": sorted(set(DOMAINS) - covered),
+        "disclosure": DISCLOSURE,
+    }
+
+
+def tree_text(report=None) -> str:
+    data = report if isinstance(report, dict) else tree()
+    lines = [
+        "VOIDAI KNOWLEDGE TREE",
+        "- root: %s" % data.get("root", "knowledge"),
+        "- entries: %d" % data.get("total", 0),
+        "- groups: %d" % len(data.get("groups") or []),
+    ]
+    for group in data.get("groups") or []:
+        lines.append("- %s (%d)" % (group["name"], group["count"]))
+        for branch in group.get("domains") or []:
+            lines.append("  - %s (%d)" % (branch["domain"], branch["count"]))
+            for item in branch.get("entries") or []:
+                lines.append("    - %s [%s]" % (item["title"], item["path"]))
+    if data.get("unmapped"):
+        lines.append("- unmapped: " + ", ".join(data["unmapped"]))
+    lines.append("")
+    lines.append(data.get("disclosure", DISCLOSURE))
+    return "\n".join(lines)
 
 
 def coverage() -> dict[str, Any]:

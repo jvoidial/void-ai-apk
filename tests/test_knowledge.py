@@ -44,6 +44,22 @@ class KnowledgeTests(unittest.TestCase):
         self.assertGreaterEqual(len(report["coverage"]["domains"]), 8)
         self.assertGreater(report["coverage"]["entries"], 30)
 
+    def test_tree_covers_every_domain(self):
+        report = knowledge.tree()
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["unmapped"], [])
+        self.assertEqual(report["total"], knowledge.coverage()["entries"])
+        domains = {
+            branch["domain"]
+            for group in report["groups"]
+            for branch in group["domains"]
+        }
+        self.assertEqual(domains, set(knowledge.DOMAINS))
+        self.assertGreaterEqual(len(report["groups"]), 5)
+        text = knowledge.tree_text(report)
+        self.assertIn("VOIDAI KNOWLEDGE TREE", text)
+        self.assertIn("knowledge/biology/biology-photosynthesis", text)
+
     def test_text_lists_domains_and_sources(self):
         listing = knowledge.text()
         self.assertIn("VOIDAI KNOWLEDGE INDEX", listing)

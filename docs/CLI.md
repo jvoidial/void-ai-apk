@@ -298,6 +298,7 @@ voidai knowledge "photosynthesis"
 voidai books
 voidai books audit
 voidai books "Pride and Prejudice"
+voidai knowledge tree
 voidai retrieve photosynthesis
 voidai retrieve "Pride and Prejudice" --context
 voidai gpt

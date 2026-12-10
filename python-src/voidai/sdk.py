@@ -594,6 +594,14 @@ class KnowledgeResource(_Resource):
         from . import knowledge
         return knowledge.coverage()
 
+    def tree(self):
+        from . import knowledge
+        return knowledge.tree()
+
+    def tree_text(self, report=None):
+        from . import knowledge
+        return knowledge.tree_text(report)
+
     def audit(self):
         from . import knowledge
         return knowledge.audit()
