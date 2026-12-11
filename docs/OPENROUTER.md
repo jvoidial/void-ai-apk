@@ -64,10 +64,13 @@ The Python SDK has no request country, so it defaults to `global`. Set
    terms, so accepting the terms is the acceptance path; record the date and
    keep a copy for your records.
 2. Confirm the plan. OpenRouter in-region routing is a Business/Enterprise
-   feature. If the account does not have it, EU requests will fail closed.
+   feature; Business is self-serve. If the account does not have it, EU
+   requests will fail closed.
 3. If you serve people in the EU, EEA, UK, or Switzerland, set
    `OPENROUTER_REGION=eu` or leave the Worker on `auto`, and use an
-   EU-eligible model. Do not point those requests at the US endpoint.
+   EU-eligible model. Do not point those requests at the US endpoint. If you
+   need the DPA's EU-only processing addendum (Exhibit A), elect it in writing
+   with OpenRouter.
 4. Keep `OPENROUTER_ZDR=on` and `OPENROUTER_DATA_COLLECTION=deny` for any
    workload that may contain personal data. These defaults can reduce the
    number of available free models. The app then falls back to Groq, Gemini,

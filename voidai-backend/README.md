@@ -27,6 +27,8 @@ Endpoints: `GET /health`, `POST /chat`, `POST /api/chat`.
 | `VOIDAI_API_KEY` | model key (falls back to `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`) |
 | `DEEPSEEK_ENDPOINT` / `VOIDAI_BASE_URL` | chat completions URL |
 | `DEEPSEEK_MODEL` / `VOIDAI_MODEL` | model name |
+| `OPENROUTER_REGION` | `global`, `eu`, or `us` (default `global`) |
+| `OPENROUTER_ZDR` / `OPENROUTER_DATA_COLLECTION` | OpenRouter policy defaults (`on`, `deny`) |
 | `VOIDAI_USER` | default user id |
 | `VOIDAI_BACKEND_HOME` | data directory (memory, GCS defaults) |
 | `VOIDAI_BACKEND_HOST` / `VOIDAI_BACKEND_PORT` | bind address (default `127.0.0.1:11435`) |
