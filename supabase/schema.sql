@@ -119,3 +119,22 @@ on conflict (id) do update set
   priority = excluded.priority,
   notes = excluded.notes,
   updated_at = now();
+
+-- Legal acceptance evidence. Clients never read this table. The Worker writes
+-- with SUPABASE_SERVICE_ROLE_KEY; RLS stays closed to anon and authenticated.
+create table if not exists public.voidai_legal_acceptances (
+  id bigint generated always as identity primary key,
+  user_id text not null,
+  terms_version text not null,
+  privacy_version text not null,
+  accepted_at timestamptz not null default now(),
+  ip text,
+  user_agent text,
+  source text default 'web',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists voidai_legal_acceptances_user_idx
+  on public.voidai_legal_acceptances (user_id, accepted_at desc);
+
+alter table public.voidai_legal_acceptances enable row level security;

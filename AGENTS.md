@@ -463,6 +463,23 @@ does not prove persistence.
   account or bot. A platform's automation label still follows that platform's
   rules and appeal process. Released source and weights remain under their open
   licences; hosted terms cannot revoke GPL or Apache rights.
+- The shared UI has a first-run clickwrap (`voidai_legal_acceptance_v1`). It
+  posts to Worker `/legal/accept`, which records user id, terms/privacy
+  versions, server timestamp, IP, and user agent. Keep `TERMS_VERSION` and
+  `PRIVACY_VERSION` aligned with the Worker constants. Do not treat a local
+  record as server evidence; the Worker needs `SUPABASE_SERVICE_ROLE_KEY` and
+  `supabase/legal_acceptances.sql`. `/legal`, `/terms`, and `/privacy` reopen
+  the notice. Keep the feature in `voidai.features` and `docs/FEATURES.md`.
+- `docs/EVIDENCE_LOG.md` is the template for platform appeals, automation
+  labels, restrictions, and false statements. Keep originals in the ignored
+  `legal-evidence/` directory, not in Git.
+- `docs/UK_PLATFORM_ENFORCEMENT.md` is a practical UK checklist, not legal
+  advice. Do not add claims that a platform must reinstate an account.
+- `TRADEMARK.md` covers the VOIDAI names and logo. Use `™`, not `®`, until a
+  registration is granted. Forks must use a different product name.
+- `LICENSING.md` keeps the layers separate: GPL source, GPL-3.0-or-later
+  combined binaries, Apache-2.0 Astra weights, hosted terms, and any future
+  proprietary weights or API under a separate written licence.
 
 ## Release asset verification
 

@@ -102,6 +102,8 @@ const CONSENSUS_MODELS = [
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
 const WORKER_VERSION = '3.8.37';
+const LEGAL_TERMS_VERSION = '2026-12-06';
+const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
 const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
@@ -389,6 +391,22 @@ async function sbFetch(env, path, opts) {
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
   return await fetchWithTimeout(url, fetchOpts, 10000);
+}
+
+// Legal acceptance evidence is write-only for clients. Prefer the service role
+// so RLS can keep the table closed to anon and authenticated roles.
+async function sbLegalFetch(env, path, opts) {
+  opts = opts || {};
+  if (!env.SUPABASE_URL) throw new Error('Supabase is not configured');
+  var key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
+  if (!key) throw new Error('Supabase write key is not configured');
+  var headers = Object.assign({}, opts.headers || {});
+  headers['apikey'] = env.SUPABASE_ANON_KEY || key;
+  headers['Authorization'] = 'Bearer ' + key;
+  if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  var fetchOpts = { method: opts.method || 'GET', headers: headers };
+  if (opts.body) fetchOpts.body = opts.body;
+  return await fetchWithTimeout(env.SUPABASE_URL + path, fetchOpts, 10000);
 }
 
 // Supabase/PostgREST answers 201/204 with an empty body for writes, so
@@ -4412,6 +4430,9 @@ export default {
         physics: true,
         medical: 'triage_only',
         conversation_sync: true,
+        legal_acceptance: true,
+        terms_version: LEGAL_TERMS_VERSION,
+        privacy_version: LEGAL_PRIVACY_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         capabilities_route: true,
         self_knowledge: true
@@ -4658,6 +4679,62 @@ export default {
         no_specialized_biology_models: true,
         disclaimer: 'Model-proposed sequence and topology only. The 3D view is a schematic built from that topology, not a predicted atomic structure. No ESMFold, docking, ipSAE, pLDDT, binding measurement, or wet-lab validation is implied.'
       });
+    }
+
+    if (new URL(request.url).pathname === '/legal/version' && request.method === 'GET') {
+      return json({
+        terms_version: LEGAL_TERMS_VERSION,
+        privacy_version: LEGAL_PRIVACY_VERSION,
+        effective_date: '2026-12-06'
+      });
+    }
+
+    if (new URL(request.url).pathname === '/legal/accept' && request.method === 'POST') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      let lbody;
+      try { lbody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const termsVersion = String(lbody.terms_version || '').trim().slice(0, 40);
+      const privacyVersion = String(lbody.privacy_version || '').trim().slice(0, 40);
+      if (termsVersion !== LEGAL_TERMS_VERSION || privacyVersion !== LEGAL_PRIVACY_VERSION) {
+        return json({
+          ok: false,
+          error: { message: 'terms version mismatch' },
+          terms_version: LEGAL_TERMS_VERSION,
+          privacy_version: LEGAL_PRIVACY_VERSION
+        }, 409);
+      }
+      const acceptance = {
+        user_id: authUser && authUser.id ? authUser.id : safeUserId(lbody.user_id),
+        terms_version: termsVersion,
+        privacy_version: privacyVersion,
+        accepted_at: new Date().toISOString(),
+        ip: ip && ip !== 'unknown' ? String(ip).slice(0, 64) : null,
+        user_agent: String(request.headers.get('User-Agent') || '').slice(0, 300),
+        source: String(lbody.source || 'web').slice(0, 40)
+      };
+      if (!env.SUPABASE_URL) {
+        return json({ ok: true, stored: false, reason: 'supabase_not_configured' });
+      }
+      try {
+        const res = await sbLegalFetch(env, '/rest/v1/voidai_legal_acceptances', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify(acceptance)
+        });
+        if (!res.ok) {
+          await res.text().catch(function () { return ''; });
+          return json({
+            ok: true,
+            stored: false,
+            reason: 'supabase_write_failed',
+            status: res.status
+          });
+        }
+        return json({ ok: true, stored: true });
+      } catch (e) {
+        return json({ ok: true, stored: false, reason: 'supabase_error' });
+      }
     }
 
     if (new URL(request.url).pathname === '/conversations/list' && request.method === 'POST') {
@@ -5008,10 +5085,11 @@ export default {
         modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
+        legal: { acceptance: true, terms_version: LEGAL_TERMS_VERSION, privacy_version: LEGAL_PRIVACY_VERSION },
         physics: { enabled: true, formulas: Object.keys(PHYSICS_FORMULAS).length, aliases: Object.keys(PHYSICS_ALIASES).length, disclosure: PHYSICS_DISCLOSURE },
         medical: { enabled: true, mode: 'triage_only', diagnosis: false, prescription: false, dosing: false, disclosure: MEDICAL_DISCLOSURE },
         tools: ['time', 'weather', 'wiki', 'convert', 'search', 'github', 'protein_fold', 'protein_design_cpu', 'protein_design_llm', 'image_generate', 'godcode_vortex', 'physics_solve', 'medical_triage'],
-        endpoints: ['/', '/health', '/diagnose', '/init-consciousness', '/source', '/capabilities', '/brain', '/vortex', '/image', '/vision', '/protein/status', '/protein/fold', '/protein/design', '/protein/design-llm', '/physics', '/medical/status', '/medical/triage'],
+        endpoints: ['/', '/health', '/diagnose', '/init-consciousness', '/source', '/capabilities', '/brain', '/vortex', '/image', '/vision', '/protein/status', '/protein/fold', '/protein/design', '/protein/design-llm', '/physics', '/medical/status', '/medical/triage', '/legal/version', '/legal/accept'],
         vortex: {
           module: 'phb-godcode-vortex',
           mode: 'symbolic',

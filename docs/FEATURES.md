@@ -11,6 +11,7 @@ with BOT mode enabled.
 | Feature | VOIDAI | VOIDAI BOT | Where |
 |---|---|---|---|
 | Chat and 11 PHB modes | Yes | Yes | Mobile, iOS, desktop, CLI |
+| Terms/privacy clickwrap | Yes | Yes | First-run modal, `LEGAL` toolbar, Worker `/legal/accept` evidence |
 | Live research with sources | Yes | Yes | `/research`, research mode |
 | Image generation | Yes | Yes | Image Maker, `/image` |
 | Image understanding | Yes | Yes | Gallery photo, `/vision` |

@@ -63,6 +63,9 @@ cloudflare-worker/worker.local.js
 xcuserdata/
 DerivedData/
 
+# Private platform and legal evidence
+legal-evidence/
+
 # Local secret stores and tool state
 .dev.vars
 .env.local

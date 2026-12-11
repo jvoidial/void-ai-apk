@@ -27,6 +27,7 @@ Last reviewed: 2026-12-06.
 | Chat | Prompts, replies, mode, optional user id | Cloudflare Worker, then a model provider | Memory is enabled only for signed-in users |
 | Local history | Conversations, settings, BOT OPS state | Browser `localStorage` or app storage | Cleared by the user; not sent unless the user sends it |
 | Account | GitHub identity, email or JWT `sub` | Supabase Auth | OAuth scopes should stay minimal |
+| Legal acceptance | User or device id, terms and privacy versions, timestamp, IP, user agent | Supabase | Write-only evidence table; service-role Worker token; no public read policy |
 | Memory | Reflections, working memory, self-narrative, intent state, conversation archive | Supabase | Per-user rows; production needs RLS and a service-role Worker token |
 | Images | Prompt and generated image | Cloudflare Workers AI or Pollinations | Image prompts are user content |
 | Vision | Downscaled image plus prompt | Groq, OpenRouter, Gemini, or Workers AI | Raw image data is not added to chat history |
@@ -77,6 +78,14 @@ Last reviewed: 2026-12-06.
 - Do not train on OpenAI API outputs, closed-model outputs, or another person's
   private conversations.
 - Do not remove the Three.js, KaTeX, or other bundled MIT notices.
+- Hosted service terms are a contract, not a replacement for GPL or Apache
+  rights. Any proprietary weights or paid API need a separate written licence.
+- The VOIDAI names and logo are covered by [TRADEMARK.md](../TRADEMARK.md). Use
+  `™`, not `®`, until a registration is granted.
+- Platform appeals, automation labels, restrictions, and false statements go in
+  [EVIDENCE_LOG.md](EVIDENCE_LOG.md). Keep originals in the ignored
+  `legal-evidence/` directory. See
+  [UK_PLATFORM_ENFORCEMENT.md](UK_PLATFORM_ENFORCEMENT.md).
 
 ## Privacy baseline
 
@@ -103,6 +112,9 @@ controls, not a complete privacy programme.
   the EU options where required and record the transfer mechanism.
 - Children: VOIDAI is not directed to children. The operator must set an age
   gate at 13 or 16 as local law requires.
+- Terms evidence: use the first-run clickwrap and keep the server-side record
+  (user or device id, versions, timestamp, IP, user agent). A local
+  `localStorage` row alone is not server evidence.
 - Sale and advertising: VOIDAI does not sell personal data and has no ad SDK.
   OpenRouter's website may use advertising measurement; the app does not load
   it.
@@ -146,6 +158,9 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
   not GPT-6 Astra.
 - Label speculative, religious, and fictional content. Do not present it as
   verified fact.
+- Do not describe VOIDAI as AGI, a person, sentient, or conscious in public
+  materials unless there is defensible evidence. The code and docs describe a
+  symbolic control and visualisation architecture, not sentience.
 - Third-party platforms control their own moderation. The hosted terms include
   a platform-neutrality and non-retaliation clause, but it cannot bind a
   platform that has not accepted the terms, and it cannot override community
@@ -176,7 +191,9 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
 
 1. Enable Supabase RLS and set a service-role Worker token for production.
 2. Provide an account-deletion path that removes the auth user and all rows.
-3. Add a first-run consent and age gate if the deployment needs one.
+3. The shared UI now has a first-run terms and privacy clickwrap. Apply
+   `supabase/legal_acceptances.sql` and set `SUPABASE_SERVICE_ROLE_KEY` so
+   acceptances persist. Add an age gate if the deployment needs one.
 4. Set a retention policy for reflections, working memory, archives, and logs.
 5. Accept the OpenRouter DPA and confirm the plan and region.
 6. Accept the Supabase DPA and record the version and date.
@@ -197,6 +214,7 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
 
 ```bash
 python3 -m pytest -q
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/legal_acceptances.sql
 python3 scripts/check_secrets.py
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
 python3 scripts/verify_release_packages.py --version 1.8.51 --sdk-version 0.7.13 release-assets

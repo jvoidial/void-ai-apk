@@ -464,8 +464,11 @@ See [docs/PQC.md](docs/PQC.md).
 Provider terms, data flows, licence obligations, and the operator hardening
 checklist are in [docs/COMPLIANCE.md](docs/COMPLIANCE.md). A hosted deployment
 should publish [docs/PRIVACY.md](docs/PRIVACY.md) and
-[docs/TERMS.md](docs/TERMS.md). Report vulnerabilities through
-[SECURITY.md](SECURITY.md), not a public issue.
+[docs/TERMS.md](docs/TERMS.md). The shared UI shows a first-run terms and
+privacy clickwrap; the Worker records the user or device id, versions,
+timestamp, IP address, and user agent when the operator applies
+`supabase/legal_acceptances.sql` and sets `SUPABASE_SERVICE_ROLE_KEY`. Report
+vulnerabilities through [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Build and release
 
@@ -562,6 +565,9 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Provider terms, data flows, licences, and operator hardening checklist |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Privacy notice template for a hosted deployment |
 | [docs/TERMS.md](docs/TERMS.md) | Hosted service terms template |
+| [docs/EVIDENCE_LOG.md](docs/EVIDENCE_LOG.md) | Evidence template for platform appeals, labels, and restrictions |
+| [docs/UK_PLATFORM_ENFORCEMENT.md](docs/UK_PLATFORM_ENFORCEMENT.md) | UK platform appeal and enforcement checklist |
+| [TRADEMARK.md](TRADEMARK.md) | VOIDAI names, logo, registration notes, and brand-use rules |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting, scope, and safe harbour |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development, test, licence, and review rules |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant community standards |

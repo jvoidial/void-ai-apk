@@ -30,6 +30,17 @@
   account or bot, and state that platform automation labels still follow the
   platform's rules and appeal process. Released source and weights keep their
   open licences.
+- The shared UI adds a first-run terms and privacy clickwrap. The Worker
+  `/legal/accept` route records the user or device id, versions, server
+  timestamp, IP address, and user agent in `voidai_legal_acceptances`. Apply
+  `supabase/legal_acceptances.sql` and set `SUPABASE_SERVICE_ROLE_KEY` for
+  server-side evidence. A `LEGAL` toolbar button reopens the notice.
+- Added `docs/EVIDENCE_LOG.md` and `docs/UK_PLATFORM_ENFORCEMENT.md` for
+  platform appeals, automation labels, restrictions, and false statements.
+  Originals stay in the ignored `legal-evidence/` directory.
+- Added `TRADEMARK.md` for the VOIDAI names and logo, and a licence-layer table
+  in `LICENSING.md` that separates GPL source, combined binaries, Apache-2.0
+  Astra weights, hosted terms, and future proprietary weights or APIs.
 - Contact for privacy, security, conduct, and legal notices is
   `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,

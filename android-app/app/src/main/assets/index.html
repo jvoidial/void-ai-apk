@@ -1692,6 +1692,19 @@ window.voidaiToggleSidebar = function() {
       return;
     }
 
+    var legalCmd = command === 'legal' || command === 'terms' || command === 'privacy';
+    if (legalCmd) {
+      addMsg('user', shownText);
+      addMsg('assistant', 'Opening the terms and privacy notice. Acceptance is recorded by the Worker when the hosted service is configured.');
+      history.push({ role: 'user', content: historyText });
+      history.push({ role: 'assistant', content: 'Opening the terms and privacy notice.' });
+      saveMemory();
+      if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
+      if (typeof window.voidaiShowLegal === 'function') window.voidaiShowLegal();
+      status('ready');
+      return;
+    }
+
     var featuresCmd = command === 'features' || command === 'feature';
     if (featuresCmd) {
       addMsg('user', shownText);
@@ -1729,6 +1742,7 @@ window.voidaiToggleSidebar = function() {
         '- `/read` — read the last reply aloud',
         '- `/tools` or `/capabilities` — modes, routing, PHB, and abilities',
         '- `/features` — the synchronized VOIDAI and VOIDAI BOT feature list',
+        '- `/legal`, `/terms`, or `/privacy` — reopen the terms and privacy notice',
         '- `/scan` — aggregate atlas, Earth, temples, portals, longevity, and knowledge coverage',
         '- `/scan temples` or `/scan portals` — bounded temple and portal audits',
         '',
@@ -3044,6 +3058,204 @@ window.voidaiToggleSidebar = function() {
   } else {
     init();
   }
+})();
+</script>
+
+<script>
+(function() {
+  'use strict';
+
+  var TERMS_VERSION = '2026-12-06';
+  var PRIVACY_VERSION = '2026-12-06';
+  var STORE = 'voidai_legal_acceptance_v1';
+  var PENDING = 'voidai_legal_pending_v1';
+  var sessionAccepted = false;
+  var TERMS_URL = 'https://github.com/jvoidial/void-ai-apk/blob/main/docs/TERMS.md';
+  var PRIVACY_URL = 'https://github.com/jvoidial/void-ai-apk/blob/main/docs/PRIVACY.md';
+
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function currentUser() {
+    try {
+      var app = window.voidaiApp;
+      if (app && typeof app.currentUserId === 'function') {
+        return String(app.currentUserId() || 'anonymous');
+      }
+    } catch (e) {}
+    try {
+      return localStorage.getItem('voidai_user_id') || localStorage.getItem('voidai_device_id') || 'anonymous';
+    } catch (e) { return 'anonymous'; }
+  }
+
+  function accepted() {
+    if (sessionAccepted) return true;
+    var record = read(STORE);
+    return !!(record && record.terms_version === TERMS_VERSION &&
+      record.privacy_version === PRIVACY_VERSION && record.accepted_at);
+  }
+
+  function workerUrl(path) {
+    var app = window.voidaiApp || {};
+    var base = String(app.PROXY_URL || 'https://void-ai-proxy.jacoboliverrevellangel.workers.dev').replace(/\/+$/, '');
+    return base + path;
+  }
+
+  function workerHeaders() {
+    var app = window.voidaiApp || {};
+    if (typeof window.voidaiWorkerHeaders === 'function') return window.voidaiWorkerHeaders(app.VOIDAI_KEY);
+    return { 'Content-Type': 'application/json', 'X-VOID-KEY': app.VOIDAI_KEY || '' };
+  }
+
+  function postAcceptance(record) {
+    var body = {
+      user_id: record.user_id,
+      terms_version: record.terms_version,
+      privacy_version: record.privacy_version,
+      source: record.source || 'web'
+    };
+    return fetch(workerUrl('/legal/accept'), {
+      method: 'POST',
+      headers: workerHeaders(),
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      record.remote = !!data.stored;
+      record.remote_reason = data.reason || '';
+      record.remote_at = new Date().toISOString();
+      write(STORE, record);
+      write(PENDING, data.stored ? null : record);
+      return record;
+    }).catch(function (err) {
+      record.remote = false;
+      record.remote_reason = String((err && err.message) || err || 'network');
+      write(STORE, record);
+      write(PENDING, record);
+      return record;
+    });
+  }
+
+  function retryPending() {
+    var pending = read(PENDING);
+    if (pending) postAcceptance(pending);
+  }
+
+  function closeGate() {
+    var overlay = document.getElementById('voidai-legal-gate');
+    if (overlay) overlay.remove();
+  }
+
+  function gate(review) {
+    if (document.getElementById('voidai-legal-gate')) return;
+    var isReview = !!review && accepted();
+    var overlay = document.createElement('div');
+    overlay.id = 'voidai-legal-gate';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'voidai-legal-title');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,10,.94);color:#e8eefc;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
+    overlay.innerHTML = '<div style="width:min(680px,100%);max-height:92vh;overflow:auto;background:#0b1018;border:1px solid #2a3b55;border-radius:16px;padding:20px;box-shadow:0 20px 80px rgba(0,0,0,.6);">' +
+      '<div style="font-size:11px;letter-spacing:.16em;color:#7fd4ff;text-transform:uppercase;">VOIDAI · hosted service</div>' +
+      '<h2 id="voidai-legal-title" style="margin:8px 0 6px;font-size:24px;line-height:1.15;">Terms and privacy</h2>' +
+      '<p style="margin:0 0 12px;color:#aab8cf;font-size:14px;line-height:1.5;">You must accept the hosted terms and privacy notice before using chat, images, vision, protein tools, BOT OPS, or the bot. The server records the account or device id, versions, timestamp, IP address, and user agent.</p>' +
+      '<div style="max-height:38vh;overflow:auto;border:1px solid #23324a;border-radius:10px;padding:12px 14px;background:#080c12;color:#c9d6ea;font-size:13px;line-height:1.5;">' +
+        '<p><strong>What you are accepting.</strong> VOIDAI is software. Its PHB, symbolic, quantum, and consciousness layers are control and visualisation models, not sentience, feelings, physiology, or physical measurement. AI output can be wrong; verify important facts.</p>' +
+        '<p><strong>Your content.</strong> You keep ownership. You grant a limited licence to host, process, and display it only to run and secure the service and comply with law.</p>' +
+        '<p><strong>Acceptable use.</strong> Do not use the service for illegal, abusive, harassing, or harmful activity, to impersonate a person, or to falsely describe the operator as an automated account or bot.</p>' +
+        '<p><strong>Platforms.</strong> Social-media platforms and app stores control their own moderation. These terms bind only parties that accept them and do not override platform rules or law.</p>' +
+        '<p><strong>Privacy.</strong> Account, chat, memory, image, voice, and technical data are processed by Cloudflare, Supabase, model providers, search providers, and other services described in the privacy notice. Contact jacobgrainger@live.co.uk for privacy, security, conduct, or legal notices. Spam and harassment are deleted without response.</p>' +
+        '<p><strong>Open source.</strong> The source and released weights remain under their open licences. These hosted terms do not revoke GPL or Apache rights.</p>' +
+      '</div>' +
+      '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#dbe7f8;font-size:13px;line-height:1.45;">' +
+        '<input id="voidai-legal-check" type="checkbox" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto;" />' +
+        '<span>I am old enough to consent in my jurisdiction. I have read and accept the <a href="' + TERMS_URL + '" target="_blank" rel="noopener" style="color:#7fd4ff;">Terms</a> and <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener" style="color:#7fd4ff;">Privacy Notice</a>.</span>' +
+      '</label>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">' +
+        '<button id="voidai-legal-accept" type="button" disabled style="padding:11px 16px;border-radius:10px;border:1px solid #2f6f9f;background:#0f6f9f;color:#fff;font-weight:700;letter-spacing:.04em;opacity:.5;">' + (isReview ? 'CLOSE' : 'ACCEPT AND CONTINUE') + '</button>' +
+        '<button id="voidai-legal-decline" type="button" style="padding:11px 16px;border-radius:10px;border:1px solid #33445e;background:transparent;color:#c9d6ea;font-weight:700;letter-spacing:.04em;">DECLINE</button>' +
+        '<span id="voidai-legal-status" style="font-size:12px;color:#8fa2bd;"></span>' +
+      '</div>' +
+      '<p style="margin:12px 0 0;color:#6f8099;font-size:11px;line-height:1.4;">If you decline, the hosted service stays locked. You can still read the documents at the links above.</p>' +
+    '</div>';
+    document.body.appendChild(overlay);
+
+    var check = document.getElementById('voidai-legal-check');
+    var accept = document.getElementById('voidai-legal-accept');
+    var decline = document.getElementById('voidai-legal-decline');
+    var status = document.getElementById('voidai-legal-status');
+    if (isReview) {
+      check.checked = true;
+      accept.disabled = false;
+      accept.style.opacity = '1';
+    }
+    check.addEventListener('change', function () {
+      accept.disabled = !check.checked;
+      accept.style.opacity = check.checked ? '1' : '.5';
+    });
+    accept.addEventListener('click', function () {
+      if (isReview) { closeGate(); return; }
+      if (!check.checked) return;
+      var record = {
+        user_id: currentUser(),
+        terms_version: TERMS_VERSION,
+        privacy_version: PRIVACY_VERSION,
+        accepted_at: new Date().toISOString(),
+        user_agent: navigator.userAgent || '',
+        source: 'web'
+      };
+      sessionAccepted = true;
+      write(STORE, record);
+      write(PENDING, record);
+      if (status) status.textContent = 'Recording acceptance...';
+      closeGate();
+      postAcceptance(record);
+    });
+    decline.addEventListener('click', function () {
+      if (status) status.textContent = 'You must accept the terms to use the hosted service.';
+    });
+  }
+
+  function guardApp() {
+    var app = window.voidaiApp;
+    if (!app || app.__legalGuarded) return;
+    app.__legalGuarded = true;
+    var send = app.send;
+    var sendText = app.sendText;
+    if (typeof send === 'function') {
+      app.send = function () {
+        if (!accepted()) { gate(false); return; }
+        return send.apply(app, arguments);
+      };
+    }
+    if (typeof sendText === 'function') {
+      app.sendText = function () {
+        if (!accepted()) { gate(false); return; }
+        return sendText.apply(app, arguments);
+      };
+    }
+  }
+
+  function init() {
+    guardApp();
+    if (!accepted()) gate(false);
+    retryPending();
+  }
+
+  window.voidaiShowLegal = function () { gate(true); };
+  window.addEventListener('online', retryPending);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 
@@ -7256,7 +7468,8 @@ voidaiReassertSidebar();
       '<button type="button" data-va-tool="mic" aria-pressed="false" title="Toggle voice input">VOICE: OFF</button>' +
       '<button type="button" data-va-tool="read">READ</button>' +
       '<button type="button" data-va-tool="speak">SPEAK</button>' +
-      '<button type="button" data-va-tool="tools">TOOLS</button>';
+      '<button type="button" data-va-tool="tools">TOOLS</button>' +
+      '<button type="button" data-va-tool="legal" title="Terms, privacy, and acceptance evidence">LEGAL</button>';
     var dock = document.getElementById('dock');
     var appEl = document.getElementById('app');
     if (dock && dock.parentNode) dock.parentNode.insertBefore(tools, dock);
@@ -7326,7 +7539,7 @@ voidaiReassertSidebar();
           '</div>' +
           '<pre id="va-nora-summary"></pre>' +
         '</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Terms/privacy clickwrap with server-side acceptance evidence · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“hey Nora” / “talk to Nora” / “start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -7470,6 +7683,7 @@ voidaiReassertSidebar();
     if (name === 'speak') return toggleAutoSpeak();
     if (name === 'fullpower') return toggleFullPower();
     if (name === 'tools') return openCap();
+    if (name === 'legal') return (typeof window.voidaiShowLegal === 'function') ? window.voidaiShowLegal() : null;
   }
 
   function runAction(name) {
@@ -7501,6 +7715,7 @@ voidaiReassertSidebar();
     if (name === 'read') return readLast();
     if (name === 'speak') return toggleAutoSpeak();
     if (name === 'fullpower') return toggleFullPower();
+    if (name === 'legal') return (typeof window.voidaiShowLegal === 'function') ? window.voidaiShowLegal() : null;
     if (name === 'save-stt') return saveSttUrl();
     if (name === 'capabilities') { state.capsLoaded = false; return loadCapabilities(); }
     if (name === 'zero-point') return zeroPointAlign();

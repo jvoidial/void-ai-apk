@@ -4,6 +4,7 @@ from __future__ import annotations
 
 FEATURES = (
     ("Chat and 11 PHB modes", "fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim"),
+    ("Terms and privacy acceptance", "first-run clickwrap with server-side version, timestamp, IP, and user-agent evidence"),
     ("Live research", "research-mode turns with cited web sources"),
     ("Image generation", "Image Maker prompt, model, size, seed, preview, and download"),
     ("Image understanding", "gallery photo vision through the Worker fallback chain"),

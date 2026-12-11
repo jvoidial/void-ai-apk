@@ -4,8 +4,8 @@ This is a privacy notice template for a VOIDAI deployment. The operator must
 replace the placeholders, confirm the facts, and have counsel review it before
 publishing. It is not legal advice and does not create a certification.
 
-Effective date: [EFFECTIVE DATE]  
-Operator: [OPERATOR NAME]  
+Effective date: 2026-12-06
+Operator: [OPERATOR NAME]
 Contact: jacobgrainger@live.co.uk
 
 ## Scope
@@ -28,6 +28,9 @@ services you use with your own account.
   not store the audio.
 - Local data: conversations, settings, BOT OPS state, and local telemetry under
   the app data directory or browser `localStorage`.
+- Legal acceptance data: account or device id, accepted terms and privacy
+  versions, acceptance timestamp, IP address, and user agent. The hosted UI
+  records this when you accept the terms.
 - Technical data: request time, status, model or provider name, and bounded
   error text. Logs must not contain provider keys, gate keys, Supabase tokens,
   passwords, or full prompts.
@@ -53,6 +56,8 @@ Depending on the deployment, the operator relies on one or more of these:
 - Your consent for optional features such as voice, memory, or analytics.
 - Legitimate interests in security, abuse prevention, and service reliability.
 - Legal obligation.
+- Consent and contract evidence for the terms acceptance record. Keep the
+  record for as long as the account or the limitation period requires.
 
 The operator must document the basis it actually uses.
 
@@ -92,6 +97,8 @@ available when the account and plan support them.
 - Local history stays until you clear it or uninstall the app.
 - Supabase rows stay until you delete the conversation, the operator applies a
   retention policy, or you ask for deletion.
+- Legal acceptance rows stay for the account or limitation period because they
+  are evidence that the terms were accepted.
 - Provider logs follow each provider's retention policy.
 - Backups may keep deleted rows for a bounded period. The operator must document
   that period.
@@ -129,19 +136,21 @@ jacobgrainger@live.co.uk.
 
 VOIDAI uses HTTPS for remote services, keeps provider keys in Worker secrets,
 uses timing-safe gate checks, bounds input, redacts secrets from errors, and
-publishes SHA-256 sidecars and a signed release manifest. No system is perfectly
-secure. Report a vulnerability through [SECURITY.md](../SECURITY.md).
+publishes SHA-256 sidecars and a signed release manifest. Legal acceptance rows
+are write-only for clients and are read only through the service role. No system
+is perfectly secure. Report a vulnerability through [SECURITY.md](../SECURITY.md).
 
 ## Changes
 
 The operator may update this notice. Material changes should be announced in
 the app or repository before they take effect. The effective date at the top
-shows the current version.
+shows the current version. A material change may require a new clickwrap
+acceptance; the new record keeps the old versions and timestamps.
 
 ## Contact
 
-[OPERATOR NAME]  
-[POSTAL ADDRESS]  
+[OPERATOR NAME]
+[POSTAL ADDRESS]
 jacobgrainger@live.co.uk
 
 Spam and harassment will be deleted without response.

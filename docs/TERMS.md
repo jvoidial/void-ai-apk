@@ -5,15 +5,20 @@ must replace the placeholders and have counsel review it before publishing. It
 is not legal advice. The open-source licence in `LICENSE` governs the software;
 this page governs a hosted service if the operator chooses to offer one.
 
-Effective date: [EFFECTIVE DATE]  
-Operator: [OPERATOR NAME]  
+Effective date: 2026-12-06
+Operator: [OPERATOR NAME]
 Contact: jacobgrainger@live.co.uk
 
 ## 1. Agreement
 
-By using the hosted service, you agree to these terms and the privacy notice at
-[PRIVACY.md](PRIVACY.md). If you do not agree, do not use the service. If you use
-the service for an organisation, you confirm you may bind that organisation.
+By checking the acceptance box in the hosted app, you agree to these terms and
+the privacy notice at [PRIVACY.md](PRIVACY.md). If you do not agree, do not use
+the service. If you use the service for an organisation, you confirm you may bind
+that organisation.
+
+The acceptance record stores the account or device id, terms and privacy
+versions, server timestamp, IP address, and user agent. It is evidence of
+acceptance, not a substitute for a signed contract where one is required.
 
 ## 2. Eligibility
 
@@ -179,12 +184,13 @@ local consumer law gives you another forum.
 
 The operator may update these terms. Material changes should be announced in
 the app or repository before they take effect. Continued use after the effective
-date means you accept the updated terms.
+date means you accept the updated terms. A material change may show a new
+clickwrap; the acceptance record keeps the version and timestamp.
 
 ## 18. Contact
 
-[OPERATOR NAME]  
-[POSTAL ADDRESS]  
+[OPERATOR NAME]
+[POSTAL ADDRESS]
 jacobgrainger@live.co.uk
 
 Spam and harassment will be deleted without response.
