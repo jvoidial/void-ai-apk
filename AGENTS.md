@@ -832,12 +832,12 @@ does not prove persistence.
 - OpenRouter DPA controls: every OpenRouter request carries
   `provider: {data_collection: "deny", zdr: true}` unless the operator
   explicitly relaxes `OPENROUTER_DATA_COLLECTION` or `OPENROUTER_ZDR`. The
-  Worker defaults to `OPENROUTER_REGION=auto`, sends EU/EEA/UK/CH country
-  codes to `https://eu.openrouter.ai/api/v1`, and fails closed instead of
-  retrying the same prompt on the global endpoint. The Python SDK, backend,
-  and search helper default to `global`; set `OPENROUTER_REGION=eu` for an
-  EU-only deployment. Do not add OpenRouter web search, plugins, or server
-  tools; ZDR does not cover them. See `docs/OPENROUTER.md`.
+  Worker and Python default to `OPENROUTER_REGION=global`, which has no
+  country allowlist. `auto` is opt-in: it sends EU/EEA/UK/CH country codes to
+  `https://eu.openrouter.ai/api/v1` and fails closed instead of retrying the
+  same prompt on the global endpoint. Set `OPENROUTER_REGION=eu` for an EU-only
+  deployment. Do not add OpenRouter web search, plugins, or server tools; ZDR
+  does not cover them. See `docs/OPENROUTER.md`.
 - `localForecastResult()` is the deterministic prediction fallback, used when
   every provider fails in predict mode.
 - PHB smoke path: `voidai brain` and `voidai vortex --seed ...` read the live
@@ -867,6 +867,18 @@ does not prove persistence.
 - VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
   not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
   is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.
+- Hugging Face hosting is optional. `astra/MODEL_CARD.md` must keep its YAML
+  front matter (`license: apache-2.0`, `base_model: openai/gpt-oss-20b`,
+  `pipeline_tag: text-generation`) and is uploaded as the repository
+  `README.md`. Run `python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md`
+  before upload. Keep the base Apache 2.0 licence and NOTICE files with merged
+  weights, use a private repository unless the data is cleared, and never put
+  `HF_TOKEN` in the app, logs, or a public repo.
+- Do not claim Hugging Face is available in every country. Hugging Face hosting
+  follows its Terms of Service, Acceptable Use Policy, and applicable export
+  law; Inference Endpoints run only in selected North America and Europe
+  regions. The app itself has no country allowlist. See
+  `docs/HUGGING_FACE.md`.
 - VOIDAI GPT full model: `voidai-gpt/` has the decoder-only transformer
   (`model.py`), byte/GPT-2 tokenizer, `prepare.py`, `train.py`, `generate.py`,
   `eval.py`, and an OpenAI-compatible `serve.py`. Configs: tiny, small, base,

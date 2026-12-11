@@ -162,6 +162,10 @@ python3 scripts/hf_publish.py \
   --dry-run
 ```
 
+Keep the base licence and NOTICE files with the upload, and use the Astra model
+card when you publish a merged checkpoint. Hugging Face hosting follows its
+terms and regional availability; see [HUGGING_FACE.md](HUGGING_FACE.md).
+
 The from-scratch GPT is a custom PyTorch architecture. Hugging Face can store
 it, and a custom Docker Space can run `serve.py`, but TGI and vLLM cannot load
 it as a standard Transformers model. For a TGI/vLLM Inference Endpoint, use the

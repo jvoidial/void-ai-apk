@@ -51,6 +51,11 @@ Sideloadly, or your own certificate before a stock iPhone will install them.
 The default setup needs no separate application server. Cloud provider quotas
 and billing settings still apply.
 
+VOIDAI does not country-lock the app. The default OpenRouter endpoint is
+`global`, and the Worker adds no country allowlist. Optional Hugging Face-hosted
+weights follow Hugging Face's terms and regional availability; see
+[docs/HUGGING_FACE.md](docs/HUGGING_FACE.md).
+
 ## What you can do
 
 | Area | What you get |
@@ -442,11 +447,12 @@ keys, SSH/GPG/cloud/VOIDAI config paths, credential files, binaries, and
 oversized files.
 
 OpenRouter requests default to `data_collection: "deny"` and `zdr: true`.
-The Worker sends EU/EEA/UK/CH requests to the EU OpenRouter endpoint when
-`OPENROUTER_REGION=auto`, and does not retry those prompts on the global
-endpoint. The Python SDK defaults to the global endpoint; set
-`OPENROUTER_REGION=eu` for an EU-only deployment. The app does not use
-OpenRouter web search, plugins, or server tools. See
+The default `global` endpoint is available worldwide and the app adds no
+country allowlist. `OPENROUTER_REGION=auto` is opt-in and sends
+EU/EEA/UK/CH requests to the EU OpenRouter endpoint without retrying those
+prompts on the global endpoint. The Python SDK also defaults to the global
+endpoint; set `OPENROUTER_REGION=eu` for an EU-only deployment. The app does
+not use OpenRouter web search, plugins, or server tools. See
 [docs/OPENROUTER.md](docs/OPENROUTER.md) for the DPA checklist and the
 operator steps that remain outside the code.
 
@@ -531,6 +537,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/BOT.md](docs/BOT.md) | BOT commands, attachments, sessions, voice, and limits |
 | [docs/SDK.md](docs/SDK.md) | Python SDK, Worker protocol, and Supabase memory |
 | [docs/ASTRA.md](docs/ASTRA.md) | Astra CLI, SDK, API, and Hugging Face full-weight hosting |
+| [docs/HUGGING_FACE.md](docs/HUGGING_FACE.md) | Hugging Face model-card, licence, token, and availability checklist |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |

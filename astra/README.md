@@ -101,6 +101,11 @@ export VOIDAI_ASTRA_KEY="$HF_TOKEN"
 voidai astra doctor
 ```
 
+Upload `MODEL_CARD.md` as the repository `README.md` so Hugging Face reads the
+licence and base-model metadata. Hugging Face hosting is optional and subject
+to its terms and regional availability; the app itself has no country
+allowlist. See `docs/HUGGING_FACE.md`.
+
 The SDK detects Hugging Face and vLLM URLs and uses their OpenAI-compatible
 `/v1/chat/completions` route. See `docs/ASTRA.md` for the full path, CLI, SDK,
 and API examples.

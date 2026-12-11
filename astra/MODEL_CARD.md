@@ -1,4 +1,23 @@
+---
+license: apache-2.0
+base_model: openai/gpt-oss-20b
+library_name: transformers
+pipeline_tag: text-generation
+language:
+  - en
+tags:
+  - voidai
+  - astra
+  - conversational
+  - phb
+---
+
 # VOIDAI Astra — model card
+
+This file is the Hugging Face model card for a VOIDAI Astra repository. Upload
+it as `README.md` when you publish merged weights. Hugging Face hosting is
+optional; the app also works through the Cloudflare Worker and other
+OpenAI-compatible hosts.
 
 ## Model
 
@@ -51,6 +70,22 @@ gpt-oss-20b. It is intended to provide the VOIDAI/Alice voice, PHB boundary, and
 - Expand to 200-300 prompts covering identity, PHB boundary, 11 modes, refusal,
   tool use, and secret handling.
 - Human review is required before production.
+
+## Hugging Face hosting
+
+- Keep this model card as `README.md` in the model repository.
+- Keep the base model's Apache 2.0 licence and NOTICE files with the merged
+  weights.
+- VOIDAI does not gate this model. If you add gating, state why and what data
+  you collect.
+- Hugging Face hosting is optional and subject to Hugging Face's Terms of
+  Service, Acceptable Use Policy, and applicable law. Hugging Face may restrict
+  access in some countries; VOIDAI cannot promise that a Hugging Face endpoint
+  is reachable everywhere.
+- Inference Endpoints run in selected North America and Europe regions. Choose
+  a region that matches your users and data-residency policy.
+- Do not upload private conversations, personal data, or credentials.
+- Do not use OpenAI API outputs or other closed-model outputs as training data.
 
 ## Limitations
 

@@ -119,6 +119,12 @@ class OpenRouterSourceTests(unittest.TestCase):
         ):
             self.assertIn(marker, worker)
 
+    def test_worker_defaults_to_global_for_worldwide_availability(self):
+        worker = (ROOT / "cloudflare-worker" / "worker.js").read_text(encoding="utf-8")
+        self.assertIn("(env && env.OPENROUTER_REGION) || 'global'", worker)
+        self.assertNotIn("(env && env.OPENROUTER_REGION) || 'auto'", worker)
+        self.assertIn("if (configured !== 'auto') return 'global';", worker)
+
     def test_backend_has_regional_endpoint_and_policy(self):
         engine = (ROOT / "voidai-backend" / "engine.py").read_text(encoding="utf-8")
         for marker in (

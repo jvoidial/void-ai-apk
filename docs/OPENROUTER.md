@@ -35,10 +35,13 @@ Every OpenRouter request includes:
   non-transiently or may train on them.
 - `zdr: true` routes only to Zero Data Retention endpoints, subject to the
   account's Safety Retention setting.
-- The Worker sends EU/EEA/UK/CH requests to `https://eu.openrouter.ai/api/v1`
-  when `OPENROUTER_REGION` is `auto` (the default). Other requests use the
-  global endpoint. Set `OPENROUTER_REGION=eu`, `us`, or `global` to force one
-  region.
+- The default is `global`, which uses `https://openrouter.ai/api/v1` and is
+  available worldwide, subject to OpenRouter's own availability. The app does
+  not add a country allowlist or geoblock.
+- `OPENROUTER_REGION=auto` is an opt-in EU routing aid. It sends
+  EU/EEA/UK/CH requests to `https://eu.openrouter.ai/api/v1` and all other
+  requests to the global endpoint. Set `OPENROUTER_REGION=eu` or `us` to force
+  one regional endpoint.
 - If no EU endpoint can serve the model, the EU request fails. The Worker then
   uses the remaining providers; it does not retry the same prompt on the global
   OpenRouter endpoint.
@@ -47,18 +50,30 @@ Environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `OPENROUTER_REGION` | `global` for Python; `auto` for the Worker | `global`, `eu`, `us`, or `auto` |
+| `OPENROUTER_REGION` | `global` | `global`, `eu`, `us`, or `auto` |
 | `OPENROUTER_ZDR` | `on` | Set `off` only for non-sensitive public workloads |
 | `OPENROUTER_DATA_COLLECTION` | `deny` | Set `allow` only for non-sensitive public workloads |
 | `OPENROUTER_EU_BASE_URL` | `https://eu.openrouter.ai/api/v1` | Override the EU endpoint |
 | `OPENROUTER_US_BASE_URL` | `https://us.openrouter.ai/api/v1` | Override the US endpoint |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Override the global endpoint |
 
-The Python SDK has no request country, so it defaults to `global`. Set
-`OPENROUTER_REGION=eu` for an EU-only deployment. The Worker uses
-`request.cf.country` for `auto`. In-region routing covers API payloads;
-OpenRouter account, billing, and operational records may still be processed in
-the US.
+The Python SDK and Worker both default to `global`, so the service stays
+available to users in every country. Set `OPENROUTER_REGION=auto` on the Worker
+to use `request.cf.country` for EU routing, or `eu` for an EU-only deployment.
+In-region routing covers API payloads; OpenRouter account, billing, and
+operational records may still be processed in the US.
+
+## Global availability
+
+The default `global` endpoint has no VOIDAI country allowlist. The app does not
+geoblock users, and the Worker does not reject requests by country. The EU
+routing path is an opt-in feature for residency, not a worldwide restriction.
+
+If you serve a global audience and do not need EU residency, keep
+`OPENROUTER_REGION=global` (or unset it). If you enable `auto` or `eu`, EU
+requests require an OpenRouter Business or Enterprise plan with in-region
+routing. Without that plan, those requests fail closed instead of silently
+using the global endpoint.
 
 Scope limit: region routing applies only to OpenRouter. The Worker can still
 fall back to Groq, Gemini, Workers AI, or the local answer path, and those
@@ -75,11 +90,11 @@ EU-only.
 2. Confirm the plan. OpenRouter in-region routing is a Business/Enterprise
    feature; Business is self-serve. If the account does not have it, EU
    requests will fail closed.
-3. If you serve people in the EU, EEA, UK, or Switzerland, set
-   `OPENROUTER_REGION=eu` or leave the Worker on `auto`, and use an
-   EU-eligible model. Do not point those requests at the US endpoint. If you
-   need the DPA's EU-only processing addendum (Exhibit A), elect it in writing
-   with OpenRouter.
+3. If you need EU residency for people in the EU, EEA, UK, or Switzerland,
+   set `OPENROUTER_REGION=auto` on the Worker or `eu` for a forced EU-only
+   deployment, and use an EU-eligible model. Do not point those requests at the
+   US endpoint. If you need the DPA's EU-only processing addendum (Exhibit A),
+   elect it in writing with OpenRouter.
 4. Keep `OPENROUTER_ZDR=on` and `OPENROUTER_DATA_COLLECTION=deny` for any
    workload that may contain personal data. These defaults can reduce the
    number of available free models. The app then falls back to Groq, Gemini,

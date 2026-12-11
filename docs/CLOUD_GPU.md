@@ -66,6 +66,10 @@ export GPT_DATA=/data/gpt-corpus
 export ASTRA_DATA=/data/reviewed-conversations.jsonl
 ```
 
+`HF_TOKEN` is a write credential. Keep it out of logs, notebooks, app bundles,
+and public repositories. See [HUGGING_FACE.md](HUGGING_FACE.md) for the licence,
+model-card, and regional-availability checklist.
+
 ### 3. Run both full builds
 
 ```bash

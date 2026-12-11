@@ -43,8 +43,9 @@ const OPENROUTER_EU_COUNTRIES = new Set([
 ]);
 
 function openRouterRegion(env, request) {
-  const configured = String((env && env.OPENROUTER_REGION) || 'auto').trim().toLowerCase();
+  const configured = String((env && env.OPENROUTER_REGION) || 'global').trim().toLowerCase();
   if (configured === 'eu' || configured === 'us' || configured === 'global') return configured;
+  if (configured !== 'auto') return 'global';
   const country = String((request && request.cf && request.cf.country) || '').trim().toUpperCase();
   return OPENROUTER_EU_COUNTRIES.has(country) ? 'eu' : 'global';
 }

@@ -25,6 +25,15 @@ Full model assets, uploaded to Hugging Face:
 The GitHub release does not store multi-gigabyte weights. It stores the model
 notes and SHA-256 manifest. Hugging Face stores the weights.
 
+Hugging Face hosting is optional and subject to Hugging Face's
+[Terms of Service](https://huggingface.co/terms-of-service),
+[Acceptable Use Policy](https://huggingface.co/acceptable-use-policy), and
+applicable export law. Hugging Face may restrict access in some countries, and
+Inference Endpoints run only in selected North America and Europe regions. The
+app itself adds no country allowlist. See
+[HUGGING_FACE.md](HUGGING_FACE.md) for the upload, model-card, licence, and
+`HF_TOKEN` checklist.
+
 ## Prerequisites
 
 1. A self-hosted GitHub Actions runner with CUDA. Use the label `gpu`, or pass
@@ -143,6 +152,7 @@ python3 scripts/verify_pq_release.py \
   --require-all
 python3 scripts/verify_release_packages.py \
   --version 1.8.51 --sdk-version 0.7.13 release-assets
+python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
 ```
 
 The verifier checks APK signatures, IPA package identities, desktop archives,

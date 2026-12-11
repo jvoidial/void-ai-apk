@@ -54,7 +54,7 @@ different architecture; do not upload that checkpoint to TGI.
 A reviewed dataset is still required for a useful model. The repository seed
 data proves the pipeline; it is not a production training set.
 
-## Hugging Face hosting
+## Hugging Face hosting (optional)
 
 1. Merge the QLoRA adapter into a full model directory, then upload it to a
    private Hugging Face model repository.
@@ -62,11 +62,29 @@ data proves the pipeline; it is not a production training set.
 ```bash
 huggingface-cli login
 huggingface-cli upload YOUR_ORG/voidai-astra ./astra/out/voidai-astra-merged .
+huggingface-cli upload YOUR_ORG/voidai-astra astra/MODEL_CARD.md README.md
 ```
 
 2. Create a Hugging Face Inference Endpoint for that repository. Choose a GPU
    that fits the model, and use a TGI or vLLM container with an
    OpenAI-compatible `/v1/chat/completions` route.
+
+### Hugging Face availability and compliance
+
+Hugging Face is optional. The app has no country allowlist and the default
+OpenRouter endpoint is global, but Hugging Face hosting is governed by
+Hugging Face's [Terms of Service](https://huggingface.co/terms-of-service),
+[Acceptable Use Policy](https://huggingface.co/acceptable-use-policy), and
+applicable export law. Hugging Face may restrict access in some countries, and
+Inference Endpoints currently run only in selected North America and Europe
+regions. Do not claim that a Hugging Face-hosted model is available in every
+country.
+
+Keep the base Apache 2.0 licence and NOTICE files with the merged weights. Use
+a private repository unless the data is cleared for public release. Never put
+`HF_TOKEN` or conversation exports in the app, logs, or model repository. See
+[HUGGING_FACE.md](HUGGING_FACE.md) for the full checklist and model-card
+verifier.
 
 3. Point VOIDAI at the endpoint.
 

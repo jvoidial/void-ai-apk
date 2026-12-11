@@ -342,6 +342,11 @@ def main(argv: list[str] | None = None) -> int:
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
+    # Hugging Face reads README.md as the model card. Keep the source card and
+    # the staged copy in sync so an upload does not lose the licence metadata.
+    model_card = out_dir / "README.md"
+    shutil.copy2(ROOT / "astra" / "MODEL_CARD.md", model_card)
+
     report = [
         "# VOIDAI Astra build",
         "",
@@ -359,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "BUILD.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     print(f"\nwrote {manifest_path}")
     print(f"wrote {out_dir / 'BUILD.md'}")
+    print(f"wrote {model_card}")
     return 0
 
 

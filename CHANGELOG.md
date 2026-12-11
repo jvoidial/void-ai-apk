@@ -6,13 +6,19 @@
   the Worker, Python SDK, backend, and search helper. The defaults can be
   relaxed only with `OPENROUTER_DATA_COLLECTION=allow` or
   `OPENROUTER_ZDR=off`.
-- Adds `OPENROUTER_REGION=global|eu|us|auto`. The Worker defaults to `auto`,
-  sends EU/EEA/UK/CH country codes to the EU endpoint, and fails closed instead
-  of retrying those prompts on the global endpoint. Python surfaces default to
-  `global`; set `OPENROUTER_REGION=eu` for an EU-only deployment.
+- Adds `OPENROUTER_REGION=global|eu|us|auto`. Global is the default and is
+  available worldwide, subject to OpenRouter's own availability. `auto` is
+  opt-in: the Worker sends EU/EEA/UK/CH country codes to the EU endpoint and
+  fails closed instead of retrying those prompts on the global endpoint. Python
+  surfaces also default to `global`; set `OPENROUTER_REGION=eu` for an EU-only
+  deployment.
 - Documents the operator steps that remain outside the code, including DPA
   acceptance, in-region plan eligibility, and sensitive-data handling, in
   `docs/OPENROUTER.md`.
+- Adds `docs/HUGGING_FACE.md` and `scripts/check_hf_model_card.py`. The Astra
+  model card now carries Hugging Face YAML metadata, is staged as `README.md`
+  by the full build, and states the Hugging Face terms, licence, token, and
+  regional-availability limits.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
   Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
   packaging.

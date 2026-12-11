@@ -33,6 +33,20 @@ extras. The desktop archive includes Tk, pystray, Pillow, pynput, python-xlib (L
 PyObjC (macOS), and the PyInstaller bootloader; their notices are reproduced in
 the archive.
 
+## Model assets
+
+These weights are not bundled in the Android APK, iOS IPA, or desktop archive.
+They are built or downloaded separately.
+
+| Component | Used by | License | Upstream |
+|---|---|---|---|
+| OpenAI gpt-oss-20b | Astra base model | Apache-2.0 | https://huggingface.co/openai/gpt-oss-20b |
+| unsloth/gpt-oss-20b | Optional QLoRA training mirror | Apache-2.0 | https://huggingface.co/unsloth/gpt-oss-20b |
+
+Keep the base model licence and NOTICE files with any merged or redistributed
+weights. Do not upload private conversations or closed-model outputs to a
+model repository.
+
 ## Development tools
 
 These are not shipped in the Android APK or iOS IPA.
