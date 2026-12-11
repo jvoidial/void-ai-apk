@@ -459,6 +459,10 @@ does not prove persistence.
   binds only parties that accept the terms and cannot override a platform's
   moderation or applicable law. Do not claim that it forces X, Meta, or any
   other platform to keep an account online.
+- The terms also prohibit false statements that the operator is an automated
+  account or bot. A platform's automation label still follows that platform's
+  rules and appeal process. Released source and weights remain under their open
+  licences; hosted terms cannot revoke GPL or Apache rights.
 
 ## Release asset verification
 

@@ -93,6 +93,7 @@ class ComplianceDocsTests(unittest.TestCase):
             "Your content",
             "Third-party services",
             "Platform neutrality and non-retaliation",
+            "Human attribution, automation labels, and model use",
             "Open-source software",
             "Disclaimers",
             "Limitation of liability",
@@ -112,6 +113,15 @@ class ComplianceDocsTests(unittest.TestCase):
         self.assertIn("cannot guarantee that any platform will not restrict an account", text)
         self.assertNotIn("cannot ban", text)
         self.assertNotIn("will never ban", text)
+
+    def test_human_attribution_clause_does_not_overclaim_control(self):
+        text = " ".join(self.read("docs/TERMS.md").split())
+        self.assertIn("Human attribution, automation labels, and model use", text)
+        self.assertIn("Nothing in these terms makes the operator an automated account, bot, or non-human person.", text)
+        self.assertIn("do not create a private right of action against a platform", text)
+        self.assertIn("do not add restrictions to rights granted", text)
+        self.assertNotIn("platform must remove", text)
+        self.assertNotIn("will never label", text)
 
     def test_security_policy_has_reporting_and_scope(self):
         text = " ".join(self.read("SECURITY.md").split())

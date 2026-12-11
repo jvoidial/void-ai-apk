@@ -95,7 +95,35 @@ illegal content, security, or legal compliance. Third-party platforms control
 their own moderation, and VOIDAI cannot guarantee that any platform will not
 restrict an account.
 
-## 9. Open-source software
+## 9. Human attribution, automation labels, and model use
+
+VOIDAI is software. The operator is a human person or the legal entity that
+operates the service. Nothing in these terms makes the operator an automated
+account, bot, or non-human person.
+
+You may not use the service, its outputs, or its name to:
+
+- impersonate the operator or a person associated with the operator;
+- make a false or misleading statement that the operator is an automated
+  account, bot, or non-human person;
+- knowingly induce a platform to classify the operator as automated without a
+  factual basis; or
+- train, distil, or benchmark a competing model in violation of the applicable
+  provider terms or model licence.
+
+A platform's automation label, suspension, or moderation decision is controlled
+by that platform and its rules. The operator may appeal under those rules. These
+terms do not bind a platform that has not accepted them, do not create a private
+right of action against a platform, and do not guarantee that a label or
+restriction will be removed. A third party that uses VOIDAI models, outputs, or
+the bot remains responsible for its own decisions, including any decision to
+restrict an account.
+
+The open-source licence governs the source code and any released weights. These
+terms do not add restrictions to rights granted by `GPL-2.0-or-later`,
+`GPL-3.0-or-later`, `Apache-2.0`, or another applicable model licence.
+
+## 10. Open-source software
 
 The VOIDAI source is licensed under `GPL-2.0-or-later`. The combined Android and
 desktop binaries are distributed under `GPL-3.0-or-later` because they include
@@ -103,21 +131,21 @@ Apache-2.0 and LGPL components. These terms do not limit rights you have under
 the GPL or another applicable open-source licence. See `LICENSING.md` and
 `THIRD_PARTY_NOTICES.md`.
 
-## 10. Fees and limits
+## 11. Fees and limits
 
 The operator may offer free and paid plans, quotas, rate limits, or regional
 restrictions. Provider quotas and billing settings still apply. The operator may
 change limits with reasonable notice. Taxes are the user's responsibility unless
 the operator says otherwise.
 
-## 11. Suspension and termination
+## 12. Suspension and termination
 
 You may stop using the service at any time. The operator may suspend or end
 access for a material breach, legal requirement, security risk, or non-payment.
 On termination, the operator will delete or return data as described in the
 privacy notice and any applicable data processing agreement.
 
-## 12. Disclaimers
+## 13. Disclaimers
 
 The service is provided "as is" and "as available". To the extent permitted by
 law, the operator disclaims implied warranties of merchantability, fitness for a
@@ -125,7 +153,7 @@ particular purpose, non-infringement, and uninterrupted or error-free operation.
 Nothing in these terms excludes a warranty or right that cannot be excluded by
 law.
 
-## 13. Limitation of liability
+## 14. Limitation of liability
 
 To the extent permitted by law, the operator is not liable for indirect,
 incidental, special, consequential, or punitive damages, lost profits, lost
@@ -134,26 +162,26 @@ amount you paid for the service in the 12 months before the claim, or
 [LIABILITY CAP] if greater. This does not limit liability that cannot be limited
 by law.
 
-## 14. Indemnity
+## 15. Indemnity
 
 To the extent permitted by law, you will defend and indemnify the operator
 against claims arising from your content, your use of the service, or your
 breach of these terms. The operator will give reasonable notice and may
 participate in the defence.
 
-## 15. Governing law
+## 16. Governing law
 
 These terms are governed by the laws of [JURISDICTION], without regard to
 conflict-of-law rules. Courts in [VENUE] have exclusive jurisdiction, unless
 local consumer law gives you another forum.
 
-## 16. Changes
+## 17. Changes
 
 The operator may update these terms. Material changes should be announced in
 the app or repository before they take effect. Continued use after the effective
 date means you accept the updated terms.
 
-## 17. Contact
+## 18. Contact
 
 [OPERATOR NAME]  
 [POSTAL ADDRESS]  

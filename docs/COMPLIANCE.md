@@ -150,6 +150,14 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
   a platform-neutrality and non-retaliation clause, but it cannot bind a
   platform that has not accepted the terms, and it cannot override community
   standards, moderation decisions, or applicable law.
+- The terms prohibit false statements that the operator is an automated account
+  or bot. A platform's own automation label is still governed by that platform's
+  rules and appeal process. Depending on jurisdiction, a false and damaging
+  label may also support a separate defamation, unfair-competition, or consumer
+  claim; this page is not legal advice.
+- Released source and weights remain under their open licences. Hosted terms
+  cannot revoke rights granted by `GPL-2.0-or-later`, `GPL-3.0-or-later`,
+  `Apache-2.0`, or another model licence.
 
 ## Distribution and export
 

@@ -26,6 +26,10 @@
 - The hosted terms add a platform-neutrality and non-retaliation clause. It
   applies only to parties that accept the terms and does not override a
   platform's moderation or applicable law.
+- The terms also prohibit false statements that the operator is an automated
+  account or bot, and state that platform automation labels still follow the
+  platform's rules and appeal process. Released source and weights keep their
+  open licences.
 - Contact for privacy, security, conduct, and legal notices is
   `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
