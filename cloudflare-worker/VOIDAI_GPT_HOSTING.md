@@ -74,7 +74,7 @@ Secrets on the `voidai-gpt` Worker:
 
 The main Worker also exposes `POST /voidai-gpt` with the same request and
 response shape. That route is backed by Groq/OpenRouter/Workers AI and is
-deployed as Worker **3.8.36**.
+deployed as Worker **3.8.37**.
 
 ## 2. Host your own checkpoint (custom weights)
 

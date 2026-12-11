@@ -829,6 +829,15 @@ does not prove persistence.
   github/predict/protein/builder; `consensusReply()` uses it when both Groq
   consensus slots fail. Do not re-add `llama-3.3-70b-versatile` or
   `qwen/qwen3-32b`; the current Groq key has no access to them.
+- OpenRouter DPA controls: every OpenRouter request carries
+  `provider: {data_collection: "deny", zdr: true}` unless the operator
+  explicitly relaxes `OPENROUTER_DATA_COLLECTION` or `OPENROUTER_ZDR`. The
+  Worker defaults to `OPENROUTER_REGION=auto`, sends EU/EEA/UK/CH country
+  codes to `https://eu.openrouter.ai/api/v1`, and fails closed instead of
+  retrying the same prompt on the global endpoint. The Python SDK, backend,
+  and search helper default to `global`; set `OPENROUTER_REGION=eu` for an
+  EU-only deployment. Do not add OpenRouter web search, plugins, or server
+  tools; ZDR does not cover them. See `docs/OPENROUTER.md`.
 - `localForecastResult()` is the deterministic prediction fallback, used when
   every provider fails in predict mode.
 - PHB smoke path: `voidai brain` and `voidai vortex --seed ...` read the live
@@ -839,9 +848,10 @@ does not prove persistence.
   `buildSystemPrompt`, client `SYSTEM_PROMPT`, `botSystem`, and Python
   `phb.system_prompt`. `vortexPromptBlock()` is wired into the Worker prompt for
   Vortex/Vitruvian/Godcode/Codex turns. Worker 3.8.35 carries this uplink, the lean quota path, the local fallback, and CORS-safe health.
-  Worker 3.8.36 adds geometry-aware state detection and deterministic
-  `voidai-state` responses on `/voidai-gpt`; hosted `voidai-gpt-worker.js` 1.2.0
-  does the same.
+  Worker 3.8.37 adds the OpenRouter residency, ZDR, and data-collection
+  controls. Worker 3.8.36 added geometry-aware state detection and
+  deterministic `voidai-state` responses on `/voidai-gpt`; hosted
+  `voidai-gpt-worker.js` 1.2.0 does the same.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on

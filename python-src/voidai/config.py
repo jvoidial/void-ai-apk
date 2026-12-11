@@ -10,12 +10,16 @@ import hashlib
 import json
 import os
 import re
+import urllib.parse
 from pathlib import Path
 
 APP_NAME = "voidai"
 DEFAULT_MODEL = "gpt-4o-mini"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+OPENROUTER_EU_BASE_URL = "https://eu.openrouter.ai/api/v1"
+OPENROUTER_US_BASE_URL = "https://us.openrouter.ai/api/v1"
+OPENROUTER_HOSTS = ("openrouter.ai", "eu.openrouter.ai", "us.openrouter.ai")
 DEFAULT_ASTRA_URL = "https://voidai-gpt.jacoboliverrevellangel.workers.dev"
 DEFAULT_ASTRA_MODEL = "voidai-gpt"
 
@@ -269,17 +273,53 @@ def api_key() -> str:
     )
 
 
+def openrouter_region() -> str:
+    """Return the configured OpenRouter residency: global, eu, or us."""
+    raw = (os.environ.get("OPENROUTER_REGION") or "global").strip().lower()
+    return raw if raw in ("global", "eu", "us") else "global"
+
+
+def openrouter_base_url() -> str:
+    """Resolve the OpenRouter base URL for the configured residency."""
+    region = openrouter_region()
+    if region == "eu":
+        return (os.environ.get("OPENROUTER_EU_BASE_URL") or OPENROUTER_EU_BASE_URL).rstrip("/")
+    if region == "us":
+        return (os.environ.get("OPENROUTER_US_BASE_URL") or OPENROUTER_US_BASE_URL).rstrip("/")
+    return (os.environ.get("OPENROUTER_BASE_URL") or OPENROUTER_BASE_URL).rstrip("/")
+
+
+def is_openrouter_url(value) -> bool:
+    host = (urllib.parse.urlparse(str(value or "")).hostname or "").lower()
+    return host in OPENROUTER_HOSTS
+
+
+def openrouter_provider_policy() -> dict:
+    """Return the per-request OpenRouter data policy.
+
+    ZDR and data-collection denial are the defaults. Set
+    ``OPENROUTER_DATA_COLLECTION=allow`` or ``OPENROUTER_ZDR=off`` only when the
+    workload is known not to contain personal or sensitive data.
+    """
+    data = (os.environ.get("OPENROUTER_DATA_COLLECTION") or "deny").strip().lower()
+    policy = {"data_collection": "allow" if data == "allow" else "deny"}
+    zdr = (os.environ.get("OPENROUTER_ZDR") or "on").strip().lower()
+    if zdr not in ("off", "false", "0", "no"):
+        policy["zdr"] = True
+    return policy
+
+
 def base_url() -> str:
     explicit = _env("OPENAI_BASE_URL", "VOIDAI_BASE_URL")
     if explicit:
         return explicit.rstrip("/")
     if os.environ.get("OPENROUTER_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
-        return OPENROUTER_BASE_URL
+        return openrouter_base_url()
     return DEFAULT_BASE_URL
 
 
 def model() -> str:
-    default = "openai/gpt-4o-mini" if base_url() == OPENROUTER_BASE_URL else DEFAULT_MODEL
+    default = "openai/gpt-4o-mini" if is_openrouter_url(base_url()) else DEFAULT_MODEL
     return config_value("model", "OPENAI_MODEL", "VOIDAI_MODEL", "OPENROUTER_MODEL", default=default)
 
 

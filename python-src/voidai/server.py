@@ -47,6 +47,7 @@ TOOL_TIMEOUT = 60
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 ALLOWED_LLM_HOSTS = {
     "api.openai.com", "api.groq.com", "openrouter.ai",
+    "eu.openrouter.ai", "us.openrouter.ai",
     "generativelanguage.googleapis.com", "api.deepseek.com",
 }
 

@@ -62,9 +62,12 @@ class ChatResource(_Resource):
             raise ValueError("messages must be a non-empty list")
         if model is not None and not isinstance(model, str):
             raise ValueError("model must be a string")
+        provider = None
+        if self._client.protocol != "worker" and config.is_openrouter_url(self._client.base_url):
+            provider = config.openrouter_provider_policy()
         payload = _chat_payload(
             model or self._client.model, fit_messages(messages), max_tokens, temperature,
-            reasoning=self._client.protocol != "worker",
+            reasoning=self._client.protocol != "worker", provider=provider,
         )
         # `mode` and `user_id` are VOIDAI Worker extensions; strict
         # OpenAI-compatible providers reject unknown fields.

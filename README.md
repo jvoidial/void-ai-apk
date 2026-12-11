@@ -441,6 +441,15 @@ The BOT CLI accepts only safe attachments. It refuses `.env` files, private
 keys, SSH/GPG/cloud/VOIDAI config paths, credential files, binaries, and
 oversized files.
 
+OpenRouter requests default to `data_collection: "deny"` and `zdr: true`.
+The Worker sends EU/EEA/UK/CH requests to the EU OpenRouter endpoint when
+`OPENROUTER_REGION=auto`, and does not retry those prompts on the global
+endpoint. The Python SDK defaults to the global endpoint; set
+`OPENROUTER_REGION=eu` for an EU-only deployment. The app does not use
+OpenRouter web search, plugins, or server tools. See
+[docs/OPENROUTER.md](docs/OPENROUTER.md) for the DPA checklist and the
+operator steps that remain outside the code.
+
 Hybrid X25519MLKEM768 TLS is verified by `scripts/check_tls_pq.py`. Optional
 ML-DSA-65 release-manifest signatures and ML-KEM-768 encapsulation are available
 with the `pqc` extra. Android APK and iOS IPA signing remain platform-classical.

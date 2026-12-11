@@ -102,6 +102,31 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
 
 
+def _openrouter_endpoint():
+    region = (os.environ.get("OPENROUTER_REGION") or "global").strip().lower()
+    if region == "eu":
+        base = os.environ.get("OPENROUTER_EU_BASE_URL") or "https://eu.openrouter.ai/api/v1"
+    elif region == "us":
+        base = os.environ.get("OPENROUTER_US_BASE_URL") or "https://us.openrouter.ai/api/v1"
+    else:
+        base = os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1"
+    return base.rstrip("/") + "/chat/completions"
+
+
+def _is_openrouter_endpoint(endpoint):
+    host = urllib.parse.urlparse(str(endpoint or "")).hostname or ""
+    return host in ("openrouter.ai", "eu.openrouter.ai", "us.openrouter.ai")
+
+
+def _openrouter_provider_policy():
+    data = (os.environ.get("OPENROUTER_DATA_COLLECTION") or "deny").strip().lower()
+    policy = {"data_collection": "allow" if data == "allow" else "deny"}
+    zdr = (os.environ.get("OPENROUTER_ZDR") or "on").strip().lower()
+    if zdr not in ("off", "false", "0", "no"):
+        policy["zdr"] = True
+    return policy
+
+
 def api_config():
     explicit_endpoint = _endpoint(os.environ.get("VOIDAI_BASE_URL") or os.environ.get("DEEPSEEK_ENDPOINT"))
     explicit_model = os.environ.get("VOIDAI_MODEL") or os.environ.get("DEEPSEEK_MODEL")
@@ -120,12 +145,12 @@ def api_config():
         model = explicit_model or "gpt-4o-mini"
     elif os.environ.get("OPENROUTER_API_KEY"):
         key = os.environ["OPENROUTER_API_KEY"]
-        endpoint = explicit_endpoint or "https://openrouter.ai/api/v1/chat/completions"
+        endpoint = explicit_endpoint or _openrouter_endpoint()
         model = explicit_model or "openai/gpt-4o-mini"
     else:
         key, endpoint, model = "", explicit_endpoint or DEFAULT_ENDPOINT, explicit_model or DEFAULT_MODEL
 
-    if not explicit_model and "openrouter.ai" in endpoint:
+    if not explicit_model and _is_openrouter_endpoint(endpoint):
         model = "openai/gpt-4o-mini"
     return key.strip(), endpoint, model
 
@@ -276,6 +301,8 @@ def call_model(messages: List[Dict[str, str]], user_id: str) -> str:
         "temperature": 0.7,
         "max_tokens": 4096,
     }
+    if _is_openrouter_endpoint(endpoint):
+        payload["provider"] = _openrouter_provider_policy()
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = "Bearer " + key

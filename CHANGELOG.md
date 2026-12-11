@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — OpenRouter DPA and residency controls
+
+- Adds `data_collection: "deny"` and `zdr: true` to every OpenRouter request in
+  the Worker, Python SDK, backend, and search helper. The defaults can be
+  relaxed only with `OPENROUTER_DATA_COLLECTION=allow` or
+  `OPENROUTER_ZDR=off`.
+- Adds `OPENROUTER_REGION=global|eu|us|auto`. The Worker defaults to `auto`,
+  sends EU/EEA/UK/CH country codes to the EU endpoint, and fails closed instead
+  of retrying those prompts on the global endpoint. Python surfaces default to
+  `global`; set `OPENROUTER_REGION=eu` for an EU-only deployment.
+- Documents the operator steps that remain outside the code, including DPA
+  acceptance, in-region plan eligibility, and sensitive-data handling, in
+  `docs/OPENROUTER.md`.
+- Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
+  Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
+  packaging.
+
+---
+
 ## v1.8.51 — VOIDASI LOGIC and the paper Trading Desk
 
 Published: 2026-12-06

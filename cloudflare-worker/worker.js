@@ -32,6 +32,42 @@ const RETRYABLE_PROVIDER_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 52
 const RATE_WINDOW = 60000;
 const RATE_MAX = 40;
 
+const OPENROUTER_GLOBAL_BASE_URL = 'https://openrouter.ai/api/v1';
+const OPENROUTER_EU_BASE_URL = 'https://eu.openrouter.ai/api/v1';
+const OPENROUTER_US_BASE_URL = 'https://us.openrouter.ai/api/v1';
+// EU/EEA plus the UK and Switzerland, which OpenRouter treats as EU-region
+// while their adequacy decisions remain in force.
+const OPENROUTER_EU_COUNTRIES = new Set([
+  'AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT',
+  'LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'
+]);
+
+function openRouterRegion(env, request) {
+  const configured = String((env && env.OPENROUTER_REGION) || 'auto').trim().toLowerCase();
+  if (configured === 'eu' || configured === 'us' || configured === 'global') return configured;
+  const country = String((request && request.cf && request.cf.country) || '').trim().toUpperCase();
+  return OPENROUTER_EU_COUNTRIES.has(country) ? 'eu' : 'global';
+}
+
+function openRouterBaseUrl(env, request) {
+  const region = openRouterRegion(env, request);
+  if (region === 'eu') {
+    return String((env && env.OPENROUTER_EU_BASE_URL) || OPENROUTER_EU_BASE_URL).replace(/\/+$/, '');
+  }
+  if (region === 'us') {
+    return String((env && env.OPENROUTER_US_BASE_URL) || OPENROUTER_US_BASE_URL).replace(/\/+$/, '');
+  }
+  return String((env && env.OPENROUTER_BASE_URL) || OPENROUTER_GLOBAL_BASE_URL).replace(/\/+$/, '');
+}
+
+function openRouterProviderPolicy(env) {
+  const data = String((env && env.OPENROUTER_DATA_COLLECTION) || 'deny').trim().toLowerCase();
+  const policy = { data_collection: data === 'allow' ? 'allow' : 'deny' };
+  const zdr = String((env && env.OPENROUTER_ZDR) || 'on').trim().toLowerCase();
+  if (zdr !== 'off' && zdr !== 'false' && zdr !== '0' && zdr !== 'no') policy.zdr = true;
+  return policy;
+}
+
 const rateBuckets = new Map();
 let LEAN_MODE_UNTIL = 0;
 let MODEL_REGISTRY_CACHE = { at: 0, rows: [] };
@@ -64,7 +100,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.36';
+const WORKER_VERSION = '3.8.37';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
 const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
@@ -3409,8 +3445,10 @@ async function callGroqVision(visionBody, env) {
   return { ok: false, error: errors.join(' | ') };
 }
 
-async function callOpenRouterVision(visionBody, env) {
+async function callOpenRouterVision(visionBody, env, baseUrl) {
   if (!env.OPENROUTER_API_KEY) return { ok: false, error: 'no openrouter key' };
+  const base = String(baseUrl || env.OPENROUTER_BASE_URL || OPENROUTER_GLOBAL_BASE_URL).replace(/\/+$/, '');
+  const provider = openRouterProviderPolicy(env);
   const models = visionModelCandidates(env.VISION_FALLBACK_MODEL, [
     'google/gemini-3.5-flash',
     'openai/gpt-4o-mini',
@@ -3420,7 +3458,7 @@ async function callOpenRouterVision(visionBody, env) {
   const errors = [];
   for (const model of models) {
     try {
-      const r = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+      const r = await fetchWithTimeout(base + '/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -3428,7 +3466,7 @@ async function callOpenRouterVision(visionBody, env) {
           'HTTP-Referer': 'https://voidai.app',
           'X-Title': 'VOIDAI'
         },
-        body: JSON.stringify(Object.assign({}, visionBody, { model: model }))
+        body: JSON.stringify(Object.assign({}, visionBody, { model: model, provider: provider }))
       }, 30000);
       const text = await r.text();
       if (r.ok && text.trim()) return { ok: true, text: text, model: model };
@@ -4129,18 +4167,22 @@ async function callOpenRouter(messages, env, model, opts) {
       text: '{"error":{"message":"no openrouter key"}}' };
   }
   const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
+  const baseUrl = String(opts.openRouterBaseUrl || (env && env.OPENROUTER_BASE_URL) ||
+    OPENROUTER_GLOBAL_BASE_URL).replace(/\/+$/, '');
+  const provider = Object.assign({}, openRouterProviderPolicy(env), opts.provider || {});
   const body = JSON.stringify(Object.assign({
     model: model,
     messages: messages,
     max_tokens: opts.maxTokens || DEFAULT_MAX_TOKENS,
-    temperature: opts.temperature != null ? opts.temperature : 0.5
+    temperature: opts.temperature != null ? opts.temperature : 0.5,
+    provider: provider
   }, opts.responseFormat ? { response_format: opts.responseFormat } : {}));
   let last = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) break;
     try {
-      const res = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+      const res = await fetchWithTimeout(baseUrl + '/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -4335,6 +4377,7 @@ export default {
     const requestEnv = authUser
       ? Object.assign({}, env, { SUPABASE_TOKEN: authUser.token })
       : env;
+    const openRouterBase = openRouterBaseUrl(env, request);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const now = Date.now();
@@ -4351,6 +4394,8 @@ export default {
         model: DEFAULT_MODEL,
         fast_model: env.FAST_MODEL || FAST_MODEL,
         provider: 'groq',
+        openrouter_region: openRouterRegion(env, request),
+        openrouter_zdr: openRouterProviderPolicy(env).zdr === true,
         fallback: providerFallbacks(env).join(', ') || 'none',
         fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
@@ -5133,7 +5178,7 @@ export default {
 
       let openrouterError = env.OPENROUTER_API_KEY ? '' : 'no openrouter key';
       if (env.OPENROUTER_API_KEY) {
-        const orVision = await callOpenRouterVision(visionBody, env);
+        const orVision = await callOpenRouterVision(visionBody, env, openRouterBase);
         if (orVision.ok) return visionResponse(orVision.text, orVision.model);
         openrouterError = orVision.error;
       }
@@ -5311,7 +5356,11 @@ export default {
     let result;
     let resultSources = contextSources;
 
-    const callOpts = { maxTokens: maxTokens, deadline: Date.now() + PROVIDER_TOTAL_BUDGET_MS };
+    const callOpts = {
+      maxTokens: maxTokens,
+      deadline: Date.now() + PROVIDER_TOTAL_BUDGET_MS,
+      openRouterBaseUrl: openRouterBase
+    };
     if (mode === 'predict') callOpts.temperature = 0.4;
     if (mode === 'fast') callOpts.providerTimeoutMs = FAST_PROVIDER_TIMEOUT_MS;
     if (mode === 'mini') callOpts.providerTimeoutMs = MINI_PROVIDER_TIMEOUT_MS;

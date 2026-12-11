@@ -18,15 +18,29 @@ if not api_key:
     print(json.dumps({"error": "No API key set"}))
     sys.exit(0)
 
+region = (os.environ.get("OPENROUTER_REGION") or "global").strip().lower()
+if region == "eu":
+    base = os.environ.get("OPENROUTER_EU_BASE_URL") or "https://eu.openrouter.ai/api/v1"
+elif region == "us":
+    base = os.environ.get("OPENROUTER_US_BASE_URL") or "https://us.openrouter.ai/api/v1"
+else:
+    base = os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1"
+data_collection = (os.environ.get("OPENROUTER_DATA_COLLECTION") or "deny").strip().lower()
+provider = {"data_collection": "allow" if data_collection == "allow" else "deny"}
+zdr = (os.environ.get("OPENROUTER_ZDR") or "on").strip().lower()
+if zdr not in ("off", "false", "0", "no"):
+    provider["zdr"] = True
+
 payload = json.dumps({
     "model": "openai/gpt-4o-mini",
     "messages": [
         {"role": "system", "content": "You are a research engine. Provide concise factual summaries."},
         {"role": "user", "content": f"Research this: {query}"}
-    ]
+    ],
+    "provider": provider
 }).encode()
 
-req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=payload)
+req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=payload)
 req.add_header("Content-Type", "application/json")
 req.add_header("Authorization", f"Bearer {api_key}")
 

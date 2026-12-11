@@ -80,13 +80,15 @@ def _content_text(value):
     return str(value)
 
 
-def _chat_payload(model, messages, max_tokens, temperature, reasoning=True):
+def _chat_payload(model, messages, max_tokens, temperature, reasoning=True, provider=None):
     payload = {"model": model, "messages": _clean_messages(messages)}
     if reasoning and _is_reasoning_model(model):
         payload["max_completion_tokens"] = int(max_tokens)
     else:
         payload["max_tokens"] = int(max_tokens)
         payload["temperature"] = float(temperature if temperature is not None else 0.6)
+    if provider:
+        payload["provider"] = dict(provider)
     return payload
 
 
@@ -214,6 +216,7 @@ class LLMClient:
         payload = _chat_payload(
             model or self.model, fit_messages(messages), max_tokens, temperature,
             reasoning=True,
+            provider=config.openrouter_provider_policy() if config.is_openrouter_url(self.base_url) else None,
         )
         body = json.dumps(payload).encode("utf-8")
         headers = {

@@ -40,6 +40,11 @@ Without a Worker URL it uses the OpenAI-compatible path, sending
 `VOIDAI_SUPABASE_TOKEN` for the optional Supabase bearer token instead.
 Pass `protocol="openai"` to ignore a saved Worker configuration.
 
+When the base URL is an OpenRouter host, the SDK adds
+`provider: {data_collection: "deny", zdr: true}` to each request. Set
+`OPENROUTER_REGION=eu` (or `us`) to use the regional endpoint, and review
+[docs/OPENROUTER.md](OPENROUTER.md) before relaxing the data policy.
+
 Explicit construction works too:
 
 ```python
