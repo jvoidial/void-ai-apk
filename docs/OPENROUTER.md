@@ -56,7 +56,9 @@ Environment variables:
 
 The Python SDK has no request country, so it defaults to `global`. Set
 `OPENROUTER_REGION=eu` for an EU-only deployment. The Worker uses
-`request.cf.country` for `auto`.
+`request.cf.country` for `auto`. In-region routing covers API payloads;
+OpenRouter account, billing, and operational records may still be processed in
+the US.
 
 ## Operator checklist
 
