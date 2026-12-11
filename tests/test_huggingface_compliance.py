@@ -41,7 +41,7 @@ class HuggingFaceModelCardTests(unittest.TestCase):
         )
         for phrase in (
             "https://huggingface.co/terms-of-service",
-            "https://huggingface.co/acceptable-use-policy",
+            "https://huggingface.co/content-policy",
             "no country allowlist",
             "cannot promise",
             "HF_TOKEN",

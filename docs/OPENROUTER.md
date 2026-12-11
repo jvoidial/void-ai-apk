@@ -4,7 +4,9 @@ OpenRouter updated its [Privacy Policy](https://openrouter.ai/privacy) on
 2026-12-02. The updated [Data Processing Agreement](https://openrouter.ai/data-processing-agreement)
 is dated 2026-12-02 and takes effect 2027-01-10. This page describes the
 technical controls in VOIDAI and the operator steps that remain outside the
-code. It is not legal advice.
+code. It is not legal advice. The full provider inventory is in
+[COMPLIANCE.md](COMPLIANCE.md); a hosted deployment should publish
+[PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
 
 ## What the app sends
 

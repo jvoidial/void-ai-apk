@@ -27,7 +27,7 @@ notes and SHA-256 manifest. Hugging Face stores the weights.
 
 Hugging Face hosting is optional and subject to Hugging Face's
 [Terms of Service](https://huggingface.co/terms-of-service),
-[Acceptable Use Policy](https://huggingface.co/acceptable-use-policy), and
+[Content Policy](https://huggingface.co/content-policy), and
 applicable export law. Hugging Face may restrict access in some countries, and
 Inference Endpoints run only in selected North America and Europe regions. The
 app itself adds no country allowlist. See

@@ -11,7 +11,7 @@ Cloudflare Worker and its provider fallbacks.
   [OPENROUTER.md](OPENROUTER.md).
 - Hugging Face hosting is separate. It is governed by Hugging Face's
   [Terms of Service](https://huggingface.co/terms-of-service),
-  [Acceptable Use Policy](https://huggingface.co/acceptable-use-policy), and
+  [Content Policy](https://huggingface.co/content-policy), and
   [Privacy Policy](https://huggingface.co/privacy), plus applicable export and
   sanctions law.
 - Hugging Face may restrict or suspend access in some countries. VOIDAI cannot

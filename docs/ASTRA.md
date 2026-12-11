@@ -74,7 +74,7 @@ huggingface-cli upload YOUR_ORG/voidai-astra astra/MODEL_CARD.md README.md
 Hugging Face is optional. The app has no country allowlist and the default
 OpenRouter endpoint is global, but Hugging Face hosting is governed by
 Hugging Face's [Terms of Service](https://huggingface.co/terms-of-service),
-[Acceptable Use Policy](https://huggingface.co/acceptable-use-policy), and
+[Content Policy](https://huggingface.co/content-policy), and
 applicable export law. Hugging Face may restrict access in some countries, and
 Inference Endpoints currently run only in selected North America and Europe
 regions. Do not claim that a Hugging Face-hosted model is available in every

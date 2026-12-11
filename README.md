@@ -461,6 +461,12 @@ ML-DSA-65 release-manifest signatures and ML-KEM-768 encapsulation are available
 with the `pqc` extra. Android APK and iOS IPA signing remain platform-classical.
 See [docs/PQC.md](docs/PQC.md).
 
+Provider terms, data flows, licence obligations, and the operator hardening
+checklist are in [docs/COMPLIANCE.md](docs/COMPLIANCE.md). A hosted deployment
+should publish [docs/PRIVACY.md](docs/PRIVACY.md) and
+[docs/TERMS.md](docs/TERMS.md). Report vulnerabilities through
+[SECURITY.md](SECURITY.md), not a public issue.
+
 ## Build and release
 
 Common build commands:
@@ -553,6 +559,12 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/CLOUD_GPU.md](docs/CLOUD_GPU.md) | Cloud GPU and CPU simulation commands |
 | [docs/FULL_RELEASE.md](docs/FULL_RELEASE.md) | Full release with GPT and Astra weights on a CUDA runner |
 | [docs/DESKTOP_BOT_RELEASE.md](docs/DESKTOP_BOT_RELEASE.md) | Desktop and bot release security gates |
+| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Provider terms, data flows, licences, and operator hardening checklist |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | Privacy notice template for a hosted deployment |
+| [docs/TERMS.md](docs/TERMS.md) | Hosted service terms template |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting, scope, and safe harbour |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development, test, licence, and review rules |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant community standards |
 | [docs/VOIDZERO.md](docs/VOIDZERO.md) | Vite, Vitest, Oxlint, Oxfmt, Rolldown, and Vite+ notes |
 
 ## License

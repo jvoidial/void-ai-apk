@@ -19,6 +19,10 @@
   model card now carries Hugging Face YAML metadata, is staged as `README.md`
   by the full build, and states the Hugging Face terms, licence, token, and
   regional-availability limits.
+- Adds `docs/COMPLIANCE.md`, `docs/PRIVACY.md`, `docs/TERMS.md`, `SECURITY.md`,
+  `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md`. The compliance page inventories
+  provider terms, data flows, licence obligations, and the operator hardening
+  checklist. No certification is claimed.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
   Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
   packaging.

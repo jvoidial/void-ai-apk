@@ -42,3 +42,7 @@ option in the project license. The desktop source remains available under
 
 This document is a project licensing summary, not legal advice. Have counsel
 review the final distribution terms before publishing a store build.
+
+See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the provider terms, data flows,
+and operator hardening checklist. A hosted deployment should publish
+[docs/PRIVACY.md](docs/PRIVACY.md) and [docs/TERMS.md](docs/TERMS.md).

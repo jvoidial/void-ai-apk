@@ -157,8 +157,10 @@ VOIDAI has five runtime surfaces:
   downscaled JPEG through the existing `voidaiSendImage` -> `/vision` bridge.
 - Keep the camera fallback: if `getUserMedia` is unavailable or denied, the
   file input with `capture="environment"` must still open the phone camera.
-- Android needs `CAMERA` and `RECORD_AUDIO` in the manifest plus
-  `WebChromeClient.onPermissionRequest` runtime grants. iOS needs
+- Android keeps `RECORD_AUDIO` only. `WebChromeClient.onPermissionRequest`
+  denies live video capture and the file input with `capture="environment"`
+  opens the system camera. Do not add `CAMERA` without updating the GrapheneOS
+  permission guard and the privacy docs. iOS needs
   `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`.
 - Slash commands are normalized by removing the leading `@` or `/`; local
   commands return before the Worker request. Do not reintroduce the old
@@ -432,6 +434,27 @@ does not prove persistence.
   a JWT `sub` identity when GitHub hides the email.
 - `/vortex`, `/godcode`, and `/codex` are aliases for one deterministic packet.
   Do not describe them as separate APIs or add a timestamp field.
+
+## Compliance and privacy
+
+- `docs/COMPLIANCE.md` is the provider and terms inventory. Update it when a
+  provider, model host, search service, image service, dataset, or SDK changes.
+- `docs/PRIVACY.md` and `docs/TERMS.md` are templates for a hosted deployment.
+  Keep the placeholders until an operator supplies its identity, contact, law,
+  and venue. Never present them as legal advice or as a certification.
+- `SECURITY.md` is the vulnerability reporting path. Do not open a public issue
+  for a security report.
+- Do not claim SOC 2, ISO 27001, HIPAA, GDPR, CCPA, or PCI certification. The
+  project is an engineering checklist, not an audited programme.
+- Supabase production must use RLS and a service-role Worker token. Guest mode
+  is not suitable for public multi-tenant data. Account deletion is not
+  automated; the operator must delete the auth user and all rows.
+- Open-Meteo's free tier is non-commercial. Use a paid plan or self-host for a
+  commercial deployment. Keep the CC BY 4.0 attribution.
+- GPL terms conflict with Apple App Store distribution. Sideload is supported;
+  an App Store build needs separate legal review.
+- Do not add an advertising SDK, data broker, or silent analytics. Telemetry is
+  local and opt-in.
 
 ## Release asset verification
 
