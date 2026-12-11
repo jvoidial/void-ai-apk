@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.8.50 — state recognition on every surface and dependency-free upgrade scan
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Recognizes geometry and state questions across the Worker, hosted GPT Worker, and Python surfaces. The state-query patterns now include `geometry`, `geometries`, `Schumann`, `shadow triangle`, and `light ratio`; the self-model path matches `voxels`; `POST /voidai-gpt` can return the bounded state report; and both Workers use the unified `wantsStateReport()` gate.
+- Makes `scripts/upgrade_scan.py` work without the optional `packaging` module by adding a numeric fallback for common specifiers. The scan still uses `packaging` when it is installed.
+- Adds a regression test for the fallback and keeps the release-alignment checks aligned with the new app version.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT packaging. Android/iOS move to 1.8.50 (versionCode/CURRENT_PROJECT_VERSION 78). The Python SDK stays at 0.7.13.
+
+---
+
 ## v1.8.49 — scan geometry, Schumann reference, and local notes
 
 Published: 2026-12-06

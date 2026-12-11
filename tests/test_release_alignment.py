@@ -52,7 +52,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         legacy = verifier.ui_markers("1.8.32")
         resonance = verifier.ui_markers("1.8.47")
         scan = verifier.ui_markers("1.8.48")
-        current = verifier.ui_markers("1.8.49")
+        current = verifier.ui_markers("1.8.50")
         self.assertNotIn(b"voidaiOpenResonance", legacy)
         self.assertIn(b"voidaiOpenResonance", resonance)
         self.assertNotIn(b'data-va-tool="scan"', resonance)

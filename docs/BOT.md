@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.8.49-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.8.49-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.8.50-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.8.50-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
