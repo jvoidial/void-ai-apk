@@ -60,6 +60,13 @@ The Python SDK has no request country, so it defaults to `global`. Set
 OpenRouter account, billing, and operational records may still be processed in
 the US.
 
+Scope limit: region routing applies only to OpenRouter. The Worker can still
+fall back to Groq, Gemini, Workers AI, or the local answer path, and those
+providers are not region-pinned. If you need EU-only processing end to end,
+remove the non-EU provider keys from that deployment or use a dedicated
+EU-only Worker. `OPENROUTER_REGION=eu` alone does not make the whole app
+EU-only.
+
 ## Operator checklist
 
 1. Review the updated OpenRouter DPA. It is incorporated into the OpenRouter
