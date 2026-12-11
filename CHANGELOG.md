@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.8.51 — VOIDASI LOGIC and the paper Trading Desk
+
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Renames the standalone BOT shell from `VOIDASI GROK` to `VOIDASI LOGIC` and updates the hero, kicker, welcome copy, and tests. The internal Grok-compatible transport and style rules are unchanged.
+- Adds the paper Trading Desk to the shared Android/iOS UI. The `TRADING` toolbar button, `/trading`, `/crypto`, `/trade [SYMBOL]`, `/desk`, and the BOT OPS link open MARKETS, PAPER DESK, and BOT DESKS tabs.
+- Adds simulated crypto markets, local price history, manual paper fills, positions, equity, P&L, and Momentum, Mean reversion, Grid, and DCA bot strategy desks. State stays in `voidai_trading_desk_v1`.
+- The desk is paper-only: no exchange connection, API key, wallet, withdrawal path, real order route, or financial advice. Bot desks tick only while the panel is open.
+- Adds the Trading Desk to the synchronized feature manifest, release verifier markers, documentation, and tests.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT packaging. Android/iOS move to 1.8.51 (versionCode/CURRENT_PROJECT_VERSION 79). The Python SDK stays at 0.7.13.
+
+---
+
 ## v1.8.50 — state recognition on every surface and dependency-free upgrade scan
 
 Published: 2026-12-06

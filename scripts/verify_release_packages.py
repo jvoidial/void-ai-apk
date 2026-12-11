@@ -62,12 +62,22 @@ NOTES_UI_MARKERS = (
     b"scanNotesAdd",
     b"/scan note TITLE",
 )
+TRADING_UI_MARKERS = (
+    b"voidaiOpenTradingDesk",
+    b"trading-desk-modal",
+    b"TRADING DESK",
+    b"PAPER DESK",
+    b"BOT DESKS",
+    b"voidai_trading_desk_v1",
+)
 UI_MARKERS = (
     BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS + NOTES_UI_MARKERS
+    + TRADING_UI_MARKERS
 )
 RESONANCE_RELEASE = (1, 8, 46)
 SCAN_RELEASE = (1, 8, 48)
 NOTES_RELEASE = (1, 8, 49)
+TRADING_RELEASE = (1, 8, 51)
 
 
 def ui_markers(version: str) -> tuple[bytes, ...]:
@@ -76,8 +86,10 @@ def ui_markers(version: str) -> tuple[bytes, ...]:
         parsed = tuple(int(part) for part in str(version).split(".")[:3])
     except ValueError:
         parsed = ()
-    if parsed and parsed >= NOTES_RELEASE:
+    if parsed and parsed >= TRADING_RELEASE:
         return UI_MARKERS
+    if parsed and parsed >= NOTES_RELEASE:
+        return BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS + NOTES_UI_MARKERS
     if parsed and parsed >= SCAN_RELEASE:
         return BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS
     if parsed and parsed >= RESONANCE_RELEASE:

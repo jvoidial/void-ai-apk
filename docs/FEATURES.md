@@ -31,6 +31,7 @@ with BOT mode enabled.
 | Builder/Simulator | Yes | Yes | Builder tab, 3D/4D/5D, SIM LAB |
 | Protein Studio | Yes | Yes | Protein tab, `/fold`, `/design` |
 | BOT OPS | Yes | Yes | BOT OPS panel, `/botops` |
+| Trading Desk | Yes | Yes | TRADING toolbar, `/trading`, `/crypto`, `/trade`, `/desk`; paper-only simulated crypto markets and local bot strategy desks |
 | Quantum Lab | Yes | Yes | QUANTUM toolbar, `/quantum`, `/qkd` |
 | PHB Mind | Yes | Yes | Quantum Lab MIND tab, `/mind` |
 | Post-quantum tooling | Yes | Yes | `voidai pqc`, optional `voidai[pqc]` extra |
@@ -66,6 +67,23 @@ exposes `voidai.quantum` and `voidai.phb_mind`. See [QUANTUM.md](QUANTUM.md).
 
 The lab is local-only. It makes no hardware, speedup, quantum-advantage, or
 quantum-proof claim. BB84 is a simulation, not a deployed QKD link.
+
+## Trading Desk
+
+The shared mobile/iOS surface has a **TRADING** toolbar button and `/trading`,
+`/crypto`, `/trade [SYMBOL]`, and `/desk` commands. It has three tabs:
+
+| Tab | Capability |
+|---|---|
+| MARKETS | Simulated crypto watchlist, local price history, sparklines, and a selected-symbol paper order form |
+| PAPER DESK | Paper cash, positions, equity, realized and unrealized P&L, manual fills, and order history |
+| BOT DESKS | Momentum, mean-reversion, grid, and DCA strategies with separate paper allocations, start/pause/reset, and local ticks |
+
+The desk is a paper simulator. Prices are generated locally, bot desks tick only
+while the panel is open, and the UI states the boundary directly. It has no
+exchange connection, API key, wallet, withdrawal path, real order route, or
+financial advice. State is stored in localStorage under
+`voidai_trading_desk_v1`.
 
 ## Alice continuity engine
 
@@ -112,11 +130,11 @@ ordinary chat turns.
 
 See [PQC.md](PQC.md) for commands and limits.
 
-## Grok-style comparison
+## LOGIC comparison
 
-This is a Grok-style assistant surface, not an xAI Grok client.
+This is a logic-first assistant surface, not an xAI Grok client.
 
-| Grok-style capability | VOIDAI status |
+| Logic-first capability | VOIDAI status |
 |---|---|
 | Conversational assistant with selectable reasoning depth | Supported through 11 PHB modes |
 | Live web research with sources | Supported |
@@ -132,12 +150,12 @@ This is a Grok-style assistant surface, not an xAI Grok client.
 | Projects, team spaces, collaboration | Not included |
 | xAI Grok account or API | Not included |
 
-## Grok Bot-style operations
+## LOGIC Bot-style operations
 
 BOT OPS is the VOIDAI BOT operations surface. It is available in the shared
 mobile/iOS UI from the BOT OPS toolbar button or `/botops`.
 
-| Grok Bot capability | VOIDAI BOT status |
+| LOGIC Bot capability | VOIDAI BOT status |
 |---|---|
 | Multiple specialist teammates | Supported: up to 8 teammates with role, mode, and local memory |
 | Task queue | Supported: queue, run, copy, delete, and retry tasks |

@@ -130,16 +130,25 @@ VOIDAI has five runtime surfaces:
 - Keep the helper-scope bridge `window.voidaiWorkerHeaders = voidaiWorkerHeaders`
   working. Builder, Image Maker, Protein Studio, and capabilities run in later
   IIFEs and must use the global header builder.
-- The standalone BOT shell is branded `VOIDASI GROK`: Grok-like header, welcome
-  hero, suggestion cards, and attach/mic controls in the composer. Keep the
-  VOIDAI BOT feature set, Worker path, package IDs, and 11 modes unchanged.
+- The standalone BOT shell is branded `VOIDASI LOGIC`: logic-first header,
+  welcome hero, suggestion cards, and attach/mic controls in the composer. Keep
+  the VOIDAI BOT feature set, Worker path, package IDs, and 11 modes unchanged.
+- `index.html` includes a self-contained Trading Desk IIFE after the Astra
+  layer. Open it from the `TRADING` toolbar button, `/trading`, `/crypto`,
+  `/trade [SYMBOL]`, or `/desk`, or from the BOT OPS `TRADING DESK` button.
+  State is local-only in `voidai_trading_desk_v1`.
+- The desk is paper-only: simulated crypto prices, manual paper positions, and
+  local Momentum/Mean reversion/Grid/DCA bot desks. Never add an exchange key,
+  wallet, withdrawal path, real order route, or financial-advice claim. Bot
+  desks tick only while the panel is open; do not claim 24/7 trading.
 
 ## Astra layer (web UI)
 
 - `index.html` appends a self-contained Astra script after the main app IIFE. It
-  adds the toolbar (`QUANTUM / RESONANCE / BUILDER/SIM / IMAGES / CAM / MIC /
-  LISTEN / READ / SPEAK / TOOLS`), mode selector, capability sheet, live camera
-  modal, screen capture, SpeechRecognition dictation, and TTS.
+  adds the toolbar (`BOT OPS / TRADING / QUANTUM / RESONANCE / BUILDER/SIM /
+  IMAGES / CAM / MIC / LISTEN / READ / SPEAK / TOOLS`), mode selector,
+  capability sheet, live camera modal, screen capture, SpeechRecognition
+  dictation, and TTS.
 - Live frame capture draws the current video frame to a canvas and sends a
   downscaled JPEG through the existing `voidaiSendImage` -> `/vision` bridge.
 - Keep the camera fallback: if `getUserMedia` is unavailable or denied, the

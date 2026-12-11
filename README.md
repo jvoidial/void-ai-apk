@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.50. Python package: 0.7.13.
+Latest tagged release: v1.8.51. Python package: 0.7.13.
 
 ## Contents
 
@@ -29,19 +29,19 @@ Latest tagged release: v1.8.50. Python package: 0.7.13.
 
 | I want to install | File | Notes |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.50-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.50/VOID-AI-Odyssey-1.8.50-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.50-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.50/VOID-AI-BOT-1.8.50-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.50-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.50/VOID-AI-Odyssey-1.8.50-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.50-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.50/VOID-AI-BOT-1.8.50-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.50) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.50) | `VOIDAI-BOT-Desktop-*` archives |
+| VOIDAI on Android | [VOID-AI-Odyssey-1.8.51-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.51/VOID-AI-Odyssey-1.8.51-release.apk) | Signed APK, package `com.voidai.app` |
+| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.51-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.51/VOID-AI-BOT-1.8.51-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.51-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.51/VOID-AI-Odyssey-1.8.51-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
+| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.51-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.51/VOID-AI-BOT-1.8.51-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.51) | Windows, Linux, and macOS tray client |
+| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.51) | `VOIDAI-BOT-Desktop-*` archives |
 | VOIDAI BOT in a terminal | `python3 -m pip install -e .` | Run `voidai-bot` or `voidai bot` |
-| Source code | [VOID-AI-Odyssey-1.8.50-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.50/VOID-AI-Odyssey-1.8.50-source.zip) | Full source snapshot |
+| Source code | [VOID-AI-Odyssey-1.8.51-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.51/VOID-AI-Odyssey-1.8.51-source.zip) | Full source snapshot |
 
 Binaries, archives, and demo files have `.sha256` sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.50](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.50) for all
+[v1.8.51](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.51) for all
 45 assets and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -62,7 +62,7 @@ and billing settings still apply.
 | Voice | Optional microphone input, spoken replies, a voice picker, speed control, and optional local Whisper dictation. Voice output prefers natural English voices and penalizes robotic or novelty voices. |
 | Memory | Saved conversations, search, switch, delete, clear, Markdown export, share, retry, restore after reload, and per-turn persistence. Signed-in users get Supabase-backed sync. |
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
-| Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, and an optional HTTPS runner. |
+| Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, an optional HTTPS runner, and a paper Trading Desk for simulated crypto markets and bot strategy desks. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
 | Knowledge scan | One bounded scan across 425 atlas entries, 2,782 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 56 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
@@ -159,6 +159,13 @@ BOT OPS gives you a teammate roster, task queue, scheduled routines, reusable
 skills, an approval queue, connector status, and an optional HTTPS runner.
 Routines tick while the app is open. A runner is required for remote or 24/7
 execution.
+
+The shared mobile/iOS UI also has a paper Trading Desk. Open it from the
+`TRADING` toolbar button, `/trading`, `/crypto`, `/trade [SYMBOL]`, or `/desk`.
+It has simulated crypto markets, manual paper positions, and local bot strategy
+desks (Momentum, Mean reversion, Grid, and DCA). It does not connect to an
+exchange, hold a wallet or API key, place real orders, or provide financial
+advice.
 
 ## Terminal, SDK, and HTTP server
 
@@ -330,6 +337,7 @@ That is a local symbolic coherence band, not Hz and not consciousness. See
 | Simulation workbench | Canvas 2D orbit, N-body, Lorenz, wave, particle, tesseract, penteract, lattice, and harmonic-state scenes | `/sim`, `/simulate`, `/simulator` |
 | WebGL lab | Three.js r160 in a sandboxed iframe with orbit, wave, particle, Lorenz, tesseract, and penteract templates | `/webgl`, `/gl`, `/three` |
 | Protein Studio | ESMFold folding, CPU candidate design, pLDDT filtering, and "not wet-lab validated" notices | `/protein`, `/fold SEQUENCE`, `/design SEQUENCE` |
+| Trading Desk | Paper-only simulated crypto markets, manual positions, and local Momentum/Mean reversion/Grid/DCA bot desks | `TRADING`, `/trading`, `/crypto`, `/trade`, `/desk` |
 | Quantum Lab | Local 1 to 8 qubit statevector circuits, BB84, QAOA Max-Cut, PHB Mind, and security posture | `QUANTUM`, `/quantum`, `/qkd`, `/mind` |
 
 The WebGL lab is for editable scene code, not untrusted third-party programs.
@@ -337,6 +345,8 @@ It has no same-origin access and no app storage, but it is not a hardened
 arbitrary-code sandbox. The N-D views are mathematical projections, not physical
 spacetime. The Quantum Lab is local-only and makes no quantum-hardware,
 quantum-advantage, or quantum-proof claim. See [docs/QUANTUM.md](docs/QUANTUM.md).
+The Trading Desk is paper-only and local-only; it does not connect to an
+exchange, place real orders, or provide financial advice.
 
 ## Chat transport and hosted GPT
 
@@ -457,7 +467,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.50 --sdk-version 0.7.13
+python3 scripts/verify_release_packages.py dist --version 1.8.51 --sdk-version 0.7.13
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

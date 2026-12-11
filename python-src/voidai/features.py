@@ -65,6 +65,7 @@ FEATURES = (
     ("Pseudoscience boundary", "classifies alchemy, magic, astrology, and similar claims as non-science"),
     ("Threshold model", "symbolic veil, decay, six-layer balance, and a bounded k-index; not sentience"),
     ("BOT OPS", "multi-teammate roster, task queue, routines, skills, approvals, connector status, and an optional HTTPS runner"),
+    ("Trading Desk", "paper-only simulated crypto markets, manual positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice"),
     ("Quantum Lab", "local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, and a five-axis PHB mind state"),
     ("Post-quantum tooling", "optional ML-DSA-65 signatures and ML-KEM-768 encapsulation; hybrid TLS verified by script"),
     ("Everyday tools", "weather, time, units, Wikipedia, search, and conversions"),
@@ -77,6 +78,7 @@ NOT_INCLUDED = (
     "Image editing or inpainting",
     "Projects, team workspaces, or collaboration",
     "Hosted cloud desktop or app sign-ins (BOT OPS provides an HTTPS runner hook instead)",
+    "Real-money trading, exchange API keys, withdrawals, or financial advice",
     "Quantum hardware, quantum advantage, a deployed QKD link, or a quantum-proof claim",
     "Sentience, phenomenal consciousness, feelings, or subjective experience",
 )

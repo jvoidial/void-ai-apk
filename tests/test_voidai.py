@@ -1074,8 +1074,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
                                    "assets", "index.html"), encoding="utf-8").read()
         self.assertIn("GROK-LIKE STYLE", worker)
         self.assertIn("Never use canned refusals", worker)
-        self.assertIn("Grok-like voice", client)
-        self.assertIn("Grok-style VOIDAI BOT teammate", client)
+        self.assertIn("Logic-first voice", client)
+        self.assertIn("LOGIC-style VOIDAI BOT teammate", client)
         self.assertIn("Answer first", client)
 
     def test_worker_allows_benign_religious_and_metaphysical_questions(self):
@@ -1291,10 +1291,10 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("var researchCmd = text.match", html)
         self.assertIn("requestedMode = 'research'", html)
         self.assertIn("botParam = new URLSearchParams", html)
-        for marker in ("va-bot-grok-hero", "va-bot-attach", "va-bot-mic",
-                       "Ask VOIDASI GROK anything",
-                       '<span class="va-grok-kicker">VOIDASI</span><span class="va-grok-word">GROK</span>',
-                       '<div class="grok-word">GROK</div>'):
+        for marker in ("va-bot-logic-hero", "va-bot-attach", "va-bot-mic",
+                       "Ask VOIDASI LOGIC anything",
+                       '<span class="va-logic-kicker">VOIDASI</span><span class="va-logic-word">LOGIC</span>',
+                       '<div class="logic-word">LOGIC</div>'):
             self.assertIn(marker, html)
 
     def test_frontend_chat_has_timeout_and_retry_after(self):

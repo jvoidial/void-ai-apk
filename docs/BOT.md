@@ -9,8 +9,8 @@ client. It does not embed provider keys.
 VOIDAI BOT also ships as standalone packages. They are separate installs from
 the original VOIDAI app and start with BOT mode already enabled:
 
-- **Android** — `VOID-AI-BOT-1.8.50-release.apk`, package `com.voidai.bot`
-- **iOS** — `VOID-AI-BOT-1.8.50-unsigned.ipa`, bundle `com.voidai.bot`
+- **Android** — `VOID-AI-BOT-1.8.51-release.apk`, package `com.voidai.bot`
+- **iOS** — `VOID-AI-BOT-1.8.51-unsigned.ipa`, bundle `com.voidai.bot`
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
@@ -20,7 +20,7 @@ The standalone packages use the same Worker, Supabase anon key, gate header,
 
 VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 
-- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, and Protein Studio. The standalone BOT shell is branded **VOIDASI GROK** with a Grok-like header, welcome hero, suggestion cards, and attach/mic controls in the composer; it keeps the same VOIDAI BOT features and Worker path. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, Protein Studio, and the paper Trading Desk. The standalone BOT shell is branded **VOIDASI LOGIC** with a logic-first header, welcome hero, suggestion cards, and attach/mic controls in the composer; it keeps the same VOIDAI BOT features and Worker path. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
 - **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
 
 | Command | What it does |
@@ -45,7 +45,24 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/mode MODE` | Set the BOT mode |
 | `/new` | Start a fresh BOT session |
 
-The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode. See [FEATURES.md](FEATURES.md) for the full matrix and the explicit Grok-style scope.
+The mobile toggle and desktop commands use the existing Worker and SDK paths. They do not create a second system prompt or a new PHB mode. See [FEATURES.md](FEATURES.md) for the full matrix and the explicit logic-first scope.
+
+## Trading Desk (paper only)
+
+The shared mobile/iOS UI has a **TRADING** toolbar button and `/trading`,
+`/crypto`, `/trade [SYMBOL]`, and `/desk` commands. It opens three tabs:
+
+| Tab | Capability |
+|---|---|
+| MARKETS | Simulated crypto watchlist with local price history, sparklines, and a selected-symbol paper order form |
+| PAPER DESK | Paper cash, positions, equity, realized/unrealized P&L, manual paper fills, and recent orders |
+| BOT DESKS | Momentum, mean-reversion, grid, and DCA paper strategies with separate allocations, start/pause/reset, and local ticks |
+
+State lives in localStorage key `voidai_trading_desk_v1`. Prices are simulated
+locally and update while the panel is open. Bot desks tick only while the panel
+is open. The desk has no exchange connection, API key, wallet, withdrawal path,
+or real order route. It is a paper simulator and does not provide financial
+advice. BOT OPS also links directly to the BOT DESKS tab.
 
 ## Quantum Lab
 
