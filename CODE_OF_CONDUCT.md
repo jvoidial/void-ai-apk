@@ -46,8 +46,11 @@ representing the community in public spaces.
 ## Enforcement
 
 Report abusive, harassing, or otherwise unacceptable behaviour to
-[CONDUCT EMAIL]. All complaints will be reviewed and investigated promptly and
-fairly. Community leaders must respect the privacy and security of the reporter.
+jacobgrainger@live.co.uk. All complaints will be reviewed and investigated
+promptly and fairly. Community leaders must respect the privacy and security of
+the reporter.
+
+Spam and harassment sent to this address will be deleted without response.
 
 ## Enforcement guidelines
 

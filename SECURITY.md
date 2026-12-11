@@ -14,9 +14,12 @@ Older releases may not receive a fix. The current release is listed in
 
 Do not open a public issue for a security problem. Send a private report to:
 
-- Email: [SECURITY EMAIL]
+- Email: jacobgrainger@live.co.uk
 - Repository security advisory: use the "Report a vulnerability" button on the
   GitHub Security tab.
+
+Spam and harassment will be deleted without response. A legitimate security
+report is never treated as spam.
 
 Include:
 

@@ -23,6 +23,11 @@
   `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md`. The compliance page inventories
   provider terms, data flows, licence obligations, and the operator hardening
   checklist. No certification is claimed.
+- The hosted terms add a platform-neutrality and non-retaliation clause. It
+  applies only to parties that accept the terms and does not override a
+  platform's moderation or applicable law.
+- Contact for privacy, security, conduct, and legal notices is
+  `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
   Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
   packaging.

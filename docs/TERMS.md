@@ -7,7 +7,7 @@ this page governs a hosted service if the operator chooses to offer one.
 
 Effective date: [EFFECTIVE DATE]  
 Operator: [OPERATOR NAME]  
-Contact: [CONTACT EMAIL]
+Contact: jacobgrainger@live.co.uk
 
 ## 1. Agreement
 
@@ -80,7 +80,22 @@ providers, ESM Atlas, GitHub, Hugging Face, and other services. Their terms and
 privacy policies apply to their processing. The operator is not responsible for
 a third-party service it does not control.
 
-## 8. Open-source software
+## 8. Platform neutrality and non-retaliation
+
+VOIDAI does not authorise any person or organisation, including a social-media
+platform, app store, or distribution service, to use the app or its data to
+identify, target, suspend, disable, demonetise, or restrict the operator's
+accounts, pages, media, or services in retaliation for the operator's lawful use
+of the app or lawful public criticism.
+
+This section does not bind a third party that has not accepted these terms. It
+does not override a platform's terms, community standards, moderation decisions,
+or applicable law. It does not prevent moderation for spam, abuse, harassment,
+illegal content, security, or legal compliance. Third-party platforms control
+their own moderation, and VOIDAI cannot guarantee that any platform will not
+restrict an account.
+
+## 9. Open-source software
 
 The VOIDAI source is licensed under `GPL-2.0-or-later`. The combined Android and
 desktop binaries are distributed under `GPL-3.0-or-later` because they include
@@ -88,21 +103,21 @@ Apache-2.0 and LGPL components. These terms do not limit rights you have under
 the GPL or another applicable open-source licence. See `LICENSING.md` and
 `THIRD_PARTY_NOTICES.md`.
 
-## 9. Fees and limits
+## 10. Fees and limits
 
 The operator may offer free and paid plans, quotas, rate limits, or regional
 restrictions. Provider quotas and billing settings still apply. The operator may
 change limits with reasonable notice. Taxes are the user's responsibility unless
 the operator says otherwise.
 
-## 10. Suspension and termination
+## 11. Suspension and termination
 
 You may stop using the service at any time. The operator may suspend or end
 access for a material breach, legal requirement, security risk, or non-payment.
 On termination, the operator will delete or return data as described in the
 privacy notice and any applicable data processing agreement.
 
-## 11. Disclaimers
+## 12. Disclaimers
 
 The service is provided "as is" and "as available". To the extent permitted by
 law, the operator disclaims implied warranties of merchantability, fitness for a
@@ -110,7 +125,7 @@ particular purpose, non-infringement, and uninterrupted or error-free operation.
 Nothing in these terms excludes a warranty or right that cannot be excluded by
 law.
 
-## 12. Limitation of liability
+## 13. Limitation of liability
 
 To the extent permitted by law, the operator is not liable for indirect,
 incidental, special, consequential, or punitive damages, lost profits, lost
@@ -119,30 +134,32 @@ amount you paid for the service in the 12 months before the claim, or
 [LIABILITY CAP] if greater. This does not limit liability that cannot be limited
 by law.
 
-## 13. Indemnity
+## 14. Indemnity
 
 To the extent permitted by law, you will defend and indemnify the operator
 against claims arising from your content, your use of the service, or your
 breach of these terms. The operator will give reasonable notice and may
 participate in the defence.
 
-## 14. Governing law
+## 15. Governing law
 
 These terms are governed by the laws of [JURISDICTION], without regard to
 conflict-of-law rules. Courts in [VENUE] have exclusive jurisdiction, unless
 local consumer law gives you another forum.
 
-## 15. Changes
+## 16. Changes
 
 The operator may update these terms. Material changes should be announced in
 the app or repository before they take effect. Continued use after the effective
 date means you accept the updated terms.
 
-## 16. Contact
+## 17. Contact
 
 [OPERATOR NAME]  
 [POSTAL ADDRESS]  
-[CONTACT EMAIL]
+jacobgrainger@live.co.uk
+
+Spam and harassment will be deleted without response.
 
 For a hosted deployment, the operator is the service provider. The VOIDAI
 maintainers provide the software, not the hosted service.

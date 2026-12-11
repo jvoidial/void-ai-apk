@@ -6,7 +6,7 @@ publishing. It is not legal advice and does not create a certification.
 
 Effective date: [EFFECTIVE DATE]  
 Operator: [OPERATOR NAME]  
-Contact: [CONTACT EMAIL]
+Contact: jacobgrainger@live.co.uk
 
 ## Scope
 
@@ -115,15 +115,15 @@ Depending on your location, you may have the right to:
 In the app, you can export a conversation, delete a conversation, clear local
 history, sign out, and avoid optional features. The CLI and SDK can export local
 data. Account deletion is not automated. Send a deletion request to
-[CONTACT EMAIL]; the operator must delete the Supabase auth user and all rows for
-that user.
+jacobgrainger@live.co.uk; the operator must delete the Supabase auth user and
+all rows for that user.
 
 ## Children
 
 VOIDAI is not directed to children. The operator must set an age gate at 13 or
 16 as local law requires and must not knowingly collect data from children
 below that age. If you believe a child provided data, contact
-[CONTACT EMAIL].
+jacobgrainger@live.co.uk.
 
 ## Security
 
@@ -142,7 +142,9 @@ shows the current version.
 
 [OPERATOR NAME]  
 [POSTAL ADDRESS]  
-[CONTACT EMAIL]
+jacobgrainger@live.co.uk
+
+Spam and harassment will be deleted without response.
 
 For a hosted deployment, the operator is the data controller. The VOIDAI
 maintainers provide the software, not the hosted service.

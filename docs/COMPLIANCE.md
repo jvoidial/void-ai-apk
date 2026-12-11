@@ -146,6 +146,10 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
   not GPT-6 Astra.
 - Label speculative, religious, and fictional content. Do not present it as
   verified fact.
+- Third-party platforms control their own moderation. The hosted terms include
+  a platform-neutrality and non-retaliation clause, but it cannot bind a
+  platform that has not accepted the terms, and it cannot override community
+  standards, moderation decisions, or applicable law.
 
 ## Distribution and export
 

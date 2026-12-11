@@ -77,7 +77,8 @@ class ComplianceDocsTests(unittest.TestCase):
             "Your choices and rights",
             "Children",
             "International transfers",
-            "[CONTACT EMAIL]",
+            "jacobgrainger@live.co.uk",
+            "Spam and harassment will be deleted without response.",
             "does not sell personal data",
             "Account deletion is not automated",
         ):
@@ -91,18 +92,29 @@ class ComplianceDocsTests(unittest.TestCase):
             "AI output",
             "Your content",
             "Third-party services",
+            "Platform neutrality and non-retaliation",
             "Open-source software",
             "Disclaimers",
             "Limitation of liability",
             "GPL-2.0-or-later",
             "not legal advice",
+            "jacobgrainger@live.co.uk",
+            "Spam and harassment will be deleted without response.",
             "[JURISDICTION]",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, text)
 
+    def test_platform_clause_does_not_overclaim_control(self):
+        text = " ".join(self.read("docs/TERMS.md").split())
+        self.assertIn("Platform neutrality and non-retaliation", text)
+        self.assertIn("This section does not bind a third party that has not accepted these terms.", text)
+        self.assertIn("cannot guarantee that any platform will not restrict an account", text)
+        self.assertNotIn("cannot ban", text)
+        self.assertNotIn("will never ban", text)
+
     def test_security_policy_has_reporting_and_scope(self):
-        text = self.read("SECURITY.md")
+        text = " ".join(self.read("SECURITY.md").split())
         for marker in (
             "Report a vulnerability",
             "Supported versions",
@@ -110,10 +122,32 @@ class ComplianceDocsTests(unittest.TestCase):
             "In scope",
             "Out of scope",
             "Do not include real provider keys",
-            "[SECURITY EMAIL]",
+            "jacobgrainger@live.co.uk",
+            "Spam and harassment will be deleted without response.",
+            "A legitimate security report is never treated as spam.",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, text)
+
+    def test_contact_placeholders_are_filled(self):
+        for name in (
+            "SECURITY.md",
+            "docs/PRIVACY.md",
+            "docs/TERMS.md",
+            "CODE_OF_CONDUCT.md",
+        ):
+            with self.subTest(name=name):
+                text = self.read(name)
+                self.assertIn("jacobgrainger@live.co.uk", text)
+                self.assertNotIn("[CONTACT EMAIL]", text)
+                self.assertNotIn("[SECURITY EMAIL]", text)
+                self.assertNotIn("[CONDUCT EMAIL]", text)
+
+    def test_code_of_conduct_has_private_reporting(self):
+        text = self.read("CODE_OF_CONDUCT.md")
+        self.assertIn("Contributor Covenant", text)
+        self.assertIn("jacobgrainger@live.co.uk", text)
+        self.assertIn("Spam and harassment sent to this address will be deleted", text)
 
     def test_readme_links_the_compliance_surface(self):
         text = self.read("README.md")

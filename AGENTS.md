@@ -455,6 +455,10 @@ does not prove persistence.
   an App Store build needs separate legal review.
 - Do not add an advertising SDK, data broker, or silent analytics. Telemetry is
   local and opt-in.
+- The hosted terms include a platform-neutrality and non-retaliation clause. It
+  binds only parties that accept the terms and cannot override a platform's
+  moderation or applicable law. Do not claim that it forces X, Meta, or any
+  other platform to keep an account online.
 
 ## Release asset verification
 
