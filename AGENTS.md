@@ -81,6 +81,10 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
+- v1.8.50 is published: tag `v1.8.50`, 45 assets, and the release manifest
+  covers 42 files. It carries the geometry/state recognition fix and the
+  dependency-free upgrade scan fallback. The desktop client reports 1.8.50 and
+  the Python SDK stays 0.7.13.
 - v1.8.49 is published: tag `v1.8.49`, 45 assets, and the release manifest
   covers 42 files. The desktop client reports 1.8.49 and the Python SDK is
   0.7.13. The 1.8.32 release patch is already in history as `9bd119f`. Do not
