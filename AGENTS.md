@@ -481,6 +481,24 @@ does not prove persistence.
   combined binaries, Apache-2.0 Astra weights, hosted terms, and any future
   proprietary weights or API under a separate written licence.
 
+## Payments and entitlements (planned)
+
+- Payments are not enabled in the current build. `docs/PAYMENTS.md` is the
+  design and decision record; do not describe paid access as live.
+- The Worker must own entitlement checks. Clients may cache status for a short
+  offline grace period but cannot grant access.
+- Stripe Checkout is suitable for web, desktop, and CLI. Android and iOS digital
+  access usually needs Google Play Billing or StoreKit. Confirm the store policy
+  before shipping a paywall or external checkout link.
+- Stripe Connect/OAuth is for marketplace payouts. A single operator charging
+  users does not need it.
+- Never put a Stripe secret key, webhook secret, or store service key in the
+  app, source, logs, or release assets. Keep prices and product ids server-side.
+- Add a disabled `payments_enabled` flag first. Existing versions must keep
+  working while it is off, and the grandfathering choice must be explicit.
+- Update terms, privacy, refund, tax, and processor disclosures before enabling
+  any charge.
+
 ## Release asset verification
 
 - Before publishing, run

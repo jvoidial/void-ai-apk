@@ -41,6 +41,9 @@
 - Added `TRADEMARK.md` for the VOIDAI names and logo, and a licence-layer table
   in `LICENSING.md` that separates GPL source, combined binaries, Apache-2.0
   Astra weights, hosted terms, and future proprietary weights or APIs.
+- Added `docs/PAYMENTS.md` for the planned access-fee work. It covers Stripe
+  Checkout, mobile store billing, entitlement storage, refunds, tax, and the
+  version/flag strategy. Payments are not enabled in this build.
 - Contact for privacy, security, conduct, and legal notices is
   `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
