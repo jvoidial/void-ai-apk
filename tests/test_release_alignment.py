@@ -95,6 +95,14 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("git tag --points-at", workflow)
         self.assertIn("--require-all", workflow)
 
+    def test_release_workflow_dispatches_verification(self):
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("actions: write", workflow)
+        self.assertIn(
+            'gh workflow run release-check.yml --ref main -f tag="$RELEASE_TAG"',
+            workflow,
+        )
+
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")
         self.assertIn("schedule:", workflow)

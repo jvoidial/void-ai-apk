@@ -57,6 +57,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -492,3 +493,7 @@ jobs:
             gh release create "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes" --verify-tag
           fi
           gh release upload "$RELEASE_TAG" release-assets/* --clobber
+      - name: Dispatch release verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release-check.yml --ref main -f tag="$RELEASE_TAG"
