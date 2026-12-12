@@ -36,6 +36,7 @@ precedence over the file.
 | Chat | `chat`, `bot`, `astra`, `health`, `capabilities`, `diagnose`, `brain`, `vortex` | Talk to the Worker, Astra, or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Quantum | `quantum`, `pqc` | Local circuits, BB84, QAOA, ML-DSA-65, ML-KEM-768 |
+| Own model | `own-model` | Check, train, serve, evaluate, and package the full QLoRA basis |
 | Build | `deploy worker`, `deploy android`, `deploy ios`, `serve` | Build, deploy, or run locally |
 
 Every command accepts `--json` where output is structured. That makes the CLI
@@ -316,6 +317,29 @@ and credentials. The code helper never executes user code. The curriculum is a
 study reference, not an exam board specification. The boundary classifier
 labels alchemy, magic, and similar claims as non-science. See
 [MIND_LAB.md](MIND_LAB.md).
+
+## Own model
+
+```sh
+voidai own-model status
+voidai own-model doctor --json
+voidai own-model dataset data/conversations.jsonl \
+  --out training/data/voidai-own-model \
+  --source owned_conversations --license owned --consent \
+  --attest-no-closed-model-outputs
+voidai own-model train --base astra --dry-run
+voidai own-model serve --dry-run
+voidai own-model eval --dry-run
+voidai own-model ondevice gemma-4-e2b /path/model.litertlm
+voidai own-model manifest --out own-model-manifest.json
+```
+
+The production basis is a QLoRA fine-tune of an Apache-2.0 base
+(`unsloth/gpt-oss-20b` by default) served with vLLM. `--dry-run` prints the
+command without starting training or serving. Full weights need a CUDA host and
+reviewed data. The from-scratch `voidai-gpt/` decoder is a CPU smoke test and
+research path, not the production basis. The on-device catalog is a contract for
+LiteRT-LM or llama.cpp; no native runtime or model file is bundled.
 
 ## Build and deploy
 
