@@ -94,6 +94,16 @@ def main():
     parser.add_argument("--val-ratio", type=float, default=0.1)
     parser.add_argument("--test-ratio", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--facet", default="",
+                        help="optional facet id from `voidai facets list`")
+    parser.add_argument("--source", default="owned_conversations",
+                        help="provenance source (default: owned_conversations)")
+    parser.add_argument("--license", default="owned",
+                        help="provenance licence (default: owned)")
+    parser.add_argument("--consent", action="store_true",
+                        help="attest that the conversation owner consented")
+    parser.add_argument("--attest-no-closed-model-outputs", action="store_true",
+                        help="attest that the records do not contain closed-model outputs")
     args = parser.parse_args()
 
     system = ""
@@ -114,7 +124,21 @@ def main():
         seen.add(key)
         if system:
             messages = [{"role": "system", "content": system}] + messages
-        examples.append({"messages": messages})
+        example = {"messages": messages}
+        if args.facet:
+            example["facet"] = args.facet
+        if args.source or args.license:
+            provenance = {}
+            if args.source:
+                provenance["source"] = args.source
+            if args.license:
+                provenance["license"] = args.license
+            if args.consent:
+                provenance["consent"] = True
+            if args.attest_no_closed_model_outputs:
+                provenance["closed_model_outputs"] = False
+            example["provenance"] = provenance
+        examples.append(example)
 
     if not examples:
         raise SystemExit("no usable conversations found")

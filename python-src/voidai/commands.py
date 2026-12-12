@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    continuity, curriculum, earth, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
+    continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify,
@@ -47,6 +47,7 @@ Project:
   auth login|status|logout          save Worker and Supabase credentials
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
+  facets list|check PATH|plan       capability facets, dataset provenance, and training plan
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
@@ -209,6 +210,37 @@ def cmd_models(argv):
         "VISION: Groq -> OpenRouter -> Gemini -> Workers AI",
     ])
     _emit(args, data, text)
+    return 0
+
+
+def cmd_facets(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai facets",
+        description="Capability facets, dataset provenance, and the VOIDASI training plan.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    list_parser = sub.add_parser("list", help="list facets")
+    list_parser.add_argument("--json", action="store_true")
+    check = sub.add_parser("check", help="validate a JSONL or JSON dataset")
+    check.add_argument("path")
+    check.add_argument("--strict", action="store_true",
+                       help="require facet labels, provenance, and the closed-model attestation")
+    check.add_argument("--json", action="store_true")
+    plan_parser = sub.add_parser("plan", help="show the open-weight training plan")
+    plan_parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    action = args.action or "list"
+    if action == "check":
+        report = facets.validate_dataset(args.path, strict=args.strict)
+        _emit(args, report, facets.text(report))
+        return 0 if report["ok"] else 1
+    if action == "plan":
+        data = facets.plan()
+        _emit(args, data, facets.text_plan())
+        return 0
+    data = facets.manifest()
+    _emit(args, data, facets.text_manifest())
     return 0
 
 
@@ -2740,6 +2772,7 @@ COMMANDS = {
     "bot": cmd_bot,
     "astra": cmd_astra,
     "models": cmd_models,
+    "facets": cmd_facets,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,

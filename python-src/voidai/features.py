@@ -46,6 +46,7 @@ FEATURES = (
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
     ("Motion graphics lab", "local Canvas 2D aurora, orbit, wave, and lattice styles with speed, density, reduced-motion support, and PNG snapshot; no network and no consciousness claim"),
     ("GPT-6.3 Astra premium route", "opt-in API routing through OpenRouter for deep, coder, github, and builder modes; no weights, training data, hidden reasoning, or distillation rights"),
+    ("Facet training map", "capability facets, dataset provenance checks, and an open-weight QLoRA plan for VOIDASI GPT and VOIDASI BOT"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
     ("Physics calculator", "deterministic SI formulas for mechanics, energy, electricity, waves, and thermodynamics"),
     ("Medical triage helper", "safety-first urgency routing with emergency numbers and explicit no-diagnosis boundaries"),

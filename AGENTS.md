@@ -944,6 +944,11 @@ does not prove persistence.
   and before the last-resort providers. Set `OWN_MODEL_NAME` and optionally
   `OWN_MODEL_KEY`. `docs/OWN_MODEL.md` holds the fine-tune/on-device plan;
   `training/` holds the dataset, QLoRA, and evaluation scaffold.
+- `python-src/voidai/facets.py` is the canonical capability/data manifest.
+  `voidai facets list|plan|check PATH` validates dataset provenance, and
+  `training/build_dataset.py` tags records with a facet and provenance. Strict
+  checks require `closed_model_outputs: false`; never train on OpenAI API
+  outputs. Docs: `docs/FACETS.md`.
 - VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
   not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
   is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.
