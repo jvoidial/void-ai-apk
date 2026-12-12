@@ -44,6 +44,11 @@
 - Added `docs/PAYMENTS.md` for the planned access-fee work. It covers Stripe
   Checkout, mobile store billing, entitlement storage, refunds, tax, and the
   version/flag strategy. Payments are not enabled in this build.
+- Added opt-in `openai/gpt-6.3-astra` API routing through OpenRouter. It is
+  disabled by default, requires `premium: true`, and adds reasoning effort,
+  structured output, tool, and verbosity pass-through without changing the
+  existing keys, modes, persona, or fallback chain. API access is not a copy of
+  the model's weights.
 - Contact for privacy, security, conduct, and legal notices is
   `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
 - Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,

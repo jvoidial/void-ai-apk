@@ -43,7 +43,7 @@ Last reviewed: 2026-12-06.
 | Provider | Used for | Terms | Privacy | Key obligations |
 |---|---|---|---|---|
 | Groq | Primary chat | https://groq.com/terms-of-use/ | https://groq.com/privacy-policy/ | Lawful use, rate limits, no reverse engineering, provider data policy |
-| OpenRouter | Fallback chat, optional research | https://openrouter.ai/terms | https://openrouter.ai/privacy | DPA, ZDR, `data_collection: deny`, region routing, no web tools |
+| OpenRouter | Fallback chat, optional research, opt-in GPT-6.3 Astra | https://openrouter.ai/terms | https://openrouter.ai/privacy | DPA, ZDR, `data_collection: deny`, region routing, no web tools unless explicitly requested |
 | OpenRouter DPA | Data processing | https://openrouter.ai/data-processing-agreement | Same | Accept the DPA, confirm plan, handle sensitive data |
 | Google Gemini API | Fallback chat, vision, translation | https://ai.google.dev/gemini-api/terms | https://policies.google.com/privacy | No sensitive data, safety settings, usage limits |
 | Cloudflare Workers / Workers AI | Gateway, image generation, hosting | https://www.cloudflare.com/website-terms/ | https://www.cloudflare.com/privacypolicy/ | Acceptable use, billing, no abuse, no credential leakage |

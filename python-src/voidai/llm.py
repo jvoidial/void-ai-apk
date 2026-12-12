@@ -14,7 +14,7 @@ import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-from . import config, netsec
+from . import config, netsec, premium
 
 VALID_ROLES = ("system", "user", "assistant")
 REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
@@ -80,7 +80,9 @@ def _content_text(value):
     return str(value)
 
 
-def _chat_payload(model, messages, max_tokens, temperature, reasoning=True, provider=None):
+def _chat_payload(model, messages, max_tokens, temperature, reasoning=True, provider=None,
+                  reasoning_effort=None, response_format=None, tools=None,
+                  tool_choice=None, verbosity=None):
     payload = {"model": model, "messages": _clean_messages(messages)}
     if reasoning and _is_reasoning_model(model):
         payload["max_completion_tokens"] = int(max_tokens)
@@ -89,6 +91,16 @@ def _chat_payload(model, messages, max_tokens, temperature, reasoning=True, prov
         payload["temperature"] = float(temperature if temperature is not None else 0.6)
     if provider:
         payload["provider"] = dict(provider)
+    if reasoning_effort is not None:
+        payload["reasoning_effort"] = str(reasoning_effort)
+    if response_format is not None:
+        payload["response_format"] = response_format
+    if tools is not None:
+        payload["tools"] = tools
+    if tool_choice is not None:
+        payload["tool_choice"] = tool_choice
+    if verbosity is not None:
+        payload["verbosity"] = verbosity
     return payload
 
 
@@ -207,16 +219,34 @@ class LLMClient:
             "key_set": self.configured(),
         }
 
-    def chat(self, messages, model=None, max_tokens=4096, temperature=0.6, timeout=None):
+    def chat(self, messages, model=None, max_tokens=4096, temperature=0.6, timeout=None,
+             reasoning_effort=None, response_format=None, tools=None,
+             tool_choice=None, verbosity=None, budget=None, max_message_chars=None):
         if not self.configured():
             raise LLMError(
                 "No API key configured. Set OPENAI_API_KEY (or VOIDAI_GPT_KEY), "
                 "or point --base-url at a local model server."
             )
+        selected_model = model or self.model
+        if premium.enabled() and premium.is_premium_model(selected_model):
+            if budget is None:
+                budget = premium.max_input_chars()
+            if max_message_chars is None:
+                max_message_chars = premium.max_input_chars()
+        fit_kwargs = {}
+        if budget is not None:
+            fit_kwargs["budget"] = int(budget)
+        if max_message_chars is not None:
+            fit_kwargs["max_message_chars"] = int(max_message_chars)
         payload = _chat_payload(
-            model or self.model, fit_messages(messages), max_tokens, temperature,
+            selected_model, fit_messages(messages, **fit_kwargs), max_tokens, temperature,
             reasoning=True,
             provider=config.openrouter_provider_policy() if config.is_openrouter_url(self.base_url) else None,
+            reasoning_effort=reasoning_effort,
+            response_format=response_format,
+            tools=tools,
+            tool_choice=tool_choice,
+            verbosity=verbosity,
         )
         body = json.dumps(payload).encode("utf-8")
         headers = {

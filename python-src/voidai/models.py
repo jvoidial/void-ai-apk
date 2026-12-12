@@ -5,7 +5,7 @@ and bot surfaces expose the same modes and image choices as the mobile UI
 instead of maintaining a smaller private list.
 """
 
-from . import phb
+from . import phb, premium
 
 
 DEFAULT_CHAT_MODEL = "openai/gpt-oss-120b"
@@ -59,4 +59,5 @@ def catalog():
             "worker": "voidai-gpt",
             "full_weights": "Hugging Face Inference Endpoint or vLLM",
         },
+        "premium": premium.describe(),
     }

@@ -481,6 +481,20 @@ does not prove persistence.
   combined binaries, Apache-2.0 Astra weights, hosted terms, and any future
   proprietary weights or API under a separate written licence.
 
+## Premium Astra API access
+
+- `python-src/voidai/premium.py` describes the opt-in `openai/gpt-6.3-astra`
+  API model. It is disabled by default and does not add weights, training data,
+  or distillation rights.
+- `PREMIUM_ENABLED=1` plus `PREMIUM_MODEL` lets the Worker route `deep`, `coder`,
+  `github`, and `builder` requests to OpenRouter. `premium: true` is required.
+  Normal routing, keys, modes, and persona stay unchanged.
+- `reasoning_effort`, `response_format`, `tools`, `tool_choice`, and `verbosity`
+  are opt-in request fields. Do not send them on normal traffic.
+- `openai/gpt-6.3-astra:batch` is for offline evaluation only.
+- Keep the boundary: API access is not a copy of OpenAI's model. Do not claim
+  VOIDASI GPT has Astra's weights or that premium routing transfers abilities.
+
 ## Payments and entitlements (planned)
 
 - Payments are not enabled in the current build. `docs/PAYMENTS.md` is the

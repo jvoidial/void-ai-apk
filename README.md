@@ -566,6 +566,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Privacy notice template for a hosted deployment |
 | [docs/TERMS.md](docs/TERMS.md) | Hosted service terms template |
 | [docs/PAYMENTS.md](docs/PAYMENTS.md) | Planned Stripe, store billing, entitlement, and release strategy |
+| [docs/PREMIUM_ASTRA.md](docs/PREMIUM_ASTRA.md) | Opt-in GPT-6.3 Astra API access, capability flags, and boundaries |
 | [docs/EVIDENCE_LOG.md](docs/EVIDENCE_LOG.md) | Evidence template for platform appeals, labels, and restrictions |
 | [docs/UK_PLATFORM_ENFORCEMENT.md](docs/UK_PLATFORM_ENFORCEMENT.md) | UK platform appeal and enforcement checklist |
 | [TRADEMARK.md](TRADEMARK.md) | VOIDAI names, logo, registration notes, and brand-use rules |

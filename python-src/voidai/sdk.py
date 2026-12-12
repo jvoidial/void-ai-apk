@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import __version__, astra, config, netsec
+from . import __version__, astra, config, netsec, premium
 from .llm import (
     RETRYABLE_STATUS, _chat_payload, _content_text, _retry_after_seconds,
     _retry_delay, fit_messages,
@@ -36,6 +36,7 @@ class ChatResult:
     model: str = ""
     sources: list = field(default_factory=list)
     raw: dict = field(default_factory=dict)
+    tool_calls: list = field(default_factory=list)
 
 
 @dataclass
@@ -55,7 +56,9 @@ class ChatResource(_Resource):
         return self.create(messages, **kwargs)
 
     def create(self, messages, mode=None, user_id=None, max_tokens=4096,
-               temperature=0.6, model=None, timeout=None):
+               temperature=0.6, model=None, timeout=None, reasoning_effort=None,
+               response_format=None, tools=None, tool_choice=None, verbosity=None,
+               budget=None, max_message_chars=None):
         if isinstance(messages, str):
             messages = [{"role": "user", "content": messages}]
         if not isinstance(messages, (list, tuple)) or not messages:
@@ -65,9 +68,22 @@ class ChatResource(_Resource):
         provider = None
         if self._client.protocol != "worker" and config.is_openrouter_url(self._client.base_url):
             provider = config.openrouter_provider_policy()
+        selected_model = model or self._client.model
+        if premium.enabled() and premium.is_premium_model(selected_model):
+            if budget is None:
+                budget = premium.max_input_chars()
+            if max_message_chars is None:
+                max_message_chars = premium.max_input_chars()
+        fit_kwargs = {}
+        if budget is not None:
+            fit_kwargs["budget"] = int(budget)
+        if max_message_chars is not None:
+            fit_kwargs["max_message_chars"] = int(max_message_chars)
         payload = _chat_payload(
-            model or self._client.model, fit_messages(messages), max_tokens, temperature,
+            selected_model, fit_messages(messages, **fit_kwargs), max_tokens, temperature,
             reasoning=self._client.protocol != "worker", provider=provider,
+            reasoning_effort=reasoning_effort, response_format=response_format,
+            tools=tools, tool_choice=tool_choice, verbosity=verbosity,
         )
         # `mode` and `user_id` are VOIDAI Worker extensions; strict
         # OpenAI-compatible providers reject unknown fields.
@@ -77,7 +93,17 @@ class ChatResource(_Resource):
                 payload["mode"] = normalize_mode(mode)
             if user_id:
                 payload["user_id"] = user_id
+            for key, value in (
+                ("reasoning_effort", reasoning_effort),
+                ("response_format", response_format),
+                ("tools", tools),
+                ("tool_choice", tool_choice),
+                ("verbosity", verbosity),
+            ):
+                if value is not None:
+                    payload[key] = value
         attempts = max(1, self._client.max_retries + 1)
+        tool_calls = []
         for attempt in range(attempts):
             data, status = self._client._request_with_status(
                 "POST", self._client._chat_url(), payload, timeout=timeout
@@ -98,11 +124,14 @@ class ChatResource(_Resource):
             choice = choices[0] if isinstance(choices[0], dict) else {}
             message = choice.get("message")
             content = _content_text(message.get("content")) if isinstance(message, dict) else ""
+            tool_calls = message.get("tool_calls") if isinstance(message, dict) else None
+            if not isinstance(tool_calls, list):
+                tool_calls = []
             if not content:
                 content = _content_text(choice.get("text"))
             if not content and isinstance(data, dict):
                 content = _content_text(data.get("output_text"))
-            if not content:
+            if not content and not tool_calls:
                 if attempt + 1 < attempts:
                     time.sleep(0.5 * (attempt + 1))
                     continue
@@ -110,11 +139,12 @@ class ChatResource(_Resource):
             break
         sources = data.get("sources") if isinstance(data.get("sources"), list) else []
         return ChatResult(
-            text=str(content),
+            text=str(content or ""),
             mode=str(data.get("mode") or mode or ""),
             model=str(data.get("model_used") or data.get("model") or payload["model"]),
             sources=list(sources),
             raw=data,
+            tool_calls=list(tool_calls),
         )
 
 

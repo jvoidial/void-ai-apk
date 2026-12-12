@@ -204,6 +204,8 @@ def cmd_models(argv):
         "FALLBACKS: " + ", ".join(data["routing"]["fallbacks"]),
         "CONSENSUS: " + ", ".join(data["routing"]["consensus"]),
         "ASTRA: " + ", ".join(data["astra"]["models"]) + " (" + data["astra"]["full_weights"] + ")",
+        "PREMIUM: " + ", ".join(data["premium"]["models"]) +
+        " (opt-in API access; no weights)",
         "VISION: Groq -> OpenRouter -> Gemini -> Workers AI",
     ])
     _emit(args, data, text)

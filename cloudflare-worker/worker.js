@@ -13,6 +13,9 @@ const MAX_IMAGE_CHARS = 12 * 1024 * 1024;
 const DEFAULT_MAX_TOKENS = 4096;
 const MAX_MAX_TOKENS = 8192;
 const FAST_MODEL = 'openai/gpt-oss-20b';
+const PREMIUM_MODEL = 'openai/gpt-6.3-astra';
+const PREMIUM_MAX_OUTPUT_TOKENS = 8192;
+const PREMIUM_REASONING_EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh'];
 const PROVIDER_TIMEOUT_MS = 18000;
 const FAST_PROVIDER_TIMEOUT_MS = 9000;
 const MINI_PROVIDER_TIMEOUT_MS = 7000;
@@ -1631,6 +1634,15 @@ function extractContent(r) {
     }
     return '';
   } catch (e) { return ''; }
+}
+
+function extractToolCalls(r) {
+  try {
+    const d = JSON.parse(r.text);
+    const choice = d && d.choices && d.choices[0];
+    const msg = choice && choice.message;
+    return (msg && Array.isArray(msg.tool_calls)) ? msg.tool_calls : [];
+  } catch (e) { return []; }
 }
 
 function appendNote(r, note) {
@@ -4175,6 +4187,29 @@ function detectMode(userText, requestedMode) {
   return 'fast';
 }
 
+function premiumEnabled(env) {
+  const value = String((env && env.PREMIUM_ENABLED) || '').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes' || value === 'on';
+}
+
+function premiumModel(env) {
+  const value = String((env && env.PREMIUM_MODEL) || '').trim();
+  return value || PREMIUM_MODEL;
+}
+
+function premiumRequestOptions(body) {
+  const opts = {};
+  const effort = String((body && body.reasoning_effort) || '').toLowerCase();
+  if (PREMIUM_REASONING_EFFORTS.indexOf(effort) !== -1) opts.reasoningEffort = effort;
+  if (body && body.response_format && typeof body.response_format === 'object') {
+    opts.responseFormat = body.response_format;
+  }
+  if (body && Array.isArray(body.tools)) opts.tools = body.tools.slice(0, 64);
+  if (body && body.tool_choice != null) opts.toolChoice = body.tool_choice;
+  if (body && body.verbosity) opts.verbosity = String(body.verbosity).slice(0, 20);
+  return opts;
+}
+
 // ════════════════════════════════════════════════════════════
 // OPENROUTER CALLER — free models (Nemotron Ultra, Qwen3 Coder, etc.)
 // ════════════════════════════════════════════════════════════
@@ -4189,13 +4224,19 @@ async function callOpenRouter(messages, env, model, opts) {
   const baseUrl = String(opts.openRouterBaseUrl || (env && env.OPENROUTER_BASE_URL) ||
     OPENROUTER_GLOBAL_BASE_URL).replace(/\/+$/, '');
   const provider = Object.assign({}, openRouterProviderPolicy(env), opts.provider || {});
-  const body = JSON.stringify(Object.assign({
+  const requestBody = {
     model: model,
     messages: messages,
     max_tokens: opts.maxTokens || DEFAULT_MAX_TOKENS,
     temperature: opts.temperature != null ? opts.temperature : 0.5,
     provider: provider
-  }, opts.responseFormat ? { response_format: opts.responseFormat } : {}));
+  };
+  if (opts.responseFormat) requestBody.response_format = opts.responseFormat;
+  if (opts.reasoningEffort) requestBody.reasoning_effort = opts.reasoningEffort;
+  if (opts.tools) requestBody.tools = opts.tools;
+  if (opts.toolChoice != null) requestBody.tool_choice = opts.toolChoice;
+  if (opts.verbosity) requestBody.verbosity = opts.verbosity;
+  const body = JSON.stringify(requestBody);
   let last = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const remaining = deadline - Date.now();
@@ -4415,6 +4456,8 @@ export default {
         provider: 'groq',
         openrouter_region: openRouterRegion(env, request),
         openrouter_zdr: openRouterProviderPolicy(env).zdr === true,
+        premium_enabled: premiumEnabled(env),
+        premium_model: premiumModel(env),
         fallback: providerFallbacks(env).join(', ') || 'none',
         fallbacks: providerFallbacks(env),
         persona: 'phb-human-agent-v2',
@@ -5086,6 +5129,14 @@ export default {
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
         legal: { acceptance: true, terms_version: LEGAL_TERMS_VERSION, privacy_version: LEGAL_PRIVACY_VERSION },
+        premium: {
+          enabled: premiumEnabled(env),
+          model: premiumModel(env),
+          batch_model: 'openai/gpt-6.3-astra:batch',
+          reasoning_efforts: PREMIUM_REASONING_EFFORTS,
+          max_output_tokens: Number(env.PREMIUM_MAX_OUTPUT_TOKENS) || PREMIUM_MAX_OUTPUT_TOKENS,
+          boundary: 'API access only; no weights, training data, hidden reasoning, or distillation rights.'
+        },
         physics: { enabled: true, formulas: Object.keys(PHYSICS_FORMULAS).length, aliases: Object.keys(PHYSICS_ALIASES).length, disclosure: PHYSICS_DISCLOSURE },
         medical: { enabled: true, mode: 'triage_only', diagnosis: false, prescription: false, dosing: false, disclosure: MEDICAL_DISCLOSURE },
         tools: ['time', 'weather', 'wiki', 'convert', 'search', 'github', 'protein_fold', 'protein_design_cpu', 'protein_design_llm', 'image_generate', 'godcode_vortex', 'physics_solve', 'medical_triage'],
@@ -5301,9 +5352,12 @@ export default {
     if (!messages.length) return json({ error: { message: 'no messages' } }, 400);
 
     const requestedMaxTokens = Number(body.max_tokens);
+    const premiumRequest = body.premium === true && premiumEnabled(env);
+    const premiumLimit = Number(env.PREMIUM_MAX_OUTPUT_TOKENS) || PREMIUM_MAX_OUTPUT_TOKENS;
+    const tokenCeiling = premiumRequest ? Math.min(MAX_MAX_TOKENS, premiumLimit) : MAX_MAX_TOKENS;
     const maxTokens = (Number.isFinite(requestedMaxTokens) && requestedMaxTokens > 0)
-      ? Math.max(256, Math.min(Math.floor(requestedMaxTokens), MAX_MAX_TOKENS))
-      : DEFAULT_MAX_TOKENS;
+      ? Math.max(256, Math.min(Math.floor(requestedMaxTokens), tokenCeiling))
+      : Math.min(DEFAULT_MAX_TOKENS, tokenCeiling);
     const totalChars = messages.reduce(function (s, m) { return s + m.content.length; }, 0);
 
     const lastUser = messages.slice().reverse().find(function (m) { return m.role === 'user'; });
@@ -5443,10 +5497,21 @@ export default {
     if (mode === 'predict') callOpts.temperature = 0.4;
     if (mode === 'fast') callOpts.providerTimeoutMs = FAST_PROVIDER_TIMEOUT_MS;
     if (mode === 'mini') callOpts.providerTimeoutMs = MINI_PROVIDER_TIMEOUT_MS;
+    if (premiumRequest) {
+      const premiumOpts = premiumRequestOptions(body);
+      if (!premiumOpts.reasoningEffort) {
+        const configured = String(env.PREMIUM_REASONING_EFFORT || 'medium').toLowerCase();
+        premiumOpts.reasoningEffort = PREMIUM_REASONING_EFFORTS.indexOf(configured) !== -1
+          ? configured : 'medium';
+      }
+      Object.assign(callOpts, premiumOpts);
+    }
     const fastModel = env.FAST_MODEL || FAST_MODEL;
     const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
-    if (mode === 'research') {
+    if (premiumRequest && ['deep', 'coder', 'github', 'builder'].indexOf(mode) !== -1) {
+      result = await callOpenRouter(finalMessages, env, premiumModel(env), callOpts);
+    } else if (mode === 'research') {
       result = await researchReply(userText, outgoingMessages, env, contextBlock, callOpts, contextResult);
     } else if (mode === 'deep') {
       result = await consensusReply(userText, finalMessages, env, callOpts);
@@ -5475,7 +5540,7 @@ export default {
       result = localForecastResult(userText);
     }
     let resultHasContent = result && result.ok && typeof result.text === 'string' &&
-      result.text.trim() && extractContent(result);
+      result.text.trim() && (extractContent(result) || extractToolCalls(result).length);
     if (!resultHasContent) {
       const providerStatus = result ? result.status : 0;
       const permanentFailure = providerStatus === 400 || providerStatus === 401 ||
@@ -5483,7 +5548,8 @@ export default {
       if (!permanentFailure) {
         try {
           const emergency = await callGroqAuto(env, finalMessages, defaultModel, callOpts);
-          if (emergency && emergency.ok && extractContent(emergency)) result = emergency;
+          if (emergency && emergency.ok &&
+              (extractContent(emergency) || extractToolCalls(emergency).length)) result = emergency;
         } catch (e) {}
       }
     }
@@ -5502,7 +5568,8 @@ export default {
       } }, 413);
     }
 
-    if (!result || !result.ok || typeof result.text !== 'string' || !extractContent(result)) {
+    if (!result || !result.ok || typeof result.text !== 'string' ||
+        (!extractContent(result) && !extractToolCalls(result).length)) {
       var emptyDetail = result ? redactSecrets(briefProviderError(result.text, result.status), env) : 'no provider result';
       return json({ error: {
         message: 'upstream returned an empty response',
@@ -5522,11 +5589,12 @@ export default {
       assistantText = parsed.choices && parsed.choices[0] && parsed.choices[0].message && parsed.choices[0].message.content || '';
     } catch (e) {}
 
-    if (!assistantText || !String(assistantText).trim()) {
+    const toolCalls = extractToolCalls(result);
+    if ((!assistantText || !String(assistantText).trim()) && !toolCalls.length) {
       return json({ error: { message: 'upstream returned no message content', code: 'empty_message', retryable: true, detail: redactSecrets(String(result.text || '').slice(0, 300), env) } }, 502);
     }
 
-    if (memoryEnabled) {
+    if (memoryEnabled && String(assistantText || '').trim()) {
       ctx.waitUntil(
         runReflectionPass(userText, assistantText, memoryUserId, memoryEnv, mode)
           .catch(function () {})
