@@ -4,6 +4,16 @@
 the same run. The default tag-push path still builds only the app packages.
 Full models are opt-in because they need a CUDA runner and reviewed data.
 
+## Automatic app release on version bump
+
+`.github/workflows/release-on-version.yml` runs when a push to `main` changes
+the Android, iOS, desktop, or README version. It validates every surface with
+`scripts/release_version.py`, creates the `v<version>` tag when it is missing,
+and dispatches `release.yml`. A tag that already points at another commit is
+rejected, so a version cannot be reused. `release-check.yml` verifies releases
+created by the dispatch as well as releases created by a manual tag push. The
+full-model path stays opt-in.
+
 ## What one run produces
 
 App assets, published to the GitHub release:
@@ -59,7 +69,7 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.51 \
+  -f tag=v1.8.52 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \
@@ -135,14 +145,14 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.51
+gh workflow run release-check.yml -f tag=v1.8.52
 ```
 
 For a local check of a downloaded release:
 
 ```bash
 mkdir -p release-assets
-gh release download v1.8.51 --dir release-assets
+gh release download v1.8.52 --dir release-assets
 (cd release-assets && for f in *.sha256; do sha256sum -c "$f"; done)
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
@@ -151,7 +161,7 @@ python3 scripts/verify_pq_release.py \
   --root release-assets \
   --require-all
 python3 scripts/verify_release_packages.py \
-  --version 1.8.51 --sdk-version 0.7.13 release-assets
+  --version 1.8.52 --sdk-version 0.7.13 release-assets
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
 ```
 
@@ -162,8 +172,8 @@ manifest. The manifest itself, its signature, and its SHA-256 sidecar are the
 only files excluded from coverage.
 
 v1.8.51 was verified this way: 45 assets, 20 SHA-256 sidecar files, a signed
-manifest covering 42 files, and 257 package checks across 18 assets. The
-v1.8.51 release is published; current main is 1.8.51.
+manifest covering 42 files, and 257 package checks across 18 assets. v1.8.52
+is the current release; current main is 1.8.52.
 
 v1.8.50 was verified with 45 assets, 25 SHA-256 sidecar entries, a signed
 manifest covering 42 files, and 233 package checks across 18 assets.

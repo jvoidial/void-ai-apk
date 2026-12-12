@@ -217,7 +217,7 @@ python3 -m pytest -q
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/legal_acceptances.sql
 python3 scripts/check_secrets.py
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
-python3 scripts/verify_release_packages.py --version 1.8.51 --sdk-version 0.7.13 release-assets
+python3 scripts/verify_release_packages.py --version 1.8.52 --sdk-version 0.7.13 release-assets
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
   --signature release-assets/release-manifest.json.mldsa65.sig \

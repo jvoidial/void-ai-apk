@@ -94,6 +94,14 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
+- v1.8.52 is the current release: tag `v1.8.52`. It adds legal acceptance
+  evidence, compliance and platform-policy docs, the facet training map,
+  compute/corpus planning, weightless symbolic calibration, bounded symbolic
+  archetypes, the local motion graphics lab, and opt-in GPT-6.3 Astra API
+  routing. The desktop client reports 1.8.52 and the Python SDK stays 0.7.13.
+  `release-on-version.yml` validates a version bump pushed to `main`, creates
+  the tag, and dispatches the release workflow. `release-check.yml` verifies
+  dispatched releases as well as tag pushes.
 - v1.8.51 is published: tag `v1.8.51`, 45 assets, 20 SHA-256 sidecar files,
   and the signed ML-DSA-65 manifest covers 42 files. It adds the paper Trading
   Desk to the shared mobile/iOS UI and brands the standalone BOT shell VOIDASI

@@ -40,7 +40,7 @@ configured here.
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.51 \
+  -f tag=v1.8.52 \
   -f build_models=true \
   -f model_runner=gpu \
   -f gpt_mode=base \

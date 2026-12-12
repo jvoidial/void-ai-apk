@@ -53,7 +53,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         resonance = verifier.ui_markers("1.8.47")
         scan = verifier.ui_markers("1.8.48")
         notes = verifier.ui_markers("1.8.50")
-        current = verifier.ui_markers("1.8.51")
+        current = verifier.ui_markers("1.8.52")
         self.assertNotIn(b"voidaiOpenResonance", legacy)
         self.assertIn(b"voidaiOpenResonance", resonance)
         self.assertNotIn(b'data-va-tool="scan"', resonance)
@@ -71,6 +71,29 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertTrue(set(legacy).issubset(set(current)))
         self.assertTrue(set(scan).issubset(set(current)))
         self.assertTrue(set(notes).issubset(set(current)))
+
+    def test_release_version_surfaces_align(self):
+        path = os.path.join(ROOT, "scripts", "release_version.py")
+        spec = importlib.util.spec_from_file_location("release_version", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data = module.report()
+        self.assertTrue(data["ok"], data["errors"])
+        self.assertRegex(data["app_version"], r"^\d+\.\d+\.\d+$")
+
+    def test_release_on_version_workflow_dispatches_release(self):
+        workflow = read(".github/workflows/release-on-version.yml")
+        self.assertIn("branches: [main]", workflow)
+        self.assertIn("scripts/release_version.py", workflow)
+        self.assertIn("gh workflow run release.yml", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn("inputs.dry_run", workflow)
+
+    def test_release_check_covers_dispatched_releases(self):
+        workflow = read(".github/workflows/release-check.yml")
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", workflow)
+        self.assertIn("git tag --points-at", workflow)
+        self.assertIn("--require-all", workflow)
 
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")

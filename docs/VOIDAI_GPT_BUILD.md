@@ -183,7 +183,7 @@ can upload and a Hugging Face Inference Endpoint can serve.
 After downloading the artifact:
 
 ```bash
-TAG=v1.8.51
+TAG=v1.8.52
 gh release upload "$TAG" dist/voidai-gpt-build/voidai-gpt-base/pytorch_model.pt \
   dist/voidai-gpt-build/voidai-gpt-base/tokenizer.json \
   dist/voidai-gpt-build/manifest.json --clobber

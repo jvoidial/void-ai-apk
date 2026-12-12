@@ -1,0 +1,144 @@
+name: Release on version bump
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - android-app/app/build.gradle
+      - android-app/bot-app/build.gradle
+      - ios-app/project.yml
+      - python-src/voidai_desktop/__init__.py
+      - pyproject.toml
+      - README.md
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate the version without creating a tag or dispatching the release
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release-on-version
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate version surfaces
+        id: version
+        run: |
+          python3 scripts/release_version.py --json | tee version.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          data = json.load(open("version.json", encoding="utf-8"))
+          print("app_version=" + data["app_version"])
+          print("version_code=" + data["version_code"])
+          print("sdk_version=" + data["sdk_version"])
+          PY
+
+      - name: Check whether the version changed
+        id: changed
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          current="${{ steps.version.outputs.app_version }}"
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git cat-file -e "$BEFORE_SHA:android-app/app/build.gradle" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          previous=$(git show "$BEFORE_SHA:android-app/app/build.gradle" | sed -n 's/^[[:space:]]*versionName "\([^"]*\)".*/\1/p' | head -1)
+          if [ "$previous" = "$current" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inspect tag state
+        id: tag
+        if: ${{ steps.changed.outputs.changed == 'true' }}
+        run: |
+          git fetch --tags --force
+          tag="v${{ steps.version.outputs.app_version }}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            tagged_sha=$(git rev-list -n 1 "$tag")
+            if [ "$tagged_sha" = "$GITHUB_SHA" ]; then
+              echo "state=at-head" >> "$GITHUB_OUTPUT"
+            else
+              echo "state=elsewhere" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "state=missing" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Reject a reused version
+        if: ${{ steps.changed.outputs.changed == 'true' && steps.tag.outputs.state == 'elsewhere' }}
+        run: |
+          echo "::error::tag v${{ steps.version.outputs.app_version }} already points to another commit; bump the version"
+          exit 1
+
+      - name: Check for an existing release
+        id: release
+        if: ${{ steps.changed.outputs.changed == 'true' && steps.tag.outputs.state == 'at-head' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.version.outputs.app_version }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release tag
+        if: ${{ steps.changed.outputs.changed == 'true' && steps.tag.outputs.state == 'missing' && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true) }}
+        run: |
+          tag="v${{ steps.version.outputs.app_version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "VOIDAI ${{ steps.version.outputs.app_version }}"
+          git push origin "$tag"
+
+      - name: Dispatch release workflow
+        if: ${{ steps.changed.outputs.changed == 'true' && (steps.tag.outputs.state == 'missing' || steps.release.outputs.exists == 'false') && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.version.outputs.app_version }}"
+          gh workflow run release.yml --ref main \
+            -f tag="$tag" \
+            -F build_models=false \
+            -f model_runner=gpu \
+            -f gpt_mode=auto \
+            -f astra_base=unsloth/gpt-oss-20b \
+            -f astra_epochs=1
+
+      - name: Summary
+        run: |
+          {
+            echo "### Release version check"
+            echo ""
+            echo "- app version: \`${{ steps.version.outputs.app_version }}\`"
+            echo "- version code: \`${{ steps.version.outputs.version_code }}\`"
+            echo "- SDK version: \`${{ steps.version.outputs.sdk_version }}\`"
+            echo "- version changed: \`${{ steps.changed.outputs.changed }}\`"
+            echo "- tag state: \`${{ steps.tag.outputs.state || 'not checked' }}\`"
+            echo "- release exists: \`${{ steps.release.outputs.exists || 'not checked' }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

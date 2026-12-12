@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased — OpenRouter DPA and residency controls
+## v1.8.52 — compliance evidence, training facets, compute planning, and motion lab
 
+Published: 2026-12-06
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `release-on-version.yml` and `scripts/release_version.py`. A version bump
+  pushed to `main` validates the Android, iOS, desktop, and README version
+  surfaces, creates the release tag, and dispatches the full release workflow.
+  `release-check.yml` now verifies auto-dispatched releases as well as tag
+  pushes.
 - Adds `data_collection: "deny"` and `zdr: true` to every OpenRouter request in
   the Worker, Python SDK, backend, and search helper. The defaults can be
   relaxed only with `OPENROUTER_DATA_COLLECTION=allow` or
@@ -51,9 +60,25 @@
   the model's weights.
 - Contact for privacy, security, conduct, and legal notices is
   `jacobgrainger@live.co.uk`; spam and harassment are deleted without response.
-- Worker moves to 3.8.37. No changes to the 11 modes, PHB persona copy,
-  Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
-  packaging.
+- Adds the local motion graphics lab with aurora, orbit, wave, and lattice
+  styles, speed and density controls, reduced-motion support, and PNG
+  snapshots. It is a Canvas 2D visual, not a consciousness or physics claim.
+- Adds the facet training map, `voidai facets check --strict`, and
+  `scripts/fetch_corpus_sample.py` for provenance-tagged open-weight training
+  data.
+- Adds compute and corpus planning through `voidai compute` with budget,
+  GPU/grant, and open-corpus estimates.
+- Adds weightless symbolic calibration through `voidai weightless` with
+  threshold replay, bounded memory-state continuity, a toy statevector control
+  trace, and a shipped sibling calibration report. It is not sentience, brain
+  measurement, or quantum cognition.
+- Adds bounded symbolic archetypes, including Jesus Christ 0.1 and
+  Enlightenment 0.1, with history, belief, and speculation labels. The 0.1
+  index is symbolic, not a physical energy or zero-point measurement.
+- Android/iOS move to 1.8.52 (versionCode/CURRENT_PROJECT_VERSION 80). The
+  Python SDK stays at 0.7.13. Worker moves to 3.8.37. No changes to the 11
+  modes, PHB persona copy, Worker/Supabase URLs, keys, bindings, or the
+  separate VOIDAI/VOIDAI BOT packaging.
 
 ---
 
