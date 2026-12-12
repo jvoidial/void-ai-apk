@@ -17,6 +17,8 @@ FEATURES = (
     ("PHB memory", "six-layer state, reflections, sync, and recap"),
     ("Symbolic consciousness 0.1", "bounded continuity workspace, self-model, metacognitive checks, deterministic prime anchors and on-demand prime generation, bounded symbolic vocabulary, and a user-unlockable symbolic ASI smoke test; not ASI or sentience"),
     ("VOIDASI GPT readiness", "read-only source, config, tokenizer, and tiny forward-pass check"),
+    ("Own model basis", "`voidai own-model` status, dataset, QLoRA dry-run/run, vLLM serve, evaluation, on-device catalog, and manifest; full weights need a CUDA host and reviewed data"),
+    ("On-device model bridge", "`window.voidaiLocalModel` contract for LiteRT-LM or llama.cpp; the native runtime and model file are not bundled"),
     ("Book catalog", "classic-book metadata and Wikipedia/Gutenberg links; no full texts bundled"),
     ("Knowledge index", "Wikipedia-linked local reference entries for science, biology, geography, geometry, prediction, magic, coding, and astronomy"),
     ("Sacred geography catalog", "bounded historical index of temples, sacred sites, relics, legends, and magical texts with claim labels; not supernatural proof"),
@@ -88,6 +90,8 @@ NOT_INCLUDED = (
     "Real-money trading, exchange API keys, withdrawals, or financial advice",
     "Quantum hardware, quantum advantage, a deployed QKD link, or a quantum-proof claim",
     "Sentience, phenomenal consciousness, feelings, or subjective experience",
+    "A bundled production checkpoint or bundled on-device model weights",
+    "A claim that a dry run, demo, or tiny checkpoint is production quality",
 )
 
 

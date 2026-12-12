@@ -1,6 +1,30 @@
 # VOIDAI-owned model: investigation and build plan
 
-Status: investigation complete, implementation not started.
+Status: implementation available for the full model basis. The production path
+is a QLoRA fine-tune of a permissively licensed base model served with vLLM, plus
+an optional on-device LiteRT-LM or llama.cpp fallback. The from-scratch decoder in
+`voidai-gpt/` is a CPU smoke test and research path, not the production basis.
+
+Use `voidai own-model` to see what is present, build a reviewed dataset, print
+or run the QLoRA recipe, serve the merged model with vLLM, evaluate it, and
+verify an on-device model file. Full weights still require a CUDA host and a
+reviewed dataset. The command does not download weights or claim quality from a
+dry run.
+
+```bash
+voidai own-model status
+voidai own-model dataset conversations.json --consent --attest-no-closed-model-outputs
+voidai own-model train --base astra --run
+voidai own-model serve --model-path training/out/voidai-own-model-merged --run
+voidai own-model eval --base-url http://localhost:8000 --model voidai-own --run
+voidai own-model ondevice --model gemma-4-e2b --file /path/to/gemma-4-e2b.litertlm --sha256 ...
+voidai own-model manifest --out training/out/own-model-manifest.json
+```
+
+The shared WebView UI checks for `window.voidaiLocalModel` and uses it only when
+the Worker is unreachable. The native runtime and model file are not bundled in
+the APK or IPA. Without a native bridge the app keeps the deterministic offline
+answers.
 
 ## Short answer
 

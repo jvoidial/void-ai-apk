@@ -9,10 +9,16 @@ on:
         description: Existing tag to build (for example v1.8.7)
         required: true
       build_models:
-        description: Build full GPT and Astra weights on a CUDA runner
+        description: Build full own-model weights on a CUDA runner
         required: true
         default: false
         type: boolean
+      model_target:
+        description: Full own-model target; Astra QLoRA is the production basis
+        required: true
+        default: astra
+        type: choice
+        options: [astra, gpt, both]
       model_runner:
         description: Self-hosted CUDA runner label for model builds
         required: true
@@ -266,6 +272,7 @@ jobs:
       - name: Validate model build inputs
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODEL_TARGET: ${{ inputs.model_target }}
           GPT_MODE: ${{ inputs.gpt_mode }}
           GPT_DATA: ${{ inputs.gpt_data }}
           ASTRA_DATA: ${{ inputs.astra_data }}
@@ -276,17 +283,25 @@ jobs:
             echo "::error::HF_TOKEN secret is required for full model builds."
             exit 1
           fi
-          if [ -z "$GPT_HF_REPO" ] || [ -z "$ASTRA_HF_REPO" ]; then
-            echo "::error::gpt_hf_repo and astra_hf_repo are required."
-            exit 1
+          if [ "$MODEL_TARGET" = "astra" ] || [ "$MODEL_TARGET" = "both" ]; then
+            if [ -z "$ASTRA_HF_REPO" ]; then
+              echo "::error::astra_hf_repo is required for the Astra QLoRA build."
+              exit 1
+            fi
+            if [ -z "$ASTRA_DATA" ]; then
+              echo "::error::astra_data is required for a full Astra build."
+              exit 1
+            fi
           fi
-          if [ "$GPT_MODE" != "tiny" ] && [ -z "$GPT_DATA" ]; then
-            echo "::error::gpt_data is required for a full GPT build."
-            exit 1
-          fi
-          if [ -z "$ASTRA_DATA" ]; then
-            echo "::error::astra_data is required for a full Astra build."
-            exit 1
+          if [ "$MODEL_TARGET" = "gpt" ] || [ "$MODEL_TARGET" = "both" ]; then
+            if [ -z "$GPT_HF_REPO" ]; then
+              echo "::error::gpt_hf_repo is required for the GPT build."
+              exit 1
+            fi
+            if [ "$GPT_MODE" != "tiny" ] && [ -z "$GPT_DATA" ]; then
+              echo "::error::gpt_data is required for a full GPT build."
+              exit 1
+            fi
           fi
 
       - name: Install model training dependencies
@@ -296,6 +311,7 @@ jobs:
           python -m pip install numpy huggingface_hub
 
       - name: Build full GPT
+        if: ${{ inputs.model_target == 'gpt' || inputs.model_target == 'both' }}
         env:
           GPT_MODE: ${{ inputs.gpt_mode }}
           GPT_DATA: ${{ inputs.gpt_data }}
@@ -305,6 +321,7 @@ jobs:
           python scripts/voidai_gpt_build.py "${args[@]}"
 
       - name: Publish full GPT to Hugging Face
+        if: ${{ inputs.model_target == 'gpt' || inputs.model_target == 'both' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GPT_HF_REPO: ${{ inputs.gpt_hf_repo }}
@@ -316,6 +333,7 @@ jobs:
             --message "VOIDAI GPT release ${{ env.RELEASE_TAG }}"
 
       - name: Build Astra QLoRA
+        if: ${{ inputs.model_target == 'astra' || inputs.model_target == 'both' }}
         env:
           ASTRA_BASE: ${{ inputs.astra_base }}
           ASTRA_EPOCHS: ${{ inputs.astra_epochs }}
@@ -326,6 +344,7 @@ jobs:
           python scripts/astra_full_build.py "${args[@]}"
 
       - name: Publish merged Astra to Hugging Face
+        if: ${{ inputs.model_target == 'astra' || inputs.model_target == 'both' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           ASTRA_HF_REPO: ${{ inputs.astra_hf_repo }}
@@ -337,34 +356,48 @@ jobs:
 
       - name: Collect model metadata
         env:
+          MODEL_TARGET: ${{ inputs.model_target }}
           GPT_DIR_FILE: dist/models/gpt/model-dir.txt
           ASTRA_DIR: dist/models/astra/qlora/adapter-merged
         run: |
           mkdir -p dist/models/release
-          GPT_DIR="$(cat "$GPT_DIR_FILE")"
-          cat > dist/models/release/MODEL_NOTES.md <<EOF
-          ## Full model weights
-
-          Full model builds for ${RELEASE_TAG} were uploaded to Hugging Face:
-
-          - GPT: https://huggingface.co/${{ inputs.gpt_hf_repo }}
-          - Astra: https://huggingface.co/${{ inputs.astra_hf_repo }}
-
-          The GPT artifact is the custom from-scratch VOIDAI GPT architecture.
-          The Astra artifact is a merged 16-bit Transformers checkpoint and can
-          be served by TGI or vLLM. Both were trained from reviewed data supplied
-          to the workflow; no closed-model outputs were used.
-          EOF
+          GPT_DIR=""
+          ASTRA_DIR=""
+          if [ "$MODEL_TARGET" = "gpt" ] || [ "$MODEL_TARGET" = "both" ]; then
+            GPT_DIR="$(cat "$GPT_DIR_FILE")"
+          fi
+          if [ "$MODEL_TARGET" = "astra" ] || [ "$MODEL_TARGET" = "both" ]; then
+            ASTRA_DIR="dist/models/astra/qlora/adapter-merged"
+          fi
+          {
+            echo "## Full model weights"
+            echo
+            echo "Full own-model builds for ${RELEASE_TAG} were uploaded to Hugging Face:"
+            echo
+            if [ -n "$GPT_DIR" ]; then echo "- GPT: https://huggingface.co/${{ inputs.gpt_hf_repo }}"; fi
+            if [ -n "$ASTRA_DIR" ]; then echo "- Astra: https://huggingface.co/${{ inputs.astra_hf_repo }}"; fi
+            echo
+            if [ -n "$ASTRA_DIR" ]; then
+              echo "The Astra artifact is a merged 16-bit Transformers checkpoint and can be served by vLLM. It is the production own-model basis."
+            fi
+            if [ -n "$GPT_DIR" ]; then
+              echo "The GPT artifact is the custom from-scratch VOIDAI GPT research architecture, not the production basis."
+            fi
+            echo "The selected paths use reviewed data supplied to the workflow; no closed-model outputs were used."
+          } > dist/models/release/MODEL_NOTES.md
           GPT_DIR="$GPT_DIR" ASTRA_DIR="$ASTRA_DIR" python3 - <<'PY'
           import hashlib
           import json
           import os
           from pathlib import Path
 
-          roots = {
-              "gpt": Path(os.environ["GPT_DIR"]),
-              "astra": Path(os.environ["ASTRA_DIR"]),
-          }
+          roots = {}
+          if os.environ.get("GPT_DIR"):
+              roots["gpt"] = Path(os.environ["GPT_DIR"])
+          if os.environ.get("ASTRA_DIR"):
+              roots["astra"] = Path(os.environ["ASTRA_DIR"])
+          if not roots:
+              raise SystemExit("no model targets selected")
           suffixes = {".pt", ".pth", ".bin", ".safetensors", ".gguf"}
           manifest = {}
           for label, root in roots.items():

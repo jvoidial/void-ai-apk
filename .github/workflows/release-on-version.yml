@@ -125,6 +125,7 @@ jobs:
           gh workflow run release.yml --ref main \
             -f tag="$tag" \
             -F build_models=false \
+            -f model_target=astra \
             -f model_runner=gpu \
             -f gpt_mode=auto \
             -f astra_base=unsloth/gpt-oss-20b \

@@ -1,7 +1,24 @@
 # VOIDAI model training scaffold
 
-This directory is a starting point, not a finished training pipeline. See
-[`docs/OWN_MODEL.md`](../docs/OWN_MODEL.md) for the full investigation.
+This directory implements the production own-model path: a QLoRA fine-tune of an
+Apache-2.0 base served with vLLM. The from-scratch decoder in `voidai-gpt/` is a
+CPU smoke test, not the production basis. See
+[`docs/OWN_MODEL.md`](../docs/OWN_MODEL.md) for the full plan and
+[`training/README.md`](README.md) for the dataset and evaluation steps.
+
+The shortest path is the CLI control surface:
+
+```bash
+voidai own-model status
+voidai own-model dataset conversations.json --consent --attest-no-closed-model-outputs
+voidai own-model train --base astra --run
+voidai own-model serve --model-path training/out/voidai-own-model-merged --run
+voidai own-model eval --base-url http://localhost:8000 --model voidai-own --run
+```
+
+`status` reports the base model, dataset counts, CUDA, training dependencies,
+adapter/merged artifacts, vLLM, and the on-device bridge. `train`, `serve`, and
+`eval` print the exact command by default; add `--run` on the GPU host.
 
 ## 1. Build a dataset
 

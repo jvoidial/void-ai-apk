@@ -86,6 +86,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("branches: [main]", workflow)
         self.assertIn("scripts/release_version.py", workflow)
         self.assertIn("gh workflow run release.yml", workflow)
+        self.assertIn("-f model_target=astra", workflow)
         self.assertIn("actions: write", workflow)
         self.assertIn("inputs.dry_run", workflow)
 
@@ -138,9 +139,12 @@ class ReleaseAlignmentTests(unittest.TestCase):
     def test_full_release_workflow_builds_models(self):
         workflow = read(".github/workflows/release.yml")
         self.assertIn("build_models:", workflow)
+        self.assertIn("model_target:", workflow)
+        self.assertIn("default: astra", workflow)
         self.assertIn("runs-on: ${{ inputs.model_runner }}", workflow)
         self.assertIn("scripts/voidai_gpt_build.py", workflow)
         self.assertIn("scripts/astra_full_build.py", workflow)
+        self.assertIn("inputs.model_target == 'astra'", workflow)
         self.assertIn("--data", workflow)
         self.assertIn("gpt_hf_repo", workflow)
         self.assertIn("astra_hf_repo", workflow)

@@ -1497,6 +1497,30 @@ window.voidaiToggleSidebar = function() {
     return out;
   }
 
+  // Optional on-device model bridge. The Android or iOS shell can inject
+  // window.voidaiLocalModel = { available: true, generate: function (request) { ... } }.
+  // The web layer uses it only when the Worker is unreachable.
+  function voidaiLocalModelAvailable() {
+    return !!(window.voidaiLocalModel && window.voidaiLocalModel.available &&
+      typeof window.voidaiLocalModel.generate === 'function');
+  }
+
+  function voidaiLocalModelGenerate(text, mode) {
+    if (!voidaiLocalModelAvailable()) {
+      return Promise.reject(new Error('on-device model unavailable'));
+    }
+    return Promise.resolve(window.voidaiLocalModel.generate({
+      messages: [{ role: 'user', content: String(text || '') }],
+      mode: mode || 'fast',
+      maxTokens: 256
+    })).then(function(result) {
+      var reply = result && typeof result === 'object' ? result.text : result;
+      reply = reply == null ? '' : String(reply).trim();
+      if (!reply) throw new Error('empty on-device reply');
+      return reply;
+    });
+  }
+
   // Deterministic answers for the no-network case. This keeps both apps useful
   // when the Worker is unreachable; it is not a replacement for the model.
   function localOfflineAnswer(text, mode) {
@@ -2758,6 +2782,28 @@ window.voidaiToggleSidebar = function() {
       var offline = localOfflineAnswer(naturalText, requestedMode);
       var offlineWorthy = (err && err.network) ||
         /network error|failed to fetch|networkerror|load failed|timed out|timeout|HTTP 408|HTTP 425|HTTP 429|HTTP 500|HTTP 502|HTTP 503|HTTP 504|HTTP 529|empty_upstream|empty_message|local mode/i.test(m);
+      var finishOffline = function(reply, label) {
+        addMsg('assistant', reply);
+        recordTurn(null, reply);
+        status(label);
+      };
+      if (offlineWorthy && voidaiLocalModelAvailable()) {
+        status('on-device model…');
+        return voidaiLocalModelGenerate(naturalText, requestedMode).then(function(reply) {
+          finishOffline(reply, 'on-device');
+        }).catch(function() {
+          if (offline) {
+            addMsg('assistant', offline);
+            recordTurn(null, offline);
+            status('local mode');
+          } else {
+            var localErr = '**Error:** ' + m + '\n\nThe on-device model and the deterministic offline fallback did not produce a reply.';
+            addMsg('assistant', localErr);
+            recordTurn(null, localErr);
+            status('error');
+          }
+        });
+      }
       if (offline && offlineWorthy) {
         addMsg('assistant', offline);
         recordTurn(null, offline);

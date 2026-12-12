@@ -1,5 +1,11 @@
 # VOIDAI GPT / VOIDASI GPT
 
+> **Production basis:** the full own-model path is a QLoRA fine-tune of an
+> Apache-2.0 base such as `gpt-oss-20b` or Qwen3-8B, served with vLLM. Use
+> `voidai own-model` and [`docs/OWN_MODEL.md`](../docs/OWN_MODEL.md). The
+> from-scratch decoder in this directory is a CPU smoke test and research path,
+> not the production model basis.
+
 VOIDAI GPT, also written VOIDASI GPT, is a complete decoder-only GPT implementation and training pipeline.
 It is not a wrapper around a hosted API and it is not a copy of GPT-6 Astra. It
 is the full model code: tokenizer, data preparation, transformer, training,
@@ -70,7 +76,7 @@ the hosted persona path, not this from-scratch checkpoint. See
 
 ## Tiny demo checkpoint
 
-The v1.8.30 release includes `voidai-gpt-tiny-demo.pt` and
+The v1.8.53 release includes `voidai-gpt-tiny-demo.pt` and
 `voidai-gpt-tiny-demo-tokenizer.json`. It is a 0.9M-parameter model trained for
 2,000 steps on the public repository docs. It is useful for testing the server,
 not for production answers.

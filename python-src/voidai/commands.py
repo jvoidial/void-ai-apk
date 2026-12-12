@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify, weightless,
@@ -106,6 +106,7 @@ Mind Lab:
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
+  own-model status|dataset|train|serve|eval|ondevice|manifest  full GPT basis: QLoRA, vLLM, and on-device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2320,6 +2321,189 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_own_model(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai own-model",
+        description=(
+            "Full GPT model basis control surface: QLoRA on an Apache-2.0 base, "
+            "vLLM serving, evaluation, and the on-device bridge contract."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    bases = sorted(ownmodel.BASE_MODELS)
+    devices = sorted(ownmodel.ONDEVICE_MODELS)
+
+    status_parser = sub.add_parser("status", help="show what is present and what is missing")
+    status_parser.add_argument("--base", choices=bases, default="astra")
+    status_parser.add_argument("--json", action="store_true")
+
+    doctor_parser = sub.add_parser("doctor", help="same checks as status, with a non-zero exit when training is not ready")
+    doctor_parser.add_argument("--base", choices=bases, default="astra")
+    doctor_parser.add_argument("--json", action="store_true")
+
+    dataset_parser = sub.add_parser("dataset", help="build train/val/test JSONL from owned conversations")
+    dataset_parser.add_argument("input", help="JSON or JSONL export of conversations")
+    dataset_parser.add_argument("--out-dir", default="training/data")
+    dataset_parser.add_argument("--system-prompt-file", default="")
+    dataset_parser.add_argument("--facet", default="")
+    dataset_parser.add_argument("--source", default="owned_conversations")
+    dataset_parser.add_argument("--license", default="owned")
+    dataset_parser.add_argument("--consent", action="store_true")
+    dataset_parser.add_argument("--attest-no-closed-model-outputs", action="store_true")
+    dataset_parser.add_argument("--json", action="store_true")
+
+    train_parser = sub.add_parser("train", help="print or run the QLoRA fine-tune")
+    train_parser.add_argument("--base", choices=bases, default="astra")
+    train_parser.add_argument("--train", default="astra/data/train.jsonl")
+    train_parser.add_argument("--val", default="astra/data/val.jsonl")
+    train_parser.add_argument("--output", default="training/out/voidai-own-model")
+    train_parser.add_argument("--epochs", type=float, default=2.0)
+    train_parser.add_argument("--max-seq-length", type=int, default=4096)
+    train_parser.add_argument("--batch-size", type=int, default=2)
+    train_parser.add_argument("--grad-accum", type=int, default=4)
+    train_parser.add_argument("--learning-rate", type=float, default=2e-4)
+    train_parser.add_argument("--rank", type=int, default=16)
+    train_parser.add_argument("--alpha", type=int, default=32)
+    train_parser.add_argument("--no-merge", action="store_false", dest="merge", help="skip the 16-bit merge")
+    train_parser.add_argument("--run", action="store_true", help="run the command; the default is a dry run")
+    train_parser.add_argument("--json", action="store_true")
+
+    serve_parser = sub.add_parser("serve", help="print or run the vLLM serving command")
+    serve_parser.add_argument("--model-path", default="training/out/voidai-own-model-merged")
+    serve_parser.add_argument("--served-name", default="voidai-own")
+    serve_parser.add_argument("--host", default="0.0.0.0")
+    serve_parser.add_argument("--port", type=int, default=8000)
+    serve_parser.add_argument("--max-model-len", type=int, default=8192)
+    serve_parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)
+    serve_parser.add_argument("--run", action="store_true", help="run the command; the default is a dry run")
+    serve_parser.add_argument("--json", action="store_true")
+
+    eval_parser = sub.add_parser("eval", help="print or run the behaviour evaluation")
+    eval_parser.add_argument("--base-url", default="http://localhost:8000")
+    eval_parser.add_argument("--model", default="voidai-own")
+    eval_parser.add_argument("--prompts", default="training/eval_prompts.jsonl")
+    eval_parser.add_argument("--out", default="training/out/eval.json")
+    eval_parser.add_argument("--max-tokens", type=int, default=512)
+    eval_parser.add_argument("--run", action="store_true", help="run the command; the default is a dry run")
+    eval_parser.add_argument("--json", action="store_true")
+
+    device_parser = sub.add_parser("ondevice", help="show or verify an on-device model")
+    device_parser.add_argument("--model", choices=devices, default="gemma-4-e2b")
+    device_parser.add_argument("--file", default=None, help="optional local model file to verify")
+    device_parser.add_argument("--sha256", default=None, help="expected SHA-256 for --file")
+    device_parser.add_argument("--json", action="store_true")
+
+    manifest_parser = sub.add_parser("manifest", help="write the own-model plan manifest")
+    manifest_parser.add_argument("--out", default="training/out/own-model-manifest.json")
+    manifest_parser.add_argument("--base", choices=bases, default="astra")
+    manifest_parser.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+
+    if args.command in {"status", "doctor"}:
+        report = ownmodel.status(base=args.base)
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print(ownmodel.text(report))
+        if args.command == "doctor" and not report["ready"]["train"]:
+            return 1
+        return 0
+
+    if args.command == "dataset":
+        result = ownmodel.dataset(
+            args.input,
+            args.out_dir,
+            system_prompt_file=args.system_prompt_file or None,
+            facet=args.facet,
+            source=args.source,
+            license=args.license,
+            consent=args.consent,
+            attest_no_closed_model_outputs=args.attest_no_closed_model_outputs,
+        )
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+              "wrote %(train)d train, %(val)d val, %(test)d test to %(out_dir)s" % {
+                  **result["counts"], "out_dir": result["out_dir"]
+              })
+        return 0
+
+    if args.command == "train":
+        result = ownmodel.train(
+            base=args.base,
+            train_path=args.train,
+            val_path=args.val,
+            output=args.output,
+            epochs=args.epochs,
+            max_seq_length=args.max_seq_length,
+            batch_size=args.batch_size,
+            grad_accum=args.grad_accum,
+            learning_rate=args.learning_rate,
+            rank=args.rank,
+            alpha=args.alpha,
+            merge=args.merge,
+            dry_run=not args.run,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        elif result["dry_run"]:
+            print("dry run; run with --run to train:\n" + " ".join(result["command"]))
+        return 0
+
+    if args.command == "serve":
+        result = ownmodel.serve(
+            model_path=args.model_path,
+            served_name=args.served_name,
+            host=args.host,
+            port=args.port,
+            max_model_len=args.max_model_len,
+            gpu_memory_utilization=args.gpu_memory_utilization,
+            dry_run=not args.run,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        elif result["dry_run"]:
+            print("dry run; run with --run to serve:\n" + " ".join(result["command"]))
+        return 0
+
+    if args.command == "eval":
+        result = ownmodel.evaluate(
+            base_url=args.base_url,
+            model=args.model,
+            prompts=args.prompts,
+            out=args.out,
+            max_tokens=args.max_tokens,
+            dry_run=not args.run,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+        elif result["dry_run"]:
+            print("dry run; run with --run to evaluate:\n" + " ".join(result["command"]))
+        return 0
+
+    if args.command == "ondevice":
+        result = ownmodel.ondevice(args.model, args.file, args.sha256)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+              "on-device model: %(model)s (%(runtime)s, %(license)s)\n"
+              "file: %(file)s\n"
+              "verified: %(verified)s\n\n"
+              "%(bridge)s" % {
+                  **result["info"],
+                  "model": result["model"],
+                  "file": result.get("file", "not provided"),
+                  "verified": result["verified"],
+                  "bridge": result["bridge"],
+              })
+        return 0
+
+    if args.command == "manifest":
+        result = ownmodel.manifest(out=args.out, base=args.base)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+              "wrote %s" % result["out"])
+        return 0
+
+    return 2
+
+
 def cmd_awaken(argv):
     parser = argparse.ArgumentParser(
         prog="voidai awaken",
@@ -2951,6 +3135,7 @@ COMMANDS = {
     "retrieve": cmd_retrieve,
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
+    "own-model": cmd_own_model,
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,

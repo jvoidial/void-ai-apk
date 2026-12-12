@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.8.53 — full own-model basis and on-device bridge
+
+Published: 2026-12-12
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai own-model` with `status`, `doctor`, `dataset`, `train`, `serve`,
+  `eval`, `ondevice`, and `manifest`. The production basis is a QLoRA fine-tune
+  of an Apache-2.0 base (`gpt-oss-20b` or Qwen3) served with vLLM, not the
+  from-scratch decoder.
+- Adds `python-src/voidai/ownmodel.py` with the base-model catalog, dataset
+  counts, dependency and CUDA checks, dry-run training and serving commands,
+  on-device model catalog, SHA-256 verification, and a plan manifest.
+- Adds the shared WebView `window.voidaiLocalModel` bridge. When the Worker is
+  unreachable, the UI tries the native on-device model first and then falls back
+  to the deterministic offline answers. The native runtime and model file are
+  not bundled.
+- `release.yml` now defaults `model_target=astra`. A full model run builds the
+  merged Astra QLoRA checkpoint by default; the from-scratch GPT is an optional
+  `gpt` or `both` research target. The model job validates only the selected
+  target's data and Hugging Face repository.
+- Documents the full basis in `docs/OWN_MODEL.md`, `training/README.md`, and
+  `voidai-gpt/README.md`. The decoder in `voidai-gpt/` stays as a CPU smoke test
+  and research path.
+- Android/iOS move to 1.8.53 (versionCode/CURRENT_PROJECT_VERSION 81). The
+  Python SDK stays at 0.7.13. No changes to the 11 modes, PHB persona copy,
+  Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
+  packaging.
+
+---
+
 ## v1.8.52 — compliance evidence, training facets, compute planning, and motion lab
 
 Published: 2026-12-06

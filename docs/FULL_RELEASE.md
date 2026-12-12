@@ -28,8 +28,10 @@ App assets, published to the GitHub release:
 
 Full model assets, uploaded to Hugging Face:
 
-- full VOIDAI GPT checkpoint, built from a reviewed text corpus
 - merged VOIDAI Astra QLoRA checkpoint, built on `unsloth/gpt-oss-20b`
+  (the production own-model basis, `model_target=astra` by default)
+- optional full VOIDAI GPT research checkpoint, built from a reviewed text
+  corpus (`model_target=gpt` or `both`)
 - model metadata and weight hashes attached to the GitHub release
 
 The GitHub release does not store multi-gigabyte weights. It stores the model
@@ -53,11 +55,13 @@ app itself adds no country allowlist. See
    - GPT `base`: one modern GPU.
    - GPT `1b`: eight or more GPUs, or a long rented run.
 3. Reviewed training data available on the runner:
-   - `gpt_data`: a text, JSON, or JSONL corpus.
-   - `astra_data`: user/assistant JSON or JSONL conversations.
-4. Repository secret `HF_TOKEN` with write access to the two model repos.
-5. Two Hugging Face repositories, for example
-   `your-org/voidai-gpt-base` and `your-org/voidai-astra-20b`.
+   - `astra_data`: user/assistant JSON or JSONL conversations. Required for the
+     default `model_target=astra`.
+   - `gpt_data`: a text, JSON, or JSONL corpus. Required only for
+     `model_target=gpt` or `both`.
+4. Repository secret `HF_TOKEN` with write access to the selected model repos.
+5. Hugging Face repositories. `astra_hf_repo` is required for the default
+   Astra build; `gpt_hf_repo` is required only for `gpt` or `both`.
 
 Do not use closed-model outputs as training data. Do not upload private
 conversations without review and consent.
@@ -69,27 +73,25 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.52 \
+  -f tag=v1.8.53 \
   -f build_models=true \
+  -f model_target=astra \
   -f model_runner=gpu \
-  -f gpt_mode=base \
-  -f gpt_data=/data/gpt-corpus \
   -f astra_base=unsloth/gpt-oss-20b \
   -f astra_epochs=1 \
   -f astra_data=/data/reviewed-conversations.jsonl \
-  -f gpt_hf_repo=your-org/voidai-gpt-base \
   -f astra_hf_repo=your-org/voidai-astra-20b
 ```
 
-For the 1B GPT configuration:
+To include the optional from-scratch GPT research model, add
+`-f model_target=both`, `-f gpt_mode=base`, `-f gpt_data=/data/gpt-corpus`, and
+`-f gpt_hf_repo=your-org/voidai-gpt-base`. For the 1B GPT configuration, use
+`-f gpt_mode=1b`.
 
-```bash
--f gpt_mode=1b
-```
-
-The model job fails before training if `HF_TOKEN`, either HF repo, `gpt_data`
-for a non-`tiny` build, or `astra_data` is missing. This prevents a release from
-silently publishing demos as full models.
+The model job fails before training if `HF_TOKEN`, the repo for the selected
+target, `gpt_data` for a non-`tiny` GPT build, or `astra_data` for an Astra build
+is missing. This prevents a release from silently publishing demos as full
+models.
 
 App jobs build the requested tag. The model job checks out the repository
 default branch, so an older tag can still use the latest trainer scripts. The
@@ -145,14 +147,14 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.52
+gh workflow run release-check.yml -f tag=v1.8.53
 ```
 
 For a local check of a downloaded release:
 
 ```bash
 mkdir -p release-assets
-gh release download v1.8.52 --dir release-assets
+gh release download v1.8.53 --dir release-assets
 (cd release-assets && for f in *.sha256; do sha256sum -c "$f"; done)
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
@@ -161,7 +163,7 @@ python3 scripts/verify_pq_release.py \
   --root release-assets \
   --require-all
 python3 scripts/verify_release_packages.py \
-  --version 1.8.52 --sdk-version 0.7.13 release-assets
+  --version 1.8.53 --sdk-version 0.7.13 release-assets
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
 ```
 
@@ -172,8 +174,8 @@ manifest. The manifest itself, its signature, and its SHA-256 sidecar are the
 only files excluded from coverage.
 
 v1.8.51 was verified this way: 45 assets, 20 SHA-256 sidecar files, a signed
-manifest covering 42 files, and 257 package checks across 18 assets. v1.8.52
-is the current release; current main is 1.8.52.
+manifest covering 42 files, and 257 package checks across 18 assets. v1.8.53
+is the current release; current main is 1.8.53.
 
 v1.8.50 was verified with 45 assets, 25 SHA-256 sidecar entries, a signed
 manifest covering 42 files, and 233 package checks across 18 assets.
