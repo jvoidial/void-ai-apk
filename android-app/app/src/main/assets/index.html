@@ -1769,6 +1769,8 @@ window.voidaiToggleSidebar = function() {
         '- `/medical triage TEXT` — safety-first triage (not diagnosis)',
         '- `/nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT]` — warm human-touch state',
         '- `/sim` — Canvas N-D workbench',
+        '- `/motion` — local animated motion-graphics lab',
+        '- `/astra63` or `/premium` — opt-in GPT-6.3 Astra API route',
         '- `/webgl` or `/three` — sandboxed Three.js lab',
         '- `/sync` — refresh the PHB six-layer state',
         '- `/zero` or `/align` — zero point alignment for modes and local symbolic state',
@@ -1876,7 +1878,11 @@ window.voidaiToggleSidebar = function() {
       'speak': 'voidaiToggleAutoSpeak', 'listen': 'voidaiToggleListen',
       'listen-off': 'voidaiStopListening', 'attach': 'voidaiAttachImage',
       'resonance': 'voidaiOpenResonance', 'resonate': 'voidaiOpenResonance',
-      'frequency': 'voidaiOpenResonance'
+      'frequency': 'voidaiOpenResonance',
+      'motion': 'voidaiOpenMotion', 'motion-graphics': 'voidaiOpenMotion',
+      'graphics': 'voidaiOpenMotion',
+      'astra63': 'voidaiToggleAstra63', 'gpt63': 'voidaiToggleAstra63',
+      'premium': 'voidaiToggleAstra63'
     };
     if (simpleTools[command]) {
       var fn = window[simpleTools[command]];
@@ -1903,7 +1909,13 @@ window.voidaiToggleSidebar = function() {
           'attach': 'Choose an image to attach.',
           'resonance': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.',
           'resonate': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.',
-          'frequency': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.'
+          'frequency': 'Resonance engine opened. Local symbolic coherence over this thread; not a physical frequency or consciousness.',
+          'motion': 'Motion graphics lab opened. Local Canvas animation; no network, no model call, and no consciousness claim.',
+          'motion-graphics': 'Motion graphics lab opened. Local Canvas animation; no network, no model call, and no consciousness claim.',
+          'graphics': 'Motion graphics lab opened. Local Canvas animation; no network, no model call, and no consciousness claim.',
+          'astra63': 'GPT-6.3 Astra API route toggled. Deep, coder, github, and builder modes use the premium route when the Worker has PREMIUM_ENABLED=1. API access only; no weights or distillation rights.',
+          'gpt63': 'GPT-6.3 Astra API route toggled. Deep, coder, github, and builder modes use the premium route when the Worker has PREMIUM_ENABLED=1. API access only; no weights or distillation rights.',
+          'premium': 'GPT-6.3 Astra API route toggled. Deep, coder, github, and builder modes use the premium route when the Worker has PREMIUM_ENABLED=1. API access only; no weights or distillation rights.'
         };
         addMsg('user', shownText);
         fn();
@@ -2621,7 +2633,9 @@ window.voidaiToggleSidebar = function() {
         max_tokens: compact ? 2048 : (effectiveMode === 'mini' ? 1024 : 4096),
         temperature: effectiveMode === 'predict' ? 0.4 : 0.6,
         mode: effectiveMode || undefined,
-        user_id: currentUserId()
+        user_id: currentUserId(),
+        premium: window.voidaiPremium === true || undefined,
+        reasoning_effort: window.voidaiPremium === true ? 'medium' : undefined
       };
       var body;
       try {
@@ -2634,7 +2648,9 @@ window.voidaiToggleSidebar = function() {
         body = JSON.stringify({
           messages: [{ role: 'user', content: lastUser.slice(-4000) }],
           max_tokens: 1024, temperature: 0.6,
-          mode: effectiveMode || undefined, user_id: currentUserId()
+          mode: effectiveMode || undefined, user_id: currentUserId(),
+          premium: window.voidaiPremium === true || undefined,
+          reasoning_effort: window.voidaiPremium === true ? 'medium' : undefined
         });
       }
       return sendChatRequest(window.voidaiWorkerHeaders(VOIDAI_KEY), body, controller).then(function(res) {
@@ -7460,6 +7476,8 @@ voidaiReassertSidebar();
       '<button type="button" data-va-tool="quantum" title="Local quantum circuits, BB84 QKD, PHB mind state, and post-quantum posture">QUANTUM</button>' +
       '<button type="button" data-va-tool="scan" title="Aggregate atlas, Earth, temples, portals, and knowledge scan">SCAN</button>' +
       '<button type="button" data-va-tool="resonance" title="Local symbolic resonance engine over the active thread">RESONANCE</button>' +
+      '<button type="button" data-va-tool="motion" title="Motion graphics lab: local animated symbolic visuals and PNG snapshot">MOTION</button>' +
+      '<button type="button" data-va-tool="astra63" aria-pressed="false" title="Opt-in GPT-6.3 Astra API route for deep, coder, github, and builder modes. API access only; no weights, training data, hidden reasoning, or distillation rights.">ASTRA 6.3: OFF</button>' +
       '<select id="voidai-voice-chip" aria-label="Alice voice"><option value="">ALICE VOICE: AUTO</option></select>' +
       '<button type="button" data-va-tool="builder" aria-pressed="false">BUILDER/SIM</button>' +
       '<button type="button" data-va-tool="images" aria-pressed="false">IMAGES</button>' +
@@ -7514,7 +7532,7 @@ voidaiReassertSidebar();
           '<button type="button" data-va-action="fullpower">FULL POWER: OFF</button>' +
           '<button type="button" data-va-action="capabilities">REFRESH ROUTING</button>' +
         '</div>' +
-        '<h3>AI ROUTING</h3><pre class="va-pre" id="va-routing">PRIMARY: openai/gpt-oss-120b via Groq\nFALLBACKS: OpenRouter, Gemini\nVISION: Groq → OpenRouter → Gemini → Workers AI fallback\nCONSENSUS: multi-model adjudication in deep mode</pre>' +
+        '<h3>AI ROUTING</h3><pre class="va-pre" id="va-routing">PRIMARY: openai/gpt-oss-120b via Groq\nFALLBACKS: OpenRouter, Gemini\nPREMIUM: openai/gpt-6.3-astra via OpenRouter (opt-in API; no weights)\nVISION: Groq → OpenRouter → Gemini → Workers AI fallback\nCONSENSUS: multi-model adjudication in deep mode</pre>' +
         '<h3>PHB PERSONA</h3><div class="va-note" id="va-phb">Human Agent v2: six layers (coherence, reflex, working, circuit, intent, narrative), five circuits (curiosity, focus, openness, rigor, creativity), female she/her, 20-year-old perspective, casual-precise, steady and warm, non-romantic. Alice is the voice and continuity persona; Nora human touch adds tone matching, check-ins, and explicit local continuity. Full system prompt remains in the Worker; this client does not rewrite it.</div>' +
         '<h3 id="va-nora">ALICE CONTINUITY</h3>' +
         '<div id="va-nora-card"><div><b style="font-size:12px;color:#d9efe2;letter-spacing:.06em">ALICE</b><div class="va-note" style="border:0;padding:4px 0 0;margin:0">VOIDAI\'s voice and continuity persona. Warm, specific, non-romantic. She notices tone, remembers only what you explicitly share, and never claims feelings or sentience.</div></div>' +
@@ -10363,6 +10381,624 @@ body.va-bot-shell #voidai-astra-tools button.active {
     addBot: addBot,
     symbols: SYMBOLS,
     strategies: STRATEGIES
+  };
+})();
+</script>
+
+<style id="va-motion-style">
+#va-motion-modal{position:fixed;inset:0;z-index:100000;display:none;background:radial-gradient(circle at 50% 18%,rgba(12,32,24,.96),rgba(2,5,4,.98));backdrop-filter:blur(16px);color:#d9efe2;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;}
+#va-motion-modal.open{display:flex;align-items:stretch;justify-content:center;padding:18px;}
+.va-motion-shell{width:min(1180px,100%);display:flex;flex-direction:column;gap:10px;min-height:0;}
+.va-motion-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.va-motion-kicker{font-size:10px;letter-spacing:.28em;color:#6ee7b7;}
+.va-motion-title{font-size:18px;letter-spacing:.08em;color:#f0fff8;margin-top:2px;}
+.va-motion-head-actions{display:flex;align-items:center;gap:8px;}
+.va-motion-badge{border:1px solid #244437;background:#08130e;border-radius:999px;padding:5px 9px;color:#9ef0c8;font-size:10px;letter-spacing:.08em;}
+.va-motion-btn{border:1px solid #2b4a3b;background:#0b1711;color:#d9efe2;border-radius:8px;padding:7px 10px;font:10px ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;}
+.va-motion-btn:hover{border-color:#63d9a4;color:#fff;}
+.va-motion-btn.primary{background:linear-gradient(180deg,#123a28,#0a1e15);border-color:#2f7a55;color:#c9ffe4;}
+.va-motion-stage{position:relative;flex:1;min-height:320px;border:1px solid #1d3a2c;border-radius:16px;overflow:hidden;background:#020504;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 80px rgba(20,120,80,.08);}
+#va-motion-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.va-motion-hud{position:absolute;left:12px;top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:10px 12px;border:1px solid rgba(110,231,183,.18);border-radius:10px;background:rgba(3,10,7,.62);backdrop-filter:blur(6px);pointer-events:none;}
+.va-motion-hud div{display:flex;flex-direction:column;gap:1px;}
+.va-motion-hud span{font-size:8px;letter-spacing:.2em;color:#5f8f78;}
+.va-motion-hud b{font-size:11px;color:#d9ffe9;font-weight:500;}
+.va-motion-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;border:1px solid #1d3a2c;border-radius:12px;background:rgba(5,14,10,.78);}
+.va-motion-controls label{display:flex;align-items:center;gap:7px;color:#7fb89b;font-size:9px;letter-spacing:.14em;}
+.va-motion-controls select,.va-motion-controls input[type=range]{accent-color:#34d399;}
+.va-motion-controls select{background:#07120d;color:#d9efe2;border:1px solid #2b4a3b;border-radius:7px;padding:5px 7px;font:10px ui-monospace,monospace;}
+.va-motion-controls input[type=range]{width:110px;}
+.va-motion-controls span{color:#b8f5d4;font-size:10px;min-width:42px;}
+.va-motion-foot{color:#5f8f78;font-size:10px;line-height:1.5;padding:0 2px;}
+@media (max-width:640px){#va-motion-modal.open{padding:8px}.va-motion-title{font-size:14px}.va-motion-stage{min-height:260px}.va-motion-hud{grid-template-columns:1fr;left:8px;top:8px;padding:8px}.va-motion-controls{gap:8px}.va-motion-controls input[type=range]{width:84px}}
+</style>
+<script id="va-motion-script">
+(function(){
+  'use strict';
+  var MODAL_ID = 'va-motion-modal';
+  var state = {
+    open: false,
+    playing: false,
+    style: 'aurora',
+    speed: 1,
+    density: 1,
+    raf: 0,
+    last: 0,
+    t: 0,
+    frames: 0,
+    fps: 0,
+    fpsAt: 0,
+    reduced: false,
+    W: 1,
+    H: 1
+  };
+  var modal = null;
+  var canvas = null;
+  var ctx = null;
+  var particles = [];
+  var blobs = [];
+  var PALETTE = [
+    ['#57f2c1', '#1f8fff', '#b06bff'],
+    ['#ffd166', '#ff6b6b', '#4cc9f0'],
+    ['#7ef9ff', '#9b5cff', '#ff4ecd'],
+    ['#a8ff78', '#78ffd6', '#3a7bd5']
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function rgba(hex, alpha) {
+    var h = String(hex || '#ffffff').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+  }
+
+  function build() {
+    if ($(MODAL_ID)) { modal = $(MODAL_ID); canvas = $('va-motion-canvas'); ctx = canvas.getContext('2d', { alpha: false }); return; }
+    var wrap = document.createElement('div');
+    wrap.id = MODAL_ID;
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML =
+      '<div class="va-motion-shell" role="dialog" aria-modal="true" aria-label="VOIDASI motion graphics lab">' +
+        '<div class="va-motion-head">' +
+          '<div><div class="va-motion-kicker">VOIDASI MOTION</div><div class="va-motion-title">LOCAL SYMBOLIC VISUALIZER</div></div>' +
+          '<div class="va-motion-head-actions"><span class="va-motion-badge" id="va-motion-fps">0 FPS</span><button type="button" class="va-motion-btn" id="va-motion-close" aria-label="Close motion lab">CLOSE</button></div>' +
+        '</div>' +
+        '<div class="va-motion-stage">' +
+          '<canvas id="va-motion-canvas"></canvas>' +
+          '<div class="va-motion-hud">' +
+            '<div><span>STYLE</span><b id="va-motion-hud-style">AURORA</b></div>' +
+            '<div><span>FRAME</span><b id="va-motion-hud-frame">0.0s</b></div>' +
+            '<div><span>MOTION</span><b id="va-motion-hud-motion">PAUSED</b></div>' +
+            '<div><span>NOTE</span><b>symbolic, not a measurement</b></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="va-motion-controls">' +
+          '<label>STYLE <select id="va-motion-style"><option value="aurora">AURORA</option><option value="orbit">ORBIT</option><option value="wave">WAVE</option><option value="lattice">LATTICE</option></select></label>' +
+          '<label>SPEED <input id="va-motion-speed" type="range" min="0.25" max="3" step="0.05" value="1"><span id="va-motion-speed-val">1.00×</span></label>' +
+          '<label>DENSITY <input id="va-motion-density" type="range" min="0.4" max="2" step="0.05" value="1"><span id="va-motion-density-val">1.00×</span></label>' +
+          '<button type="button" class="va-motion-btn primary" id="va-motion-play">PLAY</button>' +
+          '<button type="button" class="va-motion-btn" id="va-motion-reset">RESET</button>' +
+          '<button type="button" class="va-motion-btn" id="va-motion-snap">SNAPSHOT</button>' +
+        '</div>' +
+        '<div class="va-motion-foot">Runs locally in the WebView. No Worker call, no network, no model weights. The visual is symbolic; it is not a measurement, a frequency, or a consciousness claim. Reduced-motion is respected.</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    modal = wrap;
+    canvas = $('va-motion-canvas');
+    ctx = canvas.getContext('2d', { alpha: false });
+    bind();
+  }
+
+  function bind() {
+    $('va-motion-close').addEventListener('click', close);
+    $('va-motion-play').addEventListener('click', togglePlay);
+    $('va-motion-reset').addEventListener('click', function() { state.t = 0; reset(); renderFrame(performance.now()); });
+    $('va-motion-snap').addEventListener('click', snapshot);
+    $('va-motion-style').addEventListener('change', function() {
+      applyStyle(this.value);
+    });
+    $('va-motion-style').addEventListener('input', function() {
+      applyStyle(this.value);
+    });
+    $('va-motion-speed').addEventListener('input', function() {
+      state.speed = parseFloat(this.value) || 1;
+      $('va-motion-speed-val').textContent = state.speed.toFixed(2) + '×';
+    });
+    $('va-motion-density').addEventListener('input', function() {
+      state.density = parseFloat(this.value) || 1;
+      $('va-motion-density-val').textContent = state.density.toFixed(2) + '×';
+      reset();
+      renderFrame(performance.now());
+    });
+  }
+
+  function applyStyle(value) {
+    state.style = value || 'aurora';
+    state.t = 0;
+    reset();
+    syncControls();
+    renderFrame(performance.now());
+  }
+
+  function syncControls() {
+    var style = $('va-motion-style');
+    if (style) style.value = state.style;
+    var speed = $('va-motion-speed');
+    if (speed) speed.value = state.speed;
+    var density = $('va-motion-density');
+    if (density) density.value = state.density;
+    var speedVal = $('va-motion-speed-val');
+    if (speedVal) speedVal.textContent = state.speed.toFixed(2) + '×';
+    var densityVal = $('va-motion-density-val');
+    if (densityVal) densityVal.textContent = state.density.toFixed(2) + '×';
+  }
+
+  function resize() {
+    if (!canvas || !modal) return;
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    state.W = Math.max(1, Math.floor(rect.width || modal.clientWidth || 1));
+    state.H = Math.max(1, Math.floor(rect.height || modal.clientHeight || 1));
+    canvas.width = Math.floor(state.W * dpr);
+    canvas.height = Math.floor(state.H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    reset();
+  }
+
+  function reset() {
+    particles = [];
+    blobs = [];
+    var count = Math.floor(110 * state.density);
+    var i;
+    for (i = 0; i < count; i++) {
+      particles.push({
+        a: rand(0, Math.PI * 2),
+        r: rand(0.12, 0.98),
+        s: rand(0.25, 1.15),
+        p: rand(0, Math.PI * 2),
+        z: rand(0.15, 1)
+      });
+    }
+    for (i = 0; i < 7; i++) {
+      blobs.push({
+        r: rand(0.22, 0.55),
+        sx: rand(0.08, 0.26),
+        sy: rand(0.06, 0.22),
+        px: rand(0, Math.PI * 2),
+        py: rand(0, Math.PI * 2),
+        pz: rand(0, Math.PI * 2)
+      });
+    }
+  }
+
+  function paintBase() {
+    var w = state.W, h = state.H;
+    var g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#020504');
+    g.addColorStop(0.5, '#04100c');
+    g.addColorStop(1, '#02040a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawAurora(t) {
+    var w = state.W, h = state.H;
+    paintBase();
+    ctx.globalCompositeOperation = 'lighter';
+    var p = PALETTE[0];
+    var i;
+    for (i = 0; i < blobs.length; i++) {
+      var b = blobs[i];
+      var x = (0.5 + 0.38 * Math.sin(t * b.sx + b.px)) * w;
+      var y = (0.5 + 0.32 * Math.cos(t * b.sy + b.py)) * h;
+      var r = Math.max(w, h) * b.r * (0.78 + 0.22 * Math.sin(t * 0.7 + b.pz));
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(p[i % p.length], 0.26));
+      g.addColorStop(0.45, rgba(p[(i + 1) % p.length], 0.10));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (i = 0; i < particles.length; i++) {
+      var q = particles[i];
+      var a = q.a + t * q.s * 0.18;
+      var rr = Math.min(w, h) * (0.06 + q.r * 0.46);
+      var px = w * 0.5 + Math.cos(a) * rr * (1 + 0.08 * Math.sin(t * 0.8 + q.p));
+      var py = h * 0.5 + Math.sin(a) * rr * 0.72;
+      ctx.fillStyle = rgba(p[i % p.length], 0.20 + q.z * 0.45);
+      ctx.beginPath();
+      ctx.arc(px, py, 0.7 + q.z * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.lineWidth = 1;
+    for (i = 0; i < 6; i++) {
+      var yy = h * (0.16 + i * 0.14);
+      ctx.beginPath();
+      ctx.moveTo(0, yy);
+      ctx.lineTo(w, yy + Math.sin(t * 0.3 + i) * 12);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawOrbit(t) {
+    var w = state.W, h = state.H;
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * 0.36;
+    paintBase();
+    var p = PALETTE[1];
+    var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+    glow.addColorStop(0, rgba(p[2], 0.28));
+    glow.addColorStop(0.35, rgba(p[0], 0.08));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    var i;
+    for (i = 0; i < 5; i++) {
+      ctx.strokeStyle = rgba(p[i % p.length], 0.14 + i * 0.025);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, R * (0.34 + i * 0.15), R * (0.22 + i * 0.12), t * 0.04 + i * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < particles.length; i++) {
+      var q = particles[i];
+      var a = q.a + t * (0.22 + q.s * 0.72);
+      var rr = R * (0.18 + q.r * 0.82);
+      var px = cx + Math.cos(a) * rr;
+      var py = cy + Math.sin(a) * rr * (0.56 + 0.16 * Math.sin(t * 0.4 + q.p));
+      ctx.strokeStyle = rgba(p[i % p.length], 0.06 + q.z * 0.10);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.fillStyle = rgba(p[(i + 1) % p.length], 0.30 + q.z * 0.55);
+      ctx.beginPath();
+      ctx.arc(px, py, 0.8 + q.z * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    var core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.22);
+    core.addColorStop(0, 'rgba(240,255,248,.95)');
+    core.addColorStop(0.25, rgba(p[0], 0.55));
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawWave(t) {
+    var w = state.W, h = state.H;
+    paintBase();
+    var p = PALETTE[2];
+    var i, x;
+    for (i = 0; i < 7; i++) {
+      ctx.beginPath();
+      for (x = 0; x <= w; x += 4) {
+        var y = h * 0.5
+          + Math.sin(x * 0.006 + t * (0.55 + i * 0.16) + i) * h * (0.055 + i * 0.012)
+          + Math.sin(x * 0.013 - t * 0.7 + i * 0.6) * h * 0.022;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = rgba(p[i % p.length], 0.16 + i * 0.035);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < particles.length; i++) {
+      var q = particles[i];
+      var px = ((q.a * 97 + t * q.s * 38) % (w + 40)) - 20;
+      var py = h * 0.5 + Math.sin(px * 0.006 + t * 0.8 + q.p) * h * 0.18 * q.r;
+      ctx.fillStyle = rgba(p[i % p.length], 0.18 + q.z * 0.42);
+      ctx.beginPath();
+      ctx.arc(px, py, 0.7 + q.z * 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawLattice(t) {
+    var w = state.W, h = state.H;
+    var cx = w / 2, cy = h / 2;
+    var size = Math.min(w, h) * 0.42;
+    paintBase();
+    var p = PALETTE[3];
+    var n = 7;
+    var pts = [];
+    var ix, iy, iz;
+    var cosY = Math.cos(t * 0.35), sinY = Math.sin(t * 0.35);
+    var cosX = Math.cos(t * 0.21), sinX = Math.sin(t * 0.21);
+    for (ix = 0; ix < n; ix++) {
+      for (iy = 0; iy < n; iy++) {
+        for (iz = 0; iz < n; iz++) {
+          var x = (ix / (n - 1) - 0.5) * 2;
+          var y = (iy / (n - 1) - 0.5) * 2;
+          var z = (iz / (n - 1) - 0.5) * 2;
+          var x1 = x * cosY - z * sinY;
+          var z1 = x * sinY + z * cosY;
+          var y1 = y * cosX - z1 * sinX;
+          var z2 = y * sinX + z1 * cosX;
+          var persp = 1 / (1.9 + z2 * 0.85);
+          pts.push({
+            x: cx + x1 * size * persp,
+            y: cy + y1 * size * persp,
+            z: z2,
+            a: clamp(0.15 + persp * 0.85, 0.08, 0.9)
+          });
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    var i;
+    for (i = 0; i < pts.length; i++) {
+      var q = pts[i];
+      ctx.fillStyle = rgba(p[i % p.length], q.a * 0.55);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 0.6 + q.a * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = rgba(p[0], 0.055);
+    ctx.lineWidth = 1;
+    for (i = 0; i < pts.length; i++) {
+      var a = pts[i];
+      if (i % n !== n - 1) {
+        var b = pts[i + 1];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      if (i + n < pts.length) {
+        var c = pts[i + n];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function syncFromControls() {
+    var style = $('va-motion-style');
+    if (style && style.value && style.value !== state.style) {
+      state.style = style.value;
+      state.t = 0;
+      reset();
+    }
+    var speed = $('va-motion-speed');
+    if (speed) {
+      var nextSpeed = parseFloat(speed.value);
+      if (nextSpeed && nextSpeed !== state.speed) {
+        state.speed = nextSpeed;
+        var speedVal = $('va-motion-speed-val');
+        if (speedVal) speedVal.textContent = state.speed.toFixed(2) + '×';
+      }
+    }
+    var density = $('va-motion-density');
+    if (density) {
+      var nextDensity = parseFloat(density.value);
+      if (nextDensity && nextDensity !== state.density) {
+        state.density = nextDensity;
+        reset();
+        var densityVal = $('va-motion-density-val');
+        if (densityVal) densityVal.textContent = state.density.toFixed(2) + '×';
+      }
+    }
+  }
+
+  function draw(now) {
+    if (!ctx) return;
+    syncFromControls();
+    if (state.style === 'orbit') drawOrbit(state.t);
+    else if (state.style === 'wave') drawWave(state.t);
+    else if (state.style === 'lattice') drawLattice(state.t);
+    else drawAurora(state.t);
+    updateHud(now);
+  }
+
+  function renderFrame(now) {
+    if (!ctx) return;
+    draw(now || performance.now());
+  }
+
+  function updateHud(now) {
+    var fpsEl = $('va-motion-fps');
+    var frameEl = $('va-motion-hud-frame');
+    var styleEl = $('va-motion-hud-style');
+    var motionEl = $('va-motion-hud-motion');
+    if (styleEl) styleEl.textContent = state.style.toUpperCase();
+    if (frameEl) frameEl.textContent = state.t.toFixed(1) + 's';
+    if (motionEl) motionEl.textContent = state.playing ? 'RUNNING' : 'PAUSED';
+    if (!fpsEl) return;
+    if (!state.fpsAt) state.fpsAt = now;
+    var dt = now - state.fpsAt;
+    if (dt > 500) {
+      state.fps = Math.round(state.frames * 1000 / dt);
+      state.frames = 0;
+      state.fpsAt = now;
+      fpsEl.textContent = state.fps + ' FPS';
+    }
+  }
+
+  function loop(now) {
+    if (!state.open || !state.playing) { state.raf = 0; return; }
+    if (!state.last) state.last = now;
+    var dt = Math.min(60, now - state.last);
+    state.last = now;
+    state.t += dt * 0.001 * state.speed;
+    state.frames += 1;
+    draw(now);
+    state.raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (state.raf) return;
+    state.last = 0;
+    state.raf = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    if (state.raf) cancelAnimationFrame(state.raf);
+    state.raf = 0;
+  }
+
+  function togglePlay() {
+    state.playing = !state.playing;
+    var btn = $('va-motion-play');
+    if (btn) btn.textContent = state.playing ? 'PAUSE' : 'PLAY';
+    if (state.playing) start(); else { stop(); renderFrame(performance.now()); }
+  }
+
+  function snapshot() {
+    if (!canvas) return;
+    var name = 'voidasi-motion-' + state.style + '-' + Date.now() + '.png';
+    function save(url) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.click();
+    }
+    if (canvas.toBlob) {
+      canvas.toBlob(function(blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        save(url);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      }, 'image/png');
+    } else {
+      save(canvas.toDataURL('image/png'));
+    }
+  }
+
+  function open() {
+    build();
+    if (!modal) return;
+    state.open = true;
+    state.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    state.fpsAt = 0;
+    state.frames = 0;
+    resize();
+    syncControls();
+    state.playing = !state.reduced;
+    var btn = $('va-motion-play');
+    if (btn) btn.textContent = state.playing ? 'PAUSE' : 'PLAY';
+    if (state.playing) start(); else renderFrame(performance.now());
+    if (window.voidaiToolOpened) window.voidaiToolOpened('motion', true);
+  }
+
+  function close() {
+    state.open = false;
+    state.playing = false;
+    stop();
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
+    if (window.voidaiToolClosed) window.voidaiToolClosed('motion');
+  }
+
+  document.addEventListener('click', function(e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest('[data-va-tool="motion"]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open();
+  }, true);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && state.open) close();
+  });
+
+  window.addEventListener('resize', function() {
+    if (state.open) { resize(); renderFrame(performance.now()); }
+  });
+
+  window.voidaiOpenMotion = open;
+  window.voidaiCloseMotion = close;
+  window.voidaiMotion = { state: state, open: open, close: close, snapshot: snapshot };
+})();
+</script>
+
+<script id="va-astra63-script">
+(function(){
+  'use strict';
+  var KEY = 'voidai_premium_v1';
+  var PREMIUM_MODES = ['deep', 'coder', 'github', 'builder'];
+  var enabled = false;
+  try { enabled = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  window.voidaiPremium = enabled;
+
+  function setStatus(text) {
+    var el = document.getElementById('status');
+    if (el) el.textContent = text;
+  }
+
+  function update() {
+    var buttons = document.querySelectorAll('[data-va-tool="astra63"]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].textContent = enabled ? 'ASTRA 6.3: ON' : 'ASTRA 6.3: OFF';
+      buttons[i].setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      buttons[i].style.borderColor = enabled ? '#3f8f6a' : '';
+      buttons[i].style.color = enabled ? '#b8f5d4' : '';
+    }
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    window.voidaiPremium = enabled;
+    try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (e) {}
+    if (enabled) {
+      var mode = window.voidaiMode || 'fast';
+      if (PREMIUM_MODES.indexOf(mode) === -1 && typeof window.voidaiSetMode === 'function') {
+        window.voidaiSetMode('deep', false);
+        setStatus('ASTRA 6.3 ON · DEEP · Worker PREMIUM_ENABLED required');
+      } else {
+        setStatus('ASTRA 6.3 ON · ' + String(mode).toUpperCase() + ' · Worker PREMIUM_ENABLED required');
+      }
+    } else {
+      setStatus('ASTRA 6.3 API route OFF · standard routing');
+    }
+    update();
+    return enabled;
+  }
+
+  document.addEventListener('click', function(e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest('[data-va-tool="astra63"]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggle();
+  }, true);
+
+  update();
+  window.voidaiToggleAstra63 = toggle;
+  window.voidaiPremiumStatus = function() {
+    return {
+      enabled: enabled,
+      model: 'openai/gpt-6.3-astra',
+      modes: PREMIUM_MODES.slice(),
+      boundary: 'API access only; no weights, training data, hidden reasoning, or distillation rights.'
+    };
   };
 })();
 </script>

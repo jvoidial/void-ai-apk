@@ -44,6 +44,8 @@ FEATURES = (
     ("Alice continuity", "voice persona, warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Nora human touch", "warm tone matching, check-ins, explicit preferences, wins, and open loops"),
     ("Builder/Simulator", "editable Three.js, live preview, AI BUILD, 3D/4D/5D, SIM LAB"),
+    ("Motion graphics lab", "local Canvas 2D aurora, orbit, wave, and lattice styles with speed, density, reduced-motion support, and PNG snapshot; no network and no consciousness claim"),
+    ("GPT-6.3 Astra premium route", "opt-in API routing through OpenRouter for deep, coder, github, and builder modes; no weights, training data, hidden reasoning, or distillation rights"),
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
     ("Physics calculator", "deterministic SI formulas for mechanics, energy, electricity, waves, and thermodynamics"),
     ("Medical triage helper", "safety-first urgency routing with emergency numbers and explicit no-diagnosis boundaries"),
