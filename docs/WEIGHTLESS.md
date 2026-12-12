@@ -55,9 +55,9 @@ thread. `memory_active` checks whether a memory item is in the workspace.
 voidai weightless plan
 voidai weightless check training/weightless/examples.jsonl
 voidai weightless train training/weightless/examples.jsonl \
-  --out training/weightless/calibration.json
+  --out training/weightless/examples.calibration.json
 voidai weightless replay training/weightless/examples.jsonl \
-  --calibration training/weightless/calibration.json
+  --calibration training/weightless/examples.calibration.json
 voidai weightless train training/weightless/sequence.jsonl --sequence
 voidai weightless replay training/weightless/sequence.jsonl --sequence
 voidai weightless quantum --theta 1.5708 --shots 16
@@ -108,6 +108,8 @@ follow the same policy.
 
 ## Applying a calibration
 
-`replay --calibration` uses the calibrated thresholds for that run. To change a
-runtime default, update the constant and add a regression test. Do not let a
+`replay --calibration` uses the calibrated thresholds for that run. If the flag
+is omitted and `<dataset>.calibration.json` exists next to the dataset, `replay`
+loads it automatically; `--veil` and `--energy` still take precedence. To change
+a runtime default, update the constant and add a regression test. Do not let a
 calibration file change production thresholds silently.

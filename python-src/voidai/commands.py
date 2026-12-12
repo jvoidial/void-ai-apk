@@ -353,6 +353,10 @@ def cmd_weightless(argv):
             return 1
         veil = args.veil
         energy = args.energy
+        if not args.calibration:
+            sibling = Path(args.path).with_suffix(".calibration.json")
+            if sibling.is_file():
+                args.calibration = str(sibling)
         if args.calibration:
             calibration = weightless.load_calibration(args.calibration)
             best = calibration.get("best") or {}

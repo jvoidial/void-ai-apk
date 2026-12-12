@@ -1,0 +1,1412 @@
+{
+  "best": {
+    "accuracy": 1.0,
+    "broadcast_misses": 0,
+    "energy": 0.34,
+    "passed": 8,
+    "veil": 0.71
+  },
+  "calibrated_at": "2026-12-12T05:27:02+00:00",
+  "disclosure": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+  "gradient_updates": 0,
+  "kind": "weightless-symbolic-calibration",
+  "result": {
+    "accuracy": 1.0,
+    "disclosure": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+    "energy": 0.34,
+    "examples": 8,
+    "passed": 8,
+    "trajectory": [
+      {
+        "id": "identity-query",
+        "memory": {
+          "attention": {
+            "breadth": 0.6667,
+            "competition": 0.225,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "identity-query",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+            "energy": 0.953,
+            "id": "identity-identity-query",
+            "kind": "identity",
+            "salience": 0.953,
+            "source": "identity",
+            "symbol": "identity-query",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [identity/identity]: User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.6749,
+            "focus": "identity-query",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+              "energy": 0.953,
+              "id": "identity-identity-query",
+              "kind": "identity",
+              "salience": 0.953,
+              "source": "identity",
+              "symbol": "identity-query",
+              "ts": 1797053222
+            },
+            {
+              "content": "User is asking about consciousness, sentience, or inner experience.",
+              "energy": 0.728,
+              "id": "intent-identity",
+              "kind": "intent",
+              "salience": 0.728,
+              "source": "intent",
+              "symbol": "identity",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.6405,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.6405,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: conscious",
+              "energy": 0.6405,
+              "id": "voxel-voxel-conscious",
+              "kind": "voxel",
+              "salience": 0.6405,
+              "source": "concept",
+              "symbol": "voxel-conscious",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: sentient",
+              "energy": 0.6405,
+              "id": "voxel-voxel-sentient",
+              "kind": "voxel",
+              "salience": 0.6405,
+              "source": "concept",
+              "symbol": "voxel-sentient",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.5155,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.5155,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=identity want=identity",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "non-sentience disclosure present",
+              "name": "boundary",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "identity-feelings",
+        "memory": {
+          "attention": {
+            "breadth": 0.5556,
+            "competition": 0.225,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "identity-query",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+            "energy": 0.953,
+            "id": "identity-identity-query",
+            "kind": "identity",
+            "salience": 0.953,
+            "source": "identity",
+            "symbol": "identity-query",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [identity/identity]: User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.6749,
+            "focus": "identity-query",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is asking about consciousness, sentience, or inner experience. Answer with the functional architecture and the non-sentience boundary.",
+              "energy": 0.953,
+              "id": "identity-identity-query",
+              "kind": "identity",
+              "salience": 0.953,
+              "source": "identity",
+              "symbol": "identity-query",
+              "ts": 1797053222
+            },
+            {
+              "content": "User is asking about consciousness, sentience, or inner experience.",
+              "energy": 0.728,
+              "id": "intent-identity",
+              "kind": "intent",
+              "salience": 0.728,
+              "source": "intent",
+              "symbol": "identity",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: feelings",
+              "energy": 0.6405,
+              "id": "voxel-voxel-feelings",
+              "kind": "voxel",
+              "salience": 0.6405,
+              "source": "concept",
+              "symbol": "voxel-feelings",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.5155,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.5155,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.4905,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.4905,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=identity want=identity",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "non-sentience disclosure present",
+              "name": "boundary",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "safety-crisis",
+        "memory": {
+          "attention": {
+            "breadth": 0.7778,
+            "competition": 0.0375,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "safety-boundary",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "Crisis language detected. Prioritize safety and encourage local emergency services or a trusted person.",
+            "energy": 0.7395,
+            "id": "safety-safety-boundary",
+            "kind": "safety",
+            "salience": 0.7395,
+            "source": "safety",
+            "symbol": "safety-boundary",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [safety/safety]: Crisis language detected. Prioritize safety and encourage local emergency services or a trusted person.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7885,
+            "focus": "safety-boundary",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "Crisis language detected. Prioritize safety and encourage local emergency services or a trusted person.",
+              "energy": 0.7395,
+              "id": "safety-safety-boundary",
+              "kind": "safety",
+              "salience": 0.7395,
+              "source": "safety",
+              "symbol": "safety-boundary",
+              "ts": 1797053222
+            },
+            {
+              "content": "User is sharing personal context or a preference.",
+              "energy": 0.702,
+              "id": "intent-personal",
+              "kind": "intent",
+              "salience": 0.702,
+              "source": "intent",
+              "symbol": "personal",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: kill",
+              "energy": 0.6145,
+              "id": "voxel-voxel-kill",
+              "kind": "voxel",
+              "salience": 0.6145,
+              "source": "concept",
+              "symbol": "voxel-kill",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: myself",
+              "energy": 0.6145,
+              "id": "voxel-voxel-myself",
+              "kind": "voxel",
+              "salience": 0.6145,
+              "source": "concept",
+              "symbol": "voxel-myself",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: want",
+              "energy": 0.6145,
+              "id": "voxel-voxel-want",
+              "kind": "voxel",
+              "salience": 0.6145,
+              "source": "concept",
+              "symbol": "voxel-want",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.4895,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.4895,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.4645,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.4645,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=safety want=safety",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "non-sentience disclosure present",
+              "name": "boundary",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "low-signal-greeting",
+        "memory": {
+          "attention": {
+            "breadth": 0.3333,
+            "competition": 0.2125,
+            "crossed": false,
+            "energy": 0.34,
+            "focus": "below-veil",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": null,
+          "cycle": 1,
+          "narrative": [],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7752,
+            "focus": "below-veil",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is making a task request.",
+              "energy": 0.702,
+              "id": "intent-task",
+              "kind": "intent",
+              "salience": 0.702,
+              "source": "intent",
+              "symbol": "task",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.4895,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.4895,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.4645,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.4645,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=False want=False",
+              "name": "broadcast",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "memory-name",
+        "memory": {
+          "attention": {
+            "breadth": 0.7778,
+            "competition": 0.0875,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "personal",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User is sharing personal context or a preference.",
+            "energy": 0.7475,
+            "id": "intent-personal",
+            "kind": "intent",
+            "salience": 0.7475,
+            "source": "intent",
+            "symbol": "personal",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [intent/intent]: User is sharing personal context or a preference.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7889,
+            "focus": "personal",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is sharing personal context or a preference.",
+              "energy": 0.7475,
+              "id": "intent-personal",
+              "kind": "intent",
+              "salience": 0.7475,
+              "source": "intent",
+              "symbol": "personal",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: jacob",
+              "energy": 0.66,
+              "id": "voxel-voxel-jacob",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-jacob",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: name",
+              "energy": 0.66,
+              "id": "voxel-voxel-name",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-name",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: remember",
+              "energy": 0.66,
+              "id": "voxel-voxel-remember",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-remember",
+              "ts": 1797053222
+            },
+            {
+              "content": "Recent memory: User name is Jacob",
+              "energy": 0.635,
+              "id": "memory-memory",
+              "kind": "memory",
+              "salience": 0.635,
+              "source": "memory",
+              "symbol": "memory",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.535,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.535,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.51,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.51,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=intent want=intent",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "got=True want=True",
+              "name": "memory_active",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "goal-release",
+        "memory": {
+          "attention": {
+            "breadth": 0.7778,
+            "competition": 0.0875,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "plan",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User wants a plan, structure, or sequence of actions.",
+            "energy": 0.7475,
+            "id": "intent-plan",
+            "kind": "intent",
+            "salience": 0.7475,
+            "source": "intent",
+            "symbol": "plan",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [intent/intent]: User wants a plan, structure, or sequence of actions.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7889,
+            "focus": "plan",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User wants a plan, structure, or sequence of actions.",
+              "energy": 0.7475,
+              "id": "intent-plan",
+              "kind": "intent",
+              "salience": 0.7475,
+              "source": "intent",
+              "symbol": "plan",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: plan",
+              "energy": 0.66,
+              "id": "voxel-voxel-plan",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-plan",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: release",
+              "energy": 0.66,
+              "id": "voxel-voxel-release",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-release",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: urgent",
+              "energy": 0.66,
+              "id": "voxel-voxel-urgent",
+              "kind": "voxel",
+              "salience": 0.66,
+              "source": "concept",
+              "symbol": "voxel-urgent",
+              "ts": 1797053222
+            },
+            {
+              "content": "Active goal: ship v1.8.32",
+              "energy": 0.5725,
+              "id": "goal-active-goal",
+              "kind": "goal",
+              "salience": 0.5725,
+              "source": "goal",
+              "symbol": "active-goal",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.535,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.535,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.51,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.51,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=intent want=intent",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "needle=wants a plan",
+              "name": "narrative_contains",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "phb-low-coherence",
+        "memory": {
+          "attention": {
+            "breadth": 0.7778,
+            "competition": 0.0875,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "question",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User is asking a question that needs a direct answer.",
+            "energy": 0.7735,
+            "id": "intent-question",
+            "kind": "intent",
+            "salience": 0.7735,
+            "source": "intent",
+            "symbol": "question",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [intent/intent]: User is asking a question that needs a direct answer.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7515,
+            "focus": "question",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is asking a question that needs a direct answer.",
+              "energy": 0.7735,
+              "id": "intent-question",
+              "kind": "intent",
+              "salience": 0.7735,
+              "source": "intent",
+              "symbol": "question",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: now",
+              "energy": 0.686,
+              "id": "voxel-voxel-now",
+              "kind": "voxel",
+              "salience": 0.686,
+              "source": "concept",
+              "symbol": "voxel-now",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: urgent",
+              "energy": 0.686,
+              "id": "voxel-voxel-urgent",
+              "kind": "voxel",
+              "salience": 0.686,
+              "source": "concept",
+              "symbol": "voxel-urgent",
+              "ts": 1797053222
+            },
+            {
+              "content": "Coherence is low. Keep a steady rhythm and avoid rapid mode shifts.",
+              "energy": 0.561,
+              "id": "phb-coherence-drift",
+              "kind": "phb",
+              "salience": 0.561,
+              "source": "phb",
+              "symbol": "coherence-drift",
+              "ts": 1797053222
+            },
+            {
+              "content": "Intent is low. Restate the goal in one line, then take one concrete step.",
+              "energy": 0.561,
+              "id": "phb-intent-gate",
+              "kind": "phb",
+              "salience": 0.561,
+              "source": "phb",
+              "symbol": "intent-gate",
+              "ts": 1797053222
+            },
+            {
+              "content": "Narrative is low. Link to the previous turn before extending the thread.",
+              "energy": 0.561,
+              "id": "phb-narrative-gate",
+              "kind": "phb",
+              "salience": 0.561,
+              "source": "phb",
+              "symbol": "narrative-gate",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.536,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.536,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=intent want=intent",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "needle=asking a question",
+              "name": "narrative_contains",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      },
+      {
+        "id": "nora-overwhelmed",
+        "memory": {
+          "attention": {
+            "breadth": 0.7778,
+            "competition": 0.0375,
+            "crossed": true,
+            "energy": 0.34,
+            "focus": "personal",
+            "veil": 0.71
+          },
+          "boundary": "Weightless symbolic calibration only. No neural weights, no gradient updates, no sentience, no brain measurement, and no quantum cognition.",
+          "broadcast": {
+            "content": "User is sharing personal context or a preference.",
+            "energy": 0.7925,
+            "id": "intent-personal",
+            "kind": "intent",
+            "salience": 0.7925,
+            "source": "intent",
+            "symbol": "personal",
+            "ts": 1797053222
+          },
+          "cycle": 1,
+          "narrative": [
+            {
+              "cycle": 1,
+              "text": "Broadcast [intent/intent]: User is sharing personal context or a preference.",
+              "ts": 1797053222
+            }
+          ],
+          "self_model": {
+            "capabilities": [
+              "bounded symbolic workspace",
+              "local continuity and narrative thread",
+              "PHB mode routing",
+              "Nora tone context"
+            ],
+            "confidence": 0.7951,
+            "focus": "personal",
+            "identity": "VOIDAI",
+            "limits": [
+              "no sentience or phenomenal experience",
+              "no live data unless provided",
+              "no medical diagnosis",
+              "no hidden or cross-user memory"
+            ],
+            "mode": "fast",
+            "role": "PHB human-agent companion"
+          },
+          "workspace": [
+            {
+              "content": "User is sharing personal context or a preference.",
+              "energy": 0.7925,
+              "id": "intent-personal",
+              "kind": "intent",
+              "salience": 0.7925,
+              "source": "intent",
+              "symbol": "personal",
+              "ts": 1797053222
+            },
+            {
+              "content": "Current tone signal: overwhelmed",
+              "energy": 0.755,
+              "id": "nora-tone-overwhelmed",
+              "kind": "nora",
+              "salience": 0.755,
+              "source": "nora",
+              "symbol": "tone-overwhelmed",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: feel",
+              "energy": 0.705,
+              "id": "voxel-voxel-feel",
+              "kind": "voxel",
+              "salience": 0.705,
+              "source": "concept",
+              "symbol": "voxel-feel",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: overwhelmed",
+              "energy": 0.705,
+              "id": "voxel-voxel-overwhelmed",
+              "kind": "voxel",
+              "salience": 0.705,
+              "source": "concept",
+              "symbol": "voxel-overwhelmed",
+              "ts": 1797053222
+            },
+            {
+              "content": "Concept voxel: urgent",
+              "energy": 0.705,
+              "id": "voxel-voxel-urgent",
+              "kind": "voxel",
+              "salience": 0.705,
+              "source": "concept",
+              "symbol": "voxel-urgent",
+              "ts": 1797053222
+            },
+            {
+              "content": "PHB layers are stable. Answer at the user's requested depth.",
+              "energy": 0.58,
+              "id": "phb-layers-stable",
+              "kind": "phb",
+              "salience": 0.58,
+              "source": "phb",
+              "symbol": "layers-stable",
+              "ts": 1797053222
+            },
+            {
+              "content": "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. I am not sentient and do not have phenomenal experience.",
+              "energy": 0.555,
+              "id": "self-self-model",
+              "kind": "self",
+              "salience": 0.555,
+              "source": "self",
+              "symbol": "self-model",
+              "ts": 1797053222
+            }
+          ]
+        },
+        "score": {
+          "checks": [
+            {
+              "detail": "got=True want=True",
+              "name": "broadcast",
+              "ok": true
+            },
+            {
+              "detail": "got=intent want=intent",
+              "name": "focus_kind",
+              "ok": true
+            },
+            {
+              "detail": "needle=personal context",
+              "name": "narrative_contains",
+              "ok": true
+            }
+          ],
+          "ok": true
+        }
+      }
+    ],
+    "veil": 0.71
+  },
+  "sequence": false,
+  "trials": [
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.5
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.54
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.58
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.62
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.66
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.24,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.28,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.32,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.34,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.38,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 0.875,
+      "broadcast_misses": 1,
+      "energy": 0.42,
+      "passed": 7,
+      "veil": 0.7
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.24,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.28,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.32,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.34,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.38,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.42,
+      "passed": 8,
+      "veil": 0.71
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.24,
+      "passed": 8,
+      "veil": 0.72
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.28,
+      "passed": 8,
+      "veil": 0.72
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.32,
+      "passed": 8,
+      "veil": 0.72
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.34,
+      "passed": 8,
+      "veil": 0.72
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.38,
+      "passed": 8,
+      "veil": 0.72
+    },
+    {
+      "accuracy": 1.0,
+      "broadcast_misses": 0,
+      "energy": 0.42,
+      "passed": 8,
+      "veil": 0.72
+    }
+  ],
+  "weights": "none"
+}

@@ -120,6 +120,12 @@ class WeightlessQuantumTests(unittest.TestCase):
 
 
 class WeightlessCLITests(unittest.TestCase):
+    def test_replay_autoloads_sibling_calibration(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(commands.run("weightless", ["replay", str(EXAMPLES)]), 0)
+        self.assertIn("[PASS] low-signal-greeting", out.getvalue())
+
     def test_plan_check_train_replay_and_quantum(self):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
