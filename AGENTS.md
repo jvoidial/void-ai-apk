@@ -547,7 +547,16 @@ does not prove persistence.
   `python3 scripts/check_release_assets.py downloads/`.
   It verifies `.sha256` sidecars and scans APK/IPA ZIP entries for provider
   credential patterns. It never prints the matched value.
-- `release-check.yml` runs the same guard when a GitHub release is published.
+- `release-check.yml` runs the same guard when a GitHub release is published,
+  and requires the signed ML-DSA-65 manifest. A missing manifest is a failure.
+- `release.yml` builds the GitHub release notes from the tag's `CHANGELOG.md`
+  section with `scripts/release_notes.py --require`. `release-on-version.yml`
+  runs the same check before creating a tag, so a version bump without notes
+  fails early.
+- Keep every line in `requirements.txt`, `training/requirements.txt`,
+  `voidai-gpt/requirements.txt`, and `local-media/requirements-stt.txt`
+  version-bounded. `upgrade-fire.yml` reports unbounded entries and
+  `tests/test_upgrade_scan.py` fails on them.
 - Never attach the keystore, password file, chat logs, or environment dumps to
   a release. APK/IPA checksums are public; signing credentials are not.
 

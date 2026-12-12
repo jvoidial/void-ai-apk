@@ -50,6 +50,9 @@ jobs:
           print("sdk_version=" + data["sdk_version"])
           PY
 
+      - name: Check release notes exist
+        run: python3 scripts/release_notes.py --version "${{ steps.version.outputs.app_version }}" --require >/dev/null
+
       - name: Check whether the version changed
         id: changed
         env:

@@ -78,7 +78,6 @@ jobs:
           done
 
       - name: Verify ML-DSA-65 release manifest
-        if: ${{ hashFiles('release-assets/release-manifest.json') != '' }}
         run: |
           python3 -m pip install "cryptography>=51"
           python3 scripts/verify_pq_release.py \

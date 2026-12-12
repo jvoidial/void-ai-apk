@@ -37,6 +37,14 @@ def release_verifier():
     return module
 
 
+def release_notes():
+    path = os.path.join(ROOT, "scripts", "release_notes.py")
+    spec = importlib.util.spec_from_file_location("release_notes", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class ReleaseAlignmentTests(unittest.TestCase):
     def test_package_version_matches_pyproject(self):
         self.assertEqual(voidai.__version__, project_metadata()["version"])
@@ -85,6 +93,8 @@ class ReleaseAlignmentTests(unittest.TestCase):
         workflow = read(".github/workflows/release-on-version.yml")
         self.assertIn("branches: [main]", workflow)
         self.assertIn("scripts/release_version.py", workflow)
+        self.assertIn("scripts/release_notes.py", workflow)
+        self.assertIn("--require", workflow)
         self.assertIn("gh workflow run release.yml", workflow)
         self.assertIn("-f model_target=astra", workflow)
         self.assertIn("actions: write", workflow)
@@ -103,6 +113,22 @@ class ReleaseAlignmentTests(unittest.TestCase):
             'gh workflow run release-check.yml --ref main -f tag="$RELEASE_TAG"',
             workflow,
         )
+
+    def test_release_notes_come_from_the_changelog(self):
+        notes = release_notes().extract("1.8.53")
+        self.assertIn("production basis is a QLoRA", notes)
+        self.assertIn("versionCode/CURRENT_PROJECT_VERSION 81", notes)
+        self.assertNotIn("v1.8.52", notes)
+        self.assertEqual(release_notes().extract("9.9.9"), "")
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("scripts/release_notes.py", workflow)
+        self.assertIn("--require", workflow)
+        self.assertIn("CHANGELOG.md", workflow)
+
+    def test_release_check_requires_the_signed_manifest(self):
+        workflow = read(".github/workflows/release-check.yml")
+        self.assertNotIn("hashFiles('release-assets/release-manifest.json')", workflow)
+        self.assertIn("--require-all", workflow)
 
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")

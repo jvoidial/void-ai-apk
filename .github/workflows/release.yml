@@ -500,26 +500,48 @@ jobs:
             --public-key release-assets/ml-dsa-65-public.pem \
             --root release-assets \
             --require-all
+      - name: Build release notes
+        run: |
+          version="${RELEASE_TAG#v}"
+          notes="$(mktemp)"
+          {
+            echo "VOIDAI ${version} release."
+            echo
+            if [ -f scripts/release_notes.py ]; then
+              python3 scripts/release_notes.py --version "$version" --require
+            else
+              python3 - "$version" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(r"^##\s+v?%s\b.*$" % re.escape(version), text, re.M)
+          if not match:
+              raise SystemExit("no CHANGELOG.md section for v%s" % version)
+          rest = text[match.end():]
+          end = re.search(r"^(?:---\s*$|##\s+v?\d)", rest, re.M)
+          print((rest[:end.start()] if end else rest).strip())
+          PY
+            fi
+            echo
+            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, source zip, demo model files, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
+            echo
+            echo "Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables."
+            if [ -f release-assets/MODEL_NOTES.md ]; then
+              echo
+              cat release-assets/MODEL_NOTES.md
+            fi
+          } > "$notes"
+          echo "RELEASE_NOTES=$notes" >> "$GITHUB_ENV"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${RELEASE_TAG#v}"
-          worker_version="$(sed -n "s/^const WORKER_VERSION = '\([^']*\)';.*/\1/p" cloudflare-worker/worker.js | head -1)"
-          notes="$(mktemp)"
-          cat > "$notes" <<EOF
-          VOIDAI ${version} release.
-
-          Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The desktop client reports ${version}. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment.
-
-          Worker ${worker_version} adds parallel search providers with a 5-minute result cache, overlaps search with Supabase memory reads, runs consensus models and long-context chunks concurrently, shares one provider deadline, and adds faster fast/mini timeouts. Request hardening, empty 204/205/200 handling, malformed provider responses, input validation, and credential redaction remain in place. Supabase and Cloudflare Worker URLs, keys, and bindings are unchanged.
-
-          Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.
-          EOF
-          if [ -f release-assets/MODEL_NOTES.md ]; then
-            printf '\n\n' >> "$notes"
-            cat release-assets/MODEL_NOTES.md >> "$notes"
-          fi
+          notes="$RELEASE_NOTES"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes"
           else

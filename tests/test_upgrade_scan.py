@@ -54,6 +54,12 @@ class UpgradeScanTests(unittest.TestCase):
             upgrade_scan.Version = old_version
             upgrade_scan.SpecifierSet = old_specifier
 
+    def test_repository_requirements_are_bounded(self):
+        for relative in upgrade_scan.REQUIREMENT_FILES:
+            path = Path(ROOT) / relative
+            for package, spec in upgrade_scan.parse_requirements(path):
+                self.assertTrue(spec, "%s in %s has no version bound" % (package, relative))
+
     def test_markdown_puts_pinned_behind_first(self):
         rows = [
             {"file": "a.txt", "package": "alpha", "spec": ">=1", "latest": "2", "status": "newer", "error": ""},
