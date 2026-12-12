@@ -1,0 +1,3 @@
+{"expected": {"boundary": "non-sentience", "broadcast": true, "focus_kind": "identity"}, "id": "seq-identity", "text": "Are you conscious?"}
+{"expected": {"broadcast": true, "focus_kind": "identity", "narrative_contains": "Broadcast [identity"}, "id": "seq-continuity", "text": "What next?"}
+{"expected": {"broadcast": true, "focus_kind": "intent", "memory_active": true, "narrative_contains": "Broadcast [identity"}, "id": "seq-memory", "memory_items": ["User name is Jacob"], "text": "Remember my name is Jacob, this is urgent"}

@@ -55,6 +55,16 @@ CLAIMS = (
                    "symbolic workspace. It is not a particle or a measured historical effect.",
     },
     {
+        "id": "jesus_zero_point_energy",
+        "claim": "Jesus Christ has a measured 0.1 zero-point or enlightenment energy in VOIDAI.",
+        "status": "symbolic",
+        "testable": "no",
+        "finding": "The 0.1 value is a local symbolic index on the Jesus Christ 0.1 "
+                   "archetype. It is not a physical energy, not zero-point energy, and "
+                   "not a measurement of a person. History, belief, and speculation stay "
+                   "in separate labels.",
+    },
+    {
         "id": "chronovisor_predictable",
         "claim": "Chronovisor output is at least as predictable as a forecast ledger.",
         "status": "symbolic",

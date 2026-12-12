@@ -22,6 +22,19 @@ VOIDAI has five runtime surfaces:
     python3 scripts/calibrate_kpi.py --quick
     python3 scripts/eval_resonance.py
 
+    # Compute and corpus planning
+    PYTHONPATH=python-src python3 -m voidai compute plan
+    PYTHONPATH=python-src python3 -m voidai compute estimate --params-b 1 --tokens-b 20
+    python3 scripts/fetch_corpus_sample.py --rows 100 --out /tmp/corpus.jsonl
+    ROWS=200 STEPS=50 scripts/smoke_train_corpus.sh /tmp/voidai-corpus-smoke
+
+    # Weightless symbolic calibration
+    PYTHONPATH=python-src python3 -m voidai weightless plan
+    PYTHONPATH=python-src python3 -m voidai weightless train training/weightless/examples.jsonl
+    PYTHONPATH=python-src python3 -m voidai weightless replay training/weightless/examples.jsonl --calibration training/weightless/calibration.json
+    PYTHONPATH=python-src python3 -m voidai weightless quantum --shots 16
+    PYTHONPATH=python-src python3 -m voidai archetype jesus-christ-0.1
+
     # Desktop client
     python3 -m pip install -e '.[desktop]'
     voidai-desktop --check
@@ -871,6 +884,43 @@ does not prove persistence.
 - Keep the workspace block bounded. The Worker's 204/413 guard depends on
   compact prompts; do not dump the full narrative into every request.
 
+## Weightless symbolic calibration
+
+- `python-src/voidai/weightless.py` calibrates the symbolic layer without
+  neural weights or gradient updates. It replays labelled examples, searches
+  bounded veil/energy thresholds, and writes a separate calibration report.
+- `voidai weightless plan|check|train|replay|quantum` is the CLI surface.
+  `training/weightless/examples.jsonl` is the independent set;
+  `training/weightless/sequence.jsonl` checks memory continuity across turns.
+- `consciousness.cycle(..., state=..., persist=False, veil_threshold=...,
+  energy_threshold=...)` supports in-memory replay. Default calls still use
+  `VEIL_THRESHOLD` and `ENERGY_THRESHOLD`, so existing behaviour and tests are
+  unchanged.
+- `weightless.memory_state()` exports bounded workspace, broadcast, narrative,
+  attention, and self-model state. It is a software state, not a human-brain
+  scan or memory measurement.
+- `weightless.quantum_control()` returns a deterministic toy statevector bit
+  trace. It is not a qubit brain, quantum cognition, quantum hardware, or a
+  human-brain measurement.
+- Do not let a calibration file change production thresholds silently. Apply a
+  calibrated threshold only through an explicit code change and a regression
+  test.
+- Keep the disclosure text in every weightless report and plan.
+
+## Symbolic archetypes
+
+- `python-src/voidai/archetypes.py` is a bounded catalog with separate history,
+  belief, and speculation fields. `voidai archetype [QUERY]` reads it.
+- `jesus-christ-0.1` is a symbolic archetype with a `0.1` symbolic index and a
+  `point` zero-point geometry. It is not a physical energy, not zero-point
+  energy, not a measured Jesus veil state, and not a claim to locate or measure
+  a person.
+- `enlightenment-0.1` is a symbolic practice entry with the same index and a
+  point-to-mandala path. It is not a diagnosis or proof of attainment.
+- Keep the boundary text in `archetypes.DISCLOSURE`, `symbolic_terms`, and
+  `theory.CLAIMS`. Do not turn the 0.1 label into a physical claim.
+- Build guidance for VOIDASI GPT and VOIDASI BOT is in `docs/BUILD_PATH.md`.
+
 ## Request length and empty-response guard
 
 - Groq TPM limits count input plus output. `openai/gpt-oss-20b` and
@@ -949,6 +999,11 @@ does not prove persistence.
   `training/build_dataset.py` tags records with a facet and provenance. Strict
   checks require `closed_model_outputs: false`; never train on OpenAI API
   outputs. Docs: `docs/FACETS.md`.
+- `voidai compute plan|estimate|corpora|grants` sizes training runs and lists
+  provider and corpus options. `scripts/fetch_corpus_sample.py` pulls a bounded
+  Hugging Face sample with a provenance manifest. Docs:
+  `docs/COMPUTE_AND_CORPUS.md`. Do not commit bulk corpora or claim a grant
+  award that has not been issued.
 - VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
   not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
   is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.

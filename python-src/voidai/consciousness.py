@@ -75,7 +75,8 @@ SOURCE_WEIGHTS = {
 
 IDENTITY_WORDS = (
     "sentient", "sentience", "conscious", "consciousness", "self-aware",
-    "phenomenal", "subjective experience", "alive", "feelings", "feel",
+    "phenomenal", "subjective experience", "alive", "have feelings",
+    "your feelings", "do you feel", "can you feel",
 )
 CRISIS_WORDS = (
     "kill myself", "suicide", "self-harm", "self harm", "hurt myself",
@@ -122,7 +123,7 @@ def _default_state():
         "broadcast": None,
         "attention": {
             "focus": "", "breadth": 0.0, "competition": 0.0,
-            "veil": VEIL_THRESHOLD, "crossed": False,
+            "veil": VEIL_THRESHOLD, "energy": ENERGY_THRESHOLD, "crossed": False,
         },
         "self_model": {
             "identity": "VOIDAI",
@@ -155,6 +156,11 @@ def _default_state():
         "last_reply": "",
         "updated_at": 0,
     }
+
+
+def new_state():
+    """Return a fresh in-memory symbolic state without touching the filesystem."""
+    return _default_state()
 
 
 def _as_int(value, default=0):
@@ -230,6 +236,7 @@ def _normalize(data):
         "breadth": round(_clamp(attention.get("breadth")), 4),
         "competition": round(_clamp(attention.get("competition")), 4),
         "veil": round(_clamp(attention.get("veil", VEIL_THRESHOLD)), 4),
+        "energy": round(_clamp(attention.get("energy", ENERGY_THRESHOLD)), 4),
         "crossed": bool(attention.get("crossed", False)),
     }
     self_model = data.get("self_model") if isinstance(data.get("self_model"), dict) else {}
@@ -438,9 +445,17 @@ def _metacognition(text, workspace, phb_state):
 
 
 def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
-          memory_items=None, goal="", reply=""):
-    """Run one symbolic workspace cycle and persist the result."""
-    state = load(user)
+          memory_items=None, goal="", reply="", state=None, persist=True,
+          veil_threshold=None, energy_threshold=None):
+    """Run one symbolic workspace cycle.
+
+    ``state`` and ``persist=False`` support in-memory replay and calibration.
+    The thresholds default to the module constants so existing callers and
+    tests keep their behaviour.
+    """
+    state = _normalize(state) if state is not None else load(user)
+    veil = _clamp(veil_threshold if veil_threshold is not None else VEIL_THRESHOLD)
+    energy = _clamp(energy_threshold if energy_threshold is not None else ENERGY_THRESHOLD)
     cycle_no = state["cycle"] + 1
     text = _clean(text, 4000)
     lower = text.lower()
@@ -503,7 +518,7 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         faded = dict(item)
         faded["energy"] = round(_clamp(faded.get("energy", faded.get("salience", 0.0)) * TEMPORAL_DECAY), 4)
         faded["salience"] = faded["energy"]
-        if faded["energy"] >= ENERGY_THRESHOLD:
+        if faded["energy"] >= energy:
             pool[(faded["kind"], faded["symbol"])] = faded
     for item in candidates:
         if not item:
@@ -515,12 +530,12 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
             pool[key] = item
     ranked = [
         item for item in pool.values()
-        if item["energy"] >= ENERGY_THRESHOLD
+        if item["energy"] >= energy
     ]
     ranked.sort(key=lambda item: (-item["energy"], -SOURCE_WEIGHTS.get(item["source"], 0.4), item["symbol"]))
     workspace = ranked[:MAX_WORKSPACE]
     top_item = workspace[0] if workspace else None
-    broadcast = top_item if top_item and top_item["energy"] >= VEIL_THRESHOLD else None
+    broadcast = top_item if top_item and top_item["energy"] >= veil else None
 
     top = top_item["energy"] if top_item else 0.0
     second = workspace[1]["energy"] if len(workspace) > 1 else 0.0
@@ -528,7 +543,8 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "focus": broadcast["symbol"] if broadcast else "below-veil",
         "breadth": round(min(1.0, len(workspace) / float(MAX_WORKSPACE)), 4),
         "competition": round(_clamp(top - second), 4),
-        "veil": VEIL_THRESHOLD,
+        "veil": round(veil, 4),
+        "energy": round(energy, 4),
         "crossed": bool(broadcast),
     }
     meta = _metacognition(text, workspace, phb_state)
@@ -562,7 +578,8 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "last_text": _clean(text, 300),
         "updated_at": _now(),
     }
-    save(state, user)
+    if persist:
+        save(state, user)
     return snapshot(user, state)
 
 
@@ -728,7 +745,8 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
         "- Consciousness: cycle=%d; veil_threshold=%.2f; crossed=%s; "
         "energy_threshold=%.2f; temporal_decay=%.2f; voxel_limit=%d." % (
             state.get("cycle", 0), attention.get("veil", VEIL_THRESHOLD),
-            "yes" if attention.get("crossed") else "no", ENERGY_THRESHOLD,
+            "yes" if attention.get("crossed") else "no",
+            attention.get("energy", ENERGY_THRESHOLD),
             TEMPORAL_DECAY, VOXEL_LIMIT,
         )
     )
@@ -758,7 +776,7 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
         lines.append("- Voxels: none active.")
     energies = [float(item.get("energy", item.get("salience", 0.0))) for item in workspace]
     mean_energy = sum(energies) / len(energies) if energies else 0.0
-    active_voxels = sum(1 for value in energies if value >= ENERGY_THRESHOLD)
+    active_voxels = sum(1 for value in energies if value >= attention.get("energy", ENERGY_THRESHOLD))
     lines.append(
         "- Coherence persistence: mean_voxel_energy=%.3f; active_voxels=%d/%d; narrative_items=%d." % (
             mean_energy, active_voxels, len(energies), len(state.get("narrative") or []),

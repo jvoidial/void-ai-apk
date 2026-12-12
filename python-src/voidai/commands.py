@@ -15,11 +15,11 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
+    __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
+    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
-    theory, understanding, verify,
+    theory, understanding, verify, weightless,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -48,6 +48,9 @@ Project:
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
   facets list|check PATH|plan       capability facets, dataset provenance, and training plan
+  compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
+  weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
+  archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
@@ -242,6 +245,148 @@ def cmd_facets(argv):
     data = facets.manifest()
     _emit(args, data, facets.text_manifest())
     return 0
+
+
+def cmd_compute(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai compute",
+        description="Estimate training compute, compare corpora, and list grants.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    plan_parser = sub.add_parser("plan", help="show the 0.1B-70B training tiers")
+    plan_parser.add_argument("--json", action="store_true")
+    estimate_parser = sub.add_parser("estimate", help="estimate one training run")
+    estimate_parser.add_argument("--params-b", type=float, required=True,
+                                 help="active parameters in billions")
+    estimate_parser.add_argument("--tokens-b", type=float, required=True,
+                                 help="training tokens in billions")
+    estimate_parser.add_argument("--mode", default="pretrain",
+                                 choices=sorted(compute.MODE_FACTORS))
+    estimate_parser.add_argument("--gpu", default="h100",
+                                 choices=[item["id"] for item in compute.GPU_CATALOG])
+    estimate_parser.add_argument("--mfu", type=float, default=0.35)
+    estimate_parser.add_argument("--overhead", type=float, default=2.5)
+    estimate_parser.add_argument("--json", action="store_true")
+    corpora_parser = sub.add_parser("corpora", help="list open training corpora")
+    corpora_parser.add_argument("--json", action="store_true")
+    grants_parser = sub.add_parser("grants", help="list free tiers and credit programs")
+    grants_parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    action = args.action or "plan"
+    if action == "estimate":
+        item = compute.estimate(
+            args.params_b,
+            args.tokens_b,
+            mode=args.mode,
+            gpu_id=args.gpu,
+            mfu=args.mfu,
+            overhead=args.overhead,
+        )
+        _emit(args, item, compute.text_estimate(item))
+        return 0
+    if action == "corpora":
+        data = {"corpora": [dict(item) for item in compute.CORPUS_CATALOG]}
+        _emit(args, data, compute.text_corpora())
+        return 0
+    if action == "grants":
+        data = {"grants": [dict(item) for item in compute.GRANTS]}
+        _emit(args, data, compute.text_grants())
+        return 0
+    data = {"tiers": compute.recommended_tiers()}
+    _emit(args, data, compute.text_plan())
+    return 0
+
+
+def cmd_weightless(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai weightless",
+        description="Calibrate and replay the symbolic layer without neural weights.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    plan_parser = sub.add_parser("plan", help="show the weightless calibration plan")
+    plan_parser.add_argument("--json", action="store_true")
+    check = sub.add_parser("check", help="validate a JSONL or JSON example set")
+    check.add_argument("path")
+    check.add_argument("--json", action="store_true")
+    train = sub.add_parser("train", help="grid-search veil and energy thresholds")
+    train.add_argument("path")
+    train.add_argument("--out", default="", help="write the calibration JSON and SHA-256 sidecar")
+    train.add_argument("--sequence", action="store_true", help="carry memory across examples")
+    train.add_argument("--json", action="store_true")
+    replay_parser = sub.add_parser("replay", help="replay examples with fixed or calibrated thresholds")
+    replay_parser.add_argument("path")
+    replay_parser.add_argument("--calibration", default="", help="calibration JSON from `train`")
+    replay_parser.add_argument("--veil", type=float, default=None)
+    replay_parser.add_argument("--energy", type=float, default=None)
+    replay_parser.add_argument("--sequence", action="store_true", help="carry memory across examples")
+    replay_parser.add_argument("--json", action="store_true")
+    quantum_parser = sub.add_parser("quantum", help="emit a toy statevector control trace")
+    quantum_parser.add_argument("--theta", type=float, default=3.141592653589793 / 2)
+    quantum_parser.add_argument("--shots", type=int, default=16)
+    quantum_parser.add_argument("--seed", default="voidai")
+    quantum_parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    action = args.action or "plan"
+    if action == "check":
+        report = weightless.validate_dataset(args.path)
+        _emit(args, report, json.dumps(report, indent=2, sort_keys=True))
+        return 0 if report["ok"] else 1
+    if action == "train":
+        report = weightless.validate_dataset(args.path)
+        if not report["ok"]:
+            print(json.dumps(report, indent=2, sort_keys=True), file=sys.stderr)
+            return 1
+        calibration = weightless.calibrate(
+            weightless.load_examples(args.path),
+            sequence=args.sequence,
+        )
+        if args.out:
+            weightless.save_calibration(args.out, calibration)
+        _emit(args, calibration, weightless.text_calibration(calibration))
+        return 0
+    if action == "replay":
+        report = weightless.validate_dataset(args.path)
+        if not report["ok"]:
+            print(json.dumps(report, indent=2, sort_keys=True), file=sys.stderr)
+            return 1
+        veil = args.veil
+        energy = args.energy
+        if args.calibration:
+            calibration = weightless.load_calibration(args.calibration)
+            best = calibration.get("best") or {}
+            veil = veil if veil is not None else best.get("veil")
+            energy = energy if energy is not None else best.get("energy")
+        runner = weightless.replay_sequence if args.sequence else weightless.replay_independent
+        result = runner(
+            weightless.load_examples(args.path),
+            veil=veil if veil is not None else consciousness.VEIL_THRESHOLD,
+            energy=energy if energy is not None else consciousness.ENERGY_THRESHOLD,
+        )
+        _emit(args, result, weightless.text_report(result))
+        return 0 if result["passed"] == result["examples"] else 1
+    if action == "quantum":
+        data = weightless.quantum_control(theta=args.theta, shots=args.shots, seed=args.seed)
+        _emit(args, data, json.dumps(data, indent=2, sort_keys=True))
+        return 0
+    data = weightless.plan()
+    _emit(args, data, weightless.text_plan())
+    return 0
+
+
+def cmd_archetype(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai archetype",
+        description="Bounded symbolic archetypes with history, belief, and speculation labels.",
+    )
+    parser.add_argument("query", nargs="?", default="", help="id, title, or keyword")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    items = archetypes.find(args.query)
+    data = {"archetypes": items, "disclosure": archetypes.DISCLOSURE}
+    _emit(args, data, archetypes.text(args.query))
+    return 0 if items else 1
 
 
 def cmd_health(argv):
@@ -2773,6 +2918,9 @@ COMMANDS = {
     "astra": cmd_astra,
     "models": cmd_models,
     "facets": cmd_facets,
+    "compute": cmd_compute,
+    "weightless": cmd_weightless,
+    "archetype": cmd_archetype,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,

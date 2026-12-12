@@ -179,7 +179,8 @@ def _build_parser():
         prog="voidai",
         description="VOIDAI CLI - GPT chat with the PHB human-agent basis.",
         epilog="Command groups: init, info, doctor, config, auth, gen, chat, bot, "
-               "astra, health, capabilities, diagnose, api, conversations, protein, "
+               "astra, models, facets, compute, weightless, archetype, health, "
+               "capabilities, diagnose, api, conversations, protein, quantum, pqc, "
                "image, vision, deploy, serve. Run `voidai help` for details.",
     )
     parser.add_argument("prompt", nargs="*", help="prompt for a one-shot answer")

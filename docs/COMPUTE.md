@@ -3,6 +3,12 @@
 VOIDAI runs on three compute tiers. Most verification does not need a
 supercomputer.
 
+For the 0.1B-70B budget ladder, current GPU price ranges, free tiers, grants,
+and open corpora, see [COMPUTE_AND_CORPUS.md](COMPUTE_AND_CORPUS.md). Use
+`voidai compute plan|estimate|corpora|grants` and
+`scripts/fetch_corpus_sample.py` to size a run and pull a bounded,
+provenance-tagged sample.
+
 The chosen full-model path is the self-hosted CUDA runner label `gpu`. The
 repository does not provision an external HPC cluster, and no HPC allocation is
 configured here.

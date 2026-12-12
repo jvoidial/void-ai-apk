@@ -63,6 +63,7 @@ class FacetManifestTests(unittest.TestCase):
 
         names = {name for name, _detail in features.FEATURES}
         self.assertIn("Facet training map", names)
+        self.assertIn("Compute and corpus planner", names)
 
 
 class FacetRecordTests(unittest.TestCase):

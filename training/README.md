@@ -15,15 +15,37 @@ Then:
 
 ```bash
 python3 training/build_dataset.py conversations.json \
-  --out-dir training/data
+  --out-dir training/data \
+  --system-prompt-file astra/system_prompt.txt \
+  --facet core_chat \
+  --source owned_conversations \
+  --license owned \
+  --consent \
+  --attest-no-closed-model-outputs
+```
 
 To match production, pass `--system-prompt-file` with the Worker system prompt
 you actually use. Do not train with a different prompt and expect the same
 persona at inference.
+
+The script strips common PII and secret shapes, removes duplicates, tags each
+record with a facet and provenance, and writes `train.jsonl`, `val.jsonl`, and
+`test.jsonl`. Validate the result:
+
+```bash
+voidai facets check training/data/train.jsonl --strict
 ```
 
-The script strips common PII and secret shapes, removes duplicates, and writes
-`train.jsonl`, `val.jsonl`, and `test.jsonl`.
+For open corpora and a bounded sample fetcher, see
+[`docs/COMPUTE_AND_CORPUS.md`](../docs/COMPUTE_AND_CORPUS.md) and
+[`training/corpus/README.md`](corpus/README.md).
+
+Run the full data-to-eval smoke path on CPU:
+
+```bash
+python3 -m pip install numpy torch --index-url https://download.pytorch.org/whl/cpu
+ROWS=200 STEPS=50 scripts/smoke_train_corpus.sh /tmp/voidai-corpus-smoke
+```
 
 ## 2. Train a QLoRA adapter
 

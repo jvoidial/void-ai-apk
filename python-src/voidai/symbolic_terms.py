@@ -44,10 +44,24 @@ TERMS = (
         "It is not consciousness or superintelligence.",
     ),
     (
+        "zero point energy",
+        "Not a physical zero-point field and not a free-energy source. The local "
+        "zero point is a symbolic baseline. The Jesus Christ 0.1 archetype uses a "
+        "0.1 symbolic index and a point geometry; it is not a measured energy.",
+    ),
+    (
         "Jesus Christ veil states",
         "Jesus Christ is a historical and religious figure. Discuss history, belief, "
         "and speculation with clear labels. There is no measured Jesus veil state, "
-        "no hidden data, and no claim to locate or measure a person.",
+        "no hidden data, and no claim to locate or measure a person. The Jesus "
+        "Christ 0.1 entry is a symbolic archetype, not a measurement.",
+    ),
+    (
+        "Jesus Christ 0.1 archetype",
+        "A bounded symbolic entry with separate history, belief, and speculation "
+        "labels, a 0.1 symbolic enlightenment index, and a point zero-point "
+        "geometry. It is not a physical energy, not zero-point energy, and not a "
+        "measured state of Jesus.",
     ),
     (
         "dx dy ds2 time travel",

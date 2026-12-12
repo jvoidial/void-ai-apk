@@ -8,6 +8,14 @@ There are two different things:
 - A **cloud GPU** can run the full GPT and Astra builds. The repository has a
   launcher for any CUDA host with SSH or a notebook terminal.
 
+For the 0.1B-70B budget ladder, free tiers, grants, and open corpora, see
+[COMPUTE_AND_CORPUS.md](COMPUTE_AND_CORPUS.md). For a bounded real corpus
+sample and a data-to-eval CPU smoke run, use:
+
+```bash
+ROWS=200 STEPS=50 scripts/smoke_train_corpus.sh /tmp/voidai-corpus-smoke
+```
+
 ## Simulation on CPU
 
 ```bash
