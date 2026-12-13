@@ -64,6 +64,9 @@ voidai auth login --astra-url https://YOUR-ENDPOINT.endpoints.huggingface.cloud 
 voidai auth status --json
 voidai auth logout
 
+voidai auth github --status
+voidai auth github --logout
+
 voidai config path
 voidai config show
 voidai config set model gpt-4o-mini
@@ -78,6 +81,11 @@ keys can also stay in environment variables (`VOIDAI_WORKER_KEY`,
 `auth status` and `config show` never print gate keys or Supabase tokens. They
 report `set` or `unset` instead. Use `auth` for secrets and `config` for
 non-secret defaults such as model, mode, and user.
+
+GitHub device-flow login stores its token at
+`~/.config/voidai/github_token` with `0600` permissions. The token is never
+printed. See [GITHUB_OAUTH.md](GITHUB_OAUTH.md) for the OAuth app setup and the
+login flow.
 
 ## Chat
 

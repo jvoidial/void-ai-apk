@@ -619,6 +619,22 @@ does not prove persistence.
 
 - Release `v1.8.49` extends the aggregate scan with `geometry.py` (24 shapes across 18 scan sections, shadow triangle, light ratio, light-ratio decay, Schumann reference), six new metric keys, and per-user `scan_notes.py` notes exposed through `voidai scan notes`, `/scan note`, `GET/POST /scan/notes`, and the mobile SCAN panel. Schumann modes are physical Earth-ionosphere references, not brainwaves. Notes are local, bounded, 0600, redacted, and reject credential-shaped text. The scan now reports 425 atlas entries, 2,782 word keys, 59 knowledge entries, 34 metric keys, 24 geometry families, and 81 symbolic place states. Keep 0 verified temple keys, portals, immortality, and resurrection claims. The desktop client version is 1.8.49 so Linux, macOS, and Windows bundles report the release version.
 
+## GPU proof and GitHub device flow
+
+- `scripts/gpu_proof.py` is the reproducible capability and release-reliability
+  gate for GPT, Astra, BOT, and the Python wheel. It records GPU details,
+  checkpoint hashes, evaluation JSON, test results, and a boundary list. It is
+  not a sentience proof.
+- `docs/gpu-proof.workflow.yml` is the workflow template for a self-hosted
+  CUDA runner with the `gpu` label. Copy it to `.github/workflows/gpu-proof.yml`
+  after the GitHub token has `workflow` scope. It does not rent hardware and
+  does not upload weights. See `docs/GPU_PROOF.md` for the cost ladder and commands.
+- `voidai auth github` uses GitHub's OAuth device flow. It prints a short code,
+  stores the token at `~/.config/voidai/github_token` with `0600` permissions,
+  and never prints the token. Set `VOIDAI_GITHUB_CLIENT_ID` or pass
+  `--client-id`; see `docs/GITHUB_OAUTH.md`. Mobile Supabase GitHub PKCE remains
+  separate.
+
 ## Quantum Lab and PQC
 
 - `python-src/voidai/quantum.py` is a standard-library statevector simulator for

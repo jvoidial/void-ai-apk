@@ -140,6 +140,11 @@ gh workflow run release.yml \
 That path needs a self-hosted CUDA runner with the label `gpu` and a repository
 secret named `HF_TOKEN`.
 
+For a smaller automated capability and release-reliability gate that does not
+upload weights, use `scripts/gpu_proof.py` or
+[GPU_PROOF.md](GPU_PROOF.md). It builds and evaluates a checkpoint, runs the
+BOT and release-alignment tests, and writes a SHA-256-covered proof report.
+
 ## What this environment can and cannot do
 
 This workspace has a CPU only. It has no NVIDIA device, no cloud-provider

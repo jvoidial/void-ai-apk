@@ -1,0 +1,112 @@
+name: GPU capability proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      gpu_label:
+        description: Self-hosted runner label for the CUDA host
+        required: true
+        default: gpu
+        type: string
+      gpt_mode:
+        description: GPT config to build
+        required: true
+        default: auto
+        type: choice
+        options: [auto, tiny, small, base, medium, 1b]
+      gpt_steps:
+        description: GPT training steps for this proof run
+        required: true
+        default: "200"
+        type: string
+      gpt_data:
+        description: Optional reviewed GPT corpus path on the runner
+        required: false
+        default: ""
+        type: string
+      astra_mode:
+        description: Astra path; auto uses QLoRA when the training stack is installed
+        required: true
+        default: auto
+        type: choice
+        options: [auto, tiny, qlora]
+      astra_steps:
+        description: Astra tiny-build steps
+        required: true
+        default: "200"
+        type: string
+      astra_data:
+        description: Optional reviewed conversation JSON/JSONL path on the runner
+        required: false
+        default: ""
+        type: string
+      install_training:
+        description: Install the Astra QLoRA training stack
+        required: true
+        default: true
+        type: boolean
+      python_release:
+        description: Build and scan the Python wheel
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-proof
+  cancel-in-progress: false
+
+jobs:
+  proof:
+    runs-on: [self-hosted, "${{ inputs.gpu_label }}"]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Show GPU
+        run: nvidia-smi
+
+      - name: Install Python and model dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch
+          python -m pip install -e .
+
+      - name: Install Astra training extras
+        if: ${{ inputs.install_training }}
+        run: python -m pip install -r training/requirements.txt
+
+      - name: Run capability and release proof
+        env:
+          PYTHONPATH: python-src
+        run: |
+          args=(
+            --out-dir dist/gpu-proof
+            --gpt-mode "${{ inputs.gpt_mode }}"
+            --gpt-steps "${{ inputs.gpt_steps }}"
+            --astra-mode "${{ inputs.astra_mode }}"
+            --astra-steps "${{ inputs.astra_steps }}"
+          )
+          if [ -n "${{ inputs.gpt_data }}" ]; then
+            args+=(--gpt-data "${{ inputs.gpt_data }}")
+          fi
+          if [ -n "${{ inputs.astra_data }}" ]; then
+            args+=(--astra-data "${{ inputs.astra_data }}")
+          fi
+          if [ "${{ inputs.python_release }}" = "true" ]; then
+            args+=(--python-release)
+          fi
+          python scripts/gpu_proof.py "${args[@]}"
+
+      - name: Upload proof report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-proof
+          path: dist/gpu-proof
+          if-no-files-found: error

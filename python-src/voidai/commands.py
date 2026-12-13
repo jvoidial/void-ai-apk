@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, functional_analogs, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify, weightless,
@@ -45,6 +45,7 @@ Project:
   doctor [--online] [--json]        check local tools and Worker connectivity
   config path|show|set|unset        manage the user-level config
   auth login|status|logout          save Worker and Supabase credentials
+  auth github [--client-id ID]      GitHub OAuth device-flow login (code in browser)
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
   facets list|check PATH|plan       capability facets, dataset provenance, and training plan
@@ -1243,10 +1244,35 @@ def cmd_auth(argv):
     login.add_argument("--model", default=None)
     login.add_argument("--mode", default=None)
     login.add_argument("--user", default=None)
+    github = sub.add_parser("github", help="GitHub OAuth device-flow login")
+    github.add_argument("--client-id", default=os.environ.get("VOIDAI_GITHUB_CLIENT_ID", ""))
+    github.add_argument("--scope", default=github_auth.DEFAULT_SCOPE)
+    github.add_argument("--status", action="store_true")
+    github.add_argument("--logout", action="store_true")
+    github.add_argument("--json", action="store_true")
     status = sub.add_parser("status")
     status.add_argument("--json", action="store_true")
     sub.add_parser("logout")
     args = parser.parse_args(argv)
+    if args.action == "github":
+        if args.status:
+            data = github_auth.status()
+            _emit(args, data, "github_token=%s path=%s" % (
+                "set" if data["token_set"] else "unset", data["path"],
+            ))
+            return 0
+        if args.logout:
+            removed = github_auth.logout()
+            print("removed GitHub token" if removed else "no GitHub token stored")
+            return 0
+        client_id = args.client_id.strip() or os.environ.get("VOIDAI_GITHUB_CLIENT_ID", "").strip()
+        if not client_id:
+            return _fail(args, "set VOIDAI_GITHUB_CLIENT_ID or pass --client-id", 2)
+        try:
+            github_auth.device_login(client_id, scope=args.scope)
+        except github_auth.GitHubAuthError as exc:
+            return _fail(args, exc, 2)
+        return 0
     if args.action == "status":
         data = {
             "path": str(config.config_path()),
@@ -1256,13 +1282,16 @@ def cmd_auth(argv):
             "astra_url": config.redact(config.astra_url()),
             "astra_model": config.astra_model(),
             "astra_key_set": bool(config.astra_key()),
+            "github_token_set": github_auth.status()["token_set"],
+            "github_token_path": github_auth.status()["path"],
         }
-        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s astra_url=%s astra_key=%s" % (
+        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s astra_url=%s astra_key=%s github_token=%s" % (
             data["worker_url"] or "unset",
             "set" if data["gate_key_set"] else "unset",
             "set" if data["supabase_token_set"] else "unset",
             data["astra_url"] or "unset",
             "set" if data["astra_key_set"] else "unset",
+            "set" if data["github_token_set"] else "unset",
         ))
         return 0
     if args.action == "logout":
