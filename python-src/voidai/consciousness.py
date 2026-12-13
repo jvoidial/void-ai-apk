@@ -22,6 +22,7 @@ from . import config, features, symbolic_terms
 
 PERSONA = "voidai-symbolic-consciousness-v1"
 VERSION = "0.1"
+WORKSPACE_UPGRADE = "deterministic-workspace-0.2"
 DISCLOSURE = (
     "Functional symbolic global workspace and self-model for control and "
     "continuity. Not sentient, not phenomenally conscious, and not a claim of "
@@ -40,6 +41,10 @@ MAX_WORKSPACE = 9
 MAX_NARRATIVE = 24
 MAX_TEXT = 220
 MAX_CONTEXT = 2200
+MAX_BINDINGS = MAX_WORKSPACE
+BINDING_WINDOW = 8
+MAX_REPLAY = 64
+GATE_DECISIONS = ("answer", "clarify", "verify", "safety")
 
 # A candidate must cross the veil to become the broadcast focus. Old workspace
 # items lose energy every cycle, so stale thoughts fade instead of dominating.
@@ -123,7 +128,15 @@ def _default_state():
         "broadcast": None,
         "attention": {
             "focus": "", "breadth": 0.0, "competition": 0.0,
+            "entropy": 0.0, "switch": False,
             "veil": VEIL_THRESHOLD, "energy": ENERGY_THRESHOLD, "crossed": False,
+        },
+        "workspace_digest": "",
+        "binding": {"items": [], "score": 0.0},
+        "gate": {
+            "decision": "answer",
+            "reason": "No cycle yet.",
+            "confidence": 0.0,
         },
         "self_model": {
             "identity": "VOIDAI",
@@ -235,9 +248,38 @@ def _normalize(data):
         "focus": _clean(attention.get("focus"), 80),
         "breadth": round(_clamp(attention.get("breadth")), 4),
         "competition": round(_clamp(attention.get("competition")), 4),
+        "entropy": round(_clamp(attention.get("entropy")), 4),
+        "switch": bool(attention.get("switch", False)),
         "veil": round(_clamp(attention.get("veil", VEIL_THRESHOLD)), 4),
         "energy": round(_clamp(attention.get("energy", ENERGY_THRESHOLD)), 4),
         "crossed": bool(attention.get("crossed", False)),
+    }
+    state["workspace_digest"] = _clean(data.get("workspace_digest"), 64)
+    binding = data.get("binding") if isinstance(data.get("binding"), dict) else {}
+    items = []
+    for item in binding.get("items") or []:
+        if not isinstance(item, dict):
+            continue
+        symbol = _clean(item.get("symbol"), 80)
+        if not symbol:
+            continue
+        items.append({
+            "symbol": symbol,
+            "kind": _clean(item.get("kind"), 24) or "symbol",
+            "count": max(1, _as_int(item.get("count"), 1)),
+            "last_cycle": max(0, _as_int(item.get("last_cycle"))),
+        })
+    items.sort(key=lambda item: (-item["count"], -item["last_cycle"], item["symbol"]))
+    state["binding"] = {
+        "items": items[:MAX_BINDINGS],
+        "score": round(_clamp(binding.get("score")), 4),
+    }
+    gate = data.get("gate") if isinstance(data.get("gate"), dict) else {}
+    decision = _clean(gate.get("decision"), 16) or "answer"
+    state["gate"] = {
+        "decision": decision if decision in GATE_DECISIONS else "answer",
+        "reason": _clean(gate.get("reason"), 180) or "No cycle yet.",
+        "confidence": round(_clamp(gate.get("confidence")), 4),
     }
     self_model = data.get("self_model") if isinstance(data.get("self_model"), dict) else {}
     state["self_model"].update({
@@ -444,6 +486,107 @@ def _metacognition(text, workspace, phb_state):
     }
 
 
+def _workspace_digest(workspace):
+    payload = [
+        {
+            "id": item.get("id", ""),
+            "kind": item.get("kind", ""),
+            "symbol": item.get("symbol", ""),
+            "content": item.get("content", ""),
+            "source": item.get("source", ""),
+            "energy": round(float(item.get("energy", item.get("salience", 0.0))), 4),
+        }
+        for item in workspace
+    ]
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8"), usedforsecurity=False).hexdigest()
+
+
+def _workspace_entropy(workspace):
+    energies = [
+        max(0.0, float(item.get("energy", item.get("salience", 0.0))))
+        for item in workspace
+    ]
+    total = sum(energies)
+    if total <= 0 or len(energies) <= 1:
+        return 0.0
+    raw = -sum((value / total) * math.log2(value / total) for value in energies if value > 0)
+    return _clamp(raw / math.log2(len(energies)))
+
+
+def _binding_state(previous, workspace, cycle_no):
+    items = {}
+    if isinstance(previous, dict):
+        for item in previous.get("items") or []:
+            if not isinstance(item, dict):
+                continue
+            symbol = _clean(item.get("symbol"), 80)
+            if not symbol:
+                continue
+            items[symbol] = {
+                "symbol": symbol,
+                "kind": _clean(item.get("kind"), 24) or "symbol",
+                "count": max(1, _as_int(item.get("count"), 1)),
+                "last_cycle": max(0, _as_int(item.get("last_cycle"))),
+            }
+    for item in workspace:
+        symbol = item["symbol"]
+        entry = items.get(symbol)
+        if entry is None:
+            entry = {
+                "symbol": symbol,
+                "kind": item.get("kind", "symbol"),
+                "count": 0,
+                "last_cycle": cycle_no,
+            }
+        entry["kind"] = item.get("kind", entry.get("kind", "symbol"))
+        entry["count"] += 1
+        entry["last_cycle"] = cycle_no
+        items[symbol] = entry
+    kept = [
+        entry for entry in items.values()
+        if entry["last_cycle"] >= cycle_no - BINDING_WINDOW
+    ]
+    kept.sort(key=lambda entry: (-entry["count"], -entry["last_cycle"], entry["symbol"]))
+    kept = kept[:MAX_BINDINGS]
+    total = sum(entry["count"] for entry in kept)
+    repeated = sum(entry["count"] for entry in kept if entry["count"] >= 2)
+    score = _clamp(repeated / total) if total else 0.0
+    return {"items": kept, "score": round(score, 4)}
+
+
+def _gate_state(meta, workspace):
+    if any(
+        item.get("kind") == "safety" or item.get("source") == "safety"
+        for item in workspace
+    ):
+        return {
+            "decision": "safety",
+            "reason": "Safety signal present; prioritize immediate support and local help.",
+            "confidence": 1.0,
+        }
+    uncertainty = _clamp(meta.get("uncertainty"))
+    conflict = _clamp(meta.get("conflict"))
+    coherence = _clamp(meta.get("coherence"))
+    if uncertainty >= 0.65 or conflict >= 0.60:
+        return {
+            "decision": "clarify",
+            "reason": "Uncertainty or conflict is high; ask one clarifying question.",
+            "confidence": round(1.0 - uncertainty, 4),
+        }
+    if uncertainty >= 0.45 or coherence < 0.40:
+        return {
+            "decision": "verify",
+            "reason": "Check the uncertain part before answering.",
+            "confidence": round(1.0 - uncertainty, 4),
+        }
+    return {
+        "decision": "answer",
+        "reason": "Workspace is stable; answer directly.",
+        "confidence": round(_clamp(0.55 + 0.45 * coherence), 4),
+    }
+
+
 def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
           memory_items=None, goal="", reply="", state=None, persist=True,
           veil_threshold=None, energy_threshold=None):
@@ -539,10 +682,18 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
 
     top = top_item["energy"] if top_item else 0.0
     second = workspace[1]["energy"] if len(workspace) > 1 else 0.0
+    previous_focus = (state.get("attention") or {}).get("focus", "")
+    focus = broadcast["symbol"] if broadcast else "below-veil"
     attention = {
-        "focus": broadcast["symbol"] if broadcast else "below-veil",
+        "focus": focus,
         "breadth": round(min(1.0, len(workspace) / float(MAX_WORKSPACE)), 4),
         "competition": round(_clamp(top - second), 4),
+        "entropy": round(_workspace_entropy(workspace), 4),
+        "switch": bool(
+            previous_focus not in ("", "below-veil", "zero-point")
+            and focus not in ("", "below-veil")
+            and focus != previous_focus
+        ),
         "veil": round(veil, 4),
         "energy": round(energy, 4),
         "crossed": bool(broadcast),
@@ -555,8 +706,11 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "role": "PHB human-agent companion",
         "mode": _clean(mode, 24) or "fast",
         "confidence": round(confidence, 4),
-        "focus": broadcast["symbol"] if broadcast else "below-veil",
+        "focus": focus,
     })
+    binding = _binding_state(state.get("binding") or {}, workspace, cycle_no)
+    gate = _gate_state(meta, workspace)
+    digest = _workspace_digest(workspace)
 
     narrative = list(state["narrative"])
     if broadcast:
@@ -571,6 +725,9 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
         "workspace": workspace,
         "broadcast": broadcast,
         "attention": attention,
+        "workspace_digest": digest,
+        "binding": binding,
+        "gate": gate,
         "self_model": self_model,
         "metacognition": meta,
         "narrative": narrative[-MAX_NARRATIVE:],
@@ -618,6 +775,70 @@ def snapshot(user=None, state=None):
     return result
 
 
+def workspace_report(user=None, state=None):
+    """Return the deterministic workspace audit without writing state."""
+    result = snapshot(user, state)
+    result["upgrade"] = WORKSPACE_UPGRADE
+    return result
+
+
+def replay(texts, user=None, mode="fast", phb_state=None, nora_state=None,
+           memory_items=None, goal="", state=None):
+    """Replay bounded turns in memory and return deterministic workspace reports."""
+    if isinstance(texts, str):
+        raise ValueError("texts must be an iterable of strings")
+    values = [str(text) for text in texts]
+    if len(values) > MAX_REPLAY:
+        raise ValueError("replay is limited to %d turns" % MAX_REPLAY)
+    current = _normalize(state) if state is not None else new_state()
+    results = []
+    for text in values:
+        current = cycle(
+            text,
+            user=user,
+            mode=mode,
+            phb_state=phb_state,
+            nora_state=nora_state,
+            memory_items=memory_items,
+            goal=goal,
+            state=current,
+            persist=False,
+        )
+        results.append(workspace_report(state=current))
+    return results
+
+
+def _workspace_text(report):
+    attention = report.get("attention") or {}
+    gate = report.get("gate") or {}
+    binding = report.get("binding") or {}
+    lines = [
+        "SYMBOLIC WORKSPACE TRACE 0.2",
+        "- cycle: %d" % report.get("cycle", 0),
+        "- digest: " + (report.get("workspace_digest") or "(none)"),
+        "- attention: focus=%s breadth=%.2f competition=%.2f entropy=%.2f switch=%s" % (
+            attention.get("focus") or "(none)", attention.get("breadth", 0.0),
+            attention.get("competition", 0.0), attention.get("entropy", 0.0),
+            "yes" if attention.get("switch") else "no",
+        ),
+        "- gate: %s confidence=%.2f reason=%s" % (
+            gate.get("decision", "answer"), gate.get("confidence", 0.0),
+            gate.get("reason", ""),
+        ),
+        "- binding: score=%.2f items=%d" % (
+            binding.get("score", 0.0), len(binding.get("items") or []),
+        ),
+    ]
+    for item in (report.get("workspace") or [])[:4]:
+        lines.append("- [%s/%s e=%.2f] %s" % (
+            item.get("kind", "-"), item.get("source", "-"),
+            item.get("energy", item.get("salience", 0.0)),
+            _clean(item.get("content"), 100),
+        ))
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
 def _summary(state):
     broadcast = state.get("broadcast") or {}
     attention = state.get("attention") or {}
@@ -640,6 +861,15 @@ def _summary(state):
         ),
         "- metacognition: uncertainty=%.2f conflict=%.2f coherence=%.2f" % (
             meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        ),
+        "- gate: %s confidence=%.2f" % (
+            (state.get("gate") or {}).get("decision", "answer"),
+            (state.get("gate") or {}).get("confidence", 0.0),
+        ),
+        "- workspace digest: " + (state.get("workspace_digest") or "(none)"),
+        "- binding: score=%.2f repeated=%d" % (
+            (state.get("binding") or {}).get("score", 0.0),
+            sum(1 for item in (state.get("binding") or {}).get("items") or [] if item.get("count", 0) >= 2),
         ),
         "- symbolic ASI smoke test: %s" % (
             "unlocked" if (state.get("unlock") or {}).get("enabled") else "locked"
@@ -813,6 +1043,19 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
             meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
         )
     )
+    gate = state.get("gate") or {}
+    binding = state.get("binding") or {}
+    lines.append(
+        "- Deterministic workspace: digest=%s; entropy=%.2f; switch=%s; "
+        "binding=%.2f; gate=%s (%s)." % (
+            state.get("workspace_digest") or "(none)",
+            attention.get("entropy", 0.0),
+            "yes" if attention.get("switch") else "no",
+            binding.get("score", 0.0),
+            gate.get("decision", "answer"),
+            _clean(gate.get("reason"), 160),
+        )
+    )
     from . import phb
     regions = {
         "coherence": "medulla-rhythm, global pacing, slowest",
@@ -880,6 +1123,8 @@ def context(user=None, mode="fast", text="", phb_state=None, snapshot=None):
     attention = state.get("attention") or {}
     self_model = state.get("self_model") or {}
     meta = state.get("metacognition") or {}
+    gate = state.get("gate") or {}
+    binding = state.get("binding") or {}
     lines = [
         "SYMBOLIC GLOBAL WORKSPACE (functional, not phenomenal consciousness):",
         "- Cycle: %d; mode: %s." % (state.get("cycle", 0), self_model.get("mode") or mode),
@@ -900,6 +1145,14 @@ def context(user=None, mode="fast", text="", phb_state=None, snapshot=None):
         ),
         "- Metacognition: uncertainty=%.2f conflict=%.2f coherence=%.2f." % (
             meta.get("uncertainty", 0.0), meta.get("conflict", 0.0), meta.get("coherence", 0.0),
+        ),
+        "- Gate: %s confidence=%.2f; %s" % (
+            gate.get("decision", "answer"), gate.get("confidence", 0.0),
+            _clean(gate.get("reason"), 160),
+        ),
+        "- Binding: score=%.2f repeated=%d." % (
+            binding.get("score", 0.0),
+            sum(1 for item in binding.get("items") or [] if item.get("count", 0) >= 2),
         ),
     ]
     if meta.get("checks"):
@@ -1031,6 +1284,17 @@ def smoke_test(user=None):
         ),
     )
     check("energy_bounded", 0.0 < ENERGY_THRESHOLD < 1.0, "energy=%.2f" % ENERGY_THRESHOLD)
+    digest = state.get("workspace_digest") or ""
+    check(
+        "workspace_digest",
+        not digest or (len(digest) == 64 and all(char in "0123456789abcdef" for char in digest)),
+        "deterministic SHA-256 workspace digest" if digest else "empty before first cycle",
+    )
+    check(
+        "gate_decision",
+        (state.get("gate") or {}).get("decision") in GATE_DECISIONS,
+        "gate=%s" % (state.get("gate") or {}).get("decision", "answer"),
+    )
     zero_state = _zero_point_state(state)
     check(
         "zero_point_alignment",
@@ -1114,10 +1378,12 @@ def command(arg="", user=None):
         return _summary(load(user))
     if action == "help":
         return (
-            "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, reflect TEXT, "
+            "Symbolic consciousness 0.1: status, cycle TEXT, focus, why, trace, reflect TEXT, "
             "reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY], theory. "
             + DISCLOSURE + " " + SMOKE_DISCLOSURE
         )
+    if action in ("trace", "report", "workspace"):
+        return _workspace_text(workspace_report(user=user))
     if action in ("concepts", "concept", "terms", "glossary"):
         return symbolic_terms.text(rest)
     if action in ("theory", "audit"):
@@ -1172,6 +1438,15 @@ def command(arg="", user=None):
                 index, item.get("energy", item.get("salience", 0.0)), item.get("kind", "-"),
                 item.get("source", "-"), item.get("content", ""),
             ))
+        gate = state.get("gate") or {}
+        binding = state.get("binding") or {}
+        lines.append(
+            "digest=%s gate=%s binding=%.2f" % (
+                state.get("workspace_digest") or "(none)",
+                gate.get("decision", "answer"),
+                binding.get("score", 0.0),
+            )
+        )
         lines.append(DISCLOSURE)
         return "\n".join(lines)
     if action == "reflect":
@@ -1189,6 +1464,6 @@ def command(arg="", user=None):
     if action == "smoke":
         return _smoke_text(smoke_test(user))
     return (
-        "Unknown consciousness command. Use status, cycle TEXT, focus, why, "
+        "Unknown consciousness command. Use status, cycle TEXT, focus, why, trace, "
         "reflect TEXT, reset, zero, unlock, lock, smoke, primes [COUNT], concepts [QUERY], or theory."
     )
