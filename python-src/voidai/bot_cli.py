@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -40,8 +40,9 @@ HELP = """VOIDAI BOT commands
   /quantum [cmd]           local quantum circuits, BB84, and QAOA Max-Cut
   /qkd [BITS] [eve]        BB84 key-exchange simulation
   /mind [status|sync|goal] symbolic five-axis PHB mind state
-  /consciousness [status|cycle|focus|why|reflect|reset]
+  /consciousness [status|cycle|focus|why|trace|reflect|reset]
                            functional symbolic workspace, veil, and self-model
+  /analogs [context]       deterministic functional analog report (not sentience)
   /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
   /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
   /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
@@ -643,6 +644,13 @@ class BotShell:
 
     def _cmd_consciousness(self, rest):
         print(consciousness.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_analogs(self, rest):
+        if rest.strip().lower() == "context":
+            print(functional_analogs.context(user=self.bot.user_id))
+        else:
+            print(functional_analogs.text(user=self.bot.user_id))
         return True
 
     def _cmd_places(self, rest):

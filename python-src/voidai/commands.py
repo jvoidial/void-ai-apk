@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, facets, functional_analogs, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify, weightless,
@@ -62,6 +62,7 @@ Worker:
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
   consciousness [status|cycle|zero|unlock|smoke|primes|concepts]  local symbolic consciousness 0.1 layer
+  analogs [--json] [--context]      deterministic functional analog report (not sentience)
   api PATH [--method] [--data]      call any Worker path
   conversations list|save|delete    archived conversation operations
   protein status|fold|design[-llm]  protein studio operations
@@ -555,6 +556,25 @@ def cmd_consciousness(argv):
         }, indent=2, sort_keys=True))
     else:
         print(result)
+    return 0
+
+
+def cmd_analogs(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai analogs",
+        description="Deterministic functional analogs. Not sentience, consciousness, feelings, precognition, physical energy, or a mind clone.",
+    )
+    parser.add_argument("--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--context", action="store_true", help="compact prompt block")
+    args = parser.parse_args(argv)
+    if args.context:
+        print(functional_analogs.context(user=args.user))
+        return 0
+    if args.json:
+        print(json.dumps(functional_analogs.report(user=args.user), indent=2, sort_keys=True))
+    else:
+        print(functional_analogs.text(user=args.user))
     return 0
 
 
@@ -3221,6 +3241,7 @@ COMMANDS = {
     "brain": cmd_brain,
     "vortex": cmd_vortex,
     "consciousness": cmd_consciousness,
+    "analogs": cmd_analogs,
     "continuity": cmd_continuity,
     "resonance": cmd_resonance,
     "verify": cmd_verify,

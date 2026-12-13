@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod
+from . import atlas, codex, config, consciousness, continuity, earth, functional_analogs, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -61,8 +61,9 @@ Knowledge / continuity:
 - @vortex [state|evolve]: symbolic PHB God-Code Vortex packet
 - @godcode or @codex    : aliases for @vortex
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
-- @consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]
+- @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
+- @analogs [context]     : deterministic functional analog report (not sentience)
 - @nora [status|checkin|name TEXT|remember TEXT|win TEXT|loop TEXT]
                          : human-touch state, check-in, and local continuity
 - @quantum [bell|ghz N|maxcut|run ...]: local quantum circuit simulator
@@ -130,6 +131,11 @@ def _command(uid, text):
         return True, reply
     if text == "@consciousness" or text.startswith("@consciousness "):
         reply = consciousness.command(text[len("@consciousness"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@analogs" or text.startswith("@analogs "):
+        arg = text[len("@analogs"):].strip().lower()
+        reply = functional_analogs.context(uid) if arg == "context" else functional_analogs.text(uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@nora" or text.startswith("@nora "):
