@@ -37,4 +37,4 @@ package-dir = { "" = "python-src" }
 where = ["python-src"]
 
 [tool.setuptools.package-data]
-voidai = ["agents/*.json"]
+voidai = ["agents/*.json", "data/*.json", "data/*.md", "data/licenses/*.txt"]

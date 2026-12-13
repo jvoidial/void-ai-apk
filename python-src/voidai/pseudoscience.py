@@ -22,6 +22,11 @@ CATEGORIES = (
     ("tesla_legend", ("tesla free energy", "tesla eiffel", "wardenclyffe", "eiffel tower free energy")),
     ("perpetual_motion", ("perpetual motion", "free energy", "over-unity", "zero-point energy")),
     ("pseudoscience", ("quantum healing", "detox", "frequency healing", "aura", "water memory", "biofield")),
+    ("bio_resonator", (
+        "bio-resonator", "bio resonator", "newman's law", "newmage",
+        "boundary cancellation", "zero boundary work", "ness breathing",
+        "acoustic shear", "prime entropy venting", "schur complement shield",
+    )),
 )
 
 REASONS = {
@@ -31,6 +36,7 @@ REASONS = {
     "tesla_legend": "Tesla demonstrated AC polyphase power, the induction motor, Tesla coils, and radio. Wardenclyffe was an unfinished wireless-power experiment, not a verified free-energy system. Eiffel Tower free-energy stories are not supported by the historical record.",
     "perpetual_motion": "Perpetual motion and over-unity claims conflict with conservation of energy. In physics, free energy is a thermodynamic potential, not unlimited power.",
     "pseudoscience": "The claim uses scientific-sounding language without a testable mechanism or evidence.",
+    "bio_resonator": "The bio-resonator proposal uses physics-sounding language but provides no peer-reviewed mechanism, independent measurement, or replication. Landauer's principle is a lower bound on dissipation, not a free-energy source. Treat it as a symbolic hypothesis, not a validated device or physical law.",
 }
 
 

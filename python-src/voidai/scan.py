@@ -12,8 +12,8 @@ from __future__ import annotations
 from typing import Any
 
 from . import (
-    atlas, books, codex, earth, geometry, knowledge, longevity, metrics,
-    mindscape, placestate, sacred, scan_notes, substrate, thresholds,
+    atlas, books, codex, earth, geometry, knowledge, knowledge_packs, longevity,
+    metrics, mindscape, placestate, sacred, scan_notes, substrate, thresholds,
 )
 
 SCAN_VERSION = "1.1"
@@ -21,7 +21,7 @@ SCAN_VERSION = "1.1"
 DISCLOSURE = (
     "Aggregate bounded knowledge scan. It composes the local atlas, Earth index, "
     "sacred sites, temple audit, portal audit, codex, books, knowledge, "
-    "mindscape, substrate, metrics, longevity, symbolic geometry, and per-user "
+    "knowledge packs, mindscape, substrate, metrics, longevity, symbolic geometry, and per-user "
     "scan notes. It is not live search, not omniscience, and not a complete "
     "list of every temple, portal, place, or historical record on Earth. No "
     "verified temple key, real portal, consciousness unlock, immortality "
@@ -78,6 +78,7 @@ def scan(user=None) -> dict[str, Any]:
     codex_data = codex.scan()
     books_data = books.coverage()
     knowledge_data = knowledge.coverage()
+    packs_data = knowledge_packs.coverage()
     mindscape_data = mindscape.coverage()
     substrate_data = substrate.scan()
     metrics_data = metrics.scan(user)
@@ -152,6 +153,12 @@ def scan(user=None) -> dict[str, Any]:
             "entries": knowledge_data["entries"],
             "domains": len(knowledge_data["domains"]),
         },
+        "packs": {
+            "entries": packs_data["entries"],
+            "packs": len(packs_data["packs"]),
+            "ids": [item["id"] for item in packs_data["packs"]],
+            "licenses": {item["id"]: item["license"] for item in packs_data["packs"]},
+        },
         "mindscape": {
             "entries": mindscape_data["entries"],
             "categories": mindscape_data["counts"],
@@ -223,6 +230,8 @@ def scan(user=None) -> dict[str, Any]:
             "portal_entries": len(portals),
             "geometry_entries": geometry_data["count"],
             "scan_geometries": len(geometry_data["scan_geometries"]),
+            "knowledge_pack_entries": packs_data["entries"],
+            "knowledge_packs": len(packs_data["packs"]),
             "placestate_entries": placestate_data["count"],
             "notes": notes_data["count"],
             "schumann_fundamental_hz": geometry_data["schumann"]["fundamental_hz"],
@@ -269,7 +278,7 @@ def audit(user=None) -> dict[str, Any]:
         if data["totals"].get(key):
             invalid.append(key)
     for module in (
-        "atlas", "earth", "codex", "books", "knowledge", "mindscape",
+        "atlas", "earth", "codex", "books", "knowledge", "packs", "mindscape",
         "substrate", "metrics", "longevity", "geometry", "schumann",
         "shadow_triangle", "placestate", "notes", "topics",
     ):
@@ -296,6 +305,9 @@ def context(text: str, limit: int = 8, user=None) -> str:
         "voxel", "coherence", "persistence", "threshold", "decay", "energy",
         "note", "notes", "manuscript", "book", "magic", "science", "math",
         "coding", "consciousness", "superintelligence", "tesseract", "penteract",
+        "pack", "packs", "openai math", "ossu", "course", "courses", "curriculum",
+        "theorem", "proof", "conjecture", "algorithm", "computer science",
+        "bio-resonator", "newman", "boundary cancellation", "zero boundary work",
     )
     if not any(word in lowered for word in triggers):
         return ""
@@ -362,6 +374,21 @@ def context(text: str, limit: int = 8, user=None) -> str:
                 topics["superintelligence"]["status"],
             )
         )
+    if any(word in lowered for word in (
+        "pack", "packs", "openai math", "ossu", "course", "courses", "curriculum",
+        "theorem", "proof", "conjecture", "algorithm", "computer science",
+        "bio-resonator", "newman", "boundary cancellation", "zero boundary work",
+    )):
+        lines.append(
+            "knowledge packs: %d entries across %d packs (%s)"
+            % (
+                data["packs"]["entries"], data["packs"]["packs"],
+                ", ".join(data["packs"]["ids"]),
+            )
+        )
+        pack_block = knowledge_packs.context(text, limit=3)
+        if pack_block:
+            lines.append(pack_block)
     notes_block = scan_notes.context(text, user=user, limit=4)
     if notes_block:
         lines.append(notes_block)
@@ -395,6 +422,9 @@ def text(query: str = "", user=None) -> str:
     lines.append("CODEX: %d entries" % data["codex"]["entries"])
     lines.append("BOOKS: %d books across %d domains" % (data["books"]["books"], data["books"]["domains"]))
     lines.append("KNOWLEDGE: %d entries across %d domains" % (data["knowledge"]["entries"], data["knowledge"]["domains"]))
+    lines.append("KNOWLEDGE PACKS: %d entries across %d packs (%s)" % (
+        data["packs"]["entries"], data["packs"]["packs"], ", ".join(data["packs"]["ids"]),
+    ))
     lines.append("MINDSCAPE: %d entries" % data["mindscape"]["entries"])
     lines.append("SUBSTRATE: %d entries" % data["substrate"]["entries"])
     lines.append("METRICS: %d symbolic keys" % data["metrics"]["keys"])

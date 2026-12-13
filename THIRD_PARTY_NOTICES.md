@@ -47,6 +47,19 @@ Keep the base model licence and NOTICE files with any merged or redistributed
 weights. Do not upload private conversations or closed-model outputs to a
 model repository.
 
+## Knowledge pack data
+
+| Component | Used by | License | Upstream |
+|---|---|---|---|
+| OpenAI Mathematics Manuscript Collection (catalog metadata and abstracts) | Python packs, local retrieval, shared UI index | Apache-2.0 | https://github.com/openai/math |
+| OSSU Computer Science curriculum (titles, links, short descriptions) | Python packs, local retrieval, shared UI index | MIT | https://github.com/ossu/computer-science |
+| Symbolic bio-resonator proposal | Labeled case study only | User-supplied | User-supplied images and notes |
+
+The full upstream license texts are in
+`python-src/voidai/data/licenses/`. The packs do not bundle PDFs, Lean proofs,
+course videos, or full source trees. The symbolic proposal is not physics,
+engineering, medicine, or a validated result.
+
 ## Development tools
 
 These are not shipped in the Android APK or iOS IPA.

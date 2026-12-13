@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import books, curriculum, knowledge
+from . import books, curriculum, knowledge, knowledge_packs
 
 VERSION = "0.1"
 DEFAULT_LIMIT = 6
@@ -16,8 +16,8 @@ MAX_CONTEXT_CHARS = 4000
 
 DISCLOSURE = (
     "Local retrieval only. Results come from the bundled knowledge index, book "
-    "catalog, and curriculum reference. This is not live web search and does "
-    "not guarantee completeness."
+    "catalog, curriculum reference, and knowledge packs. This is not live web "
+    "search and does not guarantee completeness."
 )
 
 
@@ -60,6 +60,27 @@ def _books(query, limit):
     ]
 
 
+def _packs(query, limit):
+    result = knowledge_packs.search(query, limit=limit)
+    return [
+        {
+            "source": "packs",
+            "id": item["id"],
+            "title": item["title"],
+            "summary": item["summary"],
+            "url": item.get("url"),
+            "domain": item.get("pack"),
+            "pack": item.get("pack"),
+            "kind": item.get("kind"),
+            "license": item.get("license"),
+            "status": item.get("status"),
+            "boundary": item.get("boundary"),
+            "score": item.get("score", 0),
+        }
+        for item in result.get("results") or []
+    ]
+
+
 def _curriculum(query, limit):
     result = curriculum.search(query)
     return [
@@ -84,12 +105,18 @@ def search(query, limit=DEFAULT_LIMIT) -> dict[str, Any]:
         raise RetrievalError("query is required")
     size = max(1, min(20, int(limit)))
     rows = []
-    for collector in (_knowledge, _books, _curriculum):
+    for collector in (_knowledge, _books, _curriculum, _packs):
         try:
             rows.extend(collector(text, size))
-        except (knowledge.KnowledgeError, books.BooksError, curriculum.CurriculumError):
+        except (knowledge.KnowledgeError, books.BooksError, curriculum.CurriculumError, knowledge_packs.KnowledgePackError):
             continue
-    rows.sort(key=lambda item: (-float(item.get("score", 0)), item["source"], item["title"]))
+    priority = {"knowledge": 0, "books": 0, "curriculum": 0, "packs": 1}
+    rows.sort(key=lambda item: (
+        priority.get(item["source"], 1),
+        -float(item.get("score", 0)),
+        item["source"],
+        item["title"],
+    ))
     seen = set()
     unique = []
     for item in rows:
@@ -150,6 +177,7 @@ def text(query=None, limit=DEFAULT_LIMIT) -> str:
             "- knowledge entries: %d" % knowledge.coverage()["entries"],
             "- books: %d" % books.coverage()["books"],
             "- curriculum topics: %d" % len(curriculum.TOPICS),
+            "- knowledge-pack entries: %d" % knowledge_packs.coverage()["entries"],
             "- usage: voidai retrieve QUERY [--context] [--json]",
             "",
             DISCLOSURE,

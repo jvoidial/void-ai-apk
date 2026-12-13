@@ -644,8 +644,32 @@ class KnowledgeResource(_Resource):
         return knowledge.text(query, domain)
 
 
+class KnowledgePacksResource(_Resource):
+    """Local catalog packs for OpenAI math, OSSU CS, and labeled symbolic notes."""
+
+    def search(self, query, limit=6, pack=None):
+        from . import knowledge_packs
+        return knowledge_packs.search(query, limit=limit, pack=pack)
+
+    def coverage(self):
+        from . import knowledge_packs
+        return knowledge_packs.coverage()
+
+    def audit(self):
+        from . import knowledge_packs
+        return knowledge_packs.audit()
+
+    def context(self, query, limit=4):
+        from . import knowledge_packs
+        return knowledge_packs.context(query, limit=limit)
+
+    def text(self, query=None, limit=6):
+        from . import knowledge_packs
+        return knowledge_packs.text(query, limit)
+
+
 class RetrievalResource(_Resource):
-    """Local retrieval over knowledge, books, and curriculum."""
+    """Local retrieval over knowledge, books, curriculum, and packs."""
 
     def search(self, query, limit=6):
         from . import retrieval
@@ -901,6 +925,7 @@ class VoidAIClient:
         self.predict = PredictResource(self)
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
+        self.packs = KnowledgePacksResource(self)
         self.books = BooksResource(self)
         self.retrieval = RetrievalResource(self)
         self.awakening = AwakeningResource(self)

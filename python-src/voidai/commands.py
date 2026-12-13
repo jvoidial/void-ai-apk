@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, facets, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify, weightless,
@@ -105,6 +105,7 @@ Mind Lab:
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
+  packs [QUERY|coverage|audit] [--limit N] [--pack ID] [--json]  OpenAI math, OSSU CS, and labeled symbolic packs
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest  full GPT basis: QLoRA, vLLM, and on-device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
@@ -2545,6 +2546,38 @@ def cmd_retrieve(argv):
     return 0 if result["ok"] else 1
 
 
+def cmd_packs(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai packs",
+        description="Local catalog packs for the OpenAI math collection, OSSU CS curriculum, and labeled symbolic notes.",
+    )
+    parser.add_argument("query", nargs="?", default="", help="search text, 'coverage', or 'audit'")
+    parser.add_argument("--limit", type=int, default=knowledge_packs.DEFAULT_LIMIT, help="maximum results")
+    parser.add_argument("--pack", default="", help="limit to one pack id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    query = args.query.strip()
+    if query.lower() == "audit":
+        report = knowledge_packs.audit()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else
+              ("VOIDAI KNOWLEDGE PACK AUDIT\n- ok: %s\n- packs: %d\n- entries: %d\n- issues: %s\n\n%s" % (
+                  "yes" if report["ok"] else "no", report["packs"], report["entries"],
+                  ", ".join(report["issues"]) or "none", report["disclosure"])))
+        return 0 if report["ok"] else 1
+    if query.lower() in ("", "coverage", "list"):
+        report = knowledge_packs.coverage()
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else knowledge_packs.text())
+        return 0
+    try:
+        result = knowledge_packs.search(query, limit=args.limit, pack=args.pack or None)
+    except knowledge_packs.KnowledgePackError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else knowledge_packs.text(query, args.limit))
+    return 0 if result["ok"] else 1
+
+
 def cmd_asi(argv):
     parser = argparse.ArgumentParser(
         prog="voidai asi",
@@ -3133,6 +3166,7 @@ COMMANDS = {
     "mindmap": cmd_mindmap,
     "books": cmd_books,
     "retrieve": cmd_retrieve,
+    "packs": cmd_packs,
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,

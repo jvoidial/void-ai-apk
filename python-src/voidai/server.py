@@ -12,6 +12,7 @@ Endpoints:
     GET  /api/astra/status
     GET  /v1/models
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
+    GET  /packs?q=<text>     local math/CS/symbolic knowledge packs
     GET  /scan/notes?query=&category=  local scan notes
     POST /scan/notes    {"action":"add|list|remove|audit", ...}
     POST /api/chat      {"message", "user_id"?, "session_id"?, "mode"?, "history"?}
@@ -33,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, phb, scan as knowledge_scan, scan_notes
+from . import astra, chat, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -315,6 +316,26 @@ class VoidAIHandler(BaseHTTPRequestHandler):
                 "scan": knowledge_scan.scan(uid),
                 "context": knowledge_scan.context(topic, user=uid) if topic else "",
             })
+        if parsed.path in ("/packs", "/api/packs"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            if text.lower() == "audit":
+                return self._send(200, knowledge_packs.audit())
+            if not text:
+                return self._send(200, knowledge_packs.coverage())
+            try:
+                raw_limit = (query.get("limit") or ["6"])[0] or "6"
+                try:
+                    limit = max(1, min(20, int(raw_limit)))
+                except ValueError:
+                    limit = 6
+                return self._send(200, knowledge_packs.search(
+                    text,
+                    limit=limit,
+                    pack=(query.get("pack") or [""])[0] or None,
+                ))
+            except knowledge_packs.KnowledgePackError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
         if parsed.path in ("/scan/notes", "/api/scan/notes"):
             query = parse_qs(parsed.query)
             uid = self._user()

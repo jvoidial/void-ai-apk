@@ -640,6 +640,33 @@ does not prove persistence.
 - Hybrid TLS is verified by `scripts/check_tls_pq.py`. Do not claim a
   quantum-proof badge, quantum hardware, or a deployed QKD link.
 
+## Knowledge packs
+
+- `python-src/voidai/data/knowledge_packs.json` is the local catalog index for
+  three packs: `openai-math` (379 result families, 748 manuscript entries, 7
+  update sections), `ossu-cs` (54 courses plus course pages and documents), and
+  `symbolic-research` (6 labeled, unverified proposal entries).
+- The math and CS packs contain titles, abstracts, links, licenses, and tree
+  metadata only. They do not bundle PDFs, Lean proofs, course videos, or full
+  source trees. `scripts/build_knowledge_packs.py` rebuilds the JSON from the
+  pinned commits; `scripts/embed_web_knowledge_packs.py` embeds the compact
+  index in the shared WebView UI.
+- `symbolic-research` preserves the user-supplied bio-resonator concept board
+  as a labeled case study. It is not physics, engineering, medicine, or a
+  validated result. Keep the status and boundary fields on every symbolic
+  entry; `pseudoscience.py` classifies it as `bio_resonator`.
+- Python surfaces: `voidai packs [QUERY|coverage|audit]`, `client.packs`,
+  `retrieval` (packs rank after the core knowledge/book/curriculum indexes),
+  `scan` coverage, and `GET /packs?q=`. The shared UI adds `/packs QUERY` and
+  embeds the compact index between the `BEGIN/END VOIDAI PACK INDEX` markers.
+- Never describe the packs as live search, a proof checker, omniscience, or a
+  substitute for reading the linked source. Keep the Apache-2.0 and MIT license
+  texts under `python-src/voidai/data/licenses/` and the notices in
+  `THIRD_PARTY_NOTICES.md`.
+- Tests live in `tests/test_knowledge_packs.py`; they cover counts, search,
+  bounded context, the symbolic boundary, the license files, and the embedded
+  UI index.
+
 ## Shared feature surface
 
 - `python-src/voidai/sacred.py` is a bounded historical and cultural catalog
