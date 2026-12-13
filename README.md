@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.53. Python package: 0.7.13.
+Latest tagged release: v1.8.54. Python package: 0.7.13.
 
 ## Contents
 
@@ -29,19 +29,19 @@ Latest tagged release: v1.8.53. Python package: 0.7.13.
 
 | I want to install | File | Notes |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.53-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.53/VOID-AI-Odyssey-1.8.53-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.53-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.53/VOID-AI-BOT-1.8.53-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.53-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.53/VOID-AI-Odyssey-1.8.53-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.53-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.53/VOID-AI-BOT-1.8.53-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.53) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.53) | `VOIDAI-BOT-Desktop-*` archives |
+| VOIDAI on Android | [VOID-AI-Odyssey-1.8.54-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.54/VOID-AI-Odyssey-1.8.54-release.apk) | Signed APK, package `com.voidai.app` |
+| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.54-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.54/VOID-AI-BOT-1.8.54-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.54-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.54/VOID-AI-Odyssey-1.8.54-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
+| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.54-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.54/VOID-AI-BOT-1.8.54-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.54) | Windows, Linux, and macOS tray client |
+| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.54) | `VOIDAI-BOT-Desktop-*` archives |
 | VOIDAI BOT in a terminal | `python3 -m pip install -e .` | Run `voidai-bot` or `voidai bot` |
-| Source code | [VOID-AI-Odyssey-1.8.53-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.53/VOID-AI-Odyssey-1.8.53-source.zip) | Full source snapshot |
+| Source code | [VOID-AI-Odyssey-1.8.54-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.54/VOID-AI-Odyssey-1.8.54-source.zip) | Full source snapshot |
 
 Binaries, archives, and demo files have `.sha256` sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.53](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.53) for all
+[v1.8.54](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.54) for all
 45 assets and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -491,7 +491,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.53 --sdk-version 0.7.13
+python3 scripts/verify_release_packages.py dist --version 1.8.54 --sdk-version 0.7.13
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

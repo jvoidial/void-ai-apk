@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.8.54 — GitHub device login, GPU proof, and bounded mind-state layers
+
+Published: 2026-12-13
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai auth github`, a GitHub OAuth device-flow login. The token is
+  saved under the user config with 0600 permissions and is never printed.
+  `voidai auth status` reports only whether a token is set.
+- Adds `scripts/gpu_proof.py` and `docs/gpu-proof.workflow.yml`. The script
+  checks GPT tiny, Astra tiny, BOT imports, PHB boundaries, and release
+  sidecars on CPU or CUDA; the workflow template targets a self-hosted GPU
+  runner. Copy the template to `.github/workflows/` after the GitHub token has
+  `workflow` scope.
+- Adds deterministic functional-analog and bounded POMDP mind-state layers,
+  plus deterministic workspace gate and binding updates. These are symbolic
+  control and diagnostic layers, not sentience, consciousness, feelings, or
+  physical measurement.
+- Expands local knowledge packs with OpenAI math, OSSU computer science,
+  science, papers, patents, and pseudoscience material, with third-party
+  notices and a pack catalog.
+- Automates release notes from `CHANGELOG.md` and hardens release verification.
+  The publish job and `release-check` now require full signed-manifest coverage.
+- Android/iOS move to 1.8.54 (versionCode/CURRENT_PROJECT_VERSION 82). The
+  Python SDK stays at 0.7.13. No changes to the 11 modes, PHB persona copy,
+  Worker/Supabase URLs, keys, bindings, or the separate VOIDAI/VOIDAI BOT
+  packaging.
+
+---
+
 ## v1.8.53 — full own-model basis and on-device bridge
 
 Published: 2026-12-12

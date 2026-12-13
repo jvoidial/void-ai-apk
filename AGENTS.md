@@ -94,7 +94,14 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.53 is the current release: tag `v1.8.53`. It adds the `voidai own-model`
+- v1.8.54 is the current release: tag `v1.8.54`. It adds `voidai auth github`
+  device-flow login, `scripts/gpu_proof.py` with a self-hosted GPU workflow
+  template, deterministic functional-analog and bounded POMDP mind-state layers,
+  broader local knowledge packs, and automated release notes plus full manifest
+  coverage checks. These symbolic layers are control and diagnostic only. The
+  desktop client reports 1.8.54 and the Python SDK stays 0.7.13. No changes to
+  the 11 modes, PHB persona copy, Worker/Supabase URLs, keys, or bindings.
+- v1.8.53 is published: tag `v1.8.53`. It adds the `voidai own-model`
   control surface (status, dataset, QLoRA dry-run, vLLM serve, evaluation,
   on-device catalog, and manifest), the shared `window.voidaiLocalModel`
   bridge, and an Astra default `model_target` for full model release builds.

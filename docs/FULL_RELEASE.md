@@ -73,7 +73,7 @@ tag first, then dispatch the workflow against it:
 
 ```bash
 gh workflow run release.yml \
-  -f tag=v1.8.53 \
+  -f tag=v1.8.54 \
   -f build_models=true \
   -f model_target=astra \
   -f model_runner=gpu \
@@ -147,14 +147,14 @@ vLLM cannot load it as a standard Transformers model.
 After the release is published:
 
 ```bash
-gh workflow run release-check.yml -f tag=v1.8.53
+gh workflow run release-check.yml -f tag=v1.8.54
 ```
 
 For a local check of a downloaded release:
 
 ```bash
 mkdir -p release-assets
-gh release download v1.8.53 --dir release-assets
+gh release download v1.8.54 --dir release-assets
 (cd release-assets && for f in *.sha256; do sha256sum -c "$f"; done)
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
@@ -163,7 +163,7 @@ python3 scripts/verify_pq_release.py \
   --root release-assets \
   --require-all
 python3 scripts/verify_release_packages.py \
-  --version 1.8.53 --sdk-version 0.7.13 release-assets
+  --version 1.8.54 --sdk-version 0.7.13 release-assets
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
 ```
 
@@ -173,9 +173,9 @@ manifest. `--require-all` fails when an uploaded artifact is missing from the
 manifest. The manifest itself, its signature, and its SHA-256 sidecar are the
 only files excluded from coverage.
 
-v1.8.51 was verified this way: 45 assets, 20 SHA-256 sidecar files, a signed
-manifest covering 42 files, and 257 package checks across 18 assets. v1.8.53
-is the current release; current main is 1.8.53.
+v1.8.53 was verified this way: 45 assets, 20 SHA-256 sidecar files, a signed
+manifest covering 42 files, and 257 package checks across 18 assets. v1.8.54
+is the current release; current main is 1.8.54.
 
 v1.8.50 was verified with 45 assets, 25 SHA-256 sidecar entries, a signed
 manifest covering 42 files, and 233 package checks across 18 assets.
