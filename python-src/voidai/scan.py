@@ -157,6 +157,7 @@ def scan(user=None) -> dict[str, Any]:
             "entries": packs_data["entries"],
             "packs": len(packs_data["packs"]),
             "ids": [item["id"] for item in packs_data["packs"]],
+            "counts": {item["id"]: item["entries"] for item in packs_data["packs"]},
             "licenses": {item["id"]: item["license"] for item in packs_data["packs"]},
         },
         "mindscape": {
@@ -307,6 +308,11 @@ def context(text: str, limit: int = 8, user=None) -> str:
         "coding", "consciousness", "superintelligence", "tesseract", "penteract",
         "pack", "packs", "openai math", "ossu", "course", "courses", "curriculum",
         "theorem", "proof", "conjecture", "algorithm", "computer science",
+        "paper", "papers", "patent", "patents", "science", "scientific",
+        "academic", "journal", "study", "research", "pseudoscience",
+        "astrology", "homeopathy", "flat earth", "free energy", "perpetual motion",
+        "quantum healing", "vaccine", "cold fusion", "emdrive", "biofield",
+        "detox", "crystal healing", "dowsing",
         "bio-resonator", "newman", "boundary cancellation", "zero boundary work",
     )
     if not any(word in lowered for word in triggers):
@@ -377,6 +383,11 @@ def context(text: str, limit: int = 8, user=None) -> str:
     if any(word in lowered for word in (
         "pack", "packs", "openai math", "ossu", "course", "courses", "curriculum",
         "theorem", "proof", "conjecture", "algorithm", "computer science",
+        "paper", "papers", "patent", "patents", "science", "scientific",
+        "academic", "journal", "study", "research", "pseudoscience",
+        "astrology", "homeopathy", "flat earth", "free energy", "perpetual motion",
+        "quantum healing", "vaccine", "cold fusion", "emdrive", "biofield",
+        "detox", "crystal healing", "dowsing",
         "bio-resonator", "newman", "boundary cancellation", "zero boundary work",
     )):
         lines.append(

@@ -1,7 +1,7 @@
 {
   "format": "voidai-knowledge-packs",
   "version": 1,
-  "generated": "2026-12-13T04:28:12+00:00",
+  "generated": "2026-12-13T04:49:53+00:00",
   "packs": {
     "openai-math": {
       "id": "openai-math",
@@ -11781,6 +11781,2237 @@
           "summary": "This document consists of great books or articles on computer science. Some are here because there is a course covering the same material; some are just great books that you should read at some point in your career.",
           "url": "https://github.com/ossu/computer-science/blob/17275e47f3279992637d35383e6ac103f153d56e/extras/readings.md",
           "path": "extras/readings.md"
+        }
+      ]
+    },
+    "science": {
+      "id": "science",
+      "title": "Science and academic reference catalog",
+      "source": "Curated public science, academic, and patent portals",
+      "license": "See each source",
+      "commit": "",
+      "disclosure": "Curated catalog of public science and academic portals. It is not a complete index of all science, and the linked source controls its own data, terms, and accuracy.",
+      "counts": {
+        "entries": 55
+      },
+      "entries": [
+        {
+          "id": "science-physics",
+          "kind": "reference",
+          "title": "NIST CODATA fundamental constants",
+          "summary": "Authoritative values of the physical constants, with uncertainties and adjustment history.",
+          "url": "https://physics.nist.gov/cuu/Constants/",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "Physics",
+            "reference",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-physics",
+          "kind": "reference",
+          "title": "NIST Digital Library of Mathematical Functions",
+          "summary": "Reference formulas, identities, and numerical methods used across physics and engineering.",
+          "url": "https://dlmf.nist.gov/",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "Physics",
+            "reference",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-physics",
+          "kind": "laboratory",
+          "title": "CERN",
+          "summary": "Particle-physics research, experiments, and open data from the European laboratory.",
+          "url": "https://home.cern/",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "Physics",
+            "laboratory",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-physics",
+          "kind": "preprint-index",
+          "title": "arXiv physics",
+          "summary": "Preprint archive for physics and related mathematical sciences; not peer review.",
+          "url": "https://arxiv.org/archive/physics",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "Physics",
+            "preprint-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-physics",
+          "kind": "award",
+          "title": "Nobel Prize in Physics",
+          "summary": "Official prize records, lectures, and scientific background.",
+          "url": "https://www.nobelprize.org/prizes/physics/",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "Physics",
+            "award",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-chemistry",
+          "kind": "standards",
+          "title": "IUPAC",
+          "summary": "International authority for chemical nomenclature, terminology, and standards.",
+          "url": "https://iupac.org/",
+          "field": "Chemistry",
+          "license": "See source",
+          "keywords": [
+            "Chemistry",
+            "standards",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-chemistry",
+          "kind": "database",
+          "title": "PubChem",
+          "summary": "NCBI database of chemical compounds, properties, bioassays, and safety data.",
+          "url": "https://pubchem.ncbi.nlm.nih.gov/",
+          "field": "Chemistry",
+          "license": "See source",
+          "keywords": [
+            "Chemistry",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-chemistry",
+          "kind": "database",
+          "title": "NIST Chemistry WebBook",
+          "summary": "Thermochemical, spectroscopic, and thermophysical data for chemical species.",
+          "url": "https://webbook.nist.gov/chemistry/",
+          "field": "Chemistry",
+          "license": "See source",
+          "keywords": [
+            "Chemistry",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-chemistry",
+          "kind": "preprint-index",
+          "title": "arXiv chemical physics",
+          "summary": "Preprints in chemical physics and related areas; not peer review.",
+          "url": "https://arxiv.org/archive/physics.chem-ph",
+          "field": "Chemistry",
+          "license": "See source",
+          "keywords": [
+            "Chemistry",
+            "preprint-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-chemistry",
+          "kind": "award",
+          "title": "Nobel Prize in Chemistry",
+          "summary": "Official prize records and scientific background.",
+          "url": "https://www.nobelprize.org/prizes/chemistry/",
+          "field": "Chemistry",
+          "license": "See source",
+          "keywords": [
+            "Chemistry",
+            "award",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-biology",
+          "kind": "database",
+          "title": "NCBI",
+          "summary": "GenBank, PubMed, BLAST, taxonomy, and other public biomedical databases.",
+          "url": "https://www.ncbi.nlm.nih.gov/",
+          "field": "Biology",
+          "license": "See source",
+          "keywords": [
+            "Biology",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-biology",
+          "kind": "database",
+          "title": "UniProt",
+          "summary": "Curated protein sequences, function annotations, and proteomes.",
+          "url": "https://www.uniprot.org/",
+          "field": "Biology",
+          "license": "See source",
+          "keywords": [
+            "Biology",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-biology",
+          "kind": "database",
+          "title": "Ensembl",
+          "summary": "Genome browsers and comparative genomics resources.",
+          "url": "https://www.ensembl.org/",
+          "field": "Biology",
+          "license": "See source",
+          "keywords": [
+            "Biology",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-biology",
+          "kind": "paper-index",
+          "title": "PubMed",
+          "summary": "Biomedical literature index from the U.S. National Library of Medicine.",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "field": "Biology",
+          "license": "See source",
+          "keywords": [
+            "Biology",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-biology",
+          "kind": "award",
+          "title": "Nobel Prize in Physiology or Medicine",
+          "summary": "Official prize records and scientific background.",
+          "url": "https://www.nobelprize.org/prizes/medicine/",
+          "field": "Biology",
+          "license": "See source",
+          "keywords": [
+            "Biology",
+            "award",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-medicine",
+          "kind": "guidance",
+          "title": "WHO",
+          "summary": "Global health guidance, fact sheets, and surveillance data.",
+          "url": "https://www.who.int/",
+          "field": "Medicine",
+          "license": "See source",
+          "keywords": [
+            "Medicine",
+            "guidance",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-medicine",
+          "kind": "guidance",
+          "title": "NIH",
+          "summary": "U.S. biomedical research agency; funding, trials, and health information.",
+          "url": "https://www.nih.gov/",
+          "field": "Medicine",
+          "license": "See source",
+          "keywords": [
+            "Medicine",
+            "guidance",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-medicine",
+          "kind": "guidance",
+          "title": "CDC",
+          "summary": "U.S. public-health guidance, surveillance, and prevention information.",
+          "url": "https://www.cdc.gov/",
+          "field": "Medicine",
+          "license": "See source",
+          "keywords": [
+            "Medicine",
+            "guidance",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-medicine",
+          "kind": "systematic-review",
+          "title": "Cochrane Library",
+          "summary": "Systematic reviews and meta-analyses of health interventions.",
+          "url": "https://www.cochranelibrary.com/",
+          "field": "Medicine",
+          "license": "See source",
+          "keywords": [
+            "Medicine",
+            "systematic-review",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-medicine",
+          "kind": "registry",
+          "title": "ClinicalTrials.gov",
+          "summary": "Registry of clinical studies and results.",
+          "url": "https://clinicaltrials.gov/",
+          "field": "Medicine",
+          "license": "See source",
+          "keywords": [
+            "Medicine",
+            "registry",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-earth",
+          "kind": "database",
+          "title": "USGS",
+          "summary": "Geology, hydrology, hazards, maps, and Earth-observation data.",
+          "url": "https://www.usgs.gov/",
+          "field": "Earth science",
+          "license": "See source",
+          "keywords": [
+            "Earth science",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-earth",
+          "kind": "database",
+          "title": "NOAA",
+          "summary": "Ocean, atmosphere, weather, climate, and satellite data.",
+          "url": "https://www.noaa.gov/",
+          "field": "Earth science",
+          "license": "See source",
+          "keywords": [
+            "Earth science",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-space",
+          "kind": "database",
+          "title": "NASA Science",
+          "summary": "NASA science missions, data, and explanatory material.",
+          "url": "https://science.nasa.gov/",
+          "field": "Astronomy",
+          "license": "See source",
+          "keywords": [
+            "Astronomy",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-space",
+          "kind": "database",
+          "title": "ESA",
+          "summary": "European Space Agency missions and science data.",
+          "url": "https://www.esa.int/",
+          "field": "Astronomy",
+          "license": "See source",
+          "keywords": [
+            "Astronomy",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-space",
+          "kind": "paper-index",
+          "title": "NASA ADS",
+          "summary": "Astrophysics literature and citation search.",
+          "url": "https://ui.adsabs.harvard.edu/",
+          "field": "Astronomy",
+          "license": "See source",
+          "keywords": [
+            "Astronomy",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-math",
+          "kind": "preprint-index",
+          "title": "arXiv mathematics",
+          "summary": "Preprint archive for mathematics; not peer review.",
+          "url": "https://arxiv.org/archive/math",
+          "field": "Mathematics",
+          "license": "See source",
+          "keywords": [
+            "Mathematics",
+            "preprint-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-math",
+          "kind": "database",
+          "title": "OEIS",
+          "summary": "Integer-sequence encyclopedia with formulas, references, and programs.",
+          "url": "https://oeis.org/",
+          "field": "Mathematics",
+          "license": "See source",
+          "keywords": [
+            "Mathematics",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-math",
+          "kind": "reference",
+          "title": "MathWorld",
+          "summary": "Mathematical reference with definitions, formulas, and references.",
+          "url": "https://mathworld.wolfram.com/",
+          "field": "Mathematics",
+          "license": "See source",
+          "keywords": [
+            "Mathematics",
+            "reference",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-math",
+          "kind": "formal-library",
+          "title": "Lean mathlib",
+          "summary": "Formalized mathematics library for the Lean proof assistant.",
+          "url": "https://leanprover-community.github.io/mathlib4_docs/",
+          "field": "Mathematics",
+          "license": "See source",
+          "keywords": [
+            "Mathematics",
+            "formal-library",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-math",
+          "kind": "manuscript-collection",
+          "title": "OpenAI Mathematics Manuscript Collection",
+          "summary": "Catalog of manuscripts and Lean artifacts; some results are unformalized.",
+          "url": "https://github.com/openai/math",
+          "field": "Mathematics",
+          "license": "See source",
+          "keywords": [
+            "Mathematics",
+            "manuscript-collection",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-cs",
+          "kind": "preprint-index",
+          "title": "arXiv computer science",
+          "summary": "Preprint archive for computer science; not peer review.",
+          "url": "https://arxiv.org/archive/cs",
+          "field": "Computer science",
+          "license": "See source",
+          "keywords": [
+            "Computer science",
+            "preprint-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-cs",
+          "kind": "paper-index",
+          "title": "ACM Digital Library",
+          "summary": "Computer-science papers, proceedings, and magazines.",
+          "url": "https://dl.acm.org/",
+          "field": "Computer science",
+          "license": "See source",
+          "keywords": [
+            "Computer science",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-cs",
+          "kind": "paper-index",
+          "title": "IEEE Xplore",
+          "summary": "Engineering and computer-science papers and standards.",
+          "url": "https://ieeexplore.ieee.org/",
+          "field": "Computer science",
+          "license": "See source",
+          "keywords": [
+            "Computer science",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-cs",
+          "kind": "standards",
+          "title": "NIST",
+          "summary": "Measurement standards, cybersecurity guidance, and reference data.",
+          "url": "https://www.nist.gov/",
+          "field": "Computer science",
+          "license": "See source",
+          "keywords": [
+            "Computer science",
+            "standards",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-cs",
+          "kind": "paper-index",
+          "title": "NASA Technical Reports Server",
+          "summary": "Aerospace and engineering technical reports.",
+          "url": "https://ntrs.nasa.gov/",
+          "field": "Computer science",
+          "license": "See source",
+          "keywords": [
+            "Computer science",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "paper-index",
+          "title": "OpenAlex",
+          "summary": "Open catalog of scholarly works, authors, institutions, and citations.",
+          "url": "https://openalex.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "paper-index",
+          "title": "Crossref",
+          "summary": "DOI registration and scholarly metadata.",
+          "url": "https://www.crossref.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "paper-index",
+          "title": "DOAJ",
+          "summary": "Directory of open-access journals and articles.",
+          "url": "https://doaj.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "paper-index",
+          "title": "Semantic Scholar",
+          "summary": "AI-assisted scholarly search and citation graph.",
+          "url": "https://www.semanticscholar.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "paper-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "textbook",
+          "title": "OpenStax",
+          "summary": "Peer-reviewed open textbooks for university courses.",
+          "url": "https://openstax.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "textbook",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "courseware",
+          "title": "MIT OpenCourseWare",
+          "summary": "Free MIT course materials across science and engineering.",
+          "url": "https://ocw.mit.edu/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "courseware",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "curriculum",
+          "title": "OSSU",
+          "summary": "Open Source Society University computer-science curriculum.",
+          "url": "https://ossu.dev/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "curriculum",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "research-integrity",
+          "title": "Retraction Watch",
+          "summary": "Database and reporting on retracted research.",
+          "url": "https://retractionwatch.com/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "research-integrity",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "research-integrity",
+          "title": "PubPeer",
+          "summary": "Post-publication discussion of research papers.",
+          "url": "https://pubpeer.com/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "research-integrity",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-academia",
+          "kind": "open-access",
+          "title": "Unpaywall",
+          "summary": "Legal open-access copies of scholarly articles.",
+          "url": "https://unpaywall.org/",
+          "field": "Academia",
+          "license": "See source",
+          "keywords": [
+            "Academia",
+            "open-access",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-social",
+          "kind": "database",
+          "title": "ICPSR",
+          "summary": "Social-science data archive for research and teaching.",
+          "url": "https://www.icpsr.umich.edu/",
+          "field": "Social science",
+          "license": "See source",
+          "keywords": [
+            "Social science",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-social",
+          "kind": "database",
+          "title": "World Bank Open Data",
+          "summary": "Global development indicators and country data.",
+          "url": "https://data.worldbank.org/",
+          "field": "Social science",
+          "license": "See source",
+          "keywords": [
+            "Social science",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-social",
+          "kind": "database",
+          "title": "Our World in Data",
+          "summary": "Research-backed charts and data on global development.",
+          "url": "https://ourworldindata.org/",
+          "field": "Social science",
+          "license": "See source",
+          "keywords": [
+            "Social science",
+            "database",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-social",
+          "kind": "survey",
+          "title": "Pew Research Center",
+          "summary": "Public-opinion and social-trend research.",
+          "url": "https://www.pewresearch.org/",
+          "field": "Social science",
+          "license": "See source",
+          "keywords": [
+            "Social science",
+            "survey",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-social",
+          "kind": "consensus",
+          "title": "National Academies",
+          "summary": "Independent scientific and medical consensus reports.",
+          "url": "https://www.nationalacademies.org/",
+          "field": "Social science",
+          "license": "See source",
+          "keywords": [
+            "Social science",
+            "consensus",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-patents",
+          "kind": "patent-index",
+          "title": "USPTO Patent Public Search",
+          "summary": "Official U.S. patent search interface.",
+          "url": "https://ppubs.uspto.gov/pubwebapp/",
+          "field": "Patents",
+          "license": "See source",
+          "keywords": [
+            "Patents",
+            "patent-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-patents",
+          "kind": "patent-index",
+          "title": "Google Patents",
+          "summary": "Patent search with full-text and family links.",
+          "url": "https://patents.google.com/",
+          "field": "Patents",
+          "license": "See source",
+          "keywords": [
+            "Patents",
+            "patent-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-patents",
+          "kind": "patent-index",
+          "title": "Espacenet",
+          "summary": "European Patent Office worldwide patent search.",
+          "url": "https://worldwide.espacenet.com/",
+          "field": "Patents",
+          "license": "See source",
+          "keywords": [
+            "Patents",
+            "patent-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-patents",
+          "kind": "patent-index",
+          "title": "WIPO PATENTSCOPE",
+          "summary": "World Intellectual Property Organization patent search.",
+          "url": "https://patentscope.wipo.int/",
+          "field": "Patents",
+          "license": "See source",
+          "keywords": [
+            "Patents",
+            "patent-index",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-patents",
+          "kind": "patent-data",
+          "title": "USPTO Open Data Portal",
+          "summary": "USPTO bulk data, APIs, and patent datasets.",
+          "url": "https://data.uspto.gov/",
+          "field": "Patents",
+          "license": "See source",
+          "keywords": [
+            "Patents",
+            "patent-data",
+            "science",
+            "academic",
+            "portal"
+          ],
+          "note": "Portal or reference index. Check the linked source for current data and terms."
+        }
+      ]
+    },
+    "papers": {
+      "id": "papers",
+      "title": "Landmark papers across science and computing",
+      "source": "Curated DOI, arXiv, and publisher links",
+      "license": "See publisher",
+      "commit": "",
+      "disclosure": "Landmark-paper index with metadata and links only. It is not a full-text archive, not a peer-review verdict, and not a complete list of important papers.",
+      "counts": {
+        "entries": 40
+      },
+      "entries": [
+        {
+          "id": "papers-planck-1901",
+          "kind": "paper",
+          "title": "On the law of distribution of energy in the normal spectrum",
+          "summary": "Planck introduces energy quantization and the black-body radiation law.",
+          "url": "https://doi.org/10.1002/andp.19013090310",
+          "field": "Physics",
+          "year": 1901,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "planck-1901"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-einstein-photoelectric-1905",
+          "kind": "paper",
+          "title": "On a heuristic point of view concerning the production and transformation of light",
+          "summary": "Einstein explains the photoelectric effect with light quanta.",
+          "url": "https://doi.org/10.1002/andp.19053220607",
+          "field": "Physics",
+          "year": 1905,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "einstein-photoelectric-1905"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-einstein-brownian-1905",
+          "kind": "paper",
+          "title": "On the motion of small particles suspended in liquids at rest",
+          "summary": "Einstein models Brownian motion and estimates Avogadro's number.",
+          "url": "https://doi.org/10.1002/andp.19053220806",
+          "field": "Physics",
+          "year": 1905,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "einstein-brownian-1905"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-einstein-relativity-1905",
+          "kind": "paper",
+          "title": "On the electrodynamics of moving bodies",
+          "summary": "Special relativity introduces the invariant speed of light and time dilation.",
+          "url": "https://doi.org/10.1002/andp.19053221004",
+          "field": "Physics",
+          "year": 1905,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "einstein-relativity-1905"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-einstein-gr-1915",
+          "kind": "paper",
+          "title": "The field equations of gravitation",
+          "summary": "Einstein presents the field equations of general relativity.",
+          "url": "https://doi.org/10.1002/andp.19163540702",
+          "field": "Physics",
+          "year": 1915,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "einstein-gr-1915"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-bohr-1913",
+          "kind": "paper",
+          "title": "On the constitution of atoms and molecules",
+          "summary": "Bohr proposes quantized electron orbits and the hydrogen spectrum.",
+          "url": "https://doi.org/10.1080/14786441308634955",
+          "field": "Physics",
+          "year": 1913,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "bohr-1913"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-schrodinger-1926",
+          "kind": "paper",
+          "title": "Quantization as an eigenvalue problem",
+          "summary": "Schrodinger formulates wave mechanics.",
+          "url": "https://doi.org/10.1002/andp.19263840404",
+          "field": "Physics",
+          "year": 1926,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "schrodinger-1926"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-heisenberg-1927",
+          "kind": "paper",
+          "title": "On the perceptual content of quantum theoretical kinematics and mechanics",
+          "summary": "Heisenberg states the uncertainty principle.",
+          "url": "https://doi.org/10.1007/BF01397280",
+          "field": "Physics",
+          "year": 1927,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "heisenberg-1927"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-dirac-1928",
+          "kind": "paper",
+          "title": "The quantum theory of the electron",
+          "summary": "Dirac's equation predicts antimatter.",
+          "url": "https://doi.org/10.1098/rspa.1928.0023",
+          "field": "Physics",
+          "year": 1928,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "dirac-1928"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-godel-1931",
+          "kind": "paper",
+          "title": "On formally undecidable propositions of Principia Mathematica and related systems",
+          "summary": "Godel proves incompleteness for sufficiently expressive formal systems.",
+          "url": "https://doi.org/10.1007/BF01700692",
+          "field": "Mathematics",
+          "year": 1931,
+          "keywords": [
+            "Mathematics",
+            "paper",
+            "landmark paper",
+            "godel-1931"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-turing-1936",
+          "kind": "paper",
+          "title": "On computable numbers, with an application to the Entscheidungsproblem",
+          "summary": "Turing defines computability and the universal machine.",
+          "url": "https://doi.org/10.1112/plms/s2-42.1.230",
+          "field": "Computer science",
+          "year": 1936,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "turing-1936"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-shannon-1948",
+          "kind": "paper",
+          "title": "A mathematical theory of communication",
+          "summary": "Shannon founds information theory.",
+          "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+          "field": "Computer science",
+          "year": 1948,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "shannon-1948"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-nash-1950",
+          "kind": "paper",
+          "title": "Equilibrium points in n-person games",
+          "summary": "Nash proves existence of equilibrium in finite games.",
+          "url": "https://doi.org/10.1073/pnas.36.1.48",
+          "field": "Mathematics",
+          "year": 1950,
+          "keywords": [
+            "Mathematics",
+            "paper",
+            "landmark paper",
+            "nash-1950"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-watson-crick-1953",
+          "kind": "paper",
+          "title": "Molecular structure of nucleic acids",
+          "summary": "Watson and Crick propose the DNA double helix.",
+          "url": "https://doi.org/10.1038/171737a0",
+          "field": "Biology",
+          "year": 1953,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "watson-crick-1953"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-bell-1964",
+          "kind": "paper",
+          "title": "On the Einstein Podolsky Rosen paradox",
+          "summary": "Bell derives inequalities that test local hidden-variable theories.",
+          "url": "https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195",
+          "field": "Physics",
+          "year": 1964,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "bell-1964"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-higgs-1964",
+          "kind": "paper",
+          "title": "Broken symmetries and the masses of gauge bosons",
+          "summary": "Higgs describes the mechanism behind gauge-boson masses.",
+          "url": "https://doi.org/10.1103/PhysRevLett.13.508",
+          "field": "Physics",
+          "year": 1964,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "higgs-1964"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-crick-1970",
+          "kind": "paper",
+          "title": "Central dogma of molecular biology",
+          "summary": "Crick states the flow of sequence information.",
+          "url": "https://doi.org/10.1038/227561a0",
+          "field": "Biology",
+          "year": 1970,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "crick-1970"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-diffie-hellman-1976",
+          "kind": "paper",
+          "title": "New directions in cryptography",
+          "summary": "Diffie and Hellman introduce public-key cryptography.",
+          "url": "https://doi.org/10.1109/TIT.1976.1055638",
+          "field": "Computer science",
+          "year": 1976,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "diffie-hellman-1976"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-sanger-1977",
+          "kind": "paper",
+          "title": "DNA sequencing with chain-terminating inhibitors",
+          "summary": "Sanger introduces a widely used sequencing method.",
+          "url": "https://doi.org/10.1073/pnas.74.12.5463",
+          "field": "Biology",
+          "year": 1977,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "sanger-1977"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-rsa-1978",
+          "kind": "paper",
+          "title": "A method for obtaining digital signatures and public-key cryptosystems",
+          "summary": "RSA introduces practical public-key encryption and signatures.",
+          "url": "https://doi.org/10.1145/359340.359342",
+          "field": "Computer science",
+          "year": 1978,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "rsa-1978"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-aspect-1982",
+          "kind": "paper",
+          "title": "Experimental test of Bell's inequalities using time-varying analyzers",
+          "summary": "Aspect and collaborators test Bell inequalities with photon pairs.",
+          "url": "https://doi.org/10.1103/PhysRevLett.49.91",
+          "field": "Physics",
+          "year": 1982,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "aspect-1982"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-backprop-1986",
+          "kind": "paper",
+          "title": "Learning representations by back-propagating errors",
+          "summary": "Rumelhart, Hinton, and Williams popularize backpropagation.",
+          "url": "https://doi.org/10.1038/323533a0",
+          "field": "Computer science",
+          "year": 1986,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "backprop-1986"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-wiles-1995",
+          "kind": "paper",
+          "title": "Modular elliptic curves and Fermat's Last Theorem",
+          "summary": "Wiles proves Fermat's Last Theorem for semistable elliptic curves.",
+          "url": "https://doi.org/10.2307/2118559",
+          "field": "Mathematics",
+          "year": 1995,
+          "keywords": [
+            "Mathematics",
+            "paper",
+            "landmark paper",
+            "wiles-1995"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-svm-1995",
+          "kind": "paper",
+          "title": "Support-vector networks",
+          "summary": "Cortes and Vapnik introduce support-vector machines.",
+          "url": "https://doi.org/10.1007/BF00994018",
+          "field": "Computer science",
+          "year": 1995,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "svm-1995"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-pagerank-1999",
+          "kind": "paper",
+          "title": "The PageRank citation ranking",
+          "summary": "Page and Brin describe the PageRank ranking method.",
+          "url": "https://doi.org/10.1016/S0169-7552(98)00110-X",
+          "field": "Computer science",
+          "year": 1999,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "pagerank-1999"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-human-genome-2001",
+          "kind": "paper",
+          "title": "Initial sequencing and analysis of the human genome",
+          "summary": "The Human Genome Project publishes a draft human genome.",
+          "url": "https://doi.org/10.1038/35057062",
+          "field": "Biology",
+          "year": 2001,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "human-genome-2001"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-perelman-2002",
+          "kind": "paper",
+          "title": "The entropy formula for the Ricci flow and its geometric applications",
+          "summary": "Perelman's work leads to a proof of the Poincare conjecture.",
+          "url": "https://arxiv.org/abs/math/0211159",
+          "field": "Mathematics",
+          "year": 2002,
+          "keywords": [
+            "Mathematics",
+            "paper",
+            "landmark paper",
+            "perelman-2002"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-crispr-2012",
+          "kind": "paper",
+          "title": "A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity",
+          "summary": "Jinek et al. demonstrate programmable CRISPR-Cas9 cleavage.",
+          "url": "https://doi.org/10.1126/science.1225829",
+          "field": "Biology",
+          "year": 2012,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "crispr-2012"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-alexnet-2012",
+          "kind": "paper",
+          "title": "ImageNet classification with deep convolutional neural networks",
+          "summary": "AlexNet drives the modern deep-learning era in vision.",
+          "url": "https://doi.org/10.1145/3065386",
+          "field": "Computer science",
+          "year": 2012,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "alexnet-2012"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-gan-2014",
+          "kind": "paper",
+          "title": "Generative adversarial nets",
+          "summary": "Goodfellow et al. introduce generative adversarial networks.",
+          "url": "https://arxiv.org/abs/1406.2661",
+          "field": "Computer science",
+          "year": 2014,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "gan-2014"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-alphago-2016",
+          "kind": "paper",
+          "title": "Mastering the game of Go with deep neural networks and tree search",
+          "summary": "AlphaGo combines deep learning with Monte Carlo tree search.",
+          "url": "https://doi.org/10.1038/nature16961",
+          "field": "Computer science",
+          "year": 2016,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "alphago-2016"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-gw150914-2016",
+          "kind": "paper",
+          "title": "Observation of gravitational waves from a binary black hole merger",
+          "summary": "LIGO reports the first direct detection of gravitational waves.",
+          "url": "https://doi.org/10.1103/PhysRevLett.116.061102",
+          "field": "Physics",
+          "year": 2016,
+          "keywords": [
+            "Physics",
+            "paper",
+            "landmark paper",
+            "gw150914-2016"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-resnet-2016",
+          "kind": "paper",
+          "title": "Deep residual learning for image recognition",
+          "summary": "ResNet introduces residual connections for very deep networks.",
+          "url": "https://doi.org/10.1109/CVPR.2016.90",
+          "field": "Computer science",
+          "year": 2016,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "resnet-2016"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-transformer-2017",
+          "kind": "paper",
+          "title": "Attention is all you need",
+          "summary": "The Transformer replaces recurrence with self-attention.",
+          "url": "https://arxiv.org/abs/1706.03762",
+          "field": "Computer science",
+          "year": 2017,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "transformer-2017"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-bert-2019",
+          "kind": "paper",
+          "title": "BERT: Pre-training of deep bidirectional transformers",
+          "summary": "BERT popularizes masked-language-model pretraining.",
+          "url": "https://arxiv.org/abs/1810.04805",
+          "field": "Computer science",
+          "year": 2019,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "bert-2019"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-gpt3-2020",
+          "kind": "paper",
+          "title": "Language models are few-shot learners",
+          "summary": "GPT-3 shows strong few-shot performance at scale.",
+          "url": "https://arxiv.org/abs/2005.14165",
+          "field": "Computer science",
+          "year": 2020,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "gpt3-2020"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-alphafold-2021",
+          "kind": "paper",
+          "title": "Highly accurate protein structure prediction with AlphaFold",
+          "summary": "AlphaFold2 predicts protein structures with high accuracy.",
+          "url": "https://doi.org/10.1038/s41586-021-03819-2",
+          "field": "Biology",
+          "year": 2021,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "alphafold-2021"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-mrna-2005",
+          "kind": "paper",
+          "title": "Suppression of RNA recognition by Toll-like receptors",
+          "summary": "Kariko and Weissman show modified nucleosides reduce innate immune activation.",
+          "url": "https://doi.org/10.1016/j.immuni.2005.06.008",
+          "field": "Biology",
+          "year": 2005,
+          "keywords": [
+            "Biology",
+            "paper",
+            "landmark paper",
+            "mrna-2005"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-bitcoin-2008",
+          "kind": "paper",
+          "title": "Bitcoin: A peer-to-peer electronic cash system",
+          "summary": "Nakamoto describes a proof-of-work electronic cash system.",
+          "url": "https://bitcoin.org/bitcoin.pdf",
+          "field": "Computer science",
+          "year": 2008,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "bitcoin-2008"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        },
+        {
+          "id": "papers-www-1989",
+          "kind": "paper",
+          "title": "Information management: A proposal",
+          "summary": "Berners-Lee proposes the World Wide Web.",
+          "url": "https://www.w3.org/History/1989/proposal.html",
+          "field": "Computer science",
+          "year": 1989,
+          "keywords": [
+            "Computer science",
+            "paper",
+            "landmark paper",
+            "www-1989"
+          ],
+          "license": "See publisher",
+          "note": "Landmark-paper index. Metadata and links only; check the publisher for the full text and license."
+        }
+      ]
+    },
+    "patents": {
+      "id": "patents",
+      "title": "Patent catalog and search portals",
+      "source": "Public patent documents and patent search portals",
+      "license": "Public patent documents; see each portal",
+      "commit": "",
+      "disclosure": "Patent documents record claims, not independent scientific validation. Check jurisdiction, legal status, and current terms before relying on a patent.",
+      "counts": {
+        "entries": 14
+      },
+      "entries": [
+        {
+          "id": "patents-us174465",
+          "kind": "patent",
+          "title": "Telephone",
+          "summary": "Alexander Graham Bell's telephone patent.",
+          "url": "https://patents.google.com/patent/US174465A/en",
+          "patent_id": "US174465A",
+          "year": 1876,
+          "keywords": [
+            "US174465A",
+            "patent",
+            "us174465"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us223898",
+          "kind": "patent",
+          "title": "Electric lamp",
+          "summary": "Thomas Edison's incandescent electric lamp patent.",
+          "url": "https://patents.google.com/patent/US223898A/en",
+          "patent_id": "US223898A",
+          "year": 1880,
+          "keywords": [
+            "US223898A",
+            "patent",
+            "us223898"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us821393",
+          "kind": "patent",
+          "title": "Flying machine",
+          "summary": "The Wright brothers' flying-machine patent.",
+          "url": "https://patents.google.com/patent/US821393A/en",
+          "patent_id": "US821393A",
+          "year": 1906,
+          "keywords": [
+            "US821393A",
+            "patent",
+            "us821393"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us2524035",
+          "kind": "patent",
+          "title": "Three-electrode circuit element utilizing semiconductive materials",
+          "summary": "The Bell Labs transistor patent.",
+          "url": "https://patents.google.com/patent/US2524035A/en",
+          "patent_id": "US2524035A",
+          "year": 1950,
+          "keywords": [
+            "US2524035A",
+            "patent",
+            "us2524035"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us2668661",
+          "kind": "patent",
+          "title": "Complex computer",
+          "summary": "An early electronic computer patent.",
+          "url": "https://patents.google.com/patent/US2668661A/en",
+          "patent_id": "US2668661A",
+          "year": 1954,
+          "keywords": [
+            "US2668661A",
+            "patent",
+            "us2668661"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us2708722",
+          "kind": "patent",
+          "title": "Magnetic memory",
+          "summary": "An early magnetic-core memory patent.",
+          "url": "https://patents.google.com/patent/US2708722A/en",
+          "patent_id": "US2708722A",
+          "year": 1955,
+          "keywords": [
+            "US2708722A",
+            "patent",
+            "us2708722"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us2981877",
+          "kind": "patent",
+          "title": "Semiconductor device-and-lead structure",
+          "summary": "Robert Noyce's integrated-circuit patent.",
+          "url": "https://patents.google.com/patent/US2981877A/en",
+          "patent_id": "US2981877A",
+          "year": 1961,
+          "keywords": [
+            "US2981877A",
+            "patent",
+            "us2981877"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us3353115",
+          "kind": "patent",
+          "title": "Ruby laser systems",
+          "summary": "Theodore Maiman's ruby-laser patent.",
+          "url": "https://patents.google.com/patent/US3353115A/en",
+          "patent_id": "US3353115A",
+          "year": 1967,
+          "keywords": [
+            "US3353115A",
+            "patent",
+            "us3353115"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-us6285999",
+          "kind": "patent",
+          "title": "Method for node ranking in a linked database",
+          "summary": "The PageRank patent; check current legal status.",
+          "url": "https://patents.google.com/patent/US6285999B1/en",
+          "patent_id": "US6285999B1",
+          "year": 2001,
+          "keywords": [
+            "US6285999B1",
+            "patent",
+            "us6285999"
+          ],
+          "license": "Public patent document",
+          "note": "Patent claims are not independent scientific validation. Check the current legal status before relying on a patent."
+        },
+        {
+          "id": "patents-uspto",
+          "kind": "patent-index",
+          "title": "USPTO Patent Public Search",
+          "summary": "Official U.S. patent search.",
+          "url": "https://ppubs.uspto.gov/pubwebapp/",
+          "license": "See source",
+          "note": "Patent search portal. Check jurisdiction, status, and terms."
+        },
+        {
+          "id": "patents-google",
+          "kind": "patent-index",
+          "title": "Google Patents",
+          "summary": "Patent search with full-text and family links.",
+          "url": "https://patents.google.com/",
+          "license": "See source",
+          "note": "Patent search portal. Check jurisdiction, status, and terms."
+        },
+        {
+          "id": "patents-espacenet",
+          "kind": "patent-index",
+          "title": "Espacenet",
+          "summary": "European Patent Office worldwide search.",
+          "url": "https://worldwide.espacenet.com/",
+          "license": "See source",
+          "note": "Patent search portal. Check jurisdiction, status, and terms."
+        },
+        {
+          "id": "patents-wipo",
+          "kind": "patent-index",
+          "title": "WIPO PATENTSCOPE",
+          "summary": "World Intellectual Property Organization search.",
+          "url": "https://patentscope.wipo.int/",
+          "license": "See source",
+          "note": "Patent search portal. Check jurisdiction, status, and terms."
+        },
+        {
+          "id": "patents-uspto-data",
+          "kind": "patent-index",
+          "title": "USPTO Open Data Portal",
+          "summary": "USPTO bulk data and APIs.",
+          "url": "https://data.uspto.gov/",
+          "license": "See source",
+          "note": "Patent search portal. Check jurisdiction, status, and terms."
+        }
+      ]
+    },
+    "pseudoscience": {
+      "id": "pseudoscience",
+      "title": "Pseudoscience and rejected-claim boundary catalog",
+      "source": "Curated public science and health sources",
+      "license": "See source",
+      "commit": "",
+      "disclosure": "Boundary catalog of claims that are pseudoscientific, rejected, or contested. It is not medical advice and does not replace professional care. Some entries are historical errors rather than active claims.",
+      "counts": {
+        "entries": 25
+      },
+      "entries": [
+        {
+          "id": "pseudoscience-astrology",
+          "kind": "pseudoscience",
+          "title": "Astrology",
+          "summary": "Claims that celestial positions predict personality or events. Controlled tests do not support predictive power beyond chance.",
+          "url": "https://spaceplace.nasa.gov/astrology/en/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "astrology",
+            "horoscope",
+            "zodiac"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-alchemy",
+          "kind": "pseudoscience",
+          "title": "Alchemy",
+          "summary": "Historical precursor to chemistry. Its transmutation and elixir claims are not validated chemistry.",
+          "url": "https://www.sciencehistory.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "alchemy",
+            "transmutation",
+            "philosopher's stone"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-flat-earth",
+          "kind": "pseudoscience",
+          "title": "Flat Earth",
+          "summary": "Claims Earth is flat. Geodesy, satellite imaging, navigation, and gravity measurements show a roughly spherical Earth.",
+          "url": "https://earthobservatory.nasa.gov/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "flat earth",
+            "geodesy",
+            "horizon"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-homeopathy",
+          "kind": "pseudoscience",
+          "title": "Homeopathy",
+          "summary": "Claims highly diluted substances treat illness. Systematic reviews find effects no better than placebo.",
+          "url": "https://www.nccih.nih.gov/health/homeopathy",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "homeopathy",
+            "potentization",
+            "dilution"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-quantum-healing",
+          "kind": "pseudoscience",
+          "title": "Quantum healing",
+          "summary": "Uses quantum terminology for health claims without a testable quantum mechanism or clinical evidence.",
+          "url": "https://www.nccih.nih.gov/health",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "quantum healing",
+            "quantum medicine",
+            "biofield"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-perpetual-motion",
+          "kind": "pseudoscience",
+          "title": "Perpetual motion and free energy",
+          "summary": "Claims machines produce more energy than they consume. This conflicts with thermodynamics and has no verified working device.",
+          "url": "https://www.nist.gov/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "perpetual motion",
+            "free energy",
+            "over-unity",
+            "zero point"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-water-memory",
+          "kind": "pseudoscience",
+          "title": "Water memory",
+          "summary": "Claims water retains a memory of solutes after extreme dilution. The original claim was not replicated and conflicts with physical chemistry.",
+          "url": "https://doi.org/10.1038/333816a0",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "water memory",
+            "benveniste",
+            "dilution"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-biofield",
+          "kind": "pseudoscience",
+          "title": "Biofield and aura",
+          "summary": "Claims a detectable life-energy field. No reproducible physical measurement establishes such a field.",
+          "url": "https://www.nccih.nih.gov/health",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "biofield",
+            "aura",
+            "life energy",
+            "chakra"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-detox",
+          "kind": "pseudoscience",
+          "title": "Detox and cleanse claims",
+          "summary": "Claims products remove unspecified toxins. The body already clears most substances; marketing claims often lack evidence.",
+          "url": "https://www.nccih.nih.gov/health/detoxes-and-cleanses",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "detox",
+            "cleanse",
+            "toxins"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-crystal-healing",
+          "kind": "pseudoscience",
+          "title": "Crystal healing",
+          "summary": "Claims crystals transmit or store healing energy. No reliable evidence supports clinical effects.",
+          "url": "https://www.nccih.nih.gov/health",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "crystal healing",
+            "crystals",
+            "energy healing"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-dowsing",
+          "kind": "pseudoscience",
+          "title": "Dowsing",
+          "summary": "Claims rods or pendulums detect water, minerals, or objects. Controlled tests do not support detection better than chance.",
+          "url": "https://www.usgs.gov/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "dowsing",
+            "divining rod",
+            "pendulum"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-ancient-aliens",
+          "kind": "pseudoscience",
+          "title": "Ancient aliens",
+          "summary": "Claims ancient monuments require extraterrestrial builders. Archaeology and history explain them without alien intervention.",
+          "url": "https://www.nationalacademies.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "ancient aliens",
+            "aliens",
+            "pyramids"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-5g-health",
+          "kind": "pseudoscience",
+          "title": "5G health claims",
+          "summary": "Claims 5G causes disease or immune harm. Reviews find no established mechanism at exposure levels within guidelines.",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/5g-mobile-networks-and-health",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "5g",
+            "radiation",
+            "emf"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-vaccine-autism",
+          "kind": "pseudoscience",
+          "title": "Vaccine-autism claim",
+          "summary": "Claims vaccines cause autism. Large epidemiological studies and reviews find no causal link; the original paper was retracted.",
+          "url": "https://www.cdc.gov/vaccinesafety/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "vaccine",
+            "autism",
+            "mmr"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-creationism",
+          "kind": "pseudoscience",
+          "title": "Creationism as science",
+          "summary": "Presents religious creation accounts as empirical science. It is a belief position, not a testable scientific theory.",
+          "url": "https://www.nationalacademies.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "creationism",
+            "intelligent design",
+            "evolution"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-phrenology",
+          "kind": "pseudoscience",
+          "title": "Phrenology",
+          "summary": "Claims skull shape predicts personality and ability. It is a historical pseudoscience with no valid basis.",
+          "url": "https://www.sciencehistory.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "phrenology",
+            "skull",
+            "bumpology"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-graphology",
+          "kind": "pseudoscience",
+          "title": "Graphology",
+          "summary": "Claims handwriting reveals personality or job performance. Controlled studies find little valid predictive power.",
+          "url": "https://www.apa.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "graphology",
+            "handwriting",
+            "personality"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-polywater",
+          "kind": "pseudoscience",
+          "title": "Polywater",
+          "summary": "A 1960s claim of a stable polymerized form of water. It was traced to contamination and not reproduced.",
+          "url": "https://en.wikipedia.org/wiki/Polywater",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "polywater",
+            "anomalous water"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-n-rays",
+          "kind": "pseudoscience",
+          "title": "N-rays",
+          "summary": "A 1903 claim of a new radiation. The effect vanished under controlled conditions and is a classic case of observer error.",
+          "url": "https://en.wikipedia.org/wiki/N-ray",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "n-rays",
+            "blondlot",
+            "radiation"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-cold-fusion",
+          "kind": "pseudoscience",
+          "title": "Cold fusion",
+          "summary": "A contested claim of nuclear fusion at room temperature. Most replication attempts failed; no accepted mechanism or commercial device exists.",
+          "url": "https://www.energy.gov/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "cold fusion",
+            "fusion",
+            "palladium"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-emdrive",
+          "kind": "pseudoscience",
+          "title": "EMDrive",
+          "summary": "A contested thruster claim that appears to violate momentum conservation. Independent tests have not established thrust.",
+          "url": "https://www.nasa.gov/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "emdrive",
+            "reactionless drive",
+            "thruster"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-facilitated-communication",
+          "kind": "pseudoscience",
+          "title": "Facilitated communication",
+          "summary": "A technique claiming to help nonspeaking people communicate. Controlled studies show the facilitator often authors the messages.",
+          "url": "https://www.asha.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "facilitated communication",
+            "fc",
+            "disability"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-colloidal-silver",
+          "kind": "pseudoscience",
+          "title": "Colloidal silver",
+          "summary": "Marketed as a cure-all. It has no established benefit for most conditions and can cause irreversible skin discoloration.",
+          "url": "https://www.nccih.nih.gov/health/colloidal-silver",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "colloidal silver",
+            "silver",
+            "antibiotic"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-ear-candling",
+          "kind": "pseudoscience",
+          "title": "Ear candling",
+          "summary": "Claims a candle removes earwax or toxins. It is ineffective and can cause injury.",
+          "url": "https://www.nccih.nih.gov/health",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "ear candling",
+            "earwax",
+            "candle"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-conversion-therapy",
+          "kind": "pseudoscience",
+          "title": "Conversion therapy",
+          "summary": "Attempts to change sexual orientation or gender identity. Major health bodies oppose it as ineffective and harmful.",
+          "url": "https://www.apa.org/",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "conversion therapy",
+            "reparative therapy"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
         }
       ]
     },

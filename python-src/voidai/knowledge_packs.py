@@ -20,10 +20,11 @@ MAX_CONTEXT_CHARS = 4200
 MAX_SUMMARY_CHARS = 700
 
 DISCLOSURE = (
-    "Local catalog retrieval only. The math and CS packs index titles, abstracts, "
-    "and links; they do not bundle PDFs, Lean proofs, or course videos. The "
-    "symbolic pack is a labeled, unverified proposal, not physics or medicine. "
-    "This is not live search, not a proof checker, and not a claim of omniscience."
+    "Local catalog retrieval only. The math, CS, science, paper, and patent packs "
+    "index titles, abstracts, and links; they do not bundle PDFs, Lean proofs, "
+    "course videos, or full patent files. The symbolic and pseudoscience packs "
+    "are labeled boundary catalogs, not physics or medical advice. This is not "
+    "live search, not a proof checker, and not a claim of omniscience."
 )
 
 STOPWORDS = {
@@ -243,8 +244,8 @@ def audit() -> dict[str, Any]:
             total += 1
             if not entry.get("title") or not entry.get("summary"):
                 issues.append("%s: entry %s is incomplete" % (pack_id, entry.get("id")))
-            if pack_id == "symbolic-research" and not entry.get("boundary"):
-                issues.append("%s: symbolic entry %s has no boundary" % (pack_id, entry.get("id")))
+            if pack_id in ("symbolic-research", "pseudoscience") and not entry.get("boundary"):
+                issues.append("%s: boundary entry %s has no boundary" % (pack_id, entry.get("id")))
             blob = json.dumps(entry, ensure_ascii=False)
             if re.search(r"((?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{12,}|X-VOID-KEY|service_role)", blob):
                 issues.append("%s: entry %s may contain a credential" % (pack_id, entry.get("id")))

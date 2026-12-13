@@ -12,7 +12,11 @@ Endpoints:
     GET  /api/astra/status
     GET  /v1/models
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
-    GET  /packs?q=<text>     local math/CS/symbolic knowledge packs
+    GET  /packs?q=<text>     local math, CS, science, paper, patent, and boundary packs
+    GET  /papers?q=<text>&source=openalex|arxiv|pubmed|crossref  live paper metadata
+    GET  /patents?q=<text>   local patent catalog plus optional USPTO ODP
+    GET  /science?q=<text>   science and academic reference catalog
+    GET  /claims?q=<text>    pseudoscience and rejected-claim boundary catalog
     GET  /scan/notes?query=&category=  local scan notes
     POST /scan/notes    {"action":"add|list|remove|audit", ...}
     POST /api/chat      {"message", "user_id"?, "session_id"?, "mode"?, "history"?}
@@ -34,7 +38,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes
+from . import astra, chat, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -335,6 +339,45 @@ class VoidAIHandler(BaseHTTPRequestHandler):
                     pack=(query.get("pack") or [""])[0] or None,
                 ))
             except knowledge_packs.KnowledgePackError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/papers", "/api/papers"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            source = (query.get("source") or ["openalex"])[0]
+            try:
+                raw_limit = (query.get("limit") or ["5"])[0] or "5"
+                try:
+                    limit = max(1, min(10, int(raw_limit)))
+                except ValueError:
+                    limit = 5
+                return self._send(200, scholarship.search_papers(text, limit=limit, source=source))
+            except scholarship.ScholarshipError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/patents", "/api/patents"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            try:
+                raw_limit = (query.get("limit") or ["5"])[0] or "5"
+                try:
+                    limit = max(1, min(10, int(raw_limit)))
+                except ValueError:
+                    limit = 5
+                return self._send(200, scholarship.search_patents(text, limit=limit))
+            except scholarship.ScholarshipError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/science", "/api/science"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            try:
+                return self._send(200, scholarship.search_science(text))
+            except scholarship.ScholarshipError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/claims", "/api/claims"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            try:
+                return self._send(200, scholarship.search_pseudoscience(text))
+            except scholarship.ScholarshipError as exc:
                 return self._send(400, {"ok": False, "error": config.redact(str(exc))})
         if parsed.path in ("/scan/notes", "/api/scan/notes"):
             query = parse_qs(parsed.query)

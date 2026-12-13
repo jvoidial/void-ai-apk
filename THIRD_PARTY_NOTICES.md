@@ -54,11 +54,20 @@ model repository.
 | OpenAI Mathematics Manuscript Collection (catalog metadata and abstracts) | Python packs, local retrieval, shared UI index | Apache-2.0 | https://github.com/openai/math |
 | OSSU Computer Science curriculum (titles, links, short descriptions) | Python packs, local retrieval, shared UI index | MIT | https://github.com/ossu/computer-science |
 | Symbolic bio-resonator proposal | Labeled case study only | User-supplied | User-supplied images and notes |
+| Science and academic portal catalog | Local pack, shared UI index | See each source | NIST, CERN, IUPAC, NCBI, UniProt, WHO, NIH, CDC, Cochrane, USGS, NOAA, NASA, ESA, OEIS, OpenAlex, Crossref, DOAJ, OpenStax, MIT OCW, OSSU, and others |
+| Landmark paper index | Local pack, shared UI index | See publisher | DOI, arXiv, and publisher links |
+| Patent catalog and search portals | Local pack, shared UI index | Public patent documents; see each portal | USPTO, Google Patents, Espacenet, WIPO |
+| Pseudoscience boundary catalog | Local pack, shared UI index | See each source | NCCIH, NASA, WHO, CDC, National Academies, Science History Institute, and others |
+| OpenAlex, arXiv, PubMed, Crossref live metadata | `voidai.scholarship` | See each API's terms | https://openalex.org/, https://arxiv.org/, https://pubmed.ncbi.nlm.nih.gov/, https://www.crossref.org/ |
+| USPTO Open Data Portal live patent metadata | Optional `voidai.scholarship` | USPTO terms | https://data.uspto.gov/apis/getting-started |
 
-The full upstream license texts are in
+The full upstream license texts for the bundled math and CS packs are in
 `python-src/voidai/data/licenses/`. The packs do not bundle PDFs, Lean proofs,
-course videos, or full source trees. The symbolic proposal is not physics,
-engineering, medicine, or a validated result.
+course videos, full patent files, or full source trees. Science and patent
+entries are catalog metadata and links; the linked source controls its own
+terms, accuracy, and current status. The symbolic proposal and pseudoscience
+catalog are labeled boundary material, not physics, engineering, medicine, or
+a validated result.
 
 ## Development tools
 

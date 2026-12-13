@@ -643,29 +643,53 @@ does not prove persistence.
 ## Knowledge packs
 
 - `python-src/voidai/data/knowledge_packs.json` is the local catalog index for
-  three packs: `openai-math` (379 result families, 748 manuscript entries, 7
-  update sections), `ossu-cs` (54 courses plus course pages and documents), and
-  `symbolic-research` (6 labeled, unverified proposal entries).
-- The math and CS packs contain titles, abstracts, links, licenses, and tree
-  metadata only. They do not bundle PDFs, Lean proofs, course videos, or full
-  source trees. `scripts/build_knowledge_packs.py` rebuilds the JSON from the
-  pinned commits; `scripts/embed_web_knowledge_packs.py` embeds the compact
-  index in the shared WebView UI.
+  seven packs and 1,347 entries: `openai-math` (379 result families, 748
+  manuscripts, 7 update sections), `ossu-cs` (54 courses plus pages),
+  `science` (55 science and academic portals), `papers` (40 landmark papers),
+  `patents` (9 patent records plus 5 search portals), `pseudoscience` (25
+  rejected or contested claims), and `symbolic-research` (6 labeled,
+  unverified proposal entries).
+- The packs contain titles, abstracts, links, licenses, and tree metadata only.
+  They do not bundle PDFs, Lean proofs, course videos, full patent files, or
+  full source trees. `scripts/build_knowledge_packs.py` rebuilds the JSON from
+  the pinned commits and `scripts/pack_catalog.py`;
+  `scripts/embed_web_knowledge_packs.py` embeds the compact index in the shared
+  WebView UI. Use a lambda replacement in `re.sub` for the embedded block so
+  LaTeX backslashes are not unescaped.
 - `symbolic-research` preserves the user-supplied bio-resonator concept board
-  as a labeled case study. It is not physics, engineering, medicine, or a
-  validated result. Keep the status and boundary fields on every symbolic
-  entry; `pseudoscience.py` classifies it as `bio_resonator`.
-- Python surfaces: `voidai packs [QUERY|coverage|audit]`, `client.packs`,
-  `retrieval` (packs rank after the core knowledge/book/curriculum indexes),
-  `scan` coverage, and `GET /packs?q=`. The shared UI adds `/packs QUERY` and
-  embeds the compact index between the `BEGIN/END VOIDAI PACK INDEX` markers.
-- Never describe the packs as live search, a proof checker, omniscience, or a
-  substitute for reading the linked source. Keep the Apache-2.0 and MIT license
+  as a labeled case study. `pseudoscience` records claims with a status and
+  boundary. Neither is physics, engineering, medicine, or a validated result.
+  Keep the status and boundary fields on every symbolic and pseudoscience
+  entry; `pseudoscience.py` classifies bio-resonator language as
+  `bio_resonator`.
+- `python-src/voidai/scholarship.py` adds live metadata search. OpenAlex,
+  arXiv, PubMed, and Crossref need no key; `USPTO_ODP_API_KEY` enables live
+  patent search through the USPTO Open Data Portal (`PATENTSVIEW_API_KEY` is a
+  legacy alias). Requests are HTTPS-only, host-allowlisted, timeout-bounded,
+  size-bounded, and redirect-blocked. Optional polite-pool variables:
+  `VOIDAI_OPENALEX_MAILTO`, `VOIDAI_CROSSREF_MAILTO`, `VOIDAI_PUBMED_EMAIL`.
+  Never print the USPTO ODP key.
+- Python surfaces: `voidai packs [QUERY|coverage|audit]`, `voidai papers`,
+  `voidai patents`, `voidai academics`, `voidai claims`, `client.packs`,
+  `client.scholarship`, `retrieval` (packs rank after the core
+  knowledge/book/curriculum indexes), `scan` coverage, `GET /packs?q=`,
+  `/papers`, `/patents`, `/science`, and `/claims`. The shared UI adds
+  `/packs`, `/papers`, `/patents`, `/science`, and `/claims`, and embeds the
+  compact index between the `BEGIN/END VOIDAI PACK INDEX` markers.
+- The mobile UI shows local results plus public search links for papers and
+  patents. It does not fetch the live scholarly APIs directly; the Python CLI,
+  desktop, SDK, and HTTP server do. Do not claim the mobile UI performs live
+  search.
+- Never describe the packs as a complete index of all science, all papers, or
+  all patents, and never call them a proof checker, omniscience, or a
+  substitute for reading the linked source. Patent documents record claims,
+  not independent scientific validation. Keep the Apache-2.0 and MIT license
   texts under `python-src/voidai/data/licenses/` and the notices in
   `THIRD_PARTY_NOTICES.md`.
-- Tests live in `tests/test_knowledge_packs.py`; they cover counts, search,
-  bounded context, the symbolic boundary, the license files, and the embedded
-  UI index.
+- Tests live in `tests/test_knowledge_packs.py` and
+  `tests/test_scholarship.py`; they cover counts, search, bounded context,
+  boundary labels, the license files, the embedded UI index, live-connector
+  parsing, HTTPS links, and key redaction.
 
 ## Shared feature surface
 

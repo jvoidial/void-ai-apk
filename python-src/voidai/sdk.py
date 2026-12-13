@@ -668,6 +668,38 @@ class KnowledgePacksResource(_Resource):
         return knowledge_packs.text(query, limit)
 
 
+class ScholarshipResource(_Resource):
+    """Live paper/patent search and local science/claim catalogs."""
+
+    def papers(self, query, limit=5, source="openalex"):
+        from . import scholarship
+        return scholarship.search_papers(query, limit=limit, source=source)
+
+    def patents(self, query, limit=5):
+        from . import scholarship
+        return scholarship.search_patents(query, limit=limit)
+
+    def science_catalog(self, query, limit=5):
+        from . import scholarship
+        return scholarship.search_science(query, limit=limit)
+
+    def claims(self, query, limit=5):
+        from . import scholarship
+        return scholarship.search_pseudoscience(query, limit=limit)
+
+    def coverage(self):
+        from . import scholarship
+        return scholarship.coverage()
+
+    def audit(self):
+        from . import scholarship
+        return scholarship.audit()
+
+    def text(self, query=None, kind="papers", source="openalex", limit=5):
+        from . import scholarship
+        return scholarship.text(query, kind=kind, source=source, limit=limit)
+
+
 class RetrievalResource(_Resource):
     """Local retrieval over knowledge, books, curriculum, and packs."""
 
@@ -926,6 +958,7 @@ class VoidAIClient:
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
         self.packs = KnowledgePacksResource(self)
+        self.scholarship = ScholarshipResource(self)
         self.books = BooksResource(self)
         self.retrieval = RetrievalResource(self)
         self.awakening = AwakeningResource(self)

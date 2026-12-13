@@ -38,7 +38,8 @@ FEATURES = (
     ("Scan notes", "Per-user local notes for temples, portals, manuscripts, books, magic, science, maths, coding, consciousness, and superintelligence; bounded and redacted"),
     ("Mindscape", "bounded brain, consciousness-theory, practice, history, and symbolic-layer map; not a medical device or sentience test"),
     ("Knowledge tree", "root -> group -> domain -> entry view of the local knowledge index"),
-    ("Knowledge packs", "OpenAI math catalog (379 results, 748 manuscripts), OSSU CS curriculum (54 courses), and a labeled symbolic bio-resonator case study; catalog metadata and links only, not PDFs, proofs, or course videos"),
+    ("Knowledge packs", "1,347 local entries: OpenAI math (379 results, 748 manuscripts), OSSU CS (54 courses), science and academic portals, 40 landmark papers, 14 patent records and portals, 25 pseudoscience boundary claims, and a labeled symbolic bio-resonator case study; metadata and links only, not PDFs, proofs, videos, or full patent files"),
+    ("Scholarship search", "live metadata search through OpenAlex, arXiv, PubMed, and Crossref; local patent catalog plus optional USPTO Open Data Portal; science and rejected-claim catalogs; no PDFs or full patent files downloaded"),
     ("Local retrieval", "deterministic context from the knowledge, book, curriculum, and knowledge-pack indexes; not live web search"),
     ("Capability audit", "local capability matrix and next-upgrade plan; not an ASI or sentience claim"),
     ("Symbolic awakening", "bounded intent/narrative/coherence/voxel/geometry test; not sentience or superintelligence"),
@@ -91,6 +92,7 @@ NOT_INCLUDED = (
     "Real-money trading, exchange API keys, withdrawals, or financial advice",
     "Quantum hardware, quantum advantage, a deployed QKD link, or a quantum-proof claim",
     "Sentience, phenomenal consciousness, feelings, or subjective experience",
+    "A complete index of all science, all papers, or all patents",
     "A bundled production checkpoint or bundled on-device model weights",
     "A claim that a dry run, demo, or tiny checkpoint is production quality",
 )

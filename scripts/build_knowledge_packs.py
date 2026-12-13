@@ -22,6 +22,14 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pack_catalog import (  # noqa: E402
+    paper_entries,
+    patent_entries,
+    pseudoscience_entries,
+    science_entries,
+)
+
 DEFAULT_OUT = ROOT / "python-src" / "voidai" / "data" / "knowledge_packs.json"
 
 MATH_REPO = "openai/math"
@@ -369,6 +377,11 @@ def build(math_sha: str, ossu_sha: str) -> dict[str, Any]:
         if entry:
             ossu_documents.append(entry)
 
+    science = science_entries()
+    papers = paper_entries()
+    patents = patent_entries()
+    pseudoscience = pseudoscience_entries()
+
     return {
         "format": "voidai-knowledge-packs",
         "version": 1,
@@ -407,6 +420,63 @@ def build(math_sha: str, ossu_sha: str) -> dict[str, Any]:
                 },
                 "tree": tree_summary(ossu_tree),
                 "entries": ossu_courses + ossu_documents,
+            },
+            "science": {
+                "id": "science",
+                "title": "Science and academic reference catalog",
+                "source": "Curated public science, academic, and patent portals",
+                "license": "See each source",
+                "commit": "",
+                "disclosure": (
+                    "Curated catalog of public science and academic portals. It is "
+                    "not a complete index of all science, and the linked source "
+                    "controls its own data, terms, and accuracy."
+                ),
+                "counts": {"entries": len(science)},
+                "entries": science,
+            },
+            "papers": {
+                "id": "papers",
+                "title": "Landmark papers across science and computing",
+                "source": "Curated DOI, arXiv, and publisher links",
+                "license": "See publisher",
+                "commit": "",
+                "disclosure": (
+                    "Landmark-paper index with metadata and links only. It is not "
+                    "a full-text archive, not a peer-review verdict, and not a "
+                    "complete list of important papers."
+                ),
+                "counts": {"entries": len(papers)},
+                "entries": papers,
+            },
+            "patents": {
+                "id": "patents",
+                "title": "Patent catalog and search portals",
+                "source": "Public patent documents and patent search portals",
+                "license": "Public patent documents; see each portal",
+                "commit": "",
+                "disclosure": (
+                    "Patent documents record claims, not independent scientific "
+                    "validation. Check jurisdiction, legal status, and current "
+                    "terms before relying on a patent."
+                ),
+                "counts": {"entries": len(patents)},
+                "entries": patents,
+            },
+            "pseudoscience": {
+                "id": "pseudoscience",
+                "title": "Pseudoscience and rejected-claim boundary catalog",
+                "source": "Curated public science and health sources",
+                "license": "See source",
+                "commit": "",
+                "disclosure": (
+                    "Boundary catalog of claims that are pseudoscientific, rejected, "
+                    "or contested. It is not medical advice and does not replace "
+                    "professional care. Some entries are historical errors rather "
+                    "than active claims."
+                ),
+                "counts": {"entries": len(pseudoscience)},
+                "entries": pseudoscience,
             },
             "symbolic-research": {
                 "id": "symbolic-research",

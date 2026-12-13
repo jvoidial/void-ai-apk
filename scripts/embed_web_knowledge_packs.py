@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     text = ui_path.read_text(encoding="utf-8")
     if BEGIN in text and END in text:
-        text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), block, text, flags=re.S)
+        text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.S)
     else:
         marker = "<script>\n(function() {\n  'use strict';"
         if marker not in text:

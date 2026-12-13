@@ -318,6 +318,31 @@ study reference, not an exam board specification. The boundary classifier
 labels alchemy, magic, and similar claims as non-science. See
 [MIND_LAB.md](MIND_LAB.md).
 
+## Scholarship and knowledge packs
+
+```sh
+voidai packs coverage
+voidai packs "abc conjecture"
+voidai papers "CRISPR" --source openalex --limit 3
+voidai papers "lattice QCD" --source arxiv
+voidai patents "laser" --limit 3
+voidai academics "CODATA" --limit 3
+voidai claims "homeopathy" --limit 3
+```
+
+`packs` searches the local 1,347-entry catalog: OpenAI math, OSSU CS, science
+portals, landmark papers, patent records, pseudoscience boundaries, and the
+labeled symbolic case study. `papers` queries OpenAlex, arXiv, PubMed, or
+Crossref metadata; `patents` uses the local patent catalog and the USPTO Open
+Data Portal when `USPTO_ODP_API_KEY` is set. `academics` and `claims` search the
+science and pseudoscience catalogs.
+
+The commands return titles, authors, short abstracts, and links. They do not
+download PDFs or full patent files. Patent documents record claims, not
+independent scientific validation. The catalogs are not live search, not a
+proof checker, and not a complete index of all science or all patents. Check the
+linked source and its current terms.
+
 ## Own model
 
 ```sh

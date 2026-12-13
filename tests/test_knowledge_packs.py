@@ -28,13 +28,16 @@ builder = load_builder()
 class KnowledgePackTests(unittest.TestCase):
     def test_pack_counts(self):
         coverage = knowledge_packs.coverage()
-        self.assertEqual(coverage["packs"][0]["id"], "openai-math")
-        self.assertEqual(coverage["packs"][0]["counts"]["results"], 379)
-        self.assertEqual(coverage["packs"][0]["counts"]["manuscripts"], 748)
-        self.assertEqual(coverage["packs"][1]["id"], "ossu-cs")
-        self.assertGreaterEqual(coverage["packs"][1]["counts"]["courses"], 50)
-        self.assertEqual(coverage["packs"][2]["id"], "symbolic-research")
-        self.assertEqual(coverage["entries"], 1213)
+        packs = {item["id"]: item for item in coverage["packs"]}
+        self.assertEqual(packs["openai-math"]["counts"]["results"], 379)
+        self.assertEqual(packs["openai-math"]["counts"]["manuscripts"], 748)
+        self.assertGreaterEqual(packs["ossu-cs"]["counts"]["courses"], 50)
+        self.assertEqual(packs["science"]["counts"]["entries"], 55)
+        self.assertEqual(packs["papers"]["counts"]["entries"], 40)
+        self.assertEqual(packs["patents"]["counts"]["entries"], 14)
+        self.assertEqual(packs["pseudoscience"]["counts"]["entries"], 25)
+        self.assertEqual(packs["symbolic-research"]["counts"]["entries"], 6)
+        self.assertEqual(coverage["entries"], 1347)
 
     def test_math_search_has_source_and_license(self):
         result = knowledge_packs.search("matrix multiplication exponent", limit=3)
@@ -68,7 +71,7 @@ class KnowledgePackTests(unittest.TestCase):
     def test_audit_passes(self):
         report = knowledge_packs.audit()
         self.assertTrue(report["ok"], report["issues"])
-        self.assertEqual(report["entries"], 1213)
+        self.assertEqual(report["entries"], 1347)
 
     def test_pseudoscience_classifies_bio_resonator(self):
         report = pseudoscience.classify("bio-resonator zero boundary work and newman's law")
@@ -97,9 +100,29 @@ class KnowledgePackTests(unittest.TestCase):
         )
         self.assertIsNotNone(match)
         rows = json.loads(match.group(1).replace("<\\/", "</"))
-        self.assertEqual(len(rows), 1213)
+        self.assertEqual(len(rows), 1347)
         self.assertIn("voidaiPackSearch", text)
-        self.assertIn("/packs QUERY", text)
+        for command in ("/packs QUERY", "/papers QUERY", "/patents QUERY", "/science QUERY", "/claims QUERY"):
+            self.assertIn(command, text)
+
+    def test_science_papers_patents_and_claims_are_searchable(self):
+        for query, pack, expected in (
+            ("CODATA", "science", "NIST CODATA"),
+            ("CRISPR", "papers", "programmable"),
+            ("laser", "patents", "Ruby laser"),
+            ("homeopathy", "pseudoscience", "Homeopathy"),
+        ):
+            result = knowledge_packs.search(query, limit=3, pack=pack)
+            self.assertTrue(result["ok"], (query, pack))
+            self.assertEqual(result["results"][0]["pack"], pack)
+            self.assertIn(expected.lower(), result["results"][0]["title"].lower())
+
+    def test_claims_have_boundaries(self):
+        result = knowledge_packs.search("homeopathy", limit=5, pack="pseudoscience")
+        self.assertTrue(result["results"])
+        for item in result["results"]:
+            self.assertTrue(item["boundary"])
+            self.assertEqual(item["status"], "pseudoscience or rejected claim")
 
     def test_math_parser_handles_links_with_angle_brackets(self):
         contents = """

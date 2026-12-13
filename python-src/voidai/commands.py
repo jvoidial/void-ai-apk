@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     compute, continuity, curriculum, earth, facets, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, science,
+    geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
     theory, understanding, verify, weightless,
 )
@@ -105,7 +105,11 @@ Mind Lab:
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
   books [QUERY|audit|coverage] [--domain D] [--json]         classic book catalog and links
   retrieve QUERY [--limit N] [--context] [--json]            local knowledge/book/curriculum context
-  packs [QUERY|coverage|audit] [--limit N] [--pack ID] [--json]  OpenAI math, OSSU CS, and labeled symbolic packs
+  packs [QUERY|coverage|audit] [--limit N] [--pack ID] [--json]  math, CS, science, paper, patent, and boundary packs
+  papers QUERY [--source openalex|arxiv|pubmed|crossref] [--limit N] [--json]  live scholarly metadata search
+  patents QUERY [--limit N] [--json]                        local patent catalog plus optional live USPTO ODP
+  academics QUERY [--limit N] [--json]                      science and academic reference catalog
+  claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest  full GPT basis: QLoRA, vLLM, and on-device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
@@ -2578,6 +2582,75 @@ def cmd_packs(argv):
     return 0 if result["ok"] else 1
 
 
+def cmd_papers(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai papers",
+        description="Live scholarly metadata search through public APIs.",
+    )
+    parser.add_argument("query", help="search text")
+    parser.add_argument("--source", default="openalex", choices=scholarship.PAPER_SOURCES)
+    parser.add_argument("--limit", type=int, default=scholarship.DEFAULT_LIMIT)
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    try:
+        result = scholarship.search_papers(args.query, limit=args.limit, source=args.source)
+    except scholarship.ScholarshipError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          scholarship.text(args.query, kind="papers", source=args.source, limit=args.limit))
+    return 0 if result["ok"] else 1
+
+
+def cmd_patents(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai patents",
+        description="Search the local patent catalog and, when configured, the USPTO Open Data Portal.",
+    )
+    parser.add_argument("query", help="search text")
+    parser.add_argument("--limit", type=int, default=scholarship.DEFAULT_LIMIT)
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    try:
+        result = scholarship.search_patents(args.query, limit=args.limit)
+    except scholarship.ScholarshipError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          scholarship.text(args.query, kind="patents", limit=args.limit))
+    return 0 if result["ok"] else 1
+
+
+def cmd_academics(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai academics",
+        description="Search the curated science and academic reference catalog.",
+    )
+    parser.add_argument("query", help="search text")
+    parser.add_argument("--limit", type=int, default=scholarship.DEFAULT_LIMIT)
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    result = scholarship.search_science(args.query, limit=args.limit)
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          scholarship.text(args.query, kind="science", limit=args.limit))
+    return 0 if result["ok"] else 1
+
+
+def cmd_claims(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai claims",
+        description="Search the pseudoscience and rejected-claim boundary catalog.",
+    )
+    parser.add_argument("query", help="search text")
+    parser.add_argument("--limit", type=int, default=scholarship.DEFAULT_LIMIT)
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    result = scholarship.search_pseudoscience(args.query, limit=args.limit)
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          scholarship.text(args.query, kind="pseudoscience", limit=args.limit))
+    return 0 if result["ok"] else 1
+
+
 def cmd_asi(argv):
     parser = argparse.ArgumentParser(
         prog="voidai asi",
@@ -3167,6 +3240,10 @@ COMMANDS = {
     "books": cmd_books,
     "retrieve": cmd_retrieve,
     "packs": cmd_packs,
+    "papers": cmd_papers,
+    "patents": cmd_patents,
+    "academics": cmd_academics,
+    "claims": cmd_claims,
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
