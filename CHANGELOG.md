@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.8.56 — Security hardening release
+
+Published: 2026-12-14
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Requires `cryptography>=51.0.1` in the `pqc` extra and in the release,
+  release-check, and upgrade-fire workflows. The previous release installed
+  51.0.1 at build time; this release makes that floor explicit.
+- Removes wallet and crypto deploy secrets from the repositories. Signing,
+  airdrop, liquidity, and contract-verification workflows are disabled.
+- Enables secret scanning, push protection, Dependabot security updates, and
+  branch protection on the release repository.
+- Removes unsafe mainnet deploy workflows from the `phb-ai-os` default branch.
+- Release assets are built with `cryptography` 51.0.1 and covered by the
+  signed ML-DSA-65 manifest and per-file SHA-256 sidecars.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, app
+  behavior, or packaging.
+
+---
+
 ## v1.8.55 — Terminal builds beside APK, IPA, and desktop releases
 
 Published: 2026-12-14
