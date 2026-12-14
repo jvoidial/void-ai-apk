@@ -121,8 +121,19 @@ def audit() -> dict[str, Any]:
     }
 
 
+_STOPWORDS = {
+    "what", "the", "and", "for", "with", "how", "why", "who", "are", "does",
+    "did", "can", "you", "tell", "about", "explain", "please", "give", "from",
+    "that", "this", "have", "has", "was", "were", "will", "would", "should",
+    "could",
+}
+
+
 def _tokens(text: str) -> list[str]:
-    return [token for token in str(text or "").lower().replace("-", " ").split() if len(token) > 2]
+    return [
+        token for token in str(text or "").lower().replace("-", " ").split()
+        if len(token) > 2 and token not in _STOPWORDS
+    ]
 
 
 def _matches(query: str, item: dict[str, str]) -> bool:
@@ -174,6 +185,41 @@ def plan(query, limit=8) -> dict[str, Any]:
         "and candidate next steps. It is not a proof or a solved problem."
     )
     return data
+
+
+def context(query, limit=2) -> str:
+    text = str(query or "").strip()
+    if not text:
+        return ""
+    tokens = _tokens(text)
+    if not tokens:
+        return ""
+    prizes = [
+        item for item in MILLENNIUM_PROBLEMS
+        if any(token in " ".join(item.values()).lower() for token in tokens)
+    ][:limit]
+    life = [
+        item for item in LIFE_QUESTIONS
+        if any(token in " ".join(item.values()).lower() for token in tokens)
+    ][:limit]
+    if not prizes and not life:
+        return ""
+    lines = [
+        "[QUEST PLANNER]",
+        "Use this as a research map. Known results, open parts, and proof obligations are separate.",
+    ]
+    for item in prizes:
+        lines.append("- %s (%s): %s" % (item["name"], item["status"], item["statement"]))
+        lines.append("  known: %s" % item["known"])
+        lines.append("  needs: %s" % item["needs"])
+        lines.append("  boundary: %s" % item["boundary"])
+    for item in life:
+        lines.append("- %s: %s" % (item["name"], item["question"]))
+        lines.append("  known: %s" % item["known"])
+        lines.append("  open: %s" % item["open"])
+        lines.append("  boundary: %s" % item["boundary"])
+    lines.append("Boundary: plans and hypotheses are not proofs or solved answers.")
+    return "\n".join(lines)
 
 
 def text(data: dict[str, Any]) -> str:

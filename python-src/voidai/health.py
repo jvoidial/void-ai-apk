@@ -125,8 +125,19 @@ UNKNOWN_FIELDS: tuple[dict[str, str], ...] = (
 )
 
 
+_STOPWORDS = {
+    "what", "the", "and", "for", "with", "how", "why", "who", "are", "does",
+    "did", "can", "you", "tell", "about", "explain", "please", "give", "from",
+    "that", "this", "have", "has", "was", "were", "will", "would", "should",
+    "could", "life",
+}
+
+
 def _tokens(text: str) -> list[str]:
-    return [token for token in str(text or "").lower().replace("-", " ").split() if len(token) > 2]
+    return [
+        token for token in str(text or "").lower().replace("-", " ").split()
+        if len(token) > 2 and token not in _STOPWORDS
+    ]
 
 
 def _matches(query: str, item: dict[str, str]) -> bool:
@@ -167,6 +178,44 @@ def lookup(query, limit=8) -> dict[str, Any]:
         "unknown": [dict(item) for item in UNKNOWN_FIELDS if broad or _matches(text, item)][:size],
         "boundary": DISCLOSURE,
     }
+
+
+def context(query, limit=2) -> str:
+    text = str(query or "").strip()
+    if not text:
+        return ""
+    tokens = _tokens(text)
+    if not tokens:
+        return ""
+    sections = (
+        ("medical", MEDICAL_TOPICS),
+        ("disability", DISABILITY_TOPICS),
+        ("treatment", TREATMENT_MODALITIES),
+        ("frontier", SCIENCE_FRONTIERS),
+        ("unknown", UNKNOWN_FIELDS),
+    )
+    matched = []
+    for label, rows in sections:
+        found = [
+            item for item in rows
+            if any(token in " ".join(item.values()).lower() for token in tokens)
+        ][:limit]
+        if found:
+            matched.append((label, found))
+    if not matched:
+        return ""
+    lines = [
+        "[HEALTH AND SCIENCE INDEX]",
+        "Use as bounded reference. Never diagnose, prescribe, or claim a cure.",
+    ]
+    for label, rows in matched:
+        for item in rows:
+            lines.append("- [%s] %s" % (label, item["name"]))
+            for field in ("known", "open", "care", "barrier", "support", "what", "used_for", "status", "claim", "evidence", "boundary"):
+                if item.get(field):
+                    lines.append("  %s: %s" % (field, item[field]))
+    lines.append("Boundary: " + DISCLOSURE)
+    return "\n".join(lines)
 
 
 def text(data: dict[str, Any]) -> str:

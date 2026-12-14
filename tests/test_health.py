@@ -35,6 +35,12 @@ class HealthIndexTests(unittest.TestCase):
         data = health.lookup("quantum gravity")
         self.assertIn("Quantum gravity", [item["name"] for item in data["frontiers"]])
 
+    def test_context_for_chat(self):
+        block = health.context("what is diabetes")
+        self.assertIn("[HEALTH AND SCIENCE INDEX]", block)
+        self.assertIn("Diabetes", block)
+        self.assertIn("Never diagnose", block)
+
     def test_unknown_field_is_labelled(self):
         data = health.lookup("UAP")
         self.assertIn("UAP studies", [item["name"] for item in data["unknown"]])

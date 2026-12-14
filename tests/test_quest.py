@@ -31,6 +31,12 @@ class QuestTests(unittest.TestCase):
         self.assertIn("not a proof", data["boundary"])
         self.assertIn("P versus NP", [item["name"] for item in data["prizes"]])
 
+    def test_context_for_chat(self):
+        block = quest.context("what is the Riemann hypothesis")
+        self.assertIn("[QUEST PLANNER]", block)
+        self.assertIn("Riemann hypothesis", block)
+        self.assertIn("not proofs", block.lower())
+
     def test_cli_audit_and_plan_json(self):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
