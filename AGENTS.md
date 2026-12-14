@@ -1136,6 +1136,15 @@ does not prove persistence.
   `--attest-open-weight-teacher`, and `--attest-output-review`, and it never
   downloads teacher weights. Docs: `docs/OWN_MODEL.md` and
   `docs/REMOTE_MODELS.md`.
+- `scripts/build_voidasi_full.py` runs the full DeepSeek teacher-to-student
+  build: teacher data, QLoRA on `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` (MIT)
+  by default, merged Transformers checkpoint, model card, and hashed manifest.
+  It is a dry run unless `--run` is passed and requires CUDA plus the training
+  extras. It does not publish automatically. Docs: `docs/OWN_MODEL.md`.
+- `voidai-gpt/transformers_model.py` wraps the from-scratch decoder as
+  `VoidAIConfig`/`VoidAIForCausalLM`; `scripts/export_hf_model.py` exports a
+  checkpoint with a standard byte tokenizer and verifies save/load logits.
+  Optional deps: `voidai-gpt/requirements-transformers.txt`.
 - `voidai compute plan|estimate|corpora|grants` sizes training runs and lists
   provider and corpus options. `scripts/fetch_corpus_sample.py` pulls a bounded
   Hugging Face sample with a provenance manifest. Docs:

@@ -52,11 +52,14 @@ Recommended order: **A, then C, then B only as a test.**
 
 ### Base model
 
-Prefer an Apache-2.0 base:
+Prefer a permissive base:
 
-- **Qwen3-8B** — fits QLoRA on a 12-16 GB GPU; strong general ability; Apache 2.0.
-- **Qwen3-14B** — better quality; 16-24 GB QLoRA; Apache 2.0.
-- **gpt-oss-20b** — Apache 2.0; MoE, so it is cheaper to serve than a dense 20B.
+- **DeepSeek-R1-0528-Qwen3-8B** — MIT; 8B dense; DeepSeek reasoning distillation;
+  fits QLoRA on a 12-16 GB GPU. This is the default for the DeepSeek full build.
+- **DeepSeek-R1-Distill-Qwen-32B** — MIT; 32B dense; higher quality; 24-48 GB.
+- **Qwen3-8B** — Apache-2.0; strong general ability; fits QLoRA on 12-16 GB.
+- **Qwen3-14B** — Apache-2.0; better quality; 16-24 GB QLoRA.
+- **gpt-oss-20b** — Apache-2.0; MoE, so it is cheaper to serve than a dense 20B.
 - Avoid Llama 4 for a no-conditions product: its community licence has a
   700M-MAU clause, an acceptable-use policy, and EU multimodal restrictions.
 - Verify the exact model card before shipping. Licences change between releases.
@@ -109,6 +112,39 @@ questions.
 The teacher improves the student's voice and coverage. It does not replace the
 weightless replay set, and it is not a claim that the student inherited the
 teacher's weights.
+
+### Full VOIDASI model from a DeepSeek base
+
+`scripts/build_voidasi_full.py` runs the complete teacher-to-student pipeline:
+
+```text
+owned prompts -> DeepSeek teacher data -> QLoRA student -> merged Transformers model
+```
+
+The default student is `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` (MIT). The default
+teacher is DeepSeek V4.1 Flash. The script is a dry run unless `--run` is passed.
+
+```bash
+python3 scripts/build_voidasi_full.py --json
+
+python3 scripts/build_voidasi_full.py \
+  --teacher-base-url https://your-deepseek-host.example.com/v1 \
+  --teacher-model deepseek-v4.1-flash-1214 \
+  --teacher-api-key-env DEEPSEEK_API_KEY \
+  --prompts training/eval_prompts.jsonl \
+  --base deepseek-r1-qwen3-8b \
+  --out-dir dist/voidasi-full \
+  --consent --attest-open-weight-teacher --attest-output-review \
+  --run
+```
+
+`--run` requires CUDA, the training extras, the teacher key, and all three
+attestations. It writes the teacher splits, the QLoRA adapter, the merged model,
+`README.md`, `SYSTEM_PROMPT.txt`, and `voidasi-full-manifest.json` with SHA-256
+hashes. It does not publish the model. Use `scripts/hf_publish.py` after review.
+
+This is a full 8B VOIDASI checkpoint, not a 763B full fine-tune. The 763B teacher
+is remote only; full fine-tuning it is not a realistic single-host job.
 
 ### Training recipe
 

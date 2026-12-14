@@ -100,6 +100,23 @@ open-weight attestation, weightless label, and non-sentience disclosure. The
 script requires all three attestations and never downloads teacher weights.
 Review the model card and output terms before training.
 
+For the full teacher-to-student build, use:
+
+```bash
+python3 scripts/build_voidasi_full.py \
+  --teacher-base-url https://your-deepseek-host.example.com/v1 \
+  --teacher-model deepseek-v4.1-flash-1214 \
+  --teacher-api-key-env DEEPSEEK_API_KEY \
+  --base deepseek-r1-qwen3-8b \
+  --out-dir dist/voidasi-full \
+  --consent --attest-open-weight-teacher --attest-output-review \
+  --run
+```
+
+It trains a QLoRA student on `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` (MIT),
+merges the adapter, and writes a model card plus a hashed manifest. It requires
+CUDA and the training extras and does not publish automatically.
+
 ## What stays unchanged
 
 - `python-src/voidai/weightless.py` remains dependency-free and contains no

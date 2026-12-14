@@ -166,10 +166,38 @@ Keep the base licence and NOTICE files with the upload, and use the Astra model
 card when you publish a merged checkpoint. Hugging Face hosting follows its
 terms and regional availability; see [HUGGING_FACE.md](HUGGING_FACE.md).
 
-The from-scratch GPT is a custom PyTorch architecture. Hugging Face can store
-it, and a custom Docker Space can run `serve.py`, but TGI and vLLM cannot load
-it as a standard Transformers model. For a TGI/vLLM Inference Endpoint, use the
-Astra QLoRA path instead:
+## Transformers-compatible export
+
+The from-scratch GPT is a custom PyTorch architecture. `voidai-gpt/transformers_model.py`
+wraps the same architecture as `VoidAIConfig` and `VoidAIForCausalLM`, so the
+weights can be saved and loaded through Transformers:
+
+```bash
+pip install -r voidai-gpt/requirements-transformers.txt
+python3 scripts/export_hf_model.py \
+  --config voidai-gpt/configs/tiny.json \
+  --out-dir dist/voidasi-transformers \
+  --smoke-train-steps 50
+```
+
+The export writes `model.safetensors`, `config.json`, a byte-level tokenizer,
+the custom model code, and `verification.json`. Verification reloads the model
+with `AutoModelForCausalLM(..., trust_remote_code=True)` and compares logits
+against the in-memory model.
+
+To convert an existing checkpoint:
+
+```bash
+python3 scripts/export_hf_model.py \
+  --checkpoint dist/voidai-gpt-build/voidai-gpt-base/pytorch_model.pt \
+  --out-dir dist/voidasi-transformers-base
+```
+
+The saved checkpoint config is used when `--config` is omitted. The result
+loads through standard Transformers with `trust_remote_code=True`. vLLM and TGI
+support for custom architectures varies by version, so verify their
+`trust_remote_code` path before serving. The QLoRA path remains the recommended
+production route for a larger model:
 
 ```bash
 python3 scripts/astra_full_build.py --mode qlora --qlora-base unsloth/gpt-oss-20b

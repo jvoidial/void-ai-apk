@@ -32,6 +32,10 @@
   open-weight attestation, a weightless broadcast/focus/boundary label, and the
   non-sentience disclosure. The command requires consent, open-weight, and
   output-review attestations and never downloads teacher weights.
+- Adds DeepSeek R1 Qwen3-8B and R1 Distill Qwen-32B as MIT student bases, plus
+  `scripts/build_voidasi_full.py` to run the full pipeline: DeepSeek teacher
+  data, QLoRA student, merged Transformers checkpoint, model card, and hashed
+  manifest. The script is a dry run unless `--run` is passed.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the

@@ -60,7 +60,54 @@ The GitHub Actions workflow `.github/workflows/build-voidai-gpt.yml` runs the
 same command on a self-hosted GPU runner and can upload the packaged model to
 Hugging Face. See [docs/VOIDAI_GPT_BUILD.md](../docs/VOIDAI_GPT_BUILD.md) for
 modes, data, artifacts, and the difference between this custom architecture and
-a TGI/vLLM-ready Transformers model.
+the QLoRA production path. A standard Transformers export is available below;
+vLLM/TGI support for the custom architecture depends on their loader version.
+
+## Transformers-compatible export
+
+The custom decoder now has a standard Transformers wrapper:
+`voidai-gpt/transformers_model.py`. It exposes `VoidAIConfig` and
+`VoidAIForCausalLM` with the same RoPE, RMSNorm, SwiGLU, tied embeddings, and
+state-dict names as `model.py`.
+
+```bash
+pip install -r voidai-gpt/requirements.txt
+pip install -r voidai-gpt/requirements-transformers.txt
+
+python3 scripts/export_hf_model.py \
+  --config voidai-gpt/configs/tiny.json \
+  --out-dir dist/voidasi-transformers \
+  --smoke-train-steps 50
+```
+
+The exporter writes a byte-level tokenizer, `model.safetensors`, `config.json`,
+the custom model code, and `verification.json`. It reloads the saved model with
+`AutoModelForCausalLM` and checks that the logits match the in-memory model.
+`max_logit_diff` must be near zero.
+
+Convert an existing `voidai-gpt` checkpoint:
+
+```bash
+python3 scripts/export_hf_model.py \
+  --checkpoint dist/voidai-gpt-build/voidai-gpt-base/pytorch_model.pt \
+  --out-dir dist/voidasi-transformers-base
+```
+
+The checkpoint's saved config is used when `--config` is omitted. Load the
+result with:
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(
+    "dist/voidasi-transformers", trust_remote_code=True
+)
+tokenizer = AutoTokenizer.from_pretrained("dist/voidasi-transformers")
+```
+
+A tiny smoke export is a real trained checkpoint, not a claim of quality. It
+proves the architecture, tokenizer, save/load path, and generation path work.
+Use a GPU and a reviewed corpus for a useful model.
 
 ## Hosted without a GPU
 

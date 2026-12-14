@@ -51,6 +51,24 @@ BASE_MODELS = {
         "serving": "vLLM",
         "note": "Higher quality than 8B with a larger memory floor.",
     },
+    "deepseek-r1-qwen3-8b": {
+        "id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+        "family": "DeepSeek R1 Distill Qwen3 8B",
+        "license": "MIT",
+        "parameters": "8B dense",
+        "qlora_vram": "12-16 GB",
+        "serving": "vLLM",
+        "note": "MIT-licensed DeepSeek reasoning distillation. Fits QLoRA on a 16 GB card.",
+    },
+    "deepseek-r1-qwen-32b": {
+        "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "family": "DeepSeek R1 Distill Qwen 32B",
+        "license": "MIT",
+        "parameters": "32B dense",
+        "qlora_vram": "24-48 GB",
+        "serving": "vLLM",
+        "note": "Higher-quality DeepSeek distillation; needs a larger GPU host.",
+    },
 }
 
 ONDEVICE_MODELS = {
