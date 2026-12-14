@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import discovery
+from . import discovery, health
 
 VERSION = "1.0.0"
 
@@ -175,7 +175,8 @@ def answer_map(query, limit=8) -> dict[str, Any]:
             key=lambda item: 0 if any(token in item["title"].lower() for token in tokens) else 1
         )
     open_questions = open_questions[:size]
-    known = [item["known"] for item in domains]
+    health_data = health.lookup(text, limit=size)
+    known = [item["known"] for item in domains] + [item["known"] for item in health_data["medical"]]
     failed = [item["name"] for item in failures]
     return {
         "ok": True,
@@ -186,6 +187,11 @@ def answer_map(query, limit=8) -> dict[str, Any]:
         "failure_modes": failures,
         "historical_failures": historical,
         "ai_failures": ai_failures,
+        "medical": health_data["medical"],
+        "disability": health_data["disability"],
+        "treatments": health_data["treatments"],
+        "frontiers": health_data["frontiers"],
+        "unknown": health_data["unknown"],
         "comparison": {
             "known": known,
             "open": [item["title"] for item in open_questions],
@@ -218,6 +224,25 @@ def text(data: dict[str, Any]) -> str:
             lines.append("  known: %s" % item["known"])
             lines.append("  open: %s" % item["open"])
             lines.append("  failed: %s" % item["failed"])
+    for section, key in (
+        ("Medical reference", "medical"),
+        ("Disability reference", "disability"),
+        ("Treatment modalities", "treatments"),
+        ("Science frontiers", "frontiers"),
+        ("Unknown or contested fields", "unknown"),
+    ):
+        if not data.get(key):
+            continue
+        lines.append("")
+        lines.append(section + ":")
+        for item in data[key]:
+            lines.append("- %s" % item["name"])
+            for field in (
+                "known", "open", "care", "barrier", "support", "what",
+                "used_for", "limit", "status", "claim", "evidence", "test", "boundary",
+            ):
+                if item.get(field):
+                    lines.append("  %s: %s" % (field, item[field]))
     if data["open_questions"]:
         lines.append("")
         lines.append("Ledger open questions:")

@@ -16,8 +16,8 @@ from pathlib import Path
 
 from . import (
     __version__, answers, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
-    compute, continuity, curriculum, discovery, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    geometry, health, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, understanding, verify, weightless,
 )
@@ -106,6 +106,7 @@ Mind Lab:
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
   coherence [--prompt|--audit] [--json]                     bounded atlas shared by every mode and the PHB persona
   answers [coverage|QUERY] [--limit N] [--json]              known, open, and failed approaches across major domains
+  encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3223,15 +3224,39 @@ def cmd_answers(argv):
     query = " ".join(args.query).strip()
     if query.lower() in ("", "coverage", "audit"):
         data = answers.coverage()
+        data["health"] = health.coverage()
         print(json.dumps(data, indent=2, sort_keys=True) if args.json else (
             "VOIDAI ANSWER ATLAS COVERAGE\n"
-            "- domains: %d\n- failure modes: %d\n- historical failures: %d\n- AI failures: %d\n%s"
+            "- domains: %d\n- failure modes: %d\n- historical failures: %d\n- AI failures: %d\n"
+            "- medical topics: %d\n- disability topics: %d\n- treatment modalities: %d\n"
+            "- science frontiers: %d\n- unknown or contested fields: %d\n%s"
             % (data["domains"], data["failure_modes"], data["historical_failures"],
-               data["ai_failures"], data["boundary"])
+               data["ai_failures"], data["health"]["medical_topics"],
+               data["health"]["disability_topics"], data["health"]["treatment_modalities"],
+               data["health"]["science_frontiers"], data["health"]["unknown_fields"],
+               data["boundary"])
         ))
         return 0
     data = answers.answer_map(query, limit=args.limit)
     print(json.dumps(data, indent=2, sort_keys=True) if args.json else answers.text(data))
+    return 0
+
+
+def cmd_encyclopedia(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai encyclopedia",
+        description="Unified bounded lookup across health, science, discovery, and local sources.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="topic or question")
+    parser.add_argument("--limit", type=int, default=6, help="maximum entries per section")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if not query:
+        print("usage: voidai encyclopedia QUERY [--limit N] [--json]")
+        return 2
+    data = encyclopedia.lookup(query, limit=args.limit)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else encyclopedia.text(data))
     return 0
 
 
@@ -3458,6 +3483,7 @@ COMMANDS = {
     "metrics": cmd_metrics,
     "longevity": cmd_longevity,
     "answers": cmd_answers,
+    "encyclopedia": cmd_encyclopedia,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,

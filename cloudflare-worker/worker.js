@@ -3253,6 +3253,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Biomedical ledger: 31 pathogens, 10 cure-pipeline stages. Reference only: no diagnosis, prescription, or cure claim. A cure requires controlled trials and regulatory review.',
     '- Discovery council: use mapper, skeptic, experimentalist, historian, ethicist, and synthesizer lenses. Compare hypotheses, name tests and falsifiers, and never present a hypothesis as a proven answer.',
     '- Answer atlas: index known, open, and failed approaches across major domains. It is a bounded comparison map, not all knowledge on Earth or every human/AI failure.',
+    '- Health index: medical, disability, treatment, and science frontiers are reference only. Never diagnose, prescribe, or claim a cure. A qualified clinician must decide personal care.',
     '',
     '## CONTINUITY AND VOICE',
     '',

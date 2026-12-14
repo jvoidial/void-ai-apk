@@ -332,6 +332,8 @@ def prompt_context(user=None) -> str:
         "No proof, cure, or diagnosis claim.",
         "Answer atlas: known, open, and failed approaches are indexed across major "
         "domains. It is a bounded comparison map, not all knowledge on Earth.",
+        "Health index: medical, disability, treatment, and science frontiers are "
+        "reference only; not diagnosis, prescription, or a treatment plan.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

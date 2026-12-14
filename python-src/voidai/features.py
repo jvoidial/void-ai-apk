@@ -37,6 +37,7 @@ FEATURES = (
     ("Discovery ledger", "29 open problems, 30 energy forms, 6 fusion reactions, 14 space-life entries, 15 quantum-control concepts, 15 molecules, 31 pathogens, 10 cure-pipeline stages, and a 118-element periodic table with boundaries; open problems stay open and no cure is claimed"),
     ("Discovery council", "six-lens hypothesis planner (mapper, skeptic, experimentalist, historian, ethicist, synthesizer) that compares local evidence, ranks candidates, and names tests and falsifiers; optional live run across configured model names, never proof or a cure claim"),
     ("Answer atlas", "20 major domains with known, open, and failed approaches, 20 reasoning failure modes, 10 historical failures, and 10 AI failures; a bounded comparison index, not all knowledge on Earth"),
+    ("Health and science encyclopedia", "20 medical topics, 20 disability topics, 20 treatment modalities, 20 science frontiers, and 12 unknown or contested fields, plus a unified lookup with local sources; reference only, not diagnosis or treatment advice"),
     ("Symbolic geometry", "24 shapes across 18 scan sections, including shadow triangle, light ratio, light-ratio decay, tesseract, and penteract; mathematical labels, not physical spacetime"),
     ("Schumann reference", "Measured Earth-ionosphere cavity modes near 7.83, 14.3, 20.8, 27.3, and 33.8 Hz; not brainwaves or consciousness"),
     ("Scan notes", "Per-user local notes for temples, portals, manuscripts, books, magic, science, maths, coding, consciousness, and superintelligence; bounded and redacted"),

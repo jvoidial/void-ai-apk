@@ -1200,6 +1200,11 @@ does not prove persistence.
   approaches, 20 reasoning failure modes, 10 historical failures, and 10 AI
   failures. `voidai answers QUERY` compares them. It is not all knowledge on
   Earth; keep the boundary text intact.
+- `voidai.health` is the bounded medical/disability/treatment/science index:
+  20 medical topics, 20 disability topics, 20 treatment modalities, 20 science
+  frontiers, and 12 unknown or contested fields. `voidai encyclopedia QUERY`
+  joins it with the answer atlas, discovery ledger, and local source links.
+  Reference only; never diagnose, prescribe, or claim a cure.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
