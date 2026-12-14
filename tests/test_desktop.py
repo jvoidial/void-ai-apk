@@ -161,8 +161,9 @@ class DesktopTests(unittest.TestCase):
                 self.assertTrue(status["gate_key_set"])
                 self.assertTrue(status["supabase_token_set"])
                 self.assertNotIn("gate-secret", json.dumps(status))
-                mode = stat.S_IMODE(os.stat(path).st_mode)
-                self.assertEqual(mode, 0o600)
+                if os.name != "nt":
+                    mode = stat.S_IMODE(os.stat(path).st_mode)
+                    self.assertEqual(mode, 0o600)
 
     def test_connection_defaults_to_mobile_worker(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -201,6 +202,8 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(data["sdk_version"], "0.7.13")
         self.assertIn("connection", data)
         self.assertIn("tray", data)
+        self.assertEqual(data["symbolic"], "voidai-symbolic")
+        self.assertGreaterEqual(data["symbolic_commands"], 8)
         self.assertEqual(len(data["models"]["bot_modes"]), 11)
 
     def test_desktop_bot_commands(self):
@@ -230,6 +233,8 @@ class DesktopTests(unittest.TestCase):
         self.assertTrue(any("Conversation search" in text for _who, text, _tag in app.messages))
         self.assertTrue(app._handle_bot_command("/quantum bell"))
         self.assertTrue(any("PHB QUANTUM CIRCUIT" in text for _who, text, _tag in app.messages))
+        self.assertTrue(app._handle_bot_command("/symbolic vortex"))
+        self.assertTrue(any("PHB God-Code Vortex" in text for _who, text, _tag in app.messages))
         self.assertTrue(app._handle_bot_command("/mind"))
         self.assertTrue(any("PHB MIND" in text for _who, text, _tag in app.messages))
         app.bot = type("Bot", (), {"export_markdown": lambda self: "# exported\n"})()

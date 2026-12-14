@@ -196,7 +196,8 @@ class BotCLITests(unittest.TestCase):
         self.assertIn("alpha", stored)
         self.assertNotIn("gate-secret-12345", stored)
         self.assertNotIn(self.base_url, stored)
-        self.assertEqual(os.stat(session).st_mode & 0o777, 0o600)
+        if os.name != "nt":
+            self.assertEqual(os.stat(session).st_mode & 0o777, 0o600)
 
     def test_cli_image_generation(self):
         out = self.home / "image.jpg"

@@ -102,7 +102,8 @@ class GitHubAuthTests(unittest.TestCase):
             )
             self.assertEqual(saved, path)
             self.assertEqual(path.read_text(encoding="utf-8").strip(), "test-device-token-1234567890")
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertTrue(github_auth.status(path)["token_set"])
             self.assertFalse(any("test-device-token" in line for line in output))
             self.assertTrue(github_auth.logout(path))

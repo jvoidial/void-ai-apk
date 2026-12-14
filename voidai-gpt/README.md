@@ -222,6 +222,26 @@ The Worker already supports `OWN_MODEL_URL`, `OWN_MODEL_NAME`,
 `OWN_MODEL_KEY`, and `OWN_MODEL_PRIMARY`. It also reads a public endpoint from
 the Supabase `voidai_models` registry.
 
+## Symbolic protocol
+
+The GPT and BOT share `voidai.symbolic`, a bounded command surface over the
+existing vortex, geometry, boundary, and vocabulary modules. Ritual names map
+to deterministic software actions; they do not claim physical, medical, magical,
+or supernatural effects.
+
+```bash
+voidai symbolic describe
+voidai symbolic vortex --seed phone
+voidai symbolic classify "quantum healing"
+```
+
+```text
+/symbolic vortex
+/symbolic classify astrology
+```
+
+See [docs/SYMBOLIC_PROTOCOL.md](../docs/SYMBOLIC_PROTOCOL.md).
+
 ## Relationship to Astra
 
 - `astra/` fine-tunes OpenAI's open-weight `gpt-oss-20b` into the VOIDAI Astra

@@ -47,7 +47,8 @@ class ContinuityTests(unittest.TestCase):
         self.assertEqual(snap["nora"]["name"], "Jacob")
         self.assertEqual(continuity.load("alice")["turns"], 1)
         path = continuity._path("alice")
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        if os.name != "nt":
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
     def test_context_is_gated_and_bounded(self):
         continuity.tick(

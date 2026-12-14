@@ -54,6 +54,17 @@ VOIDAI has five runtime surfaces:
     node --check cloudflare-worker/worker.js
     python3 -m py_compile $(find python-src voidai-backend -name '*.py')
 
+## Symbolic protocol surfaces
+
+- `python-src/voidai/symbolic.py` is the single command surface. The
+  `voidai symbolic` CLI, `/symbolic` in the BOT CLI and desktop client, and
+  `symbolic.describe()` all route through it.
+- `voidai-desktop --check` must report `symbolic` and `symbolic_commands`, so a
+  packaged desktop build verifies the module on every platform.
+- `.github/workflows/symbolic-platform.yml` runs the symbolic and desktop tests,
+  the terminal smoke commands, and `voidai-desktop --check` on Ubuntu, macOS,
+  and Windows with Python 3.12.
+
 ## Conventions
 
 - Keep the Python core dependency-free; `networkx`, `pandas`, `flask`, and the
