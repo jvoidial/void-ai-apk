@@ -13,7 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 brain = ["networkx>=3.0", "pandas>=2.0"]
-pqc = ["cryptography>=51.0"]
+pqc = ["cryptography>=51.0.1"]
 flask = ["flask>=3.0", "flask-cors>=4.0"]
 desktop = [
     "pystray>=0.19.5",
