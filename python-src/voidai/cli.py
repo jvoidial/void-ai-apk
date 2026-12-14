@@ -15,6 +15,7 @@ import sys
 from . import chat, commands, config, phb
 from .llm import LLMClient, LLMError
 from .sdk import VoidAIClient, VoidAIError
+from .stdio import configure_stdio
 
 from . import __version__
 
@@ -327,6 +328,7 @@ def _run_chat(args):
 
 
 def main(argv=None):
+    configure_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in commands.COMMANDS:
         return commands.run(args[0], args[1:])

@@ -31,6 +31,7 @@ from .bot import (
 )
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
+from .stdio import configure_stdio
 
 
 HELP = """VOIDAI BOT commands
@@ -1185,6 +1186,7 @@ def _build_parser():
 
 
 def main(argv=None):
+    configure_stdio()
     parser = _build_parser()
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.list_sessions:

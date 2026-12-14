@@ -16,6 +16,8 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   IPA, and desktop assets.
 - Extends release verification to require the terminal archives and their
   `TERMINAL.md` guide.
+- Forces UTF-8 on terminal stdout/stderr so symbolic glyphs and piped JSON
+  work under Windows PowerShell.
 - Includes the unified symbolic protocol from `71339ef` across CLI, BOT, and
   desktop.
 - Android/iOS move to 1.8.55 (versionCode/CURRENT_PROJECT_VERSION 83). The
