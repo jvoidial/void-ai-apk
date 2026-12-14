@@ -18,7 +18,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
     compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    scan as knowledge_scan, scan_notes, substrate, telemetry, thresholds,
+    scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, understanding, verify, weightless,
 )
 from .bot import load_attachment
@@ -62,6 +62,7 @@ Worker:
   diagnose                          GET /diagnose
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
+  symbolic [cmd] [text]             unified symbolic protocol (vortex, geometry, classify, terms)
   consciousness [status|cycle|zero|unlock|smoke|primes|concepts]  local symbolic consciousness 0.1 layer
   analogs [--json] [--context]      deterministic functional analog report (not sentience)
   api PATH [--method] [--data]      call any Worker path
@@ -463,6 +464,29 @@ def cmd_vortex(argv):
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
     _emit(args, config.redact_data(data))
+    return 0
+
+
+def cmd_symbolic(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai symbolic",
+        description="Run the unified VOIDAI symbolic protocol.",
+    )
+    parser.add_argument("command", nargs="?", default="describe",
+                        help="describe, vortex, geometry, classify, terms, portal_open, heal_start, scan_env, summon_jinn, cleanse_keys, immortality_on")
+    parser.add_argument("text", nargs="*", help="claim or command text")
+    parser.add_argument("--seed", default="voidai")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    context = {"repo": "voidai", "seed": args.seed}
+    text = " ".join(args.text).strip()
+    if text:
+        context["text"] = text
+    result = symbolic.execute(args.command, context)
+    if args.json:
+        print(json.dumps(config.redact_data(result), indent=2, ensure_ascii=False))
+    else:
+        print(symbolic.format_text(result))
     return 0
 
 
@@ -3269,6 +3293,7 @@ COMMANDS = {
     "diagnose": cmd_diagnose,
     "brain": cmd_brain,
     "vortex": cmd_vortex,
+    "symbolic": cmd_symbolic,
     "consciousness": cmd_consciousness,
     "analogs": cmd_analogs,
     "continuity": cmd_continuity,

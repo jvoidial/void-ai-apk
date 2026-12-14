@@ -206,6 +206,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/copy` | Copy the last reply to the clipboard |
 | `/speak on\|off\|TEXT` | Toggle spoken replies or speak text |
 | `/consciousness [status\|cycle TEXT\|focus\|why\|reflect TEXT\|reset]` | Functional symbolic workspace and self-model |
+| `/symbolic [cmd] [text]` | Unified symbolic protocol: vortex, geometry, classify, terms |
 | `/nora [status\|checkin\|name TEXT\|remember TEXT\|win TEXT\|loop TEXT\|clear]` | Local Nora human-touch memory and check-ins |
 | `/stats` | Show session and model statistics |
 | `/reset`, `/new`, `/clear` | Clear the conversation |

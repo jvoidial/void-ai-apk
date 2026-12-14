@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate
+from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -38,6 +38,7 @@ HELP = """VOIDAI BOT commands
   /help, ?                 show this help
   /features                show the synchronized VOIDAI feature list
   /quantum [cmd]           local quantum circuits, BB84, and QAOA Max-Cut
+  /symbolic [cmd] [text]   unified symbolic protocol (vortex, geometry, classify, terms)
   /qkd [BITS] [eve]        BB84 key-exchange simulation
   /mind [status|sync|goal] symbolic five-axis PHB mind state
   /consciousness [status|cycle|focus|why|trace|reflect|reset]
@@ -631,6 +632,10 @@ class BotShell:
 
     def _cmd_quantum(self, rest):
         print(quantum.command(rest, user=self.bot.user_id))
+        return True
+
+    def _cmd_symbolic(self, rest):
+        print(symbolic.command(rest, user=self.bot.user_id))
         return True
 
     def _cmd_qkd(self, rest):
