@@ -109,6 +109,7 @@ BOUNDARIES = (
     "The on-device runtime and model file are not bundled in the APK or IPA. The app checks for a native bridge and falls back to deterministic offline answers.",
     "Full weights need a CUDA host, a reviewed 5k-20k example dataset, and licence review for the chosen base.",
     "No closed-model outputs, scraped weights, or other users' private conversations are used for training.",
+    "Teacher-generated data is allowed only from open-weight teachers with reviewed output terms; every record carries provenance and a weightless label.",
     "Symbolic layers are control, diagnostic, and visualization constructs. They are not sentience, consciousness, feelings, or physical measurement.",
 )
 
@@ -262,6 +263,87 @@ def dataset(
         "ok": True,
         "out_dir": str(out_dir),
         "counts": {split: _count_jsonl(out_dir / ("%s.jsonl" % split)) for split in ("train", "val", "test")},
+        "command": command,
+    }
+
+
+def teacher_dataset(
+    prompts: str | Path,
+    out_dir: str | Path = "training/data/teacher",
+    base_url: str = "",
+    model: str = "",
+    api_key_env: str = "OPENAI_API_KEY",
+    system_prompt_file: str | Path = "astra/system_prompt.txt",
+    prompt_source: str = "owned_prompts",
+    teacher_license: str = "MIT",
+    consent: bool = False,
+    attest_open_weight_teacher: bool = False,
+    attest_output_review: bool = False,
+    max_tokens: int = 2048,
+    temperature: float = 0.7,
+    timeout: int = 120,
+    limit: int = 0,
+    val_ratio: float = 0.1,
+    test_ratio: float = 0.1,
+    seed: int = 7,
+) -> dict:
+    prompts = Path(prompts).expanduser()
+    if not prompts.is_absolute():
+        prompts = ROOT / prompts
+    out_dir = Path(out_dir).expanduser()
+    if not out_dir.is_absolute():
+        out_dir = ROOT / out_dir
+    command = [
+        sys.executable,
+        "training/teacher_dataset.py",
+        str(prompts),
+        "--out-dir",
+        str(out_dir),
+        "--base-url",
+        base_url,
+        "--model",
+        model,
+        "--api-key-env",
+        api_key_env,
+        "--system-prompt-file",
+        str(system_prompt_file),
+        "--prompt-source",
+        prompt_source,
+        "--teacher-license",
+        teacher_license,
+        "--max-tokens",
+        str(max_tokens),
+        "--temperature",
+        str(temperature),
+        "--timeout",
+        str(timeout),
+        "--limit",
+        str(limit),
+        "--val-ratio",
+        str(val_ratio),
+        "--test-ratio",
+        str(test_ratio),
+        "--seed",
+        str(seed),
+    ]
+    for enabled, flag in (
+        (consent, "--consent"),
+        (attest_open_weight_teacher, "--attest-open-weight-teacher"),
+        (attest_output_review, "--attest-output-review"),
+    ):
+        if enabled:
+            command.append(flag)
+    subprocess.run(
+        command, cwd=str(ROOT), check=True, text=True,
+        stdout=subprocess.DEVNULL,
+    )
+    manifest_path = out_dir / "teacher-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    return {
+        "ok": True,
+        "out_dir": str(out_dir),
+        "manifest": str(manifest_path),
+        "counts": manifest["counts"],
         "command": command,
     }
 

@@ -394,6 +394,11 @@ voidai own-model dataset data/conversations.jsonl \
   --out training/data/voidai-own-model \
   --source owned_conversations --license owned --consent \
   --attest-no-closed-model-outputs
+voidai own-model teacher prompts.jsonl \
+  --base-url https://your-teacher.example.com/v1 \
+  --model deepseek-v4.1-flash-1214 \
+  --out-dir training/data/teacher --consent \
+  --attest-open-weight-teacher --attest-output-review
 voidai own-model train --base astra --dry-run
 voidai own-model serve --dry-run
 voidai own-model eval --dry-run

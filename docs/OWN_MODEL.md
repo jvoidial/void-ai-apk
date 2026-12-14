@@ -76,8 +76,39 @@ The model learns voice and behaviour from examples, not from the system prompt.
 6. Use the same system prompt in training and inference, or the persona drifts.
 
 A first dataset can be built from exported conversations with
-`training/build_dataset.py`. The teacher-generation step is separate because it
-needs a model and a review pass.
+`training/build_dataset.py`.
+
+### Teacher data with weightless labels
+
+An open-weight teacher can generate the synthetic examples without changing the
+weightless layer. The teacher is called through an OpenAI-compatible endpoint;
+the script never downloads its weights. Every accepted record carries:
+
+- the teacher model and licence,
+- `closed_model_outputs: false` only after an explicit open-weight attestation,
+- the weightless broadcast/focus/boundary label, and
+- the non-sentience disclosure.
+
+```bash
+voidai own-model teacher prompts.jsonl \
+  --base-url https://your-deepseek-host.example.com/v1 \
+  --model deepseek-v4.1-flash-1214 \
+  --api-key-env OPENAI_API_KEY \
+  --out-dir training/data/teacher \
+  --consent \
+  --attest-open-weight-teacher \
+  --attest-output-review
+```
+
+The input is JSONL with `text` or `messages`. The output is `train.jsonl`,
+`val.jsonl`, `test.jsonl`, and `teacher-manifest.json`. Use the same system
+prompt for training and inference. Review the teacher's model card and output
+terms before training; open weights do not automatically settle output-use
+questions.
+
+The teacher improves the student's voice and coverage. It does not replace the
+weightless replay set, and it is not a claim that the student inherited the
+teacher's weights.
 
 ### Training recipe
 

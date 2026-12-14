@@ -127,7 +127,7 @@ Mind Lab:
   academics QUERY [--limit N] [--json]                      science and academic reference catalog
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
-  own-model status|dataset|train|serve|eval|ondevice|manifest  full GPT basis: QLoRA, vLLM, and on-device
+  own-model status|dataset|teacher|train|serve|eval|ondevice|manifest  full GPT basis: QLoRA, vLLM, and on-device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2467,6 +2467,31 @@ def cmd_own_model(argv):
     dataset_parser.add_argument("--attest-no-closed-model-outputs", action="store_true")
     dataset_parser.add_argument("--json", action="store_true")
 
+    teacher_parser = sub.add_parser(
+        "teacher",
+        help="build SFT data from an open-weight teacher with weightless labels",
+    )
+    teacher_parser.add_argument("prompts", help="JSONL prompts with text or messages")
+    teacher_parser.add_argument("--out-dir", default="training/data/teacher")
+    teacher_parser.add_argument("--base-url", required=True,
+                                help="OpenAI-compatible teacher base URL")
+    teacher_parser.add_argument("--model", required=True, help="teacher model name")
+    teacher_parser.add_argument("--api-key-env", default="OPENAI_API_KEY")
+    teacher_parser.add_argument("--system-prompt-file", default="astra/system_prompt.txt")
+    teacher_parser.add_argument("--prompt-source", default="owned_prompts")
+    teacher_parser.add_argument("--teacher-license", default="MIT")
+    teacher_parser.add_argument("--max-tokens", type=int, default=2048)
+    teacher_parser.add_argument("--temperature", type=float, default=0.7)
+    teacher_parser.add_argument("--timeout", type=int, default=120)
+    teacher_parser.add_argument("--limit", type=int, default=0)
+    teacher_parser.add_argument("--val-ratio", type=float, default=0.1)
+    teacher_parser.add_argument("--test-ratio", type=float, default=0.1)
+    teacher_parser.add_argument("--seed", type=int, default=7)
+    teacher_parser.add_argument("--consent", action="store_true")
+    teacher_parser.add_argument("--attest-open-weight-teacher", action="store_true")
+    teacher_parser.add_argument("--attest-output-review", action="store_true")
+    teacher_parser.add_argument("--json", action="store_true")
+
     train_parser = sub.add_parser("train", help="print or run the QLoRA fine-tune")
     train_parser.add_argument("--base", choices=bases, default="astra")
     train_parser.add_argument("--train", default="astra/data/train.jsonl")
@@ -2539,6 +2564,36 @@ def cmd_own_model(argv):
         print(json.dumps(result, indent=2, sort_keys=True) if args.json else
               "wrote %(train)d train, %(val)d val, %(test)d test to %(out_dir)s" % {
                   **result["counts"], "out_dir": result["out_dir"]
+              })
+        return 0
+
+    if args.command == "teacher":
+        result = ownmodel.teacher_dataset(
+            args.prompts,
+            out_dir=args.out_dir,
+            base_url=args.base_url,
+            model=args.model,
+            api_key_env=args.api_key_env,
+            system_prompt_file=args.system_prompt_file,
+            prompt_source=args.prompt_source,
+            teacher_license=args.teacher_license,
+            consent=args.consent,
+            attest_open_weight_teacher=args.attest_open_weight_teacher,
+            attest_output_review=args.attest_output_review,
+            max_tokens=args.max_tokens,
+            temperature=args.temperature,
+            timeout=args.timeout,
+            limit=args.limit,
+            val_ratio=args.val_ratio,
+            test_ratio=args.test_ratio,
+            seed=args.seed,
+        )
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+              "wrote %(train)d train, %(val)d val, %(test)d test to %(out_dir)s\n"
+              "manifest: %(manifest)s" % {
+                  **result["counts"],
+                  "out_dir": result["out_dir"],
+                  "manifest": result["manifest"],
               })
         return 0
 

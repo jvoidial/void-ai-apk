@@ -1130,6 +1130,12 @@ does not prove persistence.
   `training/build_dataset.py` tags records with a facet and provenance. Strict
   checks require `closed_model_outputs: false`; never train on OpenAI API
   outputs. Docs: `docs/FACETS.md`.
+- `voidai own-model teacher` calls an open-weight teacher through an
+  OpenAI-compatible endpoint and writes SFT splits with provenance plus a
+  weightless broadcast/focus/boundary label. It requires `--consent`,
+  `--attest-open-weight-teacher`, and `--attest-output-review`, and it never
+  downloads teacher weights. Docs: `docs/OWN_MODEL.md` and
+  `docs/REMOTE_MODELS.md`.
 - `voidai compute plan|estimate|corpora|grants` sizes training runs and lists
   provider and corpus options. `scripts/fetch_corpus_sample.py` pulls a bounded
   Hugging Face sample with a provenance manifest. Docs:

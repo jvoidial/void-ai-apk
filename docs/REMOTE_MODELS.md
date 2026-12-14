@@ -77,6 +77,29 @@ npx wrangler deploy
 Keep the key in Worker secrets. Do not put it in the app, a release asset, or a
 public model repository.
 
+## Teacher data for your own model
+
+DeepSeek V4.1 Flash can act as a teacher for a smaller VOIDASI model. The
+student learns the voice and coverage; the weightless layer still supplies the
+boundary and replay labels.
+
+```bash
+voidai own-model teacher prompts.jsonl \
+  --base-url https://your-deepseek-host.example.com/v1 \
+  --model deepseek-v4.1-flash-1214 \
+  --api-key-env OPENAI_API_KEY \
+  --out-dir training/data/teacher \
+  --consent \
+  --attest-open-weight-teacher \
+  --attest-output-review
+```
+
+The output includes `train.jsonl`, `val.jsonl`, `test.jsonl`, and
+`teacher-manifest.json`. Each record records the teacher model, licence,
+open-weight attestation, weightless label, and non-sentience disclosure. The
+script requires all three attestations and never downloads teacher weights.
+Review the model card and output terms before training.
+
 ## What stays unchanged
 
 - `python-src/voidai/weightless.py` remains dependency-free and contains no

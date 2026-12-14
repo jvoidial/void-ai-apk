@@ -27,6 +27,11 @@
   through the existing OpenAI-compatible `--base-url` path or Worker
   `OWN_MODEL_URL`; the weightless symbolic calibration and its replay sets are
   unchanged.
+- Adds `voidai own-model teacher`, which turns owned prompts into SFT data
+  through an open-weight teacher. Each record carries teacher provenance, an
+  open-weight attestation, a weightless broadcast/focus/boundary label, and the
+  non-sentience disclosure. The command requires consent, open-weight, and
+  output-review attestations and never downloads teacher weights.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the
