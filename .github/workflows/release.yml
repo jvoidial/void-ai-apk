@@ -518,7 +518,7 @@ jobs:
           PQC_SIGNING_KEY: ${{ secrets.PQC_SIGNING_KEY }}
         run: |
           version="${RELEASE_TAG#v}"
-          python -m pip install --upgrade "cryptography>=51"
+          python -m pip install --upgrade "cryptography>=51.0.1"
           python -m pip install -e .
           cd release-assets
           umask 077
