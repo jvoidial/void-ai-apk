@@ -327,6 +327,9 @@ def prompt_context(user=None) -> str:
         "no diagnosis, prescription, or cure claim." % (
             counts["pathogens"], counts["cure_stages"],
         ),
+        "Discovery council: mapper, skeptic, experimentalist, historian, ethicist, "
+        "and synthesizer compare local evidence; hypotheses need tests. "
+        "No proof, cure, or diagnosis claim.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

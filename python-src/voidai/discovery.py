@@ -428,6 +428,15 @@ CURE_PIPELINE: tuple[dict[str, Any], ...] = (
     {"stage": "post-market surveillance", "goal": "Track rare harms and real-world effectiveness.", "evidence": "Pharmacovigilance and long-term follow-up.", "boundary": "New safety signals can change practice."},
 )
 
+COUNCIL_ROLES: tuple[dict[str, str], ...] = (
+    {"id": "mapper", "name": "Mapper", "lens": "Connect the question to every relevant domain and local entry.", "instruction": "List the strongest cross-domain links and the gaps between them."},
+    {"id": "skeptic", "name": "Skeptic", "lens": "Look for weak evidence, contradictions, and overreach.", "instruction": "Name what is unproven, what would falsify the claim, and what is mere metaphor."},
+    {"id": "experimentalist", "name": "Experimentalist", "lens": "Turn ideas into tests, trials, or measurements.", "instruction": "Propose the smallest decisive experiment, the controls, and the outcome that would change the answer."},
+    {"id": "historian", "name": "Historian", "lens": "Check what has already been tried and what failed.", "instruction": "Separate historical fact from later legend and identify repeated dead ends."},
+    {"id": "ethicist", "name": "Ethicist", "lens": "Check safety, equity, regulation, and misuse.", "instruction": "Name who could be harmed, what consent or review is needed, and what must not be claimed."},
+    {"id": "synthesizer", "name": "Synthesizer", "lens": "Compare the lenses and rank the candidate answers.", "instruction": "Separate known, inferred, and speculative; rank by evidence and testability; give the next three steps."},
+)
+
 SYMBOLIC_LINKS: tuple[dict[str, Any], ...] = (
     {"term": "Pythagoras", "status": "historical mathematics", "boundary": "The theorem and tuning ratios are mathematical; no hidden mystical code is claimed."},
     {"term": "Da Vinci", "status": "historical notebooks", "boundary": "Notebooks are historical artifacts; no verified consciousness unlock."},
@@ -519,6 +528,217 @@ def context(query, limit=4) -> str:
             if entry.get(key):
                 lines.append("   %s: %s" % (key, entry[key]))
     lines.append("Boundary: " + DISCLOSURE)
+    return "\n".join(lines)
+
+
+def _entry_title(entry: dict[str, Any]) -> str:
+    return (
+        entry.get("question") or entry.get("name") or entry.get("topic")
+        or entry.get("stage") or entry.get("term") or entry.get("formula") or "entry"
+    )
+
+
+def _entry_summary(entry: dict[str, Any]) -> str:
+    return str(
+        entry.get("known") or entry.get("evidence") or entry.get("goal")
+        or entry.get("note") or entry.get("treatment_status")
+        or entry.get("approach") or ""
+    )[:400]
+
+
+def _evidence_block(results, limit=10) -> str:
+    lines = []
+    for index, item in enumerate(results[:limit], 1):
+        entry = item["entry"]
+        status = entry.get("status", "")
+        lines.append("%d. [%s] %s%s" % (
+            index, item["section"], _entry_title(entry),
+            " (%s)" % status if status else "",
+        ))
+        summary = _entry_summary(entry)
+        if summary:
+            lines.append("   %s" % summary)
+        if entry.get("boundary"):
+            lines.append("   boundary: %s" % entry["boundary"])
+    return "\n".join(lines) if lines else "(no local evidence matched)"
+
+
+def council_plan(query, limit=10) -> dict[str, Any]:
+    text = str(query or "").strip()
+    if not text:
+        raise ValueError("query is required")
+    size = max(1, min(20, int(limit)))
+    result = search(text, limit=size)
+    evidence = result["results"]
+    candidates = []
+    seen = set()
+    for item in evidence:
+        entry = item["entry"]
+        direction = (
+            entry.get("approach") or entry.get("goal")
+            or entry.get("treatment_status") or entry.get("known")
+            or entry.get("evidence") or entry.get("note")
+        )
+        if not direction:
+            continue
+        key = (item["section"], str(direction))
+        if key in seen:
+            continue
+        seen.add(key)
+        status = entry.get("status", "")
+        risk = "medical" if item["section"] in ("pathogen", "cure pipeline") else (
+            "speculative" if status == "speculative" else "standard"
+        )
+        lowered = str(direction).lower()
+        candidates.append({
+            "source": _entry_title(entry),
+            "section": item["section"],
+            "status": status,
+            "direction": str(direction),
+            "testability": "high" if any(
+                word in lowered
+                for word in ("trial", "experiment", "assay", "search", "test", "measure", "screen", "model")
+            ) else "medium",
+            "risk": risk,
+            "boundary": entry.get("boundary", ""),
+        })
+    evidence_text = _evidence_block(evidence, limit=size)
+    roles = []
+    for role in COUNCIL_ROLES:
+        prompt = (
+            "Question: %s\n\nLocal evidence:\n%s\n\n"
+            "You are the %s lens. %s\n"
+            "Return: (1) three candidate answers, (2) evidence for and against each, "
+            "(3) one decisive test, (4) one falsifier, and (5) what must not be claimed. "
+            "Label every statement as known, inferred, or speculative. "
+            "Do not claim a cure, diagnosis, proof, or solved open problem."
+        ) % (text, evidence_text, role["name"], role["instruction"])
+        roles.append({
+            "id": role["id"],
+            "name": role["name"],
+            "lens": role["lens"],
+            "prompt": prompt,
+        })
+    synthesis_prompt = (
+        "Question: %s\n\nCompare the six lens outputs. Separate known, inferred, and speculative. "
+        "Rank the candidate answers by evidence, testability, and risk. "
+        "Give the next three decisive steps and the strongest falsifier. "
+        "Do not present a hypothesis as a proven answer, cure, or diagnosis.\n\n"
+        "Local evidence:\n%s"
+    ) % (text, evidence_text)
+    return {
+        "ok": True,
+        "version": VERSION,
+        "query": text,
+        "evidence_count": len(evidence),
+        "evidence": [
+            {
+                "section": item["section"],
+                "title": _entry_title(item["entry"]),
+                "status": item["entry"].get("status", ""),
+                "summary": _entry_summary(item["entry"]),
+                "boundary": item["entry"].get("boundary", ""),
+            }
+            for item in evidence
+        ],
+        "candidates": candidates[:10],
+        "roles": roles,
+        "synthesis_prompt": synthesis_prompt,
+        "next_tests": [
+            item["direction"] for item in candidates
+            if item["testability"] == "high"
+        ][:6],
+        "falsifiers": [
+            item["boundary"] for item in candidates if item["boundary"]
+        ][:6],
+        "live": False,
+        "boundary": (
+            "Council outputs are hypotheses and research plans, not proof, a cure, "
+            "a diagnosis, or a solved open problem. Only controlled evidence and "
+            "independent replication can validate an answer."
+        ),
+        "disclosure": DISCLOSURE,
+    }
+
+
+def council(query, client=None, models=None, max_tokens=1200) -> dict[str, Any]:
+    plan = council_plan(query)
+    if client is None:
+        return plan
+    if not client.configured():
+        plan["error"] = "No model endpoint configured. Set an API key or point at a local model server."
+        return plan
+    from .llm import _content_text
+
+    model_list = [str(item).strip() for item in (models or []) if str(item).strip()]
+    outputs = []
+    for index, role in enumerate(plan["roles"]):
+        model = model_list[index % len(model_list)] if model_list else None
+        response = client.chat(
+            [
+                {"role": "system", "content": "You are a bounded discovery-council lens. Separate fact, inference, and speculation."},
+                {"role": "user", "content": role["prompt"]},
+            ],
+            model=model,
+            max_tokens=max_tokens,
+            temperature=0.4,
+        )
+        outputs.append({
+            "role": role["id"],
+            "model": model or "default",
+            "content": _content_text(response)[:6000],
+        })
+    synthesis = client.chat(
+        [
+            {"role": "system", "content": "You are the synthesizer. Rank hypotheses and name tests and falsifiers. Never claim proof or a cure."},
+            {"role": "user", "content": plan["synthesis_prompt"] + "\n\nRole outputs:\n" + "\n\n".join(
+                "[%s]\n%s" % (item["role"], item["content"]) for item in outputs
+            )},
+        ],
+        model=model_list[0] if model_list else None,
+        max_tokens=max_tokens,
+        temperature=0.3,
+    )
+    plan["live"] = True
+    plan["models"] = model_list or ["default"]
+    plan["role_outputs"] = outputs
+    plan["synthesis"] = _content_text(synthesis)[:8000]
+    return plan
+
+
+def council_text(data: dict[str, Any]) -> str:
+    lines = [
+        "VOIDAI DISCOVERY COUNCIL",
+        "- query: %s" % data["query"],
+        "- evidence entries: %d" % data["evidence_count"],
+        "- candidates: %d" % len(data["candidates"]),
+        "- live: %s" % data["live"],
+    ]
+    for index, item in enumerate(data["candidates"], 1):
+        lines.append("%d. [%s] %s" % (index, item["section"], item["source"]))
+        lines.append("   direction: %s" % item["direction"])
+        lines.append("   status: %s | testability: %s | risk: %s" % (
+            item["status"] or "unlabelled", item["testability"], item["risk"],
+        ))
+        if item["boundary"]:
+            lines.append("   boundary: %s" % item["boundary"])
+    lines.append("")
+    lines.append("Council lenses: " + ", ".join(role["name"] for role in data["roles"]))
+    if data.get("role_outputs"):
+        for item in data["role_outputs"]:
+            lines.append("")
+            lines.append("[%s via %s]" % (item["role"], item["model"]))
+            lines.append(item["content"])
+    if data.get("synthesis"):
+        lines.append("")
+        lines.append("[synthesis]")
+        lines.append(data["synthesis"])
+    if data.get("error"):
+        lines.append("")
+        lines.append("error: %s" % data["error"])
+    lines.append("")
+    lines.append(data["boundary"])
+    lines.append(data["disclosure"])
     return "\n".join(lines)
 
 

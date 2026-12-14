@@ -22,6 +22,7 @@ from . import (
     theory, understanding, verify, weightless,
 )
 from .bot import load_attachment
+from .llm import LLMClient
 from .models import IMAGE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
@@ -105,6 +106,7 @@ Mind Lab:
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
   coherence [--prompt|--audit] [--json]                     bounded atlas shared by every mode and the PHB persona
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
+  discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
   scan notes [list|add|remove|audit] ...                   add local place/topic notes over time
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
@@ -3155,11 +3157,36 @@ def cmd_discovery(argv):
         prog="voidai discovery",
         description="Bounded open questions, energy forms, fusion reactions, space life, quantum control, molecules, and symbolic links.",
     )
-    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, or a topic")
+    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, council QUERY, or a topic")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--live", action="store_true", help="run the council against the configured model endpoint")
+    parser.add_argument("--models", default="", help="comma-separated model names for council roles")
     args = parser.parse_args(argv)
     query = " ".join(args.query).strip()
     lowered = query.lower()
+    if lowered == "council" or lowered.startswith("council "):
+        topic = query[len("council"):].strip()
+        if not topic:
+            print("usage: voidai discovery council QUERY [--live] [--models M1,M2] [--json]")
+            return 2
+        if args.live:
+            client = LLMClient()
+            if not client.configured():
+                print("No model endpoint configured. Set an API key or point --base-url at a local model server.")
+                return 2
+            models = [item.strip() for item in args.models.split(",") if item.strip()]
+            try:
+                data = discovery.council(topic, client=client, models=models)
+            except Exception as exc:
+                print("council failed: %s" % config.redact(str(exc)))
+                return 1
+        else:
+            data = discovery.council_plan(topic)
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print(discovery.council_text(data))
+        return 0
     if lowered in ("", "scan", "all", "summary"):
         print(json.dumps(discovery.scan(), indent=2, sort_keys=True) if args.json else discovery.text())
         return 0

@@ -1191,6 +1191,11 @@ does not prove persistence.
   exposes it on the CLI. It must never claim a cure, diagnosis, or solved open
   problem. `voidai.coherence` includes discovery matches in `connections()` and
   in the atlas prompt shared by every mode.
+- `voidai.discovery.council_plan(query)` builds six lenses (mapper, skeptic,
+  experimentalist, historian, ethicist, synthesizer) and candidate research
+  directions from local evidence. `voidai discovery council QUERY --live`
+  optionally runs those lenses through `LLMClient`; `--models M1,M2` spreads
+  roles across model names. Council output is hypotheses and tests, never proof.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.

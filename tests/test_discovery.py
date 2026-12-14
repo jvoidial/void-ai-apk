@@ -106,6 +106,29 @@ class DiscoveryLedgerTests(unittest.TestCase):
         cure = discovery.context("cure")
         self.assertIn("not a cure", cure)
 
+    def test_council_plan_is_bounded(self):
+        plan = discovery.council_plan("HIV")
+        self.assertFalse(plan["live"])
+        self.assertGreaterEqual(len(plan["roles"]), 6)
+        self.assertTrue(plan["candidates"])
+        self.assertIn("not proof", plan["boundary"])
+        text = discovery.council_text(plan)
+        self.assertIn("VOIDAI DISCOVERY COUNCIL", text)
+        self.assertIn("Council lenses", text)
+        fusion = discovery.council_plan("fusion")
+        directions = " ".join(item["direction"] for item in fusion["candidates"]).lower()
+        self.assertIn("tokamak", directions)
+
+    def test_council_cli(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = commands.cmd_discovery(["council", "HIV", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(buffer.getvalue())
+        self.assertFalse(payload["live"])
+        self.assertGreaterEqual(len(payload["roles"]), 6)
+        self.assertTrue(payload["candidates"])
+
     def test_coherence_connections_include_the_ledger(self):
         links = coherence.connections("HIV")
         self.assertTrue(links["discovery"])
@@ -133,6 +156,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
         self.assertIn("Open problems stay open", prompt)
         self.assertIn("Biomedical ledger", prompt)
         self.assertIn("no diagnosis", prompt)
+        self.assertIn("Discovery council", prompt)
         for mode in phb.MODES:
             self.assertIn("Discovery ledger", phb.system_prompt(mode), mode)
 
@@ -159,6 +183,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
             self.assertIn("17.6 MeV", source, path)
             self.assertIn("Biomedical ledger", source, path)
             self.assertIn("no diagnosis", source, path)
+            self.assertIn("Discovery council", source, path)
 
 
 if __name__ == "__main__":
