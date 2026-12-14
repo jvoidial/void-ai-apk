@@ -114,11 +114,63 @@ class ReleaseAlignmentTests(unittest.TestCase):
             workflow,
         )
 
+    def test_release_workflow_builds_terminal_assets(self):
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("\n  terminal:\n", workflow)
+        self.assertIn("scripts/build_terminal.py --archive", workflow)
+        self.assertIn("release-terminal-${{ matrix.name }}", workflow)
+        self.assertIn("terminal/dist/*.tar.gz", workflow)
+        self.assertIn("terminal/dist/*.zip", workflow)
+        self.assertIn("desktop, terminal, models", workflow)
+
+    def test_terminal_workflow_builds_and_smoke_tests(self):
+        workflow = read(".github/workflows/terminal.yml")
+        self.assertIn("scripts/build_terminal.py --archive", workflow)
+        self.assertIn("voidai --version", workflow)
+        self.assertIn("voidai symbolic describe", workflow)
+        self.assertIn("voidai-bot --version", workflow)
+        self.assertIn("windows-latest", workflow)
+        self.assertIn("macos-15-intel", workflow)
+
+    def test_release_verifier_requires_terminal_archives(self):
+        verifier = release_verifier()
+        assets = verifier.expected_assets("1.8.55", "0.7.13")
+        for name in (
+            "VOIDAI-Terminal-linux-x86_64.tar.gz",
+            "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
+            "VOIDAI-Terminal-macos-x86_64.tar.gz",
+            "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
+            "VOIDAI-Terminal-windows-x86_64.zip",
+            "VOIDAI-BOT-Terminal-windows-x86_64.zip",
+        ):
+            self.assertIn(name, assets)
+        previous = verifier.expected_assets("1.8.54", "0.7.13")
+        self.assertNotIn("VOIDAI-Terminal-linux-x86_64.tar.gz", previous)
+        self.assertTrue(hasattr(verifier, "verify_terminal_tar"))
+        self.assertTrue(hasattr(verifier, "verify_terminal_zip"))
+
+    def test_terminal_build_script_names_and_docs(self):
+        script = read("scripts/build_terminal.py")
+        self.assertIn("VOIDAI-Terminal", script)
+        self.assertIn("VOIDAI-BOT-Terminal", script)
+        self.assertIn("TERMINAL.md", script)
+        self.assertIn("PyInstaller", script)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "terminal", "README.md")))
+
+    def test_readme_lists_terminal_downloads(self):
+        readme = read("README.md")
+        self.assertIn("VOIDAI in a terminal", readme)
+        self.assertIn("VOIDAI BOT in a terminal", readme)
+        self.assertIn("Terminal archives", readme)
+
     def test_release_notes_come_from_the_changelog(self):
         notes = release_notes().extract("1.8.53")
         self.assertIn("production basis is a QLoRA", notes)
         self.assertIn("versionCode/CURRENT_PROJECT_VERSION 81", notes)
         self.assertNotIn("v1.8.52", notes)
+        current = release_notes().extract("1.8.55")
+        self.assertIn("terminal archives", current)
+        self.assertIn("versionCode/CURRENT_PROJECT_VERSION 83", current)
         self.assertEqual(release_notes().extract("9.9.9"), "")
         workflow = read(".github/workflows/release.yml")
         self.assertIn("scripts/release_notes.py", workflow)

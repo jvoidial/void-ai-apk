@@ -130,11 +130,11 @@ terms do not add restrictions to rights granted by `GPL-2.0-or-later`,
 
 ## 10. Open-source software
 
-The VOIDAI source is licensed under `GPL-2.0-or-later`. The combined Android and
-desktop binaries are distributed under `GPL-3.0-or-later` because they include
-Apache-2.0 and LGPL components. These terms do not limit rights you have under
-the GPL or another applicable open-source licence. See `LICENSING.md` and
-`THIRD_PARTY_NOTICES.md`.
+The VOIDAI source is licensed under `GPL-2.0-or-later`. The combined Android,
+desktop, and terminal binaries are distributed under `GPL-3.0-or-later` because
+they include Apache-2.0 and LGPL components. These terms do not limit rights you
+have under the GPL or another applicable open-source licence. See `LICENSING.md`
+and `THIRD_PARTY_NOTICES.md`.
 
 ## 11. Fees and limits
 

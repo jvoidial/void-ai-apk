@@ -14,7 +14,7 @@ Keep these layers separate:
 | Layer | Licence or contract |
 |---|---|
 | Source code in this repository | `GPL-2.0-or-later` |
-| Combined Android and desktop binaries | `GPL-3.0-or-later`, using the "or later" option |
+| Combined Android, desktop, and terminal binaries | `GPL-3.0-or-later`, using the "or later" option |
 | Astra weights derived from `openai/gpt-oss-20b` | Apache-2.0 with the base model notices |
 | Hosted service | [docs/TERMS.md](docs/TERMS.md) and [docs/PRIVACY.md](docs/PRIVACY.md) |
 | Name and logo | [TRADEMARK.md](TRADEMARK.md) |

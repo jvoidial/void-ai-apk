@@ -13,9 +13,9 @@ Last reviewed: 2026-12-06.
 - VOIDAI is a general-purpose assistant. It is not a medical device, law
   practice, financial adviser, or emergency service.
 - The app does not sell personal data and does not include an advertising SDK.
-- The source is `GPL-2.0-or-later`. The combined Android and desktop binaries
-  are distributed under `GPL-3.0-or-later` because they include Apache-2.0 and
-  LGPL components.
+- The source is `GPL-2.0-or-later`. The combined Android, desktop, and terminal
+  binaries are distributed under `GPL-3.0-or-later` because they include
+  Apache-2.0 and LGPL components.
 - Public app distribution is by GitHub release and sideload. GPL terms conflict
   with Apple App Store distribution, so an App Store build needs separate legal
   review or a separate commercial license.
@@ -68,7 +68,7 @@ Last reviewed: 2026-12-06.
 
 - App source: `GPL-2.0-or-later`; see `LICENSE`, `LICENSE-GPL-3.0.txt`, and
   `LICENSING.md`.
-- Android and desktop binaries: `GPL-3.0-or-later` because of Apache-2.0 and
+- Android, desktop, and terminal binaries: `GPL-3.0-or-later` because of Apache-2.0 and
   LGPL components.
 - Third-party notices: `THIRD_PARTY_NOTICES.md`.
 - Astra base: `openai/gpt-oss-20b`, Apache 2.0. Keep the licence and NOTICE files
@@ -217,7 +217,7 @@ python3 -m pytest -q
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/legal_acceptances.sql
 python3 scripts/check_secrets.py
 python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md
-python3 scripts/verify_release_packages.py --version 1.8.54 --sdk-version 0.7.13 release-assets
+python3 scripts/verify_release_packages.py --version 1.8.55 --sdk-version 0.7.13 release-assets
 python3 scripts/verify_pq_release.py \
   --manifest release-assets/release-manifest.json \
   --signature release-assets/release-manifest.json.mldsa65.sig \

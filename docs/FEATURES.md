@@ -49,7 +49,7 @@ with BOT mode enabled.
 | Capability audit | Yes | Yes | `voidai asi`, SDK `client.asi`; not an ASI claim |
 | Symbolic awakening | Yes | Yes | `voidai awaken`, SDK `client.awakening`; not sentience |
 | Synchronized feature list | Yes | Yes | `/features` in app, desktop, CLI |
-| Separate install | Yes | Yes | APK, unsigned IPA, desktop archives |
+| Separate install | Yes | Yes | APK, unsigned IPA, desktop and terminal archives |
 
 ## Quantum Lab
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Verify that a VOIDAI release contains separate, functional app packages.
 
-Checks the expected VOIDAI and VOIDAI BOT APK, IPA, and desktop archives,
-their SHA-256 sidecars, package identifiers, shared UI markers, and Python
-package metadata. Values are never printed for secrets; this script only
+Checks the expected VOIDAI and VOIDAI BOT APK, IPA, desktop, and terminal
+archives, their SHA-256 sidecars, package identifiers, shared UI markers, and
+Python package metadata. Values are never printed for secrets; this script only
 reports asset names and structural failures.
 """
 
@@ -78,21 +78,26 @@ RESONANCE_RELEASE = (1, 8, 46)
 SCAN_RELEASE = (1, 8, 48)
 NOTES_RELEASE = (1, 8, 49)
 TRADING_RELEASE = (1, 8, 51)
+TERMINAL_RELEASE = (1, 8, 55)
+
+
+def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
+    try:
+        parsed = tuple(int(part) for part in str(version).split(".")[:3])
+    except ValueError:
+        return False
+    return bool(parsed) and parsed >= release
 
 
 def ui_markers(version: str) -> tuple[bytes, ...]:
     """Return the UI markers that shipped in the requested release."""
-    try:
-        parsed = tuple(int(part) for part in str(version).split(".")[:3])
-    except ValueError:
-        parsed = ()
-    if parsed and parsed >= TRADING_RELEASE:
+    if _version_at_least(version, TRADING_RELEASE):
         return UI_MARKERS
-    if parsed and parsed >= NOTES_RELEASE:
+    if _version_at_least(version, NOTES_RELEASE):
         return BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS + NOTES_UI_MARKERS
-    if parsed and parsed >= SCAN_RELEASE:
+    if _version_at_least(version, SCAN_RELEASE):
         return BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS
-    if parsed and parsed >= RESONANCE_RELEASE:
+    if _version_at_least(version, RESONANCE_RELEASE):
         return BASE_UI_MARKERS + RESONANCE_UI_MARKERS
     return BASE_UI_MARKERS
 
@@ -112,7 +117,7 @@ class Check:
 
 
 def expected_assets(version: str, sdk_version: str) -> list[str]:
-    return [
+    assets = [
         "VOID-AI-Odyssey-%s-release.apk" % version,
         "VOID-AI-BOT-%s-release.apk" % version,
         "VOID-AI-Odyssey-%s-unsigned.ipa" % version,
@@ -123,6 +128,17 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
         "VOIDAI-Desktop-windows-x86_64.zip",
         "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+    ]
+    if _version_at_least(version, TERMINAL_RELEASE):
+        assets.extend([
+            "VOIDAI-Terminal-linux-x86_64.tar.gz",
+            "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
+            "VOIDAI-Terminal-macos-x86_64.tar.gz",
+            "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
+            "VOIDAI-Terminal-windows-x86_64.zip",
+            "VOIDAI-BOT-Terminal-windows-x86_64.zip",
+        ])
+    assets.extend([
         "VOID-AI-Odyssey-%s-source.zip" % version,
         "voidai-%s-py3-none-any.whl" % sdk_version,
         "voidai-%s.tar.gz" % sdk_version,
@@ -131,7 +147,8 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "voidai-astra-tiny-demo.pt",
         "voidai-astra-tiny-demo-tokenizer.json",
         "voidai-models-demo.json",
-    ]
+    ])
+    return assets
 
 
 def verify_sidecar(path: Path, check: Check) -> None:
@@ -259,6 +276,34 @@ def verify_desktop_macos(path: Path, bundle_name: str, bundle_id: str, check: Ch
     check.ok(plist.get("CFBundleDisplayName") == expected_name,
              "%s: CFBundleDisplayName is %r, expected %r" % (
                  path.name, plist.get("CFBundleDisplayName"), expected_name))
+
+
+def verify_terminal_tar(path: Path, executable: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with tarfile.open(path, "r:gz") as archive:
+            names = set(archive.getnames())
+    except tarfile.TarError as exc:
+        check.fail("%s: invalid tar (%s)" % (path.name, exc))
+        return
+    check.ok(executable in names, "%s: missing %s" % (path.name, executable))
+    check.ok("TERMINAL.md" in names, "%s: missing TERMINAL.md" % path.name)
+
+
+def verify_terminal_zip(path: Path, executable: str, check: Check) -> None:
+    if not path.is_file():
+        check.fail("%s: missing" % path.name)
+        return
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile as exc:
+        check.fail("%s: invalid zip (%s)" % (path.name, exc))
+        return
+    check.ok(executable in names, "%s: missing %s" % (path.name, executable))
+    check.ok("TERMINAL.md" in names, "%s: missing TERMINAL.md" % path.name)
 
 
 def verify_wheel(path: Path, sdk_version: str, check: Check) -> None:
@@ -404,6 +449,19 @@ def main() -> int:
                          "VOIDAI-Desktop", "com.voidai.desktop", check)
     verify_desktop_macos(root / "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
                          "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
+    if _version_at_least(args.version, TERMINAL_RELEASE):
+        verify_terminal_tar(root / "VOIDAI-Terminal-linux-x86_64.tar.gz",
+                            "voidai", check)
+        verify_terminal_tar(root / "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
+                            "voidai-bot", check)
+        verify_terminal_tar(root / "VOIDAI-Terminal-macos-x86_64.tar.gz",
+                            "voidai", check)
+        verify_terminal_tar(root / "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
+                            "voidai-bot", check)
+        verify_terminal_zip(root / "VOIDAI-Terminal-windows-x86_64.zip",
+                            "voidai.exe", check)
+        verify_terminal_zip(root / "VOIDAI-BOT-Terminal-windows-x86_64.zip",
+                            "voidai-bot.exe", check)
     verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
                  args.sdk_version, check)
     verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), args.sdk_version, check)
