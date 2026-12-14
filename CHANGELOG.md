@@ -22,6 +22,11 @@
 - Worker user routes now accept a verified Supabase GitHub OAuth session as a
   bearer token. This fixes signed-in mobile and desktop clients that do not
   send the Worker gate key. Admin routes stay gate-key only.
+- Adds a remote model catalog entry for DeepSeek-V4.1-Flash-1214: 763B
+  FP8/I8 MoE, 1M-token context, MIT licence, remote-only. It can be used
+  through the existing OpenAI-compatible `--base-url` path or Worker
+  `OWN_MODEL_URL`; the weightless symbolic calibration and its replay sets are
+  unchanged.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the

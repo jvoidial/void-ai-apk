@@ -15,6 +15,14 @@ EXAMPLES = ROOT / "training" / "weightless" / "examples.jsonl"
 SEQUENCE = ROOT / "training" / "weightless" / "sequence.jsonl"
 
 
+class WeightlessBoundaryTests(unittest.TestCase):
+    def test_weightless_has_no_neural_runtime_imports(self):
+        source = (ROOT / "python-src" / "voidai" / "weightless.py").read_text(encoding="utf-8")
+        for name in ("torch", "transformers", "tensorflow", "jax"):
+            self.assertNotIn("import " + name, source)
+            self.assertNotIn("from " + name, source)
+
+
 class WeightlessDatasetTests(unittest.TestCase):
     def test_sample_dataset_is_valid(self):
         report = weightless.validate_dataset(EXAMPLES)

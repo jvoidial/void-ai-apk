@@ -23,7 +23,7 @@ from . import (
 )
 from .bot import load_attachment
 from .llm import LLMClient
-from .models import IMAGE_MODELS, catalog as model_catalog
+from .models import IMAGE_MODELS, REMOTE_MODELS, catalog as model_catalog
 from .sdk import VoidAIClient, VoidAIError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -230,6 +230,8 @@ def cmd_models(argv):
         "FALLBACKS: " + ", ".join(data["routing"]["fallbacks"]),
         "CONSENSUS: " + ", ".join(data["routing"]["consensus"]),
         "ASTRA: " + ", ".join(data["astra"]["models"]) + " (" + data["astra"]["full_weights"] + ")",
+        "REMOTE: " + ", ".join(REMOTE_MODELS) +
+        " (optional; remote-only; weightless calibration unchanged)",
         "PREMIUM: " + ", ".join(data["premium"]["models"]) +
         " (opt-in API access; no weights)",
         "VISION: Groq -> OpenRouter -> Gemini -> Workers AI",

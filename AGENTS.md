@@ -1033,6 +1033,10 @@ does not prove persistence.
   calibrated threshold only through an explicit code change and a regression
   test.
 - Keep the disclosure text in every weightless report and plan.
+- Remote answer engines are separate. `models.REMOTE_MODELS` lists optional
+  remote-only models such as DeepSeek V4.1 Flash 1214. They must not add
+  `torch` or `transformers` imports to `weightless.py`; the weightless test
+  enforces that boundary. See `docs/REMOTE_MODELS.md`.
 
 ## Symbolic archetypes
 

@@ -34,6 +34,29 @@ WORKERS_AI_CHAT_MODELS = (
 )
 ASTRA_MODELS = ("voidai-astra", "voidai-gpt")
 
+# Optional external answer engines. These are never bundled with the app and
+# never become part of the weightless symbolic calibration.
+REMOTE_MODELS = {
+    "deepseek-v4.1-flash-1214": {
+        "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "name": "DeepSeek V4.1 Flash 1214",
+        "parameters": "763B (763,205,315,794; FP8/I8 MoE)",
+        "context_tokens": 1048576,
+        "license": "MIT",
+        "pipeline": "image-text-to-text",
+        "serving": (
+            "DeepSeek reference inference with 8-way model parallel, or an "
+            "OpenAI-compatible host that supports the deepseek_v41 architecture"
+        ),
+        "remote_only": True,
+        "weightless": "unchanged; this is an optional answer engine, not symbolic calibration",
+        "note": (
+            "Use --base-url/OPENAI_BASE_URL and --model/VOIDAI_MODEL. "
+            "Do not download 763B weights into the app, desktop client, or Worker."
+        ),
+    },
+}
+
 
 def catalog():
     return {
@@ -59,5 +82,6 @@ def catalog():
             "worker": "voidai-gpt",
             "full_weights": "Hugging Face Inference Endpoint or vLLM",
         },
+        "remote_models": {name: dict(info) for name, info in REMOTE_MODELS.items()},
         "premium": premium.describe(),
     }

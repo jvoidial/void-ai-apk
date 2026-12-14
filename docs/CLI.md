@@ -157,7 +157,10 @@ voidai models --json
 ```
 
 It lists all chat/bot modes, the `flux`, `turbo`, and `kontext` image models,
-and the Worker routing/fallback/vision model names. It never prints keys.
+the Worker routing/fallback/vision model names, and optional remote-only answer
+engines. It never prints keys. See [REMOTE_MODELS.md](REMOTE_MODELS.md) for the
+DeepSeek V4.1 Flash 1214 entry and the existing OpenAI-compatible connection
+path. Remote models do not change the weightless symbolic layer.
 
 ## Worker resources
 

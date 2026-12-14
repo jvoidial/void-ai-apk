@@ -17,6 +17,7 @@ from voidai.models import (
     CONSENSUS_MODELS,
     DEFAULT_CHAT_MODEL,
     IMAGE_MODELS,
+    REMOTE_MODELS,
     VISION_GEMINI_MODELS,
     VISION_GROQ_MODELS,
     VISION_OPENROUTER_MODELS,
@@ -52,6 +53,23 @@ class ModelCatalogTests(unittest.TestCase):
         self.assertEqual(data["bot_modes"], list(phb.MODES))
         self.assertEqual(data["image_models"], list(IMAGE_MODELS))
         self.assertEqual(data["routing"]["primary"], DEFAULT_CHAT_MODEL)
+        self.assertEqual(data["remote_models"], REMOTE_MODELS)
+
+    def test_remote_models_are_remote_only(self):
+        entry = REMOTE_MODELS["deepseek-v4.1-flash-1214"]
+        self.assertEqual(entry["id"], "deepseek-ai/DeepSeek-V4.1-Flash-1214")
+        self.assertEqual(entry["license"], "MIT")
+        self.assertTrue(entry["remote_only"])
+        self.assertIn("unchanged", entry["weightless"])
+        self.assertGreater(entry["context_tokens"], 1000000)
+
+    def test_cli_models_lists_remote_models(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            code = main(["models"])
+        self.assertEqual(code, 0)
+        self.assertIn("REMOTE:", output.getvalue())
+        self.assertIn("deepseek-v4.1-flash-1214", output.getvalue())
 
     def test_bot_accepts_every_mode(self):
         bot = VoidBot(client=None, mode="fast")
