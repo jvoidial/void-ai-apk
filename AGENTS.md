@@ -1141,6 +1141,9 @@ does not prove persistence.
   by default, merged Transformers checkpoint, model card, and hashed manifest.
   It is a dry run unless `--run` is passed and requires CUDA plus the training
   extras. It does not publish automatically. Docs: `docs/OWN_MODEL.md`.
+- `docs/PRODUCTION_BUILD_PATHS.md` lists the hosted-API, single-GPU, GPU-cluster,
+  mixture, and local-CLI paths with observed prices and commands. A production
+  model is not an AGI claim; keep the non-sentience boundary.
 - `voidai-gpt/transformers_model.py` wraps the from-scratch decoder as
   `VoidAIConfig`/`VoidAIForCausalLM`; `scripts/export_hf_model.py` exports a
   checkpoint with a standard byte tokenizer and verifies save/load logits.

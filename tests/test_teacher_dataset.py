@@ -103,6 +103,12 @@ class TeacherDatasetTests(unittest.TestCase):
                 FakeTeacherHandler.last_request["authorization"], "Bearer test-key"
             )
 
+    def test_openrouter_v1_base_url_is_not_doubled(self):
+        self.assertEqual(
+            TEACHER.chat_url("https://openrouter.ai/api/v1"),
+            "https://openrouter.ai/api/v1/chat/completions",
+        )
+
     def test_attestations_are_required(self):
         with tempfile.TemporaryDirectory() as tmp:
             prompts = self._prompts(tmp, [{"text": "hello"}])

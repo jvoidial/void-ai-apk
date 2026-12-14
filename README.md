@@ -523,12 +523,14 @@ Worker is deployed from `main`.
 
 ### Own model
 
-The production own-model basis is a QLoRA fine-tune of an Apache-2.0 base such
-as OpenAI's `gpt-oss-20b`, served with vLLM. Use `voidai own-model` to check the
-dataset, dependencies, and CUDA; build train/val/test splits; print or run the
-QLoRA recipe; serve the merged checkpoint; evaluate it; and verify an on-device
-model file. The `astra/` package adds the Ollama Modelfile, QLoRA recipe, vLLM
-serving command, and evaluation suite. See [astra/README.md](astra/README.md).
+The production own-model basis is a QLoRA fine-tune of a permissive base such
+as OpenAI's `gpt-oss-20b` (Apache-2.0) or `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B`
+(MIT), served with vLLM. Use `voidai own-model` to check the dataset,
+dependencies, and CUDA; build train/val/test splits; print or run the QLoRA
+recipe; serve the merged checkpoint; evaluate it; and verify an on-device model
+file. The `astra/` package adds the Ollama Modelfile, QLoRA recipe, vLLM serving
+command, and evaluation suite. See [astra/README.md](astra/README.md) and
+[docs/PRODUCTION_BUILD_PATHS.md](docs/PRODUCTION_BUILD_PATHS.md).
 
 `voidai-gpt/` is a from-scratch decoder-only transformer with RoPE, RMSNorm,
 SwiGLU, a byte/GPT-2 tokenizer, data preparation, training, evaluation,

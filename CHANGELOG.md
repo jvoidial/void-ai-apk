@@ -36,6 +36,9 @@
   `scripts/build_voidasi_full.py` to run the full pipeline: DeepSeek teacher
   data, QLoRA student, merged Transformers checkpoint, model card, and hashed
   manifest. The script is a dry run unless `--run` is passed.
+- Adds `docs/PRODUCTION_BUILD_PATHS.md` with current hosted-API, single-GPU,
+  GPU-cluster, mixture, and local-CLI paths, observed prices, and the boundary
+  that a production model is not an AGI claim.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the

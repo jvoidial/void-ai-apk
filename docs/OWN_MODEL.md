@@ -11,6 +11,9 @@ verify an on-device model file. Full weights still require a CUDA host and a
 reviewed dataset. The command does not download weights or claim quality from a
 dry run.
 
+For current GPU, cluster, hosted-API, and local-CLI options with prices and
+commands, see [PRODUCTION_BUILD_PATHS.md](PRODUCTION_BUILD_PATHS.md).
+
 ```bash
 voidai own-model status
 voidai own-model dataset conversations.json --consent --attest-no-closed-model-outputs
