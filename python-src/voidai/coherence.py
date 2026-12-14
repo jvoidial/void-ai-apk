@@ -340,6 +340,8 @@ def prompt_context(user=None) -> str:
         "chemistry, and bacteria connect as candidate questions, not discoveries.",
         "Open-question ledger: unanswered and contested questions are ranked by "
         "impact and tractability; every entry names what would count as an answer.",
+        "Live retrieval: Crossref, PubMed, arXiv, and Wikipedia results are leads "
+        "with URLs, not conclusions; preprints are not peer reviewed.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

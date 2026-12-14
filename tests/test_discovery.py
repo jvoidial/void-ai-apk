@@ -163,6 +163,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
         self.assertIn("Millennium Prize problems", prompt)
         self.assertIn("Cross-domain matrix", prompt)
         self.assertIn("Open-question ledger", prompt)
+        self.assertIn("Live retrieval", prompt)
         for mode in phb.MODES:
             self.assertIn("Discovery ledger", phb.system_prompt(mode), mode)
 
@@ -196,6 +197,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
             self.assertIn("Millennium list", source, path)
             self.assertIn("Cross-domain matrix", source, path)
             self.assertIn("Open-question ledger", source, path)
+            self.assertIn("Live retrieval", source, path)
 
 
 if __name__ == "__main__":

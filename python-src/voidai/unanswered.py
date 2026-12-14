@@ -8,9 +8,10 @@ It does not claim that any question is answered.
 from __future__ import annotations
 
 import re
+import urllib.parse
 from typing import Any
 
-from . import answers, discovery, health, nexus, quest
+from . import answers, discovery, health, live, nexus, quest
 
 VERSION = "1.0.0"
 
@@ -76,6 +77,39 @@ def _answer_type(question: str, next_step: str, domain: str = "") -> str:
     return "exploration"
 
 
+def _link(label: str, url: str, kind: str) -> dict[str, str]:
+    return {"label": label, "url": url, "kind": kind}
+
+
+def links_for(domain: str, question: str) -> list[dict[str, str]]:
+    text = str(domain or "").lower()
+    query = urllib.parse.quote_plus(str(question or "")[:300])
+    links = []
+    if any(word in text for word in ("mathematics", "polymath")):
+        links.append(_link("arXiv", "https://arxiv.org/search/?query=%s&searchtype=all" % query, "preprint index"))
+        links.append(_link("OEIS", "https://oeis.org/search?q=%s" % query, "sequence index"))
+    if any(word in text for word in ("medicine", "health", "biology", "bacteria", "anatomy", "science frontier")):
+        links.append(_link("PubMed", "https://pubmed.ncbi.nlm.nih.gov/?term=%s" % query, "biomedical index"))
+        links.append(_link("WHO", "https://www.who.int/home/search?indexCatalogue=genericsearchindex1&searchQuery=%s" % query, "public health"))
+    if any(word in text for word in ("life", "philosophy")):
+        links.append(_link("Stanford Encyclopedia of Philosophy", "https://plato.stanford.edu/search/searcher.py?query=%s" % query, "philosophy reference"))
+    if any(word in text for word in ("physics", "chemistry", "technology", "engineering")):
+        links.append(_link("arXiv", "https://arxiv.org/search/?query=%s&searchtype=all" % query, "preprint index"))
+        links.append(_link("NIST", "https://www.nist.gov/search?search=%s" % query, "standards"))
+    if any(word in text for word in ("magic", "folklore", "history", "historical")):
+        links.append(_link("Internet Archive", "https://archive.org/search?query=%s" % query, "archive"))
+        links.append(_link("JSTOR", "https://www.jstor.org/action/doBasicSearch?Query=%s" % query, "scholarly archive"))
+    links.append(_link("Crossref", "https://search.crossref.org/?q=%s" % query, "DOI index"))
+    seen = set()
+    unique = []
+    for item in links:
+        if item["url"] in seen:
+            continue
+        seen.add(item["url"])
+        unique.append(item)
+    return unique
+
+
 def _add(rows: list[dict[str, Any]], seen: dict[str, dict[str, Any]], entry: dict[str, Any]) -> None:
     question = str(entry.get("question") or "").strip()
     if not question:
@@ -100,6 +134,7 @@ def _add(rows: list[dict[str, Any]], seen: dict[str, dict[str, Any]], entry: dic
         "next": entry.get("next", ""),
         "answer_test": entry.get("answer_test", ""),
         "boundary": entry.get("boundary", "No answer is claimed."),
+        "links": entry.get("links") or links_for(entry.get("domain", "general"), question),
     }
     item["tractability"] = _tractability(item["next"] + " " + item["answer_test"])
     item["impact"] = _impact(item["domain"])
@@ -152,6 +187,10 @@ def ledger() -> list[dict[str, Any]]:
             "next": item.get("needs", ""),
             "answer_test": "A verified proof or a verified counterexample.",
             "boundary": item.get("boundary", "No proof is claimed."),
+            "links": [
+                _link("Clay Mathematics Institute", "https://www.claymath.org/millennium-problems/", "official problem statement"),
+                _link("arXiv", "https://arxiv.org/search/?query=%s&searchtype=all" % urllib.parse.quote_plus(str(item.get("statement") or "")[:300]), "preprint index"),
+            ],
         })
     for item in health.SCIENCE_FRONTIERS:
         _add(rows, seen, {
@@ -252,6 +291,32 @@ def scan(limit=20) -> dict[str, Any]:
     }
 
 
+def _providers_for(domain: str) -> list[str]:
+    text = str(domain or "").lower()
+    names = ["crossref"]
+    if any(word in text for word in ("medicine", "health", "biology", "bacteria", "anatomy", "science frontier")):
+        names.append("pubmed")
+    if any(word in text for word in ("mathematics", "physics", "chemistry", "technology", "engineering", "polymath")):
+        names.append("arxiv")
+    names.append("wikipedia")
+    return names
+
+
+def live_search(query, limit=5, per_entry=2, providers=None, timeout=live.DEFAULT_TIMEOUT) -> dict[str, Any]:
+    data = lookup(query, limit=limit)
+    for item in data["entries"]:
+        try:
+            selected = providers or _providers_for(item["domain"])
+            result = live.search(item["question"], limit=per_entry, providers=selected, timeout=timeout)
+            item["evidence"] = result["results"]
+            item["evidence_errors"] = result["errors"]
+        except Exception as exc:
+            item["evidence"] = []
+            item["evidence_errors"] = [{"provider": "live", "error": "%s: %s" % (type(exc).__name__, exc)}]
+    data["disclosure"] = DISCLOSURE + " " + live.DISCLOSURE
+    return data
+
+
 def context(query, limit=2) -> str:
     text = str(query or "").strip()
     if not text:
@@ -268,6 +333,8 @@ def context(query, limit=2) -> str:
         lines.append("  known: %s" % item["known"])
         lines.append("  next: %s" % item["next"])
         lines.append("  boundary: %s" % item["boundary"])
+        for link in item.get("links", [])[:2]:
+            lines.append("  source: %s (%s) %s" % (link["label"], link["kind"], link["url"]))
     lines.append("Boundary: " + DISCLOSURE)
     return "\n".join(lines)
 
@@ -290,6 +357,16 @@ def text(data: dict[str, Any]) -> str:
             lines.append("   next: %s" % item["next"])
             lines.append("   what would count: %s" % item["answer_test"])
             lines.append("   boundary: %s" % item["boundary"])
+            for link in item.get("links", []):
+                lines.append("   source: %s (%s) %s" % (link["label"], link["kind"], link["url"]))
+            for evidence in item.get("evidence", []):
+                lines.append("   live: [%s] %s (%s)" % (
+                    evidence["provider"], evidence["title"], evidence.get("year") or "n/a",
+                ))
+                if evidence.get("url"):
+                    lines.append("         %s" % evidence["url"])
+            for error in item.get("evidence_errors", []):
+                lines.append("   live error: %s (%s)" % (error["provider"], error["error"]))
     lines.append("")
     lines.append(data.get("disclosure", DISCLOSURE))
     return "\n".join(lines)

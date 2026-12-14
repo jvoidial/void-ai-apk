@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, answers, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
     compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, health, nexus, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
+    geometry, health, live, nexus, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, unanswered, understanding, verify, weightless,
 )
@@ -109,7 +109,8 @@ Mind Lab:
   encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
   quest [life|prizes|audit|QUERY] [--plan] [--json]          life questions and Millennium Prize problems with proof obligations
   nexus [audit|QUERY] [--limit N] [--json]                   cross-domain matrix: magic, technology, maths, anatomy, biology, chemistry, bacteria
-  unanswered [scan|audit|QUERY] [--limit N] [--json]         ranked ledger of open and contested questions across every domain
+  unanswered [scan|audit|QUERY] [--live] [--limit N] [--json] ranked ledger of open and contested questions across every domain
+  live QUERY [--limit N] [--providers ...] [--context] [--json] live Crossref, PubMed, arXiv, and Wikipedia leads
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3324,6 +3325,9 @@ def cmd_unanswered(argv):
     )
     parser.add_argument("query", nargs="*", default=[], help="scan, audit, or a topic to search")
     parser.add_argument("--limit", type=int, default=20, help="maximum entries")
+    parser.add_argument("--live", action="store_true", help="fetch current public-index evidence for each entry")
+    parser.add_argument("--providers", default=None, help="comma-separated: crossref,pubmed,arxiv,wikipedia")
+    parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-provider timeout in seconds")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
     query = " ".join(args.query).strip()
@@ -3336,8 +3340,35 @@ def cmd_unanswered(argv):
                json.dumps(data["by_answer_type"], sort_keys=True), data["disclosure"])
         ))
         return 0
-    data = unanswered.scan(limit=args.limit) if not query or query.lower() == "scan" else unanswered.lookup(query, limit=args.limit)
+    if args.live and (not query or query.lower() == "scan"):
+        print("--live requires a topic query", file=sys.stderr)
+        return 2
+    if args.live:
+        data = unanswered.live_search(query, limit=args.limit, providers=args.providers, timeout=args.timeout)
+    else:
+        data = unanswered.scan(limit=args.limit) if not query or query.lower() == "scan" else unanswered.lookup(query, limit=args.limit)
     print(json.dumps(data, indent=2, sort_keys=True) if args.json else unanswered.text(data))
+    return 0
+
+
+def cmd_live(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai live",
+        description="Explicit live retrieval from Crossref, PubMed, arXiv, and Wikipedia. Results are leads, not answers.",
+    )
+    parser.add_argument("query", nargs="+", help="topic to retrieve")
+    parser.add_argument("--limit", type=int, default=live.DEFAULT_LIMIT, help="results per provider")
+    parser.add_argument("--providers", default=None, help="comma-separated: crossref,pubmed,arxiv,wikipedia")
+    parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-provider timeout in seconds")
+    parser.add_argument("--context", action="store_true", help="model-ready citation block")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if args.context:
+        print(live.context(query, limit=args.limit, providers=args.providers, timeout=args.timeout))
+        return 0
+    data = live.search(query, limit=args.limit, providers=args.providers, timeout=args.timeout)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else live.text(data))
     return 0
 
 
@@ -3568,6 +3599,7 @@ COMMANDS = {
     "quest": cmd_quest,
     "nexus": cmd_nexus,
     "unanswered": cmd_unanswered,
+    "live": cmd_live,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,

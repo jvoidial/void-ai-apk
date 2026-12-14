@@ -1215,7 +1215,13 @@ does not prove persistence.
   candidate questions, tests, and boundaries, never discoveries.
 - `voidai.unanswered` aggregates 141 open and contested questions from
   discovery, quest, health, answers, and nexus. `voidai unanswered` ranks them
-  by impact and tractability and names what would count as an answer.
+  by impact and tractability and names what would count as an answer. Every
+  entry carries primary source search links for its domain.
+- `voidai.live` performs explicit read-only queries against Crossref, PubMed,
+  arXiv, and Wikipedia. `voidai live QUERY` returns titles, authors, years,
+  venues, URLs, abstracts, and provider errors. Results are leads, not answers;
+  preprints are not peer reviewed. `voidai unanswered QUERY --live` attaches
+  evidence to the matching ledger entries.
 - `bot.py` and `chat.py` inject `health.context()`, `quest.context()`,
   `nexus.context()`, and `unanswered.context()` next to the discovery ledger,
   so the bot and GPT modes see the same bounded map.
