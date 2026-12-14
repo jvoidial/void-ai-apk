@@ -3256,6 +3256,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Health index: medical, disability, treatment, and science frontiers are reference only. Never diagnose, prescribe, or claim a cure. A qualified clinician must decide personal care.',
     '- Quest planner: 12 life questions and all 7 Millennium Prize problems. Six remain open; Poincare is solved. Give known results, failed approaches, proof obligations, and next tests. Never claim a proof or a solved open problem.',
     '- Millennium list: P vs NP, Riemann, Yang-Mills mass gap, Navier-Stokes, Hodge, and Birch and Swinnerton-Dyer are open; Poincare is solved. Life questions: origin, meaning, consciousness, free will, mortality, connection, suffering, truth, beauty, identity, ethics, future.',
+    '- Cross-domain matrix: magic and folklore, past and future technology, polymath mathematics, anatomy, biology, chemistry, and bacteria. Connect them as candidate research questions, never as discoveries. Magic is historical or symbolic unless independent evidence exists.',
     '',
     '## CONTINUITY AND VOICE',
     '',

@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, answers, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
     compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, health, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
+    geometry, health, nexus, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, understanding, verify, weightless,
 )
@@ -108,6 +108,7 @@ Mind Lab:
   answers [coverage|QUERY] [--limit N] [--json]              known, open, and failed approaches across major domains
   encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
   quest [life|prizes|audit|QUERY] [--plan] [--json]          life questions and Millennium Prize problems with proof obligations
+  nexus [audit|QUERY] [--limit N] [--json]                   cross-domain matrix: magic, technology, maths, anatomy, biology, chemistry, bacteria
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3290,6 +3291,31 @@ def cmd_quest(argv):
     return 0
 
 
+def cmd_nexus(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai nexus",
+        description="Cross-domain matrix for magic, technology, mathematics, anatomy, biology, chemistry, and bacteria.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="topic, audit, or a cross-domain question")
+    parser.add_argument("--limit", type=int, default=8, help="maximum entries per section")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if query.lower() in ("audit", "coverage"):
+        data = nexus.audit()
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else (
+            "VOIDAI NEXUS AUDIT\n- topics: %d\n- connections: %d\n- domains: %s\n- statuses: %s\n%s"
+            % (data["topics"], data["connections"], json.dumps(data["domains"], sort_keys=True),
+               json.dumps(data["statuses"], sort_keys=True), data["disclosure"])
+        ))
+        return 0
+    if not query:
+        query = "magic technology mathematics anatomy biology chemistry bacteria"
+    data = nexus.calculate(query, limit=args.limit)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else nexus.text(data))
+    return 0
+
+
 def cmd_coherence(argv):
     parser = argparse.ArgumentParser(
         prog="voidai coherence",
@@ -3515,6 +3541,7 @@ COMMANDS = {
     "answers": cmd_answers,
     "encyclopedia": cmd_encyclopedia,
     "quest": cmd_quest,
+    "nexus": cmd_nexus,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,

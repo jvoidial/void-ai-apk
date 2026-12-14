@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, functional_analogs, godcode_vortex, health, longevity, metrics, nora, phb, phb_mind, placestate, quantum, quest, scan as knowledge_scan, verify as verify_mod
+from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, functional_analogs, godcode_vortex, health, longevity, metrics, nexus, nora, phb, phb_mind, placestate, quantum, quest, scan as knowledge_scan, verify as verify_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -317,6 +317,9 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     quest_context = quest.context(text, limit=2)
     if quest_context:
         messages.append({"role": "system", "content": quest_context})
+    nexus_context = nexus.context(text, limit=2)
+    if nexus_context:
+        messages.append({"role": "system", "content": nexus_context})
     if context:
         messages.append({"role": "system", "content": "INTERNAL CONTEXT (do not quote verbatim):\n" + context})
     if consciousness.wants_detail(text):

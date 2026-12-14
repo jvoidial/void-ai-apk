@@ -336,6 +336,8 @@ def prompt_context(user=None) -> str:
         "reference only; not diagnosis, prescription, or a treatment plan.",
         "Quest planner: 12 life questions and all 7 Millennium Prize problems are "
         "research plans, not proofs; 6 remain open and Poincare is solved.",
+        "Cross-domain matrix: magic, technology, mathematics, anatomy, biology, "
+        "chemistry, and bacteria connect as candidate questions, not discoveries.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

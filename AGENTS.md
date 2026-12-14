@@ -1209,8 +1209,13 @@ does not prove persistence.
   6 remain open, Poincare is solved. `voidai quest PROBLEM --plan` adds known
   results, failed approaches, proof obligations, subgoals, and the six-lens
   council. It is a research plan, never a proof claim.
-- `bot.py` and `chat.py` inject `health.context()` and `quest.context()` next to
-  the discovery ledger, so the bot and GPT modes see the same bounded map.
+- `voidai.nexus` is the cross-domain matrix: 60 topics and 30 explicit bridges
+  across magic/folklore, past and future technology, polymath mathematics,
+  anatomy, biology, chemistry, and bacteria. `voidai nexus QUERY` returns
+  candidate questions, tests, and boundaries, never discoveries.
+- `bot.py` and `chat.py` inject `health.context()`, `quest.context()`, and
+  `nexus.context()` next to the discovery ledger, so the bot and GPT modes see
+  the same bounded map.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
