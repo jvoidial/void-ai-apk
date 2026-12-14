@@ -334,6 +334,8 @@ def prompt_context(user=None) -> str:
         "domains. It is a bounded comparison map, not all knowledge on Earth.",
         "Health index: medical, disability, treatment, and science frontiers are "
         "reference only; not diagnosis, prescription, or a treatment plan.",
+        "Quest planner: 12 life questions and all 7 Millennium Prize problems are "
+        "research plans, not proofs; 6 remain open and Poincare is solved.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

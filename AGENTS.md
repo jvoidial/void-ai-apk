@@ -1205,6 +1205,10 @@ does not prove persistence.
   frontiers, and 12 unknown or contested fields. `voidai encyclopedia QUERY`
   joins it with the answer atlas, discovery ledger, and local source links.
   Reference only; never diagnose, prescribe, or claim a cure.
+- `voidai.quest` covers 12 life questions and all 7 Millennium Prize problems:
+  6 remain open, Poincare is solved. `voidai quest PROBLEM --plan` adds known
+  results, failed approaches, proof obligations, subgoals, and the six-lens
+  council. It is a research plan, never a proof claim.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.

@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, answers, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
     compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, health, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    geometry, health, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, understanding, verify, weightless,
 )
@@ -107,6 +107,7 @@ Mind Lab:
   coherence [--prompt|--audit] [--json]                     bounded atlas shared by every mode and the PHB persona
   answers [coverage|QUERY] [--limit N] [--json]              known, open, and failed approaches across major domains
   encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
+  quest [life|prizes|audit|QUERY] [--plan] [--json]          life questions and Millennium Prize problems with proof obligations
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3260,6 +3261,35 @@ def cmd_encyclopedia(argv):
     return 0
 
 
+def cmd_quest(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai quest",
+        description="Life questions and Millennium Prize problems: known, open, failed, and proof obligations.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="topic, life, prizes, audit, or a problem name")
+    parser.add_argument("--plan", action="store_true", help="add the six-lens research council plan")
+    parser.add_argument("--limit", type=int, default=8, help="maximum entries per section")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if query.lower() in ("audit", "coverage"):
+        data = quest.audit()
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else (
+            "VOIDAI QUEST AUDIT\n"
+            "- life questions: %d\n- Millennium problems: %d\n- unsolved: %d\n- solved: %d\n%s"
+            % (data["life_questions"], data["millennium_problems"],
+               data["millennium_unsolved"], data["millennium_solved"], data["disclosure"])
+        ))
+        return 0
+    if not query:
+        query = "everything"
+    if query.lower() in ("everything", "all", "life", "prizes", "problems", "millennium"):
+        args.limit = 20
+    data = quest.plan(query, limit=args.limit) if args.plan else quest.lookup(query, limit=args.limit)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else quest.text(data))
+    return 0
+
+
 def cmd_coherence(argv):
     parser = argparse.ArgumentParser(
         prog="voidai coherence",
@@ -3484,6 +3514,7 @@ COMMANDS = {
     "longevity": cmd_longevity,
     "answers": cmd_answers,
     "encyclopedia": cmd_encyclopedia,
+    "quest": cmd_quest,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,
