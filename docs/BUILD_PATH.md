@@ -12,9 +12,9 @@ anything beyond a smoke test.
   model, and runs the evaluator.
 - The symbolic layer runs without weights. `voidai weightless train` calibrates
   veil and energy thresholds and checks memory continuity.
-- The app, Worker, desktop client, and BOT surfaces are already packaged. The
-  release workflow builds APKs, unsigned IPAs, desktop archives, Python
-  artifacts, and the signed manifest.
+- The app, Worker, desktop client, terminal, and BOT surfaces are already packaged.
+  The release workflow builds APKs, unsigned IPAs, desktop archives, terminal
+  archives, Python artifacts, and the signed manifest.
 - This workspace has no GPU, no cloud credentials, and no reviewed production
   corpus. It can prepare data, run CPU smoke tests, and build packages. It
   cannot start a paid GPU job or upload weights without credentials.
@@ -116,6 +116,9 @@ cd ios-app && ./build-unsigned-ipa.sh
 
 # Desktop archives
 python3 scripts/build_desktop.py --archive
+
+# Terminal archives
+python3 scripts/build_terminal.py --archive
 ```
 
 The release workflow attaches these to the same tag. Keep the VOIDAI and

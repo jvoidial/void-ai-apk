@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.8.55 — Terminal builds beside APK, IPA, and desktop releases
+
+Published: 2026-12-14
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds standalone Linux, Windows, and macOS terminal archives:
+  `VOIDAI-Terminal-*` for `voidai` and `VOIDAI-BOT-Terminal-*` for
+  `voidai-bot`. The archives contain the executable, checksum, terminal
+  guide, CLI/BOT docs, and license files.
+- Adds `scripts/build_terminal.py` and `terminal.yml`. The release workflow
+  builds the terminal archives on every platform, smoke-tests `--version`,
+  `--help`, and `voidai symbolic describe`, and uploads them beside the APK,
+  IPA, and desktop assets.
+- Extends release verification to require the terminal archives and their
+  `TERMINAL.md` guide.
+- Includes the unified symbolic protocol from `71339ef` across CLI, BOT, and
+  desktop.
+- Android/iOS move to 1.8.55 (versionCode/CURRENT_PROJECT_VERSION 83). The
+  desktop client reports 1.8.55. The Python SDK stays at 0.7.13, so the
+  terminal binaries report `voidai 0.7.13`.
+- No changes to the 11 modes, PHB persona copy, Worker/Supabase URLs, keys,
+  bindings, or the separate VOIDAI/VOIDAI BOT packaging.
+
+---
+
 ## v1.8.54 — GitHub device login, GPU proof, and bounded mind-state layers
 
 Published: 2026-12-13

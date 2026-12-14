@@ -256,6 +256,57 @@ jobs:
             desktop/dist/*.zip
             desktop/dist/*.sha256
 
+  terminal:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux
+          - os: windows-latest
+            name: windows
+          - os: macos-15-intel
+            name: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[desktop-build]"
+      - name: Build terminal executables
+        run: python scripts/build_terminal.py --archive
+      - name: Smoke-test terminal executables
+        if: runner.os != 'Windows'
+        run: |
+          ./terminal/dist/voidai --version
+          ./terminal/dist/voidai --help >/dev/null
+          ./terminal/dist/voidai symbolic describe | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version'] == '1.0'"
+          ./terminal/dist/voidai-bot --version
+          ./terminal/dist/voidai-bot --help >/dev/null
+      - name: Smoke-test terminal executables
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\terminal\dist\voidai.exe --version
+          .\terminal\dist\voidai.exe --help | Out-Null
+          $symbolic = .\terminal\dist\voidai.exe symbolic describe | ConvertFrom-Json
+          if ($symbolic.version -ne '1.0') { throw 'symbolic protocol version mismatch' }
+          .\terminal\dist\voidai-bot.exe --version
+          .\terminal\dist\voidai-bot.exe --help | Out-Null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-terminal-${{ matrix.name }}
+          path: |
+            terminal/dist/*.tar.gz
+            terminal/dist/*.zip
+            terminal/dist/*.sha256
+
   models:
     if: ${{ inputs.build_models }}
     runs-on: ${{ inputs.model_runner }}
@@ -430,7 +481,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [source, python, android, ios, desktop, models]
+    needs: [source, python, android, ios, desktop, terminal, models]
     if: ${{ always() && !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -526,7 +577,7 @@ jobs:
           PY
             fi
             echo
-            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, source zip, demo model files, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
+            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
             echo
             echo "Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables."
             if [ -f release-assets/MODEL_NOTES.md ]; then
