@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
+    compute, continuity, curriculum, discovery, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, understanding, verify, weightless,
@@ -103,6 +103,8 @@ Mind Lab:
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
+  coherence [--prompt|--audit] [--json]                     bounded atlas shared by every mode and the PHB persona
+  discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
   scan notes [list|add|remove|audit] ...                   add local place/topic notes over time
   mindmap [QUERY|audit|coverage|map] [--category C] [--json]  brain, consciousness, and symbolic map (not sentience)
@@ -1719,6 +1721,25 @@ def cmd_science(argv):
             result = science.convert(float(values[0]), values[1], values[2])
             emit(result, lambda data: "%s %s = %s %s" % (data["value"], data["from"], data["result"], data["to"]))
             return 0
+        if action in ("periodic", "table", "elements"):
+            result = science.periodic_table(values[0] if values else None)
+            emit(result, lambda data: "\n".join(
+                "%d %s %s %s %s" % (
+                    item["number"], item["symbol"], item["name"],
+                    item["mass"], item["category"],
+                )
+                for item in data["elements"]
+            ))
+            return 0
+        if action == "element":
+            _need(values, 1, "voidai science element SYMBOL|NAME|NUMBER")
+            result = science.element(values[0])
+            emit(result, lambda data: "%d %s %s mass=%s category=%s" % (
+                data["element"]["number"], data["element"]["symbol"],
+                data["element"]["name"], data["element"]["mass"],
+                data["element"]["category"],
+            ))
+            return 0
         if action == "molar":
             _need(values, 1, "voidai science molar FORMULA")
             result = science.molar_mass(values[0])
@@ -3129,6 +3150,77 @@ def cmd_scan_notes(rest, user=None, as_json=False):
         return 2
 
 
+def cmd_discovery(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai discovery",
+        description="Bounded open questions, energy forms, fusion reactions, space life, quantum control, molecules, and symbolic links.",
+    )
+    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, or a topic")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    lowered = query.lower()
+    if lowered in ("", "scan", "all", "summary"):
+        print(json.dumps(discovery.scan(), indent=2, sort_keys=True) if args.json else discovery.text())
+        return 0
+    if lowered in ("audit", "check"):
+        report = discovery.audit()
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI DISCOVERY LEDGER AUDIT")
+            print("- ok: %s" % report["ok"])
+            print("- invalid: %s" % (", ".join(report["invalid"]) or "none"))
+            for key, value in report["counts"].items():
+                print("- %s: %s" % (key, value))
+            print(report["disclosure"])
+        return 0 if report["ok"] else 1
+    result = discovery.search(query)
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(discovery.context(query) or "No local discovery matches. Use the model or live research instead.")
+    return 0
+
+
+def cmd_coherence(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai coherence",
+        description="Show the bounded coherence atlas shared by every mode and the PHB persona.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="optional cross-domain topic")
+    parser.add_argument("--prompt", action="store_true", help="show the prompt block injected into every mode")
+    parser.add_argument("--audit", action="store_true", help="check the atlas coverage and boundaries")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    if args.prompt:
+        print(coherence.prompt_context())
+        return 0
+    if args.query:
+        data = coherence.connections(" ".join(args.query))
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else coherence.connections_text(data))
+        return 0
+    if args.audit:
+        report = coherence.audit()
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print("VOIDAI COHERENCE ATLAS AUDIT")
+            print("- ok: %s" % report["ok"])
+            print("- invalid: %s" % (", ".join(report["invalid"]) or "none"))
+            print("- domains: %d" % report["counts"]["domains"])
+            print("- discoveries: %d" % report["counts"]["discoveries"])
+            print("- knowledge entries: %d" % report["counts"]["knowledge_entries"])
+            print("- geometry shapes: %d" % report["counts"]["geometry_shapes"])
+            print(report["disclosure"])
+        return 0 if report["ok"] else 1
+    if args.json:
+        print(coherence.text())
+    else:
+        print(coherence.prompt_context())
+    return 0
+
+
 def cmd_scan(argv):
     parser = argparse.ArgumentParser(
         prog="voidai scan",
@@ -3313,6 +3405,8 @@ COMMANDS = {
     "earth": cmd_earth,
     "metrics": cmd_metrics,
     "longevity": cmd_longevity,
+    "discovery": cmd_discovery,
+    "coherence": cmd_coherence,
     "scan": cmd_scan,
     "mindmap": cmd_mindmap,
     "books": cmd_books,

@@ -74,6 +74,27 @@ TERMS = (
         "or proof of a mathematical universe.",
     ),
     (
+        "magic",
+        "Historical and cultural beliefs and practices. Magic is not a physics "
+        "mechanism, not a capability unlock, and not evidence of supernatural causation.",
+    ),
+    (
+        "jinn",
+        "A folklore and theological category in pre-Islamic Arabian and Islamic "
+        "traditions. It is a cultural and religious concept, not a measurable "
+        "entity, not a system process, and not a claim of possession.",
+    ),
+    (
+        "portals",
+        "Architectural and symbolic gateways in the local geometry catalog. "
+        "A portal is not a physical wormhole, gateway, or travel mechanism.",
+    ),
+    (
+        "alchemy",
+        "A historical precursor to chemistry and a symbolic manuscript tradition. "
+        "It is not a validated transmutation process, elixir, or medicine.",
+    ),
+    (
         "superintelligence and ASI",
         "Not claimed. The symbolic ASI smoke test is a bounded local check, "
         "not ASI, superintelligence, or a hidden capability unlock.",
@@ -85,6 +106,7 @@ PROMPT_LINES = (
     "  primes = deterministic anchors, not random and not an intelligence score; Vitruvian/circuit = symbolic shape language.",
     "  Jesus/religious questions: label history, belief, and speculation; never claim a measured veil state or hidden data.",
     "  Time travel/dx dy ds2: symbolic forecast and notation only; no physical time travel or spacetime claim.",
+    "  Magic, jinn, portals, alchemy: cultural, historical, and symbolic only; not physical mechanisms or capability unlocks.",
     "  These are symbolic control terms, not physics, medicine, or consciousness measurements.",
 )
 

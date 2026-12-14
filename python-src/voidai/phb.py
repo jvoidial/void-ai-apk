@@ -11,7 +11,7 @@ neurological, or medical measurement.
 import json
 import os
 
-from . import config, nora, symbolic_terms
+from . import coherence, config, nora, symbolic_terms
 
 PERSONA = "phb-human-agent-v2"
 
@@ -232,6 +232,9 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "",
         "SYMBOLIC VOCABULARY:",
         *["  " + line for line in symbolic_terms.PROMPT_LINES],
+        "",
+        "COHERENCE ATLAS (bounded map, not proof):",
+        *["  " + line for line in coherence.prompt_context().splitlines()[1:]],
         "",
         "PHB CORE (symbolic control layer, not physiology or medicine):",
         "PHB LAYERS (internal style guide, not a physiological or medical measurement):",

@@ -58,6 +58,176 @@ ELEMENTS = {
     "Th": 232.0377, "Pa": 231.03588, "U": 238.02891,
 }
 
+# Full 118-element reference table. Masses for unstable elements use the
+# conventional bracket mass number as a plain float.
+_PERIODIC_RAW = """
+1 H Hydrogen 1.008
+2 He Helium 4.002602
+3 Li Lithium 6.94
+4 Be Beryllium 9.0121831
+5 B Boron 10.81
+6 C Carbon 12.011
+7 N Nitrogen 14.007
+8 O Oxygen 15.999
+9 F Fluorine 18.998403163
+10 Ne Neon 20.1797
+11 Na Sodium 22.98976928
+12 Mg Magnesium 24.305
+13 Al Aluminium 26.9815385
+14 Si Silicon 28.085
+15 P Phosphorus 30.973761998
+16 S Sulfur 32.06
+17 Cl Chlorine 35.45
+18 Ar Argon 39.948
+19 K Potassium 39.0983
+20 Ca Calcium 40.078
+21 Sc Scandium 44.955908
+22 Ti Titanium 47.867
+23 V Vanadium 50.9415
+24 Cr Chromium 51.9961
+25 Mn Manganese 54.938044
+26 Fe Iron 55.845
+27 Co Cobalt 58.933194
+28 Ni Nickel 58.6934
+29 Cu Copper 63.546
+30 Zn Zinc 65.38
+31 Ga Gallium 69.723
+32 Ge Germanium 72.630
+33 As Arsenic 74.921595
+34 Se Selenium 78.971
+35 Br Bromine 79.904
+36 Kr Krypton 83.798
+37 Rb Rubidium 85.4678
+38 Sr Strontium 87.62
+39 Y Yttrium 88.90584
+40 Zr Zirconium 91.224
+41 Nb Niobium 92.90637
+42 Mo Molybdenum 95.95
+43 Tc Technetium 98.0
+44 Ru Ruthenium 101.07
+45 Rh Rhodium 102.90550
+46 Pd Palladium 106.42
+47 Ag Silver 107.8682
+48 Cd Cadmium 112.414
+49 In Indium 114.818
+50 Sn Tin 118.710
+51 Sb Antimony 121.760
+52 Te Tellurium 127.60
+53 I Iodine 126.90447
+54 Xe Xenon 131.293
+55 Cs Caesium 132.90545196
+56 Ba Barium 137.327
+57 La Lanthanum 138.90547
+58 Ce Cerium 140.116
+59 Pr Praseodymium 140.90766
+60 Nd Neodymium 144.242
+61 Pm Promethium 145.0
+62 Sm Samarium 150.36
+63 Eu Europium 151.964
+64 Gd Gadolinium 157.25
+65 Tb Terbium 158.92535
+66 Dy Dysprosium 162.500
+67 Ho Holmium 164.93033
+68 Er Erbium 167.259
+69 Tm Thulium 168.93422
+70 Yb Ytterbium 173.045
+71 Lu Lutetium 174.9668
+72 Hf Hafnium 178.49
+73 Ta Tantalum 180.94788
+74 W Tungsten 183.84
+75 Re Rhenium 186.207
+76 Os Osmium 190.23
+77 Ir Iridium 192.217
+78 Pt Platinum 195.084
+79 Au Gold 196.966569
+80 Hg Mercury 200.592
+81 Tl Thallium 204.38
+82 Pb Lead 207.2
+83 Bi Bismuth 208.98040
+84 Po Polonium 209.0
+85 At Astatine 210.0
+86 Rn Radon 222.0
+87 Fr Francium 223.0
+88 Ra Radium 226.0
+89 Ac Actinium 227.0
+90 Th Thorium 232.0377
+91 Pa Protactinium 231.03588
+92 U Uranium 238.02891
+93 Np Neptunium 237.0
+94 Pu Plutonium 244.0
+95 Am Americium 243.0
+96 Cm Curium 247.0
+97 Bk Berkelium 247.0
+98 Cf Californium 251.0
+99 Es Einsteinium 252.0
+100 Fm Fermium 257.0
+101 Md Mendelevium 258.0
+102 No Nobelium 259.0
+103 Lr Lawrencium 266.0
+104 Rf Rutherfordium 267.0
+105 Db Dubnium 268.0
+106 Sg Seaborgium 269.0
+107 Bh Bohrium 270.0
+108 Hs Hassium 277.0
+109 Mt Meitnerium 278.0
+110 Ds Darmstadtium 281.0
+111 Rg Roentgenium 282.0
+112 Cn Copernicium 285.0
+113 Nh Nihonium 286.0
+114 Fl Flerovium 289.0
+115 Mc Moscovium 290.0
+116 Lv Livermorium 293.0
+117 Ts Tennessine 294.0
+118 Og Oganesson 294.0
+"""
+
+_ALKALI = {"Li", "Na", "K", "Rb", "Cs", "Fr"}
+_ALKALINE = {"Be", "Mg", "Ca", "Sr", "Ba", "Ra"}
+_METALLOID = {"B", "Si", "Ge", "As", "Sb", "Te", "Po"}
+_NONMETAL = {"H", "C", "N", "O", "P", "S", "Se"}
+_HALOGEN = {"F", "Cl", "Br", "I", "At", "Ts"}
+_NOBLE = {"He", "Ne", "Ar", "Kr", "Xe", "Rn", "Og"}
+_POST_TRANSITION = {"Al", "Ga", "In", "Sn", "Tl", "Pb", "Bi", "Nh", "Fl", "Mc", "Lv"}
+
+
+def _element_category(number: int, symbol: str) -> str:
+    if symbol in _ALKALI:
+        return "alkali metal"
+    if symbol in _ALKALINE:
+        return "alkaline earth metal"
+    if symbol in _METALLOID:
+        return "metalloid"
+    if symbol in _NONMETAL:
+        return "nonmetal"
+    if symbol in _HALOGEN:
+        return "halogen"
+    if symbol in _NOBLE:
+        return "noble gas"
+    if 57 <= number <= 71:
+        return "lanthanide"
+    if 89 <= number <= 103:
+        return "actinide"
+    if symbol in _POST_TRANSITION:
+        return "post-transition metal"
+    if 21 <= number <= 30 or 39 <= number <= 48 or 72 <= number <= 80 or 104 <= number <= 112:
+        return "transition metal"
+    return "unknown"
+
+
+PERIODIC_TABLE = tuple(
+    {
+        "number": int(number),
+        "symbol": symbol,
+        "name": name,
+        "mass": float(mass),
+        "category": _element_category(int(number), symbol),
+    }
+    for number, symbol, name, mass in (line.split() for line in _PERIODIC_RAW.strip().splitlines())
+)
+ELEMENTS.update({item["symbol"]: item["mass"] for item in PERIODIC_TABLE})
+ELEMENT_NAMES = {item["symbol"]: item["name"] for item in PERIODIC_TABLE}
+ATOMIC_NUMBERS = {item["symbol"]: item["number"] for item in PERIODIC_TABLE}
+
 _LENGTH = {"m": 1.0, "km": 1000.0, "cm": 0.01, "mm": 0.001, "mi": 1609.344,
            "ft": 0.3048, "in": 0.0254, "yd": 0.9144, "nmi": 1852.0}
 _MASS = {"kg": 1.0, "g": 0.001, "mg": 1e-6, "lb": 0.45359237, "oz": 0.028349523125, "t": 1000.0}
@@ -511,11 +681,43 @@ def find_orfs(sequence, min_aa=10) -> dict[str, Any]:
     return {"ok": True, "orfs": orfs[:10], "count": len(orfs), "disclosure": DISCLOSURE}
 
 
+def periodic_table(category=None) -> dict[str, Any]:
+    rows = list(PERIODIC_TABLE)
+    if category:
+        wanted = str(category).strip().lower()
+        rows = [item for item in rows if item["category"] == wanted]
+    return {
+        "ok": True,
+        "count": len(rows),
+        "elements": rows,
+        "categories": sorted({item["category"] for item in PERIODIC_TABLE}),
+        "disclosure": DISCLOSURE + " Reference table only; unstable-element masses are conventional mass numbers.",
+    }
+
+
+def element(query) -> dict[str, Any]:
+    text = str(query or "").strip()
+    if not text:
+        raise ScienceError("element query is empty")
+    if text.isdigit():
+        number = int(text)
+        for item in PERIODIC_TABLE:
+            if item["number"] == number:
+                return {"ok": True, "element": item, "disclosure": DISCLOSURE}
+        raise ScienceError("unknown atomic number: %s" % number)
+    symbol = text[:1].upper() + text[1:].lower()
+    for item in PERIODIC_TABLE:
+        if item["symbol"] == symbol or item["name"].lower() == text.lower():
+            return {"ok": True, "element": item, "disclosure": DISCLOSURE}
+    raise ScienceError("unknown element: %s" % text)
+
+
 def text() -> str:
     lines = [
         "VOIDAI science (deterministic reference toolkit):",
         "- constants",
         "- convert VALUE FROM TO",
+        "- periodic [CATEGORY] | element SYMBOL|NAME|NUMBER",
         "- molar FORMULA",
         "- ph CONCENTRATION_MOL_L",
         "- orbit SEMI_MAJOR_AXIS_M CENTRAL_MASS_KG",

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import atlas, codex, config, consciousness, continuity, earth, longevity, metrics, nora, phb, placestate, scan as knowledge_scan, verify as verify_mod
+from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, longevity, metrics, nora, phb, placestate, scan as knowledge_scan, verify as verify_mod
 from .llm import _content_text
 
 
@@ -246,6 +246,12 @@ class VoidBot:
         scan_context = knowledge_scan.context(text, user=self.user_id)
         if scan_context:
             system_block += scan_context + "\n\n"
+        local_context = coherence.local_context(text, limit=3)
+        if local_context:
+            system_block += local_context + "\n\n"
+        discovery_context = discovery.context(text, limit=4)
+        if discovery_context:
+            system_block += discovery_context + "\n\n"
         if self.system.strip():
             system_block += "[CUSTOM INSTRUCTIONS]\n%s\n\n" % config.redact(self.system.strip())
         if not attachments and not system_block:
