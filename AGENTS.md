@@ -1184,6 +1184,13 @@ does not prove persistence.
   locate a person or measure a metaphysical quantity. A PHB/voxel reading is
   allowed only as an explicitly labeled metaphor. Do not remove this section;
   it prevents canned refusals on benign speculative prompts.
+- `voidai.discovery` is the bounded discovery ledger. It holds open questions,
+  energy forms, fusion reactions, space-life entries, quantum-control concepts,
+  molecules, pathogens, cure-pipeline stages, and a 118-element periodic table.
+  `discovery.context(query)` is injected into chat and BOT; `voidai discovery`
+  exposes it on the CLI. It must never claim a cure, diagnosis, or solved open
+  problem. `voidai.coherence` includes discovery matches in `connections()` and
+  in the atlas prompt shared by every mode.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.
