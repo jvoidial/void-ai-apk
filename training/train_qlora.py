@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 
@@ -23,6 +24,24 @@ def parse_args():
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
+
+
+def resolve_revision(base_model):
+    revision = os.environ.get("HF_REVISION") or "main"
+    if revision != "main" and base_model == "unsloth/gpt-oss-20b":
+        print(
+            "warning: Unsloth remaps unsloth/gpt-oss-20b to a 4-bit repository, "
+            "so HF_REVISION may not apply. Pass --base-model "
+            "unsloth/gpt-oss-20b-unsloth-bnb-4bit to pin the loaded weights.",
+            file=sys.stderr,
+        )
+    return revision
+
+
+def record_base_revision(model, revision):
+    for peft_config in (getattr(model, "peft_config", {}) or {}).values():
+        if getattr(peft_config, "revision", None) is None:
+            peft_config.revision = revision
 
 
 def count_lines(path):
@@ -46,12 +65,13 @@ def main():
     from unsloth import FastLanguageModel
     from trl import SFTTrainer
 
+    revision = resolve_revision(args.base_model)
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=args.base_model,
         max_seq_length=args.max_seq_length,
         dtype=None,
         load_in_4bit=True,
-        revision=os.environ.get("HF_REVISION", "main"),
+        revision=revision,
     )
     model = FastLanguageModel.get_peft_model(
         model,
@@ -66,6 +86,7 @@ def main():
         use_gradient_checkpointing="unsloth",
         random_state=7,
     )
+    record_base_revision(model, revision)
 
     data = load_dataset(  # nosec B615 - local JSONL files, not a Hub download
         "json", data_files={"train": args.train, "val": args.val}

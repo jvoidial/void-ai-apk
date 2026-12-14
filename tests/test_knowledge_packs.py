@@ -26,6 +26,12 @@ builder = load_builder()
 
 
 class KnowledgePackTests(unittest.TestCase):
+    def test_builder_rejects_plain_http_redirect(self):
+        with self.assertRaises(ValueError):
+            builder._HttpRedirectHandler().redirect_request(
+                None, None, 302, "Found", {}, "ftp://example.invalid/data"
+            )
+
     def test_pack_counts(self):
         coverage = knowledge_packs.coverage()
         packs = {item["id"]: item for item in coverage["packs"]}

@@ -47,7 +47,7 @@ class GPT2Tokenizer:
     def __init__(self):
         from transformers import GPT2TokenizerFast
         self._tok = GPT2TokenizerFast.from_pretrained(
-            "gpt2", revision=os.environ.get("HF_REVISION", "main")
+            "gpt2", revision=os.environ.get("VOIDAI_GPT2_REVISION", "main")
         )
         self.vocab_size = len(self._tok)
         self.bos_token_id = self._tok.eos_token_id

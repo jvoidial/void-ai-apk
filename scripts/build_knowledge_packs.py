@@ -64,17 +64,26 @@ def _require_http_url(url: str) -> str:
     return url
 
 
+class _HttpRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _require_http_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpRedirectHandler())
+
+
 def fetch_text(url: str, timeout: int = 60) -> str:
     url = _require_http_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-knowledge-pack-builder/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
+    with _OPENER.open(request, timeout=timeout) as response:  # nosec B310 - URL validated above and in redirects
         return response.read().decode("utf-8")
 
 
 def fetch_bytes(url: str, timeout: int = 60) -> bytes:
     url = _require_http_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-knowledge-pack-builder/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
+    with _OPENER.open(request, timeout=timeout) as response:  # nosec B310 - URL validated above and in redirects
         return response.read()
 
 
@@ -84,7 +93,7 @@ def api_tree(repo: str, sha: str) -> list[dict[str, Any]]:
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         request.add_header("Authorization", "Bearer " + token)
-    with urllib.request.urlopen(request, timeout=90) as response:  # nosec B310 - URL validated above
+    with _OPENER.open(request, timeout=90) as response:  # nosec B310 - URL validated above and in redirects
         payload = json.loads(response.read().decode("utf-8"))
     return [item for item in payload.get("tree") or [] if item.get("type") == "blob"]
 

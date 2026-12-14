@@ -29,6 +29,15 @@ def _require_http_url(url: str) -> str:
     return url
 
 
+class _HttpRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _require_http_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpRedirectHandler())
+
+
 def fetch_page(api: str, dataset: str, config: str, split: str, offset: int, length: int, timeout: int) -> dict:
     api = _require_http_url(api)
     query = urllib.parse.urlencode({
@@ -42,7 +51,7 @@ def fetch_page(api: str, dataset: str, config: str, split: str, offset: int, len
         api + "?" + query,
         headers={"User-Agent": "voidai-corpus-sample/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
+    with _OPENER.open(request, timeout=timeout) as response:  # nosec B310 - URL validated above and in redirects
         return json.loads(response.read().decode("utf-8"))
 
 
