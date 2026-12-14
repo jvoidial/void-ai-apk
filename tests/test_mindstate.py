@@ -134,7 +134,8 @@ class MindStateTests(unittest.TestCase):
         report = mindstate.cycle(user="alice", observation="signal", action="focus")
         path = config.user_dir("alice") / "mindstate.json"
         self.assertTrue(path.exists())
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        if os.name != "nt":
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
         self.assertEqual(report["history"], 1)
         self.assertEqual(report["last"]["action"], "focus")
         self.assertIn("Not sentient", report["disclosure"])

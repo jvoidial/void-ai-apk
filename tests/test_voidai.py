@@ -597,8 +597,9 @@ class CLITests(BaseCase):
             saved = json.load(handle)
         self.assertEqual(saved[-2]["content"], "hello from repl")
         self.assertEqual(saved[-1]["content"], "ECHO: hello from repl")
-        self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
-        self.assertEqual(os.stat(os.path.dirname(path)).st_mode & 0o777, 0o700)
+        if os.name != "nt":
+            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(os.path.dirname(path)).st_mode & 0o777, 0o700)
 
     def test_phb_state_tolerates_malformed_values(self):
         from tempfile import TemporaryDirectory

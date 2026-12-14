@@ -161,8 +161,9 @@ class DesktopTests(unittest.TestCase):
                 self.assertTrue(status["gate_key_set"])
                 self.assertTrue(status["supabase_token_set"])
                 self.assertNotIn("gate-secret", json.dumps(status))
-                mode = stat.S_IMODE(os.stat(path).st_mode)
-                self.assertEqual(mode, 0o600)
+                if os.name != "nt":
+                    mode = stat.S_IMODE(os.stat(path).st_mode)
+                    self.assertEqual(mode, 0o600)
 
     def test_connection_defaults_to_mobile_worker(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -47,7 +47,8 @@ class ConsciousnessTests(unittest.TestCase):
         self.assertIn("goal", kinds)
         path = consciousness._path("alice")
         self.assertTrue(path.exists())
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        if os.name != "nt":
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
     def test_temporal_decay_fades_old_workspace(self):
         first = consciousness.cycle("alpha goal", user="decay", goal="alpha goal")

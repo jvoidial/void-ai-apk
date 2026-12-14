@@ -60,8 +60,9 @@ class CLIGroupTests(unittest.TestCase):
             "--supabase-token", "supabase-secret",
         ])
         self.assertEqual(code, 0)
-        mode = stat.S_IMODE(os.stat(self.config_path).st_mode)
-        self.assertEqual(mode, 0o600)
+        if os.name != "nt":
+            mode = stat.S_IMODE(os.stat(self.config_path).st_mode)
+            self.assertEqual(mode, 0o600)
 
         code, out, _err = self.run_cli(["auth", "status", "--json"])
         self.assertEqual(code, 0)
