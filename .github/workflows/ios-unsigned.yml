@@ -7,6 +7,11 @@ on:
       - 'ios-app/**'
       - 'android-app/app/src/main/assets/index.html'
       - '.github/workflows/ios-unsigned.yml'
+  pull_request:
+    paths:
+      - 'ios-app/**'
+      - 'android-app/app/src/main/assets/index.html'
+      - '.github/workflows/ios-unsigned.yml'
   workflow_dispatch:
   release:
     types: [published]

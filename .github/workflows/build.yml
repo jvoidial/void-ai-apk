@@ -3,6 +3,11 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - 'android-app/**'
+      - 'build-apk.sh'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 jobs:
