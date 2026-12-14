@@ -62,12 +62,15 @@ def _query(value: str) -> str:
     return urllib.parse.quote_plus(_clean(value)[:300])
 
 
-def _crossref(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
-    url = "https://api.crossref.org/works?" + urllib.parse.urlencode({
+def _crossref(query: str, limit: int, timeout: int, sort: str = "relevance") -> list[dict[str, Any]]:
+    params = {
         "query.bibliographic": _clean(query)[:300],
         "rows": limit,
         "select": "DOI,title,author,issued,URL,abstract,type,container-title",
-    })
+    }
+    if sort == "recent":
+        params.update({"sort": "published", "order": "desc"})
+    url = "https://api.crossref.org/works?" + urllib.parse.urlencode(params)
     data = json.loads(_get(url, timeout))
     results = []
     for item in (data.get("message") or {}).get("items") or []:
@@ -97,10 +100,11 @@ def _crossref(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
     return results
 
 
-def _pubmed(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
-    search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode({
-        "db": "pubmed", "term": _clean(query)[:300], "retmode": "json", "retmax": limit,
-    })
+def _pubmed(query: str, limit: int, timeout: int, sort: str = "relevance") -> list[dict[str, Any]]:
+    params = {"db": "pubmed", "term": _clean(query)[:300], "retmode": "json", "retmax": limit}
+    if sort == "recent":
+        params["sort"] = "date"
+    search_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" + urllib.parse.urlencode(params)
     search = json.loads(_get(search_url, timeout))
     ids = ((search.get("esearchresult") or {}).get("idlist") or [])[:limit]
     if not ids:
@@ -131,13 +135,16 @@ def _pubmed(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
     return rows
 
 
-def _arxiv(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
+def _arxiv(query: str, limit: int, timeout: int, sort: str = "relevance") -> list[dict[str, Any]]:
     phrase = _clean(query)[:300].replace('"', "")
-    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({
+    params = {
         "search_query": 'all:"%s"' % phrase,
         "start": 0,
         "max_results": limit,
-    })
+    }
+    if sort == "recent":
+        params.update({"sortBy": "submittedDate", "sortOrder": "descending"})
+    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode(params)
     root = ET.fromstring(_get(url, timeout))
     ns = {"a": "http://www.w3.org/2005/Atom"}
     rows = []
@@ -160,7 +167,7 @@ def _arxiv(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
     return rows
 
 
-def _wikipedia(query: str, limit: int, timeout: int) -> list[dict[str, Any]]:
+def _wikipedia(query: str, limit: int, timeout: int, sort: str = "relevance") -> list[dict[str, Any]]:
     url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
         "action": "query", "list": "search", "srsearch": _clean(query)[:300],
         "format": "json", "srlimit": limit,
@@ -206,18 +213,19 @@ def _normalize_providers(providers) -> list[str]:
     return names or ["crossref"]
 
 
-def search(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT) -> dict[str, Any]:
+def search(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT, verify=False, sort="relevance") -> dict[str, Any]:
     text = str(query or "").strip()
     if not text:
         raise LiveError("query is required")
     size = max(1, min(MAX_LIMIT, int(limit)))
+    order = "recent" if str(sort).lower() == "recent" else "relevance"
     wait = max(2, min(30, int(timeout)))
     names = _normalize_providers(providers)
     rows = []
     errors = []
     for name in names:
         try:
-            rows.extend(_FETCHERS[name](text, size, wait))
+            rows.extend(_FETCHERS[name](text, size, wait, order))
         except Exception as exc:  # network and parse failures are reported, not hidden
             errors.append({"provider": name, "error": "%s: %s" % (type(exc).__name__, exc)})
     seen = set()
@@ -235,22 +243,32 @@ def search(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT) 
         unique.append(item)
         if len(unique) >= size:
             break
+    if verify:
+        from . import doi as doi_mod
+        for item in unique:
+            if item.get("doi"):
+                try:
+                    item["verification"] = doi_mod.verify(item["doi"], timeout=wait)
+                except Exception as exc:
+                    item["verification_error"] = "%s: %s" % (type(exc).__name__, exc)
     return {
         "ok": bool(unique),
         "version": VERSION,
         "query": text,
         "providers": names,
+        "sort": order,
         "results": unique,
         "errors": errors,
         "disclosure": DISCLOSURE,
     }
 
 
-def context(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT, max_chars=6000) -> str:
-    data = search(query, limit=limit, providers=providers, timeout=timeout)
+def context(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT, max_chars=6000, verify=False, sort="relevance") -> str:
+    data = search(query, limit=limit, providers=providers, timeout=timeout, verify=verify, sort=sort)
     lines = [
         "LIVE RETRIEVAL CONTEXT %s" % VERSION,
         "Query: %s" % data["query"],
+        "Sort: %s" % data["sort"],
         "Use these as current leads, not conclusions. Cite the URL and check the primary record.",
         "",
     ]
@@ -264,6 +282,16 @@ def context(query, limit=DEFAULT_LIMIT, providers=None, timeout=DEFAULT_TIMEOUT,
             lines.append("   URL: %s" % item["url"])
         if item.get("abstract"):
             lines.append("   Abstract: %s" % item["abstract"])
+        verification = item.get("verification")
+        if verification:
+            oa = verification["open_access"]
+            lines.append("   DOI status: %s | open access: %s (%s)" % (
+                verification["retraction"]["status"], "yes" if oa["is_oa"] else "no", oa.get("status") or "unknown",
+            ))
+            if oa.get("url"):
+                lines.append("   Open-access link: %s" % oa["url"])
+        if item.get("verification_error"):
+            lines.append("   DOI verification error: %s" % item["verification_error"])
     if not data["results"]:
         lines.append("No live results. Report the failure and do not invent a citation.")
     for error in data["errors"]:
@@ -282,6 +310,7 @@ def text(data: dict[str, Any]) -> str:
         "VOIDAI LIVE RETRIEVAL %s" % VERSION,
         "- query: %s" % data["query"],
         "- providers: %s" % ", ".join(data["providers"]),
+        "- sort: %s" % data.get("sort", "relevance"),
         "- results: %d" % len(data["results"]),
     ]
     for item in data["results"]:
@@ -292,6 +321,18 @@ def text(data: dict[str, Any]) -> str:
             lines.append("  Year/venue: %s / %s" % (item.get("year") or "n/a", item.get("venue") or "n/a"))
         if item.get("url"):
             lines.append("  %s" % item["url"])
+        verification = item.get("verification")
+        if verification:
+            oa = verification["open_access"]
+            lines.append("  DOI status: %s | open access: %s (%s)" % (
+                verification["retraction"]["status"], "yes" if oa["is_oa"] else "no", oa.get("status") or "unknown",
+            ))
+            if oa.get("url"):
+                lines.append("  Open access: %s" % oa["url"])
+            if oa.get("pdf_url"):
+                lines.append("  PDF: %s" % oa["pdf_url"])
+        if item.get("verification_error"):
+            lines.append("  DOI verification error: %s" % item["verification_error"])
     for error in data["errors"]:
         lines.append("- error [%s]: %s" % (error["provider"], error["error"]))
     lines.append("")

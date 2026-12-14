@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest import mock
 
-from voidai import commands, live
+from voidai import commands, doi, live
 
 
 CROSSREF = json.dumps({
@@ -42,13 +42,13 @@ class LiveTests(unittest.TestCase):
         self.assertIn("selection", item["abstract"])
 
     def test_search_dedupes_and_reports_provider_errors(self):
-        def good(query, limit, timeout):
+        def good(query, limit, timeout, sort):
             return [
                 {"provider": "crossref", "title": "Same paper", "url": "https://doi.org/1", "doi": "1", "authors": [], "year": 2024, "venue": "", "abstract": ""},
                 {"provider": "crossref", "title": "Same paper again", "url": "https://doi.org/1", "doi": "1", "authors": [], "year": 2024, "venue": "", "abstract": ""},
             ]
 
-        def broken(query, limit, timeout):
+        def broken(query, limit, timeout, sort):
             raise RuntimeError("offline")
 
         with mock.patch.dict(live._FETCHERS, {"crossref": good, "arxiv": broken}):
@@ -66,7 +66,7 @@ class LiveTests(unittest.TestCase):
             live.search(" ")
 
     def test_context_has_citation_and_boundary(self):
-        def good(query, limit, timeout):
+        def good(query, limit, timeout, sort):
             return [{"provider": "pubmed", "title": "A trial", "url": "https://pubmed.ncbi.nlm.nih.gov/1/", "doi": None, "authors": ["A. Author"], "year": "2024", "venue": "Lancet", "abstract": "Result."}]
 
         with mock.patch.dict(live._FETCHERS, {"pubmed": good}):
@@ -74,6 +74,28 @@ class LiveTests(unittest.TestCase):
         self.assertIn("LIVE RETRIEVAL CONTEXT", block)
         self.assertIn("https://pubmed.ncbi.nlm.nih.gov/1/", block)
         self.assertIn("lead rather than an answer", block)
+
+    def test_search_verify_attaches_status(self):
+        def good(query, limit, timeout, sort):
+            return [{"provider": "crossref", "title": "A paper", "url": "https://doi.org/1", "doi": "10.1000/1", "authors": [], "year": 2024, "venue": "", "abstract": ""}]
+
+        fake = {"retraction": {"status": "clean"}, "open_access": {"is_oa": True, "status": "gold", "url": "https://example.org"}}
+        with mock.patch.dict(live._FETCHERS, {"crossref": good}):
+            with mock.patch.object(doi, "verify", return_value=fake):
+                data = live.search("test", providers="crossref", verify=True)
+        self.assertEqual(data["results"][0]["verification"]["retraction"]["status"], "clean")
+
+    def test_search_recent_uses_recent_order(self):
+        seen = []
+
+        def good(query, limit, timeout, sort):
+            seen.append(sort)
+            return [{"provider": "crossref", "title": "A paper", "url": "https://doi.org/1", "doi": "10.1000/1", "authors": [], "year": 2024, "venue": "", "abstract": ""}]
+
+        with mock.patch.dict(live._FETCHERS, {"crossref": good}):
+            data = live.search("test", providers="crossref", sort="recent")
+        self.assertEqual(seen, ["recent"])
+        self.assertEqual(data["sort"], "recent")
 
     def test_cli_json(self):
         fake = {

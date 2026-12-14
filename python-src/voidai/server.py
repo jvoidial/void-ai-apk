@@ -14,6 +14,9 @@ Endpoints:
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
     GET  /packs?q=<text>     local math, CS, science, paper, patent, and boundary packs
     GET  /papers?q=<text>&source=openalex|arxiv|pubmed|crossref  live paper metadata
+    GET  /live?q=<text>&verify=1&recent=1    live leads with optional DOI checks
+    GET  /research?q=<text>&live=1           route open questions to sources and evidence tests
+    GET  /doi?doi=<doi>      DOI status: retraction and open access
     GET  /patents?q=<text>   local patent catalog plus optional USPTO ODP
     GET  /science?q=<text>   science and academic reference catalog
     GET  /claims?q=<text>    pseudoscience and rejected-claim boundary catalog
@@ -38,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship
+from . import astra, chat, config, doi, knowledge_packs, live, phb, research_router, scan as knowledge_scan, scan_notes, scholarship
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -352,6 +355,55 @@ class VoidAIHandler(BaseHTTPRequestHandler):
                     limit = 5
                 return self._send(200, scholarship.search_papers(text, limit=limit, source=source))
             except scholarship.ScholarshipError as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/doi", "/api/doi"):
+            query = parse_qs(parsed.query)
+            value = (query.get("doi") or query.get("q") or [""])[0].strip()
+            try:
+                raw_timeout = (query.get("timeout") or [str(live.DEFAULT_TIMEOUT)])[0]
+                return self._send(200, doi.verify(value, timeout=int(raw_timeout)))
+            except (doi.DoiError, ValueError) as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/live", "/api/live"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            try:
+                raw_limit = (query.get("limit") or [str(live.DEFAULT_LIMIT)])[0]
+                raw_timeout = (query.get("timeout") or [str(live.DEFAULT_TIMEOUT)])[0]
+                flags = ("1", "true", "yes", "on")
+                return self._send(200, live.search(
+                    text,
+                    limit=int(raw_limit),
+                    providers=(query.get("providers") or [None])[0],
+                    timeout=int(raw_timeout),
+                    verify=(query.get("verify") or ["0"])[0].lower() in flags,
+                    sort="recent" if (query.get("recent") or ["0"])[0].lower() in flags else "relevance",
+                ))
+            except (live.LiveError, ValueError) as exc:
+                return self._send(400, {"ok": False, "error": config.redact(str(exc))})
+        if parsed.path in ("/research", "/api/research"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            try:
+                raw_limit = (query.get("limit") or ["5"])[0]
+                raw_per_entry = (query.get("per_entry") or ["2"])[0]
+                raw_timeout = (query.get("timeout") or [str(live.DEFAULT_TIMEOUT)])[0]
+                flags = ("1", "true", "yes", "on")
+                mode = (query.get("mode") or [None])[0]
+                if (query.get("live") or ["0"])[0].lower() in flags:
+                    return self._send(200, research_router.live_route(
+                        text,
+                        limit=max(1, min(10, int(raw_limit))),
+                        per_entry=max(1, min(5, int(raw_per_entry))),
+                        providers=(query.get("providers") or [None])[0],
+                        timeout=int(raw_timeout),
+                        verify=(query.get("verify") or ["0"])[0].lower() in flags,
+                        mode=mode,
+                    ))
+                return self._send(200, research_router.route(
+                    text, limit=max(1, min(10, int(raw_limit))), mode=mode,
+                ))
+            except (ValueError, RuntimeError) as exc:
                 return self._send(400, {"ok": False, "error": config.redact(str(exc))})
         if parsed.path in ("/patents", "/api/patents"):
             query = parse_qs(parsed.query)

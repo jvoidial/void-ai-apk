@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, functional_analogs, godcode_vortex, health, longevity, metrics, nexus, nora, phb, phb_mind, placestate, quantum, quest, scan as knowledge_scan, unanswered, verify as verify_mod
+from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, functional_analogs, godcode_vortex, health, longevity, metrics, nexus, nora, phb, phb_mind, placestate, quantum, quest, research_router, scan as knowledge_scan, unanswered, verify as verify_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -340,6 +340,12 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     temperature = 0.4 if selected_mode == "predict" else 0.6
     llm = client or LLMClient()
     reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
+    if not str(reply or "").strip():
+        reply = (
+            "I don't have a confident answer to that as stated. "
+            "Here is the bounded route instead:\n\n"
+            + research_router.text(research_router.route(text, limit=2))
+        )
     if _verify_enabled(verify):
         report = verify_mod.check(reply, prompt=text, mode=selected_mode)
         if not report["ok"]:

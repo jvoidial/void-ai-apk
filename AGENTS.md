@@ -8,6 +8,13 @@ VOIDAI has five runtime surfaces:
 - `python-src/voidai_desktop/` - Windows/Linux/macOS Tk tray client; optional desktop extras.
 - `ios-app/` - WKWebView clone; the build copies the shared Android `index.html`.
 
+## Authentication
+
+- Worker user routes accept either `X-VOID-KEY` or a verified Supabase bearer
+  token. `authenticateUser()` checks the token at `/auth/v1/user`.
+- Admin routes (`/diagnose`, `/source`, `/init-consciousness`) remain
+  gate-key only. Do not widen them to OAuth users.
+
 ## Commands
 
     # Python tests (real HTTP, no mocks)
@@ -1221,7 +1228,28 @@ does not prove persistence.
   arXiv, and Wikipedia. `voidai live QUERY` returns titles, authors, years,
   venues, URLs, abstracts, and provider errors. Results are leads, not answers;
   preprints are not peer reviewed. `voidai unanswered QUERY --live` attaches
-  evidence to the matching ledger entries.
+  evidence to the matching ledger entries. `--recent` sorts by publication date.
+- `voidai.doi` resolves a DOI through Crossref and OpenAlex and reports
+  retraction, correction, and expression-of-concern notices, citation count,
+  and a legal open-access landing page or PDF where one exists. `voidai doi
+  DOI...` prints the status; `--context` emits a model-ready block. A retracted
+  paper is not evidence; open access is access, not endorsement. Metadata may
+  lag the publisher, so the official DOI landing page is still authoritative.
+- `voidai unanswered QUERY --new` scans recent publications for each ledger
+  entry inside `--since-years` (default 2), attaches candidate new evidence,
+  and can add `--verify` DOI status. Recent means newly published, not proven;
+  the ledger never presents a new paper as a solved open question.
+- `voidai.research_router` routes any benign topic, not only ledger matches,
+  to public indexes, the evidence class that would count, all 11 modes with one
+  primary mode, the next step, and the claim boundary. Magic is folklore,
+  history, or symbolic; science is evidence; mathematics is proof; prediction
+  is a falsifiable forecast. Routes attach bounded local atlas, answer-atlas,
+  and discovery hits; prediction routes add a 90-day forecast template.
+  `voidai research audit` reports coverage; `voidai research QUERY [--mode M]
+  --live` attaches live leads. The router has no hidden-unlock path and never
+  marks an open question as answered. Routes also carry an `answer_contract`:
+  always respond; known -> direct; unknown -> known + not known + next check;
+  unsafe -> refuse only the unsafe part; no omniscience or certainty.
 - `bot.py` and `chat.py` inject `health.context()`, `quest.context()`,
   `nexus.context()`, and `unanswered.context()` next to the discovery ledger,
   so the bot and GPT modes see the same bounded map.

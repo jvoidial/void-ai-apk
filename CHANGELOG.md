@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased — bounded research router
+
+- Adds `voidai research [audit|QUERY]`, which routes any benign topic to
+  Crossref, PubMed, arXiv, and Wikipedia, names the evidence class that would
+  count, and keeps the claim boundary attached.
+- Routes magic as folklore, history, or symbolic; science as evidence;
+  mathematics as proof; prediction as a falsifiable forecast; and research as
+  sources. Every mode is available, with one recommended primary mode.
+- `--mode MODE` selects the primary PHB mode for the route; `/research?mode=`
+  does the same over HTTP. Prediction topics also return a bounded 90-day
+  forecast template with base/upside/downside scenarios.
+- Routes also attach bounded local catalog hits from the atlas, answer atlas,
+  and discovery ledger, so a query can find local context before going live.
+- Adds a universal answer contract to PHB, Astra, and Worker prompts: every
+  turn gets a response; known answers are direct; unknown answers state what is
+  known, what is not, and the next check; only an unsafe part is refused; no
+  omniscience, certainty, or hidden unlock is claimed.
+- Chat and BOT replace an empty model reply with a bounded research route, so a
+  turn never returns an empty message.
+- Worker user routes now accept a verified Supabase GitHub OAuth session as a
+  bearer token. This fixes signed-in mobile and desktop clients that do not
+  send the Worker gate key. Admin routes stay gate-key only.
+- `voidai research QUERY --live` fetches leads and optional DOI verification.
+- The router reports 141 researchable ledger questions and 0 unlockable
+  questions; it also produces a bounded topic route for questions outside the
+  ledger. It never presents an open question as answered.
+
+---
+
+## v1.8.57 — DOI status and recent-evidence scan
+
+Published: 2026-12-14
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai doi DOI...`, which resolves a DOI through Crossref and OpenAlex
+  and reports retraction, correction, and expression-of-concern notices,
+  citation count, and a legal open-access landing page or PDF where one exists.
+- Adds `--verify` to `voidai live` and `voidai unanswered --live`, so each lead
+  carries DOI status and an open-access link.
+- Adds `voidai live --recent` and `voidai unanswered QUERY --new` to scan recent
+  publications inside a chosen year window. Recent means newly published, not
+  proven; the ledger never presents a new paper as a solved question.
+- Adds read-only `GET /doi` and `GET /live` HTTP endpoints for desktop and API
+  clients. Both are available on Linux, macOS, Windows, and Termux because the
+  module uses only the Python standard library.
+- Keeps the existing boundaries: retracted papers are not evidence, open access
+  is access rather than endorsement, and metadata may lag the publisher.
+
+---
+
 ## v1.8.56 — Security hardening release
 
 Published: 2026-12-14

@@ -33,6 +33,8 @@ class AstraProfileTests(unittest.TestCase):
         self.assertIn("VOIDAI Astra", prompt)
         self.assertIn("ACTIVE MODE: deep", prompt)
         self.assertIn("Reason step by step", prompt)
+        self.assertIn("Answer contract", prompt)
+        self.assertIn("Every user turn gets a response", prompt)
 
     def test_from_astra_uses_worker_protocol(self):
         client = VoidAIClient.from_astra()

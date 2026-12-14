@@ -342,6 +342,10 @@ def prompt_context(user=None) -> str:
         "impact and tractability; every entry names what would count as an answer.",
         "Live retrieval: Crossref, PubMed, arXiv, and Wikipedia results are leads "
         "with URLs, not conclusions; preprints are not peer reviewed.",
+        "DOI verification: Crossref and OpenAlex expose retractions, corrections, "
+        "and legal open-access links; a retracted paper is not evidence.",
+        "Recent evidence: date-sorted papers are candidate updates, not settled "
+        "answers; check the DOI status and the primary record.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

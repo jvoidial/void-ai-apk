@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import unittest
+from datetime import datetime, timezone
 from unittest import mock
 
 from voidai import commands, unanswered
@@ -59,6 +60,22 @@ class UnansweredTests(unittest.TestCase):
             data = unanswered.live_search("Riemann", limit=1, per_entry=1)
         self.assertEqual(data["entries"][0]["evidence"][0]["title"], "A paper")
         self.assertIn("Live public-index retrieval", data["disclosure"])
+
+    def test_new_evidence_keeps_only_the_cutoff_window(self):
+        current = datetime.now(timezone.utc).year
+        fake = {
+            "ok": True,
+            "results": [
+                {"provider": "crossref", "title": "Recent paper", "url": "https://doi.org/2", "year": current},
+                {"provider": "crossref", "title": "Old paper", "url": "https://doi.org/3", "year": 1990},
+            ],
+            "errors": [],
+        }
+        with mock.patch.object(unanswered.live, "search", return_value=fake):
+            data = unanswered.new_evidence("Riemann", limit=1, per_entry=2, since_years=2)
+        self.assertEqual(data["mode"], "new-evidence")
+        self.assertEqual([row["title"] for row in data["entries"][0]["new_evidence"]], ["Recent paper"])
+        self.assertIn("not a validated answer", data["disclosure"])
 
     def test_context_for_chat(self):
         block = unanswered.context("consciousness")

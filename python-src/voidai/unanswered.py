@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import re
 import urllib.parse
+from datetime import datetime, timezone
 from typing import Any
 
-from . import answers, discovery, health, live, nexus, quest
+from . import answers, discovery, doi, health, live, nexus, quest
 
 VERSION = "1.0.0"
 
@@ -302,18 +303,51 @@ def _providers_for(domain: str) -> list[str]:
     return names
 
 
-def live_search(query, limit=5, per_entry=2, providers=None, timeout=live.DEFAULT_TIMEOUT) -> dict[str, Any]:
+def live_search(query, limit=5, per_entry=2, providers=None, timeout=live.DEFAULT_TIMEOUT, verify=False) -> dict[str, Any]:
     data = lookup(query, limit=limit)
     for item in data["entries"]:
         try:
             selected = providers or _providers_for(item["domain"])
-            result = live.search(item["question"], limit=per_entry, providers=selected, timeout=timeout)
+            result = live.search(item["question"], limit=per_entry, providers=selected, timeout=timeout, verify=verify)
             item["evidence"] = result["results"]
             item["evidence_errors"] = result["errors"]
         except Exception as exc:
             item["evidence"] = []
             item["evidence_errors"] = [{"provider": "live", "error": "%s: %s" % (type(exc).__name__, exc)}]
-    data["disclosure"] = DISCLOSURE + " " + live.DISCLOSURE
+    data["disclosure"] = DISCLOSURE + " " + live.DISCLOSURE + " " + doi.DISCLOSURE
+    return data
+
+
+def _year(value) -> int | None:
+    match = re.search(r"\d{4}", str(value or ""))
+    return int(match.group()) if match else None
+
+
+def new_evidence(query, limit=3, per_entry=2, since_years=2, providers=None, timeout=live.DEFAULT_TIMEOUT, verify=False) -> dict[str, Any]:
+    data = lookup(query, limit=max(1, min(10, int(limit))))
+    current = datetime.now(timezone.utc).year
+    cutoff = current - max(1, min(20, int(since_years)))
+    for item in data["entries"]:
+        try:
+            selected = providers or _providers_for(item["domain"])
+            result = live.search(item["question"], limit=max(per_entry * 3, per_entry), providers=selected, timeout=timeout, verify=verify, sort="recent")
+            recent = []
+            for evidence in result["results"]:
+                year = _year(evidence.get("year"))
+                if year is not None and cutoff <= year <= current + 1:
+                    recent.append(evidence)
+            item["new_evidence"] = recent[:per_entry]
+            item["new_evidence_errors"] = result["errors"]
+        except Exception as exc:
+            item["new_evidence"] = []
+            item["new_evidence_errors"] = [{"provider": "live", "error": "%s: %s" % (type(exc).__name__, exc)}]
+        item["new_evidence_cutoff"] = cutoff
+    data["mode"] = "new-evidence"
+    data["cutoff"] = cutoff
+    data["disclosure"] = (
+        DISCLOSURE + " " + live.DISCLOSURE + " " + doi.DISCLOSURE
+        + " New evidence means a recent publication, not a validated answer."
+    )
     return data
 
 
@@ -365,8 +399,36 @@ def text(data: dict[str, Any]) -> str:
                 ))
                 if evidence.get("url"):
                     lines.append("         %s" % evidence["url"])
+                verification = evidence.get("verification")
+                if verification:
+                    oa = verification["open_access"]
+                    lines.append("         DOI status: %s | open access: %s (%s)" % (
+                        verification["retraction"]["status"], "yes" if oa["is_oa"] else "no", oa.get("status") or "unknown",
+                    ))
+                    if oa.get("url"):
+                        lines.append("         OA: %s" % oa["url"])
             for error in item.get("evidence_errors", []):
                 lines.append("   live error: %s (%s)" % (error["provider"], error["error"]))
+            if "new_evidence" in item:
+                lines.append("   new evidence since %d (leads, not answers):" % item["new_evidence_cutoff"])
+                for evidence in item["new_evidence"]:
+                    lines.append("   - [%s] %s (%s)" % (
+                        evidence["provider"], evidence["title"], evidence.get("year") or "n/a",
+                    ))
+                    if evidence.get("url"):
+                        lines.append("     %s" % evidence["url"])
+                    verification = evidence.get("verification")
+                    if verification:
+                        oa = verification["open_access"]
+                        lines.append("     DOI status: %s | open access: %s (%s)" % (
+                            verification["retraction"]["status"], "yes" if oa["is_oa"] else "no", oa.get("status") or "unknown",
+                        ))
+                        if oa.get("url"):
+                            lines.append("     OA: %s" % oa["url"])
+                if not item["new_evidence"]:
+                    lines.append("   - none found in the cutoff window")
+                for error in item.get("new_evidence_errors", []):
+                    lines.append("   new evidence error: %s (%s)" % (error["provider"], error["error"]))
     lines.append("")
     lines.append(data.get("disclosure", DISCLOSURE))
     return "\n".join(lines)

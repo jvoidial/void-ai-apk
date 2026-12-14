@@ -62,8 +62,17 @@ gh auth status
 Do not commit the token, paste it into an issue, or put it in a release asset.
 If it leaks, revoke it in GitHub OAuth settings and log in again.
 
-## Mobile OAuth is separate
+## Worker access with a Supabase session
 
-Android and iOS use Supabase GitHub PKCE for app sign-in. The CLI token is only
-for local Git and GitHub API work. Do not add provider keys or the Worker gate
-key to the token file.
+Android and iOS use Supabase GitHub PKCE for app sign-in. The Worker verifies
+the Supabase access token against `/auth/v1/user` and accepts it as a bearer
+token for user-facing routes: chat, vision, image generation, conversations,
+memory, physics, medical triage, protein tools, `/brain`, `/state`, `/vortex`,
+and `/capabilities`.
+
+Admin routes such as `/diagnose`, `/source`, and `/init-consciousness` still
+require the Worker gate key. A signed-in user does not need the gate key for
+normal app use.
+
+The CLI token is only for local Git and GitHub API work. Do not add provider
+keys or the Worker gate key to the token file.

@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, answers, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, coherence, config, consciousness,
     compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
-    geometry, health, live, nexus, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
+    doi, geometry, health, live, nexus, pseudoscience, pqc, quantum, quest, research_router, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     theory, unanswered, understanding, verify, weightless,
 )
@@ -109,8 +109,11 @@ Mind Lab:
   encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
   quest [life|prizes|audit|QUERY] [--plan] [--json]          life questions and Millennium Prize problems with proof obligations
   nexus [audit|QUERY] [--limit N] [--json]                   cross-domain matrix: magic, technology, maths, anatomy, biology, chemistry, bacteria
-  unanswered [scan|audit|QUERY] [--live] [--limit N] [--json] ranked ledger of open and contested questions across every domain
-  live QUERY [--limit N] [--providers ...] [--context] [--json] live Crossref, PubMed, arXiv, and Wikipedia leads
+  unanswered [scan|audit|QUERY] [--live|--new] [--verify] [--limit N] [--json] ranked ledger of open and contested questions across every domain
+  live QUERY [--limit N] [--providers ...] [--verify] [--recent] [--context] [--json] live leads with optional DOI checks
+  research [audit|QUERY] [--mode M] [--live] [--limit N] [--json]
+                           route any benign topic to providers, evidence tests, modes, and boundaries
+  doi DOI... [--context] [--json]                           resolve DOIs, retractions, and open-access full text
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3326,6 +3329,9 @@ def cmd_unanswered(argv):
     parser.add_argument("query", nargs="*", default=[], help="scan, audit, or a topic to search")
     parser.add_argument("--limit", type=int, default=20, help="maximum entries")
     parser.add_argument("--live", action="store_true", help="fetch current public-index evidence for each entry")
+    parser.add_argument("--new", action="store_true", help="scan recent publications for each entry (implies --live)")
+    parser.add_argument("--since-years", type=int, default=2, help="recent-evidence window in years")
+    parser.add_argument("--verify", action="store_true", help="resolve each DOI and report retraction and open-access status")
     parser.add_argument("--providers", default=None, help="comma-separated: crossref,pubmed,arxiv,wikipedia")
     parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-provider timeout in seconds")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
@@ -3340,11 +3346,22 @@ def cmd_unanswered(argv):
                json.dumps(data["by_answer_type"], sort_keys=True), data["disclosure"])
         ))
         return 0
+    if args.new and (not query or query.lower() == "scan"):
+        print("--new requires a topic query", file=sys.stderr)
+        return 2
+    if args.verify and not (args.live or args.new):
+        print("--verify requires --live or --new", file=sys.stderr)
+        return 2
     if args.live and (not query or query.lower() == "scan"):
         print("--live requires a topic query", file=sys.stderr)
         return 2
-    if args.live:
-        data = unanswered.live_search(query, limit=args.limit, providers=args.providers, timeout=args.timeout)
+    if args.new:
+        data = unanswered.new_evidence(
+            query, limit=min(args.limit, 10), since_years=args.since_years,
+            providers=args.providers, timeout=args.timeout, verify=args.verify,
+        )
+    elif args.live:
+        data = unanswered.live_search(query, limit=args.limit, providers=args.providers, timeout=args.timeout, verify=args.verify)
     else:
         data = unanswered.scan(limit=args.limit) if not query or query.lower() == "scan" else unanswered.lookup(query, limit=args.limit)
     print(json.dumps(data, indent=2, sort_keys=True) if args.json else unanswered.text(data))
@@ -3360,15 +3377,69 @@ def cmd_live(argv):
     parser.add_argument("--limit", type=int, default=live.DEFAULT_LIMIT, help="results per provider")
     parser.add_argument("--providers", default=None, help="comma-separated: crossref,pubmed,arxiv,wikipedia")
     parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-provider timeout in seconds")
+    parser.add_argument("--verify", action="store_true", help="resolve each DOI and report retraction and open-access status")
+    parser.add_argument("--recent", action="store_true", help="sort by publication date instead of relevance")
     parser.add_argument("--context", action="store_true", help="model-ready citation block")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
     query = " ".join(args.query).strip()
+    sort = "recent" if args.recent else "relevance"
     if args.context:
-        print(live.context(query, limit=args.limit, providers=args.providers, timeout=args.timeout))
+        print(live.context(query, limit=args.limit, providers=args.providers, timeout=args.timeout, verify=args.verify, sort=sort))
         return 0
-    data = live.search(query, limit=args.limit, providers=args.providers, timeout=args.timeout)
+    data = live.search(query, limit=args.limit, providers=args.providers, timeout=args.timeout, verify=args.verify, sort=sort)
     print(json.dumps(data, indent=2, sort_keys=True) if args.json else live.text(data))
+    return 0
+
+
+def cmd_research(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai research",
+        description="Route open questions to public indexes, evidence tests, and claim boundaries.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="audit, coverage, or a question/topic")
+    parser.add_argument("--limit", type=int, default=5, help="maximum matching entries")
+    parser.add_argument("--per-entry", type=int, default=2, help="live results per entry with --live")
+    parser.add_argument("--providers", default=None, help="comma-separated live providers")
+    parser.add_argument("--mode", choices=sorted(phb.MODES), default=None, help="primary PHB mode")
+    parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-provider timeout in seconds")
+    parser.add_argument("--verify", action="store_true", help="resolve each DOI and report retraction and open-access status")
+    parser.add_argument("--live", action="store_true", help="fetch live evidence for each route")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if args.verify and not args.live:
+        print("--verify requires --live", file=sys.stderr)
+        return 2
+    if not query or query.lower() in ("audit", "coverage", "all"):
+        data = research_router.audit()
+    elif args.live:
+        data = research_router.live_route(
+            query, limit=min(args.limit, 10), per_entry=args.per_entry,
+            providers=args.providers, timeout=args.timeout, verify=args.verify,
+            mode=args.mode,
+        )
+    else:
+        data = research_router.route(query, limit=args.limit, mode=args.mode)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else research_router.text(data))
+    return 0
+
+
+def cmd_doi(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai doi",
+        description="Resolve a DOI and report retraction status and a legal open-access link where one exists.",
+    )
+    parser.add_argument("dois", nargs="+", help="one or more DOIs or doi.org URLs")
+    parser.add_argument("--timeout", type=int, default=live.DEFAULT_TIMEOUT, help="per-source timeout in seconds")
+    parser.add_argument("--context", action="store_true", help="model-ready verification block for one DOI")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    if args.context and len(args.dois) == 1:
+        print(doi.context(args.dois[0], timeout=args.timeout))
+        return 0
+    data = doi.verify(args.dois[0], timeout=args.timeout) if len(args.dois) == 1 else doi.verify_many(args.dois, timeout=args.timeout)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else doi.text(data))
     return 0
 
 
@@ -3600,6 +3671,8 @@ COMMANDS = {
     "nexus": cmd_nexus,
     "unanswered": cmd_unanswered,
     "live": cmd_live,
+    "research": cmd_research,
+    "doi": cmd_doi,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,

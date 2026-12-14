@@ -285,7 +285,8 @@ class PHBTests(BaseCase):
                       "ALICE PRESENCE", "Your name is Alice", "Current style:",
                       "REASONING CIRCUITS", "coherence", "reflex", "working",
                       "circuit", "intent", "narrative", "SYMBOLIC VOCABULARY",
-                      "not a physiological or medical measurement", "built by Jacob"):
+                      "not a physiological or medical measurement", "built by Jacob",
+                      "UNIVERSAL ANSWER CONTRACT", "Every user turn gets a response"):
             self.assertIn(token, prompt)
         self.assertIn("step by step", prompt)
 
@@ -380,6 +381,21 @@ class ChatCommandTests(BaseCase):
                 phb.load_state("recap-user")["narrative"],
                 phb.DEFAULT_STATE["narrative"],
             )
+
+    def test_empty_model_reply_gets_a_bounded_fallback(self):
+        from voidai import chat
+
+        class Empty:
+            model = "stub"
+
+            def chat(self, messages, **kwargs):
+                return ""
+
+        with patched_env(VOIDAI_HOME=self.home):
+            reply = chat.answer(user_id="empty-chat", user_text="what is anything", client=Empty())
+        self.assertIn("I don't have a confident answer", reply)
+        self.assertIn("VOIDAI RESEARCH ROUTER", reply)
+        self.assertIn("answer contract", reply)
 
     def test_state_detail_is_injected_only_on_explicit_query(self):
         from voidai import chat
@@ -770,6 +786,36 @@ class ServerTests(BaseCase):
         self.assertEqual(status, 204)
         self.assertEqual(headers.get("Access-Control-Allow-Origin"), "*")
 
+    def test_doi_and_live_endpoints_reject_bad_input(self):
+        status, _, body = self.call("GET", "/doi?doi=not-a-doi")
+        self.assertEqual(status, 400, body)
+        self.assertIn("invalid DOI", json.loads(body)["error"])
+        status, _, body = self.call("GET", "/live?q=")
+        self.assertEqual(status, 400, body)
+        self.assertIn("query is required", json.loads(body)["error"])
+
+    def test_research_endpoint_returns_bounded_route(self):
+        status, _, body = self.call("GET", "/research?q=twin%20primes&limit=1")
+        self.assertEqual(status, 200, body)
+        data = json.loads(body)
+        self.assertGreaterEqual(data["total"], 1)
+        route = data["entries"][0]["route"]
+        self.assertIn("arxiv", route["providers"])
+        self.assertFalse(route["unlock"])
+        status, _, body = self.call(
+            "GET", "/research?q=magic%20science%20maths%20predict%20anything&mode=predict",
+        )
+        self.assertEqual(status, 200, body)
+        any_topic = json.loads(body)
+        self.assertEqual(any_topic["primary_mode"], "predict")
+        self.assertIn("magic", any_topic["topic"]["topics"])
+        self.assertFalse(any_topic["unlock"])
+        status, _, body = self.call("GET", "/research")
+        self.assertEqual(status, 200, body)
+        audit = json.loads(body)
+        self.assertEqual(audit["unlockable"], 0)
+        self.assertEqual(audit["researchable"], 141)
+
     def test_scan_and_scan_notes(self):
         status, _, body = self.call("GET", "/scan?topic=geometry")
         self.assertEqual(status, 200)
@@ -1014,7 +1060,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.37'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.38'", worker)
 
     def test_shared_ui_has_offline_local_mode(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

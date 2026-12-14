@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, health, longevity, metrics, nexus, nora, phb, placestate, quest, scan as knowledge_scan, unanswered, verify as verify_mod
+from . import atlas, codex, coherence, config, consciousness, continuity, discovery, earth, health, longevity, metrics, nexus, nora, phb, placestate, quest, research_router, scan as knowledge_scan, unanswered, verify as verify_mod
 from .llm import _content_text
 
 
@@ -316,6 +316,12 @@ class VoidBot:
             max_tokens=max_tokens,
             temperature=temperature,
         )
+        if not str(getattr(result, "text", "") or "").strip():
+            result.text = (
+                "I don't have a confident answer to that as stated. "
+                "Here is the bounded route instead:\n\n"
+                + research_router.text(research_router.route(source_text or prompt, limit=2))
+            )
         if _verify_enabled(self.verify):
             report = verify_mod.check(
                 config.redact(result.text),

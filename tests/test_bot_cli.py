@@ -119,6 +119,20 @@ class BotCLITests(unittest.TestCase):
         path.write_bytes(b"\x89PNG\r\n\x1a\nfake-image")
         return path
 
+    def test_empty_reply_gets_a_bounded_route(self):
+        from voidai import ChatResult
+
+        class Empty:
+            astra_profile = False
+
+            def chat(self, *args, **kwargs):
+                return ChatResult(text="")
+
+        bot = VoidBot(Empty(), mode="fast", user_id="empty-bot")
+        result = bot.ask("what is anything")
+        self.assertIn("I don't have a confident answer", result.text)
+        self.assertIn("VOIDAI RESEARCH ROUTER", result.text)
+
     def test_text_attachment_is_sent_as_context(self):
         path = self._file("notes.txt", "alpha beta gamma")
         bot = VoidBot(self._client(), mode="research")
@@ -279,6 +293,18 @@ class BotCLITests(unittest.TestCase):
         self.assertIn("VOIDAI feature set", text)
         self.assertIn("Conversation search", text)
         self.assertIn("Not included", text)
+
+    def test_shell_route_command_is_local_and_bounded(self):
+        bot = VoidBot(self._client(), mode="fast")
+        shell = BotShell(bot, color=False)
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertTrue(shell.handle("/route twin primes --mode predict"))
+        text = output.getvalue()
+        self.assertIn("VOIDAI RESEARCH ROUTER", text)
+        self.assertIn("providers: crossref, arxiv, wikipedia", text)
+        self.assertIn("primary mode: predict", text)
+        self.assertIn("unlock: no", text)
 
     def test_shell_retry_and_vision_image(self):
         bot = VoidBot(self._client(), mode="fast")

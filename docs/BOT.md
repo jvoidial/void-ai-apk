@@ -194,6 +194,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/vision PATH [PROMPT]` | Describe a local image |
 | `/listen [SECONDS]` | Record, transcribe through local Whisper, and send |
 | `/search QUERY` | Research-mode turn with live sources |
+| `/route [QUERY|audit] [--mode MODE]` | Route any benign topic to public indexes, evidence tests, all 11 modes, and claim boundaries; no hidden unlock |
 | `/retry` | Retry the last turn |
 | `/undo` | Remove the last turn |
 | `/history [N]` | Show recent turns |
@@ -213,6 +214,11 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/reset`, `/new`, `/clear` | Clear the conversation |
 | `/color on\|off` | Toggle ANSI color |
 | `/quit`, `/exit` | Leave the session |
+
+Every turn uses the universal answer contract: always respond; known answers
+are direct; unknown answers state what is known, what is not, and the next
+check; only an unsafe part is refused. No omniscience, certainty, or hidden
+unlock is claimed.
 
 Normal messages also accept `@path` for an existing local file:
 

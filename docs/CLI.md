@@ -336,6 +336,14 @@ voidai papers "lattice QCD" --source arxiv
 voidai patents "laser" --limit 3
 voidai academics "CODATA" --limit 3
 voidai claims "homeopathy" --limit 3
+voidai live "antibiotic resistance" --verify --recent --limit 3
+voidai doi 10.1371/journal.pone.0000308
+voidai unanswered "biofilms" --new --verify --limit 3
+voidai research audit
+voidai research "twin primes"
+voidai research "life elsewhere" --live --limit 2 --per-entry 1
+voidai research "ritual magic portal" --mode research
+voidai research "magic science maths predict anything" --mode predict
 ```
 
 `packs` searches the local 1,347-entry catalog: OpenAI math, OSSU CS, science
@@ -350,6 +358,29 @@ download PDFs or full patent files. Patent documents record claims, not
 independent scientific validation. The catalogs are not live search, not a
 proof checker, and not a complete index of all science or all patents. Check the
 linked source and its current terms.
+
+`live` queries Crossref, PubMed, arXiv, and Wikipedia. `--verify` adds DOI
+retraction and open-access status to each lead. `doi` resolves one or more DOIs
+through Crossref and OpenAlex and prints retraction, correction, and
+expression-of-concern notices, citation count, and a legal open-access landing
+page or PDF where one exists. `unanswered --new` scans recent publications for
+each open-question ledger entry inside `--since-years` and can add `--verify`.
+
+A retracted paper is not evidence. Open access is access, not endorsement.
+Metadata may lag the publisher, and a recent paper is new evidence, not a
+validated answer. Check the official DOI landing page and the primary record.
+
+`research` routes any benign topic, not only ledger matches, to Crossref,
+PubMed, arXiv, and Wikipedia. It names the evidence standard that would count,
+lists all 11 modes with one primary mode, and keeps the claim boundary attached.
+Magic is treated as folklore, history, or symbolic; science as evidence;
+mathematics as proof; and prediction as a falsifiable forecast.
+`voidai research audit` reports coverage across the full ledger.
+`--mode MODE` selects the primary mode. Each route also includes bounded local
+catalog hits from the atlas, answer atlas, and discovery ledger. Prediction
+routes and `--mode predict` add a 90-day forecast template with base, upside,
+and downside scenarios. `--live` fetches leads; it does not settle the question
+or unlock hidden data.
 
 ## Own model
 

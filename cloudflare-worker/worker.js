@@ -104,11 +104,11 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.37';
+const WORKER_VERSION = '3.8.38';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
-const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
+const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -3259,6 +3259,8 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Cross-domain matrix: magic and folklore, past and future technology, polymath mathematics, anatomy, biology, chemistry, and bacteria. Connect them as candidate research questions, never as discoveries. Magic is historical or symbolic unless independent evidence exists.',
     '- Open-question ledger: rank unanswered and contested questions by impact and tractability. State what is known, the next step, what would count as an answer, and the boundary. Never present an open question as solved.',
     '- Live retrieval: Crossref, PubMed, arXiv, and Wikipedia results are leads with URLs, not conclusions. Preprints are not peer reviewed. Never invent a citation.',
+    '- DOI verification: Crossref and OpenAlex expose retractions, corrections, and legal open-access links. A retracted paper is not evidence. An open-access link is access, not endorsement.',
+    '- Recent evidence: date-sorted papers are candidate updates, not settled answers. Check the DOI status and the primary record.',
     '',
     '## CONTINUITY AND VOICE',
     '',
@@ -3289,6 +3291,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '',
     'RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS:',
     '- Benign questions about religion, Jesus, the afterlife, consciousness, or unverifiable claims are allowed. Do not refuse them.',
+    '- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.',
     '- Separate verifiable history, stated religious belief, and speculation. Label each clearly.',
     '- Never claim to locate a person, measure a soul, or verify a metaphysical claim.',
     '- If asked where Jesus is today: no empirical method can locate him. Christians confess he is alive and present with God; other traditions differ. You may offer a symbolic PHB/voxel reading only when it is clearly labeled as metaphor, never as measurement.',
@@ -4513,7 +4516,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/voidai-gpt' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let gptBody;
       try { gptBody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4609,7 +4612,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/status' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         phase: 2,
@@ -4626,7 +4629,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/fold' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4655,7 +4658,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/design' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4679,7 +4682,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/design-llm' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4797,7 +4800,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/conversations/list' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4810,7 +4813,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/conversations/save' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4829,7 +4832,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/conversations/save-all' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4858,7 +4861,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/conversations/delete' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5004,7 +5007,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/physics' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         formulas: Object.keys(PHYSICS_FORMULAS).sort(),
@@ -5014,7 +5017,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/physics' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5023,7 +5026,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/medical/status' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         mode: 'triage_only',
@@ -5039,7 +5042,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/medical/triage' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let mbody;
       try { mbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5047,8 +5050,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/brain' && request.method === 'GET') {
-      const brainKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(brainKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const _ctxForActivation = {
@@ -5071,8 +5073,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/state' && request.method === 'GET') {
-      const stateKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(stateKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const resonance = BRAIN.resonance();
@@ -5108,8 +5109,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/vortex' && request.method === 'GET') {
-      const vKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(vKey, env.VOIDAI)) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      if (!authed && !authUser) return Response.json({ error: 'unauthorized' }, { status: 401 });
       const u = new URL(request.url);
       const seed = (u.searchParams.get('seed') || 'voidai').slice(0, 200);
       const steps = u.searchParams.get('steps') || '60';
@@ -5121,8 +5121,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/capabilities' && request.method === 'GET') {
-      const capKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(capKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       return Response.json({
@@ -5181,7 +5180,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/image' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let ibody;
       try { ibody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5288,7 +5287,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/vision' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let vbody;
       try { vbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5350,7 +5349,7 @@ export default {
     }
 
     if (request.method !== 'POST') return json({ error: { message: 'method not allowed' } }, 405);
-    if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+    if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
 
     let body;
     try { body = await request.json(); }

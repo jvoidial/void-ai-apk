@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
+from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, research_router, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -69,6 +69,7 @@ HELP = """VOIDAI BOT commands
   /vision PATH [PROMPT]    describe a local image
   /listen [SECONDS]        record, transcribe through local Whisper, and send
   /search QUERY            run a research-mode turn with live sources
+  /route [QUERY|audit]     route open questions to sources, evidence tests, and boundaries
   /retry                   retry the last turn
   /undo                    remove the last turn
   /history [N]             show the last N turns
@@ -1017,6 +1018,22 @@ class BotShell:
         if not rest:
             raise ValueError("usage: /search QUERY")
         self._turn_with_mode(rest, "research")
+
+    def _cmd_route(self, rest):
+        tokens = shlex.split(rest)
+        mode = None
+        if "--mode" in tokens:
+            index = tokens.index("--mode")
+            if index + 1 >= len(tokens):
+                raise ValueError("usage: /route [QUERY|audit] [--mode MODE]")
+            mode = tokens[index + 1]
+            tokens = tokens[:index] + tokens[index + 2:]
+        query = " ".join(tokens).strip()
+        if not query or query.lower() in ("audit", "coverage", "all"):
+            print(research_router.text(research_router.audit()))
+        else:
+            print(research_router.text(research_router.route(query, limit=5, mode=mode)))
+        return True
 
     def _cmd_retry(self, rest):
         result = self.bot.retry(max_tokens=self.max_tokens)
