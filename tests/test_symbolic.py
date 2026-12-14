@@ -1,6 +1,10 @@
+import json
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 
 from voidai import symbolic
+from voidai.cli import main
 
 
 class SymbolicTests(unittest.TestCase):
@@ -18,6 +22,13 @@ class SymbolicTests(unittest.TestCase):
     def test_boundary(self):
         result = symbolic.execute("CLASSIFY", {"text": "quantum healing"})
         self.assertEqual(result["label"], "not science")
+
+    def test_cli_describe(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            code = main(["symbolic", "describe", "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output.getvalue())["protocol"], "voidai-symbolic")
 
     def test_bot_command(self):
         text = symbolic.command("vortex", user="test")

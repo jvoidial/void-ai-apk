@@ -482,8 +482,11 @@ def cmd_symbolic(argv):
     text = " ".join(args.text).strip()
     if text:
         context["text"] = text
-    result = symbolic.execute(args.command, context)
-    if args.json:
+    if args.command.lower() in ("describe", "help", "catalog"):
+        result = symbolic.describe()
+    else:
+        result = symbolic.execute(args.command, context)
+    if args.json or "protocol" in result:
         print(json.dumps(config.redact_data(result), indent=2, ensure_ascii=False))
     else:
         print(symbolic.format_text(result))

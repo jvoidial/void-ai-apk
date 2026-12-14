@@ -44,13 +44,25 @@ voidai symbolic classify "quantum healing"
 voidai symbolic geometry
 ```
 
-## BOT
+## BOT and desktop
+
+The BOT CLI and the VOIDAI BOT desktop client (Windows, macOS, Linux) use the
+same `/symbolic` command:
 
 ```text
 /symbolic
 /symbolic vortex
 /symbolic classify astrology birth chart
 ```
+
+`voidai-desktop --check` reports the symbolic protocol version and command
+count, so the desktop build verifies the module on every platform.
+
+## Platform checks
+
+`.github/workflows/symbolic-platform.yml` runs the symbolic and desktop tests,
+the terminal smoke commands, and `voidai-desktop --check` on Ubuntu, macOS, and
+Windows with Python 3.12.
 
 ## Python
 

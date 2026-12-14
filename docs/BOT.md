@@ -37,6 +37,7 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/export [PATH]` | Copy the conversation as Markdown, or write it to a file |
 | `/features` | Show the synchronized VOIDAI and VOIDAI BOT feature list |
 | `/quantum [CMD]` | Local statevector circuits, BB84 QKD, and QAOA Max-Cut |
+| `/symbolic [CMD] [TEXT]` | Unified symbolic protocol (vortex, geometry, classify, terms) |
 | `/qkd [BITS] [eve]` | BB84 key-exchange simulation |
 | `/mind [status|sync|goal TEXT]` | Five-axis PHB mind state |
 | `/consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]` | Functional continuity workspace and self-model |

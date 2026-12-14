@@ -25,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, continuity, features, nora, phb, phb_mind, quantum, resonance, verify
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, continuity, features, nora, phb, phb_mind, quantum, resonance, symbolic, verify
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -65,6 +65,8 @@ def diagnostics(bot=False):
         "continuity_engine": continuity.ENGINE_VERSION,
         "resonance_engine": resonance.RESONANCE_VERSION,
         "verifier": verify.VERIFIER_VERSION,
+        "symbolic": symbolic.describe()["protocol"],
+        "symbolic_commands": len(symbolic.describe()["commands"]),
         "tkinter": tk is not None,
         "tray": _can_import("pystray") and _can_import("PIL"),
         "hotkey": _can_import("pynput"),
@@ -405,7 +407,7 @@ class DesktopApp:
                 "system",
                 "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
                 "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
-                "/retry, /export [PATH], /features, /quantum [CMD], /qkd [BITS], "
+                "/retry, /export [PATH], /features, /quantum [CMD], /symbolic [CMD] [TEXT], /qkd [BITS], "
                 "/mind [STATUS|SYNC|GOAL TEXT], /consciousness [STATUS|CYCLE|FOCUS|WHY|RESET], "
                 "/nora [STATUS|CHECKIN|NAME|REMEMBER|WIN|LOOP], "
                 "/speak [TEXT], /copy, /mode MODE, /new.",
@@ -417,6 +419,9 @@ class DesktopApp:
             return True
         if command == "/quantum":
             self._append("system", quantum.command(rest, user=self.bot.user_id), "muted")
+            return True
+        if command == "/symbolic":
+            self._append("system", symbolic.command(rest, user=self.bot.user_id), "muted")
             return True
         if command == "/qkd":
             self._append("system", quantum.command("bb84 " + (rest or "64"), user=self.bot.user_id), "muted")
@@ -628,7 +633,7 @@ class DesktopApp:
             self._append(
                 "system",
                 "VOIDAI BOT: " + detail + ". Commands: /image, /vision, /attach, "
-                "/research, /retry, /export, /features, /quantum, /qkd, /mind, /speak, /copy, /mode, /new.",
+                "/research, /retry, /export, /features, /quantum, /symbolic, /qkd, /mind, /speak, /copy, /mode, /new.",
                 "muted",
             )
         else:

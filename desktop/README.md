@@ -19,7 +19,9 @@ starts with BOT mode enabled, and is built as `VOIDAI-BOT-Desktop-*`.
 - Desktop BOT commands: `/image PROMPT` generates and saves an image,
   `/vision PATH [| PROMPT]` analyzes a local image, `/attach PATH` stages a
   text or image file, `/research TEXT` runs a sourced research turn,
-  `/speak` uses the local TTS engine, and `/copy` copies the last reply.
+  `/symbolic [CMD] [TEXT]` runs the unified symbolic protocol (vortex,
+  geometry, classify, terms), `/speak` uses the local TTS engine, and `/copy`
+  copies the last reply.
 - Reuses `~/.config/voidai/config.json`; credentials stay in the existing
   `0600` config and are never bundled into the executable.
 - Works with the Cloudflare Worker or an OpenAI-compatible endpoint through the
