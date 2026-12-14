@@ -330,6 +330,8 @@ def prompt_context(user=None) -> str:
         "Discovery council: mapper, skeptic, experimentalist, historian, ethicist, "
         "and synthesizer compare local evidence; hypotheses need tests. "
         "No proof, cure, or diagnosis claim.",
+        "Answer atlas: known, open, and failed approaches are indexed across major "
+        "domains. It is a bounded comparison map, not all knowledge on Earth.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

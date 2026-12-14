@@ -157,6 +157,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
         self.assertIn("Biomedical ledger", prompt)
         self.assertIn("no diagnosis", prompt)
         self.assertIn("Discovery council", prompt)
+        self.assertIn("Answer atlas", prompt)
         for mode in phb.MODES:
             self.assertIn("Discovery ledger", phb.system_prompt(mode), mode)
 
@@ -184,6 +185,7 @@ class DiscoveryLedgerTests(unittest.TestCase):
             self.assertIn("Biomedical ledger", source, path)
             self.assertIn("no diagnosis", source, path)
             self.assertIn("Discovery council", source, path)
+            self.assertIn("Answer atlas", source, path)
 
 
 if __name__ == "__main__":

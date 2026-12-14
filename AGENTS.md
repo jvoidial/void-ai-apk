@@ -1196,6 +1196,10 @@ does not prove persistence.
   directions from local evidence. `voidai discovery council QUERY --live`
   optionally runs those lenses through `LLMClient`; `--models M1,M2` spreads
   roles across model names. Council output is hypotheses and tests, never proof.
+- `voidai.answers` is the bounded answer atlas: 20 domains with known/open/failed
+  approaches, 20 reasoning failure modes, 10 historical failures, and 10 AI
+  failures. `voidai answers QUERY` compares them. It is not all knowledge on
+  Earth; keep the boundary text intact.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.

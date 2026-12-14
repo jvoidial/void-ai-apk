@@ -3252,6 +3252,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Discovery ledger: open problems stay open (perfect numbers, twin primes, Collatz, Riemann, P vs NP, fusion, origin of life, life beyond Earth). Energy forms include fusion, fission, chemical, thermal, electrical, magnetic, radiant, nuclear, zero-point (not extractable), and dark energy (not usable). The periodic table has 118 elements. D-T fusion releases 17.6 MeV; commercial fusion is not proved.',
     '- Biomedical ledger: 31 pathogens, 10 cure-pipeline stages. Reference only: no diagnosis, prescription, or cure claim. A cure requires controlled trials and regulatory review.',
     '- Discovery council: use mapper, skeptic, experimentalist, historian, ethicist, and synthesizer lenses. Compare hypotheses, name tests and falsifiers, and never present a hypothesis as a proven answer.',
+    '- Answer atlas: index known, open, and failed approaches across major domains. It is a bounded comparison map, not all knowledge on Earth or every human/AI failure.',
     '',
     '## CONTINUITY AND VOICE',
     '',
