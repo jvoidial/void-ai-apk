@@ -19,7 +19,7 @@ from . import (
     compute, continuity, curriculum, discovery, encyclopedia, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, health, nexus, pseudoscience, pqc, quantum, quest, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
-    theory, understanding, verify, weightless,
+    theory, unanswered, understanding, verify, weightless,
 )
 from .bot import load_attachment
 from .llm import LLMClient
@@ -109,6 +109,7 @@ Mind Lab:
   encyclopedia QUERY [--limit N] [--json]                    unified health, disability, treatment, science, and source lookup
   quest [life|prizes|audit|QUERY] [--plan] [--json]          life questions and Millennium Prize problems with proof obligations
   nexus [audit|QUERY] [--limit N] [--json]                   cross-domain matrix: magic, technology, maths, anatomy, biology, chemistry, bacteria
+  unanswered [scan|audit|QUERY] [--limit N] [--json]         ranked ledger of open and contested questions across every domain
   discovery [scan|audit|QUERY] [--json]                     open questions, energy forms, fusion, space life, quantum control, molecules
   discovery council QUERY [--live] [--models M1,M2] [--json]  multi-lens hypothesis planner; --live calls the configured model endpoint
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
@@ -3316,6 +3317,30 @@ def cmd_nexus(argv):
     return 0
 
 
+def cmd_unanswered(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai unanswered",
+        description="Ranked ledger of open and contested questions across life, science, mathematics, technology, and health.",
+    )
+    parser.add_argument("query", nargs="*", default=[], help="scan, audit, or a topic to search")
+    parser.add_argument("--limit", type=int, default=20, help="maximum entries")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if query.lower() in ("audit", "coverage"):
+        data = unanswered.audit()
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else (
+            "VOIDAI OPEN QUESTION AUDIT\n- total: %d\n- sources: %s\n- statuses: %s\n- answer types: %s\n%s"
+            % (data["total"], json.dumps(data["by_source"], sort_keys=True),
+               json.dumps(data["by_status"], sort_keys=True),
+               json.dumps(data["by_answer_type"], sort_keys=True), data["disclosure"])
+        ))
+        return 0
+    data = unanswered.scan(limit=args.limit) if not query or query.lower() == "scan" else unanswered.lookup(query, limit=args.limit)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else unanswered.text(data))
+    return 0
+
+
 def cmd_coherence(argv):
     parser = argparse.ArgumentParser(
         prog="voidai coherence",
@@ -3542,6 +3567,7 @@ COMMANDS = {
     "encyclopedia": cmd_encyclopedia,
     "quest": cmd_quest,
     "nexus": cmd_nexus,
+    "unanswered": cmd_unanswered,
     "discovery": cmd_discovery,
     "coherence": cmd_coherence,
     "scan": cmd_scan,

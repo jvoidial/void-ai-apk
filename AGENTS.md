@@ -1213,9 +1213,12 @@ does not prove persistence.
   across magic/folklore, past and future technology, polymath mathematics,
   anatomy, biology, chemistry, and bacteria. `voidai nexus QUERY` returns
   candidate questions, tests, and boundaries, never discoveries.
-- `bot.py` and `chat.py` inject `health.context()`, `quest.context()`, and
-  `nexus.context()` next to the discovery ledger, so the bot and GPT modes see
-  the same bounded map.
+- `voidai.unanswered` aggregates 141 open and contested questions from
+  discovery, quest, health, answers, and nexus. `voidai unanswered` ranks them
+  by impact and tractability and names what would count as an answer.
+- `bot.py` and `chat.py` inject `health.context()`, `quest.context()`,
+  `nexus.context()`, and `unanswered.context()` next to the discovery ledger,
+  so the bot and GPT modes see the same bounded map.
 - `voidai.llm.fit_messages()` caps each message at 60k chars and the whole
   conversation at 180k chars. It keeps the system prompt and newest turn, drops
   older turns whole, and clips a single oversized turn from the middle.

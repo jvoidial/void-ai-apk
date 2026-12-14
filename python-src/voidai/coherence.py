@@ -338,6 +338,8 @@ def prompt_context(user=None) -> str:
         "research plans, not proofs; 6 remain open and Poincare is solved.",
         "Cross-domain matrix: magic, technology, mathematics, anatomy, biology, "
         "chemistry, and bacteria connect as candidate questions, not discoveries.",
+        "Open-question ledger: unanswered and contested questions are ranked by "
+        "impact and tractability; every entry names what would count as an answer.",
         "Geometry links: point=zero baseline; line=timeline; triangle=threshold; "
         "cube=voxel; lattice=persistence; torus=portal architecture; "
         "network=cross-domain links; tesseract=N-D projection only.",

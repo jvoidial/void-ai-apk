@@ -40,6 +40,7 @@ FEATURES = (
     ("Health and science encyclopedia", "20 medical topics, 20 disability topics, 20 treatment modalities, 20 science frontiers, and 12 unknown or contested fields, plus a unified lookup with local sources; reference only, not diagnosis or treatment advice"),
     ("Quest planner", "12 life questions and all 7 Millennium Prize problems with known results, failed approaches, proof obligations, subgoals, and an optional six-lens research plan; 6 remain open and Poincare is solved, never a proof claim"),
     ("Cross-domain matrix", "60 topics and 30 explicit bridges across magic and folklore, past and future technology, polymath mathematics, anatomy, biology, chemistry, and bacteria; connections are candidate questions, not discoveries"),
+    ("Open-question ledger", "ranked backlog of unanswered and contested questions from discovery, quest, health, answers, and nexus; every entry names what is known, the next step, what would count as an answer, and its boundary"),
     ("Symbolic geometry", "24 shapes across 18 scan sections, including shadow triangle, light ratio, light-ratio decay, tesseract, and penteract; mathematical labels, not physical spacetime"),
     ("Schumann reference", "Measured Earth-ionosphere cavity modes near 7.83, 14.3, 20.8, 27.3, and 33.8 Hz; not brainwaves or consciousness"),
     ("Scan notes", "Per-user local notes for temples, portals, manuscripts, books, magic, science, maths, coding, consciousness, and superintelligence; bounded and redacted"),
