@@ -1144,6 +1144,10 @@ does not prove persistence.
 - `docs/PRODUCTION_BUILD_PATHS.md` lists the hosted-API, single-GPU, GPU-cluster,
   mixture, and local-CLI paths with observed prices and commands. A production
   model is not an AGI claim; keep the non-sentience boundary.
+- `docs/HOSTED_VERSIONS.md` maps Android, iOS, desktop, terminal, BOT, and SDK
+  surfaces to the two live Workers. `scripts/verify_hosted_versions.py` checks
+  both health routes, the Astra model list, CLI/BOT versions, the desktop
+  diagnostic, and source-tree presence without a gate key.
 - `voidai-gpt/transformers_model.py` wraps the from-scratch decoder as
   `VoidAIConfig`/`VoidAIForCausalLM`; `scripts/export_hf_model.py` exports a
   checkpoint with a standard byte tokenizer and verifies save/load logits.

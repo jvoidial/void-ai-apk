@@ -426,6 +426,9 @@ curl -s https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completion
 Hosting, quota switching, custom checkpoints, and the Supabase/GitHub split are
 documented in
 [cloudflare-worker/VOIDAI_GPT_HOSTING.md](cloudflare-worker/VOIDAI_GPT_HOSTING.md).
+All client surfaces are listed in
+[docs/HOSTED_VERSIONS.md](docs/HOSTED_VERSIONS.md); verify them with
+`python3 scripts/verify_hosted_versions.py`.
 For a direct deploy, run `./scripts/deploy_gpt_worker.sh`. The GitHub Actions
 workflow is `.github/workflows/deploy-gpt.yml`.
 

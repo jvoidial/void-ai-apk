@@ -39,6 +39,10 @@
 - Adds `docs/PRODUCTION_BUILD_PATHS.md` with current hosted-API, single-GPU,
   GPU-cluster, mixture, and local-CLI paths, observed prices, and the boundary
   that a production model is not an AGI claim.
+- Adds `docs/HOSTED_VERSIONS.md` and `scripts/verify_hosted_versions.py` to
+  check both live Workers, the Astra model list, the CLI, BOT CLI, desktop
+  diagnostic, and the Android/iOS/desktop/terminal source trees from one
+  read-only command.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the
