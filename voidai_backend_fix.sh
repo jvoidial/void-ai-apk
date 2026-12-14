@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 set -e
 
 APP_REPO_URL="https://github.com/jvoidial/void-ai-apk.git"
@@ -64,7 +64,7 @@ PY
 
 echo "[4b/6] Write backend runner"
 cat << 'SH' > run_backend.sh
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 cd "$HOME/voidai-backend"
 uvicorn server:app --host 0.0.0.0 --port 11435
 SH

@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 set -e
 
 # Paths
@@ -70,7 +70,7 @@ def chat(req: ChatRequest):
 PY
 
 cat << 'SH' > run_voidai_backend.sh
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 cd "$HOME/voidai-backend"
 uvicorn server:app --host 0.0.0.0 --port 11435
 SH

@@ -14,8 +14,9 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from typing import Any
+
+from defusedxml import ElementTree as ET
 
 from . import config, knowledge_packs
 

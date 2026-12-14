@@ -145,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global MODEL_NAME
     parser = argparse.ArgumentParser(description="VOIDAI local Whisper STT service")
-    parser.add_argument("--host", default=os.environ.get("VOIDAI_STT_HOST", "0.0.0.0"))
+    parser.add_argument("--host", default=os.environ.get("VOIDAI_STT_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("VOIDAI_STT_PORT", "8002")))
     parser.add_argument("--model", default=MODEL_NAME)
     args = parser.parse_args()

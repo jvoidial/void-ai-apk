@@ -321,7 +321,7 @@ def train(
 def serve_command(
     model_path: str | Path = "training/out/voidai-own-model-merged",
     served_name: str = "voidai-own",
-    host: str = "0.0.0.0",
+    host: str = "127.0.0.1",
     port: int = 8000,
     max_model_len: int = 8192,
     gpu_memory_utilization: float = 0.90,
@@ -346,7 +346,7 @@ def serve_command(
 def serve(
     model_path: str | Path = "training/out/voidai-own-model-merged",
     served_name: str = "voidai-own",
-    host: str = "0.0.0.0",
+    host: str = "127.0.0.1",
     port: int = 8000,
     max_model_len: int = 8192,
     gpu_memory_utilization: float = 0.90,

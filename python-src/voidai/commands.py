@@ -2452,7 +2452,7 @@ def cmd_own_model(argv):
     serve_parser = sub.add_parser("serve", help="print or run the vLLM serving command")
     serve_parser.add_argument("--model-path", default="training/out/voidai-own-model-merged")
     serve_parser.add_argument("--served-name", default="voidai-own")
-    serve_parser.add_argument("--host", default="0.0.0.0")
+    serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--max-model-len", type=int, default=8192)
     serve_parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)

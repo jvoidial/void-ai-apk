@@ -85,6 +85,14 @@ override the law.
 - Provider keys stay in Worker secrets. The app carries only the Worker gate key
   and the Supabase anon key.
 - Remote URLs must be HTTPS. Plain HTTP is for loopback or local development.
+- Untrusted scholarly XML is parsed with `defusedxml`.
+- PyTorch checkpoints load with `weights_only=True`.
+- Local STT and model servers bind `127.0.0.1` by default. Set `--host` or
+  `VOIDAI_STT_HOST` explicitly to expose them.
+- Hugging Face downloads accept `HF_REVISION`; pin a commit for reproducible
+  builds.
+- Shell launchers use `#!/usr/bin/env bash` so Termux, Linux, macOS, and Git Bash
+  all resolve the interpreter.
 - Gate comparisons are timing-safe.
 - Release assets have SHA-256 sidecars and an ML-DSA-65 manifest signature.
 - `scripts/check_secrets.py` scans tracked files for credential-shaped strings.

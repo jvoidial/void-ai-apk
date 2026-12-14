@@ -22,7 +22,15 @@ from pathlib import Path
 API = "https://datasets-server.huggingface.co/rows"
 
 
+def _require_http_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("corpus API URL must be absolute http(s)")
+    return url
+
+
 def fetch_page(api: str, dataset: str, config: str, split: str, offset: int, length: int, timeout: int) -> dict:
+    api = _require_http_url(api)
     query = urllib.parse.urlencode({
         "dataset": dataset,
         "config": config,
@@ -34,7 +42,7 @@ def fetch_page(api: str, dataset: str, config: str, split: str, offset: int, len
         api + "?" + query,
         headers={"User-Agent": "voidai-corpus-sample/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
         return json.loads(response.read().decode("utf-8"))
 
 

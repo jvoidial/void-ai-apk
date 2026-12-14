@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 from . import config
@@ -32,7 +32,19 @@ def token_path() -> Path:
     return config.config_path().parent / "github_token"
 
 
+def _require_auth_url(url: str) -> str:
+    parsed = urlparse(url)
+    if not parsed.netloc:
+        raise GitHubAuthError("GitHub auth URL must be absolute")
+    if parsed.scheme == "https":
+        return url
+    if parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1"):
+        return url
+    raise GitHubAuthError("GitHub auth URL must use HTTPS")
+
+
 def _post_form(url: str, values: dict[str, str], timeout: float = 30) -> dict:
+    url = _require_auth_url(url)
     body = urlencode(values).encode("utf-8")
     request = Request(
         url,
@@ -45,7 +57,7 @@ def _post_form(url: str, values: dict[str, str], timeout: float = 30) -> dict:
         method="POST",
     )
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with urlopen(request, timeout=timeout) as response:  # nosec B310 - HTTPS checked above
             raw = response.read().decode("utf-8", "replace")
     except HTTPError as exc:
         raw = exc.read().decode("utf-8", "replace")

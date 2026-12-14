@@ -52,7 +52,7 @@ def parse_requirements(path: Path) -> list[tuple[str, str]]:
 def latest_version(package: str, timeout: int = 15) -> str:
     url = "https://pypi.org/pypi/%s/json" % package
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-UpgradeScan/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - fixed https PyPI URL
         payload = json.loads(response.read().decode("utf-8"))
     return str((payload.get("info") or {}).get("version") or "")
 

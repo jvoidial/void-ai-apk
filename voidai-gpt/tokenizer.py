@@ -7,6 +7,7 @@ UTF-8 text. A GPT-2 BPE tokenizer is available when `transformers` is installed.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 
@@ -45,7 +46,9 @@ class GPT2Tokenizer:
 
     def __init__(self):
         from transformers import GPT2TokenizerFast
-        self._tok = GPT2TokenizerFast.from_pretrained("gpt2")
+        self._tok = GPT2TokenizerFast.from_pretrained(
+            "gpt2", revision=os.environ.get("HF_REVISION", "main")
+        )
         self.vocab_size = len(self._tok)
         self.bos_token_id = self._tok.eos_token_id
         self.eos_token_id = self._tok.eos_token_id

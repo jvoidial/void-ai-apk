@@ -17,6 +17,7 @@ import re
 import sys
 import urllib.request
 from collections import Counter
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -56,25 +57,34 @@ SYMBOLIC_DISCLOSURE = (
 )
 
 
+def _require_http_url(url: str) -> str:
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("knowledge-pack URL must be absolute http(s)")
+    return url
+
+
 def fetch_text(url: str, timeout: int = 60) -> str:
+    url = _require_http_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-knowledge-pack-builder/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
         return response.read().decode("utf-8")
 
 
 def fetch_bytes(url: str, timeout: int = 60) -> bytes:
+    url = _require_http_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-knowledge-pack-builder/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - URL validated above
         return response.read()
 
 
 def api_tree(repo: str, sha: str) -> list[dict[str, Any]]:
-    url = "https://api.github.com/repos/%s/git/trees/%s?recursive=1" % (repo, sha)
+    url = _require_http_url("https://api.github.com/repos/%s/git/trees/%s?recursive=1" % (repo, sha))
     request = urllib.request.Request(url, headers={"User-Agent": "VOIDAI-knowledge-pack-builder/1.0"})
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         request.add_header("Authorization", "Bearer " + token)
-    with urllib.request.urlopen(request, timeout=90) as response:
+    with urllib.request.urlopen(request, timeout=90) as response:  # nosec B310 - URL validated above
         payload = json.loads(response.read().decode("utf-8"))
     return [item for item in payload.get("tree") or [] if item.get("type") == "blob"]
 

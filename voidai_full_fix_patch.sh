@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 set -e
 
 REPO_URL="https://github.com/jvoidial/void-ai-apk.git"

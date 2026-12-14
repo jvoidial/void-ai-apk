@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 
@@ -50,6 +51,7 @@ def main():
         max_seq_length=args.max_seq_length,
         dtype=None,
         load_in_4bit=True,
+        revision=os.environ.get("HF_REVISION", "main"),
     )
     model = FastLanguageModel.get_peft_model(
         model,
@@ -65,7 +67,9 @@ def main():
         random_state=7,
     )
 
-    data = load_dataset("json", data_files={"train": args.train, "val": args.val})
+    data = load_dataset(  # nosec B615 - local JSONL files, not a Hub download
+        "json", data_files={"train": args.train, "val": args.val}
+    )
 
     def to_text(example):
         return {"text": tokenizer.apply_chat_template(
