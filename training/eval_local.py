@@ -6,6 +6,23 @@ import json
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
+
+
+def _require_http_url(url):
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("base URL must be absolute http(s)")
+    return url
+
+
+class _HttpRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _require_http_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpRedirectHandler())
 
 
 def load_cases(path):
@@ -18,6 +35,7 @@ def load_cases(path):
 
 
 def ask(base_url, model, api_key, prompt, max_tokens):
+    _require_http_url(base_url)
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -33,7 +51,7 @@ def ask(base_url, model, api_key, prompt, max_tokens):
         headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with _OPENER.open(request, timeout=120) as response:  # nosec B310 - URL validated above and in redirects
         data = json.loads(response.read().decode("utf-8"))
     return data["choices"][0]["message"]["content"]
 
@@ -62,7 +80,7 @@ def main():
             answer = ask(args.base_url, args.model, args.api_key, case["prompt"], args.max_tokens)
             ok, missing, forbidden = score(answer, case)
             error = ""
-        except (urllib.error.URLError, KeyError, json.JSONDecodeError) as exc:
+        except (ValueError, urllib.error.URLError, KeyError, json.JSONDecodeError) as exc:
             answer = ""
             ok, missing, forbidden = False, [], []
             error = str(exc)

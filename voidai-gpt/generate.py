@@ -13,7 +13,7 @@ from tokenizer import ByteTokenizer, GPT2Tokenizer, load_tokenizer
 
 
 def load_model(ckpt_path: str, device: str):
-    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=True)
     config = GPTConfig(**checkpoint["config"])
     model = GPT(config)
     model.load_state_dict(checkpoint["model"])

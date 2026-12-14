@@ -22,7 +22,7 @@ from tokenizer import ByteTokenizer, load_tokenizer
 
 class Engine:
     def __init__(self, ckpt: str, device: str, tokenizer_path: str | None, model_name: str):
-        checkpoint = torch.load(ckpt, map_location=device, weights_only=False)
+        checkpoint = torch.load(ckpt, map_location=device, weights_only=True)
         self.model = GPT(GPTConfig(**checkpoint["config"]))
         self.model.load_state_dict(checkpoint["model"])
         self.model.to(device).eval()
@@ -143,7 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description="Serve VOIDAI GPT as an OpenAI-compatible API")
     parser.add_argument("--ckpt", required=True)
     parser.add_argument("--tokenizer", default=None)
-    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--model-name", default="voidai-gpt")
     parser.add_argument("--api-key", default=None)

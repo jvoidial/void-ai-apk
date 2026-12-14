@@ -16,7 +16,12 @@ sudo apt install ffmpeg        # Debian/Ubuntu
 python local-media/stt_server.py
 ```
 
-The service listens on `0.0.0.0:8002`.
+The service listens on `127.0.0.1:8002` by default. For a phone on the same
+LAN, start it on all interfaces instead:
+
+```bash
+python local-media/stt_server.py --host 0.0.0.0
+```
 
 ```bash
 curl --data-binary @sample.wav \

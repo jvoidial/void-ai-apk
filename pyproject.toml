@@ -9,7 +9,7 @@ description = "VOIDAI CLI and SDK - GPT chat with the PHB human-agent basis"
 requires-python = ">=3.9"
 license = "GPL-2.0-or-later"
 license-files = ["LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md"]
-dependencies = []
+dependencies = ["defusedxml>=0.7.1"]
 
 [project.optional-dependencies]
 brain = ["networkx>=3.0", "pandas>=2.0"]

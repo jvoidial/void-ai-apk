@@ -75,6 +75,11 @@ class ScholarshipTests(unittest.TestCase):
         self.assertEqual(rows[0]["year"], "2024")
         self.assertEqual(rows[0]["url"], "https://arxiv.org/abs/1234.5678v1")
 
+    def test_arxiv_rejects_entity_expansion(self):
+        xml = '<!DOCTYPE feed [<!ENTITY x "y">]><feed>&x;</feed>'
+        with self.assertRaises(scholarship.ScholarshipError):
+            scholarship._parse_arxiv(xml)
+
     def test_pubmed_parsers(self):
         search = {"esearchresult": {"idlist": ["123", "456"]}}
         self.assertEqual(scholarship._pubmed_ids(search), ["123", "456"])
