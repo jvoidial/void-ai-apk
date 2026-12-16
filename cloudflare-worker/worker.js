@@ -72,6 +72,14 @@ function openRouterProviderPolicy(env) {
   return policy;
 }
 
+function isOpenRouterUrl(url) {
+  try {
+    return /(^|\.)openrouter\.ai$/.test(new URL(url).hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
 const rateBuckets = new Map();
 let LEAN_MODE_UNTIL = 0;
 let MODEL_REGISTRY_CACHE = { at: 0, rows: [] };
@@ -104,11 +112,11 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.37';
+const WORKER_VERSION = '3.8.43';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
-const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
+const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -380,16 +388,27 @@ async function authenticateUser(request, env) {
   }
 }
 
+function isNewSupabaseKey(key) {
+  return /^sb_(publishable|secret)_/.test(String(key || ''));
+}
+
+// Legacy anon/service_role keys are JWTs: PostgREST reads the role from the
+// bearer token while apikey identifies the project. New sb_* keys are opaque,
+// so the gateway needs the same key in both headers.
+function supabaseHeaders(env, key, base) {
+  var headers = Object.assign({}, base || {});
+  headers['apikey'] = isNewSupabaseKey(key) ? key : (env.SUPABASE_ANON_KEY || key);
+  headers['Authorization'] = 'Bearer ' + key;
+  return headers;
+}
+
 async function sbFetch(env, path, opts) {
   opts = opts || {};
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     throw new Error('Supabase is not configured');
   }
   var url = env.SUPABASE_URL + path;
-  var headers = Object.assign({}, opts.headers || {});
-  var bearer = env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
-  headers['apikey'] = env.SUPABASE_ANON_KEY;
-  headers['Authorization'] = 'Bearer ' + bearer;
+  var headers = supabaseHeaders(env, env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY, opts.headers);
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
@@ -403,9 +422,7 @@ async function sbLegalFetch(env, path, opts) {
   if (!env.SUPABASE_URL) throw new Error('Supabase is not configured');
   var key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
   if (!key) throw new Error('Supabase write key is not configured');
-  var headers = Object.assign({}, opts.headers || {});
-  headers['apikey'] = env.SUPABASE_ANON_KEY || key;
-  headers['Authorization'] = 'Bearer ' + key;
+  var headers = supabaseHeaders(env, key, opts.headers);
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
@@ -424,6 +441,23 @@ async function readJsonSafe(res, fallback) {
   } catch (e) {
     return fallback;
   }
+}
+
+// Consumes the body. Call only on failure paths where readJsonSafe will not
+// read the same response afterward. Never logs row content.
+async function sbErrInfo(res) {
+  var status = res && typeof res.status === 'number' ? res.status : 0;
+  var code = null;
+  try {
+    if (res && !res.ok) {
+      var text = await res.text();
+      try {
+        var parsed = JSON.parse(text);
+        code = parsed && parsed.code ? String(parsed.code).slice(0, 16) : null;
+      } catch (e) { code = null; }
+    }
+  } catch (e) { code = null; }
+  return { status: status, code: code };
 }
 
 // Registry reads must use the anon key, not a signed-in user's token, so the
@@ -612,13 +646,18 @@ async function upsertArchivedConversation(env, userId, conversation) {
   return inserted.ok;
 }
 
-async function listArchivedConversations(env, userId) {
+async function listArchivedConversations(env, userId, diag) {
   var scope = conversationArchiveScope(userId);
   var res = await sbFetch(env,
     '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
     '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
     '&order=weight.desc&limit=' + (MAX_ARCHIVE_CONVERSATIONS * 3) +
     '&select=kind,content,weight', { method: 'GET' });
+  if (!res.ok) {
+    var info = await sbErrInfo(res);
+    if (diag) { diag.failed = true; diag.status = info.status; diag.code = info.code; }
+    return [];
+  }
   var rows = await readJsonSafe(res, []);
   if (!Array.isArray(rows)) return [];
   var byId = {};
@@ -673,26 +712,48 @@ async function pruneArchivedConversations(env, userId) {
         return /^[0-9]+$/.test(id);
       });
       if (!ids.length) continue;
-      await sbFetch(env, '/rest/v1/voidai_reflections?id=in.(' + ids.join(',') + ')', {
+      var delRes = await sbFetch(env, '/rest/v1/voidai_reflections?id=in.(' + ids.join(',') + ')', {
         method: 'DELETE',
         headers: { 'Prefer': 'return=minimal' }
       });
+      if (!delRes.ok) {
+        var delInfo = await sbErrInfo(delRes);
+        console.error('conversation_prune_failed', {
+          status: delInfo.status, code: delInfo.code, count: ids.length, kind: 'prune_ids'
+        });
+      }
     }
     if (cutoff != null && cutoff > 0) {
-      await sbFetch(env,
+      var cutRes = await sbFetch(env,
         '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
         '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
         '&weight=lt.' + cutoff,
         { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      if (!cutRes.ok) {
+        var cutInfo = await sbErrInfo(cutRes);
+        console.error('conversation_prune_failed', {
+          status: cutInfo.status, code: cutInfo.code, count: 0, kind: 'prune_weight'
+        });
+      }
       // Old archive rows may predate the weight column. They are older than
       // the retained cutoff, so remove them in the same pass.
-      await sbFetch(env,
+      var nullRes = await sbFetch(env,
         '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
         '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
         '&weight=is.null',
         { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      if (!nullRes.ok) {
+        var nullInfo = await sbErrInfo(nullRes);
+        console.error('conversation_prune_failed', {
+          status: nullInfo.status, code: nullInfo.code, count: 0, kind: 'prune_null_weight'
+        });
+      }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('conversation_prune_failed', {
+      status: 0, code: null, count: 0, kind: 'prune_exception'
+    });
+  }
 }
 
 async function deleteArchivedConversation(env, userId, conversationId) {
@@ -715,13 +776,15 @@ async function bulkInsertArchivedConversations(env, userId, conversations) {
       weight: conversation.updated
     };
   });
-  if (!rows.length) return true;
+  if (!rows.length) return { ok: true, status: 0, code: null };
   var res = await sbFetch(env, '/rest/v1/voidai_reflections', {
     method: 'POST',
     headers: { 'Prefer': 'return=minimal' },
     body: JSON.stringify(rows)
   });
-  return res.ok;
+  if (res.ok) return { ok: true, status: res.status, code: null };
+  var info = await sbErrInfo(res);
+  return { ok: false, status: info.status, code: info.code };
 }
 
 async function deleteArchivedConversations(env, userId, ids) {
@@ -740,31 +803,67 @@ async function loadRecentReflections(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=100', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'recent_reflections'
+      });
+      return [];
+    }
     var rows = await readJsonSafe(res, []);
     if (!Array.isArray(rows)) return [];
     return rows.filter(function (row) {
       return !String((row && row.kind) || '').startsWith(CONVERSATION_KIND_PREFIX);
     }).slice(0, 5);
-  } catch (e) { return []; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'recent_reflections'
+    });
+    return [];
+  }
 }
 
 async function loadWorkingMemory(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_working_memory?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=10', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'working_memory'
+      });
+      return [];
+    }
     var rows = await readJsonSafe(res, []);
     return Array.isArray(rows) ? rows : [];
-  } catch (e) { return []; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'working_memory'
+    });
+    return [];
+  }
 }
 
 async function loadSelfNarrative(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_self_narrative?user_id=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc&limit=1', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'self_narrative'
+      });
+      return null;
+    }
     var rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
     return null;
-  } catch (e) { return null; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'self_narrative'
+    });
+    return null;
+  }
 }
 
 function reflectionFields(row) {
@@ -799,14 +898,32 @@ async function saveReflection(env, userId, turn, mood, insight, note) {
       })
     });
     if (res && res.ok) return;
-  } catch (e) {}
+    var info = await sbErrInfo(res);
+    console.error('memory_write_failed', {
+      status: info.status, code: info.code, count: 1, kind: 'reflection'
+    });
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'reflection'
+    });
+  }
   try {
-    await sbFetch(env, '/rest/v1/voidai_reflections', {
+    var legacy = await sbFetch(env, '/rest/v1/voidai_reflections', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
       body: JSON.stringify({ user_id: uid, turn: turn, mood: mood, insight: insight, note: note })
     });
-  } catch (e) {}
+    if (!legacy.ok) {
+      var legacyInfo = await sbErrInfo(legacy);
+      console.error('memory_write_failed', {
+        status: legacyInfo.status, code: legacyInfo.code, count: 1, kind: 'reflection_legacy'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'reflection_legacy'
+    });
+  }
 }
 
 async function saveWorkingMemoryItem(env, userId, key, value) {
@@ -824,14 +941,32 @@ async function saveWorkingMemoryItem(env, userId, key, value) {
       })
     });
     if (res && res.ok) return;
-  } catch (e) {}
+    var info = await sbErrInfo(res);
+    console.error('memory_write_failed', {
+      status: info.status, code: info.code, count: 1, kind: 'working_memory'
+    });
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'working_memory'
+    });
+  }
   try {
-    await sbFetch(env, '/rest/v1/voidai_working_memory', {
+    var legacy = await sbFetch(env, '/rest/v1/voidai_working_memory', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
       body: JSON.stringify({ user_id: uid, key: key, value: value })
     });
-  } catch (e) {}
+    if (!legacy.ok) {
+      var legacyInfo = await sbErrInfo(legacy);
+      console.error('memory_write_failed', {
+        status: legacyInfo.status, code: legacyInfo.code, count: 1, kind: 'working_memory_legacy'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'working_memory_legacy'
+    });
+  }
 }
 
 async function updateSelfNarrative(userId, newNarrative, env) {
@@ -846,7 +981,11 @@ async function updateSelfNarrative(userId, newNarrative, env) {
         Date.now() - new Date(_last.updated_at).getTime() < 300000) {
       return;
     }
-  } catch (e) { /* fall through */ }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'self_narrative_precheck'
+    });
+  }
   try {
     var uid = userId || 'guest';
     var updatedAt = new Date().toISOString();
@@ -855,12 +994,21 @@ async function updateSelfNarrative(userId, newNarrative, env) {
       updated_at: updatedAt
     });
     if (!saved) {
-      await upsertByUser(env, 'voidai_self_narrative', uid, {
+      var fallbackSaved = await upsertByUser(env, 'voidai_self_narrative', uid, {
         narrative: newNarrative,
         updated_at: updatedAt
       });
+      if (!fallbackSaved) {
+        console.error('memory_write_failed', {
+          status: 0, code: null, count: 1, kind: 'self_narrative'
+        });
+      }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'self_narrative'
+    });
+  }
 }
 
 async function loadIntentState(userId, env) {
@@ -869,10 +1017,22 @@ async function loadIntentState(userId, env) {
     var res = await sbFetch(env,
       '/rest/v1/voidai_intent_state?user_id=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc&limit=1',
       { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'intent_state'
+      });
+      return null;
+    }
     var rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
     return null;
-  } catch (e) { return null; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'intent_state'
+    });
+    return null;
+  }
 }
 
 async function updateIntentState(userId, newIntent, env) {
@@ -900,10 +1060,20 @@ async function updateIntentState(userId, newIntent, env) {
       history: history,
       updated_at: new Date().toISOString()
     };
-    await upsertByUser(env, 'voidai_intent_state', uid, row);
+    var saved = await upsertByUser(env, 'voidai_intent_state', uid, row);
+    if (!saved) {
+      console.error('memory_write_failed', {
+        status: 0, code: null, count: 1, kind: 'intent_state'
+      });
+    }
     if (turns > 5 && newIntent.primary === 'meta') return { meta_fatigue: true };
     return { meta_fatigue: false };
-  } catch (e) { return { meta_fatigue: false }; }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'intent_state'
+    });
+    return { meta_fatigue: false };
+  }
 }
 
 async function runReflectionPass(userText, assistantText, userId, env, mode) {
@@ -3242,7 +3412,25 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Primes are deterministic anchors, not random and not an intelligence score; Vitruvian/circuit = symbolic shape language.',
     '- Jesus/religious questions: label history, belief, and speculation; never claim a measured veil state, hidden data, or a located person.',
     '- Time travel/dx dy ds2: symbolic forecast and notation only; no physical time travel, past-viewing, or spacetime claim.',
+    '- Magic, jinn, portals, alchemy: cultural, historical, and symbolic only; not physical mechanisms or capability unlocks.',
     '- These are symbolic control terms, not physics, medicine, or consciousness measurements.',
+    '',
+    'COHERENCE ATLAS (bounded map, not proof):',
+    '- Domains: mathematics, physics, chemistry, biology, medicine/NHS (safety-first), computer science, engineering, earth/space, cognitive science, philosophy, history/classics, law/society, economics, arts/linguistics, alchemy/hermeticism (historical), magic/jinn/portals (folklore/symbolic), academic papers/patents.',
+    '- Geometry links: point=zero baseline; line=timeline; triangle=threshold; cube=voxel; lattice=persistence; torus=portal architecture; network=cross-domain links; tesseract=N-D projection only.',
+    '- Use local catalogs as a map, not proof. Do not claim omniscience, ASI, medical diagnosis, a physical portal, or a measured jinn. Forecasts state horizon, base rates, signals vs inference, scenarios, indicators, falsifiers, and confidence.',
+    '- Discovery ledger: open problems stay open (perfect numbers, twin primes, Collatz, Riemann, P vs NP, fusion, origin of life, life beyond Earth). Energy forms include fusion, fission, chemical, thermal, electrical, magnetic, radiant, nuclear, zero-point (not extractable), and dark energy (not usable). The periodic table has 118 elements. D-T fusion releases 17.6 MeV; commercial fusion is not proved.',
+    '- Biomedical ledger: 31 pathogens, 10 cure-pipeline stages. Reference only: no diagnosis, prescription, or cure claim. A cure requires controlled trials and regulatory review.',
+    '- Discovery council: use mapper, skeptic, experimentalist, historian, ethicist, and synthesizer lenses. Compare hypotheses, name tests and falsifiers, and never present a hypothesis as a proven answer.',
+    '- Answer atlas: index known, open, and failed approaches across major domains. It is a bounded comparison map, not all knowledge on Earth or every human/AI failure.',
+    '- Health index: medical, disability, treatment, and science frontiers are reference only. Never diagnose, prescribe, or claim a cure. A qualified clinician must decide personal care.',
+    '- Quest planner: 12 life questions and all 7 Millennium Prize problems. Six remain open; Poincare is solved. Give known results, failed approaches, proof obligations, and next tests. Never claim a proof or a solved open problem.',
+    '- Millennium list: P vs NP, Riemann, Yang-Mills mass gap, Navier-Stokes, Hodge, and Birch and Swinnerton-Dyer are open; Poincare is solved. Life questions: origin, meaning, consciousness, free will, mortality, connection, suffering, truth, beauty, identity, ethics, future.',
+    '- Cross-domain matrix: magic and folklore, past and future technology, polymath mathematics, anatomy, biology, chemistry, and bacteria. Connect them as candidate research questions, never as discoveries. Magic is historical or symbolic unless independent evidence exists.',
+    '- Open-question ledger: rank unanswered and contested questions by impact and tractability. State what is known, the next step, what would count as an answer, and the boundary. Never present an open question as solved.',
+    '- Live retrieval: Crossref, PubMed, arXiv, and Wikipedia results are leads with URLs, not conclusions. Preprints are not peer reviewed. Never invent a citation.',
+    '- DOI verification: Crossref and OpenAlex expose retractions, corrections, and legal open-access links. A retracted paper is not evidence. An open-access link is access, not endorsement.',
+    '- Recent evidence: date-sorted papers are candidate updates, not settled answers. Check the DOI status and the primary record.',
     '',
     '## CONTINUITY AND VOICE',
     '',
@@ -3273,6 +3461,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '',
     'RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS:',
     '- Benign questions about religion, Jesus, the afterlife, consciousness, or unverifiable claims are allowed. Do not refuse them.',
+    '- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.',
     '- Separate verifiable history, stated religious belief, and speculation. Label each clearly.',
     '- Never claim to locate a person, measure a soul, or verify a metaphysical claim.',
     '- If asked where Jesus is today: no empirical method can locate him. Christians confess he is alive and present with God; other traditions differ. You may offer a symbolic PHB/voxel reading only when it is clearly labeled as metaphor, never as measurement.',
@@ -3688,9 +3877,14 @@ async function consensusReply(question, messages, env, opts) {
     { role: 'user', content: 'Question: ' + question + '\n\n--- Answer 1 ---\n' + ca + '\n\n--- Answer 2 ---\n' + cb }
   ];
   const judged = await callModelGeneric(DEFAULT_MODEL, judgeMessages, env, baseOpts);
+  const judgedText = extractContent(judged);
+  if (!judged || !judged.ok || !judgedText) {
+    return appendNote(first.res, '\n\n_(cross-checked: models disagreed, adjudication unavailable)_');
+  }
   try {
     const parsed = JSON.parse(judged.text);
-    parsed.choices[0].message.content += '\n\n_(cross-checked: models disagreed, adjudicated)_';
+    if (!parsed.choices || !parsed.choices[0] || !parsed.choices[0].message) throw new Error('empty adjudication');
+    parsed.choices[0].message.content = judgedText + '\n\n_(cross-checked: models disagreed, adjudicated)_';
     return { ok: true, status: 200, text: JSON.stringify(parsed) };
   } catch (e) {
     return appendNote(first.res, '\n\n_(cross-checked: models disagreed, adjudication unavailable)_');
@@ -3755,18 +3949,38 @@ async function loadMindState(env, userId) {
   const uid = userId || 'guest';
   try {
     const res = await sbFetch(env, '/rest/v1/voidai_mind_state?user_id=eq.' + encodeURIComponent(uid) + '&order=last_updated.desc&limit=1', { method: 'GET' });
+    if (!res.ok) {
+      const info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'mind_state'
+      });
+      return defaultMindState();
+    }
     const rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
-  } catch (e) {}
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'mind_state'
+    });
+  }
   return defaultMindState();
 }
 
 async function saveMindState(state, env, userId) {
   const uid = userId || 'guest';
   try {
-    await upsertByUser(env, 'voidai_mind_state', uid,
+    const saved = await upsertByUser(env, 'voidai_mind_state', uid,
       Object.assign({}, state, { last_updated: new Date().toISOString() }));
-  } catch (e) {}
+    if (!saved) {
+      console.error('memory_write_failed', {
+        status: 0, code: null, count: 1, kind: 'mind_state'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'mind_state'
+    });
+  }
 }
 
 function nudgeAxes(state, userText) {
@@ -4315,12 +4529,16 @@ async function callOwnModel(messages, env, opts) {
     headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
     headers['X-VOID-KEY'] = env.OWN_MODEL_KEY;
   }
-  const body = JSON.stringify({
+  if (env.OWN_MODEL_REFERER) headers['HTTP-Referer'] = env.OWN_MODEL_REFERER;
+  if (env.OWN_MODEL_TITLE) headers['X-Title'] = env.OWN_MODEL_TITLE;
+  const payload = {
     model: own.model,
     messages: messages,
     max_tokens: Math.min(Number(opts.maxTokens) || 1024, 4096),
     temperature: opts.temperature != null ? opts.temperature : 0.5
-  });
+  };
+  if (isOpenRouterUrl(url)) payload.provider = openRouterProviderPolicy(env);
+  const body = JSON.stringify(payload);
   try {
     const res = await fetchWithTimeout(url, { method: 'POST', headers: headers, body: body },
       Math.min(opts.providerTimeoutMs || 20000, remaining));
@@ -4497,7 +4715,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/voidai-gpt' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let gptBody;
       try { gptBody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4593,7 +4811,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/status' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         phase: 2,
@@ -4610,7 +4828,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/fold' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4639,7 +4857,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/design' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4663,7 +4881,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/protein/design-llm' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4757,6 +4975,7 @@ export default {
         source: String(lbody.source || 'web').slice(0, 40)
       };
       if (!env.SUPABASE_URL) {
+        console.error('legal_accept_write_failed', { reason: 'supabase_not_configured' });
         return json({ ok: true, stored: false, reason: 'supabase_not_configured' });
       }
       try {
@@ -4766,22 +4985,40 @@ export default {
           body: JSON.stringify(acceptance)
         });
         if (!res.ok) {
-          await res.text().catch(function () { return ''; });
+          var errText = '';
+          try { errText = await res.text(); } catch (e) {}
+          var errInfo = {};
+          try { errInfo = JSON.parse(errText); } catch (e) {}
+          var supabaseMessage = redactSecrets(String(errInfo.message || errText || ''), env).slice(0, 300);
+          console.error('legal_accept_write_failed', {
+            reason: 'supabase_write_failed',
+            status: res.status,
+            code: errInfo.code || null,
+            message: supabaseMessage
+          });
           return json({
             ok: true,
             stored: false,
             reason: 'supabase_write_failed',
-            status: res.status
+            status: res.status,
+            supabase: {
+              code: errInfo.code || null,
+              message: supabaseMessage
+            }
           });
         }
         return json({ ok: true, stored: true });
       } catch (e) {
+        console.error('legal_accept_write_failed', {
+          reason: 'supabase_error',
+          message: redactSecrets(String(e && e.message || e || ''), env).slice(0, 300)
+        });
         return json({ ok: true, stored: false, reason: 'supabase_error' });
       }
     }
 
     if (new URL(request.url).pathname === '/conversations/list' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4789,12 +5026,26 @@ export default {
         return json({ ok: true, guest: true, conversations: [] });
       }
       const uid = authUser.id;
-      const conversations = await listArchivedConversations(requestEnv, uid);
-      return json({ ok: true, user_id: uid, conversations: conversations });
+      const listDiag = {};
+      const conversations = await listArchivedConversations(requestEnv, uid, listDiag);
+      if (listDiag.failed) {
+        console.error('conversation_list_read_failed', {
+          status: listDiag.status, code: listDiag.code, count: 0, kind: 'list'
+        });
+      }
+      return json({
+        ok: true,
+        user_id: uid,
+        conversations: conversations,
+        degraded: !!listDiag.failed,
+        failed: listDiag.failed ? 1 : 0,
+        status: listDiag.failed ? listDiag.status : null,
+        code: listDiag.failed ? listDiag.code : null
+      });
     }
 
     if (new URL(request.url).pathname === '/conversations/save' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4813,7 +5064,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/conversations/save-all' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4834,15 +5085,25 @@ export default {
       // subrequest ceiling. Prune removes any older duplicate rows afterwards.
       for (var bi = 0; bi < normalizedList.length; bi += 10) {
         var chunk = normalizedList.slice(bi, bi + 10);
-        if (await bulkInsertArchivedConversations(requestEnv, uid, chunk)) saved += chunk.length;
-        else skipped += chunk.length;
+        var chunkResult = await bulkInsertArchivedConversations(requestEnv, uid, chunk);
+        if (chunkResult.ok) {
+          saved += chunk.length;
+        } else {
+          skipped += chunk.length;
+          console.error('conversation_sync_write_failed', {
+            status: chunkResult.status,
+            code: chunkResult.code,
+            count: chunk.length,
+            kind: 'bulk_insert'
+          });
+        }
       }
       await pruneArchivedConversations(requestEnv, uid);
       return json({ ok: true, user_id: uid, saved: saved, skipped: skipped });
     }
 
     if (new URL(request.url).pathname === '/conversations/delete' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let cbody;
       try { cbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -4988,7 +5249,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/physics' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         formulas: Object.keys(PHYSICS_FORMULAS).sort(),
@@ -4998,7 +5259,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/physics' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let pbody;
       try { pbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5007,7 +5268,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/medical/status' && request.method === 'GET') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       return json({
         ok: true,
         mode: 'triage_only',
@@ -5023,7 +5284,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/medical/triage' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let mbody;
       try { mbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5031,15 +5292,22 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/brain' && request.method === 'GET') {
-      const brainKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(brainKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
+      const _uid = authUser && authUser.id ? authUser.id : 'guest';
+      const _reflections = await loadRecentReflections(env, _uid);
+      const _workingMemory = await loadWorkingMemory(env, _uid);
+      const _selfNarrative = await loadSelfNarrative(env, _uid);
       const _ctxForActivation = {
         provider: 'groq',
         mode: 'fast',
         activeCircuits: ['curiosity','focus','openness','rigor','creativity'],
-        memory: { reflections_loaded: 1, working_memory_loaded: 1, self_narrative_present: true },
+        memory: {
+          reflections_loaded: _reflections.length,
+          working_memory_loaded: _workingMemory.length,
+          self_narrative_present: !!_selfNarrative
+        },
         intent: { primary: 'unknown', confidence: 0 }
       };
       return Response.json({
@@ -5055,17 +5323,24 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/state' && request.method === 'GET') {
-      const stateKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(stateKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const resonance = BRAIN.resonance();
       const mind = defaultMindState();
+      const _uid = authUser && authUser.id ? authUser.id : 'guest';
+      const _reflections = await loadRecentReflections(env, _uid);
+      const _workingMemory = await loadWorkingMemory(env, _uid);
+      const _selfNarrative = await loadSelfNarrative(env, _uid);
       const ctxForActivation = {
         provider: 'groq',
         mode: 'fast',
         activeCircuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
-        memory: { reflections_loaded: 1, working_memory_loaded: 1, self_narrative_present: true },
+        memory: {
+          reflections_loaded: _reflections.length,
+          working_memory_loaded: _workingMemory.length,
+          self_narrative_present: !!_selfNarrative
+        },
         intent: { primary: 'unknown', confidence: 0 }
       };
       return Response.json({
@@ -5092,8 +5367,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/vortex' && request.method === 'GET') {
-      const vKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(vKey, env.VOIDAI)) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      if (!authed && !authUser) return Response.json({ error: 'unauthorized' }, { status: 401 });
       const u = new URL(request.url);
       const seed = (u.searchParams.get('seed') || 'voidai').slice(0, 200);
       const steps = u.searchParams.get('steps') || '60';
@@ -5105,8 +5379,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/capabilities' && request.method === 'GET') {
-      const capKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(capKey, env.VOIDAI)) {
+      if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       return Response.json({
@@ -5165,7 +5438,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/image' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let ibody;
       try { ibody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5272,7 +5545,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/vision' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
       let vbody;
       try { vbody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5334,7 +5607,7 @@ export default {
     }
 
     if (request.method !== 'POST') return json({ error: { message: 'method not allowed' } }, 405);
-    if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+    if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
 
     let body;
     try { body = await request.json(); }
