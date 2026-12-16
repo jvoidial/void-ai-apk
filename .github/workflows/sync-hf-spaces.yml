@@ -25,8 +25,10 @@ jobs:
         run: python -m pip install huggingface_hub
       - name: Upload Space files
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN || secrets.HUGGING_FACE_HUB_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
         run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::Add an HF_TOKEN or HUGGING_FACE_HUB_TOKEN Actions secret with write access to VOIDASI."
             exit 1
@@ -40,4 +42,7 @@ jobs:
       - name: Ensure collection lists every repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python scripts/sync_hf_collection.py
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+        run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          python scripts/sync_hf_collection.py
