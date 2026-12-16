@@ -604,6 +604,7 @@
     },
     "missing": [
       "CUDA GPU with 16-24 GB VRAM",
+      "training dependency: torch",
       "training dependency: transformers",
       "training dependency: datasets",
       "training dependency: trl",

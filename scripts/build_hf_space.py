@@ -163,8 +163,29 @@ def _smoke_summary() -> dict:
     }
 
 
+def _own_model_state() -> dict:
+    base = ownmodel.BASE_MODELS["astra"]
+    index_html = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "index.html"
+    ondevice = index_html.is_file() and "voidaiLocalModel" in index_html.read_text(encoding="utf-8")
+    missing = ["CUDA GPU with %s VRAM" % base["qlora_vram"]]
+    missing.extend("training dependency: %s" % name for name in ownmodel.TRAINING_DEPS)
+    missing.append("QLoRA adapter (run `voidai own-model train --run`)")
+    missing.append("merged 16-bit model (train with `--merge`)")
+    missing.extend("serving dependency: %s" % name for name in ownmodel.SERVING_DEPS)
+    return {
+        "base": "astra",
+        "base_model": base["id"],
+        "cuda": False,
+        "dataset": _published_dataset_counts(),
+        "adapter": None,
+        "merged": None,
+        "public_weights": "Astra status card only; merged weights pending",
+        "ready": {"train": False, "serve": False, "ondevice": ondevice},
+        "missing": missing,
+    }
+
+
 def payload() -> dict:
-    own = ownmodel.status(ROOT, "astra")
     capability = asi.audit()
     aliases = {mode: [] for mode in phb.MODES}
     for alias, target in phb.MODE_ALIASES.items():
@@ -230,20 +251,20 @@ def payload() -> dict:
         },
         "engines": ENGINES,
         "assets": ASSETS,
-        "own_model": {
-            "base": own["base"],
-            "base_model": own["base_model"]["id"],
-            "cuda": own["cuda"],
-            "dataset": own["dataset"],
-            "adapter": own["adapter"],
-            "merged": own["merged"],
-            "public_weights": "Astra status card only; merged weights pending",
-            "ready": own["ready"],
-            "missing": own["missing"],
-        },
+        "own_model": _own_model_state(),
         "upgrades": asi.recommendations(),
         "boundaries": BOUNDARIES,
     }
+
+
+def _published_dataset_counts() -> dict:
+    seed = ROOT / "astra" / "data" / "seed_conversations.jsonl"
+    total = sum(1 for line in seed.read_text(encoding="utf-8").splitlines() if line.strip())
+    if total < 10:
+        return {"train": total, "val": 0, "test": 0}
+    test = max(1, int(total * 0.1))
+    val = max(1, int(total * 0.1))
+    return {"train": total - test - val, "val": val, "test": test}
 
 
 def render() -> str:
