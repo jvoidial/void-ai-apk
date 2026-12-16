@@ -1129,9 +1129,12 @@ does not prove persistence.
   weights, adapter, model card, training report, and license to every release
   from `v1.8.57` onward. It is a preview, not the full 8B production model.
 - `hf-spaces/voidasi-bot/` mirrors the reviewed VOIDASI BOT Space source.
-  `.github/workflows/sync-hf-spaces.yml` uploads it with the `HF_TOKEN` secret.
-  Keep `releases.json` and `releases/<tag>.json` aligned with the latest GitHub
-  release; the Space app reads `releases[0]` and `bot_assets`.
+  `.github/workflows/sync-hf-spaces.yml` uploads it with the `HF_TOKEN` secret
+  and adds any missing repositories to the public VOIDASI collection. The
+  repository currently has no `HF_TOKEN` Actions secret, so the workflow fails
+  until one with write access to `VOIDASI` is added. Keep `releases.json` and
+  `releases/<tag>.json` aligned with the latest GitHub release; the Space app
+  reads `releases[0]` and `bot_assets`.
 - `python-src/voidai/facets.py` is the canonical capability/data manifest.
   `voidai facets list|plan|check PATH` validates dataset provenance, and
   `training/build_dataset.py` tags records with a facet and provenance. Strict
