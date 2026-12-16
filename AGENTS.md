@@ -1101,7 +1101,9 @@ does not prove persistence.
   Worker 3.8.37 adds the OpenRouter residency, ZDR, and data-collection
   controls. Worker 3.8.36 added geometry-aware state detection and
   deterministic `voidai-state` responses on `/voidai-gpt`; hosted
-  `voidai-gpt-worker.js` 1.2.0 does the same.
+  `voidai-gpt-worker.js` 1.2.0 does the same. Worker 3.8.43 adds verified
+  Supabase OAuth sessions on user routes, `sb_*` key compatibility, and
+  bounded Supabase failure diagnostics.
 - `wantsSelfModel()` + `selfModelAnswer()` answer internal PHB/coherence/
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on
