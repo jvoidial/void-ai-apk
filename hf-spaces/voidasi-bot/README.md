@@ -21,14 +21,15 @@ VOIDASI GPT model on Hugging Face.
 - System map: <https://huggingface.co/spaces/VOIDASI/voidasi-system>
 - Releases: <https://github.com/jvoidial/void-ai-apk/releases>
 
-`releases.json` is refreshed from the GitHub release API after each published
-release. Binaries stay on GitHub. This Space is an index, not a model or
-a credential store.
+`releases.json` is refreshed from the GitHub release API by the
+`Sync Hugging Face Spaces` workflow after each published release. Binaries stay
+on GitHub. This Space is an index, not a model or a credential store.
 
 BOT uses the same Worker, VOIDASI GPT route, and PHB modes as the apps. It does
-not embed provider keys. The public own checkpoints are the 0.9M tiny pipeline check and the 0.6B
-Qwen3 LoRA preview; the full 8B-20B QLoRA build runs in the GitHub
-`build-astra.yml` workflow on a self-hosted CUDA runner. The 18 facets include MNIST/NIST
-evaluation, Transformer engineering, and self-sufficiency. The paper trading
-desk is a simulator, not financial advice. Symbolic layers are control and
-visualization constructs, not physics, medicine, sentience, or a portal.
+not embed provider keys. The public own checkpoints are the 0.9M tiny pipeline
+check and the 0.6B Qwen3 LoRA preview; the full 8B-20B QLoRA build runs in
+the GitHub `build-astra.yml` workflow on a self-hosted CUDA runner. The 18
+facets include MNIST/NIST evaluation, Transformer engineering, and
+self-sufficiency. The paper trading desk is a simulator, not financial advice.
+Symbolic layers are control and visualization constructs, not physics,
+medicine, sentience, or a portal.
