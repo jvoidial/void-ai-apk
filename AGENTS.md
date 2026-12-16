@@ -18,7 +18,7 @@ VOIDAI has five runtime surfaces:
 ## Commands
 
     # Python tests (real HTTP, no mocks)
-    python3 -m unittest discover -s tests -v
+    PYTHONPATH=python-src python3 -m unittest discover -s tests -v
 
     # CLI
     PYTHONPATH=python-src python3 -m voidai --user alice "explain quicksort"
