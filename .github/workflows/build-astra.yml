@@ -11,7 +11,7 @@ on:
       base:
         description: "Open base model for QLoRA."
         required: true
-        default: unsloth/gpt-oss-20b
+        default: Qwen/Qwen3-8B
         type: string
       data:
         description: "Reviewed conversation JSON/JSONL. Empty uses the repository seed set."

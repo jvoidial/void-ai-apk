@@ -1,6 +1,6 @@
 ---
 license: apache-2.0
-base_model: openai/gpt-oss-20b
+base_model: Qwen/Qwen3-8B
 library_name: transformers
 pipeline_tag: text-generation
 language:
@@ -23,15 +23,15 @@ OpenAI-compatible hosts.
 
 - **Name:** VOIDAI Astra
 - **Developer:** Jacob / VOIDAI
-- **Base model:** `openai/gpt-oss-20b` (21B MoE, Apache 2.0)
+- **Base model:** `Qwen/Qwen3-8B` (8B dense, Apache 2.0)
 - **Model type:** instruction-tuned / QLoRA adapter or merged derivative
 - **Served name:** `voidai-astra`
 - **Release date:** 2026-12-06 (package; weights depend on your training run)
 
 ## What this is
 
-VOIDAI Astra is a custom VOIDAI persona model built on OpenAI's open-weight
-gpt-oss-20b. It is intended to provide the VOIDAI/Alice voice, PHB boundary, and
+VOIDAI Astra is a custom VOIDAI persona model built on the Apache-2.0
+Qwen3-8B base. It is intended to provide the VOIDAI/Alice voice, PHB boundary, and
 11-mode behaviour in a self-hosted or local deployment.
 
 ## What this is not
@@ -97,7 +97,7 @@ gpt-oss-20b. It is intended to provide the VOIDAI/Alice voice, PHB boundary, and
 
 ## Licence and attribution
 
-- Base: OpenAI gpt-oss-20b, Apache 2.0.
+- Base: Qwen3-8B, Apache 2.0.
 - Fine-tuned derivative: Apache 2.0 with notices preserved.
 - App: GPL-2.0-or-later.
 - Keep `THIRD_PARTY_NOTICES.md`, the Apache 2.0 licence, and the VoidZero

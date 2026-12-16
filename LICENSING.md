@@ -15,7 +15,7 @@ Keep these layers separate:
 |---|---|
 | Source code in this repository | `GPL-2.0-or-later` |
 | Combined Android, desktop, and terminal binaries | `GPL-3.0-or-later`, using the "or later" option |
-| Astra weights derived from `openai/gpt-oss-20b` | Apache-2.0 with the base model notices |
+| Astra weights derived from `Qwen/Qwen3-8B` | Apache-2.0 with the base model notices |
 | Hosted service | [docs/TERMS.md](docs/TERMS.md) and [docs/PRIVACY.md](docs/PRIVACY.md) |
 | Name and logo | [TRADEMARK.md](TRADEMARK.md) |
 | Future proprietary weights or hosted API | Separate written licence; not granted by GPL or Apache |

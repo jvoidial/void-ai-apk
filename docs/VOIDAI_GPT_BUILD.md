@@ -172,7 +172,7 @@ it as a standard Transformers model. For a TGI/vLLM Inference Endpoint, use the
 Astra QLoRA path instead:
 
 ```bash
-python3 scripts/astra_full_build.py --mode qlora --qlora-base unsloth/gpt-oss-20b
+python3 scripts/astra_full_build.py --mode qlora --qlora-base Qwen/Qwen3-8B
 ```
 
 That produces a merged Transformers checkpoint, which `scripts/hf_publish.py`

@@ -27,7 +27,7 @@ from-scratch model for a first product.
 1. Build a reviewed conversation set with `training/build_dataset.py` and
    `voidai facets check --strict`.
 2. Rent one 24 GB GPU (RTX 4090, A10G, L4, or A100).
-3. Train a QLoRA adapter on Qwen3-8B or `gpt-oss-20b`.
+3. Train a QLoRA adapter on Qwen3-8B or `Qwen3-8B`.
 4. Merge the adapter, evaluate, and serve with vLLM.
 5. Point `OWN_MODEL_URL` at the server.
 6. Build the BOT packages from the same tag.

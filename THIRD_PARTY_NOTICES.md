@@ -40,8 +40,8 @@ They are built or downloaded separately.
 
 | Component | Used by | License | Upstream |
 |---|---|---|---|
-| OpenAI gpt-oss-20b | Astra base model | Apache-2.0 | https://huggingface.co/openai/gpt-oss-20b |
-| unsloth/gpt-oss-20b | Optional QLoRA training mirror | Apache-2.0 | https://huggingface.co/unsloth/gpt-oss-20b |
+| Qwen3-8B | Astra base model | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-8B |
+| Qwen/Qwen3-8B | Optional QLoRA training mirror | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-8B |
 
 Keep the base model licence and NOTICE files with any merged or redistributed
 weights. Do not upload private conversations or closed-model outputs to a

@@ -75,7 +75,7 @@ class OwnModelCommandTests(unittest.TestCase):
         result = ownmodel.train(base="astra", dry_run=True)
         command = " ".join(result["command"])
         self.assertIn("training/train_qlora.py", command)
-        self.assertIn("unsloth/gpt-oss-20b", command)
+        self.assertIn("Qwen/Qwen3-8B", command)
         self.assertIn("--rank", command)
         self.assertIn("--merge", command)
         self.assertIn("--dry-run", command)

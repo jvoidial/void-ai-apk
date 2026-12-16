@@ -71,7 +71,7 @@ Last reviewed: 2026-12-06.
 - Android, desktop, and terminal binaries: `GPL-3.0-or-later` because of Apache-2.0 and
   LGPL components.
 - Third-party notices: `THIRD_PARTY_NOTICES.md`.
-- Astra base: `openai/gpt-oss-20b`, Apache 2.0. Keep the licence and NOTICE files
+- Astra base: `Qwen/Qwen3-8B`, Apache 2.0. Keep the licence and NOTICE files
   with merged weights.
 - VOIDAI GPT is a custom PyTorch architecture. It is not a Transformers
   checkpoint and must not be presented as one.

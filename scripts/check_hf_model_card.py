@@ -9,7 +9,7 @@ from pathlib import Path
 
 REQUIRED_FRONT_MATTER = {
     "license": "apache-2.0",
-    "base_model": "openai/gpt-oss-20b",
+    "base_model": "Qwen/Qwen3-8B",
     "library_name": "transformers",
     "pipeline_tag": "text-generation",
 }

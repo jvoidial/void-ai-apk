@@ -38,7 +38,7 @@ Upload the merged Transformers directory, not the training adapter:
 
 ```yaml
 license: apache-2.0
-base_model: openai/gpt-oss-20b
+base_model: Qwen/Qwen3-8B
 library_name: transformers
 pipeline_tag: text-generation
 ```
@@ -77,7 +77,7 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
 
 ## Licensing
 
-- Base weights: `openai/gpt-oss-20b`, Apache 2.0.
+- Base weights: `Qwen/Qwen3-8B`, Apache 2.0.
 - Fine-tuned Astra derivative: Apache 2.0 with notices preserved.
 - The VOIDAI application remains GPL-2.0-or-later.
 - Do not train on OpenAI API outputs, closed-model outputs, or another person's

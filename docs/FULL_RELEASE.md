@@ -29,7 +29,7 @@ App assets, published to the GitHub release:
 
 Full model assets, uploaded to Hugging Face:
 
-- merged VOIDAI Astra QLoRA checkpoint, built on `unsloth/gpt-oss-20b`
+- merged VOIDAI Astra QLoRA checkpoint, built on `Qwen/Qwen3-8B`
   (the production own-model basis, `model_target=astra` by default)
 - optional full VOIDAI GPT research checkpoint, built from a reviewed text
   corpus (`model_target=gpt` or `both`)
@@ -52,7 +52,7 @@ app itself adds no country allowlist. See
 1. A self-hosted GitHub Actions runner with CUDA. Use the label `gpu`, or pass
    your own label with `model_runner`.
 2. Enough VRAM:
-   - Astra QLoRA on `gpt-oss-20b`: about 16 GB minimum, 24 GB comfortable.
+   - Astra QLoRA on `Qwen3-8B`: about 16 GB minimum, 24 GB comfortable.
    - GPT `base`: one modern GPU.
    - GPT `1b`: eight or more GPUs, or a long rented run.
 3. Reviewed training data available on the runner:
@@ -78,7 +78,7 @@ gh workflow run release.yml \
   -f build_models=true \
   -f model_target=astra \
   -f model_runner=gpu \
-  -f astra_base=unsloth/gpt-oss-20b \
+  -f astra_base=Qwen/Qwen3-8B \
   -f astra_epochs=1 \
   -f astra_data=/data/reviewed-conversations.jsonl \
   -f astra_hf_repo=your-org/voidai-astra-20b
@@ -118,7 +118,7 @@ gh workflow run build-voidai-gpt.yml \
 
 gh workflow run build-astra.yml \
   -f runner=gpu \
-  -f base=unsloth/gpt-oss-20b \
+  -f base=Qwen/Qwen3-8B \
   -f data=/data/reviewed-conversations.jsonl \
   -f epochs=1 \
   -f upload_hf=true \

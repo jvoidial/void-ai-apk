@@ -195,7 +195,7 @@ def manifest() -> dict:
 def plan() -> dict:
     return {
         "base_models": (
-            "openai/gpt-oss-20b (Apache-2.0, QLoRA on a 24 GB CUDA card)",
+            "Qwen/Qwen3-8B (Apache-2.0, QLoRA on a 24 GB CUDA card)",
             "Qwen/Qwen3-8B (Apache-2.0, smaller and cheaper smoke test)",
             "google/gemma-4-e2b (on-device LiteRT-LM path, separate licence)",
         ),

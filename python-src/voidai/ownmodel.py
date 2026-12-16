@@ -25,22 +25,31 @@ ROOT = Path(__file__).resolve().parents[2]
 
 BASE_MODELS = {
     "astra": {
-        "id": "unsloth/gpt-oss-20b",
-        "family": "gpt-oss-20b",
+        "id": "Qwen/Qwen3-8B",
+        "family": "Qwen3-8B",
         "license": "Apache-2.0",
-        "parameters": "21B MoE, about 3.6B active",
-        "qlora_vram": "16-24 GB",
+        "parameters": "8B dense",
+        "qlora_vram": "12-16 GB",
         "serving": "vLLM",
-        "note": "OpenAI open-weight base. The closest legal custom GPT basis.",
+        "note": "Apache-2.0 Qwen3 base. No OpenAI base is required.",
     },
     "qwen3-8b": {
-        "id": "unsloth/Qwen3-8B",
+        "id": "Qwen/Qwen3-8B",
         "family": "Qwen3-8B",
         "license": "Apache-2.0",
         "parameters": "8B dense",
         "qlora_vram": "12-16 GB",
         "serving": "vLLM",
         "note": "Strong general base that fits QLoRA on a 16 GB card.",
+    },
+    "qwen3-0.6b": {
+        "id": "Qwen/Qwen3-0.6B",
+        "family": "Qwen3-0.6B",
+        "license": "Apache-2.0",
+        "parameters": "0.6B dense",
+        "qlora_vram": "CPU or 4 GB",
+        "serving": "transformers or vLLM",
+        "note": "CPU preview base for the public VOIDASI GPT 0.6B checkpoint.",
     },
     "qwen3-14b": {
         "id": "unsloth/Qwen3-14B",
@@ -105,6 +114,7 @@ BRIDGE_CONTRACT = """window.voidaiLocalModel = {
 
 BOUNDARIES = (
     "The production own model is a QLoRA fine-tune of a permissively licensed base, served with vLLM.",
+    "The public VOIDASI GPT 0.6B checkpoint is a CPU LoRA preview, not the full production 8B model.",
     "The from-scratch decoder in voidai-gpt/ is a CPU smoke test and research path, not the production basis.",
     "The on-device runtime and model file are not bundled in the APK or IPA. The app checks for a native bridge and falls back to deterministic offline answers.",
     "Full weights need a CUDA host, a reviewed 5k-20k example dataset, and licence review for the chosen base.",
@@ -141,7 +151,7 @@ def _first_existing(paths: list[Path]) -> Path | None:
 
 
 def _dataset_dir(root: Path, base: str) -> Path:
-    if base == "astra":
+    if base in ("astra", "qwen3-0.6b"):
         return root / "astra" / "data"
     return root / "training" / "data"
 
@@ -158,11 +168,13 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
     info = BASE_MODELS[base]
     counts = _dataset_counts(root, base)
     adapter = _first_existing([
+        root / "dist" / "voidasi-gpt-0.6b" / "adapter",
         root / "astra" / "out" / "voidai-astra",
         root / "training" / "out" / "voidai-phb-8b",
         root / "training" / "out" / "voidai-own-model",
     ])
     merged = _first_existing([
+        root / "dist" / "voidasi-gpt-0.6b" / "merged",
         root / "astra" / "out" / "voidai-astra-merged",
         root / "training" / "out" / "voidai-phb-8b-merged",
         root / "training" / "out" / "voidai-own-model-merged",

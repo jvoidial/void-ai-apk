@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 python3 training/train_qlora.py \
-  --base-model unsloth/gpt-oss-20b \
+  --base-model Qwen/Qwen3-8B \
   --train astra/data/train.jsonl \
   --val astra/data/val.jsonl \
   --output astra/out/voidai-astra \

@@ -42,7 +42,7 @@ python3 scripts/simulate_full_build.py \
 
 ## Full build on a cloud GPU
 
-Use a 24 GB GPU for Astra QLoRA on `gpt-oss-20b`. A 16 GB card can work with a
+Use a 24 GB GPU for Astra QLoRA on `Qwen3-8B`. A 16 GB card can work with a
 shorter sequence length, but 24 GB is the comfortable floor.
 
 Providers that work with the same commands:
@@ -91,7 +91,7 @@ Set optional values before the command:
 
 ```bash
 export GPT_MODE=base
-export ASTRA_BASE=unsloth/gpt-oss-20b
+export ASTRA_BASE=Qwen/Qwen3-8B
 export ASTRA_EPOCHS=1
 export OUT_DIR=dist/cloud
 ```
@@ -112,7 +112,7 @@ python3 scripts/hf_publish.py \
 python3 scripts/astra_full_build.py \
   --mode qlora \
   --skip-scan \
-  --qlora-base unsloth/gpt-oss-20b \
+  --qlora-base Qwen/Qwen3-8B \
   --qlora-epochs 1 \
   --data /data/reviewed-conversations.jsonl \
   --out-dir dist/cloud/astra

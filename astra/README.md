@@ -1,36 +1,35 @@
 # VOIDAI Astra
 
-VOIDAI Astra is a custom VOIDAI model package built on **OpenAI gpt-oss-20b**,
-OpenAI's Apache-2.0 open-weight model. It is not a copy of GPT-6 Astra. GPT-6
-Astra is closed-weight, has no downloadable weights, and cannot be cloned from
-the API.
+VOIDAI Astra is a custom VOIDAI model package built on **Qwen3-8B**, an
+Apache-2.0 open-weight model from the Qwen project. It is not an OpenAI model
+and it is not a copy of GPT-6 Astra. GPT-6 Astra is closed-weight, has no
+downloadable weights, and cannot be cloned from the API.
 
 The package gives you two paths:
 
-1. **Instant local model** — an Ollama Modelfile that turns `gpt-oss:20b` into
+1. **Instant local model** — an Ollama Modelfile that turns `qwen3:8b` into
    `voidai-astra` with the VOIDAI/Alice persona. No training required.
-2. **Fine-tuned model** — a QLoRA recipe on `gpt-oss-20b` using VOIDAI-owned
+2. **Fine-tuned model** — a QLoRA recipe on `Qwen3-8B` using VOIDAI-owned
    conversations, then served with vLLM and wired into the Worker.
 
-## Why gpt-oss-20b
+## Why Qwen3-8B
 
-- It is OpenAI's open-weight model, Apache 2.0.
-- It is a 21B-parameter MoE with about 3.6B active parameters, so it serves
-  cheaper than a dense 20B.
-- QLoRA fits in roughly 14 GB of VRAM; 16 GB is the practical floor, 24 GB is
-  comfortable.
-- It is the closest legal "OpenAI GPT" base available for a custom VOIDAI model.
+- It is an Apache-2.0 open-weight model from the Qwen project, not OpenAI.
+- It is an 8B dense model, so it fits a 12-16 GB QLoRA run.
+- The same family includes 0.6B, 1.7B, 4B, 8B, 14B, and larger models, so a
+  small CPU preview and a larger GPU production model can share one prompt and
+  one dataset.
+- It is independent of OpenAI weights, terms, and API output.
 
-Do not scrape GPT-6 Astra outputs to train this model. OpenAI's terms restrict
-using its outputs to train competing models, and the result would still not be
-Astra.
+Do not scrape GPT-6 Astra outputs to train this model. The result would not be
+Astra and would not be a licensed training source.
 
 ## Quick start: local model without training
 
 Install Ollama 0.11.5 or newer, then:
 
 ```bash
-ollama pull gpt-oss:20b
+ollama pull qwen3:8b
 ollama create voidai-astra -f astra/Modelfile
 ollama run voidai-astra
 ```
@@ -68,7 +67,7 @@ pip install -r training/requirements.txt
 ./astra/train_astra.sh
 ```
 
-The recipe is QLoRA on `unsloth/gpt-oss-20b`: rank 32, alpha 64, learning rate
+The recipe is QLoRA on `Qwen/Qwen3-8B`: rank 32, alpha 64, learning rate
 1e-4, one epoch, batch 1 with gradient accumulation 16, max sequence 2048, then
 merge to 16-bit.
 
@@ -176,7 +175,7 @@ not production quality. A real Astra adapter needs a CUDA host and a reviewed
 
 ## Licensing
 
-- Base weights: `openai/gpt-oss-20b`, Apache 2.0.
+- Base weights: `Qwen/Qwen3-8B`, Apache 2.0.
 - Fine-tuned weights: keep the Apache 2.0 licence and NOTICE files.
 - The VOIDAI app remains GPL-2.0-or-later.
 - Do not use OpenAI API outputs to train the model.

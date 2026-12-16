@@ -99,7 +99,7 @@ voidai facets check training/data/test.jsonl --strict
 
 The current scaffold supports two open-weight paths:
 
-- `openai/gpt-oss-20b` with QLoRA on a 24 GB CUDA card.
+- `Qwen/Qwen3-8B` with QLoRA on a 24 GB CUDA card.
 - `Qwen/Qwen3-8B` with QLoRA for a cheaper smoke test.
 
 The on-device path uses LiteRT-LM with Gemma 4 E2B and has separate licence
@@ -107,7 +107,7 @@ terms.
 
 ```bash
 python3 training/train_qlora.py \
-  --base-model unsloth/gpt-oss-20b \
+  --base-model Qwen/Qwen3-8B \
   --train training/data/train.jsonl \
   --val training/data/val.jsonl \
   --output training/out/voidasi-facets \

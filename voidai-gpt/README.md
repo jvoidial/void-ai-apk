@@ -1,7 +1,7 @@
 # VOIDAI GPT / VOIDASI GPT
 
 > **Production basis:** the full own-model path is a QLoRA fine-tune of an
-> Apache-2.0 base such as `gpt-oss-20b` or Qwen3-8B, served with vLLM. Use
+> Apache-2.0 base such as `Qwen3-8B` or Qwen3-8B, served with vLLM. Use
 > `voidai own-model` and [`docs/OWN_MODEL.md`](../docs/OWN_MODEL.md). The
 > from-scratch decoder in this directory is a CPU smoke test and research path,
 > not the production model basis.
@@ -70,7 +70,7 @@ A Cloudflare-hosted OpenAI-compatible endpoint is live:
 https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completions
 ```
 
-It serves OpenAI's open-weight `gpt-oss-20b` with the VOIDAI Astra prompt. It is
+It serves OpenAI's open-weight `Qwen3-8B` with the VOIDAI Astra prompt. It is
 the hosted persona path, not this from-scratch checkpoint. See
 [`../cloudflare-worker/VOIDAI_GPT_HOSTING.md`](../cloudflare-worker/VOIDAI_GPT_HOSTING.md).
 
@@ -263,7 +263,7 @@ See [docs/SYMBOLIC_PROTOCOL.md](../docs/SYMBOLIC_PROTOCOL.md).
 
 ## Relationship to Astra
 
-- `astra/` fine-tunes OpenAI's open-weight `gpt-oss-20b` into the VOIDAI Astra
+- `astra/` fine-tunes OpenAI's open-weight `Qwen3-8B` into the VOIDAI Astra
   assistant. Best quality per GPU hour.
 - `voidai-gpt/` is the full from-scratch model and training stack. Best for
   ownership, inspection, and small on-device models.

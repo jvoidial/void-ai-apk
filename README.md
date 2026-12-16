@@ -409,8 +409,9 @@ GET  /v1/models
 POST /v1/chat/completions
 ```
 
-It runs OpenAI's open-weight `gpt-oss-20b` with the VOIDAI Astra prompt. It needs
-no GPU and no extra server. Chat uses the same `X-VOID-KEY` or
+The hosted fallback runs OpenAI's open-weight `gpt-oss-20b` with the VOIDAI
+Astra prompt. The own-model path is a separate Qwen3 fine-tune. The hosted route
+needs no GPU and no extra server. Chat uses the same `X-VOID-KEY` or
 `Authorization: Bearer` key as the app. Pass a `mode` from the 11 app modes;
 `GET /capabilities` lists the supported modes and aliases. When Workers AI is
 unavailable, it falls back to the main mode-aware Worker and forwards the
@@ -524,7 +525,8 @@ Worker is deployed from `main`.
 ### Own model
 
 The production own-model basis is a QLoRA fine-tune of an Apache-2.0 base such
-as OpenAI's `gpt-oss-20b`, served with vLLM. Use `voidai own-model` to check the
+as Qwen3-8B, served with vLLM. It does not use an OpenAI base. Use
+`voidai own-model` to check the
 dataset, dependencies, and CUDA; build train/val/test splits; print or run the
 QLoRA recipe; serve the merged checkpoint; evaluate it; and verify an on-device
 model file. The `astra/` package adds the Ollama Modelfile, QLoRA recipe, vLLM
@@ -548,6 +550,11 @@ no native LiteRT-LM or llama.cpp bridge is present.
   CPU-trained 0.9M-parameter checkpoint with the 18 facets and a tested
   Transformers export at `transformers/`. It is a pipeline check, not the full
   production model.
+- [VOIDASI GPT 0.6B](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) — a real
+  CPU LoRA fine-tune of the Apache-2.0 Qwen3-0.6B base. It ships merged weights,
+  the adapter, and a training report. It can be served locally through
+  `scripts/serve_hf_model.py`; it is a preview, not the full 8B production
+  model.
 - [VOIDASI Astra](https://huggingface.co/VOIDASI/voidasi-astra) — the production
   QLoRA target. It currently has the recipe, training gates, and evaluation
   plan, but no full weight files. `MODEL_STATUS.json` reports

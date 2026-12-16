@@ -26,7 +26,7 @@ merged directory to Hugging Face.
 ```bash
 gh workflow run build-astra.yml \
   -f runner=gpu \
-  -f base=unsloth/gpt-oss-20b \
+  -f base=Qwen/Qwen3-8B \
   -f data=/data/reviewed-conversations.jsonl \
   -f epochs=1 \
   -f upload_hf=true \
@@ -40,7 +40,7 @@ python3 -m pip install -r training/requirements.txt
 python3 scripts/astra_full_build.py \
   --mode qlora \
   --skip-scan \
-  --qlora-base unsloth/gpt-oss-20b \
+  --qlora-base Qwen/Qwen3-8B \
   --qlora-epochs 1 \
   --data /data/reviewed-conversations.jsonl \
   --out-dir dist/astra-build

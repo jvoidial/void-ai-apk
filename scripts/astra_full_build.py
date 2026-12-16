@@ -293,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=("auto", "tiny", "qlora"), default="auto")
     parser.add_argument("--out-dir", default="dist/astra-build")
     parser.add_argument("--steps", type=int, default=1200, help="Tiny build training steps")
-    parser.add_argument("--qlora-base", default="unsloth/gpt-oss-20b")
+    parser.add_argument("--qlora-base", default="Qwen/Qwen3-8B")
     parser.add_argument("--qlora-epochs", type=float, default=1.0)
     parser.add_argument(
         "--data",

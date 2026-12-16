@@ -42,7 +42,7 @@ paying frontier-model training costs.
 
 | Track | What it is | Quality | Cost | When to use |
 |---|---|---|---|---|
-| A. Hosted fine-tune | QLoRA on Qwen3-8B/14B or gpt-oss-20b, served with vLLM | Close to the base model, strongly VOIDAI-shaped | $3-$30 GPU time per run; $1.40-$5/hr to serve | Primary recommendation |
+| A. Hosted fine-tune | QLoRA on Qwen3-8B/14B, served with vLLM | Close to the base model, strongly VOIDAI-shaped | $3-$30 GPU time per run; $1.40-$5/hr to serve | Primary recommendation |
 | B. Workers AI LoRA | Upload a LoRA adapter to Cloudflare Workers AI | Limited by the small supported bases (Llama 2 7B, Mistral 7B, Gemma 2B/7B) | Free during the open beta | Cheap experiment, not the main brain |
 | C. On-device model | Gemma 4 E2B or Gemma 3 1B through LiteRT-LM / llama.cpp | Lower than 8B-20B, but private and offline | No per-token cost; +0.8-2.6 GB storage | Offline fallback and privacy mode |
 
@@ -56,7 +56,8 @@ Prefer an Apache-2.0 base:
 
 - **Qwen3-8B** — fits QLoRA on a 12-16 GB GPU; strong general ability; Apache 2.0.
 - **Qwen3-14B** — better quality; 16-24 GB QLoRA; Apache 2.0.
-- **gpt-oss-20b** — Apache 2.0; MoE, so it is cheaper to serve than a dense 20B.
+- **Qwen3-0.6B** — CPU preview and on-device-class base; Apache 2.0. This is the
+  base for the public VOIDASI GPT 0.6B preview, not the full production model.
 - Avoid Llama 4 for a no-conditions product: its community licence has a
   700M-MAU clause, an acceptable-use policy, and EU multimodal restrictions.
 - Verify the exact model card before shipping. Licences change between releases.
@@ -128,6 +129,30 @@ Cost at load: a single H100 serving a 27B-class model has been measured around
 $0.14 per million output tokens; an 8B model on a 24 GB card is in the same
 order. Self-hosting usually wins only above roughly 50-100M tokens per month,
 or when data residency and custom weights matter more than unit cost.
+
+### CPU preview: Qwen3-0.6B
+
+A CPU-only preview is available so the own-model path can be trained and served
+without a CUDA host. It is a real LoRA fine-tune, not a mock, but it is not the
+full 8B production model.
+
+```bash
+python3 scripts/train_cpu_lora.py \
+  --base-model Qwen/Qwen3-0.6B \
+  --train astra/data/train.jsonl \
+  --val astra/data/val.jsonl \
+  --output dist/voidasi-gpt-0.6b \
+  --max-steps 400 --max-seq-length 384
+
+python3 scripts/serve_hf_model.py \
+  --model dist/voidasi-gpt-0.6b/merged \
+  --host 127.0.0.1 --port 8080
+```
+
+The public preview is `VOIDASI/voidasi-gpt-0.6b` on Hugging Face. Point
+`OWN_MODEL_URL` at the local server to test routing. The 0.6B model is suitable
+for identity, mode, boundary, and short-answer checks; use Qwen3-8B/14B for
+production quality.
 
 ## Track C: fully local on-device mode
 

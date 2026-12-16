@@ -17,7 +17,7 @@ terms, manifest scan, and file-content review of the relevant AI/PHB repos.
 
 | Repository | Useful content | Role in VOIDAI GPT |
 |---|---|---|
-| `void-ai-apk` | `voidai-gpt/` from-scratch GPT, `training/` QLoRA, `astra/` gpt-oss-20b package, Worker hosting, release tiny checkpoint | The only real model-training and serving stack |
+| `void-ai-apk` | `voidai-gpt/` from-scratch GPT, `training/` QLoRA, `astra/` Qwen3-8B package, Worker hosting, release tiny checkpoint | The only real model-training and serving stack |
 | `phb-ai-os` | PHB brain model, human-agent profile, behaviour/expression rules, companion LLM prompt builder | Persona and companion-behaviour source |
 | `phb-api` | PHB OS kernel, companion engine, memory, tone, veil/coherence config | State-machine and memory design source |
 | `phb-godcode-vortex` | Symbolic geometry, voxel, veil, portal engine | Tool/visual layer, not an LLM |
@@ -63,12 +63,12 @@ system prompt and training examples.
 | Asset | What it is | Status |
 |---|---|---|
 | `astra/system_prompt.txt` | Current VOIDAI Astra identity, PHB boundary, 11 modes, safety | Ready |
-| `astra/train_astra.sh` | QLoRA recipe on `unsloth/gpt-oss-20b` | Ready, data missing |
+| `astra/train_astra.sh` | QLoRA recipe on `Qwen/Qwen3-8B` | Ready, data missing |
 | `training/train_qlora.py` | QLoRA on `unsloth/Qwen3-8B`, rank 16, 4-bit | Ready, data missing |
 | `training/build_dataset.py` | Conversation export to train/val/test JSONL, PII scrub | Ready |
 | `voidai-gpt/` | From-scratch decoder-only GPT, RoPE/RMSNorm/SwiGLU, 0.9M to 1.2B configs | Ready |
 | `voidai-gpt-tiny-demo.pt` | 0.9M-parameter demo checkpoint in the release | Demo only |
-| `cloudflare-worker/voidai-gpt-worker.js` | Hosted `voidai-gpt` endpoint using gpt-oss-20b | Live |
+| `cloudflare-worker/voidai-gpt-worker.js` | Hosted `voidai-gpt` endpoint using Qwen3-8B | Live |
 | `docs/OWN_MODEL.md` | Full build plan and cost comparison | Ready |
 
 ## What is missing
@@ -113,7 +113,7 @@ people's private conversations or closed-model outputs.
 
 ### 3. Train the first adapter
 
-Recommended: QLoRA on `gpt-oss-20b` with `astra/train_astra.sh`, because the
+Recommended: QLoRA on `Qwen3-8B` with `astra/train_astra.sh`, because the
 hosted Worker already speaks the OpenAI-compatible contract and the model is
 Apache 2.0.
 
@@ -166,7 +166,7 @@ reproduced here.
 
 ## Decision
 
-Build the hosted fine-tune first: `gpt-oss-20b` + the merged Astra/PHB prompt +
+Build the hosted fine-tune first: `Qwen3-8B` + the merged Astra/PHB prompt +
 a reviewed dataset. Keep `voidai-gpt/` as the owned small-model track. The older
 repositories provide the persona, state model, and companion prompt; they do not
 provide a hidden base model.

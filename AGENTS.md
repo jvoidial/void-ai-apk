@@ -127,7 +127,7 @@ VOIDAI has five runtime surfaces:
   control surface (status, dataset, QLoRA dry-run, vLLM serve, evaluation,
   on-device catalog, and manifest), the shared `window.voidaiLocalModel`
   bridge, and an Astra default `model_target` for full model release builds.
-  The production basis is the Astra QLoRA fine-tune of `gpt-oss-20b`; the
+  The production basis is the Astra QLoRA fine-tune of `Qwen3-8B`; the
   `voidai-gpt/` decoder remains a CPU smoke test and research path. The desktop
   client reports 1.8.53 and the Python SDK stays 0.7.13.
   `release-on-version.yml` validates a version bump pushed to `main`, creates
@@ -1043,7 +1043,7 @@ does not prove persistence.
 
 ## Request length and empty-response guard
 
-- Groq TPM limits count input plus output. `openai/gpt-oss-20b` and
+- Groq TPM limits count input plus output. `Qwen/Qwen3-8B` and
   `openai/gpt-oss-120b` are capped at 8,000 TPM. The Worker's
   `prepareGroqRequest()` reserves output space, and `callGroqWithRetry()`
   retries token-limit failures with compact context. Do not raise
@@ -1114,6 +1114,13 @@ does not prove persistence.
   and before the last-resort providers. Set `OWN_MODEL_NAME` and optionally
   `OWN_MODEL_KEY`. `docs/OWN_MODEL.md` holds the fine-tune/on-device plan;
   `training/` holds the dataset, QLoRA, and evaluation scaffold.
+- The public own-model preview is `VOIDASI/voidasi-gpt-0.6b`: a real CPU LoRA
+  fine-tune of Apache-2.0 `Qwen/Qwen3-0.6B` (400 steps, rank 16). It ships
+  merged bfloat16 weights, the adapter, and `MODEL_STATUS.json`. Train with
+  `scripts/train_cpu_lora.py`; serve with `scripts/serve_hf_model.py`.
+  `VOIDASI/voidasi-gpt` is a static Space that connects to a self-hosted HTTPS
+  endpoint; free CPU Gradio Spaces require PRO, so do not claim hosted GPU
+  inference. It is a preview, not the full 8B production model.
 - `python-src/voidai/facets.py` is the canonical capability/data manifest.
   `voidai facets list|plan|check PATH` validates dataset provenance, and
   `training/build_dataset.py` tags records with a facet and provenance. Strict
@@ -1124,11 +1131,11 @@ does not prove persistence.
   Hugging Face sample with a provenance manifest. Docs:
   `docs/COMPUTE_AND_CORPUS.md`. Do not commit bulk corpora or claim a grant
   award that has not been issued.
-- VOIDAI Astra model package: `astra/` uses OpenAI `gpt-oss-20b` (Apache 2.0),
+- VOIDAI Astra model package: `astra/` uses OpenAI `Qwen3-8B` (Apache 2.0),
   not GPT-6 Astra. `Modelfile` runs a prompt-only local model; `train_astra.sh`
   is the QLoRA recipe; `serve_astra.sh` serves `voidai-astra` with vLLM.
 - Hugging Face hosting is optional. `astra/MODEL_CARD.md` must keep its YAML
-  front matter (`license: apache-2.0`, `base_model: openai/gpt-oss-20b`,
+  front matter (`license: apache-2.0`, `base_model: Qwen/Qwen3-8B`,
   `pipeline_tag: text-generation`) and is uploaded as the repository
   `README.md`. Run `python3 scripts/check_hf_model_card.py astra/MODEL_CARD.md`
   before upload. Keep the base Apache 2.0 licence and NOTICE files with merged
@@ -1153,7 +1160,7 @@ does not prove persistence.
   fallback; it is not a mode-routing failure.
 - Hosted VOIDAI GPT: `cloudflare-worker/voidai-gpt-worker.js` +
   `wrangler.gpt.toml` deploy the `voidai-gpt` Worker. It serves
-  `/v1/chat/completions` with the Astra prompt on Workers AI `gpt-oss-20b`, and
+  `/v1/chat/completions` with the Astra prompt on Workers AI `Qwen3-8B`, and
   falls back through a service binding to `void-ai-proxy` `/voidai-gpt` when
   `PREFER_UPSTREAM=1`. Docs: `cloudflare-worker/VOIDAI_GPT_HOSTING.md`.
 - Supabase schema and sync: `supabase/schema.sql` plus

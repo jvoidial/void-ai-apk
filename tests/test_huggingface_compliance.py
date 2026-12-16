@@ -18,7 +18,7 @@ class HuggingFaceModelCardTests(unittest.TestCase):
     def test_front_matter_has_hf_metadata(self):
         front = parse_front_matter(self.text)
         self.assertEqual(front["license"], "apache-2.0")
-        self.assertEqual(front["base_model"], "openai/gpt-oss-20b")
+        self.assertEqual(front["base_model"], "Qwen/Qwen3-8B")
         self.assertEqual(front["library_name"], "transformers")
         self.assertEqual(front["pipeline_tag"], "text-generation")
 

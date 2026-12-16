@@ -229,7 +229,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
 
     def test_astra_workflow_uses_reviewed_data_and_merged_base(self):
         workflow = read(".github/workflows/build-astra.yml")
-        self.assertIn("default: unsloth/gpt-oss-20b", workflow)
+        self.assertIn("default: Qwen/Qwen3-8B", workflow)
         self.assertIn("data:", workflow)
         self.assertIn("--data", workflow)
         self.assertIn("adapter-merged", workflow)

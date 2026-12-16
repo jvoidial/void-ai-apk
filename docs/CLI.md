@@ -368,7 +368,7 @@ voidai own-model manifest --out own-model-manifest.json
 ```
 
 The production basis is a QLoRA fine-tune of an Apache-2.0 base
-(`unsloth/gpt-oss-20b` by default) served with vLLM. `--dry-run` prints the
+(`Qwen/Qwen3-8B` by default) served with vLLM. `--dry-run` prints the
 command without starting training or serving. Full weights need a CUDA host and
 reviewed data. The from-scratch `voidai-gpt/` decoder is a CPU smoke test and
 research path, not the production basis. The on-device catalog is a contract for

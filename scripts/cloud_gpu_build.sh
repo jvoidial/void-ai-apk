@@ -28,7 +28,7 @@ python3 -m pip install -r training/requirements.txt
 python3 -m pip install numpy huggingface_hub
 
 GPT_MODE="${GPT_MODE:-base}"
-ASTRA_BASE="${ASTRA_BASE:-unsloth/gpt-oss-20b}"
+ASTRA_BASE="${ASTRA_BASE:-Qwen/Qwen3-8B}"
 ASTRA_EPOCHS="${ASTRA_EPOCHS:-1}"
 OUT_DIR="${OUT_DIR:-dist/cloud}"
 

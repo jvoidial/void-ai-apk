@@ -53,7 +53,7 @@ class FacetManifestTests(unittest.TestCase):
     def test_plan_names_open_weight_bases_and_gates(self):
         data = facets.plan()
         text = " ".join(data["base_models"])
-        self.assertIn("gpt-oss-20b", text)
+        self.assertIn("Qwen3-8B", text)
         self.assertIn("Qwen", text)
         self.assertIn("No facet regression", " ".join(data["release_gates"]))
         self.assertIn("does not copy", data["boundary"])
@@ -167,7 +167,7 @@ class FacetCLITests(unittest.TestCase):
         text = out.getvalue()
         self.assertIn("VOIDASI FACETS", text)
         self.assertIn("VOIDASI TRAINING PLAN", text)
-        self.assertIn("gpt-oss-20b", text)
+        self.assertIn("Qwen3-8B", text)
 
     def test_cli_check_returns_nonzero_for_blocked_data(self):
         with tempfile.TemporaryDirectory() as tmp:
