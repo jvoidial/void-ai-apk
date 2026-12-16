@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.8.57 — VOIDASI GPT 0.6B own-model preview
+
+Published: 2026-12-16
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Publishes `VOIDASI/voidasi-gpt-0.6b`, a real CPU LoRA fine-tune of the
+  Apache-2.0 `Qwen/Qwen3-0.6B` base: 400 steps, rank 16, 74 reviewed examples.
+  The repository ships merged bfloat16 weights, the adapter, a training report,
+  and a model card.
+- Adds `scripts/train_cpu_lora.py` and `scripts/serve_hf_model.py` for CPU
+  training and an OpenAI-compatible local server.
+- Adds the `VOIDASI/voidasi-gpt` static Space and links the 0.6B preview from
+  `VOIDASI/voidasi-gpt` and `VOIDASI/voidasi-bot`.
+- Removes OpenAI/gpt-oss base references from Astra docs, prompts, seed data,
+  and tests. The production target is Qwen3-8B/14B on a CUDA runner.
+- Android and iOS move to `1.8.57` (`versionCode`/`CURRENT_PROJECT_VERSION` 85).
+  The Python SDK stays at `0.7.13`.
+- Keeps the 11 modes, PHB persona, Worker/Supabase URLs, keys, bindings, and
+  VOIDAI/VOIDAI BOT packaging unchanged.
+- The 0.6B checkpoint is a preview, not the full 8B production model. Full
+  production weights still need a CUDA run and a reviewed 5k-20k dataset.
+
+---
+
 ## v1.8.56 — Security hardening release
 
 Published: 2026-12-14

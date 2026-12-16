@@ -1,3 +1,3 @@
 """VOIDAI Desktop tray client."""
 
-__version__ = "1.8.56"
+__version__ = "1.8.57"
