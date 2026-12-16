@@ -150,9 +150,10 @@ python3 scripts/serve_hf_model.py \
 ```
 
 The public preview is `VOIDASI/voidasi-gpt-0.6b` on Hugging Face. Point
-`OWN_MODEL_URL` at the local server to test routing. The 0.6B model is suitable
-for identity, mode, boundary, and short-answer checks; use Qwen3-8B/14B for
-production quality.
+`OWN_MODEL_URL` at the local server to test routing. The GitHub release also
+attaches the merged weights, adapter, model card, training report, and license
+with SHA-256 sidecars. The 0.6B model is suitable for identity, mode, boundary,
+and short-answer checks; use Qwen3-8B/14B for production quality.
 
 ## Track C: fully local on-device mode
 

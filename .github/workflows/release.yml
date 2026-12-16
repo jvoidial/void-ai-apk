@@ -506,6 +506,10 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install numpy
           python scripts/build_demo_release_assets.py --out-dir release-assets --steps 50
+      - name: Include VOIDASI GPT 0.6B own-model assets
+        run: |
+          python -m pip install huggingface_hub
+          python scripts/fetch_own_model_release_assets.py --out-dir release-assets
       - name: Reject credential-shaped release assets
         run: python3 scripts/check_release_assets.py release-assets
       - name: Verify release packages
@@ -577,7 +581,7 @@ jobs:
           PY
             fi
             echo
-            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
+            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
             echo
             echo "Android package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables."
             if [ -f release-assets/MODEL_NOTES.md ]; then

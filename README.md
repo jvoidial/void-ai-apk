@@ -37,9 +37,11 @@ Latest tagged release: v1.8.57. Python package: 0.7.13.
 | VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Desktop-*` archives |
 | VOIDAI in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Windows, Linux, and macOS `voidai` executable |
 | VOIDAI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Terminal-*` archives |
+| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
 | Source code | [VOID-AI-Odyssey-1.8.57-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-source.zip) | Full source snapshot |
 
-Binaries, archives, and demo files have `.sha256` sidecars. The release also
+Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
+sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
 [v1.8.57](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) for the

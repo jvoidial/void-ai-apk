@@ -79,6 +79,7 @@ SCAN_RELEASE = (1, 8, 48)
 NOTES_RELEASE = (1, 8, 49)
 TRADING_RELEASE = (1, 8, 51)
 TERMINAL_RELEASE = (1, 8, 55)
+OWN_MODEL_RELEASE = (1, 8, 57)
 
 
 def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
@@ -148,6 +149,16 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "voidai-astra-tiny-demo-tokenizer.json",
         "voidai-models-demo.json",
     ])
+    if _version_at_least(version, OWN_MODEL_RELEASE):
+        assets.extend([
+            "voidasi-gpt-0.6b-model.safetensors",
+            "voidasi-gpt-0.6b-adapter.safetensors",
+            "voidasi-gpt-0.6b-README.md",
+            "voidasi-gpt-0.6b-MODEL_STATUS.json",
+            "voidasi-gpt-0.6b-TRAINING.md",
+            "voidasi-gpt-0.6b-training_report.json",
+            "voidasi-gpt-0.6b-LICENSE",
+        ])
     return assets
 
 
@@ -163,8 +174,11 @@ def verify_sidecar(path: Path, check: Check) -> None:
     expected, name = match.groups()
     target = sidecar.parent / name
     check.ok(target.name == path.name, "checksum names the wrong file: %s" % sidecar.name)
-    actual = hashlib.sha256(path.read_bytes()).hexdigest()
-    check.ok(actual.lower() == expected.lower(), "checksum mismatch: %s" % path.name)
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    check.ok(digest.hexdigest().lower() == expected.lower(), "checksum mismatch: %s" % path.name)
 
 
 def verify_apk(path: Path, package_id: str, other_id: str, check: Check,

@@ -1120,7 +1120,9 @@ does not prove persistence.
   `scripts/train_cpu_lora.py`; serve with `scripts/serve_hf_model.py`.
   `VOIDASI/voidasi-gpt` is a static Space that connects to a self-hosted HTTPS
   endpoint; free CPU Gradio Spaces require PRO, so do not claim hosted GPU
-  inference. It is a preview, not the full 8B production model.
+  inference. `scripts/fetch_own_model_release_assets.py` attaches the 0.6B
+  weights, adapter, model card, training report, and license to every release
+  from `v1.8.57` onward. It is a preview, not the full 8B production model.
 - `python-src/voidai/facets.py` is the canonical capability/data manifest.
   `voidai facets list|plan|check PATH` validates dataset provenance, and
   `training/build_dataset.py` tags records with a facet and provenance. Strict

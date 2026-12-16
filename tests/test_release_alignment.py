@@ -1,9 +1,12 @@
 """CLI, SDK, mobile, and release-verifier version alignment checks."""
 
 import importlib.util
+import json
 import os
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import voidai
 
@@ -199,6 +202,51 @@ class ReleaseAlignmentTests(unittest.TestCase):
         modules = release_verifier().CLI_MODULES
         for module in ("voidai/__init__.py", "voidai/cli.py", "voidai/bot_cli.py", "voidai/sdk.py"):
             self.assertIn(module, modules)
+
+    def test_release_workflow_includes_own_model_assets(self):
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("scripts/fetch_own_model_release_assets.py", workflow)
+        self.assertIn("VOIDASI/voidasi-gpt-0.6b", read("scripts/fetch_own_model_release_assets.py"))
+        verifier = release_verifier()
+        assets = verifier.expected_assets("1.8.57", "0.7.13")
+        for name in (
+            "voidasi-gpt-0.6b-model.safetensors",
+            "voidasi-gpt-0.6b-adapter.safetensors",
+            "voidasi-gpt-0.6b-README.md",
+            "voidasi-gpt-0.6b-MODEL_STATUS.json",
+            "voidasi-gpt-0.6b-TRAINING.md",
+            "voidasi-gpt-0.6b-training_report.json",
+            "voidasi-gpt-0.6b-LICENSE",
+        ):
+            self.assertIn(name, assets)
+        previous = verifier.expected_assets("1.8.56", "0.7.13")
+        self.assertNotIn("voidasi-gpt-0.6b-model.safetensors", previous)
+
+    def test_fetch_own_model_assets_writes_sidecars(self):
+        path = os.path.join(ROOT, "scripts", "fetch_own_model_release_assets.py")
+        spec = importlib.util.spec_from_file_location("fetch_own_model_assets", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source"
+            output = Path(tmp) / "output"
+            for filename in module.ASSETS:
+                target = source / filename
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if filename == "MODEL_STATUS.json":
+                    target.write_text(json.dumps({
+                        "trained": True,
+                        "base_model": "Qwen/Qwen3-0.6B",
+                        "production_weights": False,
+                    }), encoding="utf-8")
+                else:
+                    target.write_bytes(b"asset:" + filename.encode("utf-8"))
+            self.assertEqual(module.main(["--out-dir", str(output), "--source-dir", str(source)]), 0)
+            for asset in module.ASSETS.values():
+                self.assertTrue((output / asset).is_file(), asset)
+                sidecar = output / (asset + ".sha256")
+                self.assertTrue(sidecar.is_file(), sidecar.name)
+                self.assertIn(asset, sidecar.read_text(encoding="utf-8"))
 
     def test_android_release_builds_are_signed(self):
         for path in ("android-app/app/build.gradle", "android-app/bot-app/build.gradle"):

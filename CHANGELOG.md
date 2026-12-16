@@ -14,6 +14,9 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   training and an OpenAI-compatible local server.
 - Adds the `VOIDASI/voidasi-gpt` static Space and links the 0.6B preview from
   `VOIDASI/voidasi-gpt` and `VOIDASI/voidasi-bot`.
+- Attaches the 0.6B merged weights, adapter, model card, training report, and
+  license to the GitHub release with SHA-256 sidecars. The signed ML-DSA-65
+  manifest covers them with every other asset.
 - Removes OpenAI/gpt-oss base references from Astra docs, prompts, seed data,
   and tests. The production target is Qwen3-8B/14B on a CUDA runner.
 - Android and iOS move to `1.8.57` (`versionCode`/`CURRENT_PROJECT_VERSION` 85).
