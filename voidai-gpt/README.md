@@ -81,6 +81,25 @@ The v1.8.55 release includes `voidai-gpt-tiny-demo.pt` and
 2,000 steps on the public repository docs. It is useful for testing the server,
 not for production answers.
 
+The same architecture and a trained tiny checkpoint are published at
+[VOIDASI/voidasi-gpt](https://huggingface.co/VOIDASI/voidasi-gpt), with a tested
+custom Transformers export under `transformers/`:
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(
+    "VOIDASI/voidasi-gpt", subfolder="transformers", trust_remote_code=True
+)
+tokenizer = AutoTokenizer.from_pretrained(
+    "VOIDASI/voidasi-gpt", subfolder="transformers", trust_remote_code=True
+)
+```
+
+The Hugging Face checkpoint is a pipeline check, not the full production model.
+Full GPT and Astra weights require a self-hosted CUDA runner and reviewed data;
+use `build-voidai-gpt.yml` and `build-astra.yml`.
+
 ```bash
 python3 voidai-gpt/serve.py \
   --ckpt voidai-gpt-tiny-demo.pt \

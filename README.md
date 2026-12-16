@@ -542,6 +542,28 @@ dataset, QLoRA training, and evaluation scaffold. The shared WebView checks for
 `window.voidaiLocalModel` and falls back to deterministic offline answers when
 no native LiteRT-LM or llama.cpp bridge is present.
 
+### Published model surfaces
+
+- [VOIDASI GPT Tiny](https://huggingface.co/VOIDASI/voidasi-gpt) — a real
+  CPU-trained 0.9M-parameter checkpoint with the 18 facets and a tested
+  Transformers export at `transformers/`. It is a pipeline check, not the full
+  production model.
+- [VOIDASI Astra](https://huggingface.co/VOIDASI/voidasi-astra) — the production
+  QLoRA target. It currently has the recipe, training gates, and evaluation
+  plan, but no full weight files. `MODEL_STATUS.json` reports
+  `trained: false` until a self-hosted CUDA run and reviewed dataset finish.
+- [VOIDASI BOT](https://huggingface.co/spaces/VOIDASI/voidasi-bot) — the public
+  BOT surface index for Android, iOS, desktop, and terminal packages.
+- [VOIDASI System](https://huggingface.co/spaces/VOIDASI/voidasi-system) — the
+  system map for modes, PHB boundaries, geometry, continuity, and the build path.
+
+Full Astra and from-scratch GPT weights require a self-hosted CUDA runner, a
+reviewed 5k-20k example set, and an evaluation report. The workflows are
+[`build-astra.yml`](.github/workflows/build-astra.yml) and
+[`build-voidai-gpt.yml`](.github/workflows/build-voidai-gpt.yml). The tiny
+checkpoint does not prove frontier capability, sentience, AGI, or physical PHB
+measurement.
+
 ### Supabase and Cloudflare sync
 
 Apply [`supabase/schema.sql`](supabase/schema.sql) with

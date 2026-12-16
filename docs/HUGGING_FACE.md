@@ -50,9 +50,30 @@ huggingface-cli upload YOUR_ORG/voidai-astra ./astra/out/voidai-astra-merged .
 huggingface-cli upload YOUR_ORG/voidai-astra astra/MODEL_CARD.md README.md
 ```
 
-Do not upload the from-scratch `voidai-gpt` checkpoint as a Transformers model.
-It is a custom PyTorch architecture. Use its packaged `serve.py` on a GPU host,
-or use a standard Transformers checkpoint for TGI/vLLM.
+The from-scratch `voidai-gpt` checkpoint is a custom PyTorch architecture. It is
+published at [VOIDASI/voidasi-gpt](https://huggingface.co/VOIDASI/voidasi-gpt)
+with a custom Transformers export under `transformers/` that requires
+`trust_remote_code=True`, plus the native `serve.py`. The public checkpoint is
+a 0.9M-parameter CPU training check, not full production weights.
+
+## Published repositories
+
+- [VOIDASI/voidasi-gpt](https://huggingface.co/VOIDASI/voidasi-gpt) — real
+  CPU-trained tiny checkpoint, 18 facets, native server, and tested Transformers
+  export.
+- [VOIDASI/voidasi-astra](https://huggingface.co/VOIDASI/voidasi-astra) — the
+  production QLoRA target. It currently carries the recipe and training gates,
+  not full weights. `MODEL_STATUS.json` reports `trained: false`.
+- [VOIDASI/voidasi-bot](https://huggingface.co/spaces/VOIDASI/voidasi-bot) — BOT
+  release index.
+- [VOIDASI/voidasi-system](https://huggingface.co/spaces/VOIDASI/voidasi-system)
+  — system map.
+- Dataset repositories: `voidasi-astra-seed`, `voidasi-gpt-corpus`,
+  `voidasi-coherence-curriculum`, and `voidasi-production-prompts`.
+
+Full Astra or from-scratch GPT weights require a self-hosted CUDA run, a
+reviewed 5k-20k example set, and an evaluation report. The workflows are
+`build-astra.yml` and `build-voidai-gpt.yml`.
 
 ## Licensing
 
