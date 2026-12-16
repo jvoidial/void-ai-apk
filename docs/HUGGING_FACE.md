@@ -61,11 +61,17 @@ a 0.9M-parameter CPU training check, not full production weights.
 - [VOIDASI/voidasi-gpt](https://huggingface.co/VOIDASI/voidasi-gpt) — real
   CPU-trained tiny checkpoint, 18 facets, native server, and tested Transformers
   export.
+- [VOIDASI/voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) —
+  CPU LoRA preview of Qwen3-0.6B with merged bfloat16 weights, adapter,
+  training report, and model card.
 - [VOIDASI/voidasi-astra](https://huggingface.co/VOIDASI/voidasi-astra) — the
   production QLoRA target. It currently carries the recipe and training gates,
   not full weights. `MODEL_STATUS.json` reports `trained: false`.
 - [VOIDASI/voidasi-bot](https://huggingface.co/spaces/VOIDASI/voidasi-bot) — BOT
-  release index.
+  release index. The reviewed source is mirrored in `hf-spaces/voidasi-bot/`
+  and uploaded with `.github/workflows/sync-hf-spaces.yml`.
+- [VOIDASI/voidasi-gpt](https://huggingface.co/spaces/VOIDASI/voidasi-gpt) —
+  static model page for the 0.6B preview.
 - [VOIDASI/voidasi-system](https://huggingface.co/spaces/VOIDASI/voidasi-system)
   — system map.
 - Dataset repositories: `voidasi-astra-seed`, `voidasi-gpt-corpus`,
