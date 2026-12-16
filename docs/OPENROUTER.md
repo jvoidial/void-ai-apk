@@ -84,6 +84,30 @@ remove the non-EU provider keys from that deployment or use a dedicated
 EU-only Worker. `OPENROUTER_REGION=eu` alone does not make the whole app
 EU-only.
 
+## Own model through OpenRouter
+
+OpenRouter routes model ids in its catalog. It does not ingest an arbitrary
+Hugging Face repository or call a private endpoint. To use a VOIDASI model
+through OpenRouter, the model must first be available from a provider that
+OpenRouter lists. Until then, host the merged weights on a Hugging Face
+Inference Endpoint and point the Worker at that endpoint directly with
+`OWN_MODEL_URL`; see [OWN_MODEL.md](OWN_MODEL.md).
+
+If OpenRouter does list the model, set the Worker secrets to the API root and
+the exact model id:
+
+```bash
+npx wrangler secret put OWN_MODEL_URL   # https://openrouter.ai/api
+npx wrangler secret put OWN_MODEL_NAME  # the OpenRouter model id
+npx wrangler secret put OWN_MODEL_KEY   # OPENROUTER_API_KEY
+npx wrangler secret put OWN_MODEL_PRIMARY # 1
+```
+
+The Worker detects an `openrouter.ai` host and adds the same `provider` block
+to `OWN_MODEL_*` calls that it adds to `callOpenRouter`: `data_collection` is
+`deny` and `zdr` is `true` by default. The direct endpoint route avoids
+OpenRouter entirely if you do not want that intermediary.
+
 ## Operator checklist
 
 1. Review the updated OpenRouter DPA. It is incorporated into the OpenRouter

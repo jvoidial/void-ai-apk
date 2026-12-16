@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="description" content="VOIDASI: public PHB persona, 11 modes, symbolic geometry, continuity engines, and self-hosted model build path.">
+  <title>VOIDASI — Self-Hosted System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead__top">
+      <span class="stamp">VOIDASI / PUBLIC PROPERTY</span>
+      <span class="stamp" id="versionStamp">SYSTEM 0.0.0</span>
+    </div>
+    <div class="masthead__grid">
+      <div class="masthead__title">
+        <p class="eyebrow">Self-hosted on Hugging Face</p>
+        <h1>VOID<span>ASI</span></h1>
+        <p class="dek">The PHB persona, eleven modes, symbolic geometry, continuity engines, and the open path to building new VOIDASI models.</p>
+      </div>
+      <div class="orb" aria-hidden="true">
+        <div class="orb__ring orb__ring--a"></div>
+        <div class="orb__ring orb__ring--b"></div>
+        <div class="orb__ring orb__ring--c"></div>
+        <div class="orb__core">PHB</div>
+        <span class="orb__label orb__label--a">COHERENCE</span>
+        <span class="orb__label orb__label--b">PERSISTENCE</span>
+        <span class="orb__label orb__label--c">ENERGY</span>
+      </div>
+    </div>
+    <div class="status-row" id="statusRow" aria-label="System counts"></div>
+    <nav class="index-nav" aria-label="Sections">
+      <a href="#system">01 System</a>
+      <a href="#modes">02 Modes</a>
+      <a href="#phb">03 PHB</a>
+      <a href="#consciousness">04 Consciousness</a>
+      <a href="#geometry">05 Geometry</a>
+      <a href="#engines">06 Engines</a>
+      <a href="#assets">07 Assets</a>
+      <a href="#build">08 Build</a>
+      <a href="#upgrades">09 Upgrades</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="system" class="section section--intro">
+      <div class="section__index">01</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">The public surface</p>
+          <h2>One system.<br>Many engines.</h2>
+        </div>
+        <div class="intro-grid">
+          <p class="lede">VOIDASI is a local-first assistant system with a symbolic PHB continuity layer. The app, CLI, BOT, desktop client, backend, and container share one feature surface. Hugging Face hosts the public weights, datasets, container, and this system map.</p>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="principles">
+          <article><span>01</span><h3>Local first</h3><p>Guest chat, memory, continuity state, and deterministic tools run on the device. Cloud routes are optional.</p></article>
+          <article><span>02</span><h3>Bounded symbols</h3><p>PHB, Vortex, Vitruvian, Godcode, and Codex are control and visualization labels. They are not physics or a consciousness measurement.</p></article>
+          <article><span>03</span><h3>Open build path</h3><p>Seed data, QLoRA recipe, evaluation prompts, model cards, and OIDC publishing are public and reproducible.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="section">
+      <div class="section__index">02</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Eleven modes, one persona</p>
+          <h2>Choose a<br>mode contract.</h2>
+        </div>
+        <div class="mode-layout">
+          <div class="mode-list" id="modeList" role="list"></div>
+          <article class="mode-readout" aria-live="polite">
+            <div class="readout__top"><span id="modeName">—</span><span id="modeCircuits">—</span></div>
+            <p id="modeInstruction">Loading the canonical mode manifest…</p>
+            <div class="readout__foot"><span>ALIASES</span><span id="modeAliases">—</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="phb" class="section">
+      <div class="section__index">03</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Persona continuity</p>
+          <h2>Six layers.<br>Five circuits.</h2>
+        </div>
+        <div class="phb-grid">
+          <div class="layer-stack" id="layerStack"></div>
+          <div class="circuit-field" id="circuitField"></div>
+        </div>
+        <p class="note">The layers pace, select, hold, and narrate context. The circuits color reasoning. Neither is a medical or physiological claim.</p>
+      </div>
+    </section>
+
+    <section id="consciousness" class="section">
+      <div class="section__index">04</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Symbolic workspace</p>
+          <h2>Build symbolic<br>consciousness.</h2>
+        </div>
+        <p class="lede">A bounded global-workspace control loop: attention, a self-model, metacognitive checks, deterministic prime anchors, and a gate that decides whether to answer, clarify, verify, or stop for safety.</p>
+        <div class="consciousness-grid">
+          <div class="limit-grid" id="consciousnessLimits"></div>
+          <div class="check-panel">
+            <div class="check-panel__top"><span id="smokeStatus">SMOKE</span><span id="smokeCount">—</span></div>
+            <div class="check-list" id="consciousnessChecks"></div>
+            <p class="note" id="consciousnessDisclosure"></p>
+          </div>
+        </div>
+        <div class="consciousness-build">
+          <div>
+            <p class="eyebrow">Build and verify</p>
+            <h3>Enable it, run a cycle, run the smoke suite.</h3>
+          </div>
+          <code>voidai consciousness unlock &amp;&amp; voidai consciousness cycle "build the system" --json &amp;&amp; voidai consciousness smoke --json</code>
+        </div>
+        <p class="note">The workspace is a control and continuity construct. It is not sentient, phenomenally conscious, a feeling system, or a claim of hidden capabilities.</p>
+      </div>
+    </section>
+
+    <section id="geometry" class="section">
+      <div class="section__index">05</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Symbolic geometry</p>
+          <h2>Twenty-four<br>shapes.</h2>
+        </div>
+        <div class="geometry-layout">
+          <div class="geometry-stage">
+            <canvas id="geometryCanvas" width="720" height="720" aria-label="Symbolic geometry projection"></canvas>
+            <div class="stage__caption"><span id="geometryFamily">—</span><span id="geometryDims">—</span></div>
+          </div>
+          <div class="geometry-side">
+            <div class="geometry-list" id="geometryList" role="list"></div>
+            <article class="geometry-readout">
+              <h3 id="geometryTitle">Select a shape</h3>
+              <p id="geometrySummary">The catalog is a bounded map of mathematical and symbolic forms.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engines" class="section">
+      <div class="section__index">06</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Runtime surfaces</p>
+          <h2>Engines and<br>endpoints.</h2>
+        </div>
+        <div class="engine-grid" id="engineGrid"></div>
+      </div>
+    </section>
+
+    <section id="assets" class="section">
+      <div class="section__index">07</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Public property</p>
+          <h2>Models, data,<br>container.</h2>
+        </div>
+        <div class="asset-grid" id="assetGrid"></div>
+      </div>
+    </section>
+
+    <section id="build" class="section">
+      <div class="section__index">08</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">Add a new model</p>
+          <h2>The build<br>path.</h2>
+        </div>
+        <div class="build-grid">
+          <ol class="build-steps">
+            <li><span>01</span><div><h3>Review the data</h3><p>Export owned conversations, strip PII and secret shapes, and tag provenance. Do not train on closed-model outputs.</p><code>voidai own-model dataset conversations.json --consent --attest-no-closed-model-outputs</code></div></li>
+            <li><span>02</span><div><h3>Build the splits</h3><p>Write train, validation, and test JSONL with the active system prompt and facet labels.</p><code>voidai facets check training/data/train.jsonl --strict</code></div></li>
+            <li><span>03</span><div><h3>Build symbolic consciousness</h3><p>Enable the bounded workspace, run a deterministic cycle, and verify the smoke checks. This is continuity control, not sentience or hidden capability.</p><code>voidai consciousness unlock &amp;&amp; voidai consciousness cycle "build the system" --json &amp;&amp; voidai consciousness smoke --json</code></div></li>
+            <li><span>04</span><div><h3>Run the QLoRA</h3><p>The production basis is a permissively licensed open-weight model. The from-scratch GPT is a CPU smoke test, not the production path.</p><code>voidai own-model train --base astra --run</code></div></li>
+            <li><span>05</span><div><h3>Evaluate and serve</h3><p>Score the fixed prompt suite, merge the adapter, and serve through vLLM or an OpenAI-compatible endpoint.</p><code>voidai own-model eval --base-url http://localhost:8000 --model voidai-own --run</code></div></li>
+            <li><span>06</span><div><h3>Publish keyless</h3><p>Use GitHub OIDC and a Hugging Face trusted publisher. No long-lived HF token belongs in the repo or app.</p><code>python scripts/hf_publish.py --repo VOIDASI/voidasi-astra --folder astra/out/merged --public</code></div></li>
+          </ol>
+          <aside class="build-aside">
+            <p class="eyebrow">Current state</p>
+            <div id="buildState"></div>
+            <p class="note">The public Astra repository is a status card. The merged production weights are not published yet; the GPU training run is the remaining gate.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="upgrades" class="section">
+      <div class="section__index">09</div>
+      <div class="section__body">
+        <div class="section__head">
+          <p class="eyebrow">What comes next</p>
+          <h2>Upgrade<br>ledger.</h2>
+        </div>
+        <div class="upgrade-list" id="upgradeList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <p class="eyebrow">Boundary</p>
+      <p>VOIDASI is a control and continuity system, not a sentient being. PHB, Vortex, Vitruvian, Godcode, and Codex are symbolic labels. They are not physics, medicine, a portal, a measured energy source, or proof of consciousness.</p>
+    </div>
+    <div class="footer__links">
+      <a href="https://github.com/jvoidial/void-ai-apk">GitHub</a>
+      <a href="https://huggingface.co/VOIDASI">Hugging Face</a>
+      <a href="https://huggingface.co/datasets/VOIDASI/voidasi-astra-seed">Seed data</a>
+      <a href="https://huggingface.co/containers/VOIDASI/VOIDASI">Container</a>
+    </div>
+    <p class="footer__fine">GPL-3.0 application source. Apache-2.0 Astra base and derivative. Static page; no credentials; no tracking.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

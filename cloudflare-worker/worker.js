@@ -72,6 +72,14 @@ function openRouterProviderPolicy(env) {
   return policy;
 }
 
+function isOpenRouterUrl(url) {
+  try {
+    return /(^|\.)openrouter\.ai$/.test(new URL(url).hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
 const rateBuckets = new Map();
 let LEAN_MODE_UNTIL = 0;
 let MODEL_REGISTRY_CACHE = { at: 0, rows: [] };
@@ -4521,12 +4529,16 @@ async function callOwnModel(messages, env, opts) {
     headers.Authorization = 'Bearer ' + env.OWN_MODEL_KEY;
     headers['X-VOID-KEY'] = env.OWN_MODEL_KEY;
   }
-  const body = JSON.stringify({
+  if (env.OWN_MODEL_REFERER) headers['HTTP-Referer'] = env.OWN_MODEL_REFERER;
+  if (env.OWN_MODEL_TITLE) headers['X-Title'] = env.OWN_MODEL_TITLE;
+  const payload = {
     model: own.model,
     messages: messages,
     max_tokens: Math.min(Number(opts.maxTokens) || 1024, 4096),
     temperature: opts.temperature != null ? opts.temperature : 0.5
-  });
+  };
+  if (isOpenRouterUrl(url)) payload.provider = openRouterProviderPolicy(env);
+  const body = JSON.stringify(payload);
   try {
     const res = await fetchWithTimeout(url, { method: 'POST', headers: headers, body: body },
       Math.min(opts.providerTimeoutMs || 20000, remaining));

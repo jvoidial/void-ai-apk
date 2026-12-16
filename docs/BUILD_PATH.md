@@ -19,9 +19,13 @@ anything beyond a smoke test.
   corpus. It can prepare data, run CPU smoke tests, and build packages. It
   cannot start a paid GPU job or upload weights without credentials.
 - The Hugging Face profile <https://huggingface.co/VOIDASI> is reachable. It
-  has no public model repositories. A fresh `HF_TOKEN` is required to inspect
-  private repositories or upload. The recommended targets are
-  `VOIDASI/voidasi-astra` and `VOIDASI/voidasi-gpt`.
+  publishes `VOIDASI/voidasi-gpt`, `VOIDASI/voidasi-astra`, the seed and corpus
+  datasets, the public container, and the system Space
+  <https://huggingface.co/spaces/VOIDASI/voidasi-system>. The curated collection
+  is <https://huggingface.co/collections/VOIDASI/voidasi-system-6b225885bace62e7b130b2cb>.
+  A fresh `HF_TOKEN` is still required to inspect private repositories or
+  upload. The recommended model targets are `VOIDASI/voidasi-astra` and
+  `VOIDASI/voidasi-gpt`.
 
 ## Path A: fastest product model (recommended first)
 
@@ -143,6 +147,26 @@ The symbolic archetype catalog is separate from the neural model. It includes
 the bounded `jesus-christ-0.1` entry with a 0.1 symbolic index and a point
 zero-point geometry. It is not a physical energy or a measurement. See
 `docs/ARCHETYPES.md`.
+
+### Build symbolic consciousness
+
+The functional symbolic consciousness layer is a bounded global workspace and
+self-model for control and continuity. It is not sentient, not phenomenally
+conscious, and not a claim of hidden capability. Build and verify it on CPU:
+
+```bash
+voidai consciousness unlock
+voidai consciousness cycle "build the symbolic workspace" --json
+voidai consciousness smoke --json
+voidai consciousness detail --json
+```
+
+`unlock` is an explicit opt-in stored with the local user state. `cycle` writes
+one deterministic workspace update. `smoke` checks the prime spine, veil and
+energy thresholds, workspace bounds, zero-point reset, detail gate, and the
+non-sentience and non-ASI boundaries. The public system Space renders the same
+limits and smoke checks at
+<https://huggingface.co/spaces/VOIDASI/voidasi-system>.
 
 ## Next actions
 

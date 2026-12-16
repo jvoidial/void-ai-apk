@@ -89,9 +89,10 @@ Outputs:
 - `desktop/dist/VOIDAI-Desktop.app` on macOS
 - Portable archive and `.sha256` sidecar with `--archive`
 
-The GitHub `desktop.yml` workflow builds Linux, Windows, and macOS Intel. The
-Intel build also runs on Apple Silicon through Rosetta. Release publishing
-uploads the same archives to the release without touching the APK/IPA assets.
+The GitHub `desktop.yml` workflow builds Linux, Windows, macOS Intel, and macOS
+Apple Silicon. The Intel build also runs on Apple Silicon through Rosetta, but
+the native arm64 build avoids the translation layer. Release publishing uploads
+the same archives to the release without touching the APK/IPA assets.
 macOS builds are ad-hoc signed, not notarized. Windows builds are unsigned, so
 SmartScreen may warn on first launch. If Gatekeeper blocks the macOS app,
 right-click it and choose Open, or run:

@@ -47,9 +47,11 @@ using the public app gate key already shipped in the Android WebView asset.
 Missing build artifacts are warnings because a source checkout does not contain
 release binaries.
 
-The Hugging Face line reports the public repository counts. A zero count does
-not mean the account is empty: private repositories are invisible without a
-token. See [HUGGING_FACE.md](HUGGING_FACE.md) for the token check.
+The Hugging Face line reports the public repository counts. The profile now
+publishes two models, two datasets, and the system Space
+<https://huggingface.co/spaces/VOIDASI/voidasi-system>. A zero count would not
+mean the account is empty: private repositories are invisible without a token.
+See [HUGGING_FACE.md](HUGGING_FACE.md) for the token check.
 
 ## Wire each version
 

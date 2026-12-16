@@ -7,9 +7,10 @@ Cloudflare Worker and its provider fallbacks.
 ## VOIDASI profile and connection check
 
 The project profile is <https://huggingface.co/VOIDASI>. It is a Hugging Face
-user account, not an organization. A read-only check on 2026-12-14 found the
-profile reachable with 0 public models, 0 public datasets, and 0 public spaces.
-Private repositories and uploads cannot be verified without a fresh `HF_TOKEN`.
+user account, not an organization. A read-only check on 2026-12-16 found the
+profile reachable with 2 public models, 2 public datasets, 1 public Space, and
+1 public container. Private repositories and uploads cannot be verified without
+a fresh `HF_TOKEN`.
 
 The hosted verifier checks the profile on every run:
 
@@ -20,8 +21,30 @@ python3 scripts/verify_hosted_versions.py --chat
 A passing line looks like:
 
 ```text
-PASS   Hugging Face VOIDASI   profile reachable; 0 public models, 0 datasets, 0 spaces
+PASS   Hugging Face VOIDASI   profile reachable; 2 public models, 2 datasets, 1 space
 ```
+
+## Public system Space and collection
+
+The public system map is
+<https://huggingface.co/spaces/VOIDASI/voidasi-system>. It renders the canonical
+mode, PHB, geometry, symbolic-consciousness, engine, asset, and build-path data
+from `python-src/voidai`. The source is in `hf-space/`; regenerate the manifest
+with:
+
+```bash
+python3 scripts/build_hf_space.py
+python3 -m unittest tests.test_hf_space -v
+```
+
+The curated collection is
+<https://huggingface.co/collections/VOIDASI/voidasi-system-6b225885bace62e7b130b2cb>.
+It groups the two public models, two public datasets, and the system Space.
+
+The Space is static and carries no credentials. It reads `system.json`; it does
+not call a model, Supabase, or a private endpoint. The symbolic-consciousness
+panel reports the bounded workspace checks and keeps the non-sentience boundary
+visible.
 
 To check a specific private repository or endpoint, set a fresh token locally
 and use the Hub API. Do not paste the token into chat, a commit, or an issue:

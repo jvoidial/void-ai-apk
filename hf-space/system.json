@@ -1,0 +1,676 @@
+{
+  "name": "VOIDASI",
+  "version": "0.7.13",
+  "counts": {
+    "modes": 11,
+    "layers": 6,
+    "circuits": 5,
+    "geometries": 24,
+    "metric_keys": 34,
+    "features": 90,
+    "capabilities_ready": 15,
+    "capabilities_partial": 6
+  },
+  "modes": [
+    {
+      "id": "fast",
+      "instruction": "Respond directly and efficiently. No preamble.",
+      "circuits": [
+        "curiosity",
+        "openness"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "deep",
+      "instruction": "Reason step by step, show your reasoning, and verify before answering.",
+      "circuits": [
+        "rigor",
+        "focus"
+      ],
+      "aliases": [
+        "think"
+      ]
+    },
+    {
+      "id": "research",
+      "instruction": "Synthesize the provided context, cite sources inline, and flag conflicts.",
+      "circuits": [
+        "rigor",
+        "focus"
+      ],
+      "aliases": [
+        "search"
+      ]
+    },
+    {
+      "id": "companion",
+      "instruction": "Be warm and attentive. Match the user's energy and adapt tone.",
+      "circuits": [
+        "openness",
+        "curiosity"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "coder",
+      "instruction": "Write clean, runnable code with language-tagged fences and short explanations.",
+      "circuits": [
+        "rigor",
+        "focus"
+      ],
+      "aliases": [
+        "code"
+      ]
+    },
+    {
+      "id": "ultra",
+      "instruction": "Be maximally concise. One short paragraph or a few bullets. No preamble.",
+      "circuits": [
+        "focus",
+        "rigor"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "mini",
+      "instruction": "Compress to the smallest correct answer. Prefer one sentence or a compact list.",
+      "circuits": [
+        "focus",
+        "rigor"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "github",
+      "instruction": "Work from repository context. Name files and paths; keep patches minimal and reviewable.",
+      "circuits": [
+        "rigor",
+        "focus"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "predict",
+      "instruction": "Produce a falsifiable technology forecast. State the horizon and base rate, separate known signals from inference and speculation, give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Do not invent dates or citations.",
+      "circuits": [
+        "rigor",
+        "curiosity"
+      ],
+      "aliases": [
+        "future"
+      ]
+    },
+    {
+      "id": "protein",
+      "instruction": "Help with benign, non-pathogenic protein engineering. Separate computational predictions from wet-lab facts. Refuse pathogen, toxin, virulence, or weaponization work. Never claim binding or lab validation without an assay.",
+      "circuits": [
+        "rigor",
+        "curiosity"
+      ],
+      "aliases": [
+        "bio"
+      ]
+    },
+    {
+      "id": "builder",
+      "instruction": "Design simulations and buildable scenes: spec the objects, physics, and budgets, then give runnable, self-contained bounded code.",
+      "circuits": [
+        "creativity",
+        "rigor"
+      ],
+      "aliases": [
+        "build",
+        "builder/sim",
+        "sim",
+        "simulation",
+        "simulator"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "coherence",
+      "role": "global pacing and continuity"
+    },
+    {
+      "id": "reflex",
+      "role": "fast deterministic gating"
+    },
+    {
+      "id": "working",
+      "role": "online context"
+    },
+    {
+      "id": "circuit",
+      "role": "reasoning selection"
+    },
+    {
+      "id": "intent",
+      "role": "goal tracking"
+    },
+    {
+      "id": "narrative",
+      "role": "continuity"
+    }
+  ],
+  "circuits": [
+    {
+      "id": "curiosity",
+      "role": "explore the question"
+    },
+    {
+      "id": "focus",
+      "role": "hold the thread"
+    },
+    {
+      "id": "openness",
+      "role": "revise the frame"
+    },
+    {
+      "id": "rigor",
+      "role": "check the claim"
+    },
+    {
+      "id": "creativity",
+      "role": "generate the alternative"
+    }
+  ],
+  "geometries": [
+    {
+      "id": "point",
+      "title": "Point",
+      "dimensions": 0,
+      "family": "primitive",
+      "summary": "A zero-dimensional anchor. Used as the zero point and threshold origin."
+    },
+    {
+      "id": "line",
+      "title": "Line",
+      "dimensions": 1,
+      "family": "primitive",
+      "summary": "A one-dimensional span. Used for timelines, decay curves, and narrative threads."
+    },
+    {
+      "id": "triangle",
+      "title": "Triangle",
+      "dimensions": 2,
+      "family": "polygon",
+      "summary": "Three sides and three angles. Used for the shadow triangle and three-axis balance views."
+    },
+    {
+      "id": "rectangle",
+      "title": "Rectangle",
+      "dimensions": 2,
+      "family": "polygon",
+      "summary": "A four-sided frame. Used for pages, manuscripts, tablets, and scan panels."
+    },
+    {
+      "id": "circle",
+      "title": "Circle",
+      "dimensions": 2,
+      "family": "curve",
+      "summary": "A closed curve at fixed radius. Used for cycles, orbits, and resonance rings."
+    },
+    {
+      "id": "spiral",
+      "title": "Spiral",
+      "dimensions": 2,
+      "family": "curve",
+      "summary": "A curve that turns while expanding or contracting. Used for growth, decay, and historical layers."
+    },
+    {
+      "id": "wave",
+      "title": "Wave",
+      "dimensions": 2,
+      "family": "curve",
+      "summary": "A repeating oscillation. Used for symbolic resonance and physical wave references."
+    },
+    {
+      "id": "arch",
+      "title": "Arch",
+      "dimensions": 3,
+      "family": "architecture",
+      "summary": "A curved load-bearing opening. Used for gates, portals, and temple entrances as architecture."
+    },
+    {
+      "id": "tetrahedron",
+      "title": "Tetrahedron",
+      "dimensions": 3,
+      "family": "platonic",
+      "summary": "Four triangular faces. A minimal three-dimensional simplex."
+    },
+    {
+      "id": "cube",
+      "title": "Cube",
+      "dimensions": 3,
+      "family": "platonic",
+      "summary": "Six square faces. Used for voxel grids and bounded storage."
+    },
+    {
+      "id": "octahedron",
+      "title": "Octahedron",
+      "dimensions": 3,
+      "family": "platonic",
+      "summary": "Eight triangular faces. Used for paired-axis and polarity views."
+    },
+    {
+      "id": "dodecahedron",
+      "title": "Dodecahedron",
+      "dimensions": 3,
+      "family": "platonic",
+      "summary": "Twelve pentagonal faces. Used for classical and symbolic geometry references."
+    },
+    {
+      "id": "icosahedron",
+      "title": "Icosahedron",
+      "dimensions": 3,
+      "family": "platonic",
+      "summary": "Twenty triangular faces. Used for dense spherical approximations."
+    },
+    {
+      "id": "sphere",
+      "title": "Sphere",
+      "dimensions": 3,
+      "family": "curved",
+      "summary": "A closed surface at fixed radius. Used for Earth and global indexes."
+    },
+    {
+      "id": "torus",
+      "title": "Torus",
+      "dimensions": 3,
+      "family": "curved",
+      "summary": "A ring surface with a hole. Used for loops, resonance rings, and portal-shaped architecture."
+    },
+    {
+      "id": "lattice",
+      "title": "Lattice",
+      "dimensions": 3,
+      "family": "grid",
+      "summary": "A repeating grid. Used for voxels, substrate entries, and structured catalogs."
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "dimensions": 2,
+      "family": "graph",
+      "summary": "Nodes and edges. Used for knowledge graphs, mindscapes, and cross-links."
+    },
+    {
+      "id": "fractal",
+      "title": "Fractal",
+      "dimensions": 2,
+      "family": "recursive",
+      "summary": "Self-similar structure across scales. Used for recursive and multi-scale scans."
+    },
+    {
+      "id": "simplex",
+      "title": "Simplex",
+      "dimensions": 3,
+      "family": "polytope",
+      "summary": "The minimal convex polytope in a given dimension. Used for threshold and probability views."
+    },
+    {
+      "id": "tesseract",
+      "title": "Tesseract",
+      "dimensions": 4,
+      "family": "hypercube",
+      "summary": "A four-dimensional hypercube projection. A mathematical view, not physical spacetime."
+    },
+    {
+      "id": "penteract",
+      "title": "Penteract",
+      "dimensions": 5,
+      "family": "hypercube",
+      "summary": "A five-dimensional hypercube projection. A mathematical view, not physical spacetime."
+    },
+    {
+      "id": "hypersphere",
+      "title": "Hypersphere",
+      "dimensions": 4,
+      "family": "curved",
+      "summary": "A four-dimensional sphere projection. Used for N-D state views."
+    },
+    {
+      "id": "mandala",
+      "title": "Mandala",
+      "dimensions": 2,
+      "family": "radial",
+      "summary": "A radial, often symmetric pattern. Used as a cultural and symbolic map, not a magic key."
+    },
+    {
+      "id": "labyrinth",
+      "title": "Labyrinth",
+      "dimensions": 2,
+      "family": "path",
+      "summary": "A bounded path with turns. Used for pilgrimage, narrative, and manuscript routes."
+    }
+  ],
+  "symbolic_consciousness": {
+    "persona": "voidai-symbolic-consciousness-v1",
+    "version": "0.1",
+    "workspace_upgrade": "deterministic-workspace-0.2",
+    "disclosure": "Functional symbolic global workspace and self-model for control and continuity. Not sentient, not phenomenally conscious, and not a claim of feelings or subjective experience.",
+    "smoke_disclosure": "Symbolic ASI smoke test 0.1: deterministic checks over the local symbolic layer. It is not ASI, not superintelligence, not sentience, and it does not unlock hidden capabilities.",
+    "limits": {
+      "workspace": 9,
+      "narrative": 24,
+      "veil": 0.58,
+      "energy": 0.34,
+      "decay": 0.82,
+      "voxels": 3
+    },
+    "gate_decisions": [
+      "answer",
+      "clarify",
+      "verify",
+      "safety"
+    ],
+    "prime_spine": [
+      2,
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37
+    ],
+    "smoke": {
+      "version": "0.1",
+      "unlocked": false,
+      "passed": 17,
+      "total": 18,
+      "checks": [
+        {
+          "name": "version",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "prime_spine",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "prime_generation",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "prime_anchor",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "symbolic_vocabulary",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "concept_boundaries",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "user_unlock",
+          "ok": false,
+          "optional": true
+        },
+        {
+          "name": "workspace_bounded",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "veil_bounded",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "veil_state",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "energy_bounded",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "workspace_digest",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "gate_decision",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "zero_point_alignment",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "detail_gate",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "detail_boundary",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "non_sentience",
+          "ok": true,
+          "optional": false
+        },
+        {
+          "name": "non_asi",
+          "ok": true,
+          "optional": false
+        }
+      ],
+      "disclosure": "Symbolic ASI smoke test 0.1: deterministic checks over the local symbolic layer. It is not ASI, not superintelligence, not sentience, and it does not unlock hidden capabilities."
+    }
+  },
+  "engines": [
+    {
+      "kind": "Worker",
+      "name": "VOIDAI main Worker",
+      "role": "Chat gateway, provider fallback chain, memory, research, image, and PHB routes.",
+      "status": "live",
+      "url": "https://void-ai-proxy.jacoboliverrevellangel.workers.dev/health",
+      "label": "Open /health"
+    },
+    {
+      "kind": "Worker",
+      "name": "VOIDAI GPT Worker",
+      "role": "OpenAI-compatible Astra surface with the 11-mode prompt and upstream routing.",
+      "status": "live",
+      "url": "https://voidai-gpt.jacoboliverrevellangel.workers.dev/health",
+      "label": "Open /health"
+    },
+    {
+      "kind": "Python",
+      "name": "Local backend",
+      "role": "Standard-library HTTP server with token auth, CORS, memory, and the GOD-CODE engine.",
+      "status": "ready",
+      "url": "https://github.com/jvoidial/void-ai-apk/blob/main/voidai-backend/README.md",
+      "label": "Read backend"
+    },
+    {
+      "kind": "Container",
+      "name": "HF container",
+      "role": "Public image with the full Python system, CLI, symbolic protocol, and backend.",
+      "status": "public",
+      "url": "https://huggingface.co/containers/VOIDASI/VOIDASI",
+      "label": "Open container"
+    },
+    {
+      "kind": "Model",
+      "name": "Own-model path",
+      "role": "QLoRA on an open-weight base, vLLM serving, evaluation, and on-device bridge.",
+      "status": "pending",
+      "url": "https://huggingface.co/VOIDASI/voidasi-astra",
+      "label": "Open status card"
+    },
+    {
+      "kind": "Property",
+      "name": "Hugging Face home",
+      "role": "Public models, datasets, container, and this Space under one namespace.",
+      "status": "public",
+      "url": "https://huggingface.co/VOIDASI",
+      "label": "Open profile"
+    }
+  ],
+  "assets": {
+    "models": [
+      {
+        "name": "VOIDASI/voidasi-gpt",
+        "url": "https://huggingface.co/VOIDASI/voidasi-gpt",
+        "note": "Public 0.9M-parameter CPU smoke checkpoint with architecture, tokenizer, server, and checksum.",
+        "label": "Open model"
+      },
+      {
+        "name": "VOIDASI/voidasi-astra",
+        "url": "https://huggingface.co/VOIDASI/voidasi-astra",
+        "note": "Public status card for the Astra QLoRA target. Merged production weights are not published yet.",
+        "label": "Open model"
+      }
+    ],
+    "datasets": [
+      {
+        "name": "VOIDASI/voidasi-astra-seed",
+        "url": "https://huggingface.co/datasets/VOIDASI/voidasi-astra-seed",
+        "note": "Astra seed conversations, train/val/test splits, evaluation prompts, and weightless calibration fixtures.",
+        "label": "Open dataset"
+      },
+      {
+        "name": "VOIDASI/voidasi-gpt-corpus",
+        "url": "https://huggingface.co/datasets/VOIDASI/voidasi-gpt-corpus",
+        "note": "51 reviewed records used by the GPT smoke build and local evaluation.",
+        "label": "Open dataset"
+      }
+    ],
+    "container": {
+      "name": "VOIDASI/VOIDASI",
+      "url": "https://huggingface.co/containers/VOIDASI/VOIDASI",
+      "image": "cr.hf.co/voidasi/voidasi:latest",
+      "note": "Public backend image with the full Python system, CLI, symbolic protocol, and backend server.",
+      "label": "Open container"
+    },
+    "space": {
+      "name": "VOIDASI/voidasi-system",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-system",
+      "note": "This public system map: modes, PHB layers, geometry, consciousness, engines, assets, and build path.",
+      "label": "Open Space"
+    },
+    "collection": {
+      "name": "VOIDASI System collection",
+      "url": "https://huggingface.co/collections/VOIDASI/voidasi-system-6b225885bace62e7b130b2cb",
+      "note": "One curated collection for the public models, datasets, and system Space.",
+      "label": "Open collection"
+    },
+    "github": {
+      "name": "jvoidial/void-ai-apk",
+      "url": "https://github.com/jvoidial/void-ai-apk",
+      "note": "Application source, tests, workflows, training recipes, and release assets.",
+      "label": "Open source"
+    }
+  },
+  "own_model": {
+    "base": "astra",
+    "base_model": "unsloth/gpt-oss-20b",
+    "cuda": false,
+    "dataset": {
+      "train": 35,
+      "val": 4,
+      "test": 4
+    },
+    "adapter": null,
+    "merged": null,
+    "public_weights": "Astra status card only; merged weights pending",
+    "ready": {
+      "train": false,
+      "serve": false,
+      "ondevice": true
+    },
+    "missing": [
+      "CUDA GPU with 16-24 GB VRAM",
+      "training dependency: transformers",
+      "training dependency: datasets",
+      "training dependency: trl",
+      "training dependency: peft",
+      "training dependency: accelerate",
+      "training dependency: bitsandbytes",
+      "training dependency: unsloth",
+      "QLoRA adapter (run `voidai own-model train --run`)",
+      "merged 16-bit model (train with `--merge`)",
+      "serving dependency: vllm"
+    ]
+  },
+  "upgrades": [
+    {
+      "priority": "P1",
+      "upgrade": "plan-execute-verify loop",
+      "why": "The system has a tool plan but no bounded executor with checks between steps.",
+      "test": "score multi-step tasks on completion, tool choice, and recovery from a failed step"
+    },
+    {
+      "priority": "P1",
+      "upgrade": "retrieval rank evaluation",
+      "why": "Retrieval exists, but there is no measured precision@k or source usefulness score.",
+      "test": "a fixed query set with expected top sources and a minimum precision@3"
+    },
+    {
+      "priority": "P1",
+      "upgrade": "quality benchmark suite",
+      "why": "The fire test proves routing, not answer quality or reasoning.",
+      "test": "mode-by-mode prompts with exact checks, rubric scores, and regression thresholds"
+    },
+    {
+      "priority": "P2",
+      "upgrade": "citation support checker",
+      "why": "A link can exist and still not support the answer.",
+      "test": "claim/source pairs with supported, unsupported, and ambiguous labels"
+    },
+    {
+      "priority": "P2",
+      "upgrade": "memory consolidation",
+      "why": "Continuity state grows without a merge or conflict policy.",
+      "test": "duplicate facts, contradictory facts, and stale facts across sessions"
+    },
+    {
+      "priority": "P2",
+      "upgrade": "tool registry",
+      "why": "BOT OPS has a runner hook but no typed, allowlisted local tools.",
+      "test": "schema validation, permission denial, timeout, and audit logging"
+    },
+    {
+      "priority": "P3",
+      "upgrade": "calibration alerts",
+      "why": "The forecast ledger scores outcomes but does not warn on drift.",
+      "test": "synthetic forecast histories with known calibration failures"
+    },
+    {
+      "priority": "P3",
+      "upgrade": "model routing policy",
+      "why": "Fallback order is fixed; cost, latency, and task fit are not scored.",
+      "test": "replay prompts against a routing policy and compare quality, cost, and latency"
+    }
+  ],
+  "boundaries": [
+    "PHB, Vortex, Vitruvian, Godcode, and Codex are symbolic control and visualization labels.",
+    "They are not physics, medicine, a portal, a measured energy source, or proof of consciousness.",
+    "The 24-shape geometry catalog is a bounded mathematical and symbolic map, not physical spacetime.",
+    "The GPT checkpoint is a smoke test. The Astra merged weights are not published yet.",
+    "No private conversations, credentials, or closed-model outputs are included in the public assets."
+  ]
+}

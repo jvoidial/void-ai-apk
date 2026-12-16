@@ -199,6 +199,43 @@ $0.14 per million output tokens; an 8B model on a 24 GB card is in the same
 order. Self-hosting usually wins only above roughly 50-100M tokens per month,
 or when data residency and custom weights matter more than unit cost.
 
+### Hugging Face hosting and OpenRouter
+
+There are two different routes. Do not confuse them:
+
+1. **Direct Hugging Face endpoint.** Deploy the merged weights to a Hugging
+   Face Inference Endpoint, a GPU Space, or another HTTPS OpenAI-compatible
+   server. Point the Worker at it:
+   ```bash
+   npx wrangler secret put OWN_MODEL_URL   # https://YOUR-ENDPOINT.endpoints.huggingface.cloud/v1
+   npx wrangler secret put OWN_MODEL_NAME  # voidai-astra
+   npx wrangler secret put OWN_MODEL_KEY   # HF token or endpoint bearer key
+   npx wrangler secret put OWN_MODEL_PRIMARY # 1 to try it first
+   ```
+   This is the path that works for arbitrary VOIDASI weights. The model stays
+   under the VOIDASI Hugging Face namespace.
+
+2. **OpenRouter.** OpenRouter is a router, not a model host. It only serves
+   model ids in its own catalog; it cannot call an arbitrary Hugging Face
+   repository or private endpoint. If OpenRouter accepts the model, route the
+   Worker through its OpenAI-compatible API:
+   ```bash
+   npx wrangler secret put OWN_MODEL_URL   # https://openrouter.ai/api
+   npx wrangler secret put OWN_MODEL_NAME  # the exact OpenRouter model id
+   npx wrangler secret put OWN_MODEL_KEY   # OPENROUTER_API_KEY
+   npx wrangler secret put OWN_MODEL_PRIMARY # 1 to try it first
+   npx wrangler secret put OWN_MODEL_REFERER # optional: https://your-site.example
+   npx wrangler secret put OWN_MODEL_TITLE   # optional: VOIDASI
+   ```
+   `OWN_MODEL_URL` must be the API root (`https://openrouter.ai/api`), not the
+   full `/v1/chat/completions` path, because the Worker appends the path. If the
+   model is not listed on OpenRouter, use route 1 instead. Do not claim that
+   OpenRouter hosts or serves arbitrary VOIDASI weights.
+
+The public system Space at
+<https://huggingface.co/spaces/VOIDASI/voidasi-system> shows the current
+`own_model` state and the build path. It does not call either route.
+
 ## Track C: fully local on-device mode
 
 This is the only path that works with no network and no provider quota.

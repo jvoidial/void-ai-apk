@@ -18,13 +18,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
-    from engine import generate_reply, sanitize_user
+    from engine import api_config, configured, generate_reply, sanitize_user
 except Exception as exc:  # pragma: no cover - import guard
     generate_reply = None
     _IMPORT_ERROR = exc
 
     def sanitize_user(value):
         return str(value or "anonymous")
+
+    def configured():
+        return False
+
+    def api_config():
+        return "", "", ""
 else:
     _IMPORT_ERROR = None
 
@@ -110,9 +116,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
+            _key, _endpoint, model = api_config()
             return self._send(200, {
                 "status": "ok",
                 "engine_loaded": generate_reply is not None,
+                "model": {
+                    "configured": configured(),
+                    "name": model or None,
+                },
             })
         if not self._authorized():
             return self._send(401, {"error": "unauthorized"})

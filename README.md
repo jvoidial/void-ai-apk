@@ -55,7 +55,10 @@ and billing settings still apply.
 VOIDAI does not country-lock the app. The default OpenRouter endpoint is
 `global`, and the Worker adds no country allowlist. Optional Hugging Face-hosted
 weights follow Hugging Face's terms and regional availability; see
-[docs/HUGGING_FACE.md](docs/HUGGING_FACE.md).
+[docs/HUGGING_FACE.md](docs/HUGGING_FACE.md). The public system map is
+<https://huggingface.co/spaces/VOIDASI/voidasi-system>, with the curated
+collection at
+<https://huggingface.co/collections/VOIDASI/voidasi-system-6b225885bace62e7b130b2cb>.
 
 ## What you can do
 
@@ -143,8 +146,9 @@ voidai-desktop --show
 Linux needs `python3-tk` and the X11 libraries listed in
 [desktop/README.md](desktop/README.md). Linux release builds target Ubuntu 22.04
 or newer, so they need glibc 2.35 or newer. macOS uses the system Tk and PyObjC.
-The macOS build is ad-hoc signed, not notarized, and may need Accessibility
-permission for the global hotkey.
+Release builds cover both Intel and Apple Silicon. The macOS build is ad-hoc
+signed, not notarized, and may need Accessibility permission for the global
+hotkey.
 
 Build an archive with:
 

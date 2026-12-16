@@ -131,6 +131,8 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("voidai-bot --version", workflow)
         self.assertIn("windows-latest", workflow)
         self.assertIn("macos-15-intel", workflow)
+        self.assertIn("macos-15\n", workflow)
+        self.assertIn("macos-arm64", workflow)
 
     def test_release_verifier_requires_terminal_archives(self):
         verifier = release_verifier()

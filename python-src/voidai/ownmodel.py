@@ -149,7 +149,8 @@ def _cuda_available() -> bool:
 def _count_jsonl(path: Path) -> int:
     if not path.is_file():
         return 0
-    return sum(1 for line in path.open(encoding="utf-8") if line.strip())
+    with path.open(encoding="utf-8") as handle:
+        return sum(1 for line in handle if line.strip())
 
 
 def _first_existing(paths: list[Path]) -> Path | None:

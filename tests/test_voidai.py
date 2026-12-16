@@ -1098,6 +1098,10 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("env.OWN_MODEL_PRIMARY === '1'", worker)
         self.assertIn("/v1/chat/completions", worker)
         self.assertIn("'OWN_MODEL_KEY'", worker)
+        self.assertIn("env.OWN_MODEL_REFERER", worker)
+        self.assertIn("env.OWN_MODEL_TITLE", worker)
+        self.assertIn("isOpenRouterUrl(url)", worker)
+        self.assertIn("payload.provider = openRouterProviderPolicy(env)", worker)
 
     def test_own_model_plan_and_training_scaffold_exist(self):
         plan = open(os.path.join(ROOT, "docs", "OWN_MODEL.md"),
@@ -1882,6 +1886,16 @@ class BackendTests(BaseCase):
         self.assertIn("not configured", reply)
         self.assertIn("yo", reply)
 
+    def test_openrouter_model_config(self):
+        with patched_env(VOIDAI_API_KEY=None, DEEPSEEK_API_KEY=None,
+                         OPENAI_API_KEY=None, OPENROUTER_API_KEY="or-key",
+                         VOIDAI_BASE_URL=None, DEEPSEEK_ENDPOINT=None,
+                         VOIDAI_MODEL="voidasi/custom-model"):
+            key, endpoint, model = self.engine.api_config()
+        self.assertEqual(key, "or-key")
+        self.assertEqual(endpoint, "https://openrouter.ai/api/v1/chat/completions")
+        self.assertEqual(model, "voidasi/custom-model")
+
     def test_keyless_local_endpoint(self):
         with patched_env(VOIDAI_API_KEY=None, DEEPSEEK_API_KEY=None,
                          OPENAI_API_KEY=None, OPENROUTER_API_KEY=None,
@@ -1911,7 +1925,10 @@ class BackendTests(BaseCase):
             status, headers, body = call("GET", "/health")
             self.assertEqual(status, 200)
             self.assertEqual(headers.get("Access-Control-Allow-Origin"), "*")
-            self.assertTrue(json.loads(body)["engine_loaded"])
+            health = json.loads(body)
+            self.assertTrue(health["engine_loaded"])
+            self.assertTrue(health["model"]["configured"])
+            self.assertEqual(health["model"]["name"], "backend-model")
 
             status, _, body = call("POST", "/chat", {"message": "backend hello", "user_id": "dave"})
             self.assertEqual(status, 200)

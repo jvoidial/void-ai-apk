@@ -131,10 +131,13 @@ VOIDAI has five runtime surfaces:
   `astra_profile`; `_chat_url()` must keep the `/v1/chat/completions` route for
   that profile. The main Worker still accepts chat at its root.
 - `scripts/verify_hosted_versions.py` checks the
-  <https://huggingface.co/VOIDASI> profile. On 2026-12-14 it was reachable with
-  0 public models, 0 datasets, and 0 spaces. That count excludes private
+  <https://huggingface.co/VOIDASI> profile. On 2026-12-16 it was reachable with
+  2 public models, 2 datasets, and 1 space. That count excludes private
   repositories. Use `VOIDASI/voidasi-astra` and `VOIDASI/voidasi-gpt` as the
-  model repository ids.
+  model repository ids. The public system Space is
+  <https://huggingface.co/spaces/VOIDASI/voidasi-system>; its source is
+  `hf-space/` and `scripts/build_hf_space.py`. The curated collection is
+  <https://huggingface.co/collections/VOIDASI/voidasi-system-6b225885bace62e7b130b2cb>.
 - Hugging Face CI uses OIDC, not a stored `HF_TOKEN`. The model workflows set
   `permissions: id-token: write` and `HF_OIDC_RESOURCE`; `hf_publish.py` accepts
   `HF_TOKEN` or the OIDC exchange. Repo trusted publishers are managed with
