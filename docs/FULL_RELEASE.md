@@ -60,9 +60,16 @@ app itself adds no country allowlist. See
      default `model_target=astra`.
    - `gpt_data`: a text, JSON, or JSONL corpus. Required only for
      `model_target=gpt` or `both`.
-4. Repository secret `HF_TOKEN` with write access to the selected model repos.
+4. Hugging Face Trusted Publishers on the selected model repos. No `HF_TOKEN`
+   secret is needed. The workflow exchanges the GitHub Actions OIDC token for a
+   one-hour repo-scoped token. Add a publisher on each model repo with provider
+   `GitHub Actions`, repository `jvoidial/void-ai-apk`, and the workflow
+   (`release.yml`, `build-voidai-gpt.yml`, or `build-astra.yml`). If you leave
+   the workflow claim empty, pin the branch instead.
 5. Hugging Face repositories. `astra_hf_repo` is required for the default
-   Astra build; `gpt_hf_repo` is required only for `gpt` or `both`.
+   Astra build; `gpt_hf_repo` is required only for `gpt` or `both`. Add an
+   account CI/CD identity for `VOIDASI` if the build downloads gated base
+   models, and pass `-f hf_read_resource=VOIDASI`.
 
 Do not use closed-model outputs as training data. Do not upload private
 conversations without review and consent.
@@ -89,10 +96,9 @@ To include the optional from-scratch GPT research model, add
 `-f gpt_hf_repo=your-org/voidai-gpt-base`. For the 1B GPT configuration, use
 `-f gpt_mode=1b`.
 
-The model job fails before training if `HF_TOKEN`, the repo for the selected
-target, `gpt_data` for a non-`tiny` GPT build, or `astra_data` for an Astra build
-is missing. This prevents a release from silently publishing demos as full
-models.
+The model job fails before training if the repo for the selected target,
+`gpt_data` for a non-`tiny` GPT build, or `astra_data` for an Astra build is
+missing. This prevents a release from silently publishing demos as full models.
 
 App jobs build the requested tag. The model job checks out the repository
 default branch, so an older tag can still use the latest trainer scripts. The

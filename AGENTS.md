@@ -118,6 +118,31 @@ VOIDAI has five runtime surfaces:
   Dependabot security updates. The desktop client reports 1.8.56 and the Python
   SDK stays 0.7.13. No changes to the 11 modes, PHB persona copy,
   Worker/Supabase URLs, app behavior, or packaging.
+- `docs/SECURITY_AUDIT.md` records the 20-repository audit. No ASP.NET/IIS
+  files are present, so the NemeslIS-style IIS worm vector does not apply to
+  this codebase. The audit found `secrets: inherit` on third-party reusable
+  workflows in `token-lists`; remove it or pin the upstream workflow to a
+  commit. `scripts/check_workflow_security.py` now runs in `security.yml` and
+  `.github/dependabot.yml` covers Python, Gradle, and Actions. The managed
+  GitHub token cannot read branch protection or secret-scanning settings, so
+  those remain manual checks.
+- The Astra Worker accepts chat at `/v1/chat/completions` and `/voidai-gpt`,
+  not at the Worker root. `VoidAIClient.from_astra()` marks the client with
+  `astra_profile`; `_chat_url()` must keep the `/v1/chat/completions` route for
+  that profile. The main Worker still accepts chat at its root.
+- `scripts/verify_hosted_versions.py` checks the
+  <https://huggingface.co/VOIDASI> profile. On 2026-12-14 it was reachable with
+  0 public models, 0 datasets, and 0 spaces. That count excludes private
+  repositories. Use `VOIDASI/voidasi-astra` and `VOIDASI/voidasi-gpt` as the
+  model repository ids.
+- Hugging Face CI uses OIDC, not a stored `HF_TOKEN`. The model workflows set
+  `permissions: id-token: write` and `HF_OIDC_RESOURCE`; `hf_publish.py` accepts
+  `HF_TOKEN` or the OIDC exchange. Repo trusted publishers are managed with
+  `GET`/`POST` `/api/models/{namespace}/{repo}/settings/trusted-publishers`
+  and `DELETE .../{publisherId}`. The POST body is
+  `{"issuerUrl": "...", "claims": {"name": {"kind": "eq|prefix", "value": "..."}}}`.
+  The account-level CI/CD identity is configured only in the web UI at
+  `settings/authentication#ci-cd-access`; its API requires a browser session.
 - v1.8.55 was the previous release: tag `v1.8.55`. It added standalone
   Linux/Windows/macOS terminal archives for `voidai` and `voidai-bot`, built
   by `scripts/build_terminal.py` and `terminal.yml`, and attached them beside

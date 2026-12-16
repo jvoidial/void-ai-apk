@@ -4,6 +4,68 @@ Hugging Face is an optional host for VOIDAI GPT and VOIDAI Astra weights. The
 app itself does not require Hugging Face, and the default chat path uses the
 Cloudflare Worker and its provider fallbacks.
 
+## VOIDASI profile and connection check
+
+The project profile is <https://huggingface.co/VOIDASI>. It is a Hugging Face
+user account, not an organization. A read-only check on 2026-12-14 found the
+profile reachable with 0 public models, 0 public datasets, and 0 public spaces.
+Private repositories and uploads cannot be verified without a fresh `HF_TOKEN`.
+
+The hosted verifier checks the profile on every run:
+
+```bash
+python3 scripts/verify_hosted_versions.py --chat
+```
+
+A passing line looks like:
+
+```text
+PASS   Hugging Face VOIDASI   profile reachable; 0 public models, 0 datasets, 0 spaces
+```
+
+To check a specific private repository or endpoint, set a fresh token locally
+and use the Hub API. Do not paste the token into chat, a commit, or an issue:
+
+```bash
+export HF_TOKEN=...   # fresh write token, never committed
+python3 - <<'PY'
+import os
+from huggingface_hub import HfApi
+api = HfApi(token=os.environ["HF_TOKEN"])
+print(api.whoami()["name"])
+print([m.id for m in api.list_models(author="VOIDASI", token=os.environ["HF_TOKEN"])])
+PY
+```
+
+Use `VOIDASI/voidasi-astra` for the QLoRA model and `VOIDASI/voidasi-gpt` for
+the from-scratch GPT. Pass them as the `hf_repo`, `astra_hf_repo`, or
+`gpt_hf_repo` input. `scripts/hf_publish.py` creates the repository as private
+unless `--public` is passed.
+
+## Keyless CI/CD
+
+The GitHub Actions model workflows use OIDC instead of a long-lived `HF_TOKEN`
+secret. The workflow sets `permissions: id-token: write` and
+`HF_OIDC_RESOURCE`, and `huggingface_hub` exchanges the GitHub identity for a
+one-hour Hugging Face token.
+
+Configure two different things on Hugging Face:
+
+- **Account CI/CD identity** (`Settings -> Authentication -> CI/CD Access`):
+  read-only access to gated repos, your rate limits, and optional Inference
+  Providers calls. Use `HF_OIDC_RESOURCE=VOIDASI` for this token. The model
+  workflows expose this as the `hf_read_resource` input; leave it empty for
+  public base models.
+- **Repo trusted publisher** (each model repo's `Settings -> Trusted
+  Publishers`): write access to that one model repo. Use
+  `HF_OIDC_RESOURCE=VOIDASI/voidasi-gpt` or
+  `HF_OIDC_RESOURCE=VOIDASI/voidasi-astra` for uploads.
+
+For the account identity and each repo publisher, pin provider `GitHub
+Actions`, repository `jvoidial/void-ai-apk`, and the workflow or branch that
+should be allowed. Tokens expire after 60 minutes. A CI/CD identity cannot push
+to a repo, and a repo publisher cannot read unrelated private repos.
+
 ## Availability
 
 - VOIDAI adds no country allowlist. The default OpenRouter `global` endpoint is

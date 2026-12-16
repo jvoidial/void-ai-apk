@@ -2,6 +2,16 @@
 
 ## Unreleased — bounded research router
 
+- Worker `3.8.43` logs `voidai_mind_state` read/write failures with
+  `kind: 'mind_state'`. `3.8.42` logs conversation sync, archive list, prune,
+  and memory read/write failures with status, PostgREST code, count, and kind.
+  `/state` and `/brain` now derive memory activation from real loads instead of
+  reporting memory as present unconditionally. `3.8.41` added legal-acceptance
+  write-failure logging. `3.8.40` added support for Supabase's new
+  `sb_publishable_` and `sb_secret_` keys by sending the active key in both
+  `apikey` and `Authorization`, while keeping legacy JWT keys on the anon
+  `apikey` path. `/legal/accept` now returns the Supabase error code and
+  message instead of discarding them.
 - Adds `voidai research [audit|QUERY]`, which routes any benign topic to
   Crossref, PubMed, arXiv, and Wikipedia, names the evidence class that would
   count, and keeps the claim boundary attached.
@@ -43,6 +53,18 @@
   check both live Workers, the Astra model list, the CLI, BOT CLI, desktop
   diagnostic, and the Android/iOS/desktop/terminal source trees from one
   read-only command.
+- Adds `docs/SECURITY_AUDIT.md` with the 20-repository audit, the finding that
+  no ASP.NET/IIS files are present, and the `secrets: inherit` supply-chain
+  issue in `token-lists`. Adds `scripts/check_workflow_security.py`, weekly
+  Dependabot updates, and expanded secret rules for Groq, Supabase, Cloudflare,
+  Hugging Face, npm, PyPI, and Google OAuth credentials. The APK build workflow
+  now uses read-only permissions and no longer receives unused provider keys.
+- Fixes `voidai-bot --astra` and the SDK Astra profile to POST to the Astra
+  Worker `/v1/chat/completions` route instead of the Worker root. The main
+  Worker chat route is unchanged.
+- `scripts/verify_hosted_versions.py` now checks the
+  <https://huggingface.co/VOIDASI> profile and reports public model, dataset,
+  and space counts. Private repositories still need a fresh `HF_TOKEN`.
 - `voidai research QUERY --live` fetches leads and optional DOI verification.
 - The router reports 141 researchable ledger questions and 0 unlockable
   questions; it also produces a bounded topic route for questions outside the

@@ -50,6 +50,11 @@ on:
         required: false
         default: ""
         type: string
+      hf_read_resource:
+        description: Hugging Face username or repo for gated base-model reads. Empty uses public access.
+        required: false
+        default: ""
+        type: string
       gpt_hf_repo:
         description: Hugging Face repo for the full GPT build
         required: false
@@ -311,6 +316,9 @@ jobs:
     if: ${{ inputs.build_models }}
     runs-on: ${{ inputs.model_runner }}
     timeout-minutes: 1440
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -322,7 +330,6 @@ jobs:
 
       - name: Validate model build inputs
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           MODEL_TARGET: ${{ inputs.model_target }}
           GPT_MODE: ${{ inputs.gpt_mode }}
           GPT_DATA: ${{ inputs.gpt_data }}
@@ -330,10 +337,6 @@ jobs:
           GPT_HF_REPO: ${{ inputs.gpt_hf_repo }}
           ASTRA_HF_REPO: ${{ inputs.astra_hf_repo }}
         run: |
-          if [ -z "$HF_TOKEN" ]; then
-            echo "::error::HF_TOKEN secret is required for full model builds."
-            exit 1
-          fi
           if [ "$MODEL_TARGET" = "astra" ] || [ "$MODEL_TARGET" = "both" ]; then
             if [ -z "$ASTRA_HF_REPO" ]; then
               echo "::error::astra_hf_repo is required for the Astra QLoRA build."
@@ -374,7 +377,7 @@ jobs:
       - name: Publish full GPT to Hugging Face
         if: ${{ inputs.model_target == 'gpt' || inputs.model_target == 'both' }}
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_OIDC_RESOURCE: ${{ inputs.gpt_hf_repo }}
           GPT_HF_REPO: ${{ inputs.gpt_hf_repo }}
         run: |
           MODEL_DIR="$(cat dist/models/gpt/model-dir.txt)"
@@ -389,6 +392,7 @@ jobs:
           ASTRA_BASE: ${{ inputs.astra_base }}
           ASTRA_EPOCHS: ${{ inputs.astra_epochs }}
           ASTRA_DATA: ${{ inputs.astra_data }}
+          HF_OIDC_RESOURCE: ${{ inputs.hf_read_resource }}
         run: |
           args=(--mode qlora --skip-scan --qlora-base "$ASTRA_BASE" --qlora-epochs "$ASTRA_EPOCHS" --out-dir dist/models/astra)
           if [ -n "$ASTRA_DATA" ]; then args+=(--data "$ASTRA_DATA"); fi
@@ -397,7 +401,7 @@ jobs:
       - name: Publish merged Astra to Hugging Face
         if: ${{ inputs.model_target == 'astra' || inputs.model_target == 'both' }}
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_OIDC_RESOURCE: ${{ inputs.astra_hf_repo }}
           ASTRA_HF_REPO: ${{ inputs.astra_hf_repo }}
         run: |
           python scripts/hf_publish.py \

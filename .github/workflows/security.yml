@@ -14,3 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reject credential-shaped strings
         run: python3 scripts/check_secrets.py
+
+  workflow-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check workflow permissions and supply-chain rules
+        run: python3 scripts/check_workflow_security.py

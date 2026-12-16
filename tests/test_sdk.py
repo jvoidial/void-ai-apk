@@ -439,7 +439,7 @@ class SDKTests(unittest.TestCase):
             client.health()
 
     def test_worker_protocol_requires_base_url(self):
-        with patch.dict(os.environ, {"VOIDAI_WORKER_URL": ""}, clear=False):
+        with patch.dict(os.environ, {"VOIDAI_WORKER_URL": "", "VOIDAI_CONFIG": os.devnull}, clear=False):
             with self.assertRaises(VoidAIError):
                 VoidAIClient.from_config(protocol="worker")
 

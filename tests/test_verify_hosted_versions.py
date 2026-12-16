@@ -37,6 +37,13 @@ class HostedVersionsTests(unittest.TestCase):
         self.assertTrue(VERIFY.MAIN_WORKER.endswith(".workers.dev"))
         self.assertTrue(VERIFY.ASTRA_WORKER.endswith(".workers.dev"))
 
+    def test_huggingface_profile_constant(self):
+        self.assertEqual(VERIFY.HF_PROFILE, "https://huggingface.co/VOIDASI")
+        self.assertEqual(
+            VERIFY.HF_PROFILE_API,
+            "https://huggingface.co/api/users/VOIDASI/overview",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -37,6 +37,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: build-voidai-gpt
@@ -89,13 +90,9 @@ jobs:
       - name: Publish to Hugging Face
         if: ${{ inputs.upload_hf }}
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_OIDC_RESOURCE: ${{ inputs.hf_repo }}
           HF_REPO: ${{ inputs.hf_repo }}
         run: |
-          if [ -z "$HF_TOKEN" ]; then
-            echo "::error::HF_TOKEN secret is not configured."
-            exit 1
-          fi
           if [ -z "$HF_REPO" ]; then
             echo "::error::hf_repo input is required when upload_hf is true."
             exit 1

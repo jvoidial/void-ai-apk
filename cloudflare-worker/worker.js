@@ -104,7 +104,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.38';
+const WORKER_VERSION = '3.8.43';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -380,16 +380,27 @@ async function authenticateUser(request, env) {
   }
 }
 
+function isNewSupabaseKey(key) {
+  return /^sb_(publishable|secret)_/.test(String(key || ''));
+}
+
+// Legacy anon/service_role keys are JWTs: PostgREST reads the role from the
+// bearer token while apikey identifies the project. New sb_* keys are opaque,
+// so the gateway needs the same key in both headers.
+function supabaseHeaders(env, key, base) {
+  var headers = Object.assign({}, base || {});
+  headers['apikey'] = isNewSupabaseKey(key) ? key : (env.SUPABASE_ANON_KEY || key);
+  headers['Authorization'] = 'Bearer ' + key;
+  return headers;
+}
+
 async function sbFetch(env, path, opts) {
   opts = opts || {};
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     throw new Error('Supabase is not configured');
   }
   var url = env.SUPABASE_URL + path;
-  var headers = Object.assign({}, opts.headers || {});
-  var bearer = env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
-  headers['apikey'] = env.SUPABASE_ANON_KEY;
-  headers['Authorization'] = 'Bearer ' + bearer;
+  var headers = supabaseHeaders(env, env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY, opts.headers);
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
@@ -403,9 +414,7 @@ async function sbLegalFetch(env, path, opts) {
   if (!env.SUPABASE_URL) throw new Error('Supabase is not configured');
   var key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_TOKEN || env.SUPABASE_ANON_KEY;
   if (!key) throw new Error('Supabase write key is not configured');
-  var headers = Object.assign({}, opts.headers || {});
-  headers['apikey'] = env.SUPABASE_ANON_KEY || key;
-  headers['Authorization'] = 'Bearer ' + key;
+  var headers = supabaseHeaders(env, key, opts.headers);
   if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   var fetchOpts = { method: opts.method || 'GET', headers: headers };
   if (opts.body) fetchOpts.body = opts.body;
@@ -424,6 +433,23 @@ async function readJsonSafe(res, fallback) {
   } catch (e) {
     return fallback;
   }
+}
+
+// Consumes the body. Call only on failure paths where readJsonSafe will not
+// read the same response afterward. Never logs row content.
+async function sbErrInfo(res) {
+  var status = res && typeof res.status === 'number' ? res.status : 0;
+  var code = null;
+  try {
+    if (res && !res.ok) {
+      var text = await res.text();
+      try {
+        var parsed = JSON.parse(text);
+        code = parsed && parsed.code ? String(parsed.code).slice(0, 16) : null;
+      } catch (e) { code = null; }
+    }
+  } catch (e) { code = null; }
+  return { status: status, code: code };
 }
 
 // Registry reads must use the anon key, not a signed-in user's token, so the
@@ -612,13 +638,18 @@ async function upsertArchivedConversation(env, userId, conversation) {
   return inserted.ok;
 }
 
-async function listArchivedConversations(env, userId) {
+async function listArchivedConversations(env, userId, diag) {
   var scope = conversationArchiveScope(userId);
   var res = await sbFetch(env,
     '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
     '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
     '&order=weight.desc&limit=' + (MAX_ARCHIVE_CONVERSATIONS * 3) +
     '&select=kind,content,weight', { method: 'GET' });
+  if (!res.ok) {
+    var info = await sbErrInfo(res);
+    if (diag) { diag.failed = true; diag.status = info.status; diag.code = info.code; }
+    return [];
+  }
   var rows = await readJsonSafe(res, []);
   if (!Array.isArray(rows)) return [];
   var byId = {};
@@ -673,26 +704,48 @@ async function pruneArchivedConversations(env, userId) {
         return /^[0-9]+$/.test(id);
       });
       if (!ids.length) continue;
-      await sbFetch(env, '/rest/v1/voidai_reflections?id=in.(' + ids.join(',') + ')', {
+      var delRes = await sbFetch(env, '/rest/v1/voidai_reflections?id=in.(' + ids.join(',') + ')', {
         method: 'DELETE',
         headers: { 'Prefer': 'return=minimal' }
       });
+      if (!delRes.ok) {
+        var delInfo = await sbErrInfo(delRes);
+        console.error('conversation_prune_failed', {
+          status: delInfo.status, code: delInfo.code, count: ids.length, kind: 'prune_ids'
+        });
+      }
     }
     if (cutoff != null && cutoff > 0) {
-      await sbFetch(env,
+      var cutRes = await sbFetch(env,
         '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
         '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
         '&weight=lt.' + cutoff,
         { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      if (!cutRes.ok) {
+        var cutInfo = await sbErrInfo(cutRes);
+        console.error('conversation_prune_failed', {
+          status: cutInfo.status, code: cutInfo.code, count: 0, kind: 'prune_weight'
+        });
+      }
       // Old archive rows may predate the weight column. They are older than
       // the retained cutoff, so remove them in the same pass.
-      await sbFetch(env,
+      var nullRes = await sbFetch(env,
         '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(scope) +
         '&kind=like.' + encodeURIComponent(CONVERSATION_KIND_PREFIX + '*') +
         '&weight=is.null',
         { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      if (!nullRes.ok) {
+        var nullInfo = await sbErrInfo(nullRes);
+        console.error('conversation_prune_failed', {
+          status: nullInfo.status, code: nullInfo.code, count: 0, kind: 'prune_null_weight'
+        });
+      }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('conversation_prune_failed', {
+      status: 0, code: null, count: 0, kind: 'prune_exception'
+    });
+  }
 }
 
 async function deleteArchivedConversation(env, userId, conversationId) {
@@ -715,13 +768,15 @@ async function bulkInsertArchivedConversations(env, userId, conversations) {
       weight: conversation.updated
     };
   });
-  if (!rows.length) return true;
+  if (!rows.length) return { ok: true, status: 0, code: null };
   var res = await sbFetch(env, '/rest/v1/voidai_reflections', {
     method: 'POST',
     headers: { 'Prefer': 'return=minimal' },
     body: JSON.stringify(rows)
   });
-  return res.ok;
+  if (res.ok) return { ok: true, status: res.status, code: null };
+  var info = await sbErrInfo(res);
+  return { ok: false, status: info.status, code: info.code };
 }
 
 async function deleteArchivedConversations(env, userId, ids) {
@@ -740,31 +795,67 @@ async function loadRecentReflections(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=100', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'recent_reflections'
+      });
+      return [];
+    }
     var rows = await readJsonSafe(res, []);
     if (!Array.isArray(rows)) return [];
     return rows.filter(function (row) {
       return !String((row && row.kind) || '').startsWith(CONVERSATION_KIND_PREFIX);
     }).slice(0, 5);
-  } catch (e) { return []; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'recent_reflections'
+    });
+    return [];
+  }
 }
 
 async function loadWorkingMemory(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_working_memory?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=10', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'working_memory'
+      });
+      return [];
+    }
     var rows = await readJsonSafe(res, []);
     return Array.isArray(rows) ? rows : [];
-  } catch (e) { return []; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'working_memory'
+    });
+    return [];
+  }
 }
 
 async function loadSelfNarrative(env, userId) {
   try {
     var uid = userId || 'guest';
     var res = await sbFetch(env, '/rest/v1/voidai_self_narrative?user_id=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc&limit=1', { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'self_narrative'
+      });
+      return null;
+    }
     var rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
     return null;
-  } catch (e) { return null; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'self_narrative'
+    });
+    return null;
+  }
 }
 
 function reflectionFields(row) {
@@ -799,14 +890,32 @@ async function saveReflection(env, userId, turn, mood, insight, note) {
       })
     });
     if (res && res.ok) return;
-  } catch (e) {}
+    var info = await sbErrInfo(res);
+    console.error('memory_write_failed', {
+      status: info.status, code: info.code, count: 1, kind: 'reflection'
+    });
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'reflection'
+    });
+  }
   try {
-    await sbFetch(env, '/rest/v1/voidai_reflections', {
+    var legacy = await sbFetch(env, '/rest/v1/voidai_reflections', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
       body: JSON.stringify({ user_id: uid, turn: turn, mood: mood, insight: insight, note: note })
     });
-  } catch (e) {}
+    if (!legacy.ok) {
+      var legacyInfo = await sbErrInfo(legacy);
+      console.error('memory_write_failed', {
+        status: legacyInfo.status, code: legacyInfo.code, count: 1, kind: 'reflection_legacy'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'reflection_legacy'
+    });
+  }
 }
 
 async function saveWorkingMemoryItem(env, userId, key, value) {
@@ -824,14 +933,32 @@ async function saveWorkingMemoryItem(env, userId, key, value) {
       })
     });
     if (res && res.ok) return;
-  } catch (e) {}
+    var info = await sbErrInfo(res);
+    console.error('memory_write_failed', {
+      status: info.status, code: info.code, count: 1, kind: 'working_memory'
+    });
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'working_memory'
+    });
+  }
   try {
-    await sbFetch(env, '/rest/v1/voidai_working_memory', {
+    var legacy = await sbFetch(env, '/rest/v1/voidai_working_memory', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
       body: JSON.stringify({ user_id: uid, key: key, value: value })
     });
-  } catch (e) {}
+    if (!legacy.ok) {
+      var legacyInfo = await sbErrInfo(legacy);
+      console.error('memory_write_failed', {
+        status: legacyInfo.status, code: legacyInfo.code, count: 1, kind: 'working_memory_legacy'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'working_memory_legacy'
+    });
+  }
 }
 
 async function updateSelfNarrative(userId, newNarrative, env) {
@@ -846,7 +973,11 @@ async function updateSelfNarrative(userId, newNarrative, env) {
         Date.now() - new Date(_last.updated_at).getTime() < 300000) {
       return;
     }
-  } catch (e) { /* fall through */ }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'self_narrative_precheck'
+    });
+  }
   try {
     var uid = userId || 'guest';
     var updatedAt = new Date().toISOString();
@@ -855,12 +986,21 @@ async function updateSelfNarrative(userId, newNarrative, env) {
       updated_at: updatedAt
     });
     if (!saved) {
-      await upsertByUser(env, 'voidai_self_narrative', uid, {
+      var fallbackSaved = await upsertByUser(env, 'voidai_self_narrative', uid, {
         narrative: newNarrative,
         updated_at: updatedAt
       });
+      if (!fallbackSaved) {
+        console.error('memory_write_failed', {
+          status: 0, code: null, count: 1, kind: 'self_narrative'
+        });
+      }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'self_narrative'
+    });
+  }
 }
 
 async function loadIntentState(userId, env) {
@@ -869,10 +1009,22 @@ async function loadIntentState(userId, env) {
     var res = await sbFetch(env,
       '/rest/v1/voidai_intent_state?user_id=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc&limit=1',
       { method: 'GET' });
+    if (!res.ok) {
+      var info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'intent_state'
+      });
+      return null;
+    }
     var rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
     return null;
-  } catch (e) { return null; }
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'intent_state'
+    });
+    return null;
+  }
 }
 
 async function updateIntentState(userId, newIntent, env) {
@@ -900,10 +1052,20 @@ async function updateIntentState(userId, newIntent, env) {
       history: history,
       updated_at: new Date().toISOString()
     };
-    await upsertByUser(env, 'voidai_intent_state', uid, row);
+    var saved = await upsertByUser(env, 'voidai_intent_state', uid, row);
+    if (!saved) {
+      console.error('memory_write_failed', {
+        status: 0, code: null, count: 1, kind: 'intent_state'
+      });
+    }
     if (turns > 5 && newIntent.primary === 'meta') return { meta_fatigue: true };
     return { meta_fatigue: false };
-  } catch (e) { return { meta_fatigue: false }; }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'intent_state'
+    });
+    return { meta_fatigue: false };
+  }
 }
 
 async function runReflectionPass(userText, assistantText, userId, env, mode) {
@@ -3707,9 +3869,14 @@ async function consensusReply(question, messages, env, opts) {
     { role: 'user', content: 'Question: ' + question + '\n\n--- Answer 1 ---\n' + ca + '\n\n--- Answer 2 ---\n' + cb }
   ];
   const judged = await callModelGeneric(DEFAULT_MODEL, judgeMessages, env, baseOpts);
+  const judgedText = extractContent(judged);
+  if (!judged || !judged.ok || !judgedText) {
+    return appendNote(first.res, '\n\n_(cross-checked: models disagreed, adjudication unavailable)_');
+  }
   try {
     const parsed = JSON.parse(judged.text);
-    parsed.choices[0].message.content += '\n\n_(cross-checked: models disagreed, adjudicated)_';
+    if (!parsed.choices || !parsed.choices[0] || !parsed.choices[0].message) throw new Error('empty adjudication');
+    parsed.choices[0].message.content = judgedText + '\n\n_(cross-checked: models disagreed, adjudicated)_';
     return { ok: true, status: 200, text: JSON.stringify(parsed) };
   } catch (e) {
     return appendNote(first.res, '\n\n_(cross-checked: models disagreed, adjudication unavailable)_');
@@ -3774,18 +3941,38 @@ async function loadMindState(env, userId) {
   const uid = userId || 'guest';
   try {
     const res = await sbFetch(env, '/rest/v1/voidai_mind_state?user_id=eq.' + encodeURIComponent(uid) + '&order=last_updated.desc&limit=1', { method: 'GET' });
+    if (!res.ok) {
+      const info = await sbErrInfo(res);
+      console.error('memory_read_failed', {
+        status: info.status, code: info.code, count: 0, kind: 'mind_state'
+      });
+      return defaultMindState();
+    }
     const rows = await readJsonSafe(res, []);
     if (Array.isArray(rows) && rows.length) return rows[0];
-  } catch (e) {}
+  } catch (e) {
+    console.error('memory_read_failed', {
+      status: 0, code: null, count: 0, kind: 'mind_state'
+    });
+  }
   return defaultMindState();
 }
 
 async function saveMindState(state, env, userId) {
   const uid = userId || 'guest';
   try {
-    await upsertByUser(env, 'voidai_mind_state', uid,
+    const saved = await upsertByUser(env, 'voidai_mind_state', uid,
       Object.assign({}, state, { last_updated: new Date().toISOString() }));
-  } catch (e) {}
+    if (!saved) {
+      console.error('memory_write_failed', {
+        status: 0, code: null, count: 1, kind: 'mind_state'
+      });
+    }
+  } catch (e) {
+    console.error('memory_write_failed', {
+      status: 0, code: null, count: 1, kind: 'mind_state'
+    });
+  }
 }
 
 function nudgeAxes(state, userText) {
@@ -4776,6 +4963,7 @@ export default {
         source: String(lbody.source || 'web').slice(0, 40)
       };
       if (!env.SUPABASE_URL) {
+        console.error('legal_accept_write_failed', { reason: 'supabase_not_configured' });
         return json({ ok: true, stored: false, reason: 'supabase_not_configured' });
       }
       try {
@@ -4785,16 +4973,34 @@ export default {
           body: JSON.stringify(acceptance)
         });
         if (!res.ok) {
-          await res.text().catch(function () { return ''; });
+          var errText = '';
+          try { errText = await res.text(); } catch (e) {}
+          var errInfo = {};
+          try { errInfo = JSON.parse(errText); } catch (e) {}
+          var supabaseMessage = redactSecrets(String(errInfo.message || errText || ''), env).slice(0, 300);
+          console.error('legal_accept_write_failed', {
+            reason: 'supabase_write_failed',
+            status: res.status,
+            code: errInfo.code || null,
+            message: supabaseMessage
+          });
           return json({
             ok: true,
             stored: false,
             reason: 'supabase_write_failed',
-            status: res.status
+            status: res.status,
+            supabase: {
+              code: errInfo.code || null,
+              message: supabaseMessage
+            }
           });
         }
         return json({ ok: true, stored: true });
       } catch (e) {
+        console.error('legal_accept_write_failed', {
+          reason: 'supabase_error',
+          message: redactSecrets(String(e && e.message || e || ''), env).slice(0, 300)
+        });
         return json({ ok: true, stored: false, reason: 'supabase_error' });
       }
     }
@@ -4808,8 +5014,22 @@ export default {
         return json({ ok: true, guest: true, conversations: [] });
       }
       const uid = authUser.id;
-      const conversations = await listArchivedConversations(requestEnv, uid);
-      return json({ ok: true, user_id: uid, conversations: conversations });
+      const listDiag = {};
+      const conversations = await listArchivedConversations(requestEnv, uid, listDiag);
+      if (listDiag.failed) {
+        console.error('conversation_list_read_failed', {
+          status: listDiag.status, code: listDiag.code, count: 0, kind: 'list'
+        });
+      }
+      return json({
+        ok: true,
+        user_id: uid,
+        conversations: conversations,
+        degraded: !!listDiag.failed,
+        failed: listDiag.failed ? 1 : 0,
+        status: listDiag.failed ? listDiag.status : null,
+        code: listDiag.failed ? listDiag.code : null
+      });
     }
 
     if (new URL(request.url).pathname === '/conversations/save' && request.method === 'POST') {
@@ -4853,8 +5073,18 @@ export default {
       // subrequest ceiling. Prune removes any older duplicate rows afterwards.
       for (var bi = 0; bi < normalizedList.length; bi += 10) {
         var chunk = normalizedList.slice(bi, bi + 10);
-        if (await bulkInsertArchivedConversations(requestEnv, uid, chunk)) saved += chunk.length;
-        else skipped += chunk.length;
+        var chunkResult = await bulkInsertArchivedConversations(requestEnv, uid, chunk);
+        if (chunkResult.ok) {
+          saved += chunk.length;
+        } else {
+          skipped += chunk.length;
+          console.error('conversation_sync_write_failed', {
+            status: chunkResult.status,
+            code: chunkResult.code,
+            count: chunk.length,
+            kind: 'bulk_insert'
+          });
+        }
       }
       await pruneArchivedConversations(requestEnv, uid);
       return json({ ok: true, user_id: uid, saved: saved, skipped: skipped });
@@ -5053,11 +5283,19 @@ export default {
       if (!authed && !authUser) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
+      const _uid = authUser && authUser.id ? authUser.id : 'guest';
+      const _reflections = await loadRecentReflections(env, _uid);
+      const _workingMemory = await loadWorkingMemory(env, _uid);
+      const _selfNarrative = await loadSelfNarrative(env, _uid);
       const _ctxForActivation = {
         provider: 'groq',
         mode: 'fast',
         activeCircuits: ['curiosity','focus','openness','rigor','creativity'],
-        memory: { reflections_loaded: 1, working_memory_loaded: 1, self_narrative_present: true },
+        memory: {
+          reflections_loaded: _reflections.length,
+          working_memory_loaded: _workingMemory.length,
+          self_narrative_present: !!_selfNarrative
+        },
         intent: { primary: 'unknown', confidence: 0 }
       };
       return Response.json({
@@ -5078,11 +5316,19 @@ export default {
       }
       const resonance = BRAIN.resonance();
       const mind = defaultMindState();
+      const _uid = authUser && authUser.id ? authUser.id : 'guest';
+      const _reflections = await loadRecentReflections(env, _uid);
+      const _workingMemory = await loadWorkingMemory(env, _uid);
+      const _selfNarrative = await loadSelfNarrative(env, _uid);
       const ctxForActivation = {
         provider: 'groq',
         mode: 'fast',
         activeCircuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
-        memory: { reflections_loaded: 1, working_memory_loaded: 1, self_narrative_present: true },
+        memory: {
+          reflections_loaded: _reflections.length,
+          working_memory_loaded: _workingMemory.length,
+          self_narrative_present: !!_selfNarrative
+        },
         intent: { primary: 'unknown', confidence: 0 }
       };
       return Response.json({

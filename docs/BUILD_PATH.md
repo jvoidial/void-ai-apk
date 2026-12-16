@@ -18,6 +18,10 @@ anything beyond a smoke test.
 - This workspace has no GPU, no cloud credentials, and no reviewed production
   corpus. It can prepare data, run CPU smoke tests, and build packages. It
   cannot start a paid GPU job or upload weights without credentials.
+- The Hugging Face profile <https://huggingface.co/VOIDASI> is reachable. It
+  has no public model repositories. A fresh `HF_TOKEN` is required to inspect
+  private repositories or upload. The recommended targets are
+  `VOIDASI/voidasi-astra` and `VOIDASI/voidasi-gpt`.
 
 ## Path A: fastest product model (recommended first)
 

@@ -439,11 +439,18 @@ the Worker access gate and the Supabase publishable/anon key that sign-in needs.
 Never put a Groq, OpenRouter, Gemini, Supabase service-role, or other provider
 key in the WebView, an app bundle, a screenshot, or a commit.
 
-Run the tracked-file guard before a release:
+Run the tracked-file and workflow guards before a release:
 
 ```bash
 python3 scripts/check_secrets.py
+python3 scripts/check_workflow_security.py
 ```
+
+`scripts/check_workflow_security.py` fails on missing workflow permissions,
+`secrets: inherit`, `pull_request_target`, and pipe-to-shell patterns. It warns
+on unpinned actions; add `--strict` when every action is pinned. The full
+repository audit and the manual GitHub security checks are in
+[docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
 
 Provider error messages are redacted before they reach clients or logs, so a
 failed request cannot echo a key embedded in a provider URL. CLI and SDK
@@ -587,6 +594,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/UK_PLATFORM_ENFORCEMENT.md](docs/UK_PLATFORM_ENFORCEMENT.md) | UK platform appeal and enforcement checklist |
 | [TRADEMARK.md](TRADEMARK.md) | VOIDAI names, logo, registration notes, and brand-use rules |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting, scope, and safe harbour |
+| [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) | Repository audit, supply-chain findings, and manual GitHub checks |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development, test, licence, and review rules |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant community standards |
 | [docs/VOIDZERO.md](docs/VOIDZERO.md) | Vite, Vitest, Oxlint, Oxfmt, Rolldown, and Vite+ notes |

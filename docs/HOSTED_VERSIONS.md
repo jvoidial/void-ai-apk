@@ -40,11 +40,16 @@ python3 scripts/verify_hosted_versions.py --json
 ```
 
 The check is read-only unless `--chat` is passed. It tests both Worker health
-routes, the Astra model list, the CLI, the BOT CLI, the desktop diagnostic, and
-the presence of the Android, iOS, desktop, and terminal source trees. `--chat`
-also sends one live prompt to each Worker using the public app gate key already
-shipped in the Android WebView asset. Missing build artifacts are warnings
-because a source checkout does not contain release binaries.
+routes, the Astra model list, the Hugging Face `VOIDASI` profile, the CLI, the
+BOT CLI, the desktop diagnostic, and the presence of the Android, iOS, desktop,
+and terminal source trees. `--chat` also sends one live prompt to each Worker
+using the public app gate key already shipped in the Android WebView asset.
+Missing build artifacts are warnings because a source checkout does not contain
+release binaries.
+
+The Hugging Face line reports the public repository counts. A zero count does
+not mean the account is empty: private repositories are invisible without a
+token. See [HUGGING_FACE.md](HUGGING_FACE.md) for the token check.
 
 ## Wire each version
 
@@ -119,7 +124,7 @@ npx wrangler deploy
 
 The existing hosted endpoints were live when this page was written:
 
-- main Worker version `3.8.38`
+- main Worker version `3.8.43`
 - Astra Worker version `1.2.0`
 
 The hosted Astra model is `gpt-oss-20b` with the VOIDASI prompt. It is not a

@@ -7,4 +7,6 @@ if ! command -v psql >/dev/null 2>&1; then
   exit 1
 fi
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/schema.sql
-echo "Supabase schema synced."
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/legal_acceptances.sql
+test "$(psql "$SUPABASE_DB_URL" -tAc "select to_regclass('public.voidai_legal_acceptances') is not null")" = "t"
+echo "Supabase schema synced, including legal acceptance evidence."

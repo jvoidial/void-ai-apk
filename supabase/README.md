@@ -13,7 +13,8 @@ export SUPABASE_DB_URL='postgresql://postgres.<ref>:<password>@<host>:5432/postg
 ```
 
 The script is idempotent. It creates the conversation archive, PHB memory tables,
-and `voidai_models`.
+`voidai_models`, and the write-only `voidai_legal_acceptances` evidence table.
+It also verifies that the legal table exists after applying both SQL files.
 
 ## Register the Astra endpoint
 

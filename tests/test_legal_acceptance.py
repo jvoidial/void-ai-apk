@@ -15,6 +15,7 @@ INDEX = ROOT / "android-app/app/src/main/assets/index.html"
 WORKER = ROOT / "cloudflare-worker/worker.js"
 SCHEMA = ROOT / "supabase/schema.sql"
 LEGAL_SQL = ROOT / "supabase/legal_acceptances.sql"
+SYNC_SUPABASE = ROOT / "scripts/sync_supabase.sh"
 
 
 class LegalAcceptanceTests(unittest.TestCase):
@@ -140,6 +141,11 @@ class LegalAcceptanceTests(unittest.TestCase):
         compliance = self.read(ROOT / "docs/COMPLIANCE.md")
         self.assertIn("Do not describe VOIDAI as AGI", compliance)
         self.assertIn("not sentience", compliance)
+
+    def test_sync_script_applies_and_verifies_legal_table(self):
+        text = self.read(SYNC_SUPABASE)
+        self.assertIn("supabase/legal_acceptances.sql", text)
+        self.assertIn("to_regclass('public.voidai_legal_acceptances') is not null", text)
 
     def test_acceptance_table_is_write_only(self):
         schema = self.read(SCHEMA)
@@ -274,6 +280,93 @@ class LegalAcceptanceTests(unittest.TestCase):
         self.assertEqual(body["user_agent"], "VoidAITest/1.0")
         self.assertEqual(body["source"], "web")
         self.assertTrue(body["accepted_at"])
+
+    def test_worker_uses_secret_key_in_apikey_and_returns_supabase_error(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+
+        records = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("content-length", "0"))
+                body = self.rfile.read(length).decode("utf-8")
+                records.append((self.path, dict(self.headers), body))
+                payload = json.dumps({
+                    "code": "42501",
+                    "message": "new row violates row-level security policy for table \"voidai_legal_acceptances\"",
+                }).encode("utf-8")
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *args):
+                pass
+
+        server = socketserver.TCPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        temp_dir = pathlib.Path(tempfile.mkdtemp(prefix="voidai-legal-key-test-"))
+        try:
+            worker_copy = temp_dir / "worker.mjs"
+            shutil.copy(WORKER, worker_copy)
+            script = temp_dir / "run.mjs"
+            script.write_text(
+                textwrap.dedent(
+                    f"""
+                    import worker from {json.dumps(worker_copy.as_uri())};
+                    const env = {{
+                      VOIDAI: 'test-gate',
+                      SUPABASE_URL: 'http://127.0.0.1:{port}',
+                      SUPABASE_ANON_KEY: 'sb_publishable_test',
+                      SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test'
+                    }};
+                    const res = await worker.fetch(new Request('https://worker.test/legal/accept', {{
+                      method: 'POST',
+                      headers: {{
+                        'Content-Type': 'application/json',
+                        'X-VOID-KEY': 'test-gate'
+                      }},
+                      body: JSON.stringify({{
+                        user_id: 'alice',
+                        terms_version: '2026-12-06',
+                        privacy_version: '2026-12-06'
+                      }})
+                    }}), env, {{ waitUntil() {{}} }});
+                    console.log(JSON.stringify({{ status: res.status, body: await res.json() }}));
+                    """
+                ),
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [node, str(script)],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            output = json.loads(result.stdout)
+            self.assertIn("legal_accept_write_failed", result.stderr)
+            self.assertIn("42501", result.stderr)
+        finally:
+            server.shutdown()
+            server.server_close()
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
+        self.assertEqual(output["status"], 200)
+        self.assertFalse(output["body"]["stored"])
+        self.assertEqual(output["body"]["status"], 401)
+        self.assertEqual(output["body"]["supabase"]["code"], "42501")
+        self.assertIn("row-level security", output["body"]["supabase"]["message"])
+        self.assertEqual(len(records), 1)
+        _, headers, _ = records[0]
+        self.assertEqual(headers.get("apikey"), "sb_secret_test")
+        self.assertEqual(headers.get("Authorization"), "Bearer sb_secret_test")
 
 
 if __name__ == "__main__":

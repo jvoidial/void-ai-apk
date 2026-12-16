@@ -2,9 +2,9 @@
 """Publish a model directory to the Hugging Face Hub.
 
 Use ``--dry-run`` to inspect the upload plan without credentials. Uploading
-requires ``huggingface_hub`` and an ``HF_TOKEN`` with write access. The script
-never prints the token and does not create public repositories unless
-``--public`` is passed.
+requires ``huggingface_hub`` and either an ``HF_TOKEN`` with write access or a
+Trusted Publisher OIDC exchange (``HF_OIDC_RESOURCE``). The script never prints
+the token and does not create public repositories unless ``--public`` is passed.
 """
 
 from __future__ import annotations
@@ -61,15 +61,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     token = os.environ.get(args.token_env, "")
-    if not token:
-        raise SystemExit("%s is required for upload" % args.token_env)
+    oidc_resource = os.environ.get("HF_OIDC_RESOURCE", "")
+    if not token and not oidc_resource:
+        raise SystemExit(
+            "%s is required for upload, or set HF_OIDC_RESOURCE for a Trusted Publisher"
+            % args.token_env
+        )
     try:
         from huggingface_hub import HfApi
     except ImportError:
         raise SystemExit("install huggingface_hub first: pip install huggingface_hub")
 
-    api = HfApi(token=token)
-    api.create_repo(args.repo_id, repo_type="model", private=not args.public, exist_ok=True)
+    api = HfApi(token=token or None)
+    if not api.repo_exists(args.repo_id, repo_type="model"):
+        api.create_repo(args.repo_id, repo_type="model", private=not args.public)
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="model",

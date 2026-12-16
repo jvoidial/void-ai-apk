@@ -18,6 +18,11 @@ on:
         required: false
         default: ""
         type: string
+      hf_read_resource:
+        description: "Hugging Face username or repo for gated base-model reads. Empty uses public access."
+        required: false
+        default: ""
+        type: string
       epochs:
         description: "Training epochs."
         required: true
@@ -36,6 +41,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: build-voidai-astra
@@ -63,6 +69,7 @@ jobs:
           BASE: ${{ inputs.base }}
           EPOCHS: ${{ inputs.epochs }}
           DATA: ${{ inputs.data }}
+          HF_OIDC_RESOURCE: ${{ inputs.hf_read_resource }}
         run: |
           args=(--mode qlora --skip-scan --qlora-base "$BASE" --qlora-epochs "$EPOCHS" --out-dir dist/astra-build)
           if [ -n "$DATA" ]; then args+=(--data "$DATA"); fi
@@ -82,13 +89,9 @@ jobs:
       - name: Publish merged model to Hugging Face
         if: ${{ inputs.upload_hf }}
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_OIDC_RESOURCE: ${{ inputs.hf_repo }}
           HF_REPO: ${{ inputs.hf_repo }}
         run: |
-          if [ -z "$HF_TOKEN" ]; then
-            echo "::error::HF_TOKEN secret is not configured."
-            exit 1
-          fi
           if [ -z "$HF_REPO" ]; then
             echo "::error::hf_repo input is required when upload_hf is true."
             exit 1

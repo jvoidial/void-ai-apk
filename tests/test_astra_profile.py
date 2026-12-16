@@ -43,6 +43,24 @@ class AstraProfileTests(unittest.TestCase):
         self.assertEqual(client.gate_key, "test-astra-key")
         self.assertTrue(hasattr(client, "astra"))
 
+    def test_from_astra_worker_chat_uses_v1_route(self):
+        client = VoidAIClient.from_astra()
+        self.assertEqual(
+            client._chat_url(),
+            "https://voidai-gpt.jacoboliverrevellangel.workers.dev/v1/chat/completions",
+        )
+
+    def test_main_worker_chat_stays_on_root(self):
+        client = VoidAIClient(
+            base_url="https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
+            gate_key="test",
+            protocol="worker",
+        )
+        self.assertEqual(
+            client._chat_url(),
+            "https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
+        )
+
     def test_from_astra_accepts_huggingface_endpoint(self):
         client = VoidAIClient.from_astra(
             base_url="https://abc123.endpoints.huggingface.cloud",

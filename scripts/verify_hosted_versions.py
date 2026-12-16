@@ -20,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_WORKER = "https://void-ai-proxy.jacoboliverrevellangel.workers.dev"
 ASTRA_WORKER = "https://voidai-gpt.jacoboliverrevellangel.workers.dev"
+HF_PROFILE = "https://huggingface.co/VOIDASI"
+HF_PROFILE_API = "https://huggingface.co/api/users/VOIDASI/overview"
 
 
 def get_json(url, timeout):
@@ -54,6 +56,25 @@ def http_check(name, url, timeout):
         }
     except (urllib.error.URLError, ValueError, TimeoutError) as exc:
         return {"name": name, "ok": False, "url": url, "error": str(exc)}
+
+
+def hf_check(timeout):
+    try:
+        request = urllib.request.Request(
+            HF_PROFILE, headers={"User-Agent": "VOIDAI-host-check/1"}, method="GET"
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            status = response.status
+        data = get_json(HF_PROFILE_API, timeout)
+        return {
+            "name": "Hugging Face VOIDASI",
+            "ok": status == 200,
+            "url": HF_PROFILE,
+            "output": "profile reachable; %s public models, %s datasets, %s spaces"
+            % (data.get("numModels", "?"), data.get("numDatasets", "?"), data.get("numSpaces", "?")),
+        }
+    except (urllib.error.URLError, ValueError, TimeoutError) as exc:
+        return {"name": "Hugging Face VOIDASI", "ok": False, "url": HF_PROFILE, "error": str(exc)}
 
 
 def public_key():
@@ -155,6 +176,7 @@ def collect(timeout, chat=False):
         http_check("main Worker", MAIN_WORKER + "/health", timeout),
         http_check("Astra Worker", ASTRA_WORKER + "/health", timeout),
         http_check("Astra models", ASTRA_WORKER + "/v1/models", timeout),
+        hf_check(timeout),
         local_check("CLI", ["-m", "voidai", "--version"]),
         local_check("BOT CLI", ["-m", "voidai.bot_cli", "--version"]),
         local_check("desktop diagnostic", ["-m", "voidai_desktop", "--check"], desktop_parser),

@@ -153,6 +153,7 @@ class BaseCase(unittest.TestCase):
             "PATH": os.environ.get("PATH", ""),
             "PYTHONPATH": PY_SRC,
             "VOIDAI_HOME": self.home,
+            "VOIDAI_CONFIG": os.path.join(self.home, "config.json"),
             "OPENAI_BASE_URL": self.base_url,
             "OPENAI_API_KEY": "test-key",
         }
@@ -906,6 +907,14 @@ class MemoryIdentityTests(unittest.TestCase):
         self.assertNotIn("const uid = safeUserId(cbody && cbody.user_id);", worker)
         self.assertIn("const uid = authUser.id;", worker)
 
+    def test_consensus_does_not_return_empty_adjudication(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("const judgedText = extractContent(judged);", worker)
+        self.assertIn("if (!judged || !judged.ok || !judgedText)", worker)
+        self.assertIn("parsed.choices[0].message.content = judgedText", worker)
+        self.assertIn("adjudication unavailable", worker)
+
     def test_web_client_sends_user_and_restores_session(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                  "assets", "index.html"), encoding="utf-8").read()
@@ -1060,7 +1069,16 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.38'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.43'", worker)
+        for marker in ("conversation_sync_write_failed",
+                       "conversation_list_read_failed",
+                       "conversation_prune_failed",
+                       "memory_write_failed",
+                       "memory_read_failed"):
+            self.assertIn(marker, worker)
+        self.assertIn("kind: 'mind_state'", worker)
+        self.assertNotIn("reflections_loaded: 1", worker)
+        self.assertNotIn("working_memory_loaded: 1", worker)
 
     def test_shared_ui_has_offline_local_mode(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

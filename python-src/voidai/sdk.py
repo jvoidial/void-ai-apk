@@ -1050,6 +1050,8 @@ class VoidAIClient:
 
     def _chat_url(self):
         if self.protocol == "worker":
+            if getattr(self, "astra_profile", False):
+                return self.base_url.rstrip("/") + "/v1/chat/completions"
             return self.base_url
         if self.base_url.endswith("/chat/completions"):
             return self.base_url

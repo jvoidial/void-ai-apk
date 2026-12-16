@@ -88,7 +88,12 @@ override the law.
 - Gate comparisons are timing-safe.
 - Release assets have SHA-256 sidecars and an ML-DSA-65 manifest signature.
 - `scripts/check_secrets.py` scans tracked files for credential-shaped strings.
+- `scripts/check_workflow_security.py` rejects missing workflow permissions,
+  `secrets: inherit`, `pull_request_target`, and pipe-to-shell patterns.
+- `.github/dependabot.yml` keeps Python, Gradle, and GitHub Actions dependencies
+  current.
 - `scripts/check_release_assets.py` scans APK/IPA archives before publishing.
 
 See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for provider terms, data flows, and
-the operator hardening checklist.
+the operator hardening checklist. See [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)
+for the repository audit and remaining manual checks.
