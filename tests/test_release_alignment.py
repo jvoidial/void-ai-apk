@@ -185,6 +185,20 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertNotIn("hashFiles('release-assets/release-manifest.json')", workflow)
         self.assertIn("--require-all", workflow)
 
+    def test_hf_space_release_index_tracks_app_version(self):
+        version = re.search(r'versionName "([^"]+)"', read("android-app/app/build.gradle")).group(1)
+        data = json.loads(read("hf-spaces/voidasi-bot/releases.json"))
+        latest = data["releases"][0]
+        self.assertEqual(data["latest"], "v" + version)
+        self.assertEqual(latest["tag"], "v" + version)
+        names = [asset["name"] for asset in latest["bot_assets"]]
+        self.assertIn("VOID-AI-BOT-%s-release.apk" % version, names)
+        for asset in latest["bot_assets"]:
+            self.assertIn("/releases/download/v%s/" % version, asset["url"])
+        index = read("hf-spaces/voidasi-bot/index.html")
+        self.assertNotIn("production-gpt.yml", index)
+        self.assertIn("build-astra.yml", index)
+
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")
         self.assertIn("schedule:", workflow)
