@@ -37,3 +37,7 @@ jobs:
             --repo-id "$space" \
             --folder "hf-spaces/$name" \
             --message "Update release index to v1.8.57"
+      - name: Ensure collection lists every repository
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/sync_hf_collection.py
