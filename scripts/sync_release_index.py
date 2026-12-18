@@ -40,6 +40,17 @@ def asset_map(release):
     }
 
 
+def write_sidecar(index_path, entry):
+    """Mirror an entry into releases/<tag>.json, which the Space serves per version."""
+    folder = os.path.join(os.path.dirname(index_path), "releases")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "%s.json" % entry["tag"])
+    with open(target, "w", encoding="utf-8") as handle:
+        json.dump(entry, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    return target
+
+
 def rename(name, old_version, new_version, old_sdk, new_sdk):
     return name.replace(old_version, new_version).replace(old_sdk, new_sdk)
 
@@ -61,6 +72,7 @@ def main(argv=None):
         index = json.load(handle)
 
     if index["releases"] and index["releases"][0]["tag"] == new_tag:
+        write_sidecar(args.index, index["releases"][0])
         print("index already lists %s" % new_tag)
         return 0
 
@@ -116,6 +128,7 @@ def main(argv=None):
         json.dump(index, handle, indent=2, sort_keys=True)
         handle.write("\n")
     print("wrote %s" % args.index)
+    print("wrote %s" % write_sidecar(args.index, entry))
     return 0
 
 
