@@ -42,7 +42,7 @@ def load_model(path: str):
     model = AutoModelForCausalLM.from_pretrained(
         path,
         trust_remote_code=True,
-        torch_dtype=torch.float32 if ARGS.device == "cpu" else torch.float16,
+        dtype=torch.float32 if ARGS.device == "cpu" else torch.float16,
         device_map=None,
     )
     model.to(ARGS.device).eval()

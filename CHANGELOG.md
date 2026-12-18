@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.8.58 — Training as a command, and releases that audit themselves
+
+Published: 2026-12-18
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai train`, which turns training from a remembered sequence into a
+  command with preconditions: `doctor` reports hardware, packages, and disk;
+  `plan` estimates compute, wall clock, and cost; `check-data` runs strict
+  validation plus an n-gram contamination gate; `run` refuses to start when the
+  data check fails; `publish` renders the model card and refuses to upload if
+  any host filesystem path would be published.
+- Adds `voidai release audit`, which checks a published release against its
+  signed manifest: asset presence, per-file SHA-256 digests, and the ML-DSA-65
+  signature. `--all` sweeps recent releases. Exit code is 0 only when every
+  checked release matches.
+- Adds `python-src/voidai/release_audit.py`, `trainer.py`, `compute_estimate.py`,
+  and `contamination.py`.
+- Removes host filesystem paths from the published 0.6B training artifacts and
+  adds the sanitizer that prevents them from returning.
+- Adds `scripts/build_v2_dataset.py` (695 rows from four sources, deduped to
+  662, split 629/31), `scripts/estimate_training.py`, and
+  `scripts/provision_train_env.sh`.
+- Wires retrieval grounding into chat behind `--ground`, so local retrieval
+  results reach the model with their source URLs attached.
+- Python SDK is 0.7.14; the terminal binaries report it. The Android and iOS
+  builds report 1.8.58.
+
 ## v1.8.57 — VOIDASI GPT 0.6B own-model preview
 
 Published: 2026-12-16

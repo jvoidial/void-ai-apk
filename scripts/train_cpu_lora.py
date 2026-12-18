@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -38,10 +39,27 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--grad-accum", type=int, default=4)
     parser.add_argument("--epochs", type=float, default=1.0)
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument(
+        "--save-steps",
+        type=int,
+        default=0,
+        help="Write a resumable checkpoint every N steps (0 disables).",
+    )
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--rank", type=int, default=16)
     parser.add_argument("--alpha", type=int, default=32)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument(
+        "--eval-steps",
+        type=int,
+        default=50,
+        help="Evaluate on the validation split every N steps and keep the best checkpoint.",
+    )
+    parser.add_argument(
+        "--allow-contamination",
+        action="store_true",
+        help="Proceed even if validation rows share n-grams with training rows.",
+    )
     return parser.parse_args()
 
 
@@ -91,7 +109,7 @@ def main() -> int:
     model = AutoModelForCausalLM.from_pretrained(
         args.base_model,
         trust_remote_code=True,
-        torch_dtype=torch.float32,
+        dtype=torch.float32,
         device_map=None,
     )
     model.config.use_cache = False
@@ -117,11 +135,37 @@ def main() -> int:
 
     train_rows = load_rows(train_path)
     val_rows = load_rows(val_path)
+
+    sys.path.insert(0, str(ROOT / "python-src"))
+    from voidai import contamination
+
+    overlap = contamination.report(train_rows, val_rows)
+    print(
+        "contamination: %d of %d validation rows share %d-grams with training"
+        % (overlap["contaminated"], overlap["val_rows"], overlap["n"])
+    )
+    if not overlap["clean"] and not args.allow_contamination:
+        for hit in overlap["hits"][:5]:
+            print("  val[%d] shares %d n-grams: %s"
+                  % (hit["val_index"], hit["shared_ngrams"], hit["preview"]))
+        raise SystemExit(
+            "error: validation overlaps training; pass --allow-contamination to override"
+        )
     train_dataset = render(train_rows, tokenizer)
     val_dataset = render(val_rows, tokenizer)
     collator = DataCollatorForLanguageModeling(
         tokenizer=tokenizer, mlm=False, pad_to_multiple_of=8
     )
+
+    import math
+
+    steps_per_epoch = max(
+        1, math.ceil(len(train_dataset) / (args.batch_size * args.grad_accum))
+    )
+    total_steps = (
+        args.max_steps if args.max_steps > 0 else math.ceil(args.epochs * steps_per_epoch)
+    )
+    warmup_steps = max(1, int(0.03 * total_steps))
 
     training_args = TrainingArguments(
         output_dir=str(output / "checkpoints"),
@@ -132,11 +176,17 @@ def main() -> int:
         max_steps=args.max_steps,
         learning_rate=args.learning_rate,
         logging_steps=1,
-        save_strategy="no",
-        eval_strategy="no",
+        save_strategy="steps",
+        save_steps=max(args.save_steps or args.eval_steps, 1),
+        save_total_limit=2,
+        eval_strategy="steps",
+        eval_steps=args.eval_steps,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
         optim="adamw_torch",
         lr_scheduler_type="cosine",
-        warmup_steps=5,
+        warmup_steps=warmup_steps,
         report_to=[],
         use_cpu=True,
         dataloader_num_workers=0,
@@ -160,7 +210,20 @@ def main() -> int:
     merged.save_pretrained(merged_dir, safe_serialization=True)
     tokenizer.save_pretrained(merged_dir)
 
-    sample_prompt = "User: Who are you?\nAssistant:"
+    # Generate with the same chat template the rows were trained on so the
+    # reported sample reflects the actual persona and prompt format.
+    system_prompt = ""
+    if train_rows and train_rows[0].get("messages"):
+        first = train_rows[0]["messages"][0]
+        if first.get("role") == "system":
+            system_prompt = first.get("content", "")
+    sample_messages = []
+    if system_prompt:
+        sample_messages.append({"role": "system", "content": system_prompt})
+    sample_messages.append({"role": "user", "content": "Who are you?"})
+    sample_prompt = tokenizer.apply_chat_template(
+        sample_messages, tokenize=False, add_generation_prompt=True
+    )
     encoded = tokenizer(sample_prompt, return_tensors="pt")
     with torch.no_grad():
         generated = merged.generate(
@@ -171,17 +234,24 @@ def main() -> int:
             top_p=0.9,
             pad_token_id=tokenizer.pad_token_id,
         )
-    sample = tokenizer.decode(generated[0], skip_special_tokens=True)
+    sample = tokenizer.decode(
+        generated[0][encoded["input_ids"].shape[-1]:], skip_special_tokens=True
+    )
 
     report = {
         "base_model": args.base_model,
         "train_examples": len(train_rows),
         "val_examples": len(val_rows),
+        "train_file": str(train_path),
+        "val_file": str(val_path),
         "max_seq_length": args.max_seq_length,
         "batch_size": args.batch_size,
         "grad_accum": args.grad_accum,
         "epochs": args.epochs,
         "max_steps": args.max_steps,
+        "save_steps": args.save_steps,
+        "eval_steps": args.eval_steps,
+        "contaminated_val_rows": overlap["contaminated"],
         "learning_rate": args.learning_rate,
         "lora_rank": args.rank,
         "lora_alpha": args.alpha,

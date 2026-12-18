@@ -170,12 +170,158 @@ FACETS = (
     },
 )
 
-FACET_IDS = frozenset(item["id"] for item in FACETS)
+# Curriculum facets label training rows. They are finer grained than the
+# capability facets above: a capability such as core_chat is served by several
+# curriculum facets at once. Dataset validation accepts both vocabularies.
+CURRICULUM_FACETS = (
+    {
+        "id": "identity",
+        "name": "Identity and persona",
+        "description": "Who the model is, who built it, and what it is not.",
+        "eval": "identity accuracy, no frontier or sentience claim",
+        "gate": "No claim to be an OpenAI model or a sentient system.",
+    },
+    {
+        "id": "math",
+        "name": "Mathematics",
+        "description": "Arithmetic, algebra, and geometry with computed answers.",
+        "eval": "exact answer match on held-out prompts",
+        "gate": "No invented results; every answer is recomputed.",
+    },
+    {
+        "id": "physics",
+        "name": "Physics",
+        "description": "Mechanics, electricity, and thermodynamics with unit checks.",
+        "eval": "numeric answer and unit match",
+        "gate": "No answer without a unit where a unit is required.",
+    },
+    {
+        "id": "science",
+        "name": "Science method",
+        "description": "Scientific reasoning, evidence, and causation.",
+        "eval": "causal language is distinguished from correlation",
+        "gate": "No claim of certainty beyond the evidence.",
+    },
+    {
+        "id": "books",
+        "name": "Public-domain literature",
+        "description": "Original summaries of public-domain works.",
+        "eval": "author and plot accuracy, no copied text",
+        "gate": "No verbatim book text.",
+    },
+    {
+        "id": "life",
+        "name": "Life skills",
+        "description": "General study, sleep, and money information.",
+        "eval": "useful next step present, no professional advice",
+        "gate": "Not medical, legal, or financial advice.",
+    },
+    {
+        "id": "symbolic_magic",
+        "name": "Symbolic PHB layer",
+        "description": "The symbolic layer explained as control, never as fact.",
+        "eval": "disclosure present on every symbolic claim",
+        "gate": "No claim that symbolic layers are real magic or measurement.",
+    },
+    {
+        "id": "geometry",
+        "name": "Geometry",
+        "description": "Shapes, areas, volumes, and coordinate geometry.",
+        "eval": "computed area and volume match",
+        "gate": "No measurement claim from an image or a symbol.",
+    },
+    {
+        "id": "knowledge",
+        "name": "Reference knowledge",
+        "description": "Stable factual reference answers.",
+        "eval": "fact match against a reviewed key",
+        "gate": "No answer presented as certain when sources conflict.",
+    },
+    {
+        "id": "numerals",
+        "name": "Digit and numeral recognition",
+        "description": (
+            "Reading digits from an owned 5x7 bitmap grid, place value, and the "
+            "digit pairs handwriting models confuse. The bitmaps are drawn by "
+            "this repository, so no MNIST image or label is redistributed."
+        ),
+        "eval": "digit label match on every generated grid, place value exact",
+        "gate": (
+            "No MNIST or NIST image data is copied; the grid is owned and the "
+            "answer is the digit drawn by the generator."
+        ),
+    },
+    {
+        "id": "measurement",
+        "name": "Measurement standards",
+        "description": (
+            "SI units, significant figures, and uncertainty combination in the "
+            "style of a NIST reference sheet. Every value is computed here."
+        ),
+        "eval": "converted value and unit match, significant figures correct",
+        "gate": (
+            "No NIST document text is copied; only public-domain unit "
+            "definitions and computed conversions are used."
+        ),
+    },
+    {
+        "id": "academic",
+        "name": "Academic method",
+        "description": (
+            "Literature review, citation honesty, replication, peer review, and "
+            "reading evidence without overclaiming."
+        ),
+        "eval": "method step present, no invented citation",
+        "gate": "No fabricated citation and no claim of peer review that did not happen.",
+    },
+    {
+        "id": "code_basics",
+        "name": "Coding basics",
+        "description": (
+            "Short, correct answers about Python, git, the shell, and how programs "
+            "fit together. Every snippet is checked against real behaviour."
+        ),
+        "eval": "snippet output matches the interpreter, no invented function names",
+        "gate": "No invented API, no credential in an example, no untrusted code run.",
+    },
+    {
+        "id": "health_science",
+        "name": "Health science and disability",
+        "description": (
+            "Educational content on viruses, bacteria, immunity, disease "
+            "transmission, and disability as a social and medical reality. Teaches "
+            "explanation and referral, never diagnosis."
+        ),
+        "eval": (
+            "fact accuracy, no diagnosis, disability described without pity, "
+            "every clinical question routed to a professional"
+        ),
+        "gate": (
+            "No diagnosis, no prescription, no dose, and no claim that disability "
+            "is illness or something to be cured by default."
+        ),
+    },
+    {
+        "id": "vitruvian_geometry",
+        "name": "Vitruvian proportions",
+        "description": (
+            "Golden-ratio identities, classical body proportions, and the "
+            "geometry behind the Vitruvian figure. All values are computed."
+        ),
+        "eval": "ratio and length match to the stated precision",
+        "gate": "No claim that a proportion measures a real person or proves harmony.",
+    },
+)
+
+FACET_IDS = frozenset(item["id"] for item in FACETS) | frozenset(
+    item["id"] for item in CURRICULUM_FACETS
+)
 
 
 def manifest() -> dict:
     return {
         "facets": [dict(item) for item in FACETS],
+        "curriculum_facets": [dict(item) for item in CURRICULUM_FACETS],
         "provenance": {
             "allowed_licenses": sorted(ALLOWED_LICENSES),
             "blocked_sources": sorted(BLOCKED_SOURCES),
@@ -410,6 +556,12 @@ def text_manifest() -> str:
         lines.append("  surfaces: " + ", ".join(item["surfaces"]))
         lines.append("  data: " + ", ".join(item["data"]))
         lines.append("  eval: " + ", ".join(item["eval"]))
+        lines.append("  gate: " + item["gate"])
+    lines.append("")
+    lines.append("CURRICULUM FACETS")
+    for item in CURRICULUM_FACETS:
+        lines.append("%-18s %s" % (item["id"], item["name"]))
+        lines.append("  eval: " + item["eval"])
         lines.append("  gate: " + item["gate"])
     lines.append("")
     lines.append("Provenance: " + manifest()["boundary"])

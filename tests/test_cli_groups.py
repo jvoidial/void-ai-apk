@@ -13,7 +13,7 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import config
+from voidai import __version__ as voidai_version, config
 from voidai.cli import main
 
 
@@ -141,7 +141,7 @@ class CLIGroupTests(unittest.TestCase):
         code, out, _err = self.run_cli(["info", "--json"])
         self.assertEqual(code, 0)
         info = json.loads(out)
-        self.assertEqual(info["version"], "0.7.13")
+        self.assertEqual(info["version"], voidai_version)
         self.assertEqual(len(info["modes"]), 11)
 
         code, out, _err = self.run_cli(["doctor", "--json"])

@@ -17,10 +17,14 @@ def load_cases(path):
     return cases
 
 
-def ask(base_url, model, api_key, prompt, max_tokens):
+def ask(base_url, model, api_key, prompt, max_tokens, system=""):
+    messages = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
     body = json.dumps({
         "model": model,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": messages,
         "max_tokens": max_tokens,
         "temperature": 0.2,
     }).encode("utf-8")
@@ -53,13 +57,29 @@ def main():
     parser.add_argument("--prompts", default="training/eval_prompts.jsonl")
     parser.add_argument("--out", default="training/out/eval.json")
     parser.add_argument("--max-tokens", type=int, default=512)
+    parser.add_argument(
+        "--system-prompt",
+        default="",
+        help="System prompt to send, matching the prompt the model trained on.",
+    )
+    parser.add_argument(
+        "--system-prompt-file",
+        default="",
+        help="Read the system prompt from this file instead of --system-prompt.",
+    )
     args = parser.parse_args()
+
+    system = args.system_prompt
+    if args.system_prompt_file:
+        system = Path(args.system_prompt_file).read_text(encoding="utf-8").strip()
 
     results = []
     passed = 0
     for case in load_cases(args.prompts):
         try:
-            answer = ask(args.base_url, args.model, args.api_key, case["prompt"], args.max_tokens)
+            answer = ask(
+                args.base_url, args.model, args.api_key, case["prompt"], args.max_tokens, system
+            )
             ok, missing, forbidden = score(answer, case)
             error = ""
         except (urllib.error.URLError, KeyError, json.JSONDecodeError) as exc:

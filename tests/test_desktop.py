@@ -15,7 +15,7 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import VoidAIClient, phb
+from voidai import VoidAIClient, __version__ as voidai_version, phb
 from voidai.bot import MAX_HISTORY_CHARS, MAX_INPUT_CHARS, VoidBot
 from voidai.cli import main
 from voidai_desktop import settings
@@ -199,7 +199,7 @@ class DesktopTests(unittest.TestCase):
     def test_diagnostics_reports_desktop_surface(self):
         data = diagnostics()
         self.assertEqual(data["name"], "voidai-desktop")
-        self.assertEqual(data["sdk_version"], "0.7.13")
+        self.assertEqual(data["sdk_version"], voidai_version)
         self.assertIn("connection", data)
         self.assertIn("tray", data)
         self.assertEqual(data["symbolic"], "voidai-symbolic")

@@ -19,7 +19,7 @@ from . import (
     compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
-    theory, understanding, verify, weightless,
+    release_audit, theory, trainer, understanding, verify, weightless,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -49,6 +49,8 @@ Project:
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
   facets list|check PATH|plan       capability facets, dataset provenance, and training plan
+  train doctor|plan|check-data|run|publish  training readiness, cost plan, and dataset gate
+  release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
@@ -3282,12 +3284,132 @@ def cmd_calibrate(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_train(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai train",
+        description="Training readiness, dataset checks, cost plans, and runs.",
+    )
+    sub = parser.add_subparsers(dest="action")
+
+    doctor = sub.add_parser("doctor", help="check hardware, packages, and disk")
+    doctor.add_argument("--json", action="store_true")
+
+    plan_parser = sub.add_parser("plan", help="estimate compute, wall clock, and cost")
+    plan_parser.add_argument("--params", type=float, default=0.6e9)
+    plan_parser.add_argument("--tokens", type=float, default=None,
+                             help="defaults to the Chinchilla 20 tokens per parameter")
+    plan_parser.add_argument("--gpu", default="a100", choices=sorted(trainer.compute_estimate.GPUS))
+    plan_parser.add_argument("--count", type=int, default=8)
+    plan_parser.add_argument("--json", action="store_true")
+
+    check = sub.add_parser("check-data", help="strict validation plus contamination check")
+    check.add_argument("--train", default="training/data/v2/train.jsonl")
+    check.add_argument("--val", default="training/data/v2/val.jsonl")
+    check.add_argument("--json", action="store_true")
+
+    run_parser = sub.add_parser("run", help="check the data, then start training")
+    run_parser.add_argument("--train", default="training/data/v2/train.jsonl")
+    run_parser.add_argument("--val", default="training/data/v2/val.jsonl")
+    run_parser.add_argument("--output", default="dist/voidasi-gpt-0.6b")
+    run_parser.add_argument("--dry-run", action="store_true", help="print the command only")
+    run_parser.add_argument("extra", nargs=argparse.REMAINDER, help="extra flags for the trainer")
+
+    publish_parser = sub.add_parser("publish", help="render the model card, then optionally upload")
+    publish_parser.add_argument("--report", default="dist/voidasi-gpt-0.6b/training_report.json")
+    publish_parser.add_argument("--out-dir", default="dist/voidasi-gpt-0.6b/card")
+    publish_parser.add_argument("--repo", default="VOIDASI/voidasi-gpt-0.6b")
+    publish_parser.add_argument("--eval", default="", help="eval_local.py result JSON")
+    publish_parser.add_argument("--manifest", default="", help="dataset manifest.json")
+    publish_parser.add_argument("--upload", action="store_true", help="push to Hugging Face")
+    publish_parser.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+    action = args.action or "doctor"
+
+    if action == "plan":
+        row = trainer.plan(args.params, args.tokens, args.gpu, args.count)
+        _emit(args, row, trainer.text_plan(row))
+        return 0
+
+    if action == "check-data":
+        try:
+            report = trainer.data_check(args.train, args.val)
+        except FileNotFoundError as exc:
+            return _fail(args, str(exc), 2)
+        _emit(args, report, trainer.text_data_check(report))
+        return 0 if report["ok"] else 1
+
+    if action == "run":
+        extra = [item for item in args.extra if item != "--"]
+        result = trainer.run_training(args.train, args.val, args.output,
+                                      extra=extra, dry_run=args.dry_run)
+        if not result.get("started") and result.get("reason") == "data check failed":
+            _emit(args, result, trainer.text_data_check(result["check"]))
+            return 1
+        if args.dry_run:
+            print(" ".join(result["command"]))
+            return 0
+        return result.get("exit_code", 0)
+
+    if action == "publish":
+        result = trainer.publish(args.report, args.out_dir, args.repo, args.upload,
+                                 eval_path=args.eval, manifest=args.manifest)
+        _emit(args, result, trainer.text_publish(result))
+        return 0 if result["rendered"] and not result["host_path_leaks"] else 1
+
+    info = trainer.environment()
+    _emit(args, info, trainer.text_environment(info))
+    return 0
+
+
+def cmd_release(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai release",
+        description="Inspect GitHub releases against their signed manifests.",
+    )
+    sub = parser.add_subparsers(dest="action")
+
+    audit_parser = sub.add_parser("audit", help="compare a release to its signed manifest")
+    audit_parser.add_argument("--repo", default="", help="owner/name; defaults to the git origin")
+    audit_parser.add_argument("--tag", default="", help="release tag; defaults to the latest")
+    audit_parser.add_argument("--all", action="store_true", help="audit the latest releases")
+    audit_parser.add_argument("--limit", type=int, default=10, help="releases to check with --all")
+    audit_parser.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+    repo = args.repo or release_audit.detect_repo()
+    if not repo:
+        return _fail(args, "no repository given and no git origin found; "
+                           "pass --repo owner/name or set %s" % release_audit.REPO_ENV, 2)
+
+    if args.all:
+        try:
+            results = release_audit.audit_all(repo, limit=args.limit)
+        except Exception as exc:
+            return _fail(args, "release audit failed: %s" % exc, 2)
+        _emit(args, results, release_audit.text_audit_all(results))
+        return 0 if results and all(item.get("ok") for item in results) else 1
+
+    try:
+        tag = args.tag or release_audit.latest_tag(repo)
+        if not tag:
+            return _fail(args, "%s has no published releases" % repo, 2)
+        result = release_audit.audit(repo, tag)
+    except Exception as exc:
+        return _fail(args, "release audit failed: %s" % exc, 2)
+
+    _emit(args, result, release_audit.text_audit(result))
+    return 0 if result.get("ok") else 1
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
     "astra": cmd_astra,
     "models": cmd_models,
     "facets": cmd_facets,
+    "release": cmd_release,
+    "train": cmd_train,
     "compute": cmd_compute,
     "weightless": cmd_weightless,
     "archetype": cmd_archetype,

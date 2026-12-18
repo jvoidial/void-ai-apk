@@ -1222,3 +1222,51 @@ does not prove persistence.
   reviewed `gpt_data` and `astra_data`, and uploads weights to Hugging Face
   while attaching metadata and hashes to the GitHub release. See
   `docs/FULL_RELEASE.md`.
+
+## Own-model run: post-training runbook
+
+Training is a command, not a ritual. The whole cycle after the run finishes:
+
+```bash
+# 1. confirm the run produced the adapter, merged weights, and report
+ls dist/voidasi-gpt-0.6b/{adapter,merged,training_report.json}
+
+# 2. serve the merged model for scoring (separate shell)
+/workspace/venv/bin/python scripts/serve_hf_model.py \
+  --model dist/voidasi-gpt-0.6b/merged --port 8080
+
+# 3. score it against the behaviour prompts
+/workspace/venv/bin/python training/eval_local.py \
+  --base-url http://localhost:8080/v1 --model voidasi --out dist/eval.json
+
+# 4. render the card, refuse to publish if host paths leaked, then upload
+PYTHONPATH=python-src /workspace/venv/bin/python -m voidai train publish \
+  --report dist/voidasi-gpt-0.6b/training_report.json \
+  --eval dist/eval.json --upload
+```
+
+`voidai train publish` renders from the report, scans the output for
+`/tmp/`, `/workspace/`, `/home/`, and `/Users/`, and refuses to upload when it
+finds one. Never hand-edit the published card; the numbers must come from the
+report.
+
+Useful checks before spending compute:
+
+- `voidai train doctor` — hardware, packages, disk
+- `voidai train plan --params 0.6e9 --gpu h100 --count 8` — time and cost
+- `voidai train check-data` — strict validation plus contamination gate
+
+## Release investigation
+
+`voidai release audit` checks a published release against its signed manifest:
+asset presence, per-file SHA-256 digests, and the ML-DSA-65 signature. It
+resolves the repo from the git origin and the tag from the latest release.
+
+```bash
+voidai release audit                      # latest release
+voidai release audit --tag v1.8.56        # one tag
+voidai release audit --all --limit 10     # sweep recent releases
+```
+
+Exit code is 0 only when every checked release matches. A missing asset, a
+digest mismatch, an asset without a digest, or a missing signature all fail.

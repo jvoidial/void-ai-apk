@@ -195,6 +195,11 @@ def _build_parser():
     parser.add_argument("--no-memory", action="store_true", help="do not read or write history")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--print-system", action="store_true", help="print the PHB system prompt and exit")
+    parser.add_argument(
+        "--ground",
+        action="store_true",
+        help="prepend local retrieval context so answers are sourced instead of recalled",
+    )
     parser.add_argument("--worker-url", default=config.worker_url() or None,
                         help="use a VOIDAI Worker (or set VOIDAI_WORKER_URL)")
     parser.add_argument("--gate-key", default=config.worker_key() or None,
@@ -264,6 +269,24 @@ def _repl(args, user, mode, client):
     return 0
 
 
+GROUNDING_INSTRUCTION = (
+    "Answer using only the context below. If the context does not contain the "
+    "answer, say you do not have it instead of guessing."
+)
+
+
+def _apply_grounding(args, prompt):
+    if not getattr(args, "ground", False) or not prompt:
+        return prompt
+    from . import retrieval
+
+    return "%s\n\nContext:\n%s\n\nQuestion: %s" % (
+        GROUNDING_INSTRUCTION,
+        retrieval.context(prompt),
+        prompt,
+    )
+
+
 def _run_chat(args):
     user = config.sanitize_user(args.user) if args.user else config.default_user()
 
@@ -285,6 +308,7 @@ def _run_chat(args):
         client = _remote_client(args)
         if args.prompt:
             prompt = " ".join(args.prompt).strip()
+            prompt = _apply_grounding(args, prompt)
             try:
                 result = client.chat(
                     [{"role": "user", "content": prompt}],
@@ -305,6 +329,7 @@ def _run_chat(args):
 
     if args.prompt:
         prompt = " ".join(args.prompt).strip()
+        prompt = _apply_grounding(args, prompt)
         history = _load_history(user, args.no_memory)
         try:
             reply = chat.answer(session_id=user, user_text=prompt, user_id=user,
