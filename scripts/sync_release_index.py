@@ -1,0 +1,123 @@
+"""Rebuild the Space release index from a published GitHub release.
+
+The index under hf-spaces/voidasi-bot is a derived artifact: every field except
+the release metadata is copied from the release assets. Deriving it keeps the
+digests honest and stops the index drifting behind the app version.
+"""
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from urllib.request import Request, urlopen
+
+INDEX = "hf-spaces/voidasi-bot/releases.json"
+REPO = os.environ.get("VOIDAI_GITHUB_REPO", "jvoidial/void-ai-apk")
+
+
+def api(path):
+    token = os.environ.get("GITHUB_TOKEN", "")
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "voidai-cli"}
+    if token:
+        headers["Authorization"] = "Bearer %s" % token
+    url = "https://api.github.com/repos/%s%s" % (REPO, path)
+    with urlopen(Request(url, headers=headers), timeout=60) as response:
+        return json.loads(response.read())
+
+
+def asset_map(release):
+    return {
+        asset["name"]: {
+            "content_type": asset.get("content_type") or "application/octet-stream",
+            "digest": asset.get("digest") or "",
+            "download_count": asset.get("download_count", 0),
+            "name": asset["name"],
+            "size": asset["size"],
+            "url": asset["browser_download_url"],
+        }
+        for asset in release["assets"]
+    }
+
+
+def rename(name, old_version, new_version, old_sdk, new_sdk):
+    return name.replace(old_version, new_version).replace(old_sdk, new_sdk)
+
+
+def main(argv=None):
+    global REPO
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tag", required=True, help="Tag to publish into the index, e.g. v1.8.58")
+    parser.add_argument("--index", default=INDEX)
+    parser.add_argument("--repo", default=REPO)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    REPO = args.repo
+    new_tag = args.tag
+    new_version = new_tag.lstrip("v")
+
+    with open(args.index, encoding="utf-8") as handle:
+        index = json.load(handle)
+
+    if index["releases"] and index["releases"][0]["tag"] == new_tag:
+        print("index already lists %s" % new_tag)
+        return 0
+
+    template = index["releases"][0]
+    old_tag = template["tag"]
+    old_version = template["version"]
+    old_sdk = next(
+        (a["name"].split("-")[1] for a in template["assets"] if a["name"].startswith("voidai-0.")
+         and a["name"].endswith(".whl")),
+        "0.0.0",
+    )
+
+    release = api("/releases/tags/%s" % new_tag)
+    available = asset_map(release)
+    with open("pyproject.toml", encoding="utf-8") as handle:
+        new_sdk = next(
+            line.split('"')[1] for line in handle if line.startswith("version")
+        )
+
+    def remap(entries, label):
+        out = []
+        for entry in entries:
+            name = rename(entry["name"], old_version, new_version, old_sdk, new_sdk)
+            if name not in available:
+                raise SystemExit("missing asset in %s: %s" % (label, name))
+            out.append(available[name])
+        return out
+
+    entry = dict(template)
+    entry["assets"] = remap(template["assets"], "assets")
+    entry["bot_assets"] = remap(template["bot_assets"], "bot_assets")
+    entry["gpt_assets"] = remap(template["gpt_assets"], "gpt_assets")
+    entry["tag"] = new_tag
+    entry["version"] = new_version
+    entry["name"] = template["name"].replace(old_version, new_version)
+    entry["url"] = "https://github.com/%s/releases/tag/%s" % (REPO, new_tag)
+    entry["published_at"] = release["published_at"]
+    entry["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    entry["body"] = release.get("body") or template["body"]
+
+    index["releases"] = [entry] + [r for r in index["releases"] if r["tag"] != new_tag]
+    index["latest"] = new_tag
+    index["updated_at"] = entry["generated_at"]
+
+    print("tag:        %s" % new_tag)
+    print("assets:     %d (bot %d, gpt %d)" % (
+        len(entry["assets"]), len(entry["bot_assets"]), len(entry["gpt_assets"])))
+    print("sdk:        %s -> %s" % (old_sdk, new_sdk))
+    if args.dry_run:
+        print("dry run; %s not written" % args.index)
+        return 0
+    with open(args.index, "w", encoding="utf-8") as handle:
+        json.dump(index, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    print("wrote %s" % args.index)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
