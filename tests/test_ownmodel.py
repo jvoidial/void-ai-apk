@@ -23,6 +23,31 @@ class OwnModelStatusTests(unittest.TestCase):
         self.assertTrue(report["ondevice_bridge"])
         self.assertTrue(any("not sentience" in line for line in report["boundaries"]))
 
+    def test_status_honours_artifact_and_dataset_overrides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "artifacts" / "adapter").mkdir(parents=True)
+            (base / "artifacts" / "merged").mkdir(parents=True)
+            (base / "data").mkdir()
+            (base / "data" / "train.jsonl").write_text('{"messages": []}\n', encoding="utf-8")
+            overrides = {
+                "VOIDAI_OWN_MODEL_DIR": str(base / "artifacts"),
+                "VOIDAI_DATASET_DIR": str(base / "data"),
+            }
+            previous = {key: os.environ.get(key) for key in overrides}
+            os.environ.update(overrides)
+            try:
+                report = ownmodel.status(base="qwen3-0.6b")
+            finally:
+                for key, value in previous.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+        self.assertEqual(report["adapter"], str(base / "artifacts" / "adapter"))
+        self.assertEqual(report["merged"], str(base / "artifacts" / "merged"))
+        self.assertEqual(report["dataset"]["train"], 1)
+
     def test_text_renders_missing_items(self):
         rendered = ownmodel.text(ownmodel.status())
         self.assertIn("VOIDAI OWN MODEL", rendered)

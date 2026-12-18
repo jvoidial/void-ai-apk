@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -140,7 +141,8 @@ def _cuda_available() -> bool:
 def _count_jsonl(path: Path) -> int:
     if not path.is_file():
         return 0
-    return sum(1 for line in path.open(encoding="utf-8") if line.strip())
+    with path.open(encoding="utf-8") as handle:
+        return sum(1 for line in handle if line.strip())
 
 
 def _first_existing(paths: list[Path]) -> Path | None:
@@ -150,7 +152,16 @@ def _first_existing(paths: list[Path]) -> Path | None:
     return None
 
 
+def _artifact_dir(root: Path) -> Path:
+    """Where training writes adapter/ and merged/. Override for off-repo runs."""
+    override = os.environ.get("VOIDAI_OWN_MODEL_DIR")
+    return Path(override) if override else root / "dist" / "voidasi-gpt-0.6b"
+
+
 def _dataset_dir(root: Path, base: str) -> Path:
+    override = os.environ.get("VOIDAI_DATASET_DIR")
+    if override:
+        return Path(override)
     if base in ("astra", "qwen3-0.6b"):
         return root / "astra" / "data"
     return root / "training" / "data"
@@ -168,13 +179,13 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
     info = BASE_MODELS[base]
     counts = _dataset_counts(root, base)
     adapter = _first_existing([
-        root / "dist" / "voidasi-gpt-0.6b" / "adapter",
+        _artifact_dir(root) / "adapter",
         root / "astra" / "out" / "voidai-astra",
         root / "training" / "out" / "voidai-phb-8b",
         root / "training" / "out" / "voidai-own-model",
     ])
     merged = _first_existing([
-        root / "dist" / "voidasi-gpt-0.6b" / "merged",
+        _artifact_dir(root) / "merged",
         root / "astra" / "out" / "voidai-astra-merged",
         root / "training" / "out" / "voidai-phb-8b-merged",
         root / "training" / "out" / "voidai-own-model-merged",
