@@ -120,6 +120,7 @@ Mind Lab:
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   providers status [--json]                                     which external services this machine can reach
+  geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2445,6 +2446,84 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_geometry(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai geometry",
+        description="The geometry atlas: geometries, scans, the shadow triangle, and the audit.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    for name, help_text in (("scan", "list every geometry and the scans that use it"),
+                            ("audit", "check the atlas for duplicates, bad dimensions, and empty scans"),
+                            ("schumann", "show the Schumann resonance modes")):
+        item = sub.add_parser(name, help=help_text)
+        item.add_argument("--json", action="store_true")
+    show = sub.add_parser("show", help="show one geometry")
+    show.add_argument("geometry_id")
+    show.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    action = args.action or "scan"
+    if action == "audit":
+        data = geometry.audit()
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("GEOMETRY AUDIT")
+            print("- geometries: %d" % data["geometries"])
+            print("- scans: %d" % data["scans"])
+            print("- valid: %s" % ("yes" if data["ok"] else "no"))
+            for problem in data.get("invalid", ()):
+                print("  - " + problem)
+        return 0 if data["ok"] else 1
+    if action == "schumann":
+        data = geometry.schumann()
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("SCHUMANN")
+            print("- range: %.1f-%.1f Hz" % (data["range_hz"][0], data["range_hz"][1]))
+            for mode in data["modes"]:
+                print("- mode %s: %.2f Hz" % (mode.get("mode"), mode.get("hz", 0.0)))
+            print(data["disclosure"])
+        return 0
+    if action == "show":
+        item = geometry.by_id(args.geometry_id)
+        if not item:
+            print("error: unknown geometry: %s" % args.geometry_id, file=sys.stderr)
+            return 2
+        atlas = geometry.scan()
+        scans = [row["scan"] for row in atlas["scan_geometries"]
+                 if any(entry["id"] == item["id"] for entry in row["geometry"])]
+        data = {"geometry": item, "scans": scans,
+                "shadow_triangle_sample": atlas["shadow_triangle_sample"],
+                "disclosure": atlas["disclosure"]}
+        if args.json:
+            print(json.dumps(data, indent=2, sort_keys=True))
+        else:
+            print("%s (%s)" % (item["title"], item["id"]))
+            print("- dimensions: %d" % item["dimensions"])
+            print("- family: %s" % item.get("family", "?"))
+            print("- scans: %s" % (", ".join(scans) if scans else "none published"))
+            print("- shadow ratio: %.2f" % atlas["shadow_triangle_sample"]["shadow_ratio"])
+            print(data["disclosure"])
+        return 0
+    data = geometry.scan()
+    if args.json:
+        print(json.dumps(data, indent=2, sort_keys=True))
+        return 0
+    scans = {}
+    for row in data["scan_geometries"]:
+        for entry in row["geometry"]:
+            scans.setdefault(entry["id"], []).append(row["scan"])
+    print("GEOMETRY ATLAS (%d geometries, %d scans)" % (data["count"], len(data["scan_geometries"])))
+    for item in data["geometries"]:
+        used = scans.get(item["id"], [])
+        print("- %-12s %dd  %s" % (item["id"], item["dimensions"],
+                                   ", ".join(used) if used else "no published scan"))
+    print(data["disclosure"])
+    return 0
+
+
 def cmd_providers(argv):
     parser = argparse.ArgumentParser(
         prog="voidai providers",
@@ -3686,6 +3765,7 @@ COMMANDS = {
     "own-model": cmd_own_model,
     "node": cmd_node,
     "providers": cmd_providers,
+    "geometry": cmd_geometry,
     "build": cmd_build,
     "asi": cmd_asi,
     "physics": cmd_physics,

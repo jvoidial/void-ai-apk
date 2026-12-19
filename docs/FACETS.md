@@ -23,17 +23,17 @@ voidai facets build --source training/data/v2 --out training/data/v3
 `closed_model_outputs: false` attestation on every record.
 
 `coverage` reports four dimensions against the catalogs in the code: the 29
-facets, the 11 PHB modes, the 19 atlas geometries, and how many rows carry the
+facets, the 11 PHB modes, the 24 atlas geometries, and how many rows carry the
 `phb-human-agent-v2` persona. It exits non-zero when a facet, mode, or geometry
 has no rows. `build` writes the missing rows from those same catalogs, so a
 dataset cannot silently train on half a facet map:
 
 ```
-FACET COVERAGE (318 rows)
+FACET COVERAGE (323 rows)
 - facets   29/29 (100.0%)
 - modes    11/11 (100.0%)
-- geometry 19/19 (100.0%)
-- persona  phb-human-agent-v2 on 283 rows (89.0%)
+- geometry 24/24 (100.0%)
+- persona  phb-human-agent-v2 on 288 rows (89.2%)
 ```
 
 The 35 rows without the persona are identity drills that deliberately ship

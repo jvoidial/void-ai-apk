@@ -201,6 +201,11 @@ class FacetCoverageTests(unittest.TestCase):
         self.assertIn("tesseract", data["geometry"]["missing"])
         self.assertLess(data["facets"]["coverage_pct"], 100.0)
 
+    def test_geometry_universe_is_the_whole_atlas(self):
+        data = facets.coverage([])
+        self.assertEqual(data["geometry"]["total"], 24)
+        self.assertIn("hypersphere", data["geometry"]["missing"])
+
     def test_expand_fills_every_dimension(self):
         rows = self.rows()
         filled = rows + facets.expand(rows)

@@ -611,18 +611,20 @@ def _facet_catalog() -> dict:
 def _geometry_catalog() -> dict:
     from . import geometry as geometry_module
 
-    catalog = {}
-    for scan in geometry_module.scan_geometries():
-        name = scan.get("scan", "")
-        for item in scan.get("geometry", ()):
-            entry = catalog.setdefault(
-                item["id"],
-                {"id": item["id"], "title": item.get("title", item["id"]),
-                 "dimensions": item.get("dimensions", 0), "scans": []},
-            )
-            if name not in entry["scans"]:
-                entry["scans"].append(name)
-    return catalog
+    atlas = geometry_module.scan()
+    scans = {}
+    for row in atlas.get("scan_geometries", ()):
+        for item in row.get("geometry", ()):
+            scans.setdefault(item["id"], []).append(row.get("scan", ""))
+    return {
+        item["id"]: {
+            "id": item["id"],
+            "title": item.get("title", item["id"]),
+            "dimensions": item.get("dimensions", 0),
+            "scans": scans.get(item["id"], []),
+        }
+        for item in atlas.get("geometries", ())
+    }
 
 
 def _persona_system(records) -> str:
@@ -727,16 +729,16 @@ def expand(records) -> list:
 
     for geometry_id in report["geometry"]["missing"]:
         item = geometries[geometry_id]
+        where = ("the %s scan" % ", ".join(item["scans"])) if item["scans"] else "no published scan"
         rows.append({
             "facet": "geometry",
             "messages": [
                 {"role": "system", "content": persona},
-                {"role": "user", "content": "Describe the %s geometry in the %s scan."
-                 % (item["title"], ", ".join(item["scans"]))},
-                {"role": "assistant", "content": "%s is a %d-dimensional geometry in the %s scan of the geometry "
-                 "atlas. The atlas is a control and visualization construct: it is not a physical measurement, "
+                {"role": "user", "content": "Describe the %s geometry." % item["title"]},
+                {"role": "assistant", "content": "%s is a %d-dimensional geometry in the atlas, listed under %s. "
+                 "The atlas is a control and visualization construct: it is not a physical measurement, "
                  "a sentience claim, or a substitute for a lab result."
-                 % (item["title"], item["dimensions"], ", ".join(item["scans"]))},
+                 % (item["title"], item["dimensions"], where)},
             ],
             "provenance": dict(provenance, mode="deep", catalog="geometry",
                                geometry=geometry_id, scans=item["scans"]),

@@ -2,12 +2,14 @@
 
 import os
 import sys
+import contextlib
+import io
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import geometry, scan
+from voidai import commands, geometry, scan
 
 
 class GeometryTests(unittest.TestCase):
@@ -62,3 +64,39 @@ class GeometryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeometryCommandTests(unittest.TestCase):
+    def run_cli(self, *args):
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = commands.run("geometry", list(args))
+        return code, stdout.getvalue()
+
+    def test_scan_lists_the_whole_atlas(self):
+        code, out = self.run_cli("scan")
+        self.assertEqual(code, 0)
+        self.assertIn("24 geometries", out)
+        self.assertIn("hypersphere", out)
+
+    def test_audit_passes(self):
+        code, out = self.run_cli("audit")
+        self.assertEqual(code, 0)
+        self.assertIn("valid: yes", out)
+
+    def test_show_names_the_scans_that_use_a_geometry(self):
+        code, out = self.run_cli("show", "tesseract")
+        self.assertEqual(code, 0)
+        self.assertIn("tesseract", out)
+
+    def test_show_marks_a_geometry_without_a_scan(self):
+        code, out = self.run_cli("show", "hypersphere")
+        self.assertEqual(code, 0)
+        self.assertIn("none published", out)
+
+    def test_show_rejects_an_unknown_id(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            code, _ = self.run_cli("show", "not-a-geometry")
+        self.assertEqual(code, 2)
+        self.assertIn("unknown geometry", stderr.getvalue())
