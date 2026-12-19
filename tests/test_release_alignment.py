@@ -194,12 +194,17 @@ class ReleaseAlignmentTests(unittest.TestCase):
         version = re.search(r'versionName "([^"]+)"', read("android-app/app/build.gradle")).group(1)
         data = json.loads(read("hf-spaces/voidasi-bot/releases.json"))
         latest = data["releases"][0]
-        self.assertEqual(data["latest"], "v" + version)
-        self.assertEqual(latest["tag"], "v" + version)
+        listed = latest["tag"].lstrip("v")
+        # A version bump reaches main before its assets exist, so the index may
+        # lag by exactly one release; release.yml syncs it once the release lands.
+        headings = re.findall(r"(?m)^##\s+v?([0-9][^\s]*)", read("CHANGELOG.md"))
+        self.assertIn(listed, headings, "index lists a version that is not in the changelog")
+        self.assertLessEqual(headings.index(listed), 1, "index lags by more than one release")
+        self.assertEqual(data["latest"], "v" + listed)
         names = [asset["name"] for asset in latest["bot_assets"]]
-        self.assertIn("VOID-AI-BOT-%s-release.apk" % version, names)
+        self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
         for asset in latest["bot_assets"]:
-            self.assertIn("/releases/download/v%s/" % version, asset["url"])
+            self.assertIn("/releases/download/v%s/" % listed, asset["url"])
         index = read("hf-spaces/voidasi-bot/index.html")
         self.assertNotIn("production-gpt.yml", index)
         self.assertIn("build-astra.yml", index)

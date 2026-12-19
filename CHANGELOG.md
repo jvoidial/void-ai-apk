@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.8.59 — A curriculum that can say what it is missing
+
+Published: 2026-12-19
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai facets coverage`, which scores the dataset against the 29 facets,
+  the 11 PHB modes, the 24 atlas geometries, and the persona label, and exits
+  non-zero on a gap. The previous curriculum covered 15 facets, 0 modes, and 0
+  geometries without saying so.
+- Adds `voidai facets build`, which writes the missing rows from the same
+  catalogs, taking a 274-row set to 323 rows at 29/29 facets, 11/11 modes, and
+  24/24 geometries, with the PHB persona on every row that carries the persona
+  prompt.
+- Adds `voidai geometry scan|audit|schumann|show`. The audit reports 24
+  geometries and 18 scans, and the scan view names the five geometries no scan
+  references.
+- `voidai providers status` now probes the Worker `/health`, so the production
+  chain (provider, fallbacks, version) is visible without holding a provider key.
+- `voidai own-model status` honours `VOIDAI_OWN_MODEL_DIR` and
+  `VOIDAI_DATASET_DIR`, so a run written outside `dist/` is no longer reported
+  as missing.
+- Retrains and republishes the 0.6B own model on the covered curriculum: 323
+  rows, 40 steps, 0 contaminated validation rows. The release fetches these
+  weights from `VOIDASI/voidasi-gpt-0.6b`.
+- Tests no longer read `training/data`, which is not in the repository. The
+  trainer and build-plan tests write their own fixtures and the real curriculum
+  check runs as an integration test; CI builds the curriculum before the suite.
+- `scripts/build_v2_dataset.py` no longer hardcodes an absolute host path, and
+  explicit `--source` files must exist.
+
+---
+
 ## v1.8.58 — Training as a command, and releases that audit themselves
 
 Published: 2026-12-18
