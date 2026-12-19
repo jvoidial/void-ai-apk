@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness,
     compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
-    geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -119,6 +119,7 @@ Mind Lab:
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
+  providers status [--json]                                     which external services this machine can reach
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2406,6 +2407,24 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_providers(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai providers",
+        description="Check which external services this machine can reach, without printing any secret.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    status_parser = sub.add_parser("status", help="probe Hugging Face, GitHub, OpenRouter, and a compute node")
+    status_parser.add_argument("--repo", default="jvoidial/void-ai-apk")
+    status_parser.add_argument("--endpoint", default=None)
+    status_parser.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+    data = providers.report(repo=args.repo, endpoint=args.endpoint)
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else providers.text(data))
+    return 0 if not data["blocked"] else 1
+
+
 def cmd_node(argv):
     parser = argparse.ArgumentParser(
         prog="voidai node",
@@ -3628,6 +3647,7 @@ COMMANDS = {
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
     "node": cmd_node,
+    "providers": cmd_providers,
     "build": cmd_build,
     "asi": cmd_asi,
     "physics": cmd_physics,

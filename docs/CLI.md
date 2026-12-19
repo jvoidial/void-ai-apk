@@ -386,6 +386,12 @@ voidai build dispatch --plan plan.json --endpoint http://GPU_BOX:8765
 voidai build publish --model-dir dist/voidai-deepseek-r1-14b-merged --repo-id you/voidasi-r1-14b --public
 ```
 
+Check which external services this machine can reach (never prints a secret):
+
+```
+voidai providers status --json
+```
+
 The production basis is a QLoRA fine-tune of an Apache-2.0 base
 (`Qwen/Qwen3-8B` by default) served with vLLM. `--dry-run` prints the
 command without starting training or serving. Full weights need a CUDA host and
