@@ -165,6 +165,26 @@ DOMAINS = {
         "indicators": ["independent sources agree", "dating method stated", "chain of custody complete"],
         "falsifiers": ["a source is shown to be a forgery", "dating methods disagree beyond their intervals"],
     },
+    "polymer": {
+        "label": "Polymers (including polyhydroxybutyrate)",
+        "calculable": [
+            ("repeat-unit mass", "3-hydroxybutyrate C4H6O2, about 86.09 g/mol"),
+            ("degree of polymerization", "Mn divided by the repeat-unit mass"),
+            ("crystallinity", "from density against the crystalline and amorphous densities"),
+            ("helix repeat", "PHB crystallises as a 2-1 helix, fibre repeat about 0.596 nm (reported)"),
+            ("degradation half-life", "first-order loss from a stated rate constant and medium"),
+        ],
+        "not_calculable": [
+            "a past event recovered from a polymer's colour, spectrum, or interference pattern",
+            "the history of a sample from its spectrum alone, without a reference set",
+            "the exact interference colour of a film without thickness and retardation",
+        ],
+        "method": "state the grade, the measurement, and the model; report a range, and cite "
+                  "crystallography values as reported rather than measured here",
+        "indicators": ["grade and Mn stated", "crystallinity measured, not assumed",
+                       "degradation medium stated"],
+        "falsifiers": ["measured Mn falls outside the interval", "the medium is not the one assumed"],
+    },
     "engineering": {
         "label": "Engineering",
         "calculable": [

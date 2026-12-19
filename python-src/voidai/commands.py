@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, virtualize,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, spectrum, virtualize,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -124,6 +124,7 @@ Mind Lab:
   engine [status|step|explain] [--json]                     one state for layers, resonance, and the Vitruvian geometry
   geometric [status|show F|svg F|animate F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
   clock status|on [SECONDS]|off|advance|explain              opt-in cycle clock (off by default)
+  spectrum strip|svg|recur|explain [SPAN]                    state to colour, and recurring states
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2576,6 +2577,43 @@ def cmd_engine(argv):
     return 0
 
 
+def cmd_spectrum(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai spectrum",
+        description=(
+            "Map each tick's symbolic state to a wavelength and colour, and find ticks "
+            "whose states recur. Descriptors only: no light is measured and no past event "
+            "is recovered."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="strip")
+    parser.add_argument("span", nargs="?", type=int, default=24)
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--tolerance", type=float, default=spectrum.DEFAULT_TOLERANCE)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "strip").strip().lower()
+
+    if action in ("strip", "show", "status"):
+        result = spectrum.strip(args.user, span=args.span)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else spectrum.text(result))
+        return 0
+    if action in ("svg", "render"):
+        print(spectrum.render_svg(spectrum.strip(args.user, span=args.span)))
+        return 0
+    if action in ("recur", "recurrence", "moments"):
+        result = spectrum.recurrence(args.user, span=args.span, tolerance=args.tolerance)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else spectrum.recurrence_text(result))
+        return 0
+    if action == "explain":
+        print(spectrum.command("explain", user=args.user))
+        return 0
+    print("error: usage: voidai spectrum [strip|svg|recur|explain] [SPAN]", file=sys.stderr)
+    return 2
+
+
 def cmd_clock(argv):
     parser = argparse.ArgumentParser(
         prog="voidai clock",
@@ -3979,6 +4017,7 @@ COMMANDS = {
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
     "clock": cmd_clock,
+    "spectrum": cmd_spectrum,
     "virtualize": cmd_virtualize,
     "virtualise": cmd_virtualize,
     "vmap": cmd_virtualize,

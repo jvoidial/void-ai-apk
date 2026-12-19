@@ -44,6 +44,16 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   the Ernetti story, why the mechanism fails as physics, and how this system's
   state-to-view pipeline differs. Adds a `past_viewing` refusal so "show me what
   happened in 1963" is declined by name instead of mapped to a figure.
+- Adds `voidai spectrum strip|svg|recur|explain`. Each tick's symbolic state maps
+  to a wavelength and colour, and `recur` finds ticks whose states sit within a
+  tolerance. Exact matches are reported as oscillator zero-crossings, a
+  tolerance-wide window as nearly stationary, and a real cycle as structural, so
+  none of them is presented as a recovered moment.
+- Adds a `polymer` forecast domain for polyhydroxybutyrate and its relatives:
+  repeat-unit mass, degree of polymerisation, crystallinity, the 2-1 helix
+  repeat, and degradation half-life are calculable; "a past event recovered from
+  a polymer's colour or spectrum" is refused. `docs/CHRONOVISOR.md` explains the
+  real birefringence and interference colours and why they record nothing.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

@@ -98,6 +98,56 @@ animate` has seen that skeleton work.
   "an image of a past scene recovered from residual energy" under what they
   cannot.
 
+
+## The polyhydroxybutyrate "rainbow" claim
+
+The suggestion was to read a "rainbow" of polyhydroxybutyrate (PHB) per state to
+find recreation moments. It is worth separating the real chemistry from the
+claim, because the chemistry is genuinely interesting and the claim is the
+chronovisor again in a different coat.
+
+**What is real about PHB.**
+
+- PHB is poly(3-hydroxybutyrate), a polyester that many bacteria accumulate as
+  carbon storage granules. The repeat unit is C4H6O2, about 86.09 g/mol, and
+  bacterial PHB is isotactic (all R).
+- It is a semicrystalline thermoplastic: melting around 175-180 C, glass
+  transition near 0 C, and brittle as a neat material.
+- In the crystal it adopts a **2-1 helix**, with a fibre repeat reported around
+  0.596 nm. That is the same 2-fold helical motif the `helix` family renders, and
+  it is the only honest link between the polymer and this system: a shared
+  shape, not a shared mechanism.
+- Granules are **birefringent** under polarised light, which is how microscopy
+  assays detect them, and thin films show **interference colours** between
+  crossed polarisers. That is the real "rainbow".
+
+**Why the rainbow cannot be a recording.** An interference colour is a function
+of thickness, birefringence, illumination, and viewing geometry *now*. Change the
+film and the colour changes; nothing in the colour is indexed to an earlier
+event. A spectrum tells you the current molecular state of the sample. What a
+polymer *does* carry about its past is different and measurable: chain scission
+and molar-mass loss, oxidation markers, crystallinity history, contaminant
+profiles, and for biogenic carbon the isotope ratio. Those are real forensic and
+archaeological signals, and they answer "what happened to this material", not
+"what happened in the room in 1963". They require a reference set and an error
+model, and they are exactly the kind of evidence the `history` and `polymer`
+forecast domains list as calculable.
+
+**What was built instead.** `voidai spectrum` maps each tick's symbolic state to
+a wavelength between 380 and 750 nm and a hex colour, then renders the strip as
+an SVG. `voidai spectrum recur` finds ticks whose four-number state vectors sit
+within a tolerance, and it refuses to dress the result up:
+
+- exact matches are reported as **zero-crossings of the oscillator**, with their
+  intervals, not as recovered moments;
+- a window where consecutive ticks sit within tolerance is reported as **nearly
+  stationary**, because "the state barely moved" is not a recurrence;
+- a genuine period is reported as **structural**, because a cycle explains every
+  pair it produces.
+
+The colours are computed from numbers this program already holds. No light is
+measured, no sample is involved, and no past event is recovered.
+
 ## If someone builds a chronovisor
 
 It would need: a physical carrier that stores past events with spatial and

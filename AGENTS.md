@@ -350,6 +350,19 @@ VOIDAI has five runtime surfaces:
 - A corrupt `clock.json` falls back to off. Do not turn the clock on by default
   in any surface, including tests.
 
+## State spectrum and recurrence
+
+- `voidai/spectrum.py` maps a state to a wavelength (380-750 nm) and a hex
+  colour, and finds ticks whose four-number vectors sit within a tolerance.
+- Normalise with `x/(1+x)`, never a clamp: clamping made every state above the
+  threshold identical and produced false exact recurrences.
+- Report the three non-findings honestly: exact matches are zero-crossings,
+  a tolerance-wide window is nearly stationary, and a period is structural.
+  Never present any of them as a recovered moment.
+- `predict.DOMAINS["polymer"]` states what PHB chemistry can calculate (repeat
+  unit, degree of polymerisation, crystallinity, helix repeat, half-life) and
+  refuses "a past event recovered from a polymer's colour or spectrum".
+
 ## Animated geometry
 
 - `geometric.render_svg_sequence` emits one animated SVG per tick range:
