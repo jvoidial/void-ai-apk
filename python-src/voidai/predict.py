@@ -86,36 +86,167 @@ def _outcome(value) -> float:
     raise PredictError("outcome must be yes/no or 1/0")
 
 
-def template(question) -> dict[str, Any]:
+DOMAINS = {
+    "math": {
+        "label": "Mathematics and polyhedra",
+        "calculable": [
+            ("polyhedron volume", "V from edge length for the five Platonic solids"),
+            ("surface area", "A from edge length; both are exact for a given solid"),
+            ("maze path length", "shortest path through a generated maze by BFS"),
+            ("symmetry order", "rotation group order of the solid"),
+        ],
+        "not_calculable": [
+            "which theorem a mathematician will prove next",
+            "whether an unproven conjecture is true",
+        ],
+        "method": "state the object, the formula, and the units; check with a second derivation",
+        "indicators": ["the object is fully specified", "the formula is named", "a second derivation agrees"],
+        "falsifiers": ["a second derivation disagrees", "units do not cancel"],
+    },
+    "chemistry": {
+        "label": "Chemistry",
+        "calculable": [
+            ("stoichiometry", "moles, limiting reagent, theoretical yield"),
+            ("equilibrium", "concentrations from K and the initial state"),
+            ("kinetics", "half-life and remaining mass from a rate constant"),
+        ],
+        "not_calculable": [
+            "which experiment a chemist will run next",
+            "a yield with no rate or equilibrium data",
+        ],
+        "method": "balance the equation, solve for the unknown, report units and uncertainty",
+        "indicators": ["balanced equation", "known K or k", "temperature and pressure stated"],
+        "falsifiers": ["measured yield falls outside the predicted interval", "K or k is unknown"],
+    },
+    "biology": {
+        "label": "Biology",
+        "calculable": [
+            ("population growth", "size under a stated growth rate and carrying capacity"),
+            ("Mendelian ratios", "offspring ratios from stated genotypes"),
+            ("enzyme rate", "Michaelis-Menten rate from Vmax and Km"),
+        ],
+        "not_calculable": [
+            "what an organism will do",
+            "a diagnosis or a treatment effect for a person",
+        ],
+        "method": "state the model and its assumptions; a model is not a measurement",
+        "indicators": ["model assumptions hold", "input parameters measured, not assumed"],
+        "falsifiers": ["observed values fall outside the model interval"],
+    },
+    "dna": {
+        "label": "DNA and sequence",
+        "calculable": [
+            ("GC content", "count of G and C over length"),
+            ("reverse complement", "exact base pairing"),
+            ("translation", "codons to amino acids under the standard table"),
+            ("melting temperature", "an estimate from GC content and length"),
+        ],
+        "not_calculable": [
+            "an organism's phenotype from sequence alone",
+            "ancestry or identity from a short sequence without a reference panel",
+        ],
+        "method": "state the sequence, the table, and the reference; report the estimate as an estimate",
+        "indicators": ["sequence length", "reference table version", "GC fraction"],
+        "falsifiers": ["a second table disagrees", "the reference panel is missing"],
+    },
+    "history": {
+        "label": "History and provenance",
+        "calculable": [
+            ("dating bounds", "radiocarbon and stratigraphic intervals, with error bars"),
+            ("ordering", "which of two dated sources is earlier"),
+            ("provenance", "whether a document's chain of custody is consistent"),
+        ],
+        "not_calculable": [
+            "an image of a past scene recovered from residual energy",
+            "an unwitnessed event with no surviving trace",
+            "what a person thought when no record survives",
+        ],
+        "method": "documents, archaeology, dating, and provenance; report absence of evidence as absence",
+        "indicators": ["independent sources agree", "dating method stated", "chain of custody complete"],
+        "falsifiers": ["a source is shown to be a forgery", "dating methods disagree beyond their intervals"],
+    },
+    "engineering": {
+        "label": "Engineering",
+        "calculable": [
+            ("load and tolerance", "stress from a stated load and cross-section"),
+            ("budget and schedule", "a range from known rates and unknowns"),
+            ("failure modes", "an enumeration from the design"),
+        ],
+        "not_calculable": [
+            "the exact date a project ships",
+            "whether an untested design will hold",
+        ],
+        "method": "state the load case, the margin, and the test that would settle it",
+        "indicators": ["test coverage", "margin over requirement", "unknown count falling"],
+        "falsifiers": ["a test exceeds the margin", "a new unknown appears late"],
+    },
+}
+
+
+def domains() -> list[dict[str, Any]]:
+    """The forecast domains and what each one can and cannot calculate."""
+    return [
+        {
+            "name": name,
+            "label": value["label"],
+            "calculable": [item[0] for item in value["calculable"]],
+            "not_calculable": list(value["not_calculable"]),
+        }
+        for name, value in DOMAINS.items()
+    ]
+
+
+def domain(name) -> dict[str, Any]:
+    key = str(name or "").strip().lower()
+    if key not in DOMAINS:
+        raise PredictError("unknown domain: %s (try %s)" % (name, ", ".join(DOMAINS)))
+    value = DOMAINS[key]
+    return {
+        "ok": True,
+        "name": key,
+        "label": value["label"],
+        "calculable": [{"name": item[0], "how": item[1]} for item in value["calculable"]],
+        "not_calculable": list(value["not_calculable"]),
+        "method": value["method"],
+        "indicators": list(value["indicators"]),
+        "falsifiers": list(value["falsifiers"]),
+        "disclosure": DISCLOSURE,
+    }
+
+
+def template(question, domain_name=None) -> dict[str, Any]:
     text = str(question or "").strip()
     if not text:
         raise PredictError("question is required")
     if len(text) > MAX_QUESTION:
         raise PredictError("question is too long")
+    chosen = domain(domain_name) if domain_name else None
     return {
         "question": text,
+        "domain": chosen["name"] if chosen else None,
         "horizon": "90 days",
         "scenarios": [
             {"name": "base", "probability": 0.5, "description": "The current trend continues."},
             {"name": "upside", "probability": 0.25, "description": "Adoption or capability improves faster than the trend."},
             {"name": "downside", "probability": 0.25, "description": "A constraint, delay, or reversal slows the trend."},
         ],
-        "indicators": [
+        "indicators": list(chosen["indicators"]) if chosen else [
             "leading indicator 1: the measurable signal you will track",
             "leading indicator 2: a second independent signal",
             "leading indicator 3: an early warning signal",
         ],
-        "falsifiers": [
+        "falsifiers": list(chosen["falsifiers"]) if chosen else [
             "a measurable event that would prove this forecast wrong",
         ],
+        "not_calculable": list(chosen["not_calculable"]) if chosen else [],
         "confidence": 0.5,
         "confidence_label": "moderate",
         "disclosure": DISCLOSURE,
     }
 
 
-def new(question, horizon=None, confidence=0.5, scenarios=None, indicators=None, falsifiers=None, user=None) -> dict[str, Any]:
-    base = template(question)
+def new(question, horizon=None, confidence=0.5, scenarios=None, indicators=None, falsifiers=None, user=None, domain_name=None) -> dict[str, Any]:
+    base = template(question, domain_name)
     try:
         confidence_value = float(confidence)
     except (TypeError, ValueError) as exc:
@@ -130,6 +261,8 @@ def new(question, horizon=None, confidence=0.5, scenarios=None, indicators=None,
         "scenarios": list(scenarios or base["scenarios"]),
         "indicators": list(indicators or base["indicators"]),
         "falsifiers": list(falsifiers or base["falsifiers"]),
+        "domain": base.get("domain"),
+        "not_calculable": list(base.get("not_calculable") or []),
         "confidence": confidence_value,
         "confidence_label": _label(confidence_value),
         "status": "open",

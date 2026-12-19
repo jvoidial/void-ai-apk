@@ -268,16 +268,22 @@ VOIDAI has five runtime surfaces:
 
 ## Geometric mode
 
-- `voidai/geometric.py` owns eight families: polygon, rosette, spiral, lattice,
-  cymatic, hyper, helix, vortex. `spec(family, seed, state, model)` is deterministic in its inputs;
+- `voidai/geometric.py` owns ten families: polygon, rosette, spiral, lattice,
+  cymatic, hyper, helix, vortex, poly, labyrinth. `spec(family, seed, state, model)` is deterministic in its inputs;
   the tests build twice and compare. `voidai geometric` (the mode) is not
   `voidai geometry` (the atlas of 24 sacred geometries).
 - Unlock gates read the engine state, never the figure: cymatic and vortex need
   `energy >= ENERGY_THRESHOLD`, rosette needs a THIN veil, spiral and hyper need
-  `signal >= 0`, lattice and helix need `stability >= 1.0`. Polygon is always
-  open. Do not add a gate that no real state can reach.
+  `signal >= 0`, lattice, helix, and poly need `stability >= 1.0`, and
+  labyrinth needs `coherence >= 0.5`. Polygon is always open. Do not add a gate
+  that no real state can reach.
 - `hyper` uses the tick as its fourth coordinate, so the same seed projects
-  differently at every tick. `helix` and `vortex` are symbolic shapes: never
+  differently at every tick. `poly` rotates one of the five Platonic solids by
+  the tick; `labyrinth` generates a maze and draws its shortest path. `metrics`
+  reports `path_length` and `shoelace_area` as descriptors of the point
+  sequence, not as measured areas.
+- Family names must be matched longest-first (`polygon` before `poly`), or a
+  search for "7-fold polygon" resolves to `poly`. `helix` and `vortex` are symbolic shapes: never
   present them as DNA, plasma, or a physical measurement.
 - Unlocks and the adaptive model are per-user JSON in the config user dir
   (mode 0600), capped at `MAX_SHAPES`. The model is a running summary of
@@ -301,6 +307,18 @@ VOIDAI has five runtime surfaces:
   `scripts/eval_modes.py` CAPABILITIES, the Worker `modeInstructions` and
   `modeCircuits`, and the mode counts in README, docs, and `index.html`. The
   audit test fails when any of them drift.
+
+## Forecast domains
+
+- `predict.DOMAINS` names, per field, what is calculable and what is refused:
+  math, chemistry, biology, dna, history, engineering. Every domain must carry a
+  non-empty `not_calculable`; a domain that claims to calculate everything is a
+  bug.
+- `history` refuses "an image of a past scene recovered from residual energy".
+  That is the chronovisor claim, and the refusal lives in the domain data, not
+  in prose. See `docs/CHRONOVISOR.md` for the evidence and the design comparison.
+- `virtualize.BLOCKED` carries the matching `past_viewing` class, so a question
+  about viewing the past is refused before any figure is produced.
 
 ## Virtualization engine
 

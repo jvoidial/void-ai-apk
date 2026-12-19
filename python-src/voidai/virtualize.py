@@ -74,6 +74,11 @@ BLOCKED = (
                      "predict my", "is it going to"),
      "No forecast of specific future events. The oscillator phases can be projected "
      "forward, but a projected tick is not a prediction about your life."),
+    ("past_viewing", ("chronovisor", "view the past", "see the past", "look into the past",
+                      "show me what happened in", "what happened in 19", "what happened in 20",
+                      "recover the past", "replay history"),
+     "No device recovers a past scene from residual energy. This surface can reconstruct a "
+     "symbolic state from stored numbers; it cannot observe an event that has already happened."),
     ("consciousness", ("are you conscious", "do you feel", "are you sentient",
                        "do you have feelings"),
      "The symbolic layers are control, diagnostic, and visualization constructs. They "
@@ -235,7 +240,11 @@ def _target(text):
     lower = str(text or "").lower()
     target = {
         "mode": next((mode for mode in phb.MODES if mode in lower), None),
-        "family": next((family for family in geometric.FAMILIES if family in lower), None),
+        "family": max(
+            (family for family in geometric.FAMILIES if family in lower),
+            key=len,
+            default=None,
+        ),
         "symmetry": None,
         "golden": "golden" in lower or "phi" in lower,
         "open": "open" in lower or "unlock" in lower,

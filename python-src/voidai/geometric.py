@@ -1,19 +1,25 @@
 """Geometric mode: build, search, adapt, and unlock symbolic geometry.
 
-The mode turns the engine state into shapes. Five families are supported:
+The mode turns the engine state into shapes. Ten families are supported:
 
-  polygon  - a regular n-gon with a golden-ratio radius
-  rosette  - overlapping petals, one per symmetry axis
-  spiral   - a logarithmic spiral whose pitch follows the ratio
-  lattice  - a jittered grid, one node per harmonic
-  cymatic  - a polar interference field, the Chladni-style figure the mode is
-             named after
+  polygon   - a regular n-gon with a golden-ratio radius
+  rosette   - overlapping petals, one per symmetry axis
+  spiral    - a logarithmic spiral whose pitch follows the ratio
+  lattice   - a jittered grid, one node per harmonic
+  cymatic   - a polar interference field, the Chladni-style figure the mode is
+              named after
+  hyper     - a tesseract projected through w, with the tick as the fourth axis
+  helix     - a double strand and its rungs
+  vortex    - a field of twisting arms
+  poly      - one of the five Platonic solids, rotated by the tick
+  labyrinth - a generated maze and the shortest path through it
 
 Every figure is deterministic in ``(family, seed, state)``: the same inputs
 always produce the same vertices, so a report can be reproduced and a test can
 pin it. The state gate decides whether a figure unlocks: a cymatic figure needs
 enough energy, a rosette needs a thin veil, a spiral needs a non-negative
-resonance signal, and a lattice needs stability at or above 1.0.
+resonance signal, a lattice needs stability at or above 1.0, and a labyrinth
+needs coherence at or above 0.5.
 
 "Unlock" means the figure is recorded in the per-user unlock file and its key
 becomes addressable. It does not mean a hidden capability, a new physical
@@ -31,12 +37,14 @@ import json
 import math
 import random
 import time
+from collections import deque
 
 from . import config, engine
 
 PHI = engine.PHI
 FAMILIES = (
     "polygon", "rosette", "spiral", "lattice", "cymatic", "hyper", "helix", "vortex",
+    "poly", "labyrinth",
 )
 FAMILY_ALIASES = {
     "tesseract": "hyper", "hypercube": "hyper", "4d": "hyper", "fourth dimension": "hyper",
@@ -46,11 +54,32 @@ FAMILY_ALIASES = {
     "chladni": "cymatic", "cymatics": "cymatic", "standing wave": "cymatic",
     "golden spiral": "spiral", "fibonacci": "spiral",
     "grid": "lattice", "mesh": "lattice",
+    "polyhedron": "poly", "platonic": "poly", "solid": "poly",
+    "maze": "labyrinth", "labyrinth": "labyrinth",
 }
 
 BASE_SYMMETRY = {
     "polygon": 5, "rosette": 6, "spiral": 3, "lattice": 4, "cymatic": 6,
-    "hyper": 4, "helix": 2, "vortex": 5,
+    "hyper": 4, "helix": 2, "vortex": 5, "poly": 6, "labyrinth": 4,
+}
+
+PHI_CONST = (1.0 + 5.0 ** 0.5) / 2.0
+
+SOLIDS = {
+    0: ("tetrahedron", ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))),
+    1: ("cube", tuple((x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1))),
+    2: ("octahedron", ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))),
+    3: ("icosahedron", tuple(
+        vertex
+        for x, y in ((0, 1), (0, -1), (1, 0), (-1, 0))
+        for vertex in ((x, y * PHI_CONST, 0), (0, x, y * PHI_CONST), (y * PHI_CONST, 0, x))
+    )),
+    4: ("dodecahedron", tuple(
+        [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+        + [(0, y / PHI_CONST, z * PHI_CONST) for y in (-1, 1) for z in (-1, 1)]
+        + [(y / PHI_CONST, z * PHI_CONST, 0) for y in (-1, 1) for z in (-1, 1)]
+        + [(y * PHI_CONST, 0, z / PHI_CONST) for y in (-1, 1) for z in (-1, 1)]
+    )),
 }
 SCHUMANN = (7.83, 14.3, 20.8, 27.3, 33.8)
 MAX_SHAPES = 64
@@ -115,6 +144,8 @@ def gates():
         "hyper": lambda state: state["resonance"]["signal"] >= 0.0,
         "helix": lambda state: state["stability"] >= 1.0,
         "vortex": lambda state: state["energy"]["magnitude"] >= engine.ENERGY_THRESHOLD,
+        "poly": lambda state: state["stability"] >= 1.0,
+        "labyrinth": lambda state: state["coherence"] >= 0.5,
     }
 
 
@@ -261,6 +292,59 @@ def spec(family, seed=0, state=None, model=None):
                 radius = progress ** 0.8
                 twist = base + turn + 0.6 * signal * math.sin(2.0 * turn)
                 points.append((radius * math.cos(twist), radius * math.sin(twist)))
+    elif family == "poly":
+        # A Platonic solid rotated by the tick and projected orthographically.
+        solid = symmetry % 5
+        _, vertices = SOLIDS[solid]
+        angle = 0.22 * float(state.get("tick") or 0) + 0.5 * signal
+        cos_a, sin_a = math.cos(angle), math.sin(angle)
+        cos_b, sin_b = math.cos(0.7 * angle), math.sin(0.7 * angle)
+        projected = []
+        for x, y, z in vertices:
+            xr = x * cos_a - z * sin_a
+            zr = x * sin_a + z * cos_a
+            yr = y * cos_b - zr * sin_b
+            projected.append((xr, yr))
+        reach = max(max(abs(x), abs(y)) for x, y in projected) or 1.0
+        points.extend((x / reach, y / reach) for x, y in projected)
+    elif family == "labyrinth":
+        # A generated maze and the shortest path through it. Deterministic per seed.
+        side = max(4, min(9, 4 + symmetry // 3))
+        walls = {}
+        visited = {(0, 0)}
+        stack = [(0, 0)]
+        while stack:
+            cx, cy = stack[-1]
+            options = [
+                (cx + dx, cy + dy)
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if 0 <= cx + dx < side and 0 <= cy + dy < side
+                and (cx + dx, cy + dy) not in visited
+            ]
+            if not options:
+                stack.pop()
+                continue
+            step = options[rng.randrange(len(options))]
+            walls.setdefault((cx, cy), set()).add(step)
+            walls.setdefault(step, set()).add((cx, cy))
+            visited.add(step)
+            stack.append(step)
+        previous = {(0, 0): None}
+        queue = deque([(0, 0)])
+        goal = (side - 1, side - 1)
+        while queue and goal not in previous:
+            node = queue.popleft()
+            for neighbour in sorted(walls.get(node, ())):
+                if neighbour not in previous:
+                    previous[neighbour] = node
+                    queue.append(neighbour)
+        path = []
+        node = goal if goal in previous else (0, 0)
+        while node is not None:
+            path.append(node)
+            node = previous.get(node)
+        for x, y in reversed(path[:MAX_POINTS]):
+            points.append((round(2.0 * x / (side - 1) - 1.0, 4), round(2.0 * y / (side - 1) - 1.0, 4)))
     else:  # cymatic
         lobes = max(2, symmetry // 2)
         for index in range(MAX_POINTS):
@@ -300,8 +384,19 @@ def metrics(figure, state=None):
     state = state if isinstance(state, dict) else engine.snapshot()
     points = figure["points"]
     radius = max((math.hypot(x, y) for x, y in points), default=1.0) or 1.0
+    length = sum(
+        math.dist(points[index], points[(index + 1) % len(points)])
+        for index in range(len(points))
+    ) if len(points) > 1 else 0.0
+    area = 0.0
+    for index in range(len(points)):
+        x1, y1 = points[index]
+        x2, y2 = points[(index + 1) % len(points)]
+        area += x1 * y2 - x2 * y1
     return {
         "points": len(points),
+        "path_length": round(length, 4),
+        "shoelace_area": round(abs(area) / 2.0, 4),
         "symmetry": figure["symmetry"],
         "ratio": figure["ratio"],
         "golden_deviation": round(abs(figure["ratio"] - PHI), 4),
@@ -445,9 +540,9 @@ def _target(text):
     """Parse a search target into weighted descriptors."""
     lower = str(text or "").lower()
     target = {"family": None, "symmetry": None, "golden": False, "harmonic": None}
-    for family in FAMILIES:
-        if family in lower:
-            target["family"] = family
+    matches = [family for family in FAMILIES if family in lower]
+    if matches:
+        target["family"] = max(matches, key=len)
     if target["family"] is None:
         for alias, family in FAMILY_ALIASES.items():
             if alias in lower:
@@ -878,8 +973,8 @@ def command(arg="", user=None):
             "GEOMETRIC MODE",
             "- families: " + ", ".join(FAMILIES),
             "- gates: polygon always; cymatic and vortex need energy >= %.2f; rosette needs a "
-            "THIN veil; spiral and hyper need resonance >= 0; lattice and helix need "
-            "stability >= 1.0." % engine.ENERGY_THRESHOLD,
+            "THIN veil; spiral and hyper need resonance >= 0; lattice, helix, and poly need "
+            "stability >= 1.0; labyrinth needs coherence >= 0.5." % engine.ENERGY_THRESHOLD,
             "- state-gated unlocking: a figure is recorded only when its gate passes in the "
             "current engine state.",
             "- time-indexed geometry: every tick has a state, and every state has a figure. "
@@ -891,6 +986,9 @@ def command(arg="", user=None):
             "- replay KEY rebuilds a recorded figure at its tick and biases.",
             "- animate FAMILY [start] [end] emits one animated SVG over the tick range: "
             "declarative SMIL, no script, no external references.",
+            "- poly projects one of the five Platonic solids, rotated by the tick; labyrinth "
+            "generates a maze and draws its shortest path. metrics reports path_length and "
+            "shoelace_area of the point sequence: descriptors, not measured areas.",
             "- hyper projects a tesseract through w with the tick as the fourth coordinate; "
             "helix is a double strand and its rungs; vortex is a twisting arm field. They are "
             "symbolic, not plasma physics and not DNA.",

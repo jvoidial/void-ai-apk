@@ -1919,14 +1919,43 @@ def cmd_predict(argv):
     parser.add_argument("--falsifier", action="append", default=None, help="falsifier; repeatable")
     parser.add_argument("--status", default=None)
     parser.add_argument("--notes", default="")
+    parser.add_argument("--domain", default=None, help="math, chemistry, biology, dna, history, engineering")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     action = (args.action or "list").strip().lower()
     values = args.args
     try:
+        if action in ("domains", "domain"):
+            if action == "domain" and values:
+                data = predict.domain(values[0])
+                if args.json:
+                    print(json.dumps(data, indent=2, sort_keys=True))
+                else:
+                    print("%s (%s)" % (data["label"], data["name"]))
+                    print("calculable:")
+                    for item in data["calculable"]:
+                        print("  - %s: %s" % (item["name"], item["how"]))
+                    print("not calculable:")
+                    for item in data["not_calculable"]:
+                        print("  - " + item)
+                    print("method: " + data["method"])
+                    print(data["disclosure"])
+                return 0
+            data = predict.domains()
+            if args.json:
+                print(json.dumps(data, indent=2, sort_keys=True))
+            else:
+                print("FORECAST DOMAINS (what each can and cannot calculate)")
+                for item in data:
+                    print("- %-12s %s" % (item["name"], item["label"]))
+                    for name in item["calculable"]:
+                        print("    calculates: " + name)
+                    for name in item["not_calculable"]:
+                        print("    refuses:    " + name)
+            return 0
         if action == "template":
             question = " ".join(values).strip() or "A question to forecast"
-            result = predict.template(question)
+            result = predict.template(question, args.domain)
             if args.json:
                 print(json.dumps(result, indent=2, sort_keys=True))
             else:
@@ -1971,6 +2000,7 @@ def cmd_predict(argv):
                 indicators=args.indicator,
                 falsifiers=args.falsifier,
                 user=args.user,
+                domain_name=args.domain,
             )
             forecast = result["forecast"]
             if args.json:

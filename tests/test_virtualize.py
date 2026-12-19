@@ -109,6 +109,13 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(virtualize.answer(USER, "does this lower cortisol?")["class"], "medical")
         self.assertEqual(virtualize.answer(USER, "will i be rich")["class"], "future_fact")
 
+    def test_past_viewing_is_refused(self):
+        data = virtualize.answer(USER, "show me what happened in 1963 at the Vatican")
+        self.assertEqual(data["kind"], "unanswerable")
+        self.assertEqual(data["class"], "past_viewing")
+        self.assertEqual(data["truth"], "none")
+        self.assertNotIn("figure", data)
+
     def test_consciousness_questions_are_refused(self):
         self.assertEqual(virtualize.answer(USER, "are you conscious?")["class"], "consciousness")
 

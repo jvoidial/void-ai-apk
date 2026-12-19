@@ -33,6 +33,17 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Adds `voidai geometric animate FAMILY [start] [end]`, which emits one animated
   SVG for a tick range using declarative SMIL: no script, no external
   references, first frame visible without animation, capped at 24 frames.
+- Adds `voidai predict domains` and `voidai predict domain NAME`, plus
+  `--domain` on `template` and `new`. Each domain states what it can calculate
+  and what it refuses; a stored forecast now keeps its domain and limits.
+- Adds two families: `poly` (a Platonic solid rotated by the tick) and
+  `labyrinth` (a generated maze and its shortest path). Metrics gain
+  `path_length` and `shoelace_area`, labelled as descriptors of the point
+  sequence rather than measured areas.
+- Adds `docs/CHRONOVISOR.md`: what is documented, claimed, and unverifiable in
+  the Ernetti story, why the mechanism fails as physics, and how this system's
+  state-to-view pipeline differs. Adds a `past_viewing` refusal so "show me what
+  happened in 1963" is declined by name instead of mapped to a figure.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

@@ -243,6 +243,40 @@ class ModeWiringTests(unittest.TestCase):
         self.assertIn("metrics", payload["packet"])
 
 
+class PolyAndLabyrinthTests(unittest.TestCase):
+    def test_poly_is_deterministic_and_rotates_with_the_tick(self):
+        model = {"symmetry_bias": 0, "ratio_bias": 0.0}
+        first = geometric.spec("poly", 0, engine.snapshot(tick=2), model)
+        again = geometric.spec("poly", 0, engine.snapshot(tick=2), model)
+        later = geometric.spec("poly", 0, engine.snapshot(tick=3), model)
+        self.assertEqual(first["points"], again["points"])
+        self.assertNotEqual(first["points"], later["points"])
+        self.assertIn(len(first["points"]), (4, 6, 8, 12, 20))
+
+    def test_labyrinth_is_deterministic_per_seed(self):
+        model = {"symmetry_bias": 0, "ratio_bias": 0.0}
+        first = geometric.spec("labyrinth", 4, engine.snapshot(tick=1), model)
+        again = geometric.spec("labyrinth", 4, engine.snapshot(tick=1), model)
+        other = geometric.spec("labyrinth", 5, engine.snapshot(tick=1), model)
+        self.assertEqual(first["points"], again["points"])
+        self.assertNotEqual(first["points"], other["points"])
+
+    def test_labyrinth_path_runs_corner_to_corner(self):
+        figure = geometric.spec("labyrinth", 2, engine.snapshot(tick=1), {})
+        self.assertEqual(figure["points"][0], (-1.0, -1.0))
+        self.assertEqual(figure["points"][-1], (1.0, 1.0))
+        for x, y in figure["points"]:
+            self.assertLessEqual(abs(x), 1.0)
+            self.assertLessEqual(abs(y), 1.0)
+
+    def test_metrics_measure_a_unit_square(self):
+        square = {"family": "polygon", "symmetry": 4, "ratio": 1.0, "closure": 0.0,
+                  "points": [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]}
+        measured = geometric.metrics(square, engine.snapshot(tick=0))
+        self.assertAlmostEqual(measured["shoelace_area"], 1.0, places=6)
+        self.assertAlmostEqual(measured["path_length"], 4.0, places=6)
+
+
 class TimeIndexedTests(unittest.TestCase):
     """Every tick has a state and every state has a figure."""
 

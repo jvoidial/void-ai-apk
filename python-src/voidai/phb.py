@@ -57,9 +57,11 @@ MODES = {
     "mini": "Compress to the smallest correct answer. Prefer one sentence or a compact list.",
     "github": "Work from repository context. Name files and paths; keep patches minimal and reviewable.",
     "predict": (
-        "Produce a falsifiable technology forecast. State the horizon and base rate, "
-        "separate known signals from inference and speculation, give base/accelerated/slow "
-        "scenarios, leading indicators, falsifiers, and confidence. Do not invent dates or citations."
+        "Produce a falsifiable forecast. State the domain (math, chemistry, biology, dna, "
+        "history, engineering), the horizon, and the base rate; separate known signals from "
+        "inference and speculation; give base/accelerated/slow scenarios, leading indicators, "
+        "falsifiers, and confidence. Name what the domain cannot calculate. Do not invent "
+        "dates or citations, and never claim past-viewing or residual-energy recovery."
     ),
     "protein": (
         "Help with benign, non-pathogenic protein engineering. Separate computational "
@@ -71,11 +73,11 @@ MODES = {
         "then give runnable, self-contained bounded code."
     ),
     "geometric": (
-        "Build, show, find, and adapt symbolic geometry. Simulate one of the eight families "
-        "(polygon, rosette, spiral, lattice, cymatic, hyper, helix, vortex); keep the figure "
-        "deterministic for a given seed and state; record a shape as unlocked only when its "
-        "state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, "
-        "or consciousness."
+        "Build, show, find, and adapt symbolic geometry. Simulate one of the ten families "
+        "(polygon, rosette, spiral, lattice, cymatic, hyper, helix, vortex, poly, labyrinth); "
+        "keep the figure deterministic for a given seed and state; record a shape as unlocked "
+        "only when its state gate passes. Return an SVG, an animated SVG, or a terminal view. "
+        "Never claim physics, medicine, or consciousness."
     ),
 }
 
