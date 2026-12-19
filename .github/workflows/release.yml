@@ -603,6 +603,30 @@ jobs:
             gh release create "$RELEASE_TAG" --title "VOIDAI ${version}" --notes-file "$notes" --verify-tag
           fi
           gh release upload "$RELEASE_TAG" release-assets/* --clobber
+      - name: Update the Space release index
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          python -m pip install --quiet huggingface_hub
+          python scripts/sync_release_index.py --tag "$RELEASE_TAG"
+          python scripts/sync_hf_space.py \
+            --repo-id VOIDASI/voidasi-bot \
+            --folder hf-spaces/voidasi-bot \
+            --message "Update release index to $RELEASE_TAG"
+          if git diff --quiet -- hf-spaces/voidasi-bot; then
+            echo "index already current"
+            exit 0
+          fi
+          git config user.name "voidai-release"
+          git config user.email "release@voidai.local"
+          git add hf-spaces/voidasi-bot
+          git commit -m "Sync the Space release index to $RELEASE_TAG [skip ci]"
+          git push origin HEAD:main || \
+            echo "::warning::index committed locally but not pushed; main has moved"
+
       - name: Dispatch release verification
         env:
           GH_TOKEN: ${{ github.token }}
