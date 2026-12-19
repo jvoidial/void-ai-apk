@@ -583,3 +583,200 @@ def text_plan() -> str:
     lines.append("")
     lines.append(data["boundary"])
     return "\n".join(lines)
+
+
+def _facet_catalog() -> dict:
+    catalog = {}
+    for item in FACETS:
+        catalog[item["id"]] = {
+            "id": item["id"],
+            "name": item.get("name", item["id"]),
+            "description": item.get("description", ""),
+            "data": item.get("data", ()),
+            "eval": item.get("eval", ()),
+            "gate": item.get("gate", ""),
+        }
+    for item in CURRICULUM_FACETS:
+        catalog[item["id"]] = {
+            "id": item["id"],
+            "name": item.get("name", item["id"]),
+            "description": item.get("description", ""),
+            "data": (),
+            "eval": (item.get("eval", ""),),
+            "gate": item.get("gate", ""),
+        }
+    return catalog
+
+
+def _geometry_catalog() -> dict:
+    from . import geometry as geometry_module
+
+    catalog = {}
+    for scan in geometry_module.scan_geometries():
+        name = scan.get("scan", "")
+        for item in scan.get("geometry", ()):
+            entry = catalog.setdefault(
+                item["id"],
+                {"id": item["id"], "title": item.get("title", item["id"]),
+                 "dimensions": item.get("dimensions", 0), "scans": []},
+            )
+            if name not in entry["scans"]:
+                entry["scans"].append(name)
+    return catalog
+
+
+def _persona_system(records) -> str:
+    counts = {}
+    for record in records:
+        for message in record.get("messages") or ():
+            if message.get("role") == "system" and message.get("content"):
+                counts[message["content"]] = counts.get(message["content"], 0) + 1
+    if not counts:
+        return ""
+    return max(counts, key=counts.get)
+
+
+def coverage(records) -> dict:
+    from . import phb
+
+    facet_counts, mode_counts, geometry_counts = {}, {}, {}
+    persona_rows = 0
+    for record in records:
+        facet = record.get("facet")
+        if facet:
+            facet_counts[facet] = facet_counts.get(facet, 0) + 1
+        provenance = record.get("provenance") or {}
+        mode = provenance.get("mode")
+        if mode:
+            mode_counts[mode] = mode_counts.get(mode, 0) + 1
+        geometry_id = provenance.get("geometry")
+        if geometry_id:
+            geometry_counts[geometry_id] = geometry_counts.get(geometry_id, 0) + 1
+        if provenance.get("persona") == phb.PERSONA:
+            persona_rows += 1
+
+    def block(present, universe, counts):
+        present = set(present)
+        missing = sorted(set(universe) - present)
+        return {
+            "covered": len(present & set(universe)),
+            "total": len(set(universe)),
+            "coverage_pct": round(100.0 * len(present & set(universe)) / max(1, len(set(universe))), 1),
+            "missing": missing,
+            "counts": counts,
+        }
+
+    total = len(records)
+    return {
+        "total": total,
+        "facets": block(facet_counts, FACET_IDS, facet_counts),
+        "modes": block(mode_counts, phb.MODES, mode_counts),
+        "geometry": block(geometry_counts, _geometry_catalog(), geometry_counts),
+        "persona": {
+            "rows": persona_rows,
+            "coverage_pct": round(100.0 * persona_rows / max(1, total), 1),
+            "persona": phb.PERSONA,
+        },
+    }
+
+
+def expand(records) -> list:
+    """Return generated rows for every facet, mode, and geometry the data misses."""
+    from . import phb
+
+    report = coverage(records)
+    catalog = _facet_catalog()
+    geometries = _geometry_catalog()
+    persona = _persona_system(records) or (
+        "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice "
+        "and continuity persona of VOIDAI, also called Alice. You are not a sentient system "
+        "and you do not claim to be one."
+    )
+    provenance = {"source": "owned_catalog_curriculum", "license": "owned", "consent": True,
+                  "closed_model_outputs": False, "persona": phb.PERSONA,
+                  "generator": "voidai.facets.expand"}
+    rows = []
+
+    for facet_id in report["facets"]["missing"]:
+        item = catalog[facet_id]
+        data = ", ".join(item["data"]) if item["data"] else "reviewed curriculum rows"
+        evaluation = ", ".join(str(part) for part in item["eval"] if part) or "held-out prompts"
+        rows.append({
+            "facet": facet_id,
+            "messages": [
+                {"role": "system", "content": persona},
+                {"role": "user", "content": "What does the %s facet cover, and what is its gate?" % item["name"]},
+                {"role": "assistant", "content": "%s\n\nTraining data: %s.\nEvaluation: %s.\nGate: %s"
+                 % (item["description"], data, evaluation, item["gate"])},
+            ],
+            "provenance": dict(provenance, mode="fast", catalog="facets"),
+        })
+
+    for mode in report["modes"]["missing"]:
+        rule = phb.MODES[mode]
+        rows.append({
+            "facet": "core_chat",
+            "messages": [
+                {"role": "system", "content": persona + "\n\nMode: " + mode + ". " + rule},
+                {"role": "user", "content": "How do you answer in %s mode?" % mode},
+                {"role": "assistant", "content": "%s\n\nI am VOIDAI Astra, built by Jacob. I do not claim to be a "
+                                                "frontier model or a sentient system." % rule},
+            ],
+            "provenance": dict(provenance, mode=mode, catalog="phb_modes"),
+        })
+
+    for geometry_id in report["geometry"]["missing"]:
+        item = geometries[geometry_id]
+        rows.append({
+            "facet": "geometry",
+            "messages": [
+                {"role": "system", "content": persona},
+                {"role": "user", "content": "Describe the %s geometry in the %s scan."
+                 % (item["title"], ", ".join(item["scans"]))},
+                {"role": "assistant", "content": "%s is a %d-dimensional geometry in the %s scan of the geometry "
+                 "atlas. The atlas is a control and visualization construct: it is not a physical measurement, "
+                 "a sentience claim, or a substitute for a lab result."
+                 % (item["title"], item["dimensions"], ", ".join(item["scans"]))},
+            ],
+            "provenance": dict(provenance, mode="deep", catalog="geometry",
+                               geometry=geometry_id, scans=item["scans"]),
+        })
+    return rows
+
+
+def text_coverage(data) -> str:
+    lines = ["FACET COVERAGE (%d rows)" % data["total"]]
+    for name in ("facets", "modes", "geometry"):
+        block = data[name]
+        lines.append("- %-8s %d/%d (%.1f%%)%s" % (
+            name, block["covered"], block["total"], block["coverage_pct"],
+            "" if not block["missing"] else "; missing: " + ", ".join(block["missing"])))
+    persona = data["persona"]
+    lines.append("- persona  %s on %d rows (%.1f%%)" % (
+        persona["persona"], persona["rows"], persona["coverage_pct"]))
+    return "\n".join(lines)
+
+
+def load_dataset(path) -> list:
+    """Load a JSONL or JSON dataset as a list of records."""
+    return [record for _, record in _load_records(Path(path))]
+
+
+def relabel_persona(records) -> int:
+    """Stamp the PHB persona label on rows whose system prompt already carries it."""
+    from . import phb
+
+    stamped = 0
+    for record in records:
+        system = " ".join(
+            str(message.get("content", ""))
+            for message in record.get("messages") or ()
+            if message.get("role") == "system"
+        )
+        if "VOIDAI" not in system:
+            continue
+        provenance = record.setdefault("provenance", {})
+        if isinstance(provenance, dict) and provenance.get("persona") != phb.PERSONA:
+            provenance["persona"] = phb.PERSONA
+            stamped += 1
+    return stamped

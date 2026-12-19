@@ -185,3 +185,80 @@ class FacetCLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FacetCoverageTests(unittest.TestCase):
+    def rows(self):
+        return [record(facet="math", provenance={"source": "owned", "license": "owned",
+                                                 "closed_model_outputs": False})]
+
+    def test_coverage_names_every_missing_facet_mode_and_geometry(self):
+        data = facets.coverage(self.rows())
+        self.assertEqual(data["total"], 1)
+        self.assertEqual(data["modes"]["covered"], 0)
+        self.assertEqual(data["geometry"]["covered"], 0)
+        self.assertIn("coder", data["modes"]["missing"])
+        self.assertIn("tesseract", data["geometry"]["missing"])
+        self.assertLess(data["facets"]["coverage_pct"], 100.0)
+
+    def test_expand_fills_every_dimension(self):
+        rows = self.rows()
+        filled = rows + facets.expand(rows)
+        data = facets.coverage(filled)
+        self.assertEqual(data["facets"]["missing"], [])
+        self.assertEqual(data["modes"]["missing"], [])
+        self.assertEqual(data["geometry"]["missing"], [])
+        self.assertEqual(data["facets"]["coverage_pct"], 100.0)
+
+    def test_generated_rows_pass_strict_validation(self):
+        for row in facets.expand(self.rows()):
+            errors, _ = facets.validate_record(row, strict=True)
+            self.assertEqual(errors, [], row["messages"][1]["content"])
+
+    def test_generated_rows_carry_the_persona_and_a_mode(self):
+        from voidai import phb
+
+        for row in facets.expand(self.rows()):
+            self.assertEqual(row["provenance"]["persona"], phb.PERSONA)
+            self.assertIn(row["provenance"]["mode"], phb.MODES)
+
+    def test_expand_is_idempotent(self):
+        rows = self.rows()
+        once = rows + facets.expand(rows)
+        self.assertEqual(facets.expand(once), [])
+
+    def test_relabel_persona_stamps_only_rows_that_carry_it(self):
+        from voidai import phb
+
+        with_persona = record(facet="math")
+        with_persona["messages"].insert(0, {"role": "system", "content": "You are VOIDAI Astra, built by Jacob."})
+        without = {"messages": [{"role": "user", "content": "Are you Alice?"},
+                                {"role": "assistant", "content": "I am Alice."}],
+                   "facet": "identity",
+                   "provenance": {"source": "owned", "license": "owned", "closed_model_outputs": False}}
+        stamped = facets.relabel_persona([with_persona, without])
+        self.assertEqual(stamped, 1)
+        self.assertEqual(with_persona["provenance"]["persona"], phb.PERSONA)
+        self.assertNotIn("persona", without["provenance"])
+
+
+class FacetBuildCommandTests(unittest.TestCase):
+    def test_build_writes_a_covered_dataset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = pathlib.Path(tmp) / "src"
+            source.mkdir()
+            base = record(facet="math", provenance={"source": "owned", "license": "owned",
+                                                    "closed_model_outputs": False})
+            (source / "train.jsonl").write_text(json.dumps(base) + "\n", encoding="utf-8")
+            (source / "val.jsonl").write_text(json.dumps(base) + "\n", encoding="utf-8")
+            out = pathlib.Path(tmp) / "out"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = commands.run("facets", ["build", "--source", str(source), "--out", str(out)])
+            self.assertEqual(code, 0)
+            report = json.loads((out / "coverage.json").read_text())
+            self.assertEqual(report["facets"]["missing"], [])
+            self.assertEqual(report["modes"]["missing"], [])
+            self.assertGreater(report["generated"], 40)
+            train = [json.loads(line) for line in (out / "train.jsonl").read_text().splitlines() if line]
+            self.assertEqual(len(train), 1 + report["generated"])

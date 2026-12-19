@@ -245,9 +245,47 @@ def cmd_facets(argv):
     check.add_argument("--json", action="store_true")
     plan_parser = sub.add_parser("plan", help="show the open-weight training plan")
     plan_parser.add_argument("--json", action="store_true")
+    coverage_parser = sub.add_parser("coverage", help="report facet, mode, geometry, and persona coverage")
+    coverage_parser.add_argument("paths", nargs="+")
+    coverage_parser.add_argument("--json", action="store_true")
+    build_parser = sub.add_parser("build", help="add generated rows for every uncovered facet, mode, and geometry")
+    build_parser.add_argument("--source", default="training/data/v2")
+    build_parser.add_argument("--out", default="training/data/v3")
+    build_parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     action = args.action or "list"
+    if action == "coverage":
+        records = []
+        for path in args.paths:
+            records.extend(facets.load_dataset(path))
+        data = facets.coverage(records)
+        _emit(args, data, facets.text_coverage(data))
+        return 0 if not (data["facets"]["missing"] or data["modes"]["missing"]
+                         or data["geometry"]["missing"]) else 1
+    if action == "build":
+        source, out = Path(args.source), Path(args.out)
+        train = facets.load_dataset(source / "train.jsonl")
+        val = facets.load_dataset(source / "val.jsonl")
+        generated = facets.expand(train)
+        stamped = facets.relabel_persona(train + val)
+        rows = train + generated
+        errors = [problem for row in rows for problem in facets.validate_record(row, strict=True)[0]]
+        if errors:
+            print("refusing to write: %d invalid rows, first: %s" % (len(errors), errors[0]), file=sys.stderr)
+            return 1
+        out.mkdir(parents=True, exist_ok=True)
+        for name, items in (("train", rows), ("val", val)):
+            with (out / (name + ".jsonl")).open("w", encoding="utf-8") as handle:
+                for row in items:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        report = facets.coverage(rows)
+        report["generated"] = len(generated)
+        report["persona_relabelled"] = stamped
+        report["source"] = str(source)
+        (out / "coverage.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        _emit(args, report, facets.text_coverage(report))
+        return 0
     if action == "check":
         report = facets.validate_dataset(args.path, strict=args.strict)
         _emit(args, report, facets.text(report))

@@ -15,10 +15,29 @@ voidai facets plan
 voidai facets check training/data/train.jsonl
 voidai facets check training/data/train.jsonl --strict
 voidai facets check training/data/train.jsonl --json
+voidai facets coverage training/data/v3/train.jsonl
+voidai facets build --source training/data/v2 --out training/data/v3
 ```
 
 `--strict` requires a facet label, a provenance block, and an explicit
 `closed_model_outputs: false` attestation on every record.
+
+`coverage` reports four dimensions against the catalogs in the code: the 29
+facets, the 11 PHB modes, the 19 atlas geometries, and how many rows carry the
+`phb-human-agent-v2` persona. It exits non-zero when a facet, mode, or geometry
+has no rows. `build` writes the missing rows from those same catalogs, so a
+dataset cannot silently train on half a facet map:
+
+```
+FACET COVERAGE (318 rows)
+- facets   29/29 (100.0%)
+- modes    11/11 (100.0%)
+- geometry 19/19 (100.0%)
+- persona  phb-human-agent-v2 on 283 rows (89.0%)
+```
+
+The 35 rows without the persona are identity drills that deliberately ship
+without a system prompt, so the model still answers "who are you" cold.
 
 ## Facets
 
