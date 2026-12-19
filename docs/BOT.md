@@ -14,13 +14,13 @@ the original VOIDAI app and start with BOT mode already enabled:
 - **Desktop** — `VOIDAI-BOT-Desktop-*` Windows, Linux, and macOS archives
 
 The standalone packages use the same Worker, Supabase anon key, gate header,
-11 PHB modes, and provider routing. They do not add a new system prompt.
+12 PHB modes, and provider routing. They do not add a new system prompt.
 
 ## Mobile and desktop surfaces
 
 VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 
-- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 11 modes, research, image maker, photo vision, voice, Builder/Sim, Protein Studio, and the paper Trading Desk. The standalone BOT shell is branded **VOIDASI LOGIC** with a logic-first header, welcome hero, suggestion cards, and attach/mic controls in the composer; it keeps the same VOIDAI BOT features and Worker path. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
+- **Android APK and iOS IPA** — the shared web UI has a `VOIDAI BOT` toggle in the Astra toolbar. It switches the hero/status to BOT and surfaces the same 12 modes, research, image maker, photo vision, voice, Builder/Sim, Protein Studio, and the paper Trading Desk. The standalone BOT shell is branded **VOIDASI LOGIC** with a logic-first header, welcome hero, suggestion cards, and attach/mic controls in the composer; it keeps the same VOIDAI BOT features and Worker path. `/research TOPIC` is a mobile shortcut for a research-mode turn with sources. The conversation sidebar has search, per-chat share/export, and the last reply has a RETRY action. `/features` prints the synchronized feature list.
 - **Desktop** — the `VOIDAI BOT` button enables the bot session. While BOT is on, the composer accepts:
 
 | Command | What it does |
@@ -182,7 +182,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 
 | Command | What it does |
 |---|---|
-| `/mode [name]` | Show or set one of the 11 PHB modes |
+| `/mode [name]` | Show or set one of the 12 PHB modes |
 | `/models` | Show chat modes, image models, and Worker routing |
 | `/model [name]` | Show or set the chat model |
 | `/system [text\|clear]` | Set custom instructions for the session |

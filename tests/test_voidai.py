@@ -2106,7 +2106,7 @@ class FeatureSurfaceTests(unittest.TestCase):
         from voidai import features
         names = {name for name, _detail in features.FEATURES}
         for expected in (
-            "Chat and 11 PHB modes",
+            "Chat and 12 PHB modes",
             "Live research",
             "Image generation",
             "Image understanding",

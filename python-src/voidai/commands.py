@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, engine, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -121,6 +121,7 @@ Mind Lab:
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   providers status [--json]                                     which external services this machine can reach
   engine [status|step|explain] [--json]                     one state for layers, resonance, and the Vitruvian geometry
+  geometric [status|show F|svg F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2477,6 +2478,34 @@ def cmd_engine(argv):
     return 0
 
 
+def cmd_geometric(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai geometric",
+        description="Geometric mode: build, search, adapt, and unlock symbolic geometry.",
+    )
+    parser.add_argument("action", nargs="?", default="status",
+                        help="status, show FAMILY, svg FAMILY, find TARGET, adapt FAMILY, unlocks, explain, reset")
+    parser.add_argument("text", nargs="*", help="family, target, or seed")
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    arg = " ".join([args.action] + args.text).strip()
+    if args.json:
+        action = (args.action or "status").lower()
+        if action == "find":
+            found = geometric.find(" ".join(args.text).strip(), user=user)
+            print(json.dumps({"user": user, "found": found}, indent=2, sort_keys=True))
+            return 0
+        family = args.text[0] if args.text and args.text[0] in geometric.FAMILIES else "polygon"
+        print(json.dumps({"user": user, "packet": geometric.snapshot(user, family=family)},
+                         indent=2, sort_keys=True))
+        return 0
+    print(geometric.command(arg, user=user))
+    return 0
+
+
 def cmd_geometry(argv):
     parser = argparse.ArgumentParser(
         prog="voidai geometry",
@@ -3797,6 +3826,7 @@ COMMANDS = {
     "node": cmd_node,
     "providers": cmd_providers,
     "engine": cmd_engine,
+    "geometric": cmd_geometric,
     "geometry": cmd_geometry,
     "build": cmd_build,
     "asi": cmd_asi,

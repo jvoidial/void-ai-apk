@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the 11 VOIDAI modes for capability coverage and surface alignment."""
+"""Audit the VOIDAI modes for capability coverage and surface alignment."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ CAPABILITIES = {
     "predict": ("horizon", "scenario", "leading indicator", "falsifier", "confidence"),
     "protein": ("benign", "non-pathogenic", "wet-lab", "refuse", "pathogen"),
     "builder": ("runnable", "self-contained", "objects", "physics", "budget"),
+    "geometric": ("simulate", "deterministic", "unlocked", "svg", "adapt"),
 }
 
 

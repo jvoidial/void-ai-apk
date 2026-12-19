@@ -1101,8 +1101,8 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
         "deterministic evolution). Full packet: /vortex, /vitruvian, /godcode, /codex. Not physics."
     )
     lines.append(
-        "- Modes and engines: 11 modes (fast, deep, research, companion, ultra, coder, mini, "
-        "github, predict, protein, builder); predict uses horizons, scenarios, indicators, "
+        "- Modes and engines: 12 modes (fast, deep, research, companion, ultra, coder, mini, "
+        "github, predict, protein, builder, geometric); predict uses horizons, scenarios, indicators, "
         "falsifiers, and confidence; research cites sources; coder returns runnable code; "
         "builder returns bounded simulation code; protein stays benign and non-pathogenic."
     )

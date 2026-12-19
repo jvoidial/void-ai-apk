@@ -142,7 +142,7 @@ class CLIGroupTests(unittest.TestCase):
         self.assertEqual(code, 0)
         info = json.loads(out)
         self.assertEqual(info["version"], voidai_version)
-        self.assertEqual(len(info["modes"]), 11)
+        self.assertEqual(len(info["modes"]), 12)
 
         code, out, _err = self.run_cli(["doctor", "--json"])
         self.assertEqual(code, 0)

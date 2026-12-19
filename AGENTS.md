@@ -266,6 +266,27 @@ VOIDAI has five runtime surfaces:
   the value the layer below just produced and writes only itself, so perturbing
   a later layer cannot change an earlier one. `tests/test_engine.py` pins that.
 
+## Geometric mode
+
+- `voidai/geometric.py` owns five families: polygon, rosette, spiral, lattice,
+  cymatic. `spec(family, seed, state, model)` is deterministic in its inputs;
+  the tests build twice and compare. `voidai geometric` (the mode) is not
+  `voidai geometry` (the atlas of 24 sacred geometries).
+- Unlock gates read the engine state, never the figure: cymatic needs
+  `energy >= ENERGY_THRESHOLD`, rosette needs a THIN veil, spiral needs
+  `signal >= 0`, lattice needs `stability >= 1.0`. Polygon is always open. Do
+  not add a gate that no real state can reach.
+- Unlocks and the adaptive model are per-user JSON in the config user dir
+  (mode 0600), capped at `MAX_SHAPES`. The model is a running summary of
+  families, symmetry bias, and ratio bias; it biases the next figure and
+  nothing else. "Unlock" means a recorded shape, never a new capability.
+- `find` is bounded by `MAX_SEARCH`; `render_svg` emits no scripts and no
+  external references; `render_ascii` is bounded by its width and height.
+- Adding a mode touches five surfaces: `phb.MODES`, `phb.MODE_CIRCUITS`,
+  `scripts/eval_modes.py` CAPABILITIES, the Worker `modeInstructions` and
+  `modeCircuits`, and the mode counts in README, docs, and `index.html`. The
+  audit test fails when any of them drift.
+
 ## Prediction mode
 
 - Keep `predict` aligned across `phb.MODES`, `MODE_CIRCUITS`, the CLI

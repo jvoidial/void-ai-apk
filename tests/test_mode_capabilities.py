@@ -1,4 +1,4 @@
-"""Tests for the 11-mode capability and alignment audit."""
+"""Tests for the mode capability and alignment audit."""
 
 import importlib.util
 import os
@@ -23,8 +23,8 @@ class ModeCapabilityTests(unittest.TestCase):
     def test_all_modes_cover_their_required_capabilities(self):
         data = load_audit().evaluate()
         self.assertTrue(data["passed"])
-        self.assertEqual(data["complete"], 11)
-        self.assertEqual(data["total"], 11)
+        self.assertEqual(data["complete"], 12)
+        self.assertEqual(data["total"], 12)
 
     def test_mode_circuits_and_aliases_stay_aligned(self):
         data = load_audit().evaluate()

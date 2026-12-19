@@ -298,7 +298,7 @@ KEYS: tuple[dict[str, Any], ...] = (
         "key": "metric:mode",
         "title": "Mode",
         "summary": "The active PHB mode and its circuit mapping.",
-        "formula": "one of 11 modes",
+        "formula": "one of 12 modes",
         "range": "mode name",
         "source": "phb.MODES; phb.MODE_CIRCUITS",
         "keywords": ("mode", "circuit", "phb", "routing"),

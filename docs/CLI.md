@@ -32,7 +32,7 @@ precedence over the file.
 |---|---|---|
 | Project | `init`, `info`, `doctor` | Scaffold a client, inspect the install, check tools |
 | Config | `config`, `auth` | Manage the user config and Worker credentials |
-| Generate | `gen mode`, `gen client`, `models` | List the 11 PHB modes, image models, routing, or write a client file |
+| Generate | `gen mode`, `gen client`, `models` | List the 12 PHB modes, image models, routing, or write a client file |
 | Chat | `chat`, `bot`, `astra`, `health`, `capabilities`, `diagnose`, `brain`, `vortex` | Talk to the Worker, Astra, or an OpenAI-compatible API |
 | API | `api`, `conversations`, `protein`, `image`, `vision` | Call Worker resources directly |
 | Quantum | `quantum`, `pqc` | Local circuits, BB84, QAOA, ML-DSA-65, ML-KEM-768 |

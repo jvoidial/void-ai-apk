@@ -70,6 +70,12 @@ MODES = {
         "Design simulations and buildable scenes: spec the objects, physics, and budgets, "
         "then give runnable, self-contained bounded code."
     ),
+    "geometric": (
+        "Build, show, find, and adapt symbolic geometry. Simulate one of the five families "
+        "(polygon, rosette, spiral, lattice, cymatic); keep the figure deterministic for a "
+        "given seed and state; record a shape as unlocked only when its state gate passes. "
+        "Return an SVG or a terminal view. Never claim physics, medicine, or consciousness."
+    ),
 }
 
 MODE_ALIASES = {
@@ -83,6 +89,7 @@ MODE_ALIASES = {
     "builder/sim": "builder",
     "simulator": "builder",
     "code": "coder",
+    "geometry": "geometric",
 }
 
 
@@ -110,6 +117,7 @@ MODE_CIRCUITS = {
     "predict": ("rigor", "curiosity"),
     "protein": ("rigor", "curiosity"),
     "builder": ("creativity", "rigor"),
+    "geometric": ("creativity", "curiosity"),
 }
 
 PREDICTION_RULES = """PREDICTION MODE:

@@ -27,7 +27,7 @@ from voidai.models import (
 class ModelCatalogTests(unittest.TestCase):
     def test_bot_exposes_all_mobile_modes(self):
         self.assertEqual(BOT_MODES, tuple(phb.MODES))
-        self.assertEqual(len(BOT_MODES), 11)
+        self.assertEqual(len(BOT_MODES), 12)
 
     def test_catalog_matches_worker_routing(self):
         with open(os.path.join(ROOT, "cloudflare-worker", "worker.js"), encoding="utf-8") as handle:

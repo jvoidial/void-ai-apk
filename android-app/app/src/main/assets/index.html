@@ -1638,7 +1638,7 @@ window.voidaiToggleSidebar = function() {
     if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
       return [
         '**VOIDAI offline local mode**',
-        '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+        '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
         '- PHB state, saved conversation history, `/brain`, `/vortex`, and `/capabilities`.',
         '- Offline tools: greetings, identity, time/date, simple math, and capability answers.',
         '- The Worker or upstream model is unreachable right now; retry when the connection is back.'
@@ -1924,7 +1924,7 @@ window.voidaiToggleSidebar = function() {
         '- `/claims QUERY` — pseudoscience and rejected-claim boundary catalog',
         '',
         '**Modes**',
-        '- `/mode` — list all 11 modes',
+        '- `/mode` — list all 12 modes',
         '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder`',
         '',
         '**Tools**',
@@ -7435,7 +7435,7 @@ voidaiReassertSidebar();
     window.voidaiBot = !!state.bot;
     if (announce) {
       var text = state.bot
-        ? '**VOIDAI BOT online.**\n11 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, Protein Studio, and BOT OPS are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, `/sync`, or open BOT OPS for teammates, tasks, routines, and approvals.'
+        ? '**VOIDAI BOT online.**\n12 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, Protein Studio, and BOT OPS are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, `/sync`, or open BOT OPS for teammates, tasks, routines, and approvals.'
         : '**VOIDAI BOT off.**\nNormal chat is still available.';
       addMsg('assistant', text);
       if (app.history) app.history.push({ role: 'assistant', content: text });
@@ -7756,7 +7756,7 @@ voidaiReassertSidebar();
           '</div>' +
           '<pre id="va-nora-summary"></pre>' +
         '</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 11 modes · Terms/privacy clickwrap with server-side acceptance evidence · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 12 modes · Terms/privacy clickwrap with server-side acceptance evidence · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“hey Nora” / “talk to Nora” / “start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -9383,7 +9383,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
         var brand = document.createElement('div');
         brand.id = 'va-bot-brand';
         brand.innerHTML = '<button id="va-bot-menu" type="button" aria-label="Conversations">&#9776;</button>' +
-          '<div><div id="va-bot-title"><span class="va-logic-kicker">VOIDASI</span><span class="va-logic-word">LOGIC</span></div><div id="va-bot-sub">Logic-first assistant &middot; 11 modes</div></div>';
+          '<div><div id="va-bot-title"><span class="va-logic-kicker">VOIDASI</span><span class="va-logic-word">LOGIC</span></div><div id="va-bot-sub">Logic-first assistant &middot; 12 modes</div></div>';
         header.appendChild(brand);
         var newBtn = document.createElement('button');
         newBtn.id = 'va-bot-new';
