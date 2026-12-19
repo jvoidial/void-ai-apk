@@ -35,8 +35,13 @@ import time
 from . import config, engine
 
 PHI = engine.PHI
-FAMILIES = ("polygon", "rosette", "spiral", "lattice", "cymatic")
-BASE_SYMMETRY = {"polygon": 5, "rosette": 6, "spiral": 3, "lattice": 4, "cymatic": 6}
+FAMILIES = (
+    "polygon", "rosette", "spiral", "lattice", "cymatic", "hyper", "helix", "vortex",
+)
+BASE_SYMMETRY = {
+    "polygon": 5, "rosette": 6, "spiral": 3, "lattice": 4, "cymatic": 6,
+    "hyper": 4, "helix": 2, "vortex": 5,
+}
 SCHUMANN = (7.83, 14.3, 20.8, 27.3, 33.8)
 MAX_SHAPES = 64
 MAX_POINTS = 96
@@ -97,6 +102,9 @@ def gates():
         "rosette": lambda state: state["veil"]["phase"] == "THIN",
         "spiral": lambda state: state["resonance"]["signal"] >= 0.0,
         "lattice": lambda state: state["stability"] >= 1.0,
+        "hyper": lambda state: state["resonance"]["signal"] >= 0.0,
+        "helix": lambda state: state["stability"] >= 1.0,
+        "vortex": lambda state: state["energy"]["magnitude"] >= engine.ENERGY_THRESHOLD,
     }
 
 
@@ -204,6 +212,45 @@ def spec(family, seed=0, state=None, model=None):
                     (column / max(1, side - 1)) - 0.5 + jitter * (rng.random() - 0.5),
                     (row / max(1, side - 1)) - 0.5 + jitter * (rng.random() - 0.5),
                 ))
+    elif family == "hyper":
+        # A tesseract rotated in the x-w and y-z planes and projected through w.
+        # The tick is the fourth coordinate, so the same seed gives a different
+        # projection at every tick.
+        tick = float(state.get("tick") or 0)
+        spin = 0.30 + 0.02 * symmetry
+        angle_xw = spin * tick + 0.5 * signal
+        angle_yz = 0.6 * angle_xw
+        for index in range(16):
+            x = 1.0 if index & 1 else -1.0
+            y = 1.0 if index & 2 else -1.0
+            z = 1.0 if index & 4 else -1.0
+            w = 1.0 if index & 8 else -1.0
+            xr = x * math.cos(angle_xw) - w * math.sin(angle_xw)
+            wr = x * math.sin(angle_xw) + w * math.cos(angle_xw)
+            yr = y * math.cos(angle_yz) - z * math.sin(angle_yz)
+            depth = 2.7 + 0.35 * wr
+            points.append((1.9 * xr / depth, 1.9 * yr / depth))
+    elif family == "helix":
+        # Two strands and their rungs. A double helix, not a claim about DNA.
+        count = max(6, min(MAX_POINTS // 2, 10 + symmetry * 2))
+        for index in range(count):
+            progress = index / max(1, count - 1)
+            turn = 2.0 * math.pi * (1.5 + 0.25 * symmetry / 6.0) * progress
+            y = 0.9 * progress - 0.45
+            points.append((0.55 * math.cos(turn), y))
+            points.append((0.55 * math.cos(turn + math.pi), y))
+    elif family == "vortex":
+        # Twisting arms, one per symmetry pair. A symbolic vortex, not plasma.
+        arms = max(2, symmetry // 2)
+        per_arm = max(4, min(MAX_POINTS // arms, 8 + symmetry))
+        for arm in range(arms):
+            base = 2.0 * math.pi * arm / arms
+            for index in range(per_arm):
+                progress = index / max(1, per_arm - 1)
+                turn = 3.0 * math.pi * progress
+                radius = progress ** 0.8
+                twist = base + turn + 0.6 * signal * math.sin(2.0 * turn)
+                points.append((radius * math.cos(twist), radius * math.sin(twist)))
     else:  # cymatic
         lobes = max(2, symmetry // 2)
         for index in range(MAX_POINTS):
@@ -728,8 +775,9 @@ def command(arg="", user=None):
         return "\n".join([
             "GEOMETRIC MODE",
             "- families: " + ", ".join(FAMILIES),
-            "- gates: polygon always; cymatic needs energy >= %.2f; rosette needs a THIN veil; "
-            "spiral needs resonance >= 0; lattice needs stability >= 1.0." % engine.ENERGY_THRESHOLD,
+            "- gates: polygon always; cymatic and vortex need energy >= %.2f; rosette needs a "
+            "THIN veil; spiral and hyper need resonance >= 0; lattice and helix need "
+            "stability >= 1.0." % engine.ENERGY_THRESHOLD,
             "- state-gated unlocking: a figure is recorded only when its gate passes in the "
             "current engine state.",
             "- time-indexed geometry: every tick has a state, and every state has a figure. "
@@ -739,6 +787,9 @@ def command(arg="", user=None):
             "- find searches at most %d figures; adapt moves ratio toward golden and symmetry "
             "toward the energy band; the model records families, symmetry bias, and ratio bias." % MAX_SEARCH,
             "- replay KEY rebuilds a recorded figure at its tick and biases.",
+            "- hyper projects a tesseract through w with the tick as the fourth coordinate; "
+            "helix is a double strand and its rungs; vortex is a twisting arm field. They are "
+            "symbolic, not plasma physics and not DNA.",
             DISCLOSURE,
         ])
     if action in ("timeline", "history"):

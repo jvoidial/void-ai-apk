@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness, virtualize,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -84,7 +84,8 @@ Mind Lab:
   science constants|convert|molar|ph|orbit|dna...             deterministic science reference
   understand TEXT                                            domain, intent, entities, and plan
   predict template|new|list|resolve|score                    forecast ledger and calibration
-  chronovisor timeline|scenarios|ledger                      symbolic timeline (not past-viewing)
+  chronovisor timeline|scenarios|map|ledger                  symbolic timeline and state map (not past-viewing)
+  virtualize map|grid|find|answer|explain                    map every state and mode (truth value: none)
   telemetry [--json] [--reset]                               bounded local metrics
   layers [--json]                                            hidden-layer inspector
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
@@ -2017,6 +2018,64 @@ def cmd_predict(argv):
         return 2
 
 
+def cmd_virtualize(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai virtualize",
+        description=(
+            "Map every state and mode onto symbolic geometry, search that map, and "
+            "route a question to a mode lens. The truth value of every result is none."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="map")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--span", type=int, default=4)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "map").strip().lower()
+    query = " ".join(args.args).strip()
+
+    if action in ("map", "matrix", "status"):
+        result = virtualize.matrix(args.user, span=args.span)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else virtualize.text(result, args.user))
+        return 0
+    if action == "grid":
+        result = virtualize.grid(args.user, span=args.span)
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        lines = ["VIRTUAL GRID (%d rows)" % len(result["rows"])]
+        for row in result["rows"][:40]:
+            lines.append("  t=%-3d %-10s %-8s %s %s" % (
+                row["tick"], row["mode"], row["family"], row["key"],
+                "open" if row["open"] else "closed",
+            ))
+        print("\n".join(lines))
+        return 0
+    if action == "find":
+        if not query:
+            print("error: usage: voidai virtualize find TARGET", file=sys.stderr)
+            return 2
+        result = virtualize.find(args.user, query, span=args.span)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else virtualize.find_text(result))
+        return 0
+    if action == "answer":
+        if not query:
+            print("error: usage: voidai virtualize answer QUESTION", file=sys.stderr)
+            return 2
+        result = virtualize.answer(args.user, query)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else virtualize.answer_text(result))
+        return 0
+    if action == "explain":
+        print(virtualize.command("explain", user=args.user))
+        return 0
+    print("error: usage: voidai virtualize [map|grid|find|answer|explain]", file=sys.stderr)
+    return 2
+
+
 def cmd_chronovisor(argv):
     parser = argparse.ArgumentParser(prog="voidai chronovisor", description="Symbolic timeline and forecast ledger. Not past-viewing.")
     parser.add_argument("action", nargs="?", default="timeline")
@@ -2067,6 +2126,14 @@ def cmd_chronovisor(argv):
                 for scenario in result["tree"]["scenarios"]:
                     print("- %s (%.0f%%)" % (scenario["name"], 100 * scenario["probability"]))
                 print(result["disclosure"])
+            return 0
+        if action in ("map", "virtualize", "virtualise"):
+            span = next((int(token) for token in args.args if token.isdigit()), 4)
+            result = virtualize.matrix(args.user, span=span)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print(virtualize.text(result, args.user))
             return 0
         if action == "ledger":
             result = chronovisor.ledger(args.user)
@@ -3834,6 +3901,9 @@ COMMANDS = {
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
+    "virtualize": cmd_virtualize,
+    "virtualise": cmd_virtualize,
+    "vmap": cmd_virtualize,
     "node": cmd_node,
     "providers": cmd_providers,
     "engine": cmd_engine,

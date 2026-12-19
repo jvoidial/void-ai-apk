@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.8.60 — Geometry that runs on a clock, and a map of every state
+
+Published: 2026-12-19
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds geometric mode as the twelfth PHB mode: five families, state gates,
+  recorded unlocks, and an adaptive model.
+- Adds time-indexed geometry. A tick is a consciousness cycle, not a layer step.
+  `at`, `timeline`, `window`, `predict`, `scrub`, and `replay` answer what a
+  tick looked like, when a family opens, and rebuild a recorded figure exactly.
+  `snapshot` records each state into `geometric_history.json`, and `timeline`
+  labels frames recorded or reconstructed so a projection is never passed off as
+  a recording.
+- Adds three families: `hyper` (a tesseract projected through w with the tick as
+  the fourth coordinate), `helix` (a double strand and its rungs), and `vortex`
+  (a twisting arm field). Eight families total, all bounded and deterministic.
+- Adds `voidai virtualize map|grid|find|answer|explain`. A mode lens scales one
+  symbolic state by that mode's two circuit axes and rebuilds the derived
+  readings, so one tick reads twelve ways. `find` searches the whole bounded
+  grid. `answer` routes a question to a mode and maps it to a figure with
+  `truth: none`, and refuses questions about meaning, medicine, consciousness,
+  and specific future events by name instead of mapping them.
+- Adds `voidai chronovisor map`, which delegates to the same engine.
+- Fixes own-model artifact discovery: `status` no longer reports the 0.6B
+  preview as the 8B adapter, prefers the newest preview, reads each artifact's
+  declared base, takes train splits from the base's own directory, and reports
+  an on-device file's name and size against the registry entry.
+
 ## v1.8.59 — A curriculum that can say what it is missing
 
 Published: 2026-12-19

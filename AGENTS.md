@@ -268,14 +268,17 @@ VOIDAI has five runtime surfaces:
 
 ## Geometric mode
 
-- `voidai/geometric.py` owns five families: polygon, rosette, spiral, lattice,
-  cymatic. `spec(family, seed, state, model)` is deterministic in its inputs;
+- `voidai/geometric.py` owns eight families: polygon, rosette, spiral, lattice,
+  cymatic, hyper, helix, vortex. `spec(family, seed, state, model)` is deterministic in its inputs;
   the tests build twice and compare. `voidai geometric` (the mode) is not
   `voidai geometry` (the atlas of 24 sacred geometries).
-- Unlock gates read the engine state, never the figure: cymatic needs
-  `energy >= ENERGY_THRESHOLD`, rosette needs a THIN veil, spiral needs
-  `signal >= 0`, lattice needs `stability >= 1.0`. Polygon is always open. Do
-  not add a gate that no real state can reach.
+- Unlock gates read the engine state, never the figure: cymatic and vortex need
+  `energy >= ENERGY_THRESHOLD`, rosette needs a THIN veil, spiral and hyper need
+  `signal >= 0`, lattice and helix need `stability >= 1.0`. Polygon is always
+  open. Do not add a gate that no real state can reach.
+- `hyper` uses the tick as its fourth coordinate, so the same seed projects
+  differently at every tick. `helix` and `vortex` are symbolic shapes: never
+  present them as DNA, plasma, or a physical measurement.
 - Unlocks and the adaptive model are per-user JSON in the config user dir
   (mode 0600), capped at `MAX_SHAPES`. The model is a running summary of
   families, symmetry bias, and ratio bias; it biases the next figure and
@@ -298,6 +301,21 @@ VOIDAI has five runtime surfaces:
   `scripts/eval_modes.py` CAPABILITIES, the Worker `modeInstructions` and
   `modeCircuits`, and the mode counts in README, docs, and `index.html`. The
   audit test fails when any of them drift.
+
+## Virtualization engine
+
+- `voidai/virtualize.py` maps `(tick, mode, family)` cells. A mode lens scales
+  one symbolic state by the mean of that mode's two circuit axes (clamped
+  0.5-1.5) and rebuilds coherence, stability, veil, and energy from the scaled
+  values, so a lensed state is internally consistent. A mode never mutates the
+  engine.
+- `grid` is bounded by `MAX_ROWS`; `matrix` counts open gates per cell; `find`
+  scores the same bounded grid. Report truncation instead of silently cutting.
+- `answer` routes a question to a mode and maps it to a figure, always with
+  `truth: "none"`. Meaning, medicine, consciousness, and specific future events
+  are refused by name through `BLOCKED` and are never mapped. Do not add a route
+  that turns a refusal into a confident-looking row.
+- `chronovisor map` delegates here; the chronovisor disclosure still applies.
 
 ## Prediction mode
 
