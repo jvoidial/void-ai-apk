@@ -1,12 +1,12 @@
 # Changelog
 
-## v1.8.60 — Geometry that runs on a clock, and a map of every state
+## v1.8.60 — Geometry that runs on a clock, a map of every state, and a clock you turn on
 
 Published: 2026-12-19
 
 This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 
-- Adds geometric mode as the twelfth PHB mode: five families, state gates,
+- Adds geometric mode as the twelfth PHB mode: eight families, state gates,
   recorded unlocks, and an adaptive model.
 - Adds time-indexed geometry. A tick is a consciousness cycle, not a layer step.
   `at`, `timeline`, `window`, `predict`, `scrub`, and `replay` answer what a
@@ -16,14 +16,24 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   a recording.
 - Adds three families: `hyper` (a tesseract projected through w with the tick as
   the fourth coordinate), `helix` (a double strand and its rungs), and `vortex`
-  (a twisting arm field). Eight families total, all bounded and deterministic.
+  (a twisting arm field). All bounded, deterministic, and labelled symbolic.
 - Adds `voidai virtualize map|grid|find|answer|explain`. A mode lens scales one
-  symbolic state by that mode's two circuit axes and rebuilds the derived
-  readings, so one tick reads twelve ways. `find` searches the whole bounded
-  grid. `answer` routes a question to a mode and maps it to a figure with
-  `truth: none`, and refuses questions about meaning, medicine, consciousness,
-  and specific future events by name instead of mapping them.
-- Adds `voidai chronovisor map`, which delegates to the same engine.
+  symbolic state by that mode's two circuit axes and its fixed profile weights,
+  so one tick reads twelve ways. `find` searches the bounded grid. `answer`
+  routes a question to a mode and maps it to a figure with `truth: none`, and
+  refuses questions about meaning, medicine, consciousness, and specific future
+  events by name instead of mapping them.
+- Adds `voidai clock status|on [SECONDS]|off|advance|explain`. The cycle clock is
+  off by default and advances the symbolic consciousness cycle one step per
+  elapsed interval, capped at 12 steps per advance with a 60-second floor. It
+  moves the cycle only; layer amplitudes stay where they were.
+- Every clock-produced tick is written to `clock.json` and labelled
+  `origin: clock` in `voidai geometric timeline`, so a quiet hour is never
+  mistaken for an hour of conversation. A corrupt clock file falls back to off.
+- Adds `voidai geometric animate FAMILY [start] [end]`, which emits one animated
+  SVG for a tick range using declarative SMIL: no script, no external
+  references, first frame visible without animation, capped at 24 frames.
+- Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's
   declared base, takes train splits from the base's own directory, and reports

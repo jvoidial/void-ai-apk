@@ -331,6 +331,74 @@ def render_svg(figure, size=200):
     ) % (size, size, size, size, size, size, tag, path, centre, centre)
 
 
+def render_svg_sequence(figures, size=200, seconds=4.0):
+    """An animated SVG: one frame per figure.
+
+    Declarative SMIL only: no script, no external references. The first frame is
+    visible without animation, so a static viewer still shows a figure.
+    """
+    figures = [figure for figure in figures if figure.get("points")]
+    if not figures:
+        return render_svg({"family": "polygon", "points": [(0.0, 0.0)]}, size)
+    radius = max(
+        max(math.hypot(x, y) for x, y in figure["points"]) for figure in figures
+    ) or 1.0
+    scale = (size / 2.0 - 6.0) / radius
+    centre = size / 2.0
+    frames = len(figures)
+    duration = max(0.5, min(30.0, float(seconds)))
+    parts = []
+    for index, figure in enumerate(figures):
+        tag = "polygon" if figure["family"] in ("polygon", "lattice") else "polyline"
+        path = " ".join(
+            "%.2f,%.2f" % (centre + x * scale, centre - y * scale) for x, y in figure["points"]
+        )
+        start = max(0.0001, index / float(frames))
+        end = min(0.9999, (index + 1) / float(frames))
+        if index == 0:
+            style, values, key_times = "inline", "inline;inline;none;none", "0;0.0001;%.4f;1" % end
+        else:
+            style, values, key_times = "none", "none;inline;none;none", "0;%.4f;%.4f;1" % (start, end)
+        parts.append(
+            '<g style="display:%s"><animate attributeName="display" values="%s" '
+            'keyTimes="%s" dur="%.2fs" repeatCount="indefinite" calcMode="discrete"/>'
+            '<%s points="%s" fill="none" stroke="#d8c07a" stroke-width="1.2"/></g>'
+            % (style, values, key_times, duration, tag, path)
+        )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
+        '<title>%s over %d ticks</title>'
+        '<rect width="%d" height="%d" fill="#0b0b0f"/>%s'
+        '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#f4e7b8"/>'
+        "</svg>"
+    ) % (
+        size, size, size, size, figures[0]["family"], frames,
+        size, size, "".join(parts), centre, centre,
+    )
+
+
+def animate(user=None, family="hyper", start=None, end=None, step=1, size=200, seconds=4.0):
+    """The figures for a tick range, as one animated SVG."""
+    data = scrub(user, family=family, start=start, end=end, step=step)
+    figures = []
+    ticks = []
+    model = load_model(user)
+    for frame in data["frames"][:24]:
+        state = engine.snapshot(user, tick=frame["tick"])
+        figures.append(spec(family, 0, state, model))
+        ticks.append(frame["tick"])
+    return {
+        "ok": True,
+        "family": family,
+        "start": data["start"],
+        "end": data["end"],
+        "frames": len(figures),
+        "ticks": ticks,
+        "svg": render_svg_sequence(figures, size=size, seconds=seconds),
+        "disclosure": DISCLOSURE,
+    }
+
+
 def render_ascii(figure, width=45, height=21):
     """Terminal view. Bounded by ``width`` and ``height``."""
     points = figure["points"]
@@ -486,6 +554,15 @@ def record(user, state):
     return frames
 
 
+def _clock_tick(user, tick):
+    """Whether the clock, not a conversation, produced this tick."""
+    try:
+        from . import clock
+        return clock.is_clock_tick(user, tick)
+    except Exception:
+        return False
+
+
 def _frame_state(state):
     return {
         "tick": int(state.get("tick") or 0),
@@ -533,6 +610,7 @@ def timeline(user=None, span=24, step=1):
         if tick in recorded:
             frame = dict(recorded[tick])
             frame["source"] = "recorded"
+            frame["origin"] = "clock" if _clock_tick(user, tick) else "conversation"
         else:
             state = engine.snapshot(user, tick=tick)
             frame = _frame_state(state)
@@ -752,6 +830,16 @@ def command(arg="", user=None):
         seed = rest if rest and rest not in FAMILIES else 0
         packet = snapshot(user, family=family, seed=seed)
         return text(packet) + "\n\n" + render_ascii(packet["figure"])
+    if action in ("animate", "animation", "sequence"):
+        family = next((name for name in FAMILIES if name in rest), "hyper")
+        numbers = _int_args(rest)
+        data = animate(
+            user,
+            family=family,
+            start=numbers[0] if len(numbers) > 1 else None,
+            end=numbers[-1] if numbers else None,
+        )
+        return data["svg"]
     if action in ("svg", "render"):
         family = rest if rest in FAMILIES else "polygon"
         return render_svg(spec(family, 0, engine.snapshot(user)))
@@ -801,6 +889,8 @@ def command(arg="", user=None):
             "- find searches at most %d figures; adapt moves ratio toward golden and symmetry "
             "toward the energy band; the model records families, symmetry bias, and ratio bias." % MAX_SEARCH,
             "- replay KEY rebuilds a recorded figure at its tick and biases.",
+            "- animate FAMILY [start] [end] emits one animated SVG over the tick range: "
+            "declarative SMIL, no script, no external references.",
             "- hyper projects a tesseract through w with the tick as the fourth coordinate; "
             "helix is a double strand and its rungs; vortex is a twisting arm field. They are "
             "symbolic, not plasma physics and not DNA.",
@@ -813,9 +903,11 @@ def command(arg="", user=None):
             len(data["frames"]), data["now"], data["recorded"],
         )]
         for frame in data["frames"]:
+            origin = frame.get("origin")
+            label = frame["source"][:5] + ("/" + origin[:5] if origin else "")
             lines.append("  t=%-4d C=%.3f S=%.3f R=%+.3f veil=%-11s energy=%-5s open=%d %s" % (
                 frame["tick"], frame["coherence"], frame["stability"], frame["resonance"],
-                frame["veil"], frame["energy"], len(frame["open"]), frame["source"][:5],
+                frame["veil"], frame["energy"], len(frame["open"]), label,
             ))
         return "\n".join(lines)
     if action == "at":

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness, virtualize,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, virtualize,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -122,7 +122,8 @@ Mind Lab:
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   providers status [--json]                                     which external services this machine can reach
   engine [status|step|explain] [--json]                     one state for layers, resonance, and the Vitruvian geometry
-  geometric [status|show F|svg F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
+  geometric [status|show F|svg F|animate F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
+  clock status|on [SECONDS]|off|advance|explain              opt-in cycle clock (off by default)
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2545,6 +2546,52 @@ def cmd_engine(argv):
     return 0
 
 
+def cmd_clock(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai clock",
+        description=(
+            "Opt-in cycle clock. Advances the symbolic consciousness cycle on an "
+            "interval with no conversation behind it. Off by default."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="status")
+    parser.add_argument("seconds", nargs="?", type=int, default=None)
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "status").strip().lower()
+
+    if action in ("status", "show"):
+        result = clock.status(args.user)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else clock.text(args.user))
+        return 0
+    if action in ("on", "enable", "start"):
+        interval = args.seconds if args.seconds else clock.DEFAULT_INTERVAL
+        clock.enable(args.user, interval=interval)
+        result = clock.status(args.user)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else "Clock on: one cycle every %ds (max %d per advance)." % (
+                  result["interval_seconds"], clock.MAX_STEPS,
+              ))
+        return 0
+    if action in ("off", "disable", "stop"):
+        clock.disable(args.user)
+        print("Clock off.")
+        return 0
+    if action in ("advance", "tick", "now"):
+        result = clock.advance(args.user, force=True)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json
+              else "Advanced %d cycle(s): tick %d -> %d." % (
+                  result["advanced"], result["from_tick"], result["to_tick"],
+              ))
+        return 0
+    if action == "explain":
+        print(clock.command("explain", user=args.user))
+        return 0
+    print("error: usage: voidai clock [status|on [SECONDS]|off|advance|explain]", file=sys.stderr)
+    return 2
+
+
 def cmd_geometric(argv):
     parser = argparse.ArgumentParser(
         prog="voidai geometric",
@@ -3901,6 +3948,7 @@ COMMANDS = {
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
+    "clock": cmd_clock,
     "virtualize": cmd_virtualize,
     "virtualise": cmd_virtualize,
     "vmap": cmd_virtualize,

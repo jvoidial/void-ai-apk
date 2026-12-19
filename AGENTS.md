@@ -318,6 +318,28 @@ VOIDAI has five runtime surfaces:
   that turns a refusal into a confident-looking row.
 - `chronovisor map` delegates here; the chronovisor disclosure still applies.
 
+## Cycle clock
+
+- `voidai/clock.py` is off by default and only moves when the user turns it on.
+  It advances the consciousness cycle one step per elapsed interval, capped at
+  `MAX_STEPS` per advance, with a `MIN_INTERVAL` floor. `force=True` is the
+  explicit one-step path behind `voidai clock advance`.
+- A clock tick is not a conversation turn. Every tick it produces is written to
+  `clock.json` and `geometric.timeline` labels it `origin: "clock"`. Never let a
+  quiet hour look like an hour of talk.
+- The clock moves the cycle only; layers are not stepped, so a projected tick
+  still uses the current amplitudes. Say that when explaining the clock.
+- A corrupt `clock.json` falls back to off. Do not turn the clock on by default
+  in any surface, including tests.
+
+## Animated geometry
+
+- `geometric.render_svg_sequence` emits one animated SVG per tick range:
+  declarative SMIL only, no script, no external references, first frame visible
+  without animation so a static viewer still renders.
+- `geometric animate FAMILY [start] [end]` is capped at 24 frames; keep the
+  output bounded and deterministic for the same ticks.
+
 ## Prediction mode
 
 - Keep `predict` aligned across `phb.MODES`, `MODE_CIRCUITS`, the CLI
