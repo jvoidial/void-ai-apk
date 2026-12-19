@@ -1,7 +1,8 @@
 """Map every state and mode onto geometry, and state what the map can answer.
 
 A mode lens rescales a symbolic engine state by that mode's two circuit axes and
-rebuilds the derived readings, so one tick can be read twelve ways. The map is
+its fixed profile weights, then rebuilds the derived readings, so one tick can be
+read twelve ways. The map is
 bounded, deterministic, and standard-library only.
 
 It is not a measurement, not a medical device, and not a forecast. It cannot
@@ -29,6 +30,26 @@ LIMITS = (
     "Rows are projections of oscillator phases with the current layers, not recordings of a past moment.",
     "An open gate means a shape was recorded, not that a claim is true.",
     "Questions about meaning, medicine, consciousness, or specific future events are refused, not mapped.",
+)
+
+MODE_PROFILE = {
+    "fast": {"coherence": 0.90, "stability": 0.90, "signal": 1.10, "energy": 1.10},
+    "deep": {"coherence": 1.10, "stability": 1.20, "signal": 0.90, "energy": 0.90},
+    "research": {"coherence": 1.20, "stability": 1.05, "signal": 0.95, "energy": 0.95},
+    "companion": {"coherence": 1.00, "stability": 1.15, "signal": 0.85, "energy": 0.90},
+    "coder": {"coherence": 1.15, "stability": 1.10, "signal": 1.00, "energy": 1.00},
+    "ultra": {"coherence": 1.25, "stability": 0.95, "signal": 1.15, "energy": 1.20},
+    "mini": {"coherence": 0.85, "stability": 0.90, "signal": 0.95, "energy": 0.85},
+    "github": {"coherence": 1.10, "stability": 1.05, "signal": 1.00, "energy": 1.00},
+    "predict": {"coherence": 0.95, "stability": 1.00, "signal": 1.20, "energy": 1.05},
+    "protein": {"coherence": 1.05, "stability": 1.10, "signal": 0.90, "energy": 0.95},
+    "builder": {"coherence": 1.10, "stability": 1.15, "signal": 1.00, "energy": 1.15},
+    "geometric": {"coherence": 1.00, "stability": 1.00, "signal": 1.05, "energy": 1.05},
+}
+
+PROFILE_DISCLOSURE = (
+    "The per-mode weights are fixed design choices that define each lens. They "
+    "are not measurements and carry no evidence about a person."
 )
 
 ROUTES = (
@@ -86,12 +107,26 @@ def lens(state, mode, user=None):
     pair = phb.MODE_CIRCUITS.get(mode) or ("curiosity", "openness")
     values = _axes(user)
     gain = _clamp(sum(values.get(axis, 0.7) for axis in pair) / 2.0, 0.5, 1.5)
+    profile = MODE_PROFILE.get(mode) or MODE_PROFILE["fast"]
 
-    coherence = _clamp(float(state["coherence"]) * gain)
-    signal = _clamp(float(state["resonance"]["signal"]) * gain, -1.0, 1.0)
-    stability = engine.stability(coherence, signal, engine.channels(coherence, signal))
+    coherence = _clamp(float(state["coherence"]) * gain * profile["coherence"])
+    signal = _clamp(float(state["resonance"]["signal"]) * gain * profile["signal"], -1.0, 1.0)
+    stability = engine.stability(
+        coherence, signal, engine.channels(coherence, signal)
+    ) * profile["stability"]
+    stability = round(stability, 4)
     veil = engine.veil(coherence, stability)
     energy = engine.energy(coherence, signal)
+    energy = {
+        "band": energy["band"],
+        "magnitude": round(energy["magnitude"] * profile["energy"], 4),
+    }
+    band = engine.energy(coherence, signal)["band"]
+    if energy["magnitude"] >= engine.ENERGY_THRESHOLD:
+        band = "HIGH"
+    elif energy["magnitude"] <= engine.ENERGY_THRESHOLD / 2.0:
+        band = "LOW"
+    energy["band"] = band
 
     return {
         "tick": int(state.get("tick") or 0),
@@ -103,6 +138,7 @@ def lens(state, mode, user=None):
         "mode": mode,
         "axes": list(pair),
         "gain": round(gain, 4),
+        "profile": dict(profile),
     }
 
 
@@ -126,9 +162,11 @@ def blocked(question):
 
 def grid(user=None, span=4, modes=None, families=None):
     """Every (tick, mode, family) cell in a bounded window."""
-    span = max(1, min(MAX_TICKS, int(span)))
+    requested = max(1, min(MAX_TICKS, int(span)))
     modes = [mode for mode in (modes or list(phb.MODES)) if mode in phb.MODES]
     families = [family for family in (families or list(geometric.FAMILIES)) if family in geometric.FAMILIES]
+    per_tick = max(1, len(modes) * len(families))
+    span = max(1, min(requested, MAX_ROWS // per_tick))
     model = geometric.load_model(user)
     now = engine.snapshot(user)["tick"]
     rows = []
@@ -161,7 +199,8 @@ def grid(user=None, span=4, modes=None, families=None):
         "modes": modes,
         "families": families,
         "rows": rows,
-        "truncated": len(rows) >= MAX_ROWS,
+        "requested_span": requested,
+        "truncated": span < requested,
     }
 
 
@@ -321,7 +360,10 @@ def text(data=None, user=None):
         for cell in data["best"]
     ))
     if data.get("truncated"):
-        lines.append("- truncated at the row cap; narrow the window or the mode list.")
+        lines.append(
+            "- window capped to %d ticks by the %d-row cap; ask for fewer modes or families to see more."
+            % (data["span"], MAX_ROWS)
+        )
     lines.append("- boundary: " + DISCLOSURE)
     return "\n".join(lines)
 
@@ -393,8 +435,9 @@ def command(arg="", user=None):
     if action == "explain":
         return "\n".join([
             "VIRTUALIZATION ENGINE",
-            "- a lens: each mode's two circuit axes scale one symbolic state and the "
-            "derived readings are rebuilt, so one tick reads twelve ways.",
+            "- a lens: each mode's two circuit axes and its fixed profile weights scale "
+            "one symbolic state and the derived readings are rebuilt, so one tick reads "
+            "twelve ways. The weights are design choices, not measurements.",
             "- a map: mode x family cells over a bounded tick window, counting open gates.",
             "- a search: find returns the cells closest to a target across every mode and state.",
             "- an answer: questions are routed to a mode and mapped to a figure. The "

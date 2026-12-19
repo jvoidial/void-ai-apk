@@ -40,6 +40,15 @@ class LensTests(unittest.TestCase):
         self.assertTrue(all(virtualize.lens(state, mode, USER)["tick"] == 7 for mode in phb.MODES))
         self.assertGreater(len(set(gains.values())), 1)
 
+    def test_modes_produce_different_readings(self):
+        state = engine.snapshot(tick=9)
+        coherence = {
+            mode: virtualize.lens(state, mode, USER)["coherence"] for mode in phb.MODES
+        }
+        self.assertGreater(len(set(coherence.values())), 3)
+        profiles = {mode: virtualize.lens(state, mode, USER)["profile"] for mode in phb.MODES}
+        self.assertGreater(len({tuple(sorted(p.items())) for p in profiles.values()}), 1)
+
     def test_unknown_mode_falls_back_to_fast(self):
         state = engine.snapshot(tick=1)
         self.assertEqual(virtualize.lens(state, "nonesuch", USER)["mode"], "fast")

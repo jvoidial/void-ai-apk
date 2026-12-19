@@ -306,9 +306,10 @@ VOIDAI has five runtime surfaces:
 
 - `voidai/virtualize.py` maps `(tick, mode, family)` cells. A mode lens scales
   one symbolic state by the mean of that mode's two circuit axes (clamped
-  0.5-1.5) and rebuilds coherence, stability, veil, and energy from the scaled
-  values, so a lensed state is internally consistent. A mode never mutates the
-  engine.
+  0.5-1.5) and by `MODE_PROFILE`, then rebuilds coherence, stability, veil, and
+  energy from the scaled values, so a lensed state is internally consistent. The
+  profile weights are fixed design choices, not measurements, and a mode never
+  mutates the engine.
 - `grid` is bounded by `MAX_ROWS`; `matrix` counts open gates per cell; `find`
   scores the same bounded grid. Report truncation instead of silently cutting.
 - `answer` routes a question to a mode and maps it to a figure, always with
