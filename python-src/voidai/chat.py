@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet
+from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -66,6 +66,7 @@ Knowledge / continuity:
 - @clock [status|on S|off|advance|explain]: opt-in cycle clock (off by default)
 - @spectrum [strip|svg|recur|explain] [SPAN]: state to colour, and recurring states
 - @planet [voxel N|layers|resonance|veil|keys SPAN|unlock KEY]: voxel shells and veil keys
+- @persistence [report|dwell|peaks|entropy|thresholds] [SPAN]: dwell, prominence, entropy
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
 - @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
@@ -133,6 +134,10 @@ def _command(uid, text):
         return True, reply
     if text == "@geometry" or text.startswith("@geometry "):
         reply = geometric.command(text[len("@geometry"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@persistence" or text.startswith("@persistence "):
+        reply = persistence.command(text[len("@persistence"):].strip(), user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@planet" or text.startswith("@planet "):

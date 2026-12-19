@@ -60,6 +60,14 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   voxel is named instead of silently vanishing. The six Schumann frequencies
   appear as reference labels, and every veil phase change produces a
   deterministic threshold key that rebuilds the state and a figure at that tick.
+- Adds `voidai persistence report|dwell|peaks|entropy|thresholds`. Dwell runs,
+  peak prominence (0-dimensional persistence of a 1-D signal), band entropy in
+  bits, and the share of ticks above each engine threshold, with the formulas
+  and the limits written down in `docs/PERSISTENCE.md`.
+- Adds `voidai versions audit`, which reads every version string in the tree and
+  enforces the package track (`__init__.py` == `pyproject.toml`) and the release
+  track (Android `versionName` == release index == per-release manifest, changelog
+  at most one version ahead). It exits non-zero on drift.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

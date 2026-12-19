@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, planet, spectrum, virtualize,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -126,6 +126,8 @@ Mind Lab:
   clock status|on [SECONDS]|off|advance|explain              opt-in cycle clock (off by default)
   spectrum strip|svg|recur|explain [SPAN]                    state to colour, and recurring states
   planet voxel N|layers|resonance|veil|keys SPAN|unlock KEY     voxel shells, reference modes, veil keys
+  persistence report|dwell|peaks|entropy|thresholds [SPAN]      dwell times, prominence, entropy, thresholds
+  versions audit|explain                                     every version string, and whether tracks agree
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2578,6 +2580,64 @@ def cmd_engine(argv):
     return 0
 
 
+def cmd_persistence(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai persistence",
+        description=(
+            "Dwell times, peak prominence, band entropy, and threshold shares over a "
+            "window of symbolic states. Statistics, not measurements."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="report")
+    parser.add_argument("span", nargs="?", type=int, default=48)
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "report").strip().lower()
+    if action in ("report", "status", "show"):
+        result = persistence.report(args.user, args.span)
+    elif action in ("dwell", "persistence"):
+        values = persistence.series(args.user, "coherence", args.span)["values"]
+        result = persistence.dwell(values, persistence.DECLARED["coherence_gate"])
+    elif action in ("peaks", "prominence"):
+        result = persistence.prominence(persistence.series(args.user, "coherence", args.span)["values"])
+    elif action in ("entropy", "bands"):
+        result = persistence.entropy(persistence.series(args.user, "coherence", args.span)["values"])
+    elif action in ("thresholds", "gates"):
+        result = persistence.thresholds(args.user, args.span)
+    elif action == "explain":
+        print(persistence.command("explain", user=args.user))
+        return 0
+    else:
+        print("error: usage: voidai persistence [report|dwell|peaks|entropy|thresholds|explain] [SPAN]", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json
+          else persistence.text(result if action in ("report", "status", "show") else None, args.user)
+          if action in ("report", "status", "show") else persistence.command(
+              "%s %d" % (action, args.span), user=args.user))
+    return 0
+
+
+def cmd_versions(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai versions",
+        description="Audit every version string in the tree and report whether the tracks agree.",
+    )
+    parser.add_argument("action", nargs="?", default="audit")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "audit").strip().lower()
+    if action == "explain":
+        print(versions.command("explain"))
+        return 0
+    if action not in ("audit", "status", "show"):
+        print("error: usage: voidai versions [audit|explain]", file=sys.stderr)
+        return 2
+    result = versions.audit()
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else versions.text(result))
+    return 0 if result["consistent"] else 1
+
+
 def cmd_planet(argv):
     parser = argparse.ArgumentParser(
         prog="voidai planet",
@@ -4078,6 +4138,8 @@ COMMANDS = {
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
     "clock": cmd_clock,
+    "persistence": cmd_persistence,
+    "versions": cmd_versions,
     "planet": cmd_planet,
     "spectrum": cmd_spectrum,
     "virtualize": cmd_virtualize,

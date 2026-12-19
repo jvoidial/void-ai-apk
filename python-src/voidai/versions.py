@@ -1,0 +1,192 @@
+"""Every version string in the tree, and whether the tracks agree.
+
+Two tracks exist and they are allowed to differ:
+
+  package  - the Python package and its packaging metadata, which must match
+             exactly;
+  release  - the Android app, the release index, and the per-release manifests,
+             which must match exactly, while the changelog may name the next
+             unreleased version.
+
+The worker carries its own version and is reported, not enforced.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+PACKAGE = "package"
+RELEASE = "release"
+OTHER = "other"
+
+SOURCES = (
+    ("python", PACKAGE, "python-src/voidai/__init__.py", r'__version__\s*=\s*"([^"]+)"'),
+    ("pyproject", PACKAGE, "pyproject.toml", r'(?m)^version\s*=\s*"([^"]+)"'),
+    ("app", RELEASE, "android-app/app/build.gradle", r'versionName\s+"([^"]+)"'),
+    ("app_code", RELEASE, "android-app/app/build.gradle", r'versionCode\s+(\d+)'),
+    ("changelog", RELEASE, "CHANGELOG.md", r'(?m)^##\s+v?(\d+\.\d+\.\d+)'),
+    ("releases", RELEASE, "hf-spaces/voidasi-bot/releases.json", None),
+    ("worker", OTHER, "cloudflare-worker/worker.js", r"WORKER_VERSION\s*=\s*'([^']+)'"),
+)
+
+DISCLOSURE = (
+    "A version audit, not a release. It reads strings in the tree and reports "
+    "whether the tracks agree."
+)
+
+
+def _read(path):
+    try:
+        return (ROOT / path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def _numbers(version):
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
+
+def _release_index():
+    raw = _read("hf-spaces/voidasi-bot/releases.json")
+    if raw is None:
+        return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return None
+    latest = str(data.get("latest") or "").lstrip("v")
+    return latest or None
+
+
+def scan():
+    """Every source, its version, and whether the file was found."""
+    entries = []
+    for label, track, path, pattern in SOURCES:
+        if pattern is None:
+            version = _release_index()
+            found = version is not None
+        else:
+            raw = _read(path)
+            found = raw is not None
+            match = re.search(pattern, raw) if raw else None
+            version = match.group(1) if match else None
+        entries.append({
+            "label": label,
+            "track": track,
+            "path": path,
+            "version": version,
+            "found": found,
+        })
+    return entries
+
+
+def _by_label(entries):
+    return {entry["label"]: entry["version"] for entry in entries}
+
+
+def audit():
+    """Compare the tracks and report each rule as pass or fail."""
+    entries = scan()
+    values = _by_label(entries)
+    checks = []
+
+    def check(name, ok, detail):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+
+    python_version = values.get("python")
+    pyproject = values.get("pyproject")
+    check(
+        "package: __init__ matches pyproject",
+        python_version is not None and python_version == pyproject,
+        "%s vs %s" % (python_version, pyproject),
+    )
+
+    app = values.get("app")
+    releases = values.get("releases")
+    check(
+        "release: app matches the release index",
+        app is not None and app == releases,
+        "%s vs %s" % (app, releases),
+    )
+
+    manifest = _read("hf-spaces/voidasi-bot/releases/v%s.json" % releases) if releases else None
+    check(
+        "release: index has a manifest",
+        manifest is not None,
+        "releases/v%s.json" % releases,
+    )
+
+    changelog = values.get("changelog")
+    ahead = False
+    detail = "%s vs app %s" % (changelog, app)
+    if app and changelog:
+        app_parts, log_parts = _numbers(app), _numbers(changelog)
+        same = app_parts == log_parts
+        one_ahead = (
+            log_parts[0] == app_parts[0]
+            and log_parts[1] == app_parts[1]
+            and log_parts[2] == app_parts[2] + 1
+        )
+        ahead = same or one_ahead
+    check("release: changelog is the app version or one ahead", ahead, detail)
+
+    code = values.get("app_code")
+    check(
+        "release: versionCode is an integer",
+        bool(code) and str(code).isdigit(),
+        str(code),
+    )
+
+    tracks = {}
+    for entry in entries:
+        if entry["label"] == "app_code":
+            continue  # a monotonic counter, not a version
+        tracks.setdefault(entry["track"], set()).add(entry["version"])
+    consistent = all(item["ok"] for item in checks)
+    return {
+        "ok": True,
+        "consistent": consistent,
+        "entries": entries,
+        "checks": checks,
+        "tracks": {name: sorted(value, key=str) for name, value in tracks.items()},
+        "disclosure": DISCLOSURE,
+    }
+
+
+def text(data=None):
+    data = data if isinstance(data, dict) else audit()
+    lines = ["VERSION AUDIT (strings in the tree, not a release)"]
+    for entry in data["entries"]:
+        lines.append("  %-10s %-8s %-14s %s" % (
+            entry["label"], entry["track"], entry["version"] or "(missing)", entry["path"],
+        ))
+    lines.append("- tracks:")
+    for name, values in data["tracks"].items():
+        lines.append("  %-8s %s" % (name, ", ".join(value or "(missing)" for value in values)))
+    lines.append("- checks:")
+    for item in data["checks"]:
+        lines.append("  %s %s (%s)" % ("PASS" if item["ok"] else "FAIL", item["name"], item["detail"]))
+    lines.append("- " + ("all checks pass" if data["consistent"] else "drift found"))
+    lines.append("- boundary: " + DISCLOSURE)
+    return "\n".join(lines)
+
+
+def command(arg="", user=None):
+    action = str(arg or "").strip().lower()
+    if action in ("", "audit", "status", "show"):
+        return text(audit())
+    if action == "explain":
+        return "\n".join([
+            "VERSIONS",
+            "- the package track is the Python package and pyproject metadata, which must match.",
+            "- the release track is the Android versionName, the release index, and the "
+            "per-release manifest, which must match; the changelog may name the next "
+            "unreleased version.",
+            "- the worker version is independent and reported, not enforced.",
+            "- boundary: " + DISCLOSURE,
+        ])
+    return "Unknown versions command. Use audit or explain."

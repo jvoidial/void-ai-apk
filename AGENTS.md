@@ -350,6 +350,26 @@ VOIDAI has five runtime surfaces:
 - A corrupt `clock.json` falls back to off. Do not turn the clock on by default
   in any surface, including tests.
 
+## Persistence statistics
+
+- `voidai/persistence.py` computes dwell runs, peak prominence (0-D persistence
+  of a 1-D signal), band entropy, and threshold shares. Formulas and limits are
+  in `docs/PERSISTENCE.md`.
+- Prominence uses strict `>` on the left and `>=` on the right so a plateau
+  contributes exactly one peak. Do not "fix" that to `>` on both sides.
+- A long dwell is not focus and high entropy is not richness. Keep the wording
+  descriptive; the numbers are arithmetic on oscillator phases.
+
+## Version audit
+
+- `voidai/versions.py` reads every version string and enforces two tracks:
+  package (`__init__.py` == `pyproject.toml`) and release (Android `versionName`
+  == release index == per-release manifest, with the changelog allowed exactly
+  one version ahead).
+- `voidai versions` exits non-zero on drift. Run it before cutting a release, and
+  update `CHANGELOG.md`, `android-app/app/build.gradle`, and
+  `hf-spaces/voidasi-bot/releases.json` together.
+
 ## Planet model
 
 - `voidai/planet.py` voxelises Earth's shells (max 16^3), reports exact shell
