@@ -47,6 +47,9 @@ class ProviderProbeTests(unittest.TestCase):
                     self._send(200, {"permissions": {"push": True}})
                 elif path == "/repos/o/readonly":
                     self._send(200, {"permissions": {"push": False}})
+                elif path == "/health":
+                    self._send(200, {"status": "ok", "version": "3.8.43", "provider": "groq",
+                                     "fallback": "openrouter, workers-ai"})
                 elif path == "/models":
                     self._send(200, {"data": [{"id": "a"}, {"id": "b"}]})
                 elif path == "/key":
@@ -107,6 +110,17 @@ class ProviderProbeTests(unittest.TestCase):
         self.assertTrue(report["configured"])
         self.assertTrue(report["reachable"])
         self.assertIn("1.5", report["detail"])
+
+    def test_worker_reports_the_provider_chain_without_a_key(self):
+        report = providers.worker(self.base)
+        self.assertTrue(report["configured"])
+        self.assertTrue(report["reachable"])
+        self.assertIn("groq", report["detail"])
+        self.assertIn("openrouter", report["detail"])
+
+    def test_worker_without_a_url_is_not_configured(self):
+        report = providers.worker("")
+        self.assertFalse(report["configured"])
 
     def test_node_reports_an_unreachable_endpoint(self):
         report = providers.node("http://127.0.0.1:1")

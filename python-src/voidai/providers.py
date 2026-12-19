@@ -83,6 +83,23 @@ def openrouter(token: str | None = None, base: str = OPENROUTER_BASE) -> dict:
             "detail": "key ok; usage %s of %s" % (data.get("usage", "?"), data.get("limit", "unlimited"))}
 
 
+def worker(url: str | None = None) -> dict:
+    """Probe the deployed Worker, which holds the provider keys in its own secrets."""
+    from . import config
+
+    url = url or config.worker_url()
+    if not url:
+        return {"provider": "worker", "env": "VOIDAI_WORKER_URL", "configured": False,
+                "reachable": False, "detail": "VOIDAI_WORKER_URL not set"}
+    status, body, _ = _get(url.rstrip("/") + "/health", timeout=15.0)
+    if status != 200:
+        return {"provider": "worker", "env": "VOIDAI_WORKER_URL", "configured": True,
+                "reachable": False, "detail": "health returned %s" % (status or "no response")}
+    return {"provider": "worker", "env": "VOIDAI_WORKER_URL", "configured": True, "reachable": True,
+            "detail": "v%s via %s; fallback %s" % (body.get("version", "?"), body.get("provider", "?"),
+                                                   body.get("fallback", "?"))}
+
+
 def node(endpoint: str | None = None) -> dict:
     from . import node as node_client
 
@@ -98,7 +115,7 @@ def node(endpoint: str | None = None) -> dict:
 
 
 def report(repo: str = "jvoidial/void-ai-apk", endpoint: str | None = None) -> dict:
-    items = [huggingface(), github(repo=repo), openrouter(), node(endpoint)]
+    items = [huggingface(), github(repo=repo), openrouter(), worker(), node(endpoint)]
     return {
         "providers": items,
         "ready": [item["provider"] for item in items if item["configured"] and item["reachable"]],
