@@ -369,6 +369,14 @@ voidai own-model hardware --json
 voidai own-model fit --vram 16
 ```
 
+Drive a compute node on another device (see [docs/COMPUTE_NODE.md](COMPUTE_NODE.md)):
+
+```
+voidai node probe --endpoint http://127.0.0.1:8765
+voidai node submit --endpoint http://127.0.0.1:8765 --kind train-cpu --steps 40 --seq 512 --wait
+voidai node status --endpoint http://127.0.0.1:8765 --id JOBID
+```
+
 The production basis is a QLoRA fine-tune of an Apache-2.0 base
 (`Qwen/Qwen3-8B` by default) served with vLLM. `--dry-run` prints the
 command without starting training or serving. Full weights need a CUDA host and

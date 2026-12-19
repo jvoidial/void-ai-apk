@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -117,6 +117,7 @@ Mind Lab:
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
+  node probe|submit|status [--endpoint URL]                     drive a compute node on another device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2404,6 +2405,59 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_node(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai node",
+        description=(
+            "Drive a compute node running on another device: the phone app, a Termux "
+            "session, or a GPU box. The node serves the contract in docs/COMPUTE_NODE.md."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    probe_parser = sub.add_parser("probe", help="read node health")
+    probe_parser.add_argument("--endpoint", default="http://127.0.0.1:8765")
+    probe_parser.add_argument("--token-env", default="VOIDAI_NODE_TOKEN")
+    probe_parser.add_argument("--json", action="store_true")
+
+    submit_parser = sub.add_parser("submit", help="queue a whitelisted job")
+    submit_parser.add_argument("--endpoint", default="http://127.0.0.1:8765")
+    submit_parser.add_argument("--token-env", default="VOIDAI_NODE_TOKEN")
+    submit_parser.add_argument("--kind", choices=list(node.KINDS), default="selftest")
+    submit_parser.add_argument("--steps", type=int, default=40)
+    submit_parser.add_argument("--seq", type=int, default=512)
+    submit_parser.add_argument("--wait", action="store_true", help="poll until the job ends")
+    submit_parser.add_argument("--timeout", type=float, default=60.0)
+    submit_parser.add_argument("--json", action="store_true")
+
+    status_parser = sub.add_parser("status", help="read one job")
+    status_parser.add_argument("--endpoint", default="http://127.0.0.1:8765")
+    status_parser.add_argument("--token-env", default="VOIDAI_NODE_TOKEN")
+    status_parser.add_argument("--id", required=True)
+    status_parser.add_argument("--json", action="store_true")
+
+    args = parser.parse_args(argv)
+    token = os.environ.get(args.token_env) or None
+    try:
+        if args.command == "probe":
+            report = node.probe(args.endpoint, token)
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_probe(report))
+            return 0
+        if args.command == "submit":
+            params = {"steps": args.steps, "seq": args.seq}
+            report = node.submit(args.endpoint, args.kind, params, token)
+            if args.wait:
+                report = node.wait(args.endpoint, report["id"], token, timeout=args.timeout)
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_job(report))
+            return 0
+        report = node.status(args.endpoint, args.id, token)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_job(report))
+        return 0
+    except node.NodeError as exc:
+        print("node error: %s" % exc, file=sys.stderr)
+        return 1
+
+
 def cmd_own_model(argv):
     parser = argparse.ArgumentParser(
         prog="voidai own-model",
@@ -3472,6 +3526,7 @@ COMMANDS = {
     "awaken": cmd_awaken,
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
+    "node": cmd_node,
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
