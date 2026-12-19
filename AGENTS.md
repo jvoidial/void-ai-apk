@@ -282,6 +282,18 @@ VOIDAI has five runtime surfaces:
   nothing else. "Unlock" means a recorded shape, never a new capability.
 - `find` is bounded by `MAX_SEARCH`; `render_svg` emits no scripts and no
   external references; `render_ascii` is bounded by its width and height.
+- A tick is a consciousness cycle (`consciousness` `cycle`), not a layer step.
+  `engine.step()` advances layers and does not move the tick.
+- Time-indexed geometry lives beside the state gates: `at(tick)`, `timeline`,
+  `window`, `predict`, `scrub`, and `replay`. `snapshot()` records every state
+  it derives into `geometric_history.json` (capped at `MAX_HISTORY`), and
+  `timeline` labels each frame `recorded` or `reconstructed`.
+- `at(tick)` and `predict(tick)` are projections: the oscillator phases are
+  recomputed for that tick, but the layer amplitudes are the current ones,
+  because PHB keeps only the latest layer state. Say so in output; never
+  present a reconstruction as a recording.
+- `replay(key)` is exact: an unlock stores its tick, seed, and the biases that
+  were applied, so the rebuilt key must match the recorded key.
 - Adding a mode touches five surfaces: `phb.MODES`, `phb.MODE_CIRCUITS`,
   `scripts/eval_modes.py` CAPABILITIES, the Worker `modeInstructions` and
   `modeCircuits`, and the mode counts in README, docs, and `index.html`. The

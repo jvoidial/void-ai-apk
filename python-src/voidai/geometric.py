@@ -41,6 +41,8 @@ SCHUMANN = (7.83, 14.3, 20.8, 27.3, 33.8)
 MAX_SHAPES = 64
 MAX_POINTS = 96
 MAX_SEARCH = 96
+MAX_HISTORY = 512
+MAX_FRAMES = 240
 EPS = 1e-9
 
 DISCLOSURE = (
@@ -221,6 +223,11 @@ def spec(family, seed=0, state=None, model=None):
         "harmonics": harmonics,
         "points": points,
         "closure": round(closure, 5),
+        "tick": int(state.get("tick") or 0),
+        "model": {
+            "symmetry_bias": int(model.get("symmetry_bias", 0)),
+            "ratio_bias": float(model.get("ratio_bias", 0.0)),
+        },
         "gate": {
             "veil": state["veil"]["phase"],
             "energy": state["energy"]["band"],
@@ -299,6 +306,9 @@ def unlock(figure, state=None, user=None):
             "symmetry": figure["symmetry"],
             "ratio": figure["ratio"],
             "harmonics": list(figure["harmonics"]),
+            "tick": int(figure.get("tick") or 0),
+            "seed": figure.get("seed", "0"),
+            "model": dict(figure.get("model") or {}),
             "gate": figure["gate"],
             "created_at": int(time.time()),
         }
@@ -384,12 +394,219 @@ def adapt(figure, state=None, rate=0.35):
     return adapted
 
 
+def open_families(state):
+    """Which families this state unlocks."""
+    return [name for name in FAMILIES if gate_ok(name, state)]
+
+
+def load_history(user=None):
+    """Recorded engine states, oldest first, capped at MAX_HISTORY."""
+    data = _read(_path(user, "geometric_history.json"), {})
+    frames = data.get("frames") if isinstance(data.get("frames"), list) else []
+    clean = [frame for frame in frames if isinstance(frame, dict) and isinstance(frame.get("tick"), int)]
+    return clean[-MAX_HISTORY:]
+
+
+def record(user, state):
+    """Append one engine state to the tick history, replacing a repeated tick."""
+    tick = int(state.get("tick") or 0)
+    frames = [frame for frame in load_history(user) if frame.get("tick") != tick]
+    frames.append({
+        "tick": tick,
+        "coherence": round(float(state["coherence"]), 4),
+        "stability": round(float(state["stability"]), 4),
+        "resonance": round(float(state["resonance"]["signal"]), 4),
+        "veil": state["veil"]["phase"],
+        "energy": state["energy"]["band"],
+        "open": open_families(state),
+    })
+    frames = frames[-MAX_HISTORY:]
+    _write(_path(user, "geometric_history.json"), {"frames": frames, "updated_at": int(time.time())})
+    return frames
+
+
+def _frame_state(state):
+    return {
+        "tick": int(state.get("tick") or 0),
+        "coherence": round(float(state["coherence"]), 4),
+        "stability": round(float(state["stability"]), 4),
+        "resonance": round(float(state["resonance"]["signal"]), 4),
+        "veil": state["veil"]["phase"],
+        "energy": state["energy"]["band"],
+    }
+
+
+def at(user=None, tick=0, family="polygon", seed=0):
+    """The figure at one tick.
+
+    The oscillator phases are recomputed for that tick; the layer amplitudes are
+    the current ones, because PHB keeps only the latest layer state. Recorded
+    history is the faithful source for a past tick.
+    """
+    tick = max(0, int(tick))
+    state = engine.snapshot(user, tick=tick)
+    figure = spec(family, seed, state, load_model(user))
+    return {
+        "ok": True,
+        "tick": tick,
+        "family": figure["family"],
+        "figure": figure,
+        "key": key_for(figure),
+        "open": gate_ok(figure["family"], state),
+        "state": _frame_state(state),
+        "source": "reconstructed",
+    }
+
+
+def timeline(user=None, span=24, step=1):
+    """The last ``span`` ticks, oldest first, recorded where possible."""
+    span = max(1, min(MAX_FRAMES, int(span)))
+    step = max(1, int(step))
+    recorded = {frame["tick"]: frame for frame in load_history(user)}
+    now = engine.snapshot(user)["tick"]
+    frames = []
+    for offset in range(span - 1, -1, -1):
+        tick = now - offset * step
+        if tick < 0:
+            continue
+        if tick in recorded:
+            frame = dict(recorded[tick])
+            frame["source"] = "recorded"
+        else:
+            state = engine.snapshot(user, tick=tick)
+            frame = _frame_state(state)
+            frame["open"] = open_families(state)
+            frame["source"] = "reconstructed"
+        frames.append(frame)
+    return {
+        "ok": True,
+        "now": now,
+        "span": span,
+        "step": step,
+        "recorded": len(recorded),
+        "frames": frames,
+    }
+
+
+def window(user=None, family="rosette", horizon=MAX_FRAMES):
+    """Which ticks in the recent window unlock this family, and when."""
+    horizon = max(1, min(MAX_FRAMES, int(horizon)))
+    recorded = {frame["tick"]: frame for frame in load_history(user)}
+    now = engine.snapshot(user)["tick"]
+    start = max(0, now - horizon + 1)
+    open_ticks, closed = [], 0
+    for tick in range(start, now + 1):
+        if tick in recorded:
+            is_open = family in recorded[tick].get("open", [])
+        else:
+            is_open = gate_ok(family, engine.snapshot(user, tick=tick))
+        if is_open:
+            open_ticks.append(tick)
+        else:
+            closed += 1
+    return {
+        "ok": True,
+        "family": family,
+        "start": start,
+        "end": now,
+        "open_ticks": open_ticks,
+        "open": len(open_ticks),
+        "closed": closed,
+        "currently_open": now in open_ticks,
+        "first_open": open_ticks[0] if open_ticks else None,
+        "last_open": open_ticks[-1] if open_ticks else None,
+    }
+
+
+def predict(user=None, family="rosette", horizon=MAX_FRAMES):
+    """The next tick at which this family's gate opens.
+
+    The oscillator phases are deterministic, so this is a projection of the
+    current layers forward, not a forecast of what the user will do.
+    """
+    horizon = max(1, min(MAX_FRAMES, int(horizon)))
+    now = engine.snapshot(user)["tick"]
+    for tick in range(now, now + horizon + 1):
+        if gate_ok(family, engine.snapshot(user, tick=tick)):
+            return {
+                "ok": True,
+                "family": family,
+                "opens_at": tick,
+                "in_ticks": tick - now,
+                "currently_open": tick == now,
+                "horizon": horizon,
+                "basis": "oscillator phases projected forward; layers held at their current values",
+            }
+    return {
+        "ok": True,
+        "family": family,
+        "opens_at": None,
+        "in_ticks": None,
+        "currently_open": False,
+        "horizon": horizon,
+        "basis": "oscillator phases projected forward; layers held at their current values",
+    }
+
+
+def scrub(user=None, family="polygon", start=None, end=None, step=1, seed=0):
+    """A bounded run of figure keys across ticks, for stepping through time."""
+    now = engine.snapshot(user)["tick"]
+    end = now if end is None else max(0, min(now + MAX_FRAMES, int(end)))
+    start = max(0, end - 11) if start is None else max(0, min(end, int(start)))
+    step = max(1, int(step))
+    model = load_model(user)
+    frames = []
+    for tick in range(start, end + 1, step):
+        state = engine.snapshot(user, tick=tick)
+        figure = spec(family, seed, state, model)
+        frames.append({
+            "tick": tick,
+            "key": key_for(figure),
+            "symmetry": figure["symmetry"],
+            "ratio": figure["ratio"],
+            "open": gate_ok(figure["family"], state),
+        })
+        if len(frames) >= MAX_FRAMES:
+            break
+    return {
+        "ok": True,
+        "family": family,
+        "start": start,
+        "end": end,
+        "step": step,
+        "frames": frames,
+    }
+
+
+def replay(user=None, key=""):
+    """Rebuild an unlocked figure at the tick and biases it was recorded with."""
+    key = str(key or "").strip()
+    unlocks = load_unlocks(user)
+    entry = unlocks["shapes"].get(key)
+    if not entry:
+        return {"ok": False, "error": "unknown key: %s" % (key or "(empty)"), "key": key}
+    tick = int(entry.get("tick") or 0)
+    state = engine.snapshot(user, tick=tick)
+    figure = spec(entry["family"], entry.get("seed", 0), state, entry.get("model") or {})
+    rebuilt = key_for(figure)
+    return {
+        "ok": True,
+        "key": key,
+        "rebuilt": rebuilt,
+        "matches": rebuilt == key,
+        "tick": tick,
+        "figure": figure,
+        "recorded": entry,
+    }
+
+
 def snapshot(user=None, family="polygon", seed=0, state=None):
     """One full geometric packet for the current state."""
     state = state if isinstance(state, dict) else engine.snapshot(user)
     figure = spec(family, seed, state, load_model(user))
     unlocked, newly, key = unlock(figure, state, user)
     model = update_model(figure, user)
+    frames = record(user, state)
     unlocks = load_unlocks(user)
     return {
         "ok": True,
@@ -400,6 +617,8 @@ def snapshot(user=None, family="polygon", seed=0, state=None):
         "newly_unlocked": newly,
         "unlocks": len(unlocks["shapes"]),
         "max_unlocks": MAX_SHAPES,
+        "tick": int(state.get("tick") or 0),
+        "history": len(frames),
         "model": model,
         "state": {
             "coherence": state["coherence"],
@@ -423,6 +642,9 @@ def text(packet=None):
     return "\n".join([
         "GEOMETRIC MODE (symbolic; not physics or a measurement)",
         "- family: %s; seed: %s; key: %s." % (figure["family"], figure["seed"], packet["key"]),
+        "- tick: %d; timeline: %d recorded frames." % (
+            packet.get("tick", figure.get("tick", 0)), packet.get("history", 0),
+        ),
         "- symmetry: %d-fold; ratio: %.4f (golden deviation %.4f)." % (
             figure["symmetry"], figure["ratio"], measured["golden_deviation"],
         ),
@@ -445,6 +667,17 @@ def text(packet=None):
         ),
         "- boundary: " + DISCLOSURE,
     ])
+
+
+def _int_arg(text, default):
+    for token in str(text or "").replace("-", " ").replace("+", " ").split():
+        if token.isdigit():
+            return int(token)
+    return int(default)
+
+
+def _int_args(text):
+    return [int(token) for token in str(text or "").replace("-", " ").split() if token.isdigit()]
 
 
 def command(arg="", user=None):
@@ -497,9 +730,94 @@ def command(arg="", user=None):
             "- families: " + ", ".join(FAMILIES),
             "- gates: polygon always; cymatic needs energy >= %.2f; rosette needs a THIN veil; "
             "spiral needs resonance >= 0; lattice needs stability >= 1.0." % engine.ENERGY_THRESHOLD,
+            "- state-gated unlocking: a figure is recorded only when its gate passes in the "
+            "current engine state.",
+            "- time-indexed geometry: every tick has a state, and every state has a figure. "
+            "`at TICK` builds the figure for that tick, `scrub FAMILY` steps through a range, "
+            "`timeline` lists the recent states, `window FAMILY` shows the ticks that unlock "
+            "it, and `predict FAMILY` names the next one.",
             "- find searches at most %d figures; adapt moves ratio toward golden and symmetry "
             "toward the energy band; the model records families, symmetry bias, and ratio bias." % MAX_SEARCH,
+            "- replay KEY rebuilds a recorded figure at its tick and biases.",
             DISCLOSURE,
+        ])
+    if action in ("timeline", "history"):
+        span = _int_arg(rest, 12)
+        data = timeline(user, span=span)
+        lines = ["TIMELINE (last %d cycles, now=cycle %d, recorded=%d)" % (
+            len(data["frames"]), data["now"], data["recorded"],
+        )]
+        for frame in data["frames"]:
+            lines.append("  t=%-4d C=%.3f S=%.3f R=%+.3f veil=%-11s energy=%-5s open=%d %s" % (
+                frame["tick"], frame["coherence"], frame["stability"], frame["resonance"],
+                frame["veil"], frame["energy"], len(frame["open"]), frame["source"][:5],
+            ))
+        return "\n".join(lines)
+    if action == "at":
+        tick = _int_arg(rest, 0)
+        family = next((name for name in FAMILIES if name in rest), "polygon")
+        packet = at(user, tick=tick, family=family)
+        return "\n".join([
+            "AT TICK %d (%s)" % (packet["tick"], "open" if packet["open"] else "gate closed"),
+            "- family: %s; key: %s." % (packet["family"], packet["key"]),
+            "- state: C=%.3f S=%.3f R=%+.3f veil=%s energy=%s." % (
+                packet["state"]["coherence"], packet["state"]["stability"],
+                packet["state"]["resonance"], packet["state"]["veil"], packet["state"]["energy"],
+            ),
+            "- source: reconstructed from oscillator phases at that tick with the current layers.",
+            render_ascii(packet["figure"]),
+        ])
+    if action == "window":
+        family = next((name for name in FAMILIES if name in rest), "rosette")
+        data = window(user, family=family)
+        return "\n".join([
+            "WINDOW %s: %d/%d ticks open (%d..%d)" % (
+                family, data["open"], data["open"] + data["closed"], data["start"], data["end"],
+            ),
+            "- currently open: %s" % ("yes" if data["currently_open"] else "no"),
+            "- first open tick: %s; last open tick: %s" % (data["first_open"], data["last_open"]),
+            "- open ticks: %s" % (", ".join(str(tick) for tick in data["open_ticks"][:24]) or "none"),
+        ])
+    if action == "predict":
+        family = next((name for name in FAMILIES if name in rest), "rosette")
+        data = predict(user, family=family)
+        if data["opens_at"] is None:
+            return "PREDICT %s: gate does not open within %d ticks." % (family, data["horizon"])
+        return "\n".join([
+            "PREDICT %s: opens at tick %d (%s)." % (
+                family, data["opens_at"],
+                "now" if data["currently_open"] else "in %d ticks" % data["in_ticks"],
+            ),
+            "- basis: " + data["basis"],
+        ])
+    if action == "scrub":
+        family = next((name for name in FAMILIES if name in rest), "polygon")
+        numbers = _int_args(rest)
+        data = scrub(
+            user,
+            family=family,
+            start=numbers[0] if len(numbers) > 1 else None,
+            end=numbers[-1] if numbers else None,
+        )
+        lines = ["SCRUB %s (%d..%d)" % (family, data["start"], data["end"])]
+        for frame in data["frames"]:
+            lines.append("  t=%-4d %s %d-fold ratio=%.4f %s" % (
+                frame["tick"], frame["key"], frame["symmetry"], frame["ratio"],
+                "open" if frame["open"] else "closed",
+            ))
+        return "\n".join(lines)
+    if action == "replay":
+        data = replay(user, rest)
+        if not data["ok"]:
+            return data["error"]
+        return "\n".join([
+            "REPLAY %s: rebuilt at tick %d; matches=%s." % (
+                data["key"], data["tick"], "yes" if data["matches"] else "no",
+            ),
+            "- family: %s; symmetry %d; ratio %.4f." % (
+                data["figure"]["family"], data["figure"]["symmetry"], data["figure"]["ratio"],
+            ),
+            render_ascii(data["figure"]),
         ])
     if action in ("reset", "clear"):
         _save_unlocks({"shapes": {}}, user)
@@ -510,5 +828,10 @@ def command(arg="", user=None):
             "ratio_bias": 0.0,
             "updated_at": int(time.time()),
         })
+        _write(_path(user, "geometric_history.json"), {"frames": [], "updated_at": int(time.time())})
         return "Geometric unlocks cleared."
-    return "Unknown geometry command. Use status, show FAMILY, svg FAMILY, find TARGET, adapt FAMILY, unlocks, explain, or reset."
+    return (
+        "Unknown geometry command. Use status, show FAMILY, svg FAMILY, find TARGET, "
+        "adapt FAMILY, timeline, at TICK, scrub FAMILY, window FAMILY, predict FAMILY, "
+        "replay KEY, unlocks, explain, or reset."
+    )

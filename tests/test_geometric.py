@@ -243,5 +243,83 @@ class ModeWiringTests(unittest.TestCase):
         self.assertIn("metrics", payload["packet"])
 
 
+class TimeIndexedTests(unittest.TestCase):
+    """Every tick has a state and every state has a figure."""
+
+    def setUp(self):
+        geometric.command("reset", user=USER)
+
+    def test_at_is_deterministic_and_tick_indexed(self):
+        first = geometric.at(USER, tick=4, family="cymatic")
+        second = geometric.at(USER, tick=4, family="cymatic")
+        self.assertEqual(first["key"], second["key"])
+        self.assertEqual(first["state"]["tick"], 4)
+        self.assertEqual(first["source"], "reconstructed")
+        self.assertNotEqual(first["key"], geometric.at(USER, tick=5, family="cymatic")["key"])
+
+    def test_timeline_is_ordered_and_ends_now(self):
+        data = geometric.timeline(USER, span=6)
+        ticks = [frame["tick"] for frame in data["frames"]]
+        self.assertEqual(ticks, sorted(ticks))
+        self.assertEqual(ticks[-1], data["now"])
+        for frame in data["frames"]:
+            self.assertIn("coherence", frame)
+            self.assertIn("open", frame)
+            self.assertIn(frame["source"], ("recorded", "reconstructed"))
+
+    def test_timeline_prefers_recorded_frames(self):
+        packet = geometric.snapshot(USER, family="polygon", seed=0)
+        data = geometric.timeline(USER, span=4)
+        self.assertEqual(data["frames"][-1]["tick"], packet["tick"])
+        self.assertEqual(data["frames"][-1]["source"], "recorded")
+
+    def test_window_agrees_with_the_gate(self):
+        data = geometric.window(USER, family="cymatic")
+        for tick in data["open_ticks"]:
+            self.assertTrue(geometric.gate_ok("cymatic", engine.snapshot(USER, tick=tick)))
+        self.assertEqual(data["open"] + data["closed"], data["end"] - data["start"] + 1)
+
+    def test_predict_names_a_tick_that_opens(self):
+        data = geometric.predict(USER, family="lattice")
+        self.assertIsNotNone(data["opens_at"])
+        self.assertGreaterEqual(data["opens_at"], engine.snapshot(USER)["tick"])
+        self.assertTrue(geometric.gate_ok("lattice", engine.snapshot(USER, tick=data["opens_at"])))
+
+    def test_scrub_covers_a_forward_range_and_is_bounded(self):
+        data = geometric.scrub(USER, family="spiral", start=0, end=8)
+        self.assertEqual([frame["tick"] for frame in data["frames"]], list(range(9)))
+        far = geometric.scrub(USER, family="spiral", start=0, end=10 ** 6)
+        self.assertLessEqual(len(far["frames"]), geometric.MAX_FRAMES)
+
+    def test_replay_rebuilds_the_recorded_figure(self):
+        packet = geometric.snapshot(USER, family="polygon", seed=3)
+        result = geometric.replay(USER, packet["key"])
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["matches"])
+        self.assertEqual(result["tick"], packet["tick"])
+
+    def test_replay_rejects_an_unknown_key(self):
+        self.assertFalse(geometric.replay(USER, "nope")["ok"])
+
+    def test_unlock_records_the_tick_and_biases(self):
+        packet = geometric.snapshot(USER, family="polygon", seed=5)
+        entry = geometric.load_unlocks(USER)["shapes"][packet["key"]]
+        self.assertEqual(entry["tick"], packet["tick"])
+        self.assertIn("model", entry)
+
+    def test_history_is_capped(self):
+        state = engine.snapshot(tick=0)
+        for tick in range(geometric.MAX_HISTORY + 40):
+            state["tick"] = tick
+            geometric.record(USER, state)
+        self.assertEqual(len(geometric.load_history(USER)), geometric.MAX_HISTORY)
+
+    def test_reset_clears_the_history(self):
+        geometric.snapshot(USER, family="polygon", seed=0)
+        self.assertTrue(geometric.load_history(USER))
+        geometric.command("reset", user=USER)
+        self.assertEqual(geometric.load_history(USER), [])
+
+
 if __name__ == "__main__":
     unittest.main()

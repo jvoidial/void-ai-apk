@@ -61,7 +61,7 @@ Knowledge / continuity:
 - @vortex [state|evolve]: symbolic PHB God-Code Vortex packet
 - @godcode or @codex    : aliases for @vortex
 - @engine [status|step|explain]: one state for the PHB layers, resonance, and the Vitruvian geometry
-- @geometry [status|show F|find T|adapt F|unlocks]: geometric mode
+- @geometry [status|show F|find T|adapt F|timeline|at T|scrub F|window F|predict F|replay K|unlocks]: geometric mode
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
 - @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
