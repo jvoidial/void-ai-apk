@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -115,19 +115,22 @@ Mind Lab:
   papers QUERY [--source openalex|arxiv|pubmed|crossref] [--limit N] [--json]  live scholarly metadata search
   patents QUERY [--limit N] [--json]                        local patent catalog plus optional live USPTO ODP
   academics QUERY [--limit N] [--json]                      science and academic reference catalog
-  claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
+  claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog (alias: pseudoscience)
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   providers status [--json]                                     which external services this machine can reach
   engine [status|step|explain] [--json]                     one state for layers, resonance, and the Vitruvian geometry
+  help                                                       print this help
   geometric [status|show F|svg F|animate F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
+  virtualize [map|grid|find|answer|explain]                  map states and modes; aliases: virtualise, vmap
   clock status|on [SECONDS]|off|advance|explain              opt-in cycle clock (off by default)
   spectrum strip|svg|recur|explain [SPAN]                    state to colour, and recurring states
   planet voxel N|layers|resonance|veil|keys SPAN|unlock KEY     voxel shells, reference modes, veil keys
   persistence report|dwell|peaks|entropy|thresholds [SPAN]      dwell times, prominence, entropy, thresholds
   versions audit|explain                                     every version string, and whether tracks agree
+  xref audit|cli|chat|http|explain                            cross-reference CLI, chat, routes, docs, tests
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2618,6 +2621,36 @@ def cmd_persistence(argv):
     return 0
 
 
+def cmd_xref(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai xref",
+        description="Cross-reference the CLI, chat, HTTP routes, docs, and tests.",
+    )
+    parser.add_argument("action", nargs="?", default="audit")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "audit").strip().lower()
+    if action == "explain":
+        print(xref.command("explain"))
+        return 0
+    if action in ("cli", "commands"):
+        print("\n".join("%-18s %s" % (name, "tested" if xref.test_mentions().get(name) else "-")
+                        for name in xref.cli_commands()))
+        return 0
+    if action in ("chat", "handlers"):
+        print("\n".join(xref.chat_handlers()))
+        return 0
+    if action in ("http", "routes"):
+        print("\n".join(xref.http_routes()))
+        return 0
+    if action not in ("audit", "status", "show"):
+        print("error: usage: voidai xref [audit|cli|chat|http|explain]", file=sys.stderr)
+        return 2
+    result = xref.audit()
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else xref.text(result))
+    return 0 if result["consistent"] else 1
+
+
 def cmd_versions(argv):
     parser = argparse.ArgumentParser(
         prog="voidai versions",
@@ -4140,6 +4173,7 @@ COMMANDS = {
     "clock": cmd_clock,
     "persistence": cmd_persistence,
     "versions": cmd_versions,
+    "xref": cmd_xref,
     "planet": cmd_planet,
     "spectrum": cmd_spectrum,
     "virtualize": cmd_virtualize,

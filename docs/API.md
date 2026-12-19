@@ -1,0 +1,48 @@
+# Worker API routes
+
+Every route the Cloudflare Worker matches, by method. Routes are matched on
+`new URL(request.url).pathname`; upstream provider URLs the worker calls are
+not routes and are not listed here.
+
+`voidai xref audit` fails when a route in `cloudflare-worker/worker.js` does not
+appear in this file, so add a row when you add a route.
+
+| method | path | purpose |
+|---|---|---|
+| GET | `/health` | liveness and version probe |
+| GET | `/capabilities` | feature and mode inventory |
+| GET | `/brain` | PHB circuit levels for the current user |
+| GET | `/state` | current symbolic state |
+| GET | `/vortex` | vortex label for the current state |
+| GET | `/physics` | physics block for the current state |
+| POST | `/physics` | physics block for a supplied state |
+| GET | `/voidai-gpt` | own-model status and card |
+| POST | `/voidai-gpt` | own-model turn |
+| GET | `/sync/status` | sync and clock status |
+| GET | `/diagnose` | provider diagnostics |
+| GET | `/diagnose/providers` | per-provider health |
+| GET | `/legal/version` | current legal terms and privacy version |
+| POST | `/legal/accept` | record legal acceptance |
+| POST | `/init-consciousness` | initialise a user's symbolic state |
+| GET | `/medical/status` | medical surface status and limits |
+| POST | `/medical/triage` | bounded triage that always defers to a clinician |
+| POST | `/image` | image generation through the configured provider |
+| POST | `/vision` | image understanding |
+| POST | `/source` | source retrieval |
+| GET | `/protein/status` | protein studio status |
+| POST | `/protein/fold` | folding request |
+| POST | `/protein/design` | design request |
+| POST | `/protein/design-llm` | design request through the language model |
+| POST | `/conversations/save` | save one conversation |
+| POST | `/conversations/save-all` | save every conversation |
+| POST | `/conversations/list` | list saved conversations |
+| POST | `/conversations/delete` | delete a saved conversation |
+
+## Boundaries
+
+- `/medical/triage` is bounded: it reports limits and defers to a clinician. It
+  does not diagnose.
+- `/voidai-gpt` serves the own-model path. The public 0.6B checkpoint is a CPU
+  LoRA preview, not the production 8B model.
+- Symbolic routes (`/brain`, `/state`, `/vortex`, `/physics`) return descriptors
+  of a symbolic state, not measurements.

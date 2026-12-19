@@ -360,6 +360,22 @@ VOIDAI has five runtime surfaces:
 - A long dwell is not focus and high entropy is not richness. Keep the wording
   descriptive; the numbers are arithmetic on oscillator phases.
 
+## Cross-reference audit
+
+- `voidai/xref.py` pairs five hand-written surfaces: CLI commands, CLI help, chat
+  handlers (in `chat.py` *and* both CLI shells), worker routes, and the docs.
+- It fails when a command is missing from the help, a help entry is not a
+  command, a handler is missing from the chat help, or a worker route is missing
+  from `docs/API.md`. Test coverage is reported, not enforced.
+- Route extraction only counts `pathname === '...'` / `endsWith('...')`. Upstream
+  provider URLs are not routes.
+- Handler extraction strips triple-quoted blocks first, so a docstring that says
+  "@command" is not mistaken for a handler. `@quit`, `@clear`, `@history`,
+  `@mode`, and `@user` live in `cli.py` / `commands.py`, not `chat.py`.
+- Alias annotations are parsed with `alias(?:es)?`; writing `aliases?` means
+  "aliase" + optional "s" and silently matches nothing.
+- `voidai xref` exits non-zero on a gap. Run it before cutting a release.
+
 ## Version audit
 
 - `voidai/versions.py` reads every version string and enforces two tracks:

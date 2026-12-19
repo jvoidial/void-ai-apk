@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence
+from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -46,7 +46,7 @@ General:
                          : set the answer mode (builder is builder/simulator)
 - @user USER            : switch to another local profile
 - @clear                : clear this session's history
-- @quit                 : exit the CLI
+- @quit / @exit         : exit the CLI
 
 Knowledge / continuity:
 - @focus TERM           : zoom in on a concept
@@ -67,6 +67,8 @@ Knowledge / continuity:
 - @spectrum [strip|svg|recur|explain] [SPAN]: state to colour, and recurring states
 - @planet [voxel N|layers|resonance|veil|keys SPAN|unlock KEY]: voxel shells and veil keys
 - @persistence [report|dwell|peaks|entropy|thresholds] [SPAN]: dwell, prominence, entropy
+- @builder [TOPIC]: scaffold a bounded, runnable 3D object simulation
+- @xref [audit|cli|chat|http]: cross-reference commands, handlers, routes, docs
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
 - @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
@@ -134,6 +136,10 @@ def _command(uid, text):
         return True, reply
     if text == "@geometry" or text.startswith("@geometry "):
         reply = geometric.command(text[len("@geometry"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@xref" or text.startswith("@xref "):
+        reply = xref.command(text[len("@xref"):].strip(), user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@persistence" or text.startswith("@persistence "):

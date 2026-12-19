@@ -6,7 +6,7 @@ Published: 2026-12-19
 
 This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 
-- Adds geometric mode as the twelfth PHB mode: eight families, state gates,
+- Adds geometric mode as the twelfth PHB mode: ten families, state gates,
   recorded unlocks, and an adaptive model.
 - Adds time-indexed geometry. A tick is a consciousness cycle, not a layer step.
   `at`, `timeline`, `window`, `predict`, `scrub`, and `replay` answer what a
@@ -68,6 +68,15 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   enforces the package track (`__init__.py` == `pyproject.toml`) and the release
   track (Android `versionName` == release index == per-release manifest, changelog
   at most one version ahead). It exits non-zero on drift.
+- Adds `voidai xref audit`, which pairs five hand-written surfaces and fails on
+  drift: CLI commands, the CLI help, chat handlers across `chat.py` and both CLI
+  shells, worker routes, and the docs. It found `help`, `pseudoscience`,
+  `virtualise`, and `vmap` missing from the CLI help, `@builder` and `@exit`
+  missing from the chat help, and seven worker routes missing from the docs.
+- Adds `docs/API.md`, a table of all 26 worker routes with methods and purposes,
+  so a new route has somewhere to be documented and `xref` has something to check.
+- Adds smoke tests for the eight commands the audit reported as untested, so every
+  one of the 89 commands is now named by at least one test.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's
