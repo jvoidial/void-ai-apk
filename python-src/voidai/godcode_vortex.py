@@ -85,6 +85,16 @@ def _clamp_int(value, low, high, fallback):
     return max(low, min(high, value))
 
 
+def _unit(value, fallback=0.0):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    if not math.isfinite(number):
+        return fallback
+    return max(0.0, min(1.0, number))
+
+
 def coherence(t):
     return 0.48 + 0.52 * (1.0 - math.exp(-t / 25.0))
 
@@ -116,6 +126,21 @@ def stability(c, r, channels):
 
 def vitruvian_threshold(c, s):
     return c >= 0.93 and s >= 0.80
+
+
+def veil(c, s):
+    """Public alias: the veil block for a coherence and stability pair."""
+    return _veil(c, s)
+
+
+def energy(c, r):
+    """Public alias: the energy block for a coherence and resonance pair."""
+    return _energy(c, r)
+
+
+def portal(c, s):
+    """Public alias: the portal label for a coherence and stability pair."""
+    return _portal(c, s)
 
 
 def _weighted_symbol(rng):
@@ -196,8 +221,13 @@ def _evolve(sequence):
     return deterministic
 
 
-def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS):
-    """Return one bounded symbolic evolution packet."""
+def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS, state=None):
+    """Return one bounded symbolic evolution packet.
+
+    Pass ``state`` (an ``engine.snapshot``) to anchor the portal, veil, and
+    energy on the live coherence, stability, and resonance instead of the
+    standalone time curve. The curve stays for the demo path.
+    """
     steps = _clamp_int(steps, 4, MAX_STEPS, DEFAULT_STEPS)
     attempts = _clamp_int(attempts, 1, MAX_ATTEMPTS, DEFAULT_ATTEMPTS)
     rng = random.Random(_seed(seed))
@@ -240,9 +270,17 @@ def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS):
         unlock_score = 0
 
     anchor = vitruvian or samples[-1]
+    live = isinstance(state, dict) and "coherence" in state
+    if live:
+        anchor = {
+            "t": float(state.get("tick", anchor["t"]) or 0),
+            "coherence": _unit(state["coherence"]),
+            "stability": _unit(state["stability"]),
+        }
     c = anchor["coherence"]
     s = anchor["stability"]
-    r = resonance(anchor["t"], c)
+    r = _unit(state.get("resonance")) if live and isinstance(state.get("resonance"), (int, float)) \
+        else resonance(anchor["t"], c)
     sequence = unlock or list(DA_VINCI_CODEX)
     evolved = _evolve(sequence)
     return {
@@ -264,6 +302,7 @@ def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS):
         "voxels": _voxels(sequence),
         "samples": samples,
         "anchor": anchor,
+        "anchored_on": "live-state" if live else "time-curve",
     }
 
 

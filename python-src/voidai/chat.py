@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, functional_analogs, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod
+from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -60,6 +60,7 @@ Knowledge / continuity:
 - @future               : forecast the default AI/AGI/tech outlook
 - @vortex [state|evolve]: symbolic PHB God-Code Vortex packet
 - @godcode or @codex    : aliases for @vortex
+- @engine [status|step|explain]: one state for the PHB layers, resonance, and the Vitruvian geometry
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
 - @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
@@ -123,6 +124,10 @@ def _command(uid, text):
     if text in ("@vortex", "@godcode", "@codex") or text.startswith(("@vortex ", "@godcode ", "@codex ")):
         arg = text.split(" ", 1)[1].strip() if " " in text else ""
         reply = godcode_vortex.command(arg, user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@engine" or text.startswith("@engine "):
+        reply = engine.command(text[len("@engine"):].strip(), user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@mind" or text.startswith("@mind "):

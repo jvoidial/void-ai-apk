@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness,
-    compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, engine, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -120,6 +120,7 @@ Mind Lab:
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
   build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   providers status [--json]                                     which external services this machine can reach
+  engine [status|step|explain] [--json]                     one state for layers, resonance, and the Vitruvian geometry
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2446,6 +2447,36 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_engine(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai engine",
+        description="One state for the PHB layers, the oscillators, and the Vitruvian geometry.",
+    )
+    parser.add_argument("action", nargs="?", default="status", help="status, step, or explain")
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--tick", type=int, help="oscillator tick (default: the consciousness cycle)")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    action = (args.action or "status").strip().lower()
+    if action == "explain":
+        print(engine.command("explain", user))
+        return 0
+    if action == "step":
+        state = engine.step(user)
+    elif action in ("status", "show"):
+        state = engine.snapshot(user, tick=args.tick)
+    else:
+        print("error: usage: voidai engine [status|step|explain]", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps({"user": user, "state": state}, indent=2, sort_keys=True))
+    else:
+        print(engine.text(state))
+    return 0
+
+
 def cmd_geometry(argv):
     parser = argparse.ArgumentParser(
         prog="voidai geometry",
@@ -3765,6 +3796,7 @@ COMMANDS = {
     "own-model": cmd_own_model,
     "node": cmd_node,
     "providers": cmd_providers,
+    "engine": cmd_engine,
     "geometry": cmd_geometry,
     "build": cmd_build,
     "asi": cmd_asi,

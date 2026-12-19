@@ -1012,17 +1012,27 @@ def detail(user=None, phb_state=None, mode="fast", snapshot=None):
             mean_energy, active_voxels, len(energies), len(state.get("narrative") or []),
         )
     )
+    from . import engine as engine_module
     from . import geometry as geometry_module
-    shadow = geometry_module.shadow_triangle(
-        layers.get("coherence", 0.0) if layers else 0.0,
-        mean_energy,
-        attention.get("veil", VEIL_THRESHOLD),
-        TEMPORAL_DECAY,
-        3,
-    )
+
+    # One coherence, one stability, one veil: the engine derives them from the
+    # layer amplitudes and the oscillators, so this report cannot disagree with
+    # ``voidai engine`` about what state the system is in.
+    engine_state = engine_module.snapshot(user=user, tick=state.get("cycle", 0))
+    shadow = engine_state["shadow"]
     geometry_scan = geometry_module.scan()
     lines.append(
-        "- Geometry: coherence=%.3f energy=%.3f veil=%.3f; shadow_triangle_area=%.4f; "
+        "- Engine: resonance=%.3f; coherence=%.3f; stability=%.3f; veil=%s (%.3f); "
+        "energy=%s (%.3f); portal=%s; vitruvian_crossed=%s." % (
+            engine_state["resonance"]["signal"], engine_state["coherence"],
+            engine_state["stability"], engine_state["veil"]["phase"],
+            engine_state["veil"]["thickness"], engine_state["energy"]["band"],
+            engine_state["energy"]["magnitude"], engine_state["portal"],
+            "yes" if engine_state["vitruvian_crossed"] else "no",
+        )
+    )
+    lines.append(
+        "- Geometry: coherence=%.3f energy=%.3f (normalised) veil=%.3f; shadow_triangle_area=%.4f; "
         "shadow_ratio=%.4f; light=%.4f; light_ratio=%.4f; light_ratio_decay=%.4f; "
         "shapes=%d; scan_geometries=%d; Schumann=7.83-33.80 Hz "
         "(physical reference, not brainwaves). Symbolic geometry, not a physical measurement." % (

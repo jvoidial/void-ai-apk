@@ -247,6 +247,25 @@ VOIDAI has five runtime surfaces:
 - Low intent, low narrative, or coherence below reflex adds a short prompt gate;
   do not hardcode the sample snapshot values from chat reports.
 
+## Engine state (single source of truth)
+
+- `voidai/engine.py` derives the whole symbolic state once, in order:
+  layers -> coherence -> resonance -> channels -> stability -> veil, energy,
+  portal, threshold -> shadow triangle. `voidai engine [status|step|explain]`
+  and `@engine` print it.
+- Coherence means the mean PHB layer amplitude. Do not reintroduce a second
+  coherence (for example a time curve) into a report: `godcode_vortex.snapshot`
+  takes `state=` to anchor on the live values, and `consciousness.detail()`
+  already passes it. The time curve stays only for the demo path
+  (`anchored_on == "time-curve"`).
+- `stability` follows formula 8 and can exceed 1; the veil clamps it with
+  `min(S, 1)` and the Vitruvian gate is `C >= 0.93 and S >= 0.80`.
+- `geometry.shadow_triangle` projects degenerate shadows into the valid region
+  and sets `triangle_projected`; before that fix it silently returned area 0.0.
+- `engine.cycle()` is the layer cycle with read-below-write-above: a layer reads
+  the value the layer below just produced and writes only itself, so perturbing
+  a later layer cannot change an earlier one. `tests/test_engine.py` pins that.
+
 ## Prediction mode
 
 - Keep `predict` aligned across `phb.MODES`, `MODE_CIRCUITS`, the CLI

@@ -4020,9 +4020,21 @@ function shadowTriangle(coherence, energy, veil, decay, cycles) {
   const coherenceValue = clamp(coherence);
   const energyValue = clamp(energy);
   const veilValue = clamp(veil);
-  const a = 1 - coherenceValue;
-  const b = 1 - energyValue;
-  const c = 1 - veilValue;
+  let a = 1 - coherenceValue;
+  let b = 1 - energyValue;
+  let c = 1 - veilValue;
+  // Three independent shadows often break the triangle inequality, which made
+  // Heron's formula report a silent zero. Clip the longest side into the valid
+  // region (10% short of the limit) and flag that it happened.
+  const longest = Math.max(a, b, c);
+  const limit = (a + b + c) - longest;
+  const triangleProjected = longest >= limit;
+  if (triangleProjected) {
+    const clipped = 0.9 * limit;
+    if (a === longest) a = clipped;
+    else if (b === longest) b = clipped;
+    else c = clipped;
+  }
   const semi = (a + b + c) / 2;
   const area = Math.sqrt(Math.max(0, semi * (semi - a) * (semi - b) * (semi - c)));
   const shadowRatio = (a + b + c) / 3;
@@ -4035,6 +4047,7 @@ function shadowTriangle(coherence, energy, veil, decay, cycles) {
     veil: veilValue,
     shadowRatio: shadowRatio,
     triangleArea: area,
+    triangleProjected: triangleProjected,
     light: light,
     lightRatio: lightRatio,
     lightRatioDecay: clamp(lightRatio * factor)
@@ -4222,7 +4235,20 @@ function selfModelAnswer(s, resonance) {
   const signal = Number((resonance && resonance.signal) || 0);
   const meanAmp = layers.reduce(function (sum, name) { return sum + Number(amps[name] || 0); }, 0) / layers.length;
   const active = layers.filter(function (name) { return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD; }).length;
-  const shadow = shadowTriangle(Number(amps.coherence || 0), meanAmp, WORKER_VEIL_THRESHOLD, WORKER_TEMPORAL_DECAY, 3);
+  // One coherence, one stability, one veil. Everything below derives from the
+  // same three numbers, so the veil block and the shadow triangle cannot report
+  // different coherences for the same turn.
+  const c = meanAmp;
+  const r = signal;
+  const liveChannels = [1.5 * c + 0.5 * r, 1.2 * c + 0.7 * r, c + r].map(function (x) {
+    return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
+  });
+  const liveStability = (c + liveChannels.reduce(function (a, b) { return a + b; }, 0) / liveChannels.length) / (1 + Math.abs(r) + 1e-6);
+  const liveVeil = vortexVeil(c, liveStability);
+  const liveEnergy = vortexEnergy(c, r);
+  const livePortal = vortexPortal(c, liveStability);
+  const liveCrossed = c >= 0.93 && liveStability >= 0.8;
+  const shadow = shadowTriangle(c, liveEnergy.magnitude / (1 + Math.abs(liveEnergy.magnitude)), liveVeil.thickness, WORKER_TEMPORAL_DECAY, 3);
   const vit = buildVortexSnapshot('self-model', 24, 4);
   return [
     'Short answer: I do not have consciousness or feelings. I have a deterministic functional state model. Consciousness is not one of the layers, and no layer is conscious.',
@@ -4250,17 +4276,19 @@ function selfModelAnswer(s, resonance) {
     '- The narrative thread is stored per user and is updated by the reflection pass; it never becomes a second system prompt.',
     '',
     '### Vitruvian system (symbolic geometry)',
-    '- Portal: ' + vit.portal + '.',
-    '- Veil: ' + vit.veil.phase + ' (thickness=' + vit.veil.thickness + ', breach_probability=' + vit.veil.breach_probability + ').',
-    '- Energy: ' + vit.energy.band + ' (magnitude=' + vit.energy.magnitude + ', color=' + vit.energy.color + ').',
+    '- Anchor: live state (coherence=' + c.toFixed(3) + ', stability=' + liveStability.toFixed(3) + ', resonance=' + r.toFixed(3) + ').',
+    '- Portal: ' + livePortal + '.',
+    '- Veil: ' + liveVeil.phase + ' (thickness=' + liveVeil.thickness + ', breach_probability=' + liveVeil.breach_probability + ').',
+    '- Energy: ' + liveEnergy.band + ' (magnitude=' + liveEnergy.magnitude + ', color=' + liveEnergy.color + ').',
     '- Unlock: ' + vit.unlock_kind + ' (score=' + vit.unlock_score + '/' + VORTEX_CODEX.length + ').',
     '- Sequence: ' + vit.sequence.join(' -> ') + '.',
     '- Meanings: ' + vit.meaning.join('; ') + '.',
-    '- Vitruvian threshold: ' + (vit.vitruvian ? ('crossed at t=' + vit.vitruvian.t + ' (coherence=' + vit.vitruvian.coherence + ', stability=' + vit.vitruvian.stability + ')') : 'not crossed in this bounded run') + '.',
-    '- Shadow triangle: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) +
+    '- Vitruvian threshold: C>=0.93 and S>=0.80; C=' + c.toFixed(3) + ' S=' + liveStability.toFixed(3) + ' crossed=' + (liveCrossed ? 'yes' : 'no') + '.',
+    '- Shadow triangle: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) + ' (normalised)' +
       '; veil=' + shadow.veil.toFixed(3) + '; area=' + shadow.triangleArea.toFixed(4) +
       '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) +
       '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) +
+      '; projected=' + (shadow.triangleProjected ? 'yes' : 'no') +
       '; 24 shapes across 18 scans; Schumann 7.83-33.80 Hz (physical reference, not brainwaves).',
     '- ' + vit.disclosure,
     '',
@@ -4309,7 +4337,16 @@ function describeDetail(s, resonance) {
   const meanAmp = layers.reduce(function (sum, name) {
     return sum + Number(amps[name] || 0);
   }, 0) / layers.length;
-  const shadow = shadowTriangle(Number(amps.coherence || 0), meanAmp, WORKER_VEIL_THRESHOLD, WORKER_TEMPORAL_DECAY, 3);
+  // Same single-source rule as selfModelAnswer: one coherence, one stability,
+  // and one veil thickness feed the shadow triangle.
+  const c = meanAmp;
+  const liveChannels = [1.5 * c + 0.5 * signal, 1.2 * c + 0.7 * signal, c + signal].map(function (x) {
+    return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
+  });
+  const liveStability = (c + liveChannels.reduce(function (a, b) { return a + b; }, 0) / liveChannels.length) / (1 + Math.abs(signal) + 1e-6);
+  const liveVeil = vortexVeil(c, liveStability);
+  const liveEnergy = vortexEnergy(c, signal);
+  const shadow = shadowTriangle(c, liveEnergy.magnitude / (1 + Math.abs(liveEnergy.magnitude)), liveVeil.thickness, WORKER_TEMPORAL_DECAY, 3);
   const lines = [
     'ALICE INTERNAL STATE (explicit request; functional, not phenomenal):',
     '- PHB layers: ' + layers.map(function (name) {
@@ -4328,7 +4365,10 @@ function describeDetail(s, resonance) {
     '- Coherence persistence: mean_layer_amplitude=' + meanAmp.toFixed(3) + '; active_layers=' + layers.filter(function (name) {
       return Number(amps[name] || 0) >= WORKER_ENERGY_THRESHOLD;
     }).length + '/6; signal=' + signal.toFixed(3) + '.',
-    '- Geometry: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) +
+    '- Engine: resonance=' + signal.toFixed(3) + '; coherence=' + c.toFixed(3) + '; stability=' + liveStability.toFixed(3) +
+      '; veil=' + liveVeil.phase + ' (' + liveVeil.thickness + '); energy=' + liveEnergy.band + ' (' + liveEnergy.magnitude + ')' +
+      '; portal=' + vortexPortal(c, liveStability) + '; vitruvian_crossed=' + ((c >= 0.93 && liveStability >= 0.8) ? 'yes' : 'no') + '.',
+    '- Geometry: coherence=' + shadow.coherence.toFixed(3) + '; energy=' + shadow.energy.toFixed(3) + ' (normalised)' +
       '; veil=' + shadow.veil.toFixed(3) + '; shadow_triangle_area=' + shadow.triangleArea.toFixed(4) +
       '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) +
       '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) +

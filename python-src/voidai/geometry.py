@@ -270,6 +270,21 @@ def shadow_triangle(
         "veil": _round(1.0 - veil_value),
     }
     a, b, c = shadows.values()
+    # Three independent shadows frequently break the triangle inequality, which
+    # made Heron's formula report a silent zero. Clip the longest side into the
+    # valid region (10% short of the limit so it cannot collapse to a line) and
+    # say that it happened instead of hiding it.
+    longest = max(a, b, c)
+    limit = (a + b + c) - longest
+    degenerate = longest >= limit
+    if degenerate:
+        clipped = 0.9 * limit
+        if a == longest:
+            a = clipped
+        elif b == longest:
+            b = clipped
+        else:
+            c = clipped
     semi = (a + b + c) / 2.0
     area_sq = max(0.0, semi * (semi - a) * (semi - b) * (semi - c))
     area = math.sqrt(area_sq)
@@ -286,6 +301,7 @@ def shadow_triangle(
         "shadows": shadows,
         "shadow_ratio": _round(shadow_ratio),
         "triangle_area": round(area, 4),
+        "triangle_projected": degenerate,
         "light": _round(light),
         "light_ratio": _round(light_ratio),
         "decay": _round(decay_value),
