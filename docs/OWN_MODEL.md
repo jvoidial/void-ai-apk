@@ -13,6 +13,7 @@ dry run.
 
 ```bash
 voidai own-model status
+voidai own-model doctor          # same checks; exits 1 when training is not ready
 voidai own-model dataset conversations.json --consent --attest-no-closed-model-outputs
 voidai own-model train --base astra --run
 voidai own-model serve --model-path training/out/voidai-own-model-merged --run
@@ -22,6 +23,24 @@ voidai own-model manifest --out training/out/own-model-manifest.json
 voidai own-model hardware
 voidai own-model fit --vram 16
 ```
+
+## Artifacts
+
+`status` looks for the adapter and the merged model **for the base you asked
+about**. The 0.6B preview lives under `dist/voidasi-gpt-0.6b*` (the newest run
+wins) and every other base under `training/out/`. A preview run is never
+reported as the 8B adapter: each artifact is opened, its declared base is read
+from `training_report.json`, `adapter_config.json`, or `config.json`, and a
+mismatch is listed under "missing" instead of being counted as ready.
+
+`VOIDAI_OWN_MODEL_DIR` and `VOIDAI_DATASET_DIR` override both lookups, which is
+how an off-repo run on a GPU host is reported. `voidai own-model train` takes
+its train and val splits from the same per-base directory, and warns when a
+split is absent.
+
+`voidai own-model ondevice --file` verifies the SHA-256 when you pass
+`--sha256`, and always reports the file's name and size against the registry
+entry, warning when the file is not the declared model.
 
 ## Accelerators
 

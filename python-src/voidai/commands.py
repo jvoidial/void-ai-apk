@@ -2788,8 +2788,8 @@ def cmd_own_model(argv):
 
     train_parser = sub.add_parser("train", help="print or run the QLoRA fine-tune")
     train_parser.add_argument("--base", choices=bases, default="astra")
-    train_parser.add_argument("--train", default="astra/data/train.jsonl")
-    train_parser.add_argument("--val", default="astra/data/val.jsonl")
+    train_parser.add_argument("--train", default=None, help="defaults to the split for --base")
+    train_parser.add_argument("--val", default=None, help="defaults to the split for --base")
     train_parser.add_argument("--output", default="training/out/voidai-own-model")
     train_parser.add_argument("--epochs", type=float, default=2.0)
     train_parser.add_argument("--max-seq-length", type=int, default=4096)
@@ -2904,8 +2904,11 @@ def cmd_own_model(argv):
         )
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))
-        elif result["dry_run"]:
-            print("dry run; run with --run to train:\n" + " ".join(result["command"]))
+        else:
+            if result["dry_run"]:
+                print("dry run; run with --run to train:\n" + " ".join(result["command"]))
+            for warning in result.get("warnings") or []:
+                print("warning: " + warning)
         return 0
 
     if args.command == "serve":
@@ -2941,17 +2944,25 @@ def cmd_own_model(argv):
 
     if args.command == "ondevice":
         result = ownmodel.ondevice(args.model, args.file, args.sha256)
-        print(json.dumps(result, indent=2, sort_keys=True) if args.json else
-              "on-device model: %(model)s (%(runtime)s, %(license)s)\n"
-              "file: %(file)s\n"
-              "verified: %(verified)s\n\n"
-              "%(bridge)s" % {
-                  **result["info"],
-                  "model": result["model"],
-                  "file": result.get("file", "not provided"),
-                  "verified": result["verified"],
-                  "bridge": result["bridge"],
-              })
+        if args.json:
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        print(
+            "on-device model: %(model)s (%(runtime)s, %(license)s)\n"
+            "file: %(file)s\n"
+            "size: %(size)s\n"
+            "verified: %(verified)s\n\n"
+            "%(bridge)s" % {
+                **result["info"],
+                "model": result["model"],
+                "file": result.get("file", "not provided"),
+                "size": ("%.3f GB" % result["size_gb"]) if result.get("size_gb") is not None else "not provided",
+                "verified": result["verified"],
+                "bridge": result["bridge"],
+            }
+        )
+        for warning in result.get("warnings") or []:
+            print("warning: " + warning)
         return 0
 
     if args.command == "manifest":

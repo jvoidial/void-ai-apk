@@ -197,10 +197,88 @@ def _first_existing(paths: list[Path]) -> Path | None:
     return None
 
 
-def _artifact_dir(root: Path) -> Path:
-    """Where training writes adapter/ and merged/. Override for off-repo runs."""
+PREVIEW_BASE = "qwen3-0.6b"
+
+
+def _newest_preview(root: Path) -> Path | None:
+    """The most recently trained dist/voidasi-gpt-0.6b* run, if any."""
+    best = None
+    for path in sorted((Path(root) / "dist").glob("voidasi-gpt-0.6b*")):
+        if not path.is_dir():
+            continue
+        report = path / "training_report.json"
+        try:
+            stamp = report.stat().st_mtime if report.is_file() else path.stat().st_mtime
+        except OSError:
+            continue
+        if best is None or stamp > best[0]:
+            best = (stamp, path)
+    return best[1] if best else None
+
+
+def _artifact_dir(root: Path, base: str = "astra") -> Path:
+    """Where training writes adapter/ and merged/ for this base.
+
+    The 0.6B preview lives under dist/ and every other base under training/out/,
+    so a preview run must never stand in for a production base.
+    """
     override = os.environ.get("VOIDAI_OWN_MODEL_DIR")
-    return Path(override) if override else root / "dist" / "voidasi-gpt-0.6b"
+    if override:
+        return Path(override)
+    if base == PREVIEW_BASE:
+        return _newest_preview(root) or Path(root) / "dist" / "voidasi-gpt-0.6b"
+    return Path(root) / "training" / "out" / "voidai-own-model"
+
+
+def _artifact_candidates(root: Path, base: str, kind: str) -> list[Path]:
+    dirs = [_artifact_dir(root, base)]
+    suffix = "-merged" if kind == "merged" else ""
+    if base in ("astra", "qwen3-8b"):
+        dirs += [
+            Path(root) / "astra" / "out" / ("voidai-astra" + suffix),
+            Path(root) / "training" / "out" / ("voidai-phb-8b" + suffix),
+            Path(root) / "training" / "out" / ("voidai-own-model" + suffix),
+        ]
+    else:
+        dirs.append(Path(root) / "training" / "out" / ("voidai-own-model" + suffix))
+    return [path / kind for path in dirs]
+
+
+def _artifact_base(path: Path) -> str | None:
+    """Which base an artifact says it was built from.
+
+    Training writes the report at the run root and the adapter in a subfolder,
+    so the parent directory is checked as well.
+    """
+    path = Path(path)
+    for directory in (path, path.parent):
+        for name, key in (
+            ("training_report.json", "base_model"),
+            ("adapter_config.json", "base_model_name_or_path"),
+            ("config.json", "_name_or_path"),
+        ):
+            file = directory / name
+            if not file.is_file():
+                continue
+            try:
+                data = json.loads(file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            value = data.get(key) if isinstance(data, dict) else None
+            if isinstance(value, str) and value:
+                return value
+    return None
+
+
+def _describe_artifact(path: Path | None, info: dict) -> dict | None:
+    if path is None:
+        return None
+    found = _artifact_base(path)
+    return {
+        "path": str(path),
+        "base": found,
+        "matches_base": None if found is None else found == info["id"],
+    }
 
 
 def _dataset_dir(root: Path, base: str) -> Path:
@@ -223,18 +301,12 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
         raise ValueError("unknown base model: %s" % base)
     info = BASE_MODELS[base]
     counts = _dataset_counts(root, base)
-    adapter = _first_existing([
-        _artifact_dir(root) / "adapter",
-        root / "astra" / "out" / "voidai-astra",
-        root / "training" / "out" / "voidai-phb-8b",
-        root / "training" / "out" / "voidai-own-model",
-    ])
-    merged = _first_existing([
-        _artifact_dir(root) / "merged",
-        root / "astra" / "out" / "voidai-astra-merged",
-        root / "training" / "out" / "voidai-phb-8b-merged",
-        root / "training" / "out" / "voidai-own-model-merged",
-    ])
+    adapter = _first_existing(_artifact_candidates(root, base, "adapter"))
+    merged = _first_existing(_artifact_candidates(root, base, "merged"))
+    artifacts = {
+        "adapter": _describe_artifact(adapter, info),
+        "merged": _describe_artifact(merged, info),
+    }
     deps = {name: _has_module(name) for name in TRAINING_DEPS}
     serving = {name: _has_module(name) for name in SERVING_DEPS}
     probed = hardware.local()
@@ -254,6 +326,13 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
         missing.append("QLoRA adapter (run `voidai own-model train --run`)")
     if not merged:
         missing.append("merged 16-bit model (train with `--merge`)")
+    for kind in ("adapter", "merged"):
+        found = artifacts[kind]
+        if found and found["matches_base"] is False:
+            missing.append(
+                "%s at %s was built from %s, not %s (train this base or point "
+                "VOIDAI_OWN_MODEL_DIR at it)" % (kind, found["path"], found["base"], info["id"])
+            )
     for name, present in serving.items():
         if not present:
             missing.append("serving dependency: %s" % name)
@@ -268,13 +347,16 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
         "dataset": counts,
         "adapter": str(adapter) if adapter else None,
         "merged": str(merged) if merged else None,
+        "artifacts": artifacts,
         "cuda": cuda,
         "hardware": hardware.summary(probed),
         "dependencies": {"training": deps, "serving": serving},
         "ondevice_bridge": bridge,
         "ready": {
             "train": cuda and all(deps.values()) and counts["train"] >= 10,
-            "serve": bool(merged) and all(serving.values()),
+            "serve": bool(merged)
+            and artifacts["merged"]["matches_base"] is not False
+            and all(serving.values()),
             "ondevice": bridge,
         },
         "missing": missing,
@@ -402,8 +484,8 @@ def dataset(
 
 def train(
     base: str = "astra",
-    train_path: str | Path = "astra/data/train.jsonl",
-    val_path: str | Path = "astra/data/val.jsonl",
+    train_path: str | Path | None = None,
+    val_path: str | Path | None = None,
     output: str | Path = "training/out/voidai-own-model",
     epochs: float = 2.0,
     max_seq_length: int = 4096,
@@ -417,6 +499,15 @@ def train(
 ) -> dict:
     if base not in BASE_MODELS:
         raise ValueError("unknown base model: %s" % base)
+    data_dir = _dataset_dir(ROOT, base)
+    train_path = Path(train_path) if train_path else data_dir / "train.jsonl"
+    val_path = Path(val_path) if val_path else data_dir / "val.jsonl"
+    warnings = []
+    for label, path in (("train", train_path), ("val", val_path)):
+        if not Path(path).is_file():
+            warnings.append(
+                "%s split does not exist: %s (run `voidai own-model dataset` first)" % (label, path)
+            )
     command = [
         sys.executable,
         "training/train_qlora.py",
@@ -447,9 +538,11 @@ def train(
         command.append("--merge")
     if dry_run:
         command.append("--dry-run")
-        return {"ok": True, "dry_run": True, "command": command}
+        return {"ok": True, "dry_run": True, "command": command, "warnings": warnings}
+    if warnings:
+        raise FileNotFoundError(warnings[0])
     subprocess.run(command, cwd=str(ROOT), check=True, text=True)
-    return {"ok": True, "dry_run": False, "command": command, "output": str(output)}
+    return {"ok": True, "dry_run": False, "command": command, "output": str(output), "warnings": warnings}
 
 
 def serve_command(
@@ -553,12 +646,25 @@ def ondevice(
         if not path.is_file():
             raise FileNotFoundError("on-device model file does not exist: %s" % path)
         digest = sha256_file(path)
+        size_gb = round(path.stat().st_size / (1024 ** 3), 3)
+        declared_gb = float(info.get("size_gb") or 0.0)
+        warnings = []
+        if info.get("file") and path.name != info["file"]:
+            warnings.append("file is named %s; the registry expects %s" % (path.name, info["file"]))
+        if declared_gb and abs(size_gb - declared_gb) > max(0.25 * declared_gb, 0.25):
+            warnings.append(
+                "file is %.3f GB; the registry expects about %.2f GB" % (size_gb, declared_gb)
+            )
         result.update({
             "file": str(path),
             "bytes": path.stat().st_size,
+            "size_gb": size_gb,
+            "declared_file": info.get("file"),
+            "declared_file_match": None if not info.get("file") else path.name == info["file"],
             "sha256": digest,
             "expected_sha256": expected_sha256,
             "verified": expected_sha256 is None or digest.lower() == expected_sha256.lower(),
+            "warnings": warnings,
         })
     return result
 

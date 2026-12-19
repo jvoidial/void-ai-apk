@@ -95,6 +95,80 @@ class OwnModelDatasetTests(unittest.TestCase):
             self.assertFalse(first["provenance"]["closed_model_outputs"])
 
 
+class OwnModelArtifactTests(unittest.TestCase):
+    """Artifact discovery must follow the base, not just the newest directory."""
+
+    def _run(self, root, name, base, stamp=1_700_000_000):
+        run = Path(root) / "dist" / name
+        (run / "adapter").mkdir(parents=True, exist_ok=True)
+        (run / "merged").mkdir(exist_ok=True)
+        report = run / "training_report.json"
+        report.write_text(json.dumps({"base_model": base}), encoding="utf-8")
+        os.utime(report, (stamp, stamp))
+        return run
+
+    def test_a_preview_never_stands_in_for_a_production_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._run(tmp, "voidasi-gpt-0.6b", "Qwen/Qwen3-0.6B")
+            report = ownmodel.status(root=Path(tmp), base="astra")
+        self.assertIsNone(report["adapter"])
+        self.assertIsNone(report["merged"])
+        self.assertFalse(report["ready"]["serve"])
+
+    def test_the_newest_preview_wins_and_its_base_is_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = self._run(tmp, "voidasi-gpt-0.6b", "Qwen/Qwen3-0.6B", stamp=1_700_000_000)
+            new = self._run(tmp, "voidasi-gpt-0.6b-v3", "Qwen/Qwen3-0.6B", stamp=1_700_009_000)
+            report = ownmodel.status(root=Path(tmp), base="qwen3-0.6b")
+        self.assertEqual(Path(report["adapter"]).parent, new)
+        self.assertNotEqual(Path(report["adapter"]).parent, old)
+        self.assertTrue(report["artifacts"]["adapter"]["matches_base"])
+
+    def test_a_mismatched_artifact_is_reported_as_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self._run(tmp, "elsewhere", "Qwen/Qwen3-0.6B")
+            previous = os.environ.get("VOIDAI_OWN_MODEL_DIR")
+            os.environ["VOIDAI_OWN_MODEL_DIR"] = str(run)
+            try:
+                report = ownmodel.status(root=Path(tmp), base="astra")
+            finally:
+                if previous is None:
+                    os.environ.pop("VOIDAI_OWN_MODEL_DIR", None)
+                else:
+                    os.environ["VOIDAI_OWN_MODEL_DIR"] = previous
+        self.assertFalse(report["artifacts"]["adapter"]["matches_base"])
+        self.assertFalse(report["ready"]["serve"])
+        self.assertTrue(any("built from Qwen/Qwen3-0.6B" in item for item in report["missing"]))
+
+    def test_train_defaults_follow_the_base(self):
+        result = ownmodel.train(base="deepseek-r1-7b", dry_run=True)
+        command = " ".join(result["command"])
+        self.assertIn("training/data/train.jsonl", command)
+        self.assertNotIn("astra/data", command)
+        self.assertTrue(result["warnings"])
+
+    def test_train_defaults_for_astra_use_the_astra_splits(self):
+        command = " ".join(ownmodel.train(base="astra", dry_run=True)["command"])
+        self.assertIn("astra/data/train.jsonl", command)
+
+    def test_ondevice_warns_when_the_file_is_not_the_declared_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "requirements.txt"
+            path.write_text("x", encoding="utf-8")
+            result = ownmodel.ondevice("qwen3-0.6b", path)
+        self.assertTrue(result["verified"])
+        self.assertFalse(result["declared_file_match"])
+        self.assertTrue(any("registry expects" in item for item in result["warnings"]))
+
+    def test_ondevice_accepts_a_matching_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "gemma-4-e2b.litertlm"
+            path.write_bytes(b"stub")
+            result = ownmodel.ondevice("gemma-4-e2b", path)
+        self.assertTrue(result["declared_file_match"])
+        self.assertTrue(any("GB" in item for item in result["warnings"]))  # size still off
+
+
 class OwnModelCommandTests(unittest.TestCase):
     def test_train_dry_run_uses_full_base(self):
         result = ownmodel.train(base="astra", dry_run=True)
