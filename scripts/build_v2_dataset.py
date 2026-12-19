@@ -20,10 +20,10 @@ sys.path.insert(0, str(ROOT / "python-src"))
 from voidai import contamination, facets  # noqa: E402
 
 DEFAULT_SOURCES = [
-    "/workspace/data/curriculum354/train.jsonl",
-    "/workspace/data/curriculum354/val.jsonl",
     "training/data/curriculum-extension.jsonl",
     "training/data/public-corpus.jsonl",
+    "training/data/seed/train.jsonl",
+    "training/data/seed/val.jsonl",
 ]
 
 
@@ -38,14 +38,16 @@ def question_of(row: dict) -> str:
     return ""
 
 
-def load(paths: list[str]) -> list[dict]:
+def load(paths: list[str], required: bool = False) -> list[dict]:
     rows: list[dict] = []
     for raw in paths:
         path = Path(raw)
         if not path.is_absolute():
             path = ROOT / path
         if not path.exists():
-            print("skip (missing): %s" % path)
+            if required:
+                raise SystemExit("error: missing source: %s" % path)
+            print("skip (missing default source): %s" % path, file=sys.stderr)
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
@@ -82,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     paths = args.source or DEFAULT_SOURCES
-    rows = load(paths)
+    rows = load(paths, required=bool(args.source))
     print("loaded: %d rows from %d sources" % (len(rows), len(paths)))
 
     rows, dropped_dupes = dedupe(rows)

@@ -128,8 +128,12 @@ class BuildPlanTests(unittest.TestCase):
         self.assertTrue(params["train"].endswith("train.jsonl"))
 
     def test_larger_base_costs_more(self):
-        small = build_plan.plan(base="deepseek-r1-1.5b", gpu_id="rtx4090")
-        large = build_plan.plan(base="deepseek-r1-14b", gpu_id="rtx4090")
+        with tempfile.TemporaryDirectory() as tmp:
+            dataset = pathlib.Path(tmp)
+            (dataset / "train.jsonl").write_text('{"messages": []}\n' * 40, encoding="utf-8")
+            (dataset / "val.jsonl").write_text('{"messages": []}\n' * 2, encoding="utf-8")
+            small = build_plan.plan(base="deepseek-r1-1.5b", gpu_id="rtx4090", dataset=str(dataset))
+            large = build_plan.plan(base="deepseek-r1-14b", gpu_id="rtx4090", dataset=str(dataset))
         self.assertGreater(large["gpu_hours"], small["gpu_hours"])
 
     def test_plan_text_names_dispatch_and_publish(self):

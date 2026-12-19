@@ -14,6 +14,45 @@ from voidai import trainer  # noqa: E402
 V2_TRAIN = "training/data/v2/train.jsonl"
 V2_VAL = "training/data/v2/val.jsonl"
 
+PROVENANCE = {"source": "owned", "license": "owned", "closed_model_outputs": False}
+CLEAN_TRAIN = [
+    {"facet": "math",
+     "messages": [{"role": "user", "content": "What is twelve times twelve?"},
+                  {"role": "assistant", "content": "Twelve times twelve is one hundred and forty-four."}],
+     "provenance": dict(PROVENANCE)},
+    {"facet": "geometry",
+     "messages": [{"role": "user", "content": "How many faces does a cube have?"},
+                  {"role": "assistant", "content": "A cube has six square faces meeting at right angles."}],
+     "provenance": dict(PROVENANCE)},
+    {"facet": "health_science",
+     "messages": [{"role": "user", "content": "Why does a vaccine work?"},
+                  {"role": "assistant", "content": "A vaccine shows the immune system a harmless signature of a pathogen."}],
+     "provenance": dict(PROVENANCE)},
+]
+CLEAN_VAL = [
+    {"facet": "knowledge",
+     "messages": [{"role": "user", "content": "Which city is the capital of France?"},
+                  {"role": "assistant", "content": "Paris is the capital of France."}],
+     "provenance": dict(PROVENANCE)},
+]
+
+
+class FixtureDataset:
+    """A clean dataset on disk, so the tests never depend on a generated corpus."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        base = Path(cls._tmp.name)
+        cls.train = base / "train.jsonl"
+        cls.val = base / "val.jsonl"
+        for path, rows in ((cls.train, CLEAN_TRAIN), (cls.val, CLEAN_VAL)):
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
 
 class EnvironmentTests(unittest.TestCase):
     def test_reports_every_field_the_report_needs(self):
@@ -34,17 +73,25 @@ class EnvironmentTests(unittest.TestCase):
         self.assertIn("ready:", trainer.text_environment(trainer.environment()))
 
 
-class DataCheckTests(unittest.TestCase):
-    def test_v2_dataset_is_clean(self):
-        report = trainer.data_check(V2_TRAIN, V2_VAL)
+class DataCheckTests(FixtureDataset, unittest.TestCase):
+    def test_clean_dataset_passes(self):
+        report = trainer.data_check(self.train, self.val)
         self.assertTrue(report["train_strict"])
         self.assertTrue(report["val_strict"])
         self.assertEqual(report["contaminated_val_rows"], 0)
         self.assertTrue(report["ok"])
 
+    @unittest.skipUnless(Path(V2_TRAIN).is_file() and Path(V2_VAL).is_file(),
+                         "run scripts/build_v2_dataset.py to check the shipped curriculum")
+    def test_shipped_curriculum_is_clean(self):
+        report = trainer.data_check(V2_TRAIN, V2_VAL)
+        self.assertTrue(report["train_strict"])
+        self.assertTrue(report["val_strict"])
+        self.assertTrue(report["ok"])
+
     def test_missing_file_raises(self):
         with self.assertRaises(FileNotFoundError):
-            trainer.data_check("nope/train.jsonl", V2_VAL)
+            trainer.data_check("nope/train.jsonl", self.val)
 
     def test_contaminated_rows_fail_the_check(self):
         row = {
@@ -62,7 +109,7 @@ class DataCheckTests(unittest.TestCase):
         self.assertGreater(report["contaminated_val_rows"], 0)
 
     def test_text_rendering_states_the_verdict(self):
-        text = trainer.text_data_check(trainer.data_check(V2_TRAIN, V2_VAL))
+        text = trainer.text_data_check(trainer.data_check(self.train, self.val))
         self.assertIn("ready to train", text)
 
 
@@ -81,14 +128,14 @@ class PlanTests(unittest.TestCase):
         self.assertIn("cost:", trainer.text_plan(trainer.plan(0.6e9, None, "h100", 8)))
 
 
-class RunTests(unittest.TestCase):
+class RunTests(FixtureDataset, unittest.TestCase):
     def test_training_command_targets_the_script(self):
         command = trainer.training_command("a.jsonl", "b.jsonl", "out")
         self.assertIn(str(trainer.TRAIN_SCRIPT), command)
         self.assertIn("--train", command)
 
     def test_dry_run_does_not_start(self):
-        result = trainer.run_training(V2_TRAIN, V2_VAL, "/tmp/voidasi-dry", dry_run=True)
+        result = trainer.run_training(self.train, self.val, "/tmp/voidasi-dry", dry_run=True)
         self.assertFalse(result["started"])
         self.assertEqual(result["reason"], "dry run")
         self.assertIn("--val", result["command"])
