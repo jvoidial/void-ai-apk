@@ -116,7 +116,7 @@ Mind Lab:
   academics QUERY [--limit N] [--json]                      science and academic reference catalog
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
-  own-model status|dataset|train|serve|eval|ondevice|manifest|hardware  full GPT basis: QLoRA, vLLM, and on-device
+  own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2487,6 +2487,10 @@ def cmd_own_model(argv):
     )
     hardware_parser.add_argument("--json", action="store_true")
 
+    fit_parser = sub.add_parser("fit", help="which bases fit a GPU of a given size at 4-bit")
+    fit_parser.add_argument("--vram", type=float, default=None, help="card memory in GB; defaults to the local GPU")
+    fit_parser.add_argument("--json", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.command in {"status", "doctor"}:
@@ -2524,6 +2528,11 @@ def cmd_own_model(argv):
             "research": hardware.RESEARCH_BACKENDS,
         }
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else hardware.text(probed))
+        return 0
+
+    if args.command == "fit":
+        report = ownmodel.fit(args.vram)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else ownmodel.fit_text(report))
         return 0
 
     if args.command == "train":

@@ -32,7 +32,9 @@ BASE_MODELS = {
         "family": "Qwen3-8B",
         "license": "Apache-2.0",
         "parameters": "8B dense",
+        "params_b": 8.0,
         "qlora_vram": "12-16 GB",
+        "min_vram_gb": 12,
         "serving": "vLLM",
         "note": "Apache-2.0 Qwen3 base. No OpenAI base is required.",
     },
@@ -41,7 +43,9 @@ BASE_MODELS = {
         "family": "Qwen3-8B",
         "license": "Apache-2.0",
         "parameters": "8B dense",
+        "params_b": 8.0,
         "qlora_vram": "12-16 GB",
+        "min_vram_gb": 12,
         "serving": "vLLM",
         "note": "Strong general base that fits QLoRA on a 16 GB card.",
     },
@@ -50,7 +54,9 @@ BASE_MODELS = {
         "family": "Qwen3-0.6B",
         "license": "Apache-2.0",
         "parameters": "0.6B dense",
+        "params_b": 0.6,
         "qlora_vram": "CPU or 4 GB",
+        "min_vram_gb": 0,
         "serving": "transformers or vLLM",
         "note": "CPU preview base for the public VOIDASI GPT 0.6B checkpoint.",
     },
@@ -59,9 +65,55 @@ BASE_MODELS = {
         "family": "Qwen3-14B",
         "license": "Apache-2.0",
         "parameters": "14B dense",
+        "params_b": 14.0,
         "qlora_vram": "16-24 GB",
+        "min_vram_gb": 16,
         "serving": "vLLM",
         "note": "Higher quality than 8B with a larger memory floor.",
+    },
+    "deepseek-r1-1.5b": {
+        "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "family": "DeepSeek-R1-Distill-Qwen-1.5B",
+        "license": "MIT",
+        "parameters": "1.5B dense",
+        "params_b": 1.5,
+        "qlora_vram": "CPU or 4 GB",
+        "min_vram_gb": 0,
+        "serving": "transformers or vLLM",
+        "note": "MIT-licensed R1 distill. Smallest real reasoning fine-tune.",
+    },
+    "deepseek-r1-7b": {
+        "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        "family": "DeepSeek-R1-Distill-Qwen-7B",
+        "license": "MIT",
+        "parameters": "7B dense",
+        "params_b": 7.0,
+        "qlora_vram": "8-12 GB",
+        "min_vram_gb": 8,
+        "serving": "vLLM",
+        "note": "Fits a free Colab or Kaggle T4 at 4-bit. Best free-tier target.",
+    },
+    "deepseek-r1-14b": {
+        "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "family": "DeepSeek-R1-Distill-Qwen-14B",
+        "license": "MIT",
+        "parameters": "14B dense",
+        "params_b": 14.0,
+        "qlora_vram": "16 GB",
+        "min_vram_gb": 16,
+        "serving": "vLLM",
+        "note": "Stronger reasoning than 7B; needs a 16 GB card at 4-bit.",
+    },
+    "deepseek-r1-32b": {
+        "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "family": "DeepSeek-R1-Distill-Qwen-32B",
+        "license": "MIT",
+        "parameters": "32B dense",
+        "params_b": 32.0,
+        "qlora_vram": "24 GB",
+        "min_vram_gb": 24,
+        "serving": "vLLM",
+        "note": "Largest MIT R1 distill that fits one 24 GB card at 4-bit.",
     },
 }
 
@@ -228,6 +280,70 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
         "missing": missing,
         "boundaries": list(BOUNDARIES),
     }
+
+
+def fit(vram_gb: float | None = None, probed: dict | None = None) -> dict:
+    """Which bases fit a card of this size at 4-bit, largest first.
+
+    Without a size, the local CUDA device is used. Without a GPU, only the bases
+    that run on CPU are trainable, which is the 0.6B and 1.5B previews.
+    """
+    if vram_gb is None:
+        info = probed or hardware.local()
+        cuda = info["devices"]["cuda"]
+        vram_gb = cuda.get("vram_gb_max") if cuda.get("available") else None
+
+    order = sorted(BASE_MODELS, key=lambda key: (-BASE_MODELS[key]["params_b"], key != "astra"))
+    trainable, too_big, seen = [], [], set()
+    for key in order:
+        info = BASE_MODELS[key]
+        if info["id"] in seen:
+            continue
+        seen.add(info["id"])
+        if vram_gb is None:
+            (trainable if info["min_vram_gb"] == 0 else too_big).append(key)
+        else:
+            (trainable if info["min_vram_gb"] <= vram_gb else too_big).append(key)
+
+    return {
+        "vram_gb": vram_gb,
+        "trainable": [
+            {
+                "base": key,
+                "id": BASE_MODELS[key]["id"],
+                "license": BASE_MODELS[key]["license"],
+                "params_b": BASE_MODELS[key]["params_b"],
+                "min_vram_gb": BASE_MODELS[key]["min_vram_gb"],
+                "qlora_vram": BASE_MODELS[key]["qlora_vram"],
+                "note": BASE_MODELS[key]["note"],
+            }
+            for key in trainable
+        ],
+        "too_big": too_big,
+        "recommended": trainable[0] if trainable else None,
+        "production_default": "astra",
+    }
+
+
+def fit_text(data: dict) -> str:
+    if data["vram_gb"] is None:
+        card = "no CUDA device"
+    else:
+        card = "%s GB" % data["vram_gb"]
+    lines = ["GPU FIT", "- card: %s" % card]
+    if data["trainable"]:
+        lines.append("- recommended: %s (%s)" % (data["recommended"], BASE_MODELS[data["recommended"]]["id"]))
+    else:
+        lines.append("- recommended: none; this card fits no registered base")
+    lines.append("- trainable, largest first:")
+    for row in data["trainable"]:
+        lines.append(
+            "  - %s: %s, %s, %s" % (row["base"], row["id"], row["license"], row["qlora_vram"])
+        )
+    if data["too_big"]:
+        lines.append("- too big: %s" % ", ".join(data["too_big"]))
+    lines.append("- production default: astra (Qwen/Qwen3-8B), 12 GB or more")
+    return "\n".join(lines)
 
 
 def dataset(

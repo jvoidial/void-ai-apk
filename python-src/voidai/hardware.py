@@ -84,10 +84,13 @@ def local() -> dict:
     try:
         if torch.cuda.is_available():
             count = torch.cuda.device_count()
+            props = [torch.cuda.get_device_properties(i) for i in range(count)]
             devices["cuda"] = {
                 "available": True,
                 "count": count,
-                "names": [torch.cuda.get_device_name(i) for i in range(count)],
+                "names": [prop.name for prop in props],
+                "vram_gb": [round(prop.total_memory / 1e9, 1) for prop in props],
+                "vram_gb_max": round(max(prop.total_memory for prop in props) / 1e9, 1),
             }
     except Exception as exc:  # driver mismatch, broken install
         devices["cuda"] = {"available": False, "reason": str(exc)}

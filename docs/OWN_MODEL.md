@@ -20,18 +20,25 @@ voidai own-model eval --base-url http://localhost:8000 --model voidai-own --run
 voidai own-model ondevice --model gemma-4-e2b --file /path/to/gemma-4-e2b.litertlm --sha256 ...
 voidai own-model manifest --out training/out/own-model-manifest.json
 voidai own-model hardware
+voidai own-model fit --vram 16
 ```
 
 ## Accelerators
 
 `voidai own-model hardware` reports the accelerators this machine can actually
 reach, lists research backends with their citations, and states which backend
-each workload would use. Training is CPU or CUDA only. Analog optical
-accelerators such as Microsoft's AOC are a research path: the Nature paper
-demonstrates inference and combinatorial optimization on a prototype, and no
-SDK, hosted endpoint, or purchasable unit exists. See
-[docs/ANALOG_OPTICAL.md](ANALOG_OPTICAL.md) for the citation, what the paper
-claims, and what would have to change before training could target it.
+each workload would use. `voidai own-model fit --vram N` answers the other
+question: which registered bases fit a card of N GB at 4-bit, largest first.
+Registered bases include the MIT-licensed DeepSeek R1 distills (1.5B to 32B)
+alongside the Qwen3 family.
+
+Training is CPU or CUDA only. Analog optical accelerators such as Microsoft's
+AOC are a research path: the Nature paper demonstrates inference and
+combinatorial optimization on a prototype, and no SDK, hosted endpoint, or
+purchasable unit exists. See [docs/ANALOG_OPTICAL.md](ANALOG_OPTICAL.md) for the
+citation, what the paper claims, and what would have to change before training
+could target it. Building from a phone or a free GPU tier is covered in
+[docs/PRODUCTION_GPU.md](PRODUCTION_GPU.md).
 
 The shared WebView UI checks for `window.voidaiLocalModel` and uses it only when
 the Worker is unreachable. The native runtime and model file are not bundled in

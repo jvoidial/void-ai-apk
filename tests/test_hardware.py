@@ -3,7 +3,7 @@ import io
 import json
 import unittest
 
-from voidai import commands, hardware
+from voidai import commands, hardware, ownmodel
 
 
 def probe(cuda=False, torch_version="2.6.0"):
@@ -99,6 +99,57 @@ class CommandTest(unittest.TestCase):
         self.assertIn("hardware", report)
         self.assertIn("train", report["hardware"]["plan"])
         self.assertIn("accelerator:", ownmodel.text(report))
+
+
+class FitTest(unittest.TestCase):
+    def test_largest_base_that_fits_is_recommended(self):
+        self.assertEqual(ownmodel.fit(24)["recommended"], "deepseek-r1-32b")
+        self.assertEqual(ownmodel.fit(16)["recommended"], "qwen3-14b")
+        self.assertEqual(ownmodel.fit(8)["recommended"], "deepseek-r1-7b")
+
+    def test_bases_above_the_card_are_excluded(self):
+        report = ownmodel.fit(8)
+        self.assertIn("astra", report["too_big"])
+        self.assertIn("deepseek-r1-14b", report["too_big"])
+        self.assertNotIn("deepseek-r1-7b", report["too_big"])
+
+    def test_cpu_only_machine_gets_the_small_previews(self):
+        report = ownmodel.fit(None)
+        self.assertIsNone(report["vram_gb"])
+        self.assertEqual(
+            sorted(row["base"] for row in report["trainable"]),
+            ["deepseek-r1-1.5b", "qwen3-0.6b"],
+        )
+
+    def test_duplicate_model_ids_are_listed_once(self):
+        ids = [row["id"] for row in ownmodel.fit(48)["trainable"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("astra", [row["base"] for row in ownmodel.fit(48)["trainable"]])
+        self.assertNotIn("qwen3-8b", [row["base"] for row in ownmodel.fit(48)["trainable"]])
+
+    def test_every_base_carries_licence_and_memory_floor(self):
+        for key, info in ownmodel.BASE_MODELS.items():
+            self.assertTrue(info["license"], key)
+            self.assertIn("min_vram_gb", info, key)
+            self.assertIn("params_b", info, key)
+
+    def test_deepseek_entries_are_mit(self):
+        for key in ("deepseek-r1-1.5b", "deepseek-r1-7b", "deepseek-r1-14b", "deepseek-r1-32b"):
+            self.assertEqual(ownmodel.BASE_MODELS[key]["license"], "MIT", key)
+            self.assertTrue(ownmodel.BASE_MODELS[key]["id"].startswith("deepseek-ai/"), key)
+
+    def test_fit_command_emits_json(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = commands.run("own-model", ["fit", "--vram", "24", "--json"])
+        self.assertEqual(code, 0)
+        report = json.loads(buffer.getvalue())
+        self.assertEqual(report["recommended"], "deepseek-r1-32b")
+
+    def test_fit_text_names_the_production_default(self):
+        rendered = ownmodel.fit_text(ownmodel.fit(16))
+        self.assertIn("recommended: qwen3-14b", rendered)
+        self.assertIn("production default: astra", rendered)
 
 
 if __name__ == "__main__":
