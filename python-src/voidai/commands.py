@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, spectrum, virtualize,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, planet, spectrum, virtualize,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -125,6 +125,7 @@ Mind Lab:
   geometric [status|show F|svg F|animate F|find T|adapt F|unlocks|explain]  geometric mode: build, search, adapt, unlock shapes
   clock status|on [SECONDS]|off|advance|explain              opt-in cycle clock (off by default)
   spectrum strip|svg|recur|explain [SPAN]                    state to colour, and recurring states
+  planet voxel N|layers|resonance|veil|keys SPAN|unlock KEY     voxel shells, reference modes, veil keys
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2577,6 +2578,66 @@ def cmd_engine(argv):
     return 0
 
 
+def cmd_planet(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai planet",
+        description=(
+            "Bounded voxel model of Earth's shells, reference resonance labels, and "
+            "veil threshold keys. Not a measurement of the Earth."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="status")
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("-u", "--user", default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "status").strip().lower()
+    values = args.args
+
+    def emit(data, text):
+        print(json.dumps(data, indent=2, sort_keys=True) if args.json else text)
+        return 0
+
+    if action in ("voxel", "voxels", "slice"):
+        size = int(values[0]) if values and values[0].isdigit() else 8
+        data = planet.voxels(size)
+        return emit(data, "\n".join([
+            "VOXELS %d^3: %d inside the outer shell" % (data["resolution"], data["total"]),
+            "- shells: " + ", ".join(
+                "%s=%d" % (name, count) for name, count in data["counts"].items() if count
+            ),
+            planet.slice_ascii(data, "xz"),
+            "- boundary: " + planet.DISCLOSURE,
+        ]))
+    if action in ("layers", "shells"):
+        data = planet.shells()
+        return emit(data, planet.command("layers", user=args.user))
+    if action in ("resonance", "modes"):
+        data = planet.resonance_states(engine.snapshot(args.user))
+        return emit(data, planet.command("resonance", user=args.user))
+    if action in ("veil", "thresholds"):
+        data = planet.veil_thresholds()
+        return emit(data, planet.command("veil", user=args.user))
+    if action in ("keys", "crossings"):
+        span = int(values[0]) if values and values[0].isdigit() else 48
+        data = planet.veil_crossings(args.user, span=span)
+        return emit(data, planet.command("keys %d" % span, user=args.user))
+    if action == "unlock":
+        key = values[0] if values else ""
+        data = planet.unlock(args.user, key)
+        if not data["ok"]:
+            print("error: " + data["error"], file=sys.stderr)
+            return 2
+        return emit(data, planet.command("unlock " + key, user=args.user))
+    if action in ("status", "show", "model", "explain"):
+        if action == "explain":
+            print(planet.command("explain", user=args.user))
+            return 0
+        return emit(planet.voxels(8), planet.text(args.user))
+    print("error: usage: voidai planet [status|voxel N|layers|resonance|veil|keys SPAN|unlock KEY|explain]", file=sys.stderr)
+    return 2
+
+
 def cmd_spectrum(argv):
     parser = argparse.ArgumentParser(
         prog="voidai spectrum",
@@ -4017,6 +4078,7 @@ COMMANDS = {
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
     "clock": cmd_clock,
+    "planet": cmd_planet,
     "spectrum": cmd_spectrum,
     "virtualize": cmd_virtualize,
     "virtualise": cmd_virtualize,

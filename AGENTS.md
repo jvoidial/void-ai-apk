@@ -350,6 +350,19 @@ VOIDAI has five runtime surfaces:
 - A corrupt `clock.json` falls back to off. Do not turn the clock on by default
   in any surface, including tests.
 
+## Planet model
+
+- `voidai/planet.py` voxelises Earth's shells (max 16^3), reports exact shell
+  volume fractions beside the voxel counts, and labels the six Schumann
+  frequencies as reference modes. See `docs/PLANET.md`.
+- Thin shells fall below voxel size at low resolution: report that with
+  "(below voxel size)" instead of letting a zero count look like a bug.
+- Veil threshold keys are `sha256("veil:BEFORE>AFTER@TICK")[:12]`, stored per
+  user at mode 0600 and capped at 128. A key rebuilds the state and a figure;
+  it is a record, not a capability, and its gate result is reported as it is.
+- The planet model detects nothing under the ground. Do not describe a voxel as
+  a sample or a key as an unlock of a hidden ability.
+
 ## State spectrum and recurrence
 
 - `voidai/spectrum.py` maps a state to a wavelength (380-750 nm) and a hex

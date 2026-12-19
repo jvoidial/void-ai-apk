@@ -54,6 +54,12 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   repeat, and degradation half-life are calculable; "a past event recovered from
   a polymer's colour or spectrum" is refused. `docs/CHRONOVISOR.md` explains the
   real birefringence and interference colours and why they record nothing.
+- Adds `voidai planet status|voxel N|layers|resonance|veil|keys SPAN|unlock KEY`.
+  A bounded voxel model labels each cell by Earth shell; exact shell volume
+  fractions are reported beside the voxel counts, so a shell thinner than a
+  voxel is named instead of silently vanishing. The six Schumann frequencies
+  appear as reference labels, and every veil phase change produces a
+  deterministic threshold key that rebuilds the state and a figure at that tick.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's
