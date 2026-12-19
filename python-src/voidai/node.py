@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 
 TERMINAL_STATES = ("done", "failed")
-KINDS = ("selftest", "train-cpu")
+KINDS = ("selftest", "train-cpu", "build")
 
 
 class NodeError(RuntimeError):
@@ -69,6 +69,24 @@ def wait(endpoint: str, job_id: str, token: str | None = None, interval: float =
         if time.monotonic() >= deadline:
             return report
         time.sleep(interval)
+
+
+def manifest(endpoint: str, job_id: str, token: str | None = None) -> dict:
+    return _call(endpoint, "/jobs/%s/manifest" % job_id, token=token)
+
+
+def text_manifest(data: dict) -> str:
+    lines = [
+        "BUILD MANIFEST",
+        "- job: %s (%s)" % (data.get("job", "?"), data.get("state", "?")),
+        "- base: %s (%s, %s)" % (data.get("base", "?"), data.get("base_model", "?"), data.get("license", "?")),
+        "- output: %s" % data.get("output", "?"),
+        "- files: %d, %d bytes" % (len(data.get("files", [])), data.get("total_bytes", 0)),
+        "- manifest sha256: %s" % data.get("manifest_sha256", "?"),
+    ]
+    for item in data.get("files", [])[:20]:
+        lines.append("  - %s/%s (%d bytes)" % (item["root"], item["path"], item["bytes"]))
+    return "\n".join(lines)
 
 
 def text_probe(data: dict) -> str:

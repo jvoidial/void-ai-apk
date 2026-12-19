@@ -1,14 +1,18 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
 import pathlib
+import subprocess
+import sys
+import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 
-from voidai import commands, node, node_server
+from voidai import build_plan, commands, node, node_server
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOKEN = "test-token"
@@ -99,6 +103,120 @@ class NodeContractTests(unittest.TestCase):
             code = commands.run("node", ["probe", "--endpoint", "http://127.0.0.1:1"])
         self.assertEqual(code, 1)
         self.assertIn("node error", err.getvalue())
+
+
+class BuildPlanTests(unittest.TestCase):
+    def test_plan_counts_the_dataset_it_will_train_on(self):
+        report = build_plan.plan(base="deepseek-r1-14b", gpu_id="rtx4090", epochs=2.0, seq=2048, dry_run=True)
+        expected = build_plan._count(pathlib.Path(report["dataset"]) / "train.jsonl")
+        self.assertEqual(report["train_examples"], expected)
+        self.assertAlmostEqual(report["tokens_b"], expected * 2048 * 2.0 / 1e9, places=9)
+
+    def test_plan_uses_the_registry_model_id(self):
+        report = build_plan.plan(base="deepseek-r1-7b")
+        self.assertEqual(report["base_model"], "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B")
+        self.assertEqual(report["license"], "MIT")
+        self.assertEqual(report["job"]["params"]["base"], "deepseek-r1-7b")
+
+    def test_plan_job_is_dispatchable_as_is(self):
+        report = build_plan.plan(base="astra", epochs=1.0, seq=1024, dry_run=True)
+        params = report["job"]["params"]
+        self.assertEqual(report["job"]["kind"], "build")
+        self.assertEqual(params["epochs"], 1.0)
+        self.assertEqual(params["seq"], 1024)
+        self.assertTrue(params["dry_run"])
+        self.assertTrue(params["train"].endswith("train.jsonl"))
+
+    def test_larger_base_costs_more(self):
+        small = build_plan.plan(base="deepseek-r1-1.5b", gpu_id="rtx4090")
+        large = build_plan.plan(base="deepseek-r1-14b", gpu_id="rtx4090")
+        self.assertGreater(large["gpu_hours"], small["gpu_hours"])
+
+    def test_plan_text_names_dispatch_and_publish(self):
+        rendered = build_plan.text_plan(build_plan.plan(base="astra", repo_id="jvoidial/voidasi-astra"))
+        self.assertIn("voidai build dispatch", rendered)
+        self.assertIn("hf_publish.py", rendered)
+        self.assertIn("jvoidial/voidasi-astra", rendered)
+
+    def test_unknown_base_is_rejected(self):
+        with self.assertRaises(ValueError):
+            build_plan.plan(base="gpt-5")
+
+
+class BuildJobTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = node_server.make_server("127.0.0.1", 0, TOKEN, ROOT)
+        cls.endpoint = "http://127.0.0.1:%d" % cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def build(self, params):
+        job = node.submit(self.endpoint, "build", params, TOKEN)
+        final = node.wait(self.endpoint, job["id"], TOKEN, interval=0.2, timeout=120)
+        self.assertEqual(final["state"], "done", final.get("log_tail"))
+        return final
+
+    def test_dry_run_build_produces_a_manifest(self):
+        final = self.build({"base": "deepseek-r1-7b", "dry_run": True, "output": "dist/node-build-dry"})
+        manifest = node.manifest(self.endpoint, final["id"], TOKEN)
+        self.assertEqual(manifest["state"], "done")
+        self.assertEqual(manifest["base_model"], "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B")
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertEqual(len(manifest["manifest_sha256"]), 64)
+
+    def test_manifest_hashes_the_files_it_found(self):
+        target = ROOT / "dist" / "node-build-hash"
+        target.mkdir(parents=True, exist_ok=True)
+        payload = b"weights-probe" * 4
+        (target / "model.safetensors").write_bytes(payload)
+        final = self.build({"base": "qwen3-0.6b", "dry_run": True, "output": "dist/node-build-hash"})
+        manifest = node.manifest(self.endpoint, final["id"], TOKEN)
+        entry = next(item for item in manifest["files"] if item["path"] == "model.safetensors")
+        self.assertEqual(entry["bytes"], len(payload))
+        self.assertEqual(entry["sha256"], hashlib.sha256(payload).hexdigest())
+        self.assertEqual(manifest["total_bytes"], len(payload))
+
+    def test_unknown_base_is_rejected_over_http(self):
+        request = urllib.request.Request(
+            self.endpoint + "/jobs",
+            data=json.dumps({"kind": "build", "params": {"base": "gpt-5"}}).encode(),
+            method="POST",
+        )
+        request.add_header("Content-Type", "application/json")
+        request.add_header("Authorization", "Bearer " + TOKEN)
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request, timeout=20)
+        self.assertEqual(caught.exception.code, 400)
+
+    def test_build_command_merges_and_honours_dry_run(self):
+        command, _ = node_server.command_for("build", {"base": "astra", "dry_run": True}, ROOT)
+        self.assertEqual(command[1], "training/train_qlora.py")
+        self.assertIn("--merge", command)
+        self.assertIn("--dry-run", command)
+        self.assertEqual(command[command.index("--base-model") + 1], "Qwen/Qwen3-8B")
+
+    def test_build_command_rejects_out_of_range_epochs(self):
+        with self.assertRaises(node_server.NodeRequestError):
+            node_server.command_for("build", {"base": "astra", "epochs": 99}, ROOT)
+
+    def test_publish_dry_run_lists_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "config.json").write_text("{}")
+            pathlib.Path(tmp, "model.safetensors").write_bytes(b"x" * 8)
+            result = subprocess.run(
+                [sys.executable, "-m", "voidai.cli", "build", "publish",
+                 "--model-dir", tmp, "--repo-id", "someone/model", "--dry-run"],
+                capture_output=True, text=True, cwd=str(ROOT),
+                env=dict(os.environ, PYTHONPATH=str(ROOT / "python-src")),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("model.safetensors", result.stdout)
 
 
 class CommandCompositionTests(unittest.TestCase):

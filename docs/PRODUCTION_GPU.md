@@ -153,6 +153,30 @@ Training writes the adapter to `dist/voidai-r1-14b` and the merged 16-bit
 weights to `dist/voidai-r1-14b-merged`. Publish the merged directory; upload the
 adapter as a second repo if you want the smaller download.
 
+## Drive a GPU node from the phone
+
+There are two ways to reach a GPU. The GitHub workflow above is one. The other is
+a compute node: a small HTTP service on the GPU box that the phone, or an agent,
+can queue jobs on.
+
+```bash
+# on the GPU box
+export VOIDAI_NODE_TOKEN=$(python -c 'import secrets;print(secrets.token_urlsafe(24))')
+python scripts/compute_node.py --host 0.0.0.0 --port 8765
+
+# on the phone
+voidai build plan --base deepseek-r1-14b --gpu rtx4090 --out plan.json
+voidai build dispatch --plan plan.json --endpoint http://GPU_BOX:8765
+voidai node manifest --endpoint http://GPU_BOX:8765 --id JOBID
+voidai build publish --model-dir dist/voidai-deepseek-r1-14b-merged \
+  --repo-id jvoidial/voidasi-r1-14b --public
+```
+
+The plan states the cost before anything runs: a 14B QLoRA over 274 examples at
+2048 tokens is about 0.66 GPU-hours, roughly $0.22-0.49 on an RTX 4090. The
+manifest that comes back lists every artifact with a SHA-256, so what you publish
+is verifiable. The protocol is in [COMPUTE_NODE.md](COMPUTE_NODE.md).
+
 ## Serving what you built
 
 On the GPU box, vLLM is the fastest path:

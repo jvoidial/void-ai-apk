@@ -375,6 +375,15 @@ Drive a compute node on another device (see [docs/COMPUTE_NODE.md](COMPUTE_NODE.
 voidai node probe --endpoint http://127.0.0.1:8765
 voidai node submit --endpoint http://127.0.0.1:8765 --kind train-cpu --steps 40 --seq 512 --wait
 voidai node status --endpoint http://127.0.0.1:8765 --id JOBID
+voidai node manifest --endpoint http://127.0.0.1:8765 --id JOBID
+```
+
+Plan, run, and publish a full production build:
+
+```
+voidai build plan --base deepseek-r1-14b --gpu rtx4090 --out plan.json
+voidai build dispatch --plan plan.json --endpoint http://GPU_BOX:8765
+voidai build publish --model-dir dist/voidai-deepseek-r1-14b-merged --repo-id you/voidasi-r1-14b --public
 ```
 
 The production basis is a QLoRA fine-tune of an Apache-2.0 base

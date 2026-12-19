@@ -24,6 +24,7 @@ A100; the node reports what it can do and the caller decides.
 | `GET` | `/jobs` | list known jobs without logs |
 | `GET` | `/jobs/{id}` | one job, with a log tail |
 | `GET` | `/jobs/{id}/log` | log tail only |
+| `GET` | `/jobs/{id}/manifest` | artifact manifest for a finished `build` |
 
 `/health`:
 
@@ -66,10 +67,61 @@ second submit gets `409`.
 | --- | --- | --- |
 | `selftest` | none | runs `voidai own-model fit --json` |
 | `train-cpu` | `steps`, `seq`, `train`, `val`, `output` | steps 1-5000, seq 128-2048, paths inside the node workdir |
+| `build` | `base`, `epochs`, `seq`, `batch_size`, `grad_accum`, `train`, `val`, `output`, `dry_run` | base from the own-model registry, epochs 0.1-5, seq 128-8192 |
 
 Requests cannot carry a command string, a shell fragment, or a path that
 escapes the workdir. Anything else returns `400`. The node is not a remote
 shell and must not be made into one.
+
+## Full production builds from a phone
+
+A phone cannot compute 14B weights, but it does not have to: it plans the build,
+dispatches it to a node that has the GPU, and publishes the merged result. The
+node is the same service either way, so the phone drives an RTX 4090 exactly the
+way it drives itself.
+
+```bash
+voidai build plan --base deepseek-r1-14b --gpu rtx4090 \
+  --repo-id jvoidial/voidasi-r1-14b --out plan.json
+
+voidai build dispatch --plan plan.json --endpoint https://node.example.com
+
+voidai build publish --model-dir dist/voidai-deepseek-r1-14b-merged \
+  --repo-id jvoidial/voidasi-r1-14b --public
+```
+
+The plan is plain JSON and is exactly the job the node accepts, so it can be
+stored, reviewed, or sent from the app without translation:
+
+```json
+{
+  "base": "deepseek-r1-14b",
+  "base_model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+  "license": "MIT",
+  "gpu": {"id": "rtx4090", "vram_gb": 24},
+  "fits": true,
+  "train_examples": 274,
+  "tokens_b": 0.0011,
+  "gpu_hours": 0.66,
+  "cost_low": 0.22,
+  "cost_high": 0.49,
+  "job": {"kind": "build", "params": {"base": "deepseek-r1-14b", "epochs": 2.0, "seq": 2048, "output": "dist/voidai-deepseek-r1-14b"}},
+  "artifacts": ["dist/voidai-deepseek-r1-14b/adapter", "dist/voidai-deepseek-r1-14b-merged", "manifest.json"]
+}
+```
+
+A finished build returns a manifest: every file under the adapter and merged
+directories with its size and SHA-256, plus the base model id and licence. That
+is what makes the result shareable — the recipient can verify what they
+downloaded instead of trusting the uploader.
+
+```bash
+voidai node manifest --endpoint URL --id JOBID
+```
+
+The economics are the point: a 14B QLoRA over 274 examples at 2048 tokens is
+about 0.66 GPU-hours, which is well under a dollar on a rented card. The phone
+is a good place to decide that and a bad place to execute it.
 
 ## Auth
 
@@ -138,6 +190,10 @@ charging, and expect thermal throttling after 10-20 minutes of sustained work.
 | `deepseek-r1-1.5b` | 1.5B | yes, tight at 4-bit | hours per short run |
 | `deepseek-r1-7b` | 7B | no | needs a GPU or a laptop with 16 GB |
 | `deepseek-r1-14b` | 14B | no | GPU |
+
+The `build` kind inherits the same limit: dispatching `deepseek-r1-14b` at a
+phone node will not work, and the plan says so before you send it (`fits: false`
+when the card is too small).
 
 So the phone node is real, and its ceiling is 0.6B to 1.5B. That is enough to
 produce a genuine fine-tune of the preview model, and it is not enough to

@@ -7,6 +7,7 @@ fragment, or a path outside the node workdir.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -16,8 +17,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import ownmodel
+
 ROOT = Path(__file__).resolve().parents[2]
-KINDS = ("selftest", "train-cpu")
+KINDS = ("selftest", "train-cpu", "build")
 LOG_TAIL = 2000
 
 
@@ -34,6 +37,25 @@ def _int(params: dict, name: str, low: int, high: int, default: int) -> int:
     if not low <= value <= high:
         raise NodeRequestError("%s must be between %d and %d" % (name, low, high))
     return value
+
+
+def _float(params: dict, name: str, low: float, high: float, default: float) -> float:
+    raw = params.get(name, default)
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        raise NodeRequestError("%s must be a number" % name)
+    if not low <= value <= high:
+        raise NodeRequestError("%s must be between %s and %s" % (name, low, high))
+    return value
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _path(params: dict, name: str, workdir: Path, default: str) -> str:
@@ -65,6 +87,26 @@ def command_for(kind: str, params: dict, workdir: str | Path) -> tuple[list[str]
             "--save-steps", str(max(1, steps // 2)),
             "--eval-steps", str(max(1, steps // 2)),
         ], pythonpath
+    if kind == "build":
+        base = str(params.get("base") or "astra")
+        if base not in ownmodel.BASE_MODELS:
+            raise NodeRequestError("unknown base %r; choose from %s" % (base, ", ".join(sorted(ownmodel.BASE_MODELS))))
+        command = [
+            sys.executable,
+            "training/train_qlora.py",
+            "--base-model", ownmodel.BASE_MODELS[base]["id"],
+            "--train", _path(params, "train", workdir, "training/data/v2/train.jsonl"),
+            "--val", _path(params, "val", workdir, "training/data/v2/val.jsonl"),
+            "--output", _path(params, "output", workdir, "dist/voidai-%s" % base),
+            "--epochs", str(_float(params, "epochs", 0.1, 5.0, 2.0)),
+            "--max-seq-length", str(_int(params, "seq", 128, 8192, 2048)),
+            "--batch-size", str(_int(params, "batch_size", 1, 16, 1)),
+            "--grad-accum", str(_int(params, "grad_accum", 1, 64, 8)),
+            "--merge",
+        ]
+        if params.get("dry_run"):
+            command.append("--dry-run")
+        return command, pythonpath
     raise NodeRequestError("unknown kind %r" % kind)
 
 
@@ -117,6 +159,45 @@ class NodeState:
         finally:
             with self.lock:
                 self.busy = False
+            if job["kind"] == "build":
+                try:
+                    self._write_manifest(job)
+                except Exception as exc:
+                    job["manifest_error"] = str(exc)
+
+    def _write_manifest(self, job: dict) -> None:
+        params = job["params"]
+        base = params.get("base") or "astra"
+        output = Path(job["command"][job["command"].index("--output") + 1])
+        files = []
+        for root in (output, Path(str(output) + "-merged")):
+            if not root.is_dir():
+                continue
+            for path in sorted(root.rglob("*")):
+                if path.is_file():
+                    files.append({
+                        "root": root.name,
+                        "path": str(path.relative_to(root)),
+                        "bytes": path.stat().st_size,
+                        "sha256": _sha256(path),
+                    })
+        manifest = {
+            "job": job["id"],
+            "state": job["state"],
+            "base": base,
+            "base_model": ownmodel.BASE_MODELS[base]["id"],
+            "license": ownmodel.BASE_MODELS[base]["license"],
+            "params": params,
+            "output": str(output),
+            "files": files,
+            "total_bytes": sum(item["bytes"] for item in files),
+        }
+        manifest["manifest_sha256"] = hashlib.sha256(
+            json.dumps(manifest, sort_keys=True).encode()
+        ).hexdigest()
+        path = self.log_dir / ("%s.manifest.json" % job["id"])
+        path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        job["manifest_path"] = str(path)
 
     def tail(self, job: dict) -> str:
         path = job.get("log_path")
@@ -187,6 +268,13 @@ def _handler(state: NodeState):
                     return
                 if len(parts) == 4 and parts[3] == "log":
                     self._send(200, {"id": job["id"], "log": state.tail(job)})
+                    return
+                if len(parts) == 4 and parts[3] == "manifest":
+                    manifest_path = job.get("manifest_path")
+                    if not manifest_path or not Path(manifest_path).is_file():
+                        self._send(404, {"error": "no manifest for this job yet"})
+                        return
+                    self._send(200, json.loads(Path(manifest_path).read_text(encoding="utf-8")))
                     return
                 self._send(200, state.public(job))
                 return

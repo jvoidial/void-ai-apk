@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, calibration, chronovisor, codehelp, codex, config, consciousness,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, codehelp, codex, config, consciousness,
     compute, continuity, curriculum, earth, facets, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -117,7 +117,8 @@ Mind Lab:
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
-  node probe|submit|status [--endpoint URL]                     drive a compute node on another device
+  node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
+  build plan|dispatch|publish                                   plan a full build, run it on a GPU node, publish it
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
 
@@ -2436,6 +2437,12 @@ def cmd_node(argv):
     status_parser.add_argument("--id", required=True)
     status_parser.add_argument("--json", action="store_true")
 
+    manifest_parser = sub.add_parser("manifest", help="read a finished build manifest")
+    manifest_parser.add_argument("--endpoint", default="http://127.0.0.1:8765")
+    manifest_parser.add_argument("--token-env", default="VOIDAI_NODE_TOKEN")
+    manifest_parser.add_argument("--id", required=True)
+    manifest_parser.add_argument("--json", action="store_true")
+
     args = parser.parse_args(argv)
     token = os.environ.get(args.token_env) or None
     try:
@@ -2450,12 +2457,106 @@ def cmd_node(argv):
                 report = node.wait(args.endpoint, report["id"], token, timeout=args.timeout)
             print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_job(report))
             return 0
+        if args.command == "manifest":
+            report = node.manifest(args.endpoint, args.id, token)
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_manifest(report))
+            return 0
         report = node.status(args.endpoint, args.id, token)
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else node.text_job(report))
         return 0
     except node.NodeError as exc:
         print("node error: %s" % exc, file=sys.stderr)
         return 1
+
+
+def cmd_build(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai build",
+        description=(
+            "Plan a full production build, dispatch it to a compute node, and publish "
+            "the merged weights. Planning works anywhere; training needs a GPU node."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    bases = sorted(ownmodel.BASE_MODELS)
+
+    plan_parser = sub.add_parser("plan", help="write the build plan JSON")
+    plan_parser.add_argument("--base", choices=bases, default="astra")
+    plan_parser.add_argument("--gpu", default="rtx4090")
+    plan_parser.add_argument("--epochs", type=float, default=2.0)
+    plan_parser.add_argument("--seq", type=int, default=2048)
+    plan_parser.add_argument("--dataset", default="training/data/v2")
+    plan_parser.add_argument("--output", default="")
+    plan_parser.add_argument("--repo-id", default="")
+    plan_parser.add_argument("--dry-run", action="store_true", help="plan a validation build instead of a real one")
+    plan_parser.add_argument("--out", default="", help="write the plan JSON to this file")
+    plan_parser.add_argument("--json", action="store_true")
+
+    dispatch_parser = sub.add_parser("dispatch", help="send a plan to a node")
+    dispatch_parser.add_argument("--endpoint", default="http://127.0.0.1:8765")
+    dispatch_parser.add_argument("--token-env", default="VOIDAI_NODE_TOKEN")
+    dispatch_parser.add_argument("--plan", required=True, help="plan JSON from `voidai build plan --out`")
+    dispatch_parser.add_argument("--timeout", type=float, default=3600.0)
+    dispatch_parser.add_argument("--no-wait", action="store_true")
+    dispatch_parser.add_argument("--json", action="store_true")
+
+    publish_parser = sub.add_parser("publish", help="upload a finished build to the Hub")
+    publish_parser.add_argument("--model-dir", required=True)
+    publish_parser.add_argument("--repo-id", required=True)
+    publish_parser.add_argument("--public", action="store_true")
+    publish_parser.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "plan":
+        report = build_plan.plan(
+            base=args.base,
+            gpu_id=args.gpu,
+            epochs=args.epochs,
+            seq=args.seq,
+            dataset=args.dataset,
+            output=args.output,
+            repo_id=args.repo_id,
+            dry_run=args.dry_run,
+        )
+        if args.out:
+            Path(args.out).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else build_plan.text_plan(report))
+        return 0
+
+    if args.command == "dispatch":
+        plan_path = Path(args.plan).expanduser()
+        if not plan_path.is_file():
+            print("plan file does not exist: %s" % plan_path, file=sys.stderr)
+            return 1
+        report = json.loads(plan_path.read_text(encoding="utf-8"))
+        token = os.environ.get(args.token_env) or None
+        try:
+            job = node.submit(args.endpoint, "build", report["job"]["params"], token)
+            if not args.no_wait:
+                job = node.wait(args.endpoint, job["id"], token, interval=5.0, timeout=args.timeout)
+            manifest = None
+            if job.get("state") == "done":
+                manifest = node.manifest(args.endpoint, job["id"], token)
+        except node.NodeError as exc:
+            print("node error: %s" % exc, file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps({"job": job, "manifest": manifest}, indent=2, sort_keys=True))
+        else:
+            print(node.text_job(job))
+            if manifest:
+                print()
+                print(node.text_manifest(manifest))
+        return 0 if job.get("state") in ("done", "running") else 1
+
+    command = [sys.executable, str(ROOT / "scripts" / "hf_publish.py"),
+               "--model-dir", args.model_dir, "--repo-id", args.repo_id]
+    if args.public:
+        command.append("--public")
+    if args.dry_run:
+        command.append("--dry-run")
+    return subprocess.run(command, cwd=str(ROOT)).returncode
 
 
 def cmd_own_model(argv):
@@ -3527,6 +3628,7 @@ COMMANDS = {
     "gpt": cmd_gpt,
     "own-model": cmd_own_model,
     "node": cmd_node,
+    "build": cmd_build,
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
