@@ -121,6 +121,11 @@ class AnswerTests(unittest.TestCase):
         self.assertTrue(data["key"])
         self.assertTrue(data["limits"])
 
+    def test_aliases_reach_the_new_families(self):
+        self.assertEqual(virtualize.answer(USER, "show me a 4d tesseract")["family"], "hyper")
+        self.assertEqual(virtualize.answer(USER, "draw the dna helix")["family"], "helix")
+        self.assertEqual(virtualize.answer(USER, "a plasma vortex")["family"], "vortex")
+
     def test_routing_covers_the_modes(self):
         self.assertEqual(virtualize.route("find a source for this paper"), "research")
         self.assertEqual(virtualize.route("fix this function"), "coder")

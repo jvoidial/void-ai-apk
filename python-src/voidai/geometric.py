@@ -38,6 +38,16 @@ PHI = engine.PHI
 FAMILIES = (
     "polygon", "rosette", "spiral", "lattice", "cymatic", "hyper", "helix", "vortex",
 )
+FAMILY_ALIASES = {
+    "tesseract": "hyper", "hypercube": "hyper", "4d": "hyper", "fourth dimension": "hyper",
+    "dna": "helix", "double helix": "helix", "strand": "helix",
+    "plasma": "vortex", "twist": "vortex", "whirl": "vortex",
+    "flower": "rosette", "mandala": "rosette",
+    "chladni": "cymatic", "cymatics": "cymatic", "standing wave": "cymatic",
+    "golden spiral": "spiral", "fibonacci": "spiral",
+    "grid": "lattice", "mesh": "lattice",
+}
+
 BASE_SYMMETRY = {
     "polygon": 5, "rosette": 6, "spiral": 3, "lattice": 4, "cymatic": 6,
     "hyper": 4, "helix": 2, "vortex": 5,
@@ -370,6 +380,10 @@ def _target(text):
     for family in FAMILIES:
         if family in lower:
             target["family"] = family
+    if target["family"] is None:
+        for alias, family in FAMILY_ALIASES.items():
+            if alias in lower:
+                target["family"] = family
     match = None
     for token in lower.replace("-", " ").split():
         if token.isdigit():

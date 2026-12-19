@@ -240,6 +240,10 @@ def _target(text):
         "golden": "golden" in lower or "phi" in lower,
         "open": "open" in lower or "unlock" in lower,
     }
+    if target["family"] is None:
+        for alias, family in geometric.FAMILY_ALIASES.items():
+            if alias in lower:
+                target["family"] = family
     for token in lower.replace("-", " ").split():
         if token.isdigit():
             target["symmetry"] = max(3, min(24, int(token)))
