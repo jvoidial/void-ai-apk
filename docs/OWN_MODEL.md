@@ -19,7 +19,19 @@ voidai own-model serve --model-path training/out/voidai-own-model-merged --run
 voidai own-model eval --base-url http://localhost:8000 --model voidai-own --run
 voidai own-model ondevice --model gemma-4-e2b --file /path/to/gemma-4-e2b.litertlm --sha256 ...
 voidai own-model manifest --out training/out/own-model-manifest.json
+voidai own-model hardware
 ```
+
+## Accelerators
+
+`voidai own-model hardware` reports the accelerators this machine can actually
+reach, lists research backends with their citations, and states which backend
+each workload would use. Training is CPU or CUDA only. Analog optical
+accelerators such as Microsoft's AOC are a research path: the Nature paper
+demonstrates inference and combinatorial optimization on a prototype, and no
+SDK, hosted endpoint, or purchasable unit exists. See
+[docs/ANALOG_OPTICAL.md](ANALOG_OPTICAL.md) for the citation, what the paper
+claims, and what would have to change before training could target it.
 
 The shared WebView UI checks for `window.voidaiLocalModel` and uses it only when
 the Worker is unreachable. The native runtime and model file are not bundled in

@@ -22,6 +22,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import hardware
+
 ROOT = Path(__file__).resolve().parents[2]
 
 BASE_MODELS = {
@@ -119,6 +121,7 @@ BOUNDARIES = (
     "The from-scratch decoder in voidai-gpt/ is a CPU smoke test and research path, not the production basis.",
     "The on-device runtime and model file are not bundled in the APK or IPA. The app checks for a native bridge and falls back to deterministic offline answers.",
     "Full weights need a CUDA host, a reviewed 5k-20k example dataset, and licence review for the chosen base.",
+    "Analog optical accelerators such as Microsoft's AOC are a research path: no unit, SDK, or hosted API is published, so training runs on CPU or CUDA only.",
     "No closed-model outputs, scraped weights, or other users' private conversations are used for training.",
     "Symbolic layers are control, diagnostic, and visualization constructs. They are not sentience, consciousness, feelings, or physical measurement.",
 )
@@ -126,16 +129,6 @@ BOUNDARIES = (
 
 def _has_module(name: str) -> bool:
     return importlib.util.find_spec(name) is not None
-
-
-def _cuda_available() -> bool:
-    if not _has_module("torch"):
-        return False
-    try:
-        import torch
-        return bool(torch.cuda.is_available())
-    except Exception:
-        return False
 
 
 def _count_jsonl(path: Path) -> int:
@@ -192,7 +185,8 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
     ])
     deps = {name: _has_module(name) for name in TRAINING_DEPS}
     serving = {name: _has_module(name) for name in SERVING_DEPS}
-    cuda = _cuda_available()
+    probed = hardware.local()
+    cuda = probed["devices"]["cuda"]["available"]
     index_html = root / "android-app" / "app" / "src" / "main" / "assets" / "index.html"
     bridge = index_html.is_file() and "voidaiLocalModel" in index_html.read_text(encoding="utf-8")
 
@@ -223,6 +217,7 @@ def status(root: Path = ROOT, base: str = "astra") -> dict:
         "adapter": str(adapter) if adapter else None,
         "merged": str(merged) if merged else None,
         "cuda": cuda,
+        "hardware": hardware.summary(probed),
         "dependencies": {"training": deps, "serving": serving},
         "ondevice_bridge": bridge,
         "ready": {
@@ -469,6 +464,7 @@ def manifest(
         "merged": data["merged"],
         "ready": data["ready"],
         "missing": data["missing"],
+        "hardware": data["hardware"],
         "ondevice": ONDEVICE_MODELS,
         "bridge": BRIDGE_CONTRACT,
         "boundaries": list(BOUNDARIES),
@@ -495,6 +491,10 @@ def text(data: dict | None = None) -> str:
         "- adapter: %s" % (data["adapter"] or "missing"),
         "- merged: %s" % (data["merged"] or "missing"),
         "- CUDA: %s" % ("yes" if data["cuda"] else "no"),
+        "- accelerator: %s for training, %s for serving" % (
+            data["hardware"]["plan"]["train"]["backend"],
+            data["hardware"]["plan"]["serve"]["backend"],
+        ),
     ]
     if data["missing"]:
         lines.append("- missing:")

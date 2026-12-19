@@ -365,6 +365,7 @@ voidai own-model serve --dry-run
 voidai own-model eval --dry-run
 voidai own-model ondevice gemma-4-e2b /path/model.litertlm
 voidai own-model manifest --out own-model-manifest.json
+voidai own-model hardware --json
 ```
 
 The production basis is a QLoRA fine-tune of an Apache-2.0 base

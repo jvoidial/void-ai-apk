@@ -589,6 +589,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/SDK.md](docs/SDK.md) | Python SDK, Worker protocol, and Supabase memory |
 | [docs/ASTRA.md](docs/ASTRA.md) | Astra CLI, SDK, API, and Hugging Face full-weight hosting |
 | [docs/HUGGING_FACE.md](docs/HUGGING_FACE.md) | Hugging Face model-card, licence, token, and availability checklist |
+| [docs/ANALOG_OPTICAL.md](docs/ANALOG_OPTICAL.md) | Analog optical accelerators: citation, what the paper claims, and why training stays on CPU or CUDA |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |

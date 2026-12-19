@@ -122,6 +122,9 @@ def render_training_md(report: dict) -> str:
         "The production path is a QLoRA fine-tune of Qwen3-8B/14B on a CUDA runner",
         "with a reviewed 5k-20k example set. This preview does not replace that run.",
         "",
+        "Hardware is CPU or CUDA only. No analog-optical accelerator is used, and no",
+        "speed or energy figure is claimed for one; see `docs/ANALOG_OPTICAL.md`.",
+        "",
     ]
     return "\n".join(lines)
 
@@ -292,6 +295,9 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
             "diagnostic, and visualization constructs. They are not sentience, consciousness,",
             "feelings, physical measurement, or precognition. This model is a statistical",
             "text model. It can be wrong.",
+            "",
+            "Training runs on CPU or CUDA. No analog-optical accelerator is used, and no",
+            "speed or energy claim is made for one. See `docs/ANALOG_OPTICAL.md`.",
             "",
         ]
     )
