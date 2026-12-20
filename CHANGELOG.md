@@ -94,6 +94,12 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Documents that private keys are stored as FIPS seeds (64 bytes KEM, 32 bytes
   DSA) rather than the expanded `dk`/`sk`, so a size comparison against the FIPS
   table is not mistaken for truncation.
+- Adds `scripts/smoke_cli.py`, which proves all 91 commands respond to `--help` and
+  runs 16 offline invocations end to end, and `scripts/check_releases.py`, which
+  HEADs every asset of every published release and checks size and digest against
+  the API and the Space manifests. Both run on push, weekly, and on demand.
+- Normalises the v1.8.56 Space manifest digests to the `sha256:` form the API and
+  later manifests use; the values were always correct, the format was not.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

@@ -385,6 +385,18 @@ VOIDAI has five runtime surfaces:
 - ML-KEM decapsulation never fails: a tampered ciphertext returns a different
   pseudorandom secret (implicit rejection), so check the secret, not for an error.
 
+## Smoke and release sweep
+
+- `scripts/smoke_cli.py` runs `--help` for every registered command (91) and then
+  a curated set of offline invocations (16). Anything needing a provider key or
+  the network is excluded: a smoke test that fails without secrets teaches
+  nothing.
+- `scripts/check_releases.py` HEADs every asset of the published releases and
+  compares size and digest against the API and the Hugging Face manifests.
+- GitHub returns digests as `sha256:<hex>`; the v1.8.56 manifest stored bare hex.
+  Compare normalised, or every old release looks tampered with.
+- Both run in `.github/workflows/smoke.yml` on push, weekly, and on demand.
+
 ## Cross-reference audit
 
 - `voidai/xref.py` pairs five hand-written surfaces: CLI commands, CLI help, chat

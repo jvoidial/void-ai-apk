@@ -2,7 +2,7 @@
   "assets": [
     {
       "content_type": "application/octet-stream",
-      "digest": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+      "digest": "sha256:edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
       "download_count": 1,
       "name": "LICENSE",
       "size": 17984,
@@ -10,7 +10,7 @@
     },
     {
       "content_type": "text/plain; charset=utf-8",
-      "digest": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "digest": "sha256:3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "download_count": 1,
       "name": "LICENSE-GPL-3.0.txt",
       "size": 35149,
@@ -18,7 +18,7 @@
     },
     {
       "content_type": "text/markdown; charset=utf-8",
-      "digest": "977f791b968fea988927bc9a9df6cf59d64ff5d802dfef4147c1195671801bdd",
+      "digest": "sha256:977f791b968fea988927bc9a9df6cf59d64ff5d802dfef4147c1195671801bdd",
       "download_count": 1,
       "name": "LICENSING.md",
       "size": 3284,
@@ -26,7 +26,7 @@
     },
     {
       "content_type": "application/x-x509-ca-cert",
-      "digest": "7f7ec92f4975061551fd8e31c8eb6b0931e7e0d6f9bf133663216156596a3bbf",
+      "digest": "sha256:7f7ec92f4975061551fd8e31c8eb6b0931e7e0d6f9bf133663216156596a3bbf",
       "download_count": 2,
       "name": "ml-dsa-65-public.pem",
       "size": 2726,
@@ -34,7 +34,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "eba3c2d2305b02368394ffa5345793e6214533b18815ae061ad29f720183f57c",
+      "digest": "sha256:eba3c2d2305b02368394ffa5345793e6214533b18815ae061ad29f720183f57c",
       "download_count": 1,
       "name": "release-licenses.sha256",
       "size": 328,
@@ -42,7 +42,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "d1e1101bac0971b514b66426b4345a50fe854dce2ab5e87297dab5476ffe584e",
+      "digest": "sha256:d1e1101bac0971b514b66426b4345a50fe854dce2ab5e87297dab5476ffe584e",
       "download_count": 3,
       "name": "release-manifest.json",
       "size": 9470,
@@ -50,7 +50,7 @@
     },
     {
       "content_type": "application/pgp-signature",
-      "digest": "6fcf0d28ce7fc1096d33934eeef0291f98f89a8faf4867e8bdd2579fae07d56f",
+      "digest": "sha256:6fcf0d28ce7fc1096d33934eeef0291f98f89a8faf4867e8bdd2579fae07d56f",
       "download_count": 3,
       "name": "release-manifest.json.mldsa65.sig",
       "size": 3309,
@@ -58,7 +58,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "120e3024b841a7d5a7199edb4966d97cfbb3e0e729f6e27ad3e8e0c91be74968",
+      "digest": "sha256:120e3024b841a7d5a7199edb4966d97cfbb3e0e729f6e27ad3e8e0c91be74968",
       "download_count": 2,
       "name": "release-manifest.sha256",
       "size": 275,
@@ -66,7 +66,7 @@
     },
     {
       "content_type": "text/markdown; charset=utf-8",
-      "digest": "2d7d0b5a5d8c963108302be1a35495a2069aaf3cdd413eadd005af3d1ae72ec8",
+      "digest": "sha256:2d7d0b5a5d8c963108302be1a35495a2069aaf3cdd413eadd005af3d1ae72ec8",
       "download_count": 1,
       "name": "THIRD_PARTY_NOTICES.md",
       "size": 6294,
@@ -74,7 +74,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "149cb1d4fb9f97d93ebabc79a5732290fe587507a725c02ab667ff4b257ebb50",
+      "digest": "sha256:149cb1d4fb9f97d93ebabc79a5732290fe587507a725c02ab667ff4b257ebb50",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-release.apk",
       "size": 7460407,
@@ -82,7 +82,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "1cc224312d98bfcbb8bc9f1053583004b2c6e6dbd5f3359839e509074ccd61e7",
+      "digest": "sha256:1cc224312d98bfcbb8bc9f1053583004b2c6e6dbd5f3359839e509074ccd61e7",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-release.apk.sha256",
       "size": 97,
@@ -90,7 +90,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "44dabfaa39428b920e69cacc3c744b81ba7b31cd498bad48fbf40489d2baf2e0",
+      "digest": "sha256:44dabfaa39428b920e69cacc3c744b81ba7b31cd498bad48fbf40489d2baf2e0",
       "download_count": 3,
       "name": "VOID-AI-BOT-1.8.56-unsigned.ipa",
       "size": 564645,
@@ -98,7 +98,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "540c4f5f56fca8a7442b44a920e7d9ad4e9bec79f8e959caca725539f7fa35c8",
+      "digest": "sha256:540c4f5f56fca8a7442b44a920e7d9ad4e9bec79f8e959caca725539f7fa35c8",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-unsigned.ipa.sha256",
       "size": 98,
@@ -106,7 +106,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "86731fb23136e9b75a7264c04c187637b7377d410d369997a137557b2b054c10",
+      "digest": "sha256:86731fb23136e9b75a7264c04c187637b7377d410d369997a137557b2b054c10",
       "download_count": 3,
       "name": "VOID-AI-Odyssey-1.8.56-release.apk",
       "size": 7460335,
@@ -114,7 +114,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "6ee257dfb9cf44230fa46c71f191af667ea9fa03ac0e087e1c8d3e26c6db9238",
+      "digest": "sha256:6ee257dfb9cf44230fa46c71f191af667ea9fa03ac0e087e1c8d3e26c6db9238",
       "download_count": 2,
       "name": "VOID-AI-Odyssey-1.8.56-release.apk.sha256",
       "size": 101,
@@ -122,7 +122,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "aa783c7bdb4abeff5e699800e7a011db19e0383db5d55d29f1fae695c37d9565",
+      "digest": "sha256:aa783c7bdb4abeff5e699800e7a011db19e0383db5d55d29f1fae695c37d9565",
       "download_count": 3,
       "name": "VOID-AI-Odyssey-1.8.56-source.zip",
       "size": 2304339,
@@ -130,7 +130,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "97d4fa78eeb48151070fdebfe4f0117a69dd06adaf8e64f55c57de049f7b06f1",
+      "digest": "sha256:97d4fa78eeb48151070fdebfe4f0117a69dd06adaf8e64f55c57de049f7b06f1",
       "download_count": 2,
       "name": "VOID-AI-Odyssey-1.8.56-source.zip.sha256",
       "size": 100,
@@ -138,7 +138,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "0d39312aa9459df408d2af8c8e58c5b86985b7e056020f38ab5eef80227eb26c",
+      "digest": "sha256:0d39312aa9459df408d2af8c8e58c5b86985b7e056020f38ab5eef80227eb26c",
       "download_count": 3,
       "name": "VOID-AI-Odyssey-1.8.56-unsigned.ipa",
       "size": 564444,
@@ -146,7 +146,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "d714bcaddadc83974821762747ffabd79f262e657036fa99d8434d06a0ed1769",
+      "digest": "sha256:d714bcaddadc83974821762747ffabd79f262e657036fa99d8434d06a0ed1769",
       "download_count": 2,
       "name": "VOID-AI-Odyssey-1.8.56-unsigned.ipa.sha256",
       "size": 102,
@@ -154,7 +154,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "a80fff31d3d8ad2c0fc7bb43755c1e7b70f1e77e7e0e5190462abfd767cec984",
+      "digest": "sha256:a80fff31d3d8ad2c0fc7bb43755c1e7b70f1e77e7e0e5190462abfd767cec984",
       "download_count": 2,
       "name": "voidai-0.7.13-py3-none-any.whl",
       "size": 621416,
@@ -162,7 +162,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "4b4a49ad2be8ea1a8db4a338f2e8e66ce2e69ba40b81d04ed835963f195d8ad0",
+      "digest": "sha256:4b4a49ad2be8ea1a8db4a338f2e8e66ce2e69ba40b81d04ed835963f195d8ad0",
       "download_count": 2,
       "name": "voidai-0.7.13-py3-none-any.whl.sha256",
       "size": 97,
@@ -170,7 +170,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "9d89a0c0cf3e75579d5463f6e65202c28759a02abcf485e9f4c306eec577274a",
+      "digest": "sha256:9d89a0c0cf3e75579d5463f6e65202c28759a02abcf485e9f4c306eec577274a",
       "download_count": 2,
       "name": "voidai-0.7.13.tar.gz",
       "size": 699554,
@@ -178,7 +178,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "31805046bd7e5430caf9ea51bb939b7169e706017b934ac1603898e0a5967d77",
+      "digest": "sha256:31805046bd7e5430caf9ea51bb939b7169e706017b934ac1603898e0a5967d77",
       "download_count": 2,
       "name": "voidai-0.7.13.tar.gz.sha256",
       "size": 87,
@@ -186,7 +186,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
+      "digest": "sha256:8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
       "download_count": 1,
       "name": "voidai-astra-tiny-demo-tokenizer.json",
       "size": 35,
@@ -194,7 +194,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "51bf36e3cdae59975522fe1c4668a83a994ab3dc616e668dd68a60f6500ad330",
+      "digest": "sha256:51bf36e3cdae59975522fe1c4668a83a994ab3dc616e668dd68a60f6500ad330",
       "download_count": 1,
       "name": "voidai-astra-tiny-demo-tokenizer.json.sha256",
       "size": 104,
@@ -202,7 +202,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "e1e614af727c9bb94d056580b69cdf9da74e8077d2debc2664bff8c0d595a28d",
+      "digest": "sha256:e1e614af727c9bb94d056580b69cdf9da74e8077d2debc2664bff8c0d595a28d",
       "download_count": 2,
       "name": "voidai-astra-tiny-demo.pt",
       "size": 10668501,
@@ -210,7 +210,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "bdb96e399a626d62c092ab7f0439d8ee6c4fc3278a1d137c3a34369a4cd62994",
+      "digest": "sha256:bdb96e399a626d62c092ab7f0439d8ee6c4fc3278a1d137c3a34369a4cd62994",
       "download_count": 2,
       "name": "voidai-astra-tiny-demo.pt.sha256",
       "size": 92,
@@ -218,7 +218,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "b594e2e4753efe590f0bd81d1d43011fd10938c0f7e4135237ffafb620a64adb",
+      "digest": "sha256:b594e2e4753efe590f0bd81d1d43011fd10938c0f7e4135237ffafb620a64adb",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
       "size": 20760953,
@@ -226,7 +226,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "c657fdd86baab7d0cb52a9bb7efa2f07b5ba5c2390698005c367708b5cfb2d76",
+      "digest": "sha256:c657fdd86baab7d0cb52a9bb7efa2f07b5ba5c2390698005c367708b5cfb2d76",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 105,
@@ -234,7 +234,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "b276a32f1d7356e4b9e27701dd47e7aefe9e4e3c7f5966994bc6a4031ba3daea",
+      "digest": "sha256:b276a32f1d7356e4b9e27701dd47e7aefe9e4e3c7f5966994bc6a4031ba3daea",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
       "size": 21245369,
@@ -242,7 +242,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "a80410040fbb113577091e73a6bbbe3fbbd6a962c51996f7d63a22b99e0bdb21",
+      "digest": "sha256:a80410040fbb113577091e73a6bbbe3fbbd6a962c51996f7d63a22b99e0bdb21",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 105,
@@ -250,7 +250,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "4517bf11d12cff18354131173f4b2bbd3ab8754b12ef870caee128b8a5e018da",
+      "digest": "sha256:4517bf11d12cff18354131173f4b2bbd3ab8754b12ef870caee128b8a5e018da",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip",
       "size": 20802135,
@@ -258,7 +258,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "b2de324cf66ce1dd350a65dd8a0579e16eb9116d13e41e2919a0386ab6b7e11d",
+      "digest": "sha256:b2de324cf66ce1dd350a65dd8a0579e16eb9116d13e41e2919a0386ab6b7e11d",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256",
       "size": 105,
@@ -266,7 +266,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "a8863cfcf762aa099151805203ef7a87f30c3c2d7911070bace0148293bbf535",
+      "digest": "sha256:a8863cfcf762aa099151805203ef7a87f30c3c2d7911070bace0148293bbf535",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
       "size": 22986302,
@@ -274,7 +274,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "30f0010cb4d73ba09d538deacdf416e4338f3b48eb1158f591ea8f0bfa3b650c",
+      "digest": "sha256:30f0010cb4d73ba09d538deacdf416e4338f3b48eb1158f591ea8f0bfa3b650c",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz.sha256",
       "size": 106,
@@ -282,7 +282,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "1c11440d9b82a33e64bd1d6907aa2b670bdd6143de29a2f2d620797f5c2e21b1",
+      "digest": "sha256:1c11440d9b82a33e64bd1d6907aa2b670bdd6143de29a2f2d620797f5c2e21b1",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
       "size": 10116574,
@@ -290,7 +290,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "f8f8a08d17d0ef06971bbbe0e2da5358b9849fea8ae618935c464f50b172c9a4",
+      "digest": "sha256:f8f8a08d17d0ef06971bbbe0e2da5358b9849fea8ae618935c464f50b172c9a4",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz.sha256",
       "size": 106,
@@ -298,7 +298,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "bf76964770445139a596da7c8e1ff1814ec2214c602a20709d35bc569e4161a8",
+      "digest": "sha256:bf76964770445139a596da7c8e1ff1814ec2214c602a20709d35bc569e4161a8",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-windows-x86_64.zip",
       "size": 10461532,
@@ -306,7 +306,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "eafd2c565ee605fae5e97374fa89bc002f1fdc683337337357c335531ef2fb46",
+      "digest": "sha256:eafd2c565ee605fae5e97374fa89bc002f1fdc683337337357c335531ef2fb46",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-windows-x86_64.zip.sha256",
       "size": 106,
@@ -314,7 +314,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "15b3ebc507e78795a1ad2ab2f5f7413543355e020d61a6257a574c33d39a2390",
+      "digest": "sha256:15b3ebc507e78795a1ad2ab2f5f7413543355e020d61a6257a574c33d39a2390",
       "download_count": 2,
       "name": "VOIDAI-Desktop-linux-x86_64.tar.gz",
       "size": 20760672,
@@ -322,7 +322,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "8ad2dcc0742e9834db54077d606c43792ffd667b3befe7940a70f5b65c053ceb",
+      "digest": "sha256:8ad2dcc0742e9834db54077d606c43792ffd667b3befe7940a70f5b65c053ceb",
       "download_count": 2,
       "name": "VOIDAI-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 101,
@@ -330,7 +330,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "897b7b357cbca11c28628ef0319c1151cb79d3a169c318fd92853b39542d7519",
+      "digest": "sha256:897b7b357cbca11c28628ef0319c1151cb79d3a169c318fd92853b39542d7519",
       "download_count": 2,
       "name": "VOIDAI-Desktop-macos-x86_64.tar.gz",
       "size": 21245901,
@@ -338,7 +338,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "263163b4c61e146e880c69a9023f61c8a36f1813b92894c0d3bc32ecfe5f1dc5",
+      "digest": "sha256:263163b4c61e146e880c69a9023f61c8a36f1813b92894c0d3bc32ecfe5f1dc5",
       "download_count": 2,
       "name": "VOIDAI-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 101,
@@ -346,7 +346,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "2526dcd25065218a167d354b39c0d1d37a30283403587720bf060e4864546413",
+      "digest": "sha256:2526dcd25065218a167d354b39c0d1d37a30283403587720bf060e4864546413",
       "download_count": 2,
       "name": "VOIDAI-Desktop-windows-x86_64.zip",
       "size": 20800876,
@@ -354,7 +354,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "7cd6d2eff445d96f5cc9d65e6639a217c9bf5f6510094db49d9842f718b24017",
+      "digest": "sha256:7cd6d2eff445d96f5cc9d65e6639a217c9bf5f6510094db49d9842f718b24017",
       "download_count": 2,
       "name": "VOIDAI-Desktop-windows-x86_64.zip.sha256",
       "size": 101,
@@ -362,7 +362,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
+      "digest": "sha256:8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
       "download_count": 1,
       "name": "voidai-gpt-tiny-demo-tokenizer.json",
       "size": 35,
@@ -370,7 +370,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "b1cc73017af889ceec7481a4b9ae7bca99adf746fa5b2ee48d1ae835c0a24f2f",
+      "digest": "sha256:b1cc73017af889ceec7481a4b9ae7bca99adf746fa5b2ee48d1ae835c0a24f2f",
       "download_count": 1,
       "name": "voidai-gpt-tiny-demo-tokenizer.json.sha256",
       "size": 102,
@@ -378,7 +378,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "dc06bbd7d0f54cbd7bfdfe595e964874a5c61f6ffa38a52d4c9dd4500b94b597",
+      "digest": "sha256:dc06bbd7d0f54cbd7bfdfe595e964874a5c61f6ffa38a52d4c9dd4500b94b597",
       "download_count": 2,
       "name": "voidai-gpt-tiny-demo.pt",
       "size": 10668565,
@@ -386,7 +386,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "462ff42d8eb92d56fba0d43cfd303a71a174937cc58917a274a74557e0611570",
+      "digest": "sha256:462ff42d8eb92d56fba0d43cfd303a71a174937cc58917a274a74557e0611570",
       "download_count": 2,
       "name": "voidai-gpt-tiny-demo.pt.sha256",
       "size": 90,
@@ -394,7 +394,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "4c3b6f5317b63f0d54bb660f0e0996ae3fe34a50294818a7d525492dcaff9c16",
+      "digest": "sha256:4c3b6f5317b63f0d54bb660f0e0996ae3fe34a50294818a7d525492dcaff9c16",
       "download_count": 2,
       "name": "voidai-models-demo.json",
       "size": 857,
@@ -402,7 +402,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "5cee217e8cc672d9ed3d64ad45a3a00b0c9353dc2cedbaedfbc5ce53f46130f3",
+      "digest": "sha256:5cee217e8cc672d9ed3d64ad45a3a00b0c9353dc2cedbaedfbc5ce53f46130f3",
       "download_count": 2,
       "name": "voidai-models-demo.json.sha256",
       "size": 90,
@@ -410,7 +410,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "c66f361f59144d512087e626a9f900c12eb01bf75e31fdfe236335d985eaf97d",
+      "digest": "sha256:c66f361f59144d512087e626a9f900c12eb01bf75e31fdfe236335d985eaf97d",
       "download_count": 2,
       "name": "VOIDAI-Terminal-linux-x86_64.tar.gz",
       "size": 22984638,
@@ -418,7 +418,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "c861dff1ad7e6cd03d3893d8d5c2cab44d48e553d6eee357565572519eeb365d",
+      "digest": "sha256:c861dff1ad7e6cd03d3893d8d5c2cab44d48e553d6eee357565572519eeb365d",
       "download_count": 2,
       "name": "VOIDAI-Terminal-linux-x86_64.tar.gz.sha256",
       "size": 102,
@@ -426,7 +426,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "e91558112c59db6d6cfa32c254293d6940c948db14f3167114e8df908e2be532",
+      "digest": "sha256:e91558112c59db6d6cfa32c254293d6940c948db14f3167114e8df908e2be532",
       "download_count": 2,
       "name": "VOIDAI-Terminal-macos-x86_64.tar.gz",
       "size": 10117349,
@@ -434,7 +434,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "8cc89323f6a62fdf2a6edbfc2519e14d69c7a5c06c9c8466fbad2e54747dc5ac",
+      "digest": "sha256:8cc89323f6a62fdf2a6edbfc2519e14d69c7a5c06c9c8466fbad2e54747dc5ac",
       "download_count": 2,
       "name": "VOIDAI-Terminal-macos-x86_64.tar.gz.sha256",
       "size": 102,
@@ -442,7 +442,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "565b7d3bc3bc9d63ab257a8aaa257638d49b5194ce7fedaf0e74748a1d9764d3",
+      "digest": "sha256:565b7d3bc3bc9d63ab257a8aaa257638d49b5194ce7fedaf0e74748a1d9764d3",
       "download_count": 2,
       "name": "VOIDAI-Terminal-windows-x86_64.zip",
       "size": 10461523,
@@ -450,7 +450,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "10e20d443b6f5b8a2c1cd956a81f6317ab0a7a86690003fcd2f5192ad729d300",
+      "digest": "sha256:10e20d443b6f5b8a2c1cd956a81f6317ab0a7a86690003fcd2f5192ad729d300",
       "download_count": 2,
       "name": "VOIDAI-Terminal-windows-x86_64.zip.sha256",
       "size": 102,
@@ -461,7 +461,7 @@
   "bot_assets": [
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "149cb1d4fb9f97d93ebabc79a5732290fe587507a725c02ab667ff4b257ebb50",
+      "digest": "sha256:149cb1d4fb9f97d93ebabc79a5732290fe587507a725c02ab667ff4b257ebb50",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-release.apk",
       "size": 7460407,
@@ -469,7 +469,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "1cc224312d98bfcbb8bc9f1053583004b2c6e6dbd5f3359839e509074ccd61e7",
+      "digest": "sha256:1cc224312d98bfcbb8bc9f1053583004b2c6e6dbd5f3359839e509074ccd61e7",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-release.apk.sha256",
       "size": 97,
@@ -477,7 +477,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "44dabfaa39428b920e69cacc3c744b81ba7b31cd498bad48fbf40489d2baf2e0",
+      "digest": "sha256:44dabfaa39428b920e69cacc3c744b81ba7b31cd498bad48fbf40489d2baf2e0",
       "download_count": 3,
       "name": "VOID-AI-BOT-1.8.56-unsigned.ipa",
       "size": 564645,
@@ -485,7 +485,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "540c4f5f56fca8a7442b44a920e7d9ad4e9bec79f8e959caca725539f7fa35c8",
+      "digest": "sha256:540c4f5f56fca8a7442b44a920e7d9ad4e9bec79f8e959caca725539f7fa35c8",
       "download_count": 2,
       "name": "VOID-AI-BOT-1.8.56-unsigned.ipa.sha256",
       "size": 98,
@@ -493,7 +493,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "a80fff31d3d8ad2c0fc7bb43755c1e7b70f1e77e7e0e5190462abfd767cec984",
+      "digest": "sha256:a80fff31d3d8ad2c0fc7bb43755c1e7b70f1e77e7e0e5190462abfd767cec984",
       "download_count": 2,
       "name": "voidai-0.7.13-py3-none-any.whl",
       "size": 621416,
@@ -501,7 +501,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "4b4a49ad2be8ea1a8db4a338f2e8e66ce2e69ba40b81d04ed835963f195d8ad0",
+      "digest": "sha256:4b4a49ad2be8ea1a8db4a338f2e8e66ce2e69ba40b81d04ed835963f195d8ad0",
       "download_count": 2,
       "name": "voidai-0.7.13-py3-none-any.whl.sha256",
       "size": 97,
@@ -509,7 +509,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "9d89a0c0cf3e75579d5463f6e65202c28759a02abcf485e9f4c306eec577274a",
+      "digest": "sha256:9d89a0c0cf3e75579d5463f6e65202c28759a02abcf485e9f4c306eec577274a",
       "download_count": 2,
       "name": "voidai-0.7.13.tar.gz",
       "size": 699554,
@@ -517,7 +517,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "31805046bd7e5430caf9ea51bb939b7169e706017b934ac1603898e0a5967d77",
+      "digest": "sha256:31805046bd7e5430caf9ea51bb939b7169e706017b934ac1603898e0a5967d77",
       "download_count": 2,
       "name": "voidai-0.7.13.tar.gz.sha256",
       "size": 87,
@@ -525,7 +525,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "b594e2e4753efe590f0bd81d1d43011fd10938c0f7e4135237ffafb620a64adb",
+      "digest": "sha256:b594e2e4753efe590f0bd81d1d43011fd10938c0f7e4135237ffafb620a64adb",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
       "size": 20760953,
@@ -533,7 +533,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "c657fdd86baab7d0cb52a9bb7efa2f07b5ba5c2390698005c367708b5cfb2d76",
+      "digest": "sha256:c657fdd86baab7d0cb52a9bb7efa2f07b5ba5c2390698005c367708b5cfb2d76",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 105,
@@ -541,7 +541,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "b276a32f1d7356e4b9e27701dd47e7aefe9e4e3c7f5966994bc6a4031ba3daea",
+      "digest": "sha256:b276a32f1d7356e4b9e27701dd47e7aefe9e4e3c7f5966994bc6a4031ba3daea",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
       "size": 21245369,
@@ -549,7 +549,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "a80410040fbb113577091e73a6bbbe3fbbd6a962c51996f7d63a22b99e0bdb21",
+      "digest": "sha256:a80410040fbb113577091e73a6bbbe3fbbd6a962c51996f7d63a22b99e0bdb21",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 105,
@@ -557,7 +557,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "4517bf11d12cff18354131173f4b2bbd3ab8754b12ef870caee128b8a5e018da",
+      "digest": "sha256:4517bf11d12cff18354131173f4b2bbd3ab8754b12ef870caee128b8a5e018da",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip",
       "size": 20802135,
@@ -565,7 +565,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "b2de324cf66ce1dd350a65dd8a0579e16eb9116d13e41e2919a0386ab6b7e11d",
+      "digest": "sha256:b2de324cf66ce1dd350a65dd8a0579e16eb9116d13e41e2919a0386ab6b7e11d",
       "download_count": 2,
       "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256",
       "size": 105,
@@ -573,7 +573,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "a8863cfcf762aa099151805203ef7a87f30c3c2d7911070bace0148293bbf535",
+      "digest": "sha256:a8863cfcf762aa099151805203ef7a87f30c3c2d7911070bace0148293bbf535",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
       "size": 22986302,
@@ -581,7 +581,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "30f0010cb4d73ba09d538deacdf416e4338f3b48eb1158f591ea8f0bfa3b650c",
+      "digest": "sha256:30f0010cb4d73ba09d538deacdf416e4338f3b48eb1158f591ea8f0bfa3b650c",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz.sha256",
       "size": 106,
@@ -589,7 +589,7 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "1c11440d9b82a33e64bd1d6907aa2b670bdd6143de29a2f2d620797f5c2e21b1",
+      "digest": "sha256:1c11440d9b82a33e64bd1d6907aa2b670bdd6143de29a2f2d620797f5c2e21b1",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
       "size": 10116574,
@@ -597,7 +597,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "f8f8a08d17d0ef06971bbbe0e2da5358b9849fea8ae618935c464f50b172c9a4",
+      "digest": "sha256:f8f8a08d17d0ef06971bbbe0e2da5358b9849fea8ae618935c464f50b172c9a4",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz.sha256",
       "size": 106,
@@ -605,7 +605,7 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "bf76964770445139a596da7c8e1ff1814ec2214c602a20709d35bc569e4161a8",
+      "digest": "sha256:bf76964770445139a596da7c8e1ff1814ec2214c602a20709d35bc569e4161a8",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-windows-x86_64.zip",
       "size": 10461532,
@@ -613,7 +613,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "eafd2c565ee605fae5e97374fa89bc002f1fdc683337337357c335531ef2fb46",
+      "digest": "sha256:eafd2c565ee605fae5e97374fa89bc002f1fdc683337337357c335531ef2fb46",
       "download_count": 2,
       "name": "VOIDAI-BOT-Terminal-windows-x86_64.zip.sha256",
       "size": 106,
@@ -624,7 +624,7 @@
   "gpt_assets": [
     {
       "content_type": "application/json",
-      "digest": "8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
+      "digest": "sha256:8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
       "download_count": 1,
       "name": "voidai-astra-tiny-demo-tokenizer.json",
       "size": 35,
@@ -632,7 +632,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "51bf36e3cdae59975522fe1c4668a83a994ab3dc616e668dd68a60f6500ad330",
+      "digest": "sha256:51bf36e3cdae59975522fe1c4668a83a994ab3dc616e668dd68a60f6500ad330",
       "download_count": 1,
       "name": "voidai-astra-tiny-demo-tokenizer.json.sha256",
       "size": 104,
@@ -640,7 +640,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "e1e614af727c9bb94d056580b69cdf9da74e8077d2debc2664bff8c0d595a28d",
+      "digest": "sha256:e1e614af727c9bb94d056580b69cdf9da74e8077d2debc2664bff8c0d595a28d",
       "download_count": 2,
       "name": "voidai-astra-tiny-demo.pt",
       "size": 10668501,
@@ -648,7 +648,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "bdb96e399a626d62c092ab7f0439d8ee6c4fc3278a1d137c3a34369a4cd62994",
+      "digest": "sha256:bdb96e399a626d62c092ab7f0439d8ee6c4fc3278a1d137c3a34369a4cd62994",
       "download_count": 2,
       "name": "voidai-astra-tiny-demo.pt.sha256",
       "size": 92,
@@ -656,7 +656,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
+      "digest": "sha256:8233988312eb3baa7cfc92d24f7abd68d9035a2dc7041061c06422bd807bd4d2",
       "download_count": 1,
       "name": "voidai-gpt-tiny-demo-tokenizer.json",
       "size": 35,
@@ -664,7 +664,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "b1cc73017af889ceec7481a4b9ae7bca99adf746fa5b2ee48d1ae835c0a24f2f",
+      "digest": "sha256:b1cc73017af889ceec7481a4b9ae7bca99adf746fa5b2ee48d1ae835c0a24f2f",
       "download_count": 1,
       "name": "voidai-gpt-tiny-demo-tokenizer.json.sha256",
       "size": 102,
@@ -672,7 +672,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "dc06bbd7d0f54cbd7bfdfe595e964874a5c61f6ffa38a52d4c9dd4500b94b597",
+      "digest": "sha256:dc06bbd7d0f54cbd7bfdfe595e964874a5c61f6ffa38a52d4c9dd4500b94b597",
       "download_count": 2,
       "name": "voidai-gpt-tiny-demo.pt",
       "size": 10668565,
@@ -680,7 +680,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "462ff42d8eb92d56fba0d43cfd303a71a174937cc58917a274a74557e0611570",
+      "digest": "sha256:462ff42d8eb92d56fba0d43cfd303a71a174937cc58917a274a74557e0611570",
       "download_count": 2,
       "name": "voidai-gpt-tiny-demo.pt.sha256",
       "size": 90,
