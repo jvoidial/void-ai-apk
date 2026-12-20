@@ -2,7 +2,7 @@
 
 ## v1.8.60 — Geometry that runs on a clock, a map of every state, and a clock you turn on
 
-Published: 2026-12-19
+Published: 2026-12-20
 
 This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 
