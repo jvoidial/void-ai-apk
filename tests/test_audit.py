@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python-src"))
 
-from voidai import audit, engine, geometric, godcode_vortex  # noqa: E402
+from voidai import audit, engine, geometric, godcode_vortex, mindstate, sdk  # noqa: E402
 
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 
@@ -27,9 +27,9 @@ class AuditTests(unittest.TestCase):
     def test_all_sections_run(self):
         self.assertEqual(
             set(self.data["counts"]),
-            {"math", "geometry", "svg", "vitruvian", "modes", "vortex"},
+            {"math", "geometry", "svg", "vitruvian", "modes", "vortex", "mindstate", "sdk"},
         )
-        self.assertGreaterEqual(len(self.data["checks"]), 30)
+        self.assertGreaterEqual(len(self.data["checks"]), 45)
 
 
 class FormulaTests(unittest.TestCase):
@@ -104,6 +104,39 @@ class DrawingTests(unittest.TestCase):
                 for pair in chunk.split():
                     x, y = (float(part) for part in pair.split(","))
                     self.assertTrue(0.0 <= x <= 240 and 0.0 <= y <= 240, family)
+
+
+class MindstateTests(unittest.TestCase):
+    def test_alice_block_is_present_and_bounded(self):
+        block = mindstate.symbolic_snapshot("test-alice")["alice"]
+        self.assertEqual(set(block), {"name", "tone", "checkins"})
+        self.assertLessEqual(len(block["name"]), 60)
+        self.assertLessEqual(len(block["tone"]), 40)
+        self.assertIsInstance(block["checkins"], int)
+        self.assertGreaterEqual(block["checkins"], 0)
+
+    def test_report_digest_is_stable(self):
+        first = mindstate.deterministic_report("test-digest")
+        second = mindstate.deterministic_report("test-digest")
+        self.assertEqual(first["digest"], second["digest"])
+
+
+class SdkTests(unittest.TestCase):
+    def test_client_constructs_offline(self):
+        client = sdk.VoidAIClient(base_url="https://example.com", api_key="k")
+        self.assertEqual(client.protocol, "openai")
+        self.assertIsInstance(client.chat, sdk._Resource)
+
+    def test_credentialed_and_cross_origin_urls_are_rejected(self):
+        client = sdk.VoidAIClient(base_url="https://example.com", api_key="k")
+        with self.assertRaises(sdk.VoidAIError):
+            client.request("https://user:pw@example.com/x")
+        with self.assertRaises(sdk.VoidAIError):
+            client.request("https://evil.example.org/x")
+
+    def test_gate_key_selects_the_worker_protocol(self):
+        client = sdk.VoidAIClient(base_url="https://example.workers.dev", gate_key="g")
+        self.assertEqual(client.protocol, "worker")
 
 
 class AuditCliTests(unittest.TestCase):

@@ -363,8 +363,9 @@ VOIDAI has five runtime surfaces:
 ## Mathematical audit
 
 - `voidai/audit.py` recomputes the formulas, the ten families' geometry, the SVG
-  output, the vitruvian view, the modes, and continuity. 35 checks; exits non-zero
-  on failure. See `docs/AUDIT.md`.
+  output, the vitruvian view, the modes, continuity, the mind-state (including the
+  Alice block), and the SDK surface. 45 checks; exits non-zero on failure. See
+  `docs/AUDIT.md`.
 - `path_length` is a **closed** traversal (last point back to first). Do not
   compare it to an open chain.
 - The spec's `gate` block is descriptive (`veil`, `energy`, `stability`,

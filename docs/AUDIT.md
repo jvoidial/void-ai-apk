@@ -14,8 +14,10 @@ trust: every check either recomputes a number or re-parses a drawing.
 | vitruvian | layer set, symmetry identity, threshold constants, symbolic boundary |
 | modes | twelve unique modes, and that a mode never changes engine state |
 | vortex | snapshot determinism, label sets, visit-order independence, transition counts |
+| mindstate | deterministic snapshots, twelve symbolic sections, the Alice block, vitruvian readings, report digest |
+| sdk | 32 resources, protocol inference, offline construction, URL rejection, version parity |
 
-35 checks in total, and the command exits non-zero if any fails.
+45 checks in total, and the command exits non-zero if any fails.
 
 ## What each check pins
 
@@ -62,6 +64,18 @@ documented rule for every family at 40 ticks, 400 comparisons.
 polyline coordinate stays inside the viewBox, rendering is deterministic, a
 multi-figure sequence parses and animates, and the ascii renderer fills the grid
 it was asked for.
+
+**mindstate and Alice.** The mind-state snapshot is deterministic and carries
+`belief`, `coherence`, `persistence`, `concentration`, `threshold`, and `crossed`;
+the symbolic snapshot returns all twelve sections; the Alice block is present with
+`name` (≤60), `tone` (≤40), and `checkins` (int ≥ 0), and matches what `nora.load`
+saved; the vitruvian block carries its five readings; and the deterministic report
+digests identically on every call.
+
+**sdk.** The client exposes 32 resources, constructs without network access, picks
+the worker protocol from a gate key and the openai protocol from an API key,
+rejects a URL with credentials in it, rejects a cross-origin absolute URL, and
+reports the package version.
 
 ## What the audit does not do
 

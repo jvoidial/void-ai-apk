@@ -81,7 +81,8 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   ten families' geometry (closed path length, shoelace area, golden deviation,
   point counts, determinism, gates), the SVG output (well-formedness, coordinate
   bounds, NaN, determinism, sequences, ascii grids), the vitruvian layer view, the
-  twelve modes, and continuity of the vortex state.
+  twelve modes, continuity of the vortex state, the mind-state with its Alice
+  block, and the SDK's 32 resources and URL rules.
 - Fixes a rounding inconsistency the audit found: `_veil` chose its phase from the
   unrounded thickness while reporting the rounded one, so `veil(0.4, 1.0)` returned
   `thickness: 0.3` with `phase: TRANSLUCENT`. The phase now follows the reported

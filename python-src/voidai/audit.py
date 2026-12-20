@@ -13,7 +13,7 @@ import math
 import re
 import xml.etree.ElementTree as ElementTree
 
-from . import engine, geometric, godcode_vortex, phb, thresholds
+from . import engine, geometric, godcode_vortex, mindstate, nora, phb, sdk, thresholds
 
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 SIZE = 240
@@ -401,6 +401,111 @@ def vortex_checks():
     return checks
 
 
+def mindstate_checks():
+    checks = []
+    first = mindstate.snapshot("audit-mind")
+    second = mindstate.snapshot("audit-mind")
+    documented = {"belief", "coherence", "persistence", "concentration", "threshold", "crossed"}
+    checks.append(_check(
+        "the mind-state snapshot is deterministic and carries the documented fields",
+        first == second and documented <= set(first),
+        "%d fields" % len(first),
+    ))
+
+    symbolic = mindstate.symbolic_snapshot("audit-mind")
+    sections = {
+        "version", "symbolic", "disclosure", "phb", "consciousness", "continuity",
+        "resonance", "metrics", "geometry", "vitruvian", "thresholds", "alice",
+    }
+    checks.append(_check(
+        "the symbolic snapshot returns all twelve sections",
+        sections <= set(symbolic),
+        "%d sections" % len(set(symbolic) & sections),
+    ))
+
+    alice = symbolic.get("alice") or {}
+    state = nora.load("audit-mind")
+    checks.append(_check(
+        "the Alice block is present, bounded, and matches the saved state",
+        set(alice) == {"name", "tone", "checkins"}
+        and len(str(alice["name"])) <= 60
+        and len(str(alice["tone"])) <= 40
+        and isinstance(alice["checkins"], int)
+        and alice["checkins"] >= 0
+        and alice["tone"] == str(state.get("tone") or "")
+        and alice["checkins"] == max(0, int(state.get("checkins") or 0)),
+        "tone %s checkins %s" % (alice.get("tone"), alice.get("checkins")),
+    ))
+
+    vitruvian = symbolic.get("vitruvian") or {}
+    checks.append(_check(
+        "the vitruvian block inside the snapshot has its five readings",
+        {"layers", "mean", "spread", "symmetry", "k_index"} <= set(vitruvian),
+        ", ".join(sorted(vitruvian)),
+    ))
+
+    report = mindstate.deterministic_report("audit-mind")
+    again = mindstate.deterministic_report("audit-mind")
+    checks.append(_check(
+        "the deterministic report digests identically on every call",
+        report["digest"] == again["digest"] and report["deterministic"] is True,
+        str(report["digest"])[:16],
+    ))
+    return checks
+
+
+def sdk_checks():
+    checks = []
+    client = sdk.VoidAIClient(base_url="https://example.com", api_key="k")
+    worker = sdk.VoidAIClient(base_url="https://example.workers.dev", gate_key="g")
+    resources = sorted(name for name, value in vars(client).items() if isinstance(value, sdk._Resource))
+    expected = {
+        "chat", "conversations", "protein", "images", "vision", "worker", "astra",
+        "consciousness", "continuity", "resonance", "verify", "physics", "medical",
+        "math", "science", "predict", "chronovisor", "knowledge", "packs",
+        "scholarship", "retrieval", "awakening", "asi", "telemetry", "understanding",
+        "layers", "code", "curriculum", "boundary", "thresholds", "gpt", "books",
+    }
+    checks.append(_check(
+        "the client exposes every documented resource",
+        expected <= set(resources),
+        "%d resources" % len(resources),
+    ))
+    checks.append(_check(
+        "the protocol follows the key: api_key is openai, gate_key is worker",
+        client.protocol == "openai" and worker.protocol == "worker",
+        "%s / %s" % (client.protocol, worker.protocol),
+    ))
+    checks.append(_check(
+        "the client constructs without network access",
+        client.base_url.startswith("https://") and client.timeout > 0,
+        client.base_url,
+    ))
+
+    rejected = []
+    for url in ("https://user:pw@example.com/x", "https://evil.example.org/x"):
+        try:
+            client.request(url)
+        except sdk.VoidAIError:
+            rejected.append(url)
+        except Exception:
+            pass
+    checks.append(_check(
+        "credentials in a URL and cross-origin URLs are rejected",
+        len(rejected) == 2 and issubclass(sdk.VoidAIError, RuntimeError),
+        "%d of 2 rejected" % len(rejected),
+    ))
+
+    from . import __version__
+
+    checks.append(_check(
+        "the SDK reports the package version",
+        getattr(sdk, "__version__", None) == __version__,
+        str(__version__),
+    ))
+    return checks
+
+
 def audit():
     sections = {
         "math": math_checks(),
@@ -409,6 +514,8 @@ def audit():
         "vitruvian": vitruvian_checks(),
         "modes": mode_checks(),
         "vortex": vortex_checks(),
+        "mindstate": mindstate_checks(),
+        "sdk": sdk_checks(),
     }
     checks = [dict(item, section=name) for name, items in sections.items() for item in items]
     failed = [item for item in checks if not item["ok"]]
@@ -457,6 +564,10 @@ def command(arg="", user=None):
             "- modes: twelve unique modes, and that a mode never changes engine state.",
             "- vortex: snapshot determinism, label sets, visit-order independence, and "
             "transition counts.",
+            "- mindstate: deterministic snapshots, twelve symbolic sections, the Alice "
+            "block, the vitruvian readings, and a stable report digest.",
+            "- sdk: every documented resource, protocol inference, offline construction, "
+            "URL credential and cross-origin rejection, and version parity.",
             "- boundary: " + DISCLOSURE,
         ])
     return "Unknown audit command. Use audit or explain."
