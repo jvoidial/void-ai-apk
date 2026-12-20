@@ -9,6 +9,9 @@ on:
       - "scripts/check_apk.py"
       - "scripts/check_release_keys.py"
       - "keys/**"
+      - "hf-spaces/voidasi-bot/releases.json"
+      - "hf-spaces/voidasi-bot/releases/**"
+      - "tests/test_release_keys.py"
       - ".github/workflows/smoke.yml"
   schedule:
     - cron: "17 5 * * 1"
@@ -39,6 +42,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_releases.py --limit 5
+
+      - name: The pinned key, the index, and the README agree
+        run: python -m unittest tests.test_release_keys -v
 
       - name: Every release is signed with the pinned key
         env:
