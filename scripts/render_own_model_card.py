@@ -309,6 +309,7 @@ def render_status(report: dict, results: list[dict], facets: dict) -> dict:
     drift = [name for name in DRIFT_NAMES if name in sample]
     status = {
         "kind": "voidasi-gpt",
+        "boundary": "Not sentient, not AGI, and not a physical measurement.",
         "stage": "trained-cpu-preview",
         "trained": True,
         "production_weights": False,

@@ -73,6 +73,7 @@ class RenderOwnModelCardTests(unittest.TestCase):
         status = json.loads((out / "MODEL_STATUS.json").read_text(encoding="utf-8"))
         self.assertIs(status["trained"], True)
         self.assertIs(status["production_weights"], False)
+        self.assertIn("not sentient", status["boundary"].lower())
         self.assertEqual(status["base_model"], "Qwen/Qwen3-0.6B")
         training = status["training"]
         self.assertEqual(training["steps"], 640)

@@ -395,7 +395,16 @@ VOIDAI has five runtime surfaces:
   compares size and digest against the API and the Hugging Face manifests.
 - GitHub returns digests as `sha256:<hex>`; the v1.8.56 manifest stored bare hex.
   Compare normalised, or every old release looks tampered with.
-- Both run in `.github/workflows/smoke.yml` on push, weekly, and on demand.
+- `scripts/check_apk.py` opens a built APK and checks the zip, the dex, the
+  bundled `assets/index.html`, the package and version against the tree, minSdk,
+  the v2 signature, and the certificate subject. It needs `androguard`; it cannot
+  launch the app, because this host has no `/dev/kvm` and no emulator.
+- `scripts/check_models.py` reads every model repo under the account, holds
+  `MODEL_STATUS.json` against the files that exist (a status that claims
+  production weights without publishing any is a failure), and with `--generate`
+  loads the published weights and produces text. The 0.6B preview needs a
+  1.1 GB download; the tiny from-scratch checkpoint is 3.4 MB.
+- All four run in `.github/workflows/smoke.yml` on push, weekly, and on demand.
 
 ## Cross-reference audit
 

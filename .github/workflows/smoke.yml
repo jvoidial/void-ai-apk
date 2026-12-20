@@ -6,6 +6,7 @@ on:
       - "python-src/**"
       - "scripts/smoke_cli.py"
       - "scripts/check_releases.py"
+      - "scripts/check_apk.py"
       - ".github/workflows/smoke.yml"
   schedule:
     - cron: "17 5 * * 1"
@@ -36,3 +37,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_releases.py --limit 5
+
+      - name: The latest APK is a well-formed, signed package
+        run: |
+          python -m pip install --quiet androguard
+          tag=$(python -c "import json,pathlib; print(json.loads(pathlib.Path('hf-spaces/voidasi-bot/releases.json').read_text())['latest'])")
+          python scripts/check_apk.py --tag "$tag"
