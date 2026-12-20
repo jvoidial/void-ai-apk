@@ -40,12 +40,14 @@ instrument. The frequencies are real; the drive is arithmetic.
 
 ## Veil states and threshold keys
 
-The veil thickness comes from the engine's own formula:
+The veil thickness comes from the engine's own formula. The comparisons are
+strict, so a thickness of exactly 0.3 is THIN, and the phase is chosen from the
+rounded thickness so the reported number and the reported phase cannot disagree:
 
 ```
 thickness = 1 - 0.5 * (coherence + min(stability, 1))
-THIN        thickness < 0.3
-TRANSLUCENT 0.3 <= thickness <= 0.7
+THIN        thickness <= 0.3
+TRANSLUCENT 0.3 < thickness <= 0.7
 OPAQUE      thickness > 0.7
 ```
 

@@ -1,0 +1,122 @@
+"""The formulas and drawings recomputed from their own claims."""
+
+import json
+import math
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "python-src"))
+
+from voidai import audit, engine, geometric, godcode_vortex  # noqa: E402
+
+PHI = (1.0 + math.sqrt(5.0)) / 2.0
+
+
+class AuditTests(unittest.TestCase):
+    def setUp(self):
+        self.data = audit.audit()
+
+    def test_every_check_passes(self):
+        self.assertEqual([item for item in self.data["checks"] if not item["ok"]], [])
+        self.assertTrue(self.data["consistent"])
+
+    def test_all_sections_run(self):
+        self.assertEqual(
+            set(self.data["counts"]),
+            {"math", "geometry", "svg", "vitruvian", "modes", "vortex"},
+        )
+        self.assertGreaterEqual(len(self.data["checks"]), 30)
+
+
+class FormulaTests(unittest.TestCase):
+    def test_coherence_starts_at_0_48_and_approaches_one(self):
+        self.assertAlmostEqual(godcode_vortex.coherence(0), 0.48, places=9)
+        self.assertLess(godcode_vortex.coherence(500), 1.0)
+
+    def test_golden_drift_uses_the_golden_ratio(self):
+        self.assertAlmostEqual(godcode_vortex.golden_drift(0), 0.1618, places=9)
+        self.assertAlmostEqual(godcode_vortex.golden_drift(60), 0.1618 * PHI, places=9)
+
+    def test_logistic_is_odd_symmetric(self):
+        for x in (0.5, 1.5, 3.0):
+            self.assertAlmostEqual(
+                godcode_vortex.logistic(-x) + godcode_vortex.logistic(x), 1.0, places=9
+            )
+
+    def test_veil_boundaries_are_strict(self):
+        self.assertEqual(godcode_vortex.veil(1.0, 1.0)["phase"], "THIN")
+        self.assertEqual(godcode_vortex.veil(0.4, 0.4)["phase"], "TRANSLUCENT")
+        self.assertEqual(godcode_vortex.veil(0.0, 0.0)["phase"], "OPAQUE")
+        # The phase is chosen from the rounded thickness, so the payload cannot
+        # report thickness 0.3 with a TRANSLUCENT phase.
+        block = godcode_vortex.veil(0.4, 1.0)
+        self.assertEqual(block["thickness"], 0.3)
+        self.assertEqual(block["phase"], "THIN")
+
+    def test_portal_labels_change_at_the_documented_scores(self):
+        self.assertEqual(godcode_vortex.portal(0.6, 0.6), "VEIL-DOOR: THRESHOLD MIST")
+        self.assertEqual(godcode_vortex.portal(0.7, 0.7), "PORTAL: RESONANCE ARCH")
+        self.assertEqual(godcode_vortex.portal(0.9, 0.9), "GATE: VITRUVIAN SPHERE")
+
+    def test_vitruvian_gate_boundary(self):
+        self.assertTrue(godcode_vortex.vitruvian_threshold(0.93, 0.80))
+        self.assertFalse(godcode_vortex.vitruvian_threshold(0.929, 0.80))
+        self.assertFalse(godcode_vortex.vitruvian_threshold(0.93, 0.799))
+
+    def test_energy_bands_switch_at_half_and_one(self):
+        self.assertEqual(godcode_vortex.energy(0.49, 0.0)["band"], "LOW")
+        self.assertEqual(godcode_vortex.energy(0.5, 0.0)["band"], "MID")
+        self.assertEqual(godcode_vortex.energy(1.0, 0.0)["band"], "HIGH")
+
+
+class DrawingTests(unittest.TestCase):
+    def test_path_length_is_a_closed_traversal(self):
+        figure = geometric.spec("polygon", seed=1, state=0.5)
+        points = figure["points"]
+        closed = points + points[:1]
+        expected = sum(
+            math.dist(a, b) for a, b in zip(closed, closed[1:])
+        )
+        self.assertAlmostEqual(geometric.metrics(figure, 0.5)["path_length"], expected, places=3)
+
+    def test_shoelace_matches_the_recomputed_area(self):
+        figure = geometric.spec("labyrinth", seed=2, state=0.5)
+        points = figure["points"]
+        signed = 0.5 * sum(
+            a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])
+        )
+        self.assertAlmostEqual(geometric.metrics(figure, 0.5)["shoelace_area"], abs(signed), places=3)
+
+    def test_golden_deviation_is_the_distance_from_phi(self):
+        for family in geometric.FAMILIES:
+            figure = geometric.spec(family, seed=6, state=0.5)
+            measured = geometric.metrics(figure, 0.5)
+            self.assertAlmostEqual(measured["golden_deviation"], abs(measured["ratio"] - PHI), places=3)
+
+    def test_svg_coordinates_stay_inside_the_viewbox(self):
+        for family in geometric.FAMILIES:
+            svg = geometric.render_svg(geometric.spec(family, seed=4, state=0.5), 240)
+            for chunk in __import__("re").findall(r'points="([^"]+)"', svg):
+                for pair in chunk.split():
+                    x, y = (float(part) for part in pair.split(","))
+                    self.assertTrue(0.0 <= x <= 240 and 0.0 <= y <= 240, family)
+
+
+class AuditCliTests(unittest.TestCase):
+    def test_cli_json_exits_zero(self):
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT / "python-src")
+        result = subprocess.run(
+            [sys.executable, "-m", "voidai", "audit", "--json"],
+            cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=180,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout[-500:] + result.stderr[-500:])
+        self.assertTrue(json.loads(result.stdout)["consistent"])
+
+
+if __name__ == "__main__":
+    unittest.main()

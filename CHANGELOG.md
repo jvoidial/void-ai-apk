@@ -77,6 +77,15 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   so a new route has somewhere to be documented and `xref` has something to check.
 - Adds smoke tests for the eight commands the audit reported as untested, so every
   one of the 89 commands is now named by at least one test.
+- Adds `voidai audit`, which recomputes 35 claims: the nine engine formulas, the
+  ten families' geometry (closed path length, shoelace area, golden deviation,
+  point counts, determinism, gates), the SVG output (well-formedness, coordinate
+  bounds, NaN, determinism, sequences, ascii grids), the vitruvian layer view, the
+  twelve modes, and continuity of the vortex state.
+- Fixes a rounding inconsistency the audit found: `_veil` chose its phase from the
+  unrounded thickness while reporting the rounded one, so `veil(0.4, 1.0)` returned
+  `thickness: 0.3` with `phase: TRANSLUCENT`. The phase now follows the reported
+  number, and `0.3` is THIN as documented.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

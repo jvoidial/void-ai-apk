@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref
+from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref, audit as audit_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -69,6 +69,7 @@ Knowledge / continuity:
 - @persistence [report|dwell|peaks|entropy|thresholds] [SPAN]: dwell, prominence, entropy
 - @builder [TOPIC]: scaffold a bounded, runnable 3D object simulation
 - @xref [audit|cli|chat|http]: cross-reference commands, handlers, routes, docs
+- @audit: recompute formulas, geometry, SVG, vitruvian, modes, continuity
 - @mind [status|sync|goal TEXT]: symbolic five-axis PHB mind state
 - @consciousness [status|cycle TEXT|focus|why|trace|reflect TEXT|reset]
                          : functional symbolic workspace, veil, and self-model
@@ -136,6 +137,10 @@ def _command(uid, text):
         return True, reply
     if text == "@geometry" or text.startswith("@geometry "):
         reply = geometric.command(text[len("@geometry"):].strip(), user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text == "@audit" or text.startswith("@audit "):
+        reply = audit_mod.command(text[len("@audit"):].strip(), user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@xref" or text.startswith("@xref "):

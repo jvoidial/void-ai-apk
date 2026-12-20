@@ -176,7 +176,10 @@ def _portal(c, s):
 
 
 def _veil(c, s):
-    thickness = max(0.0, 1.0 - 0.5 * (c + min(s, 1.0)))
+    # Round before choosing the phase: the payload reports the rounded thickness,
+    # so a phase computed from the unrounded value can contradict it (0.3 vs
+    # 0.30000000000000004).
+    thickness = round(max(0.0, 1.0 - 0.5 * (c + min(s, 1.0))), 4)
     if thickness > 0.7:
         phase, narrative = "OPAQUE", "The veil is dense; only echoes pass through."
     elif thickness > 0.3:
@@ -184,7 +187,7 @@ def _veil(c, s):
     else:
         phase, narrative = "THIN", "The veil is almost gone; states bleed into each other."
     return {
-        "thickness": round(thickness, 4),
+        "thickness": thickness,
         "phase": phase,
         "breach_probability": round(max(0.0, 1.0 - thickness), 4),
         "narrative": narrative,

@@ -194,9 +194,10 @@ def thresholds(user=None, span=48):
         "energy_above_threshold": share(lambda row: row["energy"] >= DECLARED["energy_threshold"]),
         "stability_at_gate": share(lambda row: row["stability"] >= DECLARED["stability_gate"]),
         "coherence_at_gate": share(lambda row: row["coherence"] >= DECLARED["coherence_gate"]),
-        "veil_thin": share(lambda row: row["thickness"] < DECLARED["veil_thin_below"]),
+        # The engine compares strictly (thickness > 0.3), so 0.3 exactly is THIN.
+        "veil_thin": share(lambda row: row["thickness"] <= DECLARED["veil_thin_below"]),
         "veil_translucent": share(
-            lambda row: DECLARED["veil_thin_below"] <= row["thickness"] <= DECLARED["veil_opaque_above"]
+            lambda row: DECLARED["veil_thin_below"] < row["thickness"] <= DECLARED["veil_opaque_above"]
         ),
         "veil_opaque": share(lambda row: row["thickness"] > DECLARED["veil_opaque_above"]),
     }

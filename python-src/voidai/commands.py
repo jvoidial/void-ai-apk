@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -131,6 +131,7 @@ Mind Lab:
   persistence report|dwell|peaks|entropy|thresholds [SPAN]      dwell times, prominence, entropy, thresholds
   versions audit|explain                                     every version string, and whether tracks agree
   xref audit|cli|chat|http|explain                            cross-reference CLI, chat, routes, docs, tests
+  audit audit|explain                                        recompute formulas, geometry, SVG, vitruvian, modes
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
   awaken [--cycles N] [--seed S] [--test] [--json]            bounded symbolic awakening test (not sentience)
@@ -2621,6 +2622,29 @@ def cmd_persistence(argv):
     return 0
 
 
+def cmd_audit(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai audit",
+        description=(
+            "Recompute the engine's formulas, the geometry of every family, the SVG "
+            "output, the vitruvian view, the modes, and continuity."
+        ),
+    )
+    parser.add_argument("action", nargs="?", default="audit")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = (args.action or "audit").strip().lower()
+    if action == "explain":
+        print(audit_mod.command("explain"))
+        return 0
+    if action not in ("audit", "all", "status", "show"):
+        print("error: usage: voidai audit [audit|explain]", file=sys.stderr)
+        return 2
+    result = audit_mod.audit()
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else audit_mod.text(result))
+    return 0 if result["consistent"] else 1
+
+
 def cmd_xref(argv):
     parser = argparse.ArgumentParser(
         prog="voidai xref",
@@ -4174,6 +4198,7 @@ COMMANDS = {
     "persistence": cmd_persistence,
     "versions": cmd_versions,
     "xref": cmd_xref,
+    "audit": cmd_audit,
     "planet": cmd_planet,
     "spectrum": cmd_spectrum,
     "virtualize": cmd_virtualize,

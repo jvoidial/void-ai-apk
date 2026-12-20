@@ -360,6 +360,20 @@ VOIDAI has five runtime surfaces:
 - A long dwell is not focus and high entropy is not richness. Keep the wording
   descriptive; the numbers are arithmetic on oscillator phases.
 
+## Mathematical audit
+
+- `voidai/audit.py` recomputes the formulas, the ten families' geometry, the SVG
+  output, the vitruvian view, the modes, and continuity. 35 checks; exits non-zero
+  on failure. See `docs/AUDIT.md`.
+- `path_length` is a **closed** traversal (last point back to first). Do not
+  compare it to an open chain.
+- The spec's `gate` block is descriptive (`veil`, `energy`, `stability`,
+  `resonance`); openness comes from `gate_ok(family, state)` with a full engine
+  state, not a float.
+- `_veil` rounds the thickness **before** choosing the phase. Computing the phase
+  from the unrounded value let the payload report `thickness: 0.3` with
+  `phase: TRANSLUCENT`.
+
 ## Cross-reference audit
 
 - `voidai/xref.py` pairs five hand-written surfaces: CLI commands, CLI help, chat
