@@ -432,6 +432,30 @@ VOIDAI has five runtime surfaces:
   update `CHANGELOG.md`, `android-app/app/build.gradle`, and
   `hf-spaces/voidasi-bot/releases.json` together.
 
+## Pushing from this sandbox
+
+- The platform installs a global credential helper
+  (`credential.https://github.com.helper = !~/.openhands/git-credential-helper
+  github-2`). It exchanges a token that authenticates as the owner but carries
+  **contents: read**, so every `git push` returns
+  `Permission to jvoidial/void-ai-apk.git denied`. `$GITHUB_TOKEN` is the same
+  grant (`ghu_`, empty OAuth scopes, blob write 403).
+- `-c credential.helper=...` does not displace it: git keeps every helper in the
+  list and the first one that answers wins, so the read-only token is used and
+  the good helper is never asked.
+- Working recipe: ignore the global config for one command and use gh's helper.
+
+  ```
+  GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper='!gh auth git-credential' push origin main
+  ```
+
+- That needs a token with `repo` **and** `workflow` (the repo has workflows, and
+  pushes touching `.github/workflows/` are rejected without it):
+  `gh auth login --hostname github.com --git-protocol https --scopes "repo,workflow" --web`.
+  The device code needs a human to approve it at github.com/login/device.
+- The App grant itself cannot be widened from inside the sandbox; only the
+  device flow or a pasted PAT gets write access.
+
 ## Planet model
 
 - `voidai/planet.py` voxelises Earth's shells (max 16^3), reports exact shell
