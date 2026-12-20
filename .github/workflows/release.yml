@@ -627,6 +627,20 @@ jobs:
           git push origin HEAD:main || \
             echo "::warning::index committed locally but not pushed; main has moved"
 
+      - name: Mirror the package to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN is required to mirror the package."
+            exit 1
+          fi
+          fingerprint=$(python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('keys/release-ml-dsa-65-public.pem').read_bytes().strip()).hexdigest()[:16])")
+          python scripts/publish_hf_package.py --tag "$RELEASE_TAG" --fingerprint "$fingerprint"
+
       - name: Dispatch release verification
         env:
           GH_TOKEN: ${{ github.token }}
