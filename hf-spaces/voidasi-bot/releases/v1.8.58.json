@@ -956,6 +956,12 @@
     }
   },
   "schema": 1,
+  "signing_key": {
+    "algorithm": "ML-DSA-65",
+    "fingerprint": "a23461cbfec43781",
+    "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+    "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.58/ml-dsa-65-public.pem"
+  },
   "tag": "v1.8.58",
   "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.58",
   "version": "1.8.58"

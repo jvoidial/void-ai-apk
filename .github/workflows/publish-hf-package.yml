@@ -1,0 +1,44 @@
+name: Publish package to Hugging Face
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to mirror, e.g. v1.8.60
+        required: true
+        default: v1.8.60
+      repo_id:
+        description: Hugging Face dataset to publish into
+        required: true
+        default: VOIDASI/voidai-package
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install huggingface_hub
+        run: python -m pip install --quiet huggingface_hub
+
+      - name: Mirror the wheel and sdist, extras intact
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is not configured."
+            exit 1
+          fi
+          fingerprint=$(python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('keys/release-ml-dsa-65-public.pem').read_bytes().strip()).hexdigest()[:16])")
+          python scripts/publish_hf_package.py \
+            --tag "${{ inputs.tag }}" \
+            --repo-id "${{ inputs.repo_id }}" \
+            --fingerprint "$fingerprint"

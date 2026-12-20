@@ -6,6 +6,7 @@ digests honest and stops the index drifting behind the app version.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -37,6 +38,22 @@ def asset_map(release):
             "url": asset["browser_download_url"],
         }
         for asset in release["assets"]
+    }
+
+
+def signing_key(available, tag):
+    """Fingerprint the release's ML-DSA-65 key so the index carries it."""
+    asset = available.get("ml-dsa-65-public.pem")
+    if not asset:
+        return None
+    with urlopen(Request(asset["url"], headers={"User-Agent": "voidai-cli"}), timeout=60) as response:
+        pem = response.read()
+    digest = hashlib.sha256(pem.strip()).hexdigest()
+    return {
+        "algorithm": "ML-DSA-65",
+        "fingerprint": digest[:16],
+        "sha256": digest,
+        "url": asset["url"],
     }
 
 
@@ -112,6 +129,7 @@ def main(argv=None):
     entry["published_at"] = release["published_at"]
     entry["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     entry["body"] = release.get("body") or template["body"]
+    entry["signing_key"] = signing_key(available, new_tag)
 
     index["releases"] = [entry] + [r for r in index["releases"] if r["tag"] != new_tag]
     index["latest"] = new_tag

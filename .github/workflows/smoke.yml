@@ -7,6 +7,8 @@ on:
       - "scripts/smoke_cli.py"
       - "scripts/check_releases.py"
       - "scripts/check_apk.py"
+      - "scripts/check_release_keys.py"
+      - "keys/**"
       - ".github/workflows/smoke.yml"
   schedule:
     - cron: "17 5 * * 1"
@@ -37,6 +39,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_releases.py --limit 5
+
+      - name: Every release is signed with the pinned key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_release_keys.py
 
       - name: The latest APK is a well-formed, signed package
         run: |
