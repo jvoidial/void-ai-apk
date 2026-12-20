@@ -10,6 +10,8 @@ chatgpt_config.json
 .env.*
 *.key
 *.pem
+# Public release key only: private keys must never be committed.
+!keys/release-ml-dsa-65-public.pem
 *.p12
 *.keystore
 *.jks
