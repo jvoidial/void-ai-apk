@@ -10,6 +10,7 @@ figures are drawings of a symbolic state.
 from __future__ import annotations
 
 import math
+import os
 import re
 import xml.etree.ElementTree as ElementTree
 
@@ -506,6 +507,195 @@ def sdk_checks():
     return checks
 
 
+KEM_SIZES = {
+    "ML-KEM-768": {"ek": 1184, "ciphertext": 1088, "secret": 32, "seed": 64},
+    "ML-KEM-1024": {"ek": 1568, "ciphertext": 1568, "secret": 32, "seed": 64},
+}
+DSA_SIZES = {
+    "ML-DSA-44": {"public": 1312, "signature": 2420, "seed": 32},
+    "ML-DSA-65": {"public": 1952, "signature": 3309, "seed": 32},
+    "ML-DSA-87": {"public": 2592, "signature": 4627, "seed": 32},
+}
+
+
+def pqc_checks():
+    """FIPS 203 and FIPS 204 sizes, roundtrips, and tamper rejection."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
+    except Exception:
+        return [dict(
+            _check(
+                "pqc: the pqc extra is not installed, so the checks are skipped",
+                True,
+                "pip install 'voidai[pqc]' to run them",
+            ),
+            skipped=True,
+        )]
+
+    checks = []
+    kem = mlkem.MLKEM768PrivateKey.generate()
+    public = kem.public_key()
+    secret, ciphertext = public.encapsulate()
+    kem_ok = (
+        len(public.public_bytes_raw()) == KEM_SIZES["ML-KEM-768"]["ek"]
+        and len(ciphertext) == KEM_SIZES["ML-KEM-768"]["ciphertext"]
+        and len(secret) == KEM_SIZES["ML-KEM-768"]["secret"]
+        and kem.decapsulate(ciphertext) == secret
+    )
+    checks.append(_check(
+        "ML-KEM-768 matches FIPS 203 sizes and round-trips",
+        kem_ok,
+        "ek %d, ct %d, ss %d" % (
+            len(public.public_bytes_raw()), len(ciphertext), len(secret),
+        ),
+    ))
+
+    kem1024 = mlkem.MLKEM1024PrivateKey.generate()
+    secret1024, ciphertext1024 = kem1024.public_key().encapsulate()
+    checks.append(_check(
+        "ML-KEM-1024 matches FIPS 203 sizes and round-trips",
+        len(kem1024.public_key().public_bytes_raw()) == KEM_SIZES["ML-KEM-1024"]["ek"]
+        and len(ciphertext1024) == KEM_SIZES["ML-KEM-1024"]["ciphertext"]
+        and kem1024.decapsulate(ciphertext1024) == secret1024,
+        "ek %d, ct %d" % (
+            len(kem1024.public_key().public_bytes_raw()), len(ciphertext1024),
+        ),
+    ))
+
+    dsa_ok = []
+    for name, cls in (
+        ("ML-DSA-44", mldsa.MLDSA44PrivateKey),
+        ("ML-DSA-65", mldsa.MLDSA65PrivateKey),
+        ("ML-DSA-87", mldsa.MLDSA87PrivateKey),
+    ):
+        key = cls.generate()
+        signature = key.sign(b"voidai-audit")
+        dsa_ok.append(
+            len(key.public_key().public_bytes_raw()) == DSA_SIZES[name]["public"]
+            and len(signature) == DSA_SIZES[name]["signature"]
+        )
+    checks.append(_check(
+        "ML-DSA-44, 65, and 87 match FIPS 204 sizes",
+        all(dsa_ok),
+        ", ".join(name for name, ok in zip(DSA_SIZES, dsa_ok) if ok),
+    ))
+
+    seed_ok = (
+        len(kem.private_bytes_raw()) == KEM_SIZES["ML-KEM-768"]["seed"]
+        and len(mldsa.MLDSA65PrivateKey.generate().private_bytes_raw())
+        == DSA_SIZES["ML-DSA-65"]["seed"]
+    )
+    checks.append(_check(
+        "private keys serialise as FIPS seeds (64 bytes KEM, 32 bytes DSA)",
+        seed_ok,
+        "the expanded dk/sk is derived from the seed, not stored",
+    ))
+
+    tampered = bytearray(ciphertext)
+    tampered[0] ^= 0x01
+    try:
+        recovered = kem.decapsulate(bytes(tampered))
+    except Exception:
+        recovered = None
+    checks.append(_check(
+        "a tampered ciphertext never yields the original secret",
+        recovered != secret,
+        "implicit rejection" if recovered is not None else "rejected with an error",
+    ))
+
+    other_secret, other_ciphertext = public.encapsulate()
+    checks.append(_check(
+        "encapsulation is randomised and every ciphertext decapsulates",
+        other_ciphertext != ciphertext
+        and kem.decapsulate(other_ciphertext) == other_secret,
+        "two ciphertexts differ, both open",
+    ))
+    return checks
+
+
+def pqc_wrapper_checks():
+    """The wrapper's file-level sign, verify, encapsulate, and decapsulate."""
+    try:
+        from . import pqc
+    except Exception:
+        return []
+    if not pqc.status()["available"]:
+        return []
+
+    import base64
+    import shutil
+    import tempfile
+
+    home = tempfile.mkdtemp(prefix="voidai-audit-pqc-")
+    checks = []
+    try:
+        keys = pqc.generate_keypair(home)
+        target = os.path.join(home, "manifest.json")
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write('{"audit": true}\n')
+        signed = pqc.sign_file(target, keys["private_key"])
+        checks.append(_check(
+            "the wrapper signs a file and verifies it",
+            pqc.verify_file(target, signed["path"], keys["public_key"]) is True,
+            "ML-DSA-65",
+        ))
+
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write('{"audit": false}\n')
+        checks.append(_check(
+            "a modified file fails verification",
+            pqc.verify_file(target, signed["path"], keys["public_key"]) is False,
+            "content changed",
+        ))
+
+        with open(signed["path"], "rb") as handle:
+            signature = bytearray(handle.read())
+        signature[len(signature) // 2] ^= 0x01
+        with open(signed["path"], "wb") as handle:
+            handle.write(bytes(signature))
+        checks.append(_check(
+            "a modified signature fails verification",
+            pqc.verify_file(target, signed["path"], keys["public_key"]) is False,
+            "signature changed",
+        ))
+
+        mode = oct(os.stat(keys["private_key"]).st_mode & 0o777)
+        checks.append(_check(
+            "the wrapper writes private keys as 0600",
+            mode == "0o600",
+            mode,
+        ))
+
+        kem_keys = pqc.generate_kem_keypair(home)
+        sealed = pqc.encapsulate(kem_keys["public_key"])
+        opened = pqc.decapsulate(kem_keys["private_key"], sealed["ciphertext"])
+        checks.append(_check(
+            "the wrapper encapsulates and decapsulates through files",
+            sealed["shared_secret"] == opened["shared_secret"]
+            and sealed["ciphertext_bytes"] == KEM_SIZES["ML-KEM-768"]["ciphertext"]
+            and sealed["shared_secret_bytes"] == KEM_SIZES["ML-KEM-768"]["secret"],
+            "%d byte ciphertext" % sealed["ciphertext_bytes"],
+        ))
+
+        raw = bytearray(base64.b64decode(sealed["ciphertext"]))
+        raw[0] ^= 0x01
+        try:
+            opened_bad = pqc.decapsulate(
+                kem_keys["private_key"], base64.b64encode(bytes(raw)).decode("ascii")
+            )
+            differs = opened_bad["shared_secret"] != sealed["shared_secret"]
+        except Exception:
+            differs = True
+        checks.append(_check(
+            "a tampered wrapper ciphertext never opens the original secret",
+            differs,
+            "implicit rejection",
+        ))
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    return checks
+
+
 def audit():
     sections = {
         "math": math_checks(),
@@ -516,6 +706,7 @@ def audit():
         "vortex": vortex_checks(),
         "mindstate": mindstate_checks(),
         "sdk": sdk_checks(),
+        "pqc": pqc_checks() + pqc_wrapper_checks(),
     }
     checks = [dict(item, section=name) for name, items in sections.items() for item in items]
     failed = [item for item in checks if not item["ok"]]
@@ -568,6 +759,8 @@ def command(arg="", user=None):
             "block, the vitruvian readings, and a stable report digest.",
             "- sdk: every documented resource, protocol inference, offline construction, "
             "URL credential and cross-origin rejection, and version parity.",
+            "- pqc: FIPS 203 and FIPS 204 sizes, KEM and signature roundtrips, tamper "
+            "rejection, randomised encapsulation, and the wrapper's file handling.",
             "- boundary: " + DISCLOSURE,
         ])
     return "Unknown audit command. Use audit or explain."

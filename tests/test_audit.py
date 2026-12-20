@@ -27,9 +27,9 @@ class AuditTests(unittest.TestCase):
     def test_all_sections_run(self):
         self.assertEqual(
             set(self.data["counts"]),
-            {"math", "geometry", "svg", "vitruvian", "modes", "vortex", "mindstate", "sdk"},
+            {"math", "geometry", "svg", "vitruvian", "modes", "vortex", "mindstate", "sdk", "pqc"},
         )
-        self.assertGreaterEqual(len(self.data["checks"]), 45)
+        self.assertGreaterEqual(len(self.data["checks"]), 57)
 
 
 class FormulaTests(unittest.TestCase):
@@ -137,6 +137,52 @@ class SdkTests(unittest.TestCase):
     def test_gate_key_selects_the_worker_protocol(self):
         client = sdk.VoidAIClient(base_url="https://example.workers.dev", gate_key="g")
         self.assertEqual(client.protocol, "worker")
+
+
+class PqcTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
+        except Exception:
+            raise unittest.SkipTest("pqc extra is not installed")
+        cls.mldsa, cls.mlkem = mldsa, mlkem
+
+    def test_ml_kem_768_sizes(self):
+        key = self.mlkem.MLKEM768PrivateKey.generate()
+        public = key.public_key()
+        secret, ciphertext = public.encapsulate()
+        self.assertEqual(len(public.public_bytes_raw()), 1184)
+        self.assertEqual(len(ciphertext), 1088)
+        self.assertEqual(len(secret), 32)
+        self.assertEqual(key.decapsulate(ciphertext), secret)
+
+    def test_ml_dsa_65_sizes(self):
+        key = self.mldsa.MLDSA65PrivateKey.generate()
+        self.assertEqual(len(key.public_key().public_bytes_raw()), 1952)
+        self.assertEqual(len(key.sign(b"x")), 3309)
+
+    def test_private_keys_are_fips_seeds(self):
+        kem = self.mlkem.MLKEM768PrivateKey.generate()
+        dsa = self.mldsa.MLDSA65PrivateKey.generate()
+        self.assertEqual(len(kem.private_bytes_raw()), 64)
+        self.assertEqual(len(dsa.private_bytes_raw()), 32)
+
+    def test_tampered_ciphertext_does_not_open(self):
+        key = self.mlkem.MLKEM768PrivateKey.generate()
+        secret, ciphertext = key.public_key().encapsulate()
+        broken = bytearray(ciphertext)
+        broken[0] ^= 0x01
+        try:
+            recovered = key.decapsulate(bytes(broken))
+        except Exception:
+            recovered = None
+        self.assertNotEqual(recovered, secret)
+
+    def test_audit_reports_twelve_pqc_checks(self):
+        checks = [item for item in audit.audit()["checks"] if item["section"] == "pqc"]
+        self.assertEqual(len(checks), 12)
+        self.assertEqual([item for item in checks if not item["ok"]], [])
 
 
 class AuditCliTests(unittest.TestCase):

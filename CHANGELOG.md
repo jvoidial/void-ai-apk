@@ -87,6 +87,13 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   unrounded thickness while reporting the rounded one, so `veil(0.4, 1.0)` returned
   `thickness: 0.3` with `phase: TRANSLUCENT`. The phase now follows the reported
   number, and `0.3` is THIN as documented.
+- Adds a `pqc` section to `voidai audit`: ML-KEM-768/1024 and ML-DSA-44/65/87
+  checked against the FIPS 203 and FIPS 204 size tables, KEM and signature
+  roundtrips, implicit rejection of tampered ciphertexts, randomised
+  encapsulation, `0600` private keys, and the wrapper's file-level sign/verify.
+- Documents that private keys are stored as FIPS seeds (64 bytes KEM, 32 bytes
+  DSA) rather than the expanded `dk`/`sk`, so a size comparison against the FIPS
+  table is not mistaken for truncation.
 - Adds `voidai chronovisor map`, which delegates to the virtualization engine.
 - Fixes own-model artifact discovery: `status` no longer reports the 0.6B
   preview as the 8B adapter, prefers the newest preview, reads each artifact's

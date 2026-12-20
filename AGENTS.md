@@ -364,8 +364,8 @@ VOIDAI has five runtime surfaces:
 
 - `voidai/audit.py` recomputes the formulas, the ten families' geometry, the SVG
   output, the vitruvian view, the modes, continuity, the mind-state (including the
-  Alice block), and the SDK surface. 45 checks; exits non-zero on failure. See
-  `docs/AUDIT.md`.
+  Alice block), the SDK surface, and PQC. 57 checks; exits non-zero on failure.
+  See `docs/AUDIT.md`.
 - `path_length` is a **closed** traversal (last point back to first). Do not
   compare it to an open chain.
 - The spec's `gate` block is descriptive (`veil`, `energy`, `stability`,
@@ -374,6 +374,16 @@ VOIDAI has five runtime surfaces:
 - `_veil` rounds the thickness **before** choosing the phase. Computing the phase
   from the unrounded value let the payload report `thickness: 0.3` with
   `phase: TRANSLUCENT`.
+
+## PQC notes
+
+- The `pqc` extra is `cryptography>=51`, which provides `mldsa` and `mlkem`. The
+  base SDK does not depend on it.
+- Private keys are written as FIPS **seeds** (64 bytes KEM, 32 bytes DSA), not the
+  expanded `dk`/`sk` (2400/4032). Comparing the file size to the FIPS table looks
+  like truncation and is not.
+- ML-KEM decapsulation never fails: a tampered ciphertext returns a different
+  pseudorandom secret (implicit rejection), so check the secret, not for an error.
 
 ## Cross-reference audit
 

@@ -16,8 +16,10 @@ trust: every check either recomputes a number or re-parses a drawing.
 | vortex | snapshot determinism, label sets, visit-order independence, transition counts |
 | mindstate | deterministic snapshots, twelve symbolic sections, the Alice block, vitruvian readings, report digest |
 | sdk | 32 resources, protocol inference, offline construction, URL rejection, version parity |
+| pqc | FIPS 203/204 sizes, KEM and signature roundtrips, tamper rejection, file handling |
 
-45 checks in total, and the command exits non-zero if any fails.
+57 checks in total, and the command exits non-zero if any fails. The pqc section
+skips cleanly (and says so) when `voidai[pqc]` is not installed.
 
 ## What each check pins
 
@@ -76,6 +78,20 @@ digests identically on every call.
 the worker protocol from a gate key and the openai protocol from an API key,
 rejects a URL with credentials in it, rejects a cross-origin absolute URL, and
 reports the package version.
+
+**pqc.** ML-KEM-768 is checked against FIPS 203: encapsulation key 1184 bytes,
+ciphertext 1088, shared secret 32. ML-KEM-1024: 1568, 1568, 32. ML-DSA-44/65/87
+against FIPS 204: public key 1312/1952/2592 and signature 2420/3309/4627. A
+tampered ciphertext never returns the original secret (implicit rejection), two
+encapsulations of the same key differ and both open, a modified file and a
+modified signature both fail verification, and the wrapper writes private keys as
+`0600`.
+
+Private keys serialise as **seeds** — 64 bytes for ML-KEM, 32 for ML-DSA — not as
+the expanded `dk`/`sk` (2400 and 4032 bytes). That is the standard encoding: the
+expanded key is derived from the seed, and it is what `cryptography` and OpenSSL
+store. The audit pins the seed sizes so the difference from the FIPS table is
+documented rather than mistaken for truncation.
 
 ## What the audit does not do
 

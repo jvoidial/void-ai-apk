@@ -25,6 +25,19 @@ and store compatibility limit, not a hidden setting.
   on a third-party package.
 - `voidai pqc manifest ... --sign` signs the release manifest, not each binary.
 
+## Key encoding
+
+Private keys are stored as FIPS seeds: 64 bytes for ML-KEM (`d || z`) and 32 bytes
+for ML-DSA (`xi`). The expanded decapsulation key (2400 bytes for ML-KEM-768) and
+signing key (4032 bytes for ML-DSA-65) are derived from the seed and are not
+written to disk. This matches how `cryptography` and OpenSSL encode the keys, and
+it is why the file is much smaller than the FIPS table's `dk`/`sk` size. Public
+keys and signatures are stored at full size: 1184 and 3309 bytes for ML-KEM-768
+and ML-DSA-65.
+
+`voidai audit` checks all of this against the FIPS 203 and FIPS 204 tables,
+including that a tampered ciphertext never opens the original secret.
+
 ## Verified hybrid transport
 
 The check must be re-run for each release environment:
