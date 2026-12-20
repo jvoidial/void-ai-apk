@@ -88,6 +88,16 @@ def _by_label(entries):
     return {entry["label"]: entry["version"] for entry in entries}
 
 
+def _one_ahead(app, index):
+    """True when app is exactly index plus one patch release."""
+    try:
+        major, minor, patch = (int(part) for part in str(app).split(".")[:3])
+        imajor, iminor, ipatch = (int(part) for part in str(index).split(".")[:3])
+    except (TypeError, ValueError):
+        return False
+    return (major, minor, patch) == (imajor, iminor, ipatch + 1)
+
+
 def audit():
     """Compare the tracks and report each rule as pass or fail."""
     entries = scan()
@@ -107,10 +117,15 @@ def audit():
 
     app = values.get("app")
     releases = values.get("releases")
+    # The index is derived from a published release, so between the version bump
+    # and the index commit it must lag by exactly one. The changelog naming the
+    # new version is the evidence that the lag is a release in flight: a tag
+    # cannot be used, because the CI job that creates it races this check.
+    inflight = _one_ahead(app, releases) and values.get("changelog") == app
     check(
-        "release: app matches the release index",
-        app is not None and app == releases,
-        "%s vs %s" % (app, releases),
+        "release: app matches the release index, or is one ahead of it in flight",
+        app is not None and (app == releases or inflight),
+        "%s vs %s%s" % (app, releases, " (release in flight)" if inflight else ""),
     )
 
     manifest = _read("hf-spaces/voidasi-bot/releases/v%s.json" % releases) if releases else None

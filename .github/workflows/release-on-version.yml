@@ -41,6 +41,7 @@ jobs:
       - name: Validate version surfaces
         id: version
         run: |
+          set -o pipefail
           python3 scripts/release_version.py --json | tee version.json
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json

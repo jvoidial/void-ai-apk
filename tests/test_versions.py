@@ -28,7 +28,15 @@ class VersionAuditTests(unittest.TestCase):
         self.assertEqual(self.values["python"], self.values["pyproject"])
 
     def test_release_track_matches(self):
-        self.assertEqual(self.values["app"], self.values["releases"])
+        # The index is derived from a published release, so a version bump is
+        # legitimately one ahead of it until the index commit lands. Anything
+        # wider than one patch release, or a lag without release notes, is drift.
+        app = self.values["app"]
+        index = self.values["releases"]
+        if app == index:
+            return
+        self.assertTrue(versions._one_ahead(app, index), "%s vs %s" % (app, index))
+        self.assertEqual(self.values["changelog"], app)
 
     def test_changelog_is_current_or_one_ahead(self):
         app = versions._numbers(self.values["app"])
