@@ -963,6 +963,7 @@
         "algorithm": "ML-DSA-65",
         "fingerprint": "a23461cbfec43781",
         "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+        "trust": "pinned",
         "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.60/ml-dsa-65-public.pem"
       },
       "tag": "v1.8.60",
@@ -1931,6 +1932,7 @@
         "algorithm": "ML-DSA-65",
         "fingerprint": "a23461cbfec43781",
         "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+        "trust": "pinned",
         "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.59/ml-dsa-65-public.pem"
       },
       "tag": "v1.8.59",
@@ -2899,6 +2901,7 @@
         "algorithm": "ML-DSA-65",
         "fingerprint": "a23461cbfec43781",
         "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+        "trust": "pinned",
         "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.58/ml-dsa-65-public.pem"
       },
       "tag": "v1.8.58",
@@ -3867,6 +3870,7 @@
         "algorithm": "ML-DSA-65",
         "fingerprint": "a23461cbfec43781",
         "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+        "trust": "pinned",
         "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/ml-dsa-65-public.pem"
       },
       "tag": "v1.8.57",
@@ -4579,6 +4583,7 @@
         "algorithm": "ML-DSA-65",
         "fingerprint": "a23461cbfec43781",
         "sha256": "a23461cbfec437812e7c998cb3c042d6029e06d22876efd05f4d9fd959053425",
+        "trust": "pinned",
         "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.56/ml-dsa-65-public.pem"
       },
       "tag": "v1.8.56",

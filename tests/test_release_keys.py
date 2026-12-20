@@ -36,6 +36,13 @@ class PinnedKeyTests(unittest.TestCase):
                 self.assertEqual(key["algorithm"], "ML-DSA-65")
                 self.assertEqual(key["fingerprint"], fingerprint(self.pem)[:16])
                 self.assertEqual(key["sha256"], fingerprint(self.pem))
+                self.assertEqual(key["trust"], "pinned")
+
+    def test_the_latest_entry_is_trusted(self):
+        latest = self.index["latest"]
+        entry = next(e for e in self.index["releases"] if e["tag"] == latest)
+        self.assertEqual(entry["signing_key"]["trust"], "pinned",
+                         "the newest release in the index is not signed with the pinned key")
 
     def test_the_sidecar_files_match_the_index(self):
         folder = INDEX.parent / "releases"

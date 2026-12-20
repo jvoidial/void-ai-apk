@@ -456,6 +456,22 @@ VOIDAI has five runtime surfaces:
 - The App grant itself cannot be widened from inside the sandbox; only the
   device flow or a pasted PAT gets write access.
 
+## Release keys and the package mirror
+
+- `keys/release-ml-dsa-65-public.pem` is the pinned ML-DSA-65 release key
+  (fingerprint `a23461cbfec43781`). `*.pem` is ignored, so the pin is added with
+  an explicit `!keys/...` negation in `.gitignore`; a private key must never be
+  committed.
+- `scripts/check_release_keys.py` verifies every release's manifest signature
+  and fails if a release newer than the first pinned one uses another key.
+  `release.yml` refuses to sign when `PQC_SIGNING_KEY` is missing and fails when
+  the secret derives a different public key than the pin.
+- `scripts/publish_hf_package.py` mirrors the wheel and sdist to
+  `VOIDASI/voidai-package` on Hugging Face, digests verified, so the extras
+  install from there:
+  `pip install "voidai[pqc] @ https://huggingface.co/datasets/VOIDASI/voidai-package/resolve/main/voidai-<sdk>-py3-none-any.whl"`.
+  `release.yml` runs it on every release.
+
 ## Planet model
 
 - `voidai/planet.py` voxelises Earth's shells (max 16^3), reports exact shell

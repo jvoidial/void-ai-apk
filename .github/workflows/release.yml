@@ -528,17 +528,20 @@ jobs:
           umask 077
           tmp_root="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
           private_key="$(mktemp "$tmp_root/pqc-private.XXXXXX")"
-          generated_keys="$tmp_root/pqc-keys"
-          trap 'rm -f "$private_key"; rm -rf "$generated_keys"' EXIT
-          if [ -n "$PQC_SIGNING_KEY" ]; then
-            printf '%s' "$PQC_SIGNING_KEY" > "$private_key"
-            PQC_PRIVATE_KEY="$private_key" python -c "import os; from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path(os.environ['PQC_PRIVATE_KEY']).read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
-            sign_key="$private_key"
-          else
-            python -m voidai pqc keygen --out "$generated_keys" >/dev/null
-            cp "$generated_keys/ml-dsa-65-public.pem" ml-dsa-65-public.pem
-            sign_key="$generated_keys/ml-dsa-65-private.pem"
+          trap 'rm -f "$private_key"' EXIT
+          if [ -z "$PQC_SIGNING_KEY" ]; then
+            echo "::error::PQC_SIGNING_KEY is not configured; refusing to sign a release with a throwaway key."
+            exit 1
           fi
+          printf '%s' "$PQC_SIGNING_KEY" > "$private_key"
+          PQC_PRIVATE_KEY="$private_key" python -c "import os; from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path(os.environ['PQC_PRIVATE_KEY']).read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
+          pinned="$(python3 -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('../keys/release-ml-dsa-65-public.pem').read_bytes().strip()).hexdigest())")"
+          derived="$(python3 -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('ml-dsa-65-public.pem').read_bytes().strip()).hexdigest())")"
+          if [ "$pinned" != "$derived" ]; then
+            echo "::error::PQC_SIGNING_KEY derives ${derived:0:16}, but the pinned key is ${pinned:0:16}. Rotate keys/release-ml-dsa-65-public.pem deliberately, or fix the secret."
+            exit 1
+          fi
+          sign_key="$private_key"
           python -m voidai pqc manifest ./* \
             --root . \
             --out release-manifest.json \

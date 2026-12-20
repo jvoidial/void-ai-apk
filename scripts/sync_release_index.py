@@ -41,6 +41,17 @@ def asset_map(release):
     }
 
 
+PIN = "keys/release-ml-dsa-65-public.pem"
+
+
+def pinned_fingerprint():
+    try:
+        with open(PIN, "rb") as handle:
+            return hashlib.sha256(handle.read().strip()).hexdigest()
+    except OSError:
+        return ""
+
+
 def signing_key(available, tag):
     """Fingerprint the release's ML-DSA-65 key so the index carries it."""
     asset = available.get("ml-dsa-65-public.pem")
@@ -49,10 +60,12 @@ def signing_key(available, tag):
     with urlopen(Request(asset["url"], headers={"User-Agent": "voidai-cli"}), timeout=60) as response:
         pem = response.read()
     digest = hashlib.sha256(pem.strip()).hexdigest()
+    pin = pinned_fingerprint()
     return {
         "algorithm": "ML-DSA-65",
         "fingerprint": digest[:16],
         "sha256": digest,
+        "trust": "pinned" if pin and digest == pin else "self-signed",
         "url": asset["url"],
     }
 

@@ -21,7 +21,8 @@ class AuditTests(unittest.TestCase):
         self.data = audit.audit()
 
     def test_every_check_passes(self):
-        self.assertEqual([item for item in self.data["checks"] if not item["ok"]], [])
+        failed = [item for item in self.data["checks"] if not item["ok"]]
+        self.assertEqual(failed, [], "failed: %s" % ", ".join(i["name"] for i in failed))
         self.assertTrue(self.data["consistent"])
 
     def test_all_sections_run(self):

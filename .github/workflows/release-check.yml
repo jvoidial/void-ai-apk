@@ -80,9 +80,19 @@ jobs:
       - name: Verify ML-DSA-65 release manifest
         run: |
           python3 -m pip install "cryptography>=51.0.1"
-          python3 scripts/verify_pq_release.py \
-            --manifest release-assets/release-manifest.json \
-            --signature release-assets/release-manifest.json.mldsa65.sig \
-            --public-key release-assets/ml-dsa-65-public.pem \
-            --root release-assets \
-            --require-all
+          if python3 scripts/verify_pq_release.py \
+               --manifest release-assets/release-manifest.json \
+               --signature release-assets/release-manifest.json.mldsa65.sig \
+               --public-key keys/release-ml-dsa-65-public.pem \
+               --root release-assets \
+               --require-all; then
+            echo "manifest is signed with the pinned key"
+          else
+            echo "::warning::not signed with the pinned key; checking the key shipped with the release (legacy releases before v1.8.49)"
+            python3 scripts/verify_pq_release.py \
+              --manifest release-assets/release-manifest.json \
+              --signature release-assets/release-manifest.json.mldsa65.sig \
+              --public-key release-assets/ml-dsa-65-public.pem \
+              --root release-assets \
+              --require-all
+          fi
