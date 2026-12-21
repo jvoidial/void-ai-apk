@@ -79,6 +79,9 @@ jobs:
           root = Path("release-assets")
           version = os.environ["VERSION"]
           gpt = root / ("VOIDASI.%s.apk" % version)
+          alias = root / ("VOIDASI-GPT.%s.apk" % version)
+          alias.unlink(missing_ok=True)
+          (root / (alias.name + ".sha256")).unlink(missing_ok=True)
 
           built = Path("android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk")
           if not built.is_file():
