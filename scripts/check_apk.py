@@ -94,11 +94,18 @@ def check(path: Path, expect_version: str = "", expect_code: str = "", expect_pa
     return results
 
 
+def _asset_name(version: str) -> str:
+    parts = tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+    if parts >= (1, 8, 63):
+        return "VOIDASI.%s.apk" % version
+    return "VOID-AI-Odyssey-%s-release.apk" % version
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a built APK")
     parser.add_argument("apk", nargs="?", help="path to the APK")
     parser.add_argument("--tag", default="", help="download the APK from this release tag instead")
-    parser.add_argument("--name", default="VOID-AI-Odyssey-{version}-release.apk")
+    parser.add_argument("--name", default="", help="release asset name; defaults to the naming for the version")
     parser.add_argument("--expect-version", default="")
     parser.add_argument("--expect-code", default="")
     parser.add_argument("--expect-package", default="com.voidai.app")
@@ -117,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
             expect_version = tag_version
         if not args.expect_code and tag_version != tree_version:
             expect_code = ""
-        target = Path("/tmp") / args.name.format(version=expect_version)
+        name = args.name or _asset_name(expect_version)
+        target = Path("/tmp") / name.format(version=expect_version)
         path = _download(args.tag, target.name, target)
     if path is None or not path.is_file():
         print("error: give an APK path or --tag", file=sys.stderr)

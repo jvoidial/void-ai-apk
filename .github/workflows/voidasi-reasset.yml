@@ -7,6 +7,14 @@ on:
         description: Published tag to repair, for example v1.8.63
         required: true
         default: v1.8.63
+      mode:
+        description: rename (rename assets) or resign (re-sign the current asset set)
+        required: true
+        default: rename
+        type: choice
+        options:
+          - rename
+          - resign
 
 permissions:
   contents: write
@@ -40,6 +48,7 @@ jobs:
           gh release download "$TAG" --dir release-assets
 
       - name: Rename assets to the unified VOIDASI set
+        if: inputs.mode != 'resign'
         run: |
           export VERSION="${TAG#v}"
           python3 - <<'PY'
@@ -222,7 +231,7 @@ jobs:
           | VOIDASI | \`VOIDASI.${version}.apk\` | \`VOIDASI.${version}.ipa\` | \`VOIDASI-Desktop-*\` |
           | VOIDASI BOT | \`VOIDASI-BOT.${version}.apk\` | \`VOIDASI-BOT.${version}.ipa\` | \`VOIDASI-BOT-Desktop-*\` |
           | VOIDASI TERMINAL | \`VOIDASI-TERMINAL.${version}.apk\` | \`VOIDASI-TERMINAL.${version}.ipa\` | \`VOIDASI-TERMINAL-*\` |
-          | VOIDASI GPT | \`VOIDASI-GPT.${version}.apk\` | - | Space |
+          | VOIDASI GPT | \`VOIDASI-GPT.${version}.apk\` | \`VOIDASI-GPT.${version}.ipa\` | \`VOIDASI-GPT-Desktop-*\` |
 
           Package IDs: \`com.voidai.app\` (VOIDASI and VOIDASI TERMINAL),
           \`com.voidai.bot\` (VOIDASI BOT), \`com.voidasi.gpt\` (VOIDASI GPT).

@@ -205,6 +205,9 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(data["symbolic"], "voidai-symbolic")
         self.assertGreaterEqual(data["symbolic_commands"], 8)
         self.assertEqual(len(data["models"]["bot_modes"]), 12)
+        gpt = diagnostics(gpt=True)
+        self.assertEqual(gpt["name"], "voidasi-gpt-desktop")
+        self.assertEqual(gpt["variant"], "gpt")
 
     def test_desktop_bot_commands(self):
         app = object.__new__(DesktopApp)

@@ -154,16 +154,20 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
             "VOIDASI.%s.ipa" % version,
             "VOIDASI.%s-source.zip" % version,
             "VOIDASI-GPT.%s.apk" % version,
+            "VOIDASI-GPT.%s.ipa" % version,
             "VOIDASI-BOT.%s.apk" % version,
             "VOIDASI-BOT.%s.ipa" % version,
             "VOIDASI-TERMINAL.%s.apk" % version,
             "VOIDASI-TERMINAL.%s.ipa" % version,
             "VOIDASI-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-Desktop-macos-x86_64.tar.gz",
             "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz",
+            "VOIDASI-GPT-Desktop-macos-x86_64.tar.gz",
             "VOIDASI-Desktop-windows-x86_64.zip",
             "VOIDASI-BOT-Desktop-windows-x86_64.zip",
+            "VOIDASI-GPT-Desktop-windows-x86_64.zip",
             "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
             "VOIDASI-TERMINAL-macos-x86_64.tar.gz",
             "VOIDASI-TERMINAL-windows-x86_64.zip",
@@ -348,7 +352,12 @@ def verify_desktop_macos(path: Path, bundle_name: str, bundle_id: str, check: Ch
     check.ok(plist.get("CFBundleIdentifier") == bundle_id,
              "%s: CFBundleIdentifier is %r, expected %r" % (
                  path.name, plist.get("CFBundleIdentifier"), bundle_id))
-    expected_name = "VOIDASI BOT" if bundle_id.startswith("com.voidai.bot") else "VOIDAI"
+    if bundle_id.startswith("com.voidasi.gpt"):
+        expected_name = "VOIDASI GPT"
+    elif bundle_id.startswith("com.voidai.bot"):
+        expected_name = "VOIDASI BOT"
+    else:
+        expected_name = "VOIDAI"
     check.ok(plist.get("CFBundleDisplayName") == expected_name,
              "%s: CFBundleDisplayName is %r, expected %r" % (
                  path.name, plist.get("CFBundleDisplayName"), expected_name))
@@ -514,6 +523,9 @@ def main() -> int:
         verify_apk(root / ("VOIDASI-GPT.%s.apk" % args.version),
                    "com.voidasi.gpt", "com.voidai.app", check,
                    (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
+        verify_ipa(root / ("VOIDASI-GPT.%s.ipa" % args.version),
+                   "com.voidasi.gpt", "VOIDASI GPT", check,
+                   (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
         verify_apk(root / ("VOIDASI-BOT.%s.apk" % args.version),
                    "com.voidai.bot", "", check, markers)
         verify_ipa(root / ("VOIDASI-BOT.%s.ipa" % args.version),
@@ -526,14 +538,20 @@ def main() -> int:
                              "VOIDAI-Desktop", check)
         verify_desktop_linux(root / "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
                              "VOIDAI-BOT-Desktop", check)
+        verify_desktop_linux(root / "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz",
+                             "VOIDASI-GPT-Desktop", check)
         verify_desktop_windows(root / "VOIDASI-Desktop-windows-x86_64.zip",
                                "VOIDAI-Desktop.exe", check)
         verify_desktop_windows(root / "VOIDASI-BOT-Desktop-windows-x86_64.zip",
                                "VOIDAI-BOT-Desktop.exe", check)
+        verify_desktop_windows(root / "VOIDASI-GPT-Desktop-windows-x86_64.zip",
+                               "VOIDASI-GPT-Desktop.exe", check)
         verify_desktop_macos(root / "VOIDASI-Desktop-macos-x86_64.tar.gz",
                              "VOIDAI-Desktop", "com.voidai.desktop", check)
         verify_desktop_macos(root / "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz",
                              "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
+        verify_desktop_macos(root / "VOIDASI-GPT-Desktop-macos-x86_64.tar.gz",
+                             "VOIDASI-GPT-Desktop", "com.voidasi.gpt.desktop", check)
         verify_terminal_tar(root / "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
                             "voidai", check)
         verify_terminal_tar(root / "VOIDASI-TERMINAL-macos-x86_64.tar.gz",

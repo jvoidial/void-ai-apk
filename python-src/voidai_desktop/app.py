@@ -56,10 +56,10 @@ def _can_import(name):
     return importlib.util.find_spec(name) is not None
 
 
-def diagnostics(bot=False):
+def diagnostics(bot=False, gpt=False):
     return {
-        "name": "voidai-desktop",
-        "variant": "bot" if bot else "main",
+        "name": "voidasi-gpt-desktop" if gpt else "voidai-desktop",
+        "variant": "gpt" if gpt else ("bot" if bot else "main"),
         "version": __version__,
         "sdk_version": SDK_VERSION,
         "continuity_engine": continuity.ENGINE_VERSION,
@@ -191,12 +191,13 @@ class SettingsDialog:
 
 
 class DesktopApp:
-    def __init__(self, start_visible=False, use_tray=True, bot_start=False):
+    def __init__(self, start_visible=False, use_tray=True, bot_start=False, gpt_start=False):
         if tk is None:
             raise RuntimeError("Tkinter is not available: %s" % TK_ERROR)
         self.start_visible = start_visible
         self.use_tray = use_tray
         self.bot_start = bot_start
+        self.gpt_start = gpt_start
         self.settings = load_settings()
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
@@ -211,7 +212,7 @@ class DesktopApp:
         self._shutdown = False
         self.root = tk.Tk()
         self.root.withdraw()
-        self.root.title("VOIDAI")
+        self.root.title("VOIDASI GPT" if self.gpt_start else "VOIDAI")
         self.root.configure(bg=BG)
         self.root.minsize(420, 520)
         self.root.protocol("WM_DELETE_WINDOW", self.hide)
@@ -244,7 +245,8 @@ class DesktopApp:
 
         header = tk.Frame(self.root, bg=BG)
         header.pack(fill="x", padx=14, pady=(12, 0))
-        tk.Label(header, text="VOIDAI", bg=BG, fg=TEXT, font=FONT_TITLE).pack(side="left")
+        header_text = "VOIDASI GPT" if self.gpt_start else "VOIDAI"
+        tk.Label(header, text=header_text, bg=BG, fg=TEXT, font=FONT_TITLE).pack(side="left")
         tk.Label(header, text="// DESKTOP", bg=BG, fg=ACCENT, font=(FONT_FAMILY, 8, "bold")).pack(
             side="left", padx=8, pady=(5, 0)
         )
@@ -272,7 +274,8 @@ class DesktopApp:
             activebackground=PANEL, activeforeground=ACCENT, relief="flat",
             font=(FONT_FAMILY, 8, "bold"), padx=8, pady=4, cursor="hand2",
         )
-        self.bot_button.pack(side="left", padx=8)
+        if not self.gpt_start:
+            self.bot_button.pack(side="left", padx=8)
         self.status = tk.Label(bar, text="ready", bg=BG, fg=MUTED, font=(FONT_FAMILY, 8))
         self.status.pack(side="right")
 
@@ -739,6 +742,7 @@ def main(argv=None):
     parser.add_argument("--continuity", action="store_true", help="print local continuity engine state")
     parser.add_argument("--resonance", action="store_true", help="print local symbolic resonance diagnostic")
     parser.add_argument("--bot", action="store_true", help="start in VOIDASI BOT mode")
+    parser.add_argument("--gpt", action="store_true", help="start the VOIDASI GPT desktop chat")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 
@@ -749,14 +753,17 @@ def main(argv=None):
         print(continuity.text(config.default_user()))
         return 0
     if args.check:
-        print(json.dumps(diagnostics(args.bot), indent=2, sort_keys=True))
+        print(json.dumps(diagnostics(args.bot, args.gpt), indent=2, sort_keys=True))
         return 0
     if tk is None:
         print("VOIDAI Desktop needs Tkinter: %s" % TK_ERROR, file=sys.stderr)
         return 1
     try:
         DesktopApp(
-            start_visible=args.show, use_tray=not args.no_tray, bot_start=args.bot
+            start_visible=args.show,
+            use_tray=not args.no_tray,
+            bot_start=args.bot,
+            gpt_start=args.gpt,
         ).run()
     except Exception as exc:
         print("VOIDAI Desktop: %s" % exc, file=sys.stderr)

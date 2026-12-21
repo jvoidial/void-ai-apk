@@ -188,10 +188,13 @@ jobs:
           cp ios-app/build/VOIDAI-unsigned.ipa "VOIDASI.${version}.ipa"
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOIDASI-BOT.${version}.ipa"
           cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "VOIDASI-TERMINAL.${version}.ipa"
+          cp ios-app/build/VOIDASI-GPT-unsigned.ipa "VOIDASI-GPT.${version}.ipa"
           test -s "VOIDASI-TERMINAL.${version}.ipa"
+          test -s "VOIDASI-GPT.${version}.ipa"
           shasum -a 256 "VOIDASI.${version}.ipa" > "VOIDASI.${version}.ipa.sha256"
           shasum -a 256 "VOIDASI-BOT.${version}.ipa" > "VOIDASI-BOT.${version}.ipa.sha256"
           shasum -a 256 "VOIDASI-TERMINAL.${version}.ipa" > "VOIDASI-TERMINAL.${version}.ipa.sha256"
+          shasum -a 256 "VOIDASI-GPT.${version}.ipa" > "VOIDASI-GPT.${version}.ipa.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: release-ios
@@ -241,21 +244,29 @@ jobs:
       - name: Build BOT desktop app
         if: runner.os != 'Linux'
         run: python scripts/build_desktop.py --archive --bot
+      - name: Build GPT desktop app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/build_desktop.py --archive --gpt
+      - name: Build GPT desktop app
+        if: runner.os != 'Linux'
+        run: python scripts/build_desktop.py --archive --gpt
       - name: Smoke-test Linux diagnostics
         if: runner.os == 'Linux'
         run: |
           ./desktop/dist/VOIDAI-Desktop --check
           ./desktop/dist/VOIDAI-BOT-Desktop --check
+          ./desktop/dist/VOIDASI-GPT-Desktop --check
       - name: Smoke-test Windows diagnostics
         if: runner.os == 'Windows'
         run: |
           .\desktop\dist\VOIDAI-Desktop.exe --check
           .\desktop\dist\VOIDAI-BOT-Desktop.exe --check
+          .\desktop\dist\VOIDASI-GPT-Desktop.exe --check
       - name: Smoke-test macOS diagnostics
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          for app in VOIDAI-Desktop VOIDAI-BOT-Desktop; do
+          for app in VOIDAI-Desktop VOIDAI-BOT-Desktop VOIDASI-GPT-Desktop; do
             if [ -d "desktop/dist/${app}.app" ]; then
               "./desktop/dist/${app}.app/Contents/MacOS/${app}" --check
             else
@@ -616,7 +627,7 @@ jobs:
             echo
             echo "Assets include the VOIDASI, VOIDASI BOT, VOIDASI TERMINAL, and VOIDASI GPT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
             echo
-            echo "Android package IDs: com.voidai.app (VOIDASI and VOIDASI TERMINAL), com.voidai.bot (VOIDASI BOT), and com.voidasi.gpt (VOIDASI GPT). iOS bundle IDs: com.voidai.app and com.voidai.bot."
+            echo "Android package IDs: com.voidai.app (VOIDASI and VOIDASI TERMINAL), com.voidai.bot (VOIDASI BOT), and com.voidasi.gpt (VOIDASI GPT). iOS bundle IDs: com.voidai.app, com.voidai.bot, and com.voidasi.gpt."
             if [ -f release-assets/MODEL_NOTES.md ]; then
               echo
               cat release-assets/MODEL_NOTES.md

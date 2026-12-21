@@ -16,6 +16,10 @@ on:
       - 'pyproject.toml'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach the desktop archives to
+        required: false
   release:
     types: [published]
 
@@ -81,6 +85,28 @@ jobs:
         if: runner.os == 'macOS'
         run: python scripts/build_desktop.py --archive --bot
 
+      - name: Build GPT desktop executable
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/build_desktop.py --archive --gpt
+
+      - name: Build GPT desktop executable
+        if: runner.os == 'Windows'
+        run: python scripts/build_desktop.py --archive --gpt
+
+      - name: Build GPT desktop executable
+        if: runner.os == 'macOS'
+        run: python scripts/build_desktop.py --archive --gpt
+
+      - name: Rename desktop archives to VOIDASI
+        shell: bash
+        run: |
+          cd desktop/dist
+          for f in VOIDAI-BOT-Desktop-*; do mv "$f" "VOIDASI-BOT-Desktop-${f#VOIDAI-BOT-Desktop-}"; done
+          for f in VOIDAI-Desktop-*; do mv "$f" "VOIDASI-Desktop-${f#VOIDAI-Desktop-}"; done
+          for f in *.sha256; do
+            sed -i 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
+          done
+
       - name: Smoke-test diagnostics
         if: runner.os == 'Linux'
         run: ./desktop/dist/VOIDAI-Desktop --check
@@ -88,6 +114,10 @@ jobs:
       - name: Smoke-test BOT diagnostics
         if: runner.os == 'Linux'
         run: ./desktop/dist/VOIDAI-BOT-Desktop --check
+
+      - name: Smoke-test GPT diagnostics
+        if: runner.os == 'Linux'
+        run: ./desktop/dist/VOIDASI-GPT-Desktop --check
 
       - name: Smoke-test window startup
         if: runner.os == 'Linux'
@@ -114,6 +144,19 @@ jobs:
           print("BOT desktop window ok")
           PY
 
+      - name: Smoke-test GPT window startup
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a python - <<'PY'
+          from voidai_desktop.app import DesktopApp
+          app = DesktopApp(use_tray=False, gpt_start=True)
+          app.show()
+          app.root.update()
+          assert app.gpt_start, "GPT mode did not start"
+          app.quit()
+          print("GPT desktop window ok")
+          PY
+
       - name: Smoke-test diagnostics
         if: runner.os == 'Windows'
         run: .\desktop\dist\VOIDAI-Desktop.exe --check
@@ -121,6 +164,10 @@ jobs:
       - name: Smoke-test BOT diagnostics
         if: runner.os == 'Windows'
         run: .\desktop\dist\VOIDAI-BOT-Desktop.exe --check
+
+      - name: Smoke-test GPT diagnostics
+        if: runner.os == 'Windows'
+        run: .\desktop\dist\VOIDASI-GPT-Desktop.exe --check
 
       - name: Smoke-test diagnostics
         if: runner.os == 'macOS'
@@ -142,6 +189,16 @@ jobs:
             ./desktop/dist/VOIDAI-BOT-Desktop --check
           fi
 
+      - name: Smoke-test GPT diagnostics
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if [ -d desktop/dist/VOIDASI-GPT-Desktop.app ]; then
+            ./desktop/dist/VOIDASI-GPT-Desktop.app/Contents/MacOS/VOIDASI-GPT-Desktop --check
+          else
+            ./desktop/dist/VOIDASI-GPT-Desktop --check
+          fi
+
       - name: Upload desktop artifact
         uses: actions/upload-artifact@v4
         with:
@@ -153,7 +210,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attach desktop assets to release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -164,4 +221,4 @@ jobs:
             echo "no desktop release assets found" >&2
             exit 1
           fi
-          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" --clobber
+          gh release upload "${{ inputs.tag || github.event.release.tag_name }}" "${files[@]}" --clobber

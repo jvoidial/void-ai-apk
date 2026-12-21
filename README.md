@@ -62,6 +62,8 @@ Latest tagged release: v1.8.63. Python package: 0.7.15.
 | Platform | File | Package / form |
 |---|---|---|
 | Android | [VOIDASI-GPT.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
+| iOS | [VOIDASI-GPT.1.8.63.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.ipa) | Unsigned IPA, bundle `com.voidasi.gpt` |
+| Desktop | `VOIDASI-GPT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS GPT chat client |
 | Desktop browser | [VOIDASI GPT Space](https://huggingface.co/spaces/VOIDASI/voidasi-gpt) | Static own-model chat client |
 | Model weights | [voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) | Qwen3-0.6B LoRA preview, adapter, model card |
 
@@ -138,7 +140,8 @@ Set a mode with the app selector, `/mode deep`, `--mode deep`, or
 The VOIDASI app, VOIDASI BOT app, VOIDASI GPT app, and the iOS targets use the
 same `android-app/app/src/main/assets/index.html` UI. The BOT app reuses the
 same sources and starts with BOT mode enabled. VOIDASI GPT is the separate
-`com.voidasi.gpt` package and ships as `VOIDASI-GPT.<version>.apk`.
+`com.voidasi.gpt` package and ships as `VOIDASI-GPT.<version>.apk` and
+`VOIDASI-GPT.<version>.ipa`; the desktop build is `VOIDASI-GPT-Desktop-*`.
 
 - Sign in with GitHub through Supabase.
 - Choose a photo from the gallery for vision. There is no live camera, live
@@ -162,7 +165,8 @@ one. See [docs/GRAPHENEOS.md](docs/GRAPHENEOS.md).
 The desktop client is a Windows, Linux, and macOS tray app. It uses the same
 Worker and PHB modes as the mobile apps, opens with `Ctrl+Shift+Space`
 (`Cmd+Shift+Space` on macOS), and has a `VOIDAI BOT` toggle for general chat and
-optional research sources.
+optional research sources. `VOIDASI-GPT-Desktop-*` is the GPT-branded build of
+the same client (`voidai-desktop --gpt`).
 
 ```bash
 python3 -m pip install -e '.[desktop]'
@@ -190,7 +194,8 @@ separate:
 
 - `com.voidai.app` for VOIDASI and VOIDASI TERMINAL
 - `com.voidai.bot` for VOIDASI BOT
-- `com.voidasi.gpt` for VOIDASI GPT, shipped as `VOIDASI-GPT.<version>.apk`
+- `com.voidasi.gpt` for VOIDASI GPT, shipped as `VOIDASI-GPT.<version>.apk`,
+  `VOIDASI-GPT.<version>.ipa`, and `VOIDASI-GPT-Desktop-*`
 
 BOT OPS gives you a teammate roster, task queue, scheduled routines, reusable
 skills, an approval queue, connector status, and an optional HTTPS runner.

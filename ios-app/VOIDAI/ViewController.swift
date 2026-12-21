@@ -81,7 +81,13 @@ final class ViewController: UIViewController {
             assertionFailure("index.html is missing from the app bundle")
             return
         }
+        #if GPT_APP
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.query = "gpt=1"
+        webView.loadFileURL(components?.url ?? url, allowingReadAccessTo: url.deletingLastPathComponent())
+        #else
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        #endif
     }
 
     deinit {

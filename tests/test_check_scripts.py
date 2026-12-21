@@ -53,6 +53,13 @@ class ApkCheckTests(unittest.TestCase):
         self.assertFalse(check_apk.version_matches("1.8.61", "1.8.62"))
         self.assertFalse(check_apk.version_matches("1.8.62-other", "1.8.62"))
 
+    def test_release_asset_name_follows_the_voidasi_rename(self):
+        self.assertEqual(check_apk._asset_name("1.8.63"), "VOIDASI.1.8.63.apk")
+        self.assertEqual(check_apk._asset_name("1.8.64"), "VOIDASI.1.8.64.apk")
+        self.assertEqual(
+            check_apk._asset_name("1.8.62"), "VOID-AI-Odyssey-1.8.62-release.apk"
+        )
+
 
 class ModelCheckTests(unittest.TestCase):
     def test_token_prefers_the_environment(self):
