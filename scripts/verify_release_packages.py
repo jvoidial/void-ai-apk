@@ -121,7 +121,7 @@ class Check:
 
 def terminal_apk_names(version: str) -> tuple[str, str]:
     if _version_at_least(version, TERMINAL_APK_RENAME_RELEASE):
-        return ("VOIDASI.%s-terminal.apk" % version,
+        return ("VOIDASI.%s.apk" % version,
                 "VOID-ASI-BOT-%s-terminal.apk" % version)
     return ("VOID-AI-Odyssey-%s-terminal.apk" % version,
             "VOID-AI-BOT-%s-terminal.apk" % version)

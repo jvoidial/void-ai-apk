@@ -18,7 +18,7 @@ REPO = os.environ.get("VOIDAI_GITHUB_REPO", "jvoidial/void-ai-apk")
 
 
 def api(path):
-    token = os.environ.get("GITHUB_TOKEN", "")
+    token = os.environ.get("GITHUB_TOKEN", "") or os.environ.get("GH_TOKEN", "")
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "voidai-cli"}
     if token:
         headers["Authorization"] = "Bearer %s" % token

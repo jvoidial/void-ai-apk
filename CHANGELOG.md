@@ -23,7 +23,7 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Rebuilds the VOIDAI and VOIDAI BOT Android APK, terminal APK, unsigned IPA,
   terminal IPA, desktop archives, and Linux/Windows/macOS terminal archives
   from the same shared UI and Python source.
-- Renames the terminal Android APKs to `VOIDASI.<version>-terminal.apk` and
+- Renames the terminal Android APKs to `VOIDASI.<version>.apk` and
   `VOID-ASI-BOT-<version>-terminal.apk`. The terminal IPA names and the
   Linux/Windows/macOS terminal archive names stay separate and unchanged.
 - Refreshes the HF Space release index so every release asset is listed,
