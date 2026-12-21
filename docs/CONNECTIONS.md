@@ -17,6 +17,15 @@ Hugging Face and All Hands are service links, not second app logins.
 ## In the app
 
 The top-right button is **Sign in with GitHub**. It is the only identity path.
+Android and iOS use the Supabase PKCE flow through the native bridge; the
+desktop client and the CLI use the same Supabase flow with a loopback callback
+(`voidai auth signin`, or **SIGN IN** in the desktop header and Settings).
+A page served over `https://` has no native bridge, so the same button runs the
+Supabase implicit flow and returns to the page with the tokens in the fragment.
+That path needs the page origin on the Supabase allowlist
+(Authentication -> URL Configuration -> Redirect URLs), for example the
+Hugging Face Space origin. A `file://` page with no bridge cannot complete the
+redirect, so the button reports that the build is older than the bridge.
 The terminal console adds:
 
 ```text

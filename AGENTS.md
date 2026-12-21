@@ -782,6 +782,13 @@ does not prove persistence.
 - GitHub is the primary app identity through Supabase OAuth. The top-right
   button says **Sign in with GitHub**; the OMP console shows `GITHUB LINKED` or
   `GITHUB SIGN-IN`. Do not add a second password login.
+- Every shell ships that sign-in: `com.voidai.app`, `com.voidai.bot`,
+  `com.voidasi.gpt` (`voidasi-app/MainActivity.kt` registers the same `Android`
+  bridge and the `voidai://auth-callback` deep link), iOS (`AuthManager` plus the
+  `voidai` message handler), desktop (**SIGN IN** in the header and Settings via
+  `voidai.signin`), the terminal (`voidai auth signin`, `/signin` in the BOT
+  CLI). A shell without the bridge only reports "sign-in requires the native
+  app", so keep `tests/test_signin.py` green when adding a package.
 - `GET /connections/status` returns the non-secret link matrix for GitHub,
   Hugging Face, All Hands, Cloudflare, Supabase, and the own model. `POST
   /connections/probe` performs an identity check with the configured service

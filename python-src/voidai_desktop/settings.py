@@ -66,11 +66,31 @@ def connection():
     }
 
 
+def session():
+    return config.session()
+
+
+def save_session(values):
+    return config.save_supabase_session(
+        access_token=values.get("access_token") or "",
+        refresh_token=values.get("refresh_token") or "",
+        expires_at=values.get("expires_at") or 0,
+        account=values.get("account") or "",
+    )
+
+
+def clear_session():
+    config.clear_supabase_session()
+
+
 def status():
     values = connection()
+    account = config.session()
     return {
         "worker_url": config.redact(values["worker_url"] or ""),
         "gate_key_set": bool(values["gate_key"]),
         "supabase_token_set": bool(values["supabase_token"]),
+        "signed_in": bool(account["access_token"]),
+        "account": account["account"],
         "model": values["model"],
     }

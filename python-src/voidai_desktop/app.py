@@ -25,7 +25,7 @@ except Exception as exc:  # Tk is a system package on Linux.
 else:
     TK_ERROR = ""
 
-from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, continuity, features, nora, phb, phb_mind, quantum, resonance, symbolic, verify
+from voidai import VoidAIClient, __version__ as SDK_VERSION, config, consciousness, continuity, features, nora, phb, phb_mind, quantum, resonance, signin, symbolic, verify
 from voidai.bot import BOT_MODES, VoidBot, load_attachment
 from voidai.bot_cli import copy_text, speak_text
 from voidai.models import catalog as model_catalog
@@ -34,7 +34,7 @@ from . import __version__
 from .hotkey import DEFAULT_HOTKEY, Hotkey
 from .paths import asset_path
 from .settings import DEFAULT_WORKER_URL, connection, load as load_settings, save as save_settings
-from .settings import save_connection, status as connection_status
+from .settings import clear_session, save_connection, save_session, session, status as connection_status
 from .tray import Tray
 
 
@@ -71,6 +71,7 @@ def diagnostics(bot=False, gpt=False):
         "tray": _can_import("pystray") and _can_import("PIL"),
         "hotkey": _can_import("pynput"),
         "connection": connection_status(),
+        "signin": signin.status(),
         "config": str(config.config_path()),
         "models": model_catalog(),
     }
@@ -160,6 +161,13 @@ class SettingsDialog:
             activebackground=PANEL_2, activeforeground=ERROR, relief="flat",
             font=(FONT_FAMILY, 8), padx=8, pady=7, cursor="hand2",
         ).pack(side="left")
+        signed_in = connection_status()["signed_in"]
+        tk.Button(
+            actions, text="SIGN OUT" if signed_in else "SIGN IN WITH GITHUB",
+            command=self.signin, bg=PANEL_2, fg=ACCENT,
+            activebackground=PANEL, activeforeground=TEXT, relief="flat",
+            font=(FONT_FAMILY, 8, "bold"), padx=8, pady=7, cursor="hand2",
+        ).pack(side="left", padx=8)
 
     def save(self):
         worker = self.worker.get().strip() or None
@@ -180,8 +188,14 @@ class SettingsDialog:
         if not messagebox.askyesno("VOIDAI", "Remove the saved Worker URL and credentials?"):
             return
         save_connection(worker_url="", gate_key="", supabase_token="", model="")
+        clear_session()
         self.app.apply_settings()
+        self.app.refresh_account()
         self.close()
+
+    def signin(self):
+        self.close()
+        self.app.toggle_signin()
 
     def close(self):
         try:
@@ -221,6 +235,7 @@ class DesktopApp:
         self._reload_bot()
         if self.bot_start:
             self.toggle_bot()
+        self.root.after(150, self._refresh_session)
         self.root.after(80, self._poll)
 
     def _set_icon(self):
@@ -260,6 +275,13 @@ class DesktopApp:
             activebackground=BG, activeforeground=ACCENT, relief="flat",
             font=(FONT_FAMILY, 13), cursor="hand2",
         ).pack(side="right", padx=4)
+        self.account_button = tk.Button(
+            header, text=self._account_label(), command=self.toggle_signin,
+            bg=PANEL_2, fg=ACCENT, activebackground=PANEL, activeforeground=TEXT,
+            relief="flat", font=(FONT_FAMILY, 8, "bold"), padx=9, pady=4,
+            cursor="hand2",
+        )
+        self.account_button.pack(side="right", padx=(0, 6))
 
         bar = tk.Frame(self.root, bg=BG)
         bar.pack(fill="x", padx=14, pady=(8, 6))
@@ -340,6 +362,57 @@ class DesktopApp:
         if bot_mode not in BOT_MODES:
             bot_mode = "fast"
         self.bot = VoidBot(client, mode=bot_mode)
+
+    def _account_label(self):
+        values = session()
+        if not values["access_token"]:
+            return "SIGN IN"
+        return (values["account"] or "GITHUB LINKED").upper()[:24]
+
+    def refresh_account(self):
+        try:
+            self.account_button.configure(text=self._account_label(), state="normal")
+        except Exception:
+            pass
+
+    def toggle_signin(self):
+        if session()["access_token"]:
+            if messagebox and not messagebox.askyesno(
+                "VOIDAI", "Sign out of GitHub on this desktop? Local chats stay on disk."
+            ):
+                return
+            clear_session()
+            self._reload_bot()
+            self.refresh_account()
+            self._append("system", "Signed out of GitHub.", "muted")
+            return
+        self.account_button.configure(text="SIGNING IN…", state="disabled")
+        self._append("system", "Opening GitHub sign-in in your browser…", "muted")
+        threading.Thread(target=self._signin_worker, name="voidai-signin", daemon=True).start()
+
+    def _signin_worker(self):
+        try:
+            result = signin.login(out=lambda line: self.queue.put(("signin_notice", line)))
+            self.queue.put(("signed_in", result))
+        except Exception as exc:
+            self.queue.put(("signin_failed", config.redact(str(exc))))
+
+    def _refresh_session(self):
+        values = session()
+        if not values["refresh_token"]:
+            return
+        if values["expires_at"] and values["expires_at"] - 120 > time.time():
+            return
+        threading.Thread(
+            target=self._refresh_worker, args=(values["refresh_token"],),
+            name="voidai-session-refresh", daemon=True,
+        ).start()
+
+    def _refresh_worker(self, token):
+        try:
+            self.queue.put(("session_refreshed", signin.refresh_session(token)))
+        except Exception as exc:
+            self.queue.put(("signin_notice", "Session refresh failed: " + config.redact(str(exc))))
 
     def _on_return(self, event):
         if event.state & 0x0001:
@@ -605,6 +678,24 @@ class DesktopApp:
                 self.new_chat()
             elif kind == "bot":
                 self.toggle_bot()
+            elif kind == "signin_notice":
+                self._append("system", str(payload), "muted")
+            elif kind == "signed_in":
+                save_session(payload)
+                self._reload_bot()
+                self.refresh_account()
+                self._append(
+                    "system",
+                    "Signed in as " + (payload.get("account") or "GitHub") + ". Memory and links now follow this account.",
+                    "muted",
+                )
+            elif kind == "signin_failed":
+                self.refresh_account()
+                self._append("system", "sign-in failed: " + str(payload), "error")
+            elif kind == "session_refreshed":
+                save_session(payload)
+                self._reload_bot()
+                self.refresh_account()
             elif kind == "settings":
                 self.open_settings()
             elif kind == "quit":
@@ -666,6 +757,7 @@ class DesktopApp:
         if self.settings.get("bot_mode") not in BOT_MODES:
             self.settings["bot_mode"] = "fast"
         self._reload_bot()
+        self.refresh_account()
         self.mode = self.settings.get("mode", "fast")
         if self.mode not in phb.MODES:
             self.mode = "fast"
@@ -743,9 +835,26 @@ def main(argv=None):
     parser.add_argument("--resonance", action="store_true", help="print local symbolic resonance diagnostic")
     parser.add_argument("--bot", action="store_true", help="start in VOIDASI BOT mode")
     parser.add_argument("--gpt", action="store_true", help="start the VOIDASI GPT desktop chat")
+    parser.add_argument("--signin", action="store_true", help="sign in with GitHub in the browser, then exit")
+    parser.add_argument("--signout", action="store_true", help="forget the saved GitHub session, then exit")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 
+    if args.signout:
+        signin.sign_out()
+        print("signed out")
+        return 0
+    if args.signin:
+        try:
+            saved = signin.save_session(signin.login())
+        except signin.SignInError as exc:
+            print("sign-in failed: " + config.redact(str(exc)), file=sys.stderr)
+            return 2
+        except KeyboardInterrupt:
+            print("sign-in cancelled", file=sys.stderr)
+            return 130
+        print("signed in as " + (saved["account"] or "GitHub"))
+        return 0
     if args.resonance:
         print(resonance.text(config.default_user()))
         return 0

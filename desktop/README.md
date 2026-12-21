@@ -22,6 +22,11 @@ starts with BOT mode enabled, and is built as `VOIDAI-BOT-Desktop-*`.
   `/symbolic [CMD] [TEXT]` runs the unified symbolic protocol (vortex,
   geometry, classify, terms), `/speak` uses the local TTS engine, and `/copy`
   copies the last reply.
+- **SIGN IN** in the header (and Settings) runs GitHub sign-in through Supabase;
+  `voidai-desktop --signin` and `--signout` do the same without opening the window
+  in the system browser and saves the session to the existing `0600` config, so
+  memory, links, and cloud dispatch follow your account. Sign out from the same
+  button.
 - Reuses `~/.config/voidai/config.json`; credentials stay in the existing
   `0600` config and are never bundled into the executable.
 - Works with the Cloudflare Worker or an OpenAI-compatible endpoint through the
@@ -72,8 +77,15 @@ Monitoring permission before the global hotkey works.
 
 The gear opens Worker URL, gate key, Supabase access token, model, hotkey,
 VOIDAI BOT mode (all eleven PHB modes), and always-on-top controls. Blank secret
-fields keep the saved value. `CLEAR CREDENTIALS` removes the stored URL and
-tokens. `VOIDAI BOT` defaults to `fast` chat; choose `research` for sources.
+fields keep the saved value. `SIGN IN WITH GITHUB` opens the browser sign-in;
+the saved session refreshes itself when it expires. `CLEAR CREDENTIALS` removes
+the stored URL and tokens. `VOIDAI BOT` defaults to `fast` chat; choose
+`research` for sources.
+
+The sign-in callback is `http://127.0.0.1:<port>/...` on a random loopback port.
+If Supabase reports a redirect mismatch, add `http://127.0.0.1` to
+Authentication -> URL Configuration -> Redirect URLs. Nothing is pasted and no
+client secret is stored on disk.
 
 ## Build a standalone executable
 

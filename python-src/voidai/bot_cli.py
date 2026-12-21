@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, atlas_expand, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
+from . import __version__, atlas, atlas_expand, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, signin, substrate, symbolic
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -56,6 +56,8 @@ HELP = """VOIDAI BOT commands
   /scan note TITLE | BODY [| CATEGORY] add a local place/topic note
   /nora [status|checkin|name|remember|win|loop] human-touch state
   /pqc [status|...]        post-quantum key and signature tooling
+  /signin                  GitHub sign-in in the browser; saves the Supabase session
+  /signout                 forget the saved Supabase session
   /mode [name]             show or set the PHB mode
   /models                  show modes, image models, and Worker routing
   /model [name]            show or set the chat model
@@ -578,7 +580,7 @@ class BotShell:
             result = handler(rest)
             if result is False:
                 return False
-        except (VoidAIError, ValueError, OSError, subprocess.SubprocessError) as exc:
+        except (VoidAIError, ValueError, OSError, subprocess.SubprocessError, signin.SignInError) as exc:
             print(self.style.error("error: " + config.redact(str(exc))), file=sys.stderr)
         return True
 
@@ -623,6 +625,35 @@ class BotShell:
         self.pending = []
         self._display(result)
         self._autosave()
+
+    def _cmd_signin(self, rest):
+        session = signin.login(out=lambda line: print(self.style.dim(line)))
+        saved = signin.save_session(session)
+        self._swap_session(saved["access_token"] or "")
+        print(self.style.accent("signed in as " + (saved["account"] or "GitHub")))
+        return True
+
+    def _cmd_signout(self, rest):
+        signin.sign_out()
+        self._swap_session("")
+        print(self.style.dim("signed out; local sessions are untouched."))
+        return True
+
+    def _swap_session(self, token):
+        client = self.bot.client
+        try:
+            self.bot.client = VoidAIClient(
+                base_url=client.base_url,
+                gate_key=getattr(client, "gate_key", None),
+                api_key=token or None,
+                model=getattr(client, "model", None),
+                timeout=getattr(client, "timeout", 60),
+                max_retries=getattr(client, "max_retries", 1),
+                protocol=getattr(client, "protocol", None),
+            )
+        except (VoidAIError, ValueError) as exc:
+            print(self.style.error("client reload failed: " + config.redact(str(exc))),
+                  file=sys.stderr)
 
     def _cmd_help(self, rest):
         print(HELP, end="")

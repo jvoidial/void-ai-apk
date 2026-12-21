@@ -135,6 +135,22 @@ Set a mode with the app selector, `/mode deep`, `--mode deep`, or
 
 ## Apps
 
+### Sign in on every surface
+
+GitHub through Supabase is the only sign-in. Every package carries it:
+
+| Surface | Where |
+|---|---|
+| VOIDASI, VOIDASI BOT, VOIDASI TERMINAL (Android/iOS) | **Sign in with GitHub** at the top right, or `connect github` in the OMP console |
+| VOIDASI GPT (Android/iOS) | same top-right button; `com.voidasi.gpt` ships the same OAuth bridge |
+| Desktop (VOIDASI, VOIDASI BOT, VOIDASI GPT) | **SIGN IN** in the header, or **SIGN IN WITH GITHUB** in Settings |
+| Terminal | `voidai auth signin`, then `voidai auth status`; `voidai-bot` accepts `/signin` and `/signout` |
+
+Sign-in opens the system browser, returns to a loopback callback with a random
+path, and stores the Supabase session in the 0600 config. The desktop refreshes
+an expiring session on startup. No token is typed or pasted, and no client
+secret ships in any package.
+
 ### Android and iOS
 
 The VOIDASI app, VOIDASI BOT app, VOIDASI GPT app, and the iOS targets use the

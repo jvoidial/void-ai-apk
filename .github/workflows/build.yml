@@ -60,6 +60,19 @@ jobs:
           name: void-ai-bot-debug
           path: android-app/bot-app/build/outputs/apk/debug/*.apk
 
+      - name: Build GPT debug APK
+        working-directory: android-app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: ./gradlew :voidasi-app:assembleDebug
+
+      - name: Upload GPT APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: voidasi-gpt-debug
+          path: android-app/voidasi-app/build/outputs/apk/debug/*.apk
+
       - name: Build terminal debug APKs
         working-directory: android-app
         env:

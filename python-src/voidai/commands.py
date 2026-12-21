@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
-    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production,
+    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
     geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -46,6 +46,7 @@ Project:
   doctor [--online] [--json]        check local tools and Worker connectivity
   config path|show|set|unset        manage the user-level config
   auth login|status|logout          save Worker and Supabase credentials
+  auth signin [--no-browser]        GitHub sign-in in the browser; saves the session
   auth github [--client-id ID]      GitHub OAuth device-flow login (code in browser)
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
@@ -1337,6 +1338,10 @@ def cmd_auth(argv):
     login.add_argument("--model", default=None)
     login.add_argument("--mode", default=None)
     login.add_argument("--user", default=None)
+    signin_parser = sub.add_parser("signin", help="Sign in with GitHub in the browser and save the Supabase session")
+    signin_parser.add_argument("--no-browser", action="store_true")
+    signin_parser.add_argument("--timeout", type=int, default=180)
+    signin_parser.add_argument("--json", action="store_true")
     github = sub.add_parser("github", help="GitHub OAuth device-flow login")
     github.add_argument("--client-id", default=os.environ.get("VOIDAI_GITHUB_CLIENT_ID", ""))
     github.add_argument("--scope", default=github_auth.DEFAULT_SCOPE)
@@ -1347,6 +1352,27 @@ def cmd_auth(argv):
     status.add_argument("--json", action="store_true")
     sub.add_parser("logout")
     args = parser.parse_args(argv)
+    if args.action == "signin":
+        opener = (lambda _url: None) if args.no_browser else None
+        try:
+            session = signin.login(
+                timeout=args.timeout, opener=opener,
+                out=(lambda _line: None) if args.json else print,
+            )
+        except signin.SignInError as exc:
+            return _fail(args, exc, 2)
+        except KeyboardInterrupt:
+            return _fail(args, "sign-in cancelled", 130)
+        saved = signin.save_session(session)
+        _emit(args, {
+            "signed_in": True,
+            "account": saved["account"],
+            "expires_at": saved["expires_at"],
+            "config": str(config.config_path()),
+        }, "signed in as %s; session saved to %s" % (
+            saved["account"] or "GitHub", config.config_path(),
+        ))
+        return 0
     if args.action == "github":
         if args.status:
             data = github_auth.status()
@@ -1367,21 +1393,27 @@ def cmd_auth(argv):
             return _fail(args, exc, 2)
         return 0
     if args.action == "status":
+        account = signin.status()
         data = {
             "path": str(config.config_path()),
             "worker_url": config.redact(config.worker_url()),
             "gate_key_set": bool(config.worker_key()),
             "supabase_token_set": bool(config.supabase_token()),
+            "signed_in": account["signed_in"],
+            "account": account["account"],
+            "expires_at": account["expires_at"],
+            "refreshable": account["refreshable"],
             "astra_url": config.redact(config.astra_url()),
             "astra_model": config.astra_model(),
             "astra_key_set": bool(config.astra_key()),
             "github_token_set": github_auth.status()["token_set"],
             "github_token_path": github_auth.status()["path"],
         }
-        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s astra_url=%s astra_key=%s github_token=%s" % (
+        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s account=%s astra_url=%s astra_key=%s github_token=%s" % (
             data["worker_url"] or "unset",
             "set" if data["gate_key_set"] else "unset",
             "set" if data["supabase_token_set"] else "unset",
+            data["account"] or ("signed in" if data["signed_in"] else "unset"),
             data["astra_url"] or "unset",
             "set" if data["astra_key_set"] else "unset",
             "set" if data["github_token_set"] else "unset",

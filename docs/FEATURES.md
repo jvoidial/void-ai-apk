@@ -11,7 +11,7 @@ with BOT mode enabled.
 | Feature | VOIDAI | VOIDAI BOT | Where |
 |---|---|---|---|
 | Chat and 12 PHB modes | Yes | Yes | Mobile, iOS, desktop, CLI |
-| GitHub identity and service links | Yes | Yes | Top-right GitHub sign-in, `connect` in the OMP console, Worker `/connections/status` and `/connections/probe`; no token values returned |
+| GitHub identity and service links | Yes | Yes | Top-right GitHub sign-in on mobile, **SIGN IN** in the desktop header and Settings, `voidai auth signin`, `connect` in the OMP console, Worker `/connections/status` and `/connections/probe`; no token values returned |
 | Terms/privacy clickwrap | Yes | Yes | First-run modal, `LEGAL` toolbar, Worker `/legal/accept` evidence |
 | Live research with sources | Yes | Yes | `/research`, research mode |
 | Image generation | Yes | Yes | Image Maker, `/image` |

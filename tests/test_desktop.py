@@ -2,6 +2,7 @@
 
 import json
 import os
+import queue
 import stat
 import sys
 import tempfile
@@ -171,6 +172,70 @@ class DesktopTests(unittest.TestCase):
             with patch.dict(os.environ, {"VOIDAI_CONFIG": path, "VOIDAI_WORKER_URL": ""}, clear=False):
                 self.assertEqual(settings.connection()["worker_url"], settings.DEFAULT_WORKER_URL)
 
+    def test_session_roundtrip_and_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}, clear=False):
+                self.assertFalse(settings.status()["signed_in"])
+                settings.save_session({
+                    "access_token": "token", "refresh_token": "refresh",
+                    "expires_at": 4102444800, "account": "alice",
+                })
+                stored = settings.session()
+                self.assertEqual(stored["access_token"], "token")
+                self.assertEqual(stored["account"], "alice")
+                status = settings.status()
+                self.assertTrue(status["signed_in"])
+                self.assertEqual(status["account"], "alice")
+                self.assertNotIn('"token"', json.dumps(status))
+                settings.clear_session()
+                self.assertFalse(settings.status()["signed_in"])
+
+    def test_desktop_account_label_follows_session(self):
+        app = object.__new__(DesktopApp)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}, clear=False):
+                self.assertEqual(app._account_label(), "SIGN IN")
+                settings.save_session({
+                    "access_token": "token", "refresh_token": "refresh",
+                    "expires_at": 4102444800, "account": "alice",
+                })
+                self.assertEqual(app._account_label(), "ALICE")
+                settings.save_session({"access_token": "token", "account": ""})
+                self.assertEqual(app._account_label(), "GITHUB LINKED")
+
+    def test_desktop_poll_persists_a_signed_in_event(self):
+        class FakeButton:
+            def configure(self, **_kwargs):
+                pass
+
+        class FakeRoot:
+            def __init__(self):
+                self.scheduled = 0
+
+            def after(self, _delay, _callback):
+                self.scheduled += 1
+
+        app = object.__new__(DesktopApp)
+        app.root = FakeRoot()
+        app.queue = queue.Queue()
+        app.account_button = FakeButton()
+        app._shutdown = False
+        app._reload_bot = lambda: None
+        app._append = lambda *_args, **_kwargs: None
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}, clear=False):
+                app.queue.put(("signed_in", {
+                    "access_token": "token", "refresh_token": "refresh",
+                    "expires_at": 4102444800, "account": "alice",
+                }))
+                app._poll()
+                self.assertEqual(settings.session()["account"], "alice")
+                self.assertEqual(app._account_label(), "ALICE")
+                self.assertEqual(app.root.scheduled, 1)
+
     def test_openai_bot_omits_worker_fields(self):
         client = VoidAIClient(
             base_url=self.base_url + "/v1", api_key="provider-secret",
@@ -201,6 +266,8 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(data["name"], "voidai-desktop")
         self.assertEqual(data["sdk_version"], voidai_version)
         self.assertIn("connection", data)
+        self.assertIn("signin", data)
+        self.assertIn("signed_in", data["signin"])
         self.assertIn("tray", data)
         self.assertEqual(data["symbolic"], "voidai-symbolic")
         self.assertGreaterEqual(data["symbolic_commands"], 8)
