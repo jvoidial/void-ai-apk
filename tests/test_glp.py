@@ -1,3 +1,4 @@
+import json
 import struct
 import tempfile
 import unittest
@@ -131,6 +132,20 @@ class GLPTests(unittest.TestCase):
             report = production.plan(lane)
             self.assertEqual(report["lane"], lane)
             self.assertEqual(report["steering"]["weights_changed"], False)
+
+    def test_probe_reads_a_local_config_without_network(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "config.json").write_text(json.dumps({
+                "hidden_size": 24,
+                "num_hidden_layers": 6,
+                "architectures": ["LlamaForCausalLM"],
+                "model_type": "llama",
+            }), encoding="utf-8")
+            report = glp.probe_model(root)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["source"], "local")
+        self.assertEqual(report["hidden_size"], 24)
+        self.assertEqual(report["num_layers"], 6)
 
 
 if __name__ == "__main__":

@@ -355,7 +355,14 @@ def probe_model(model: str, *, revision: str = "", offline: bool = False,
     revision = str(revision or "").strip() or "main"
     config = {}
     source = "offline"
-    if not offline:
+    local = Path(model).expanduser()
+    if local.is_dir() and (local / "config.json").is_file():
+        try:
+            config = json.loads((local / "config.json").read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise GLPError("%s: could not read config: %s" % (model, exc)) from exc
+        source = "local"
+    elif not offline:
         url = "https://huggingface.co/%s/resolve/%s/config.json" % (model, revision)
         request = urllib.request.Request(
             url, headers={"User-Agent": "voidai-glp-probe/1"})
