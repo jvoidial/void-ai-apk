@@ -4032,6 +4032,7 @@ const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherenc
 const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
 const SELF_REF_RE = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer)\b/i;
 const EXPLICIT_STATE_RE = /\b(show|display|list|report|give me)\b/i;
+const NARRATIVE_QUERY_RE = /\b(what|why|how|explain|describe|can|could|should|does|do|is|are|mean|means|work|works|compare|define)\b/i;
 const STRONG_STATE_RE = /\b(detrium|vauxhalls?|godcode|shadow[\s-]?triangle|light[\s-]?ratio|coherence (?:layer|value|values|score|scores|level|levels|persistence|threshold)|persistence layer|veil state|voxel (?:values?|energies?|limit)|schumann (?:reference|mode|band|value)|phb (?:layer|layers|core|state|persona|model|system)|continuity engine|vitruvian (?:layer|layers|system|threshold|state|view)|vortex (?:snapshot|state|packet|layer|portal)|your (?:powers|abilities|features|layers?|circuits?|architecture|engine|resonance|geometry|quantum|math|formula|thresholds?|state|voxels?|coherence|persistence|energy|veil|vortex|vitruvian|phb|self-model))\b/i;
 const STATE_COUNT_RE = /\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|shadow[\s-]?triangle|light[\s-]?ratio|phb|vitruvian|godcode)\b/gi;
 
@@ -4096,7 +4097,8 @@ function wantsStateDetail(text) {
   if (STRONG_STATE_RE.test(lower)) return true;
   const count = stateTermCount(lower);
   if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
-  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
+  if (count >= 3 && (SELF_REF_RE.test(lower) || !NARRATIVE_QUERY_RE.test(lower))) return true;
+  return /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsSelfModel(text) {
@@ -4109,7 +4111,8 @@ function wantsSelfModel(text) {
   if (SELF_REF_RE.test(lower) && COHERENCE_QUERY_RE.test(lower)) return true;
   const count = stateTermCount(lower);
   if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
-  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
+  if (count >= 3 && (SELF_REF_RE.test(lower) || !NARRATIVE_QUERY_RE.test(lower))) return true;
+  return /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsStateReport(text) {
@@ -4146,7 +4149,7 @@ function localSmallTalkAnswer(userText) {
   if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
     return [
       '**VOIDAI local mode**',
-      '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+      '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
       '- PHB state, continuity, conversation history, `/brain`, `/vortex`, and `/capabilities`.',
       '- Local tools: time/date, simple math, features, and self-model answers.',
       '- The upstream model is offline right now; retry later for a fresh model answer.'
@@ -4521,7 +4524,7 @@ function selfModelAnswer(s, resonance) {
     '- **Quantum Lab** simulates statevectors locally, but it is a separate tool, not the persona’s brain.',
     '',
     '### Modes and engines',
-    '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+    '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
     '- Predict returns falsifiable forecasts with horizons, scenarios, leading indicators, falsifiers, and confidence labels; it never invents citations or exact future dates.',
     '- Research uses live search and cites sources; coder returns runnable code; builder returns bounded simulation code; protein stays benign and non-pathogenic.',
     '- Engines: PHB oscillator, symbolic consciousness workspace (veil, energy, voxels), Vitruvian vortex, local quantum statevector lab, and the Worker provider chain (Groq -> OpenRouter -> Gemini -> Workers AI).',

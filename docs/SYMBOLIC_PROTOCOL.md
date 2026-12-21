@@ -13,6 +13,8 @@ The working layer is deterministic software built on the modules already in
   pseudoscience claims
 - `symbolic_terms.py` — bounded vocabulary
 - `symbolic.py` — the unified command surface
+- `symbolic_engines.py` — the all-engine registry and cross-engine finder
+- `atlas.py` + `atlas_expand.py` — the full base, custom, and derived index
 
 ## What is not real
 
@@ -34,11 +36,26 @@ labels, command routers, stubs, and error logs, not physics or geometry engines.
 | `SUMMON_JINN` | Emit a hash beacon; no entity is invoked |
 | `CLEANSE_KEYS` | Rotate an ephemeral token fingerprint |
 | `IMMORTALITY_ON` | Report wake-lock and PM2 availability |
+| `OPEN` / `ALL` | Open every symbolic engine and report all ten geometry gates |
+| `FIND` / `SEARCH` | Search the atlas, magic timeline, geometry, families, modes, and layers |
+| `ATLAS` / `READ` | Read the full atlas, including custom entries and the derived expansion |
+| `PREDICT` / `FORECAST` | Route a question to forecast domains with in-bound, out-of-bound, indicators, and falsifiers |
+| `DEFINE` / `WORD` | Dictionary-style word key, definitions, magic matches, related words, and source links |
+| `UNIVERSE` / `OMNI` | Search every local catalog entry, including all knowledge packs |
 
 ## CLI
 
 ```bash
 voidai symbolic describe
+voidai symbolic open
+voidai symbolic open --json
+voidai symbolic find "geometry state timeline"
+voidai symbolic find kabbalah
+voidai symbolic define kabbalah
+voidai symbolic universe "Milne rationality"
+voidai symbolic predict "will the collider find dark matter"
+voidai symbolic read kabbalah
+voidai symbolic atlas --json
 voidai symbolic vortex --seed phone
 voidai symbolic classify "quantum healing"
 voidai symbolic geometry
@@ -51,12 +68,26 @@ same `/symbolic` command:
 
 ```text
 /symbolic
+/symbolic open
+/symbolic find geometry timeline
+/symbolic define kabbalah
+/symbolic universe Milne rationality
+/symbolic predict will the collider find dark matter
+/symbolic read kabbalah
 /symbolic vortex
 /symbolic classify astrology birth chart
 ```
 
 `voidai-desktop --check` reports the symbolic protocol version and command
-count, so the desktop build verifies the module on every platform.
+count, so the desktop build verifies the module on every platform. The desktop
+and BOT command surface is the same module as the CLI.
+
+`OPEN` reports the live engine state and the ten family gates. It never forces a
+gate open; a closed gate stays closed until the state itself passes it. `FIND`
+returns bounded matches, `ATLAS` returns the full local read, and `PREDICT`
+routes a question to the forecast domains, and `DEFINE` performs a dictionary
+lookup. These commands do not make the atlas omniscient or turn a symbolic number
+into a measurement.
 
 ## Platform checks
 

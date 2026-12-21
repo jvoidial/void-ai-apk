@@ -37,7 +37,7 @@ VOIDAI BOT is not CLI-only. The same assistant is exposed in the shipped apps:
 | `/export [PATH]` | Copy the conversation as Markdown, or write it to a file |
 | `/features` | Show the synchronized VOIDAI and VOIDAI BOT feature list |
 | `/quantum [CMD]` | Local statevector circuits, BB84 QKD, and QAOA Max-Cut |
-| `/symbolic [CMD] [TEXT]` | Unified symbolic protocol (vortex, geometry, classify, terms) |
+| `/symbolic [CMD] [TEXT]` | Unified symbolic protocol (open, find, define, universe, atlas, predict, vortex, geometry, classify, terms) |
 | `/qkd [BITS] [eve]` | BB84 key-exchange simulation |
 | `/mind [status|sync|goal TEXT]` | Five-axis PHB mind state |
 | `/consciousness [status|cycle TEXT|focus|why|reflect TEXT|reset]` | Functional continuity workspace and self-model |
@@ -207,7 +207,7 @@ Run `voidai-bot` with no prompt and type `/help`.
 | `/copy` | Copy the last reply to the clipboard |
 | `/speak on\|off\|TEXT` | Toggle spoken replies or speak text |
 | `/consciousness [status\|cycle TEXT\|focus\|why\|reflect TEXT\|reset]` | Functional symbolic workspace and self-model |
-| `/symbolic [cmd] [text]` | Unified symbolic protocol: vortex, geometry, classify, terms |
+| `/symbolic [cmd] [text]` | Unified symbolic protocol: open, find, define, universe, atlas, predict, vortex, geometry, classify, terms |
 | `/nora [status\|checkin\|name TEXT\|remember TEXT\|win TEXT\|loop TEXT\|clear]` | Local Nora human-touch memory and check-ins |
 | `/stats` | Show session and model statistics |
 | `/reset`, `/new`, `/clear` | Clear the conversation |

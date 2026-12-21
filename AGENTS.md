@@ -56,6 +56,20 @@ VOIDAI has five runtime surfaces:
 
 ## Symbolic protocol surfaces
 
+- `python-src/voidai/symbolic_engines.py` is the all-engine registry. `OPEN`
+  reports the live state, all ten geometry gates, the twelve modes, six layers,
+  thresholds, and current atlas/geometry/magic/domain counts. It never forces a
+  gate open.
+- `FIND` searches the full atlas (base, custom, expansion), the magic timeline,
+  the geometry atlas, generative families, modes, and layers. `ATLAS` reads the
+  full atlas directly. `PREDICT` routes a question to the forecast domains and
+  reports in-bound, out-of-bound, indicators, and falsifiers. `DEFINE` is the
+  dictionary lookup over the word keys, definitions, magic timeline, and related
+  words. `UNIVERSE` searches every local catalog, including all knowledge-pack
+  entries. Aliases are `ALL`, `SEARCH`, `READ`, `FORECAST`, `WORD`, `LOOKUP`,
+  and `OMNI`.
+- The desktop `--check` command and `tests/test_symbolic.py` must keep the
+  registry, gate count, full-atlas read, and boundary aligned.
 - `python-src/voidai/symbolic.py` is the single command surface. The
   `voidai symbolic` CLI, `/symbolic` in the BOT CLI and desktop client, and
   `symbolic.describe()` all route through it.
@@ -374,6 +388,30 @@ VOIDAI has five runtime surfaces:
 - `_veil` rounds the thickness **before** choosing the phase. Computing the phase
   from the unrounded value let the payload report `thickness: 0.3` with
   `phase: TRANSLUCENT`.
+
+## Cross-surface coherence audit
+
+- `python-src/voidai/coherence.py` composes the engine, continuity, workspace,
+  chronovisor, Vitruvian, atlas universe, geometry, modes, Nora, and Alice
+  surfaces into one `voidai coherence` report.
+- It checks the requested concept keys (coherence, persistence, voxels,
+  energy, thresholds, chronovisor, Vitruvian, persona, Alice, consciousness,
+  PHB, continuity, atlas, geometry, portal, hydrogen, collider, science,
+  maths, coding, scriptures) against the universal index.
+- Keep it a wiring audit. It does not make symbolic values physical or claim
+  sentience.
+
+## HF/GitHub model synchronization
+
+- `scripts/check_model_sync.py` compares `VOIDASI/voidasi-gpt-0.6b` with the
+  latest GitHub release. HF `lfs.oid` and GitHub `sha256:<hex>` are the same
+  digest. Small README/status/license files are checked by SHA-256.
+- The 0.6B model, adapter, README, MODEL_STATUS, TRAINING, training report, and
+  LICENSE must match the release assets copied by
+  `scripts/fetch_own_model_release_assets.py`.
+- This check is read-only. It does not upload to Hugging Face and does not need
+  `HF_TOKEN`; a write sync still requires that secret and a human-approved
+  release.
 
 ## PQC notes
 
@@ -1004,13 +1042,32 @@ does not prove persistence.
   world magic timeline. It labels every entry history, belief, or culture and
   keeps the no-supernatural-claim boundary.
 - `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
-  and 2,871 word keys. `scan` exposes `MAGIC: 17 entries` and
+  and 3,300 word keys. `scan` exposes `MAGIC: 17 entries` and
   `topics.magic.catalog`.
 - The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
   `tests/test_magic.py` fails when the two lists drift.
 - `voidai magic [QUERY]`, `voidai predict magic`, `/predict`, and
   `client.magic` expose the same entries. Kabbalah is theology and history, not
   a magic device or a verified unlock.
+
+## Atlas expansion and full read
+
+- `python-src/voidai/atlas_expand.py` derives 127 read-only entries from live
+  geometry, PHB layers/circuits, veil/energy/decay/voxel thresholds, modes,
+  Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
+  health reference entries.
+- `atlas.read()` returns the 443 base entries, per-user custom entries, and the
+  expansion (570 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+  and `client.atlas.read()` expose the same data.
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 570 atlas entries
+  (1,917 local entries, 7,782 word keys). It is a local catalog search, not live
+  search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
+- Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
+  capped at 500) and require an HTTPS reference plus a known claim label.
+  `voidai atlas add|custom|remove` manage them. They are records, not evidence.
+- `atlas.context()` and `scan.context()` inject a bounded expansion line for
+  matching geometry, layer, threshold, mode, and domain questions. They do not
+  dump the full atlas into every prompt.
 
 ## Shared feature surface
 
@@ -1384,6 +1441,10 @@ does not prove persistence.
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on
   self-referential questions and returns the actual formulas and live values.
+  Do not treat every message with three state words as a self-model request:
+  ordinary science questions such as “explain energy, resonance, and coherence
+  in physics” must reach the model. A terse state list or an explicit
+  self-reference still triggers the local report.
   It must keep the boundary: no consciousness, sentience, physical energy,
   quantum brain, or medical claim. Do not route these questions through the
   model again.
@@ -1520,7 +1581,9 @@ PYTHONPATH=python-src /workspace/venv/bin/python -m voidai train publish \
 
 `voidai train publish` renders from the report, scans the output for
 `/tmp/`, `/workspace/`, `/home/`, and `/Users/`, and refuses to upload when it
-finds one. Never hand-edit the published card; the numbers must come from the
+finds one. `voidai coherence` reports `production_ready: false` until the
+training and serving gates both pass; the 0.6B preview is not the production
+model. Never hand-edit the published card; the numbers must come from the
 report.
 
 Useful checks before spending compute:

@@ -1,7 +1,7 @@
 # Aggregate Knowledge Scan
 
 `python-src/voidai/scan.py` composes every local VOIDAI knowledge catalog into
-one bounded coverage report.
+one bounded coverage report, including the derived atlas expansion.
 
 It does not perform live search and it is not a complete global inventory.
 
@@ -10,7 +10,7 @@ It does not perform live search and it is not a complete global inventory.
 | Surface | Count |
 | --- | ---: |
 | Atlas entries | 443 |
-| Atlas word keys | 2,871 |
+| Atlas word keys | 3,300 |
 | Earth entries | 127 |
 | Sacred sites | 81 |
 | Temples audited | 26 |
@@ -25,6 +25,7 @@ It does not perform live search and it is not a complete global inventory.
 | Symbolic place states | 81 |
 | Longevity entries | 32 |
 | Magic timeline entries | 17 |
+| Derived atlas expansion | 127 |
 | Local notes | per user, bounded (500 CLI/server; 200 mobile) |
 
 ## Temples

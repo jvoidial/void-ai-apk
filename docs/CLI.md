@@ -139,7 +139,7 @@ The interactive shell keeps a bounded history and supports:
 /copy /speak /stats /reset /color /help /quit
 ```
 
-It exposes all eleven PHB modes, matching the Android and iOS selector:
+It exposes all twelve PHB modes, matching the Android and iOS selector:
 `fast`, `deep`, `research`, `companion`, `coder`, `ultra`, `mini`, `github`,
 `predict`, `protein`, and `builder`. `research` is the default because it
 returns live sources.

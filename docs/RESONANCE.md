@@ -161,5 +161,5 @@ and sends nothing to the Worker or Supabase.
 - The verifier is a guardrail, not a truth oracle.
 - GPT remains the language and reasoning policy; the symbolic layer carries
   continuity across calls.
-- No Worker/Supabase keys, URLs, bindings, the 11 modes, or the PHB persona
+- No Worker/Supabase keys, URLs, bindings, the 12 modes, or the PHB persona
   changed in this release.

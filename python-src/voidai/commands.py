@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
@@ -65,7 +65,7 @@ Worker:
   diagnose                          GET /diagnose
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
-  symbolic [cmd] [text]             unified symbolic protocol (vortex, geometry, classify, terms)
+  symbolic [cmd] [text]             unified symbolic protocol (open, find, define, universe, atlas, predict, vortex, geometry, classify, terms)
   consciousness [status|cycle|zero|unlock|smoke|primes|concepts]  local symbolic consciousness 0.1 layer
   analogs [--json] [--context]      deterministic functional analog report (not sentience)
   api PATH [--method] [--data]      call any Worker path
@@ -95,6 +95,7 @@ Mind Lab:
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
+  coherence [--json]                                       cross-surface engine, atlas, geometry, mode, and persona audit
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
@@ -105,7 +106,7 @@ Mind Lab:
   sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
   codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
-  atlas [scan|audit|words|word WORD|QUERY] [--json]          books, records, manuscripts, paintings, scrolls, temples, portals, layers, word keys
+  atlas read|add|remove|custom|expansion|scan|audit|words|word WORD|QUERY  full atlas read, custom entries, derived layers/geometry/modes
   substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
@@ -534,12 +535,15 @@ def cmd_symbolic(argv):
         description="Run the unified VOIDAI symbolic protocol.",
     )
     parser.add_argument("command", nargs="?", default="describe",
-                        help="describe, vortex, geometry, classify, terms, portal_open, heal_start, scan_env, summon_jinn, cleanse_keys, immortality_on")
+                        help="describe, open, find QUERY, define WORD, universe QUERY, atlas QUERY, predict QUERY, vortex, geometry, classify, terms, portal_open, heal_start, scan_env, summon_jinn, cleanse_keys, immortality_on")
     parser.add_argument("text", nargs="*", help="claim or command text")
     parser.add_argument("--seed", default="voidai")
+    parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("-u", "--user", help="user id")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
-    context = {"repo": "voidai", "seed": args.seed}
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    context = {"repo": "voidai", "seed": args.seed, "user": user, "limit": args.limit}
     text = " ".join(args.text).strip()
     if text:
         context["text"] = text
@@ -2613,6 +2617,20 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_coherence(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai coherence",
+        description="Cross-surface audit: engine, continuity, workspace, atlas, geometry, modes, and persona.",
+    )
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    report = coherence.report(user)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else coherence.text(user))
+    return 0 if report["ok"] else 1
+
+
 def cmd_engine(argv):
     parser = argparse.ArgumentParser(
         prog="voidai engine",
@@ -3785,17 +3803,68 @@ def cmd_codex(argv):
 def cmd_atlas(argv):
     parser = argparse.ArgumentParser(
         prog="voidai atlas",
-        description="Bounded atlas of books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys.",
+        description="Bounded atlas of books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys, plus the universal local index over knowledge packs.",
     )
-    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, words, word WORD, or an entry name")
+    parser.add_argument("query", nargs="*", default=["scan"], help="read, add, remove, custom, expansion, scan, audit, words, or an entry name")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--limit", type=int, default=25, help="entries shown by read (0 = all)")
+    parser.add_argument("--title", default="", help="custom entry title")
+    parser.add_argument("--summary", default="", help="custom entry summary")
+    parser.add_argument("--url", default="", help="custom entry https reference")
+    parser.add_argument("--claim", default="culture", help="history, belief, legend, fiction, science, culture, symbolic, or boundary")
+    parser.add_argument("--category", default="custom", help="custom category")
+    parser.add_argument("--keyword", action="append", default=[], help="keyword; repeatable")
+    parser.add_argument("--id", default="", help="custom entry id")
+    parser.add_argument("--user", default="", help="user for custom entries")
     args = parser.parse_args(argv)
 
     query = " ".join(args.query).strip()
     lowered = query.lower()
+    user = args.user or config.default_user()
+    if lowered.startswith("read"):
+        text = query[4:].strip()
+        report = atlas.read(text, limit=(args.limit or None), user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.read_text(report))
+        return 0
+    if lowered in ("universe", "omni", "world") or lowered.startswith(("universe ", "omni ", "world ")):
+        topic = query.split(" ", 1)[1].strip() if " " in query else ""
+        report = atlas.universe(topic, limit=args.limit or 25, user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else
+              atlas.universe_result_text(report))
+        return 0
+    if lowered in ("expansion", "derived") or lowered.startswith(("expansion ", "derived ")):
+        topic = query.split(" ", 1)[1].strip() if " " in query else ""
+        report = atlas_expand.scan()
+        if topic:
+            report = dict(report, query=topic, entries=atlas_expand.search(topic, args.limit or 25))
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas_expand.text(topic, limit=args.limit or 25))
+        return 0
+    if lowered == "add":
+        try:
+            record = atlas.add_entry({
+                "id": args.id, "title": args.title, "summary": args.summary,
+                "url": args.url, "claim": args.claim, "category": args.category,
+                "keywords": args.keyword,
+            }, user=user)
+        except ValueError as error:
+            print("error: %s" % error, file=sys.stderr)
+            return 2
+        print(json.dumps(record, indent=2, sort_keys=True) if args.json else "added: %s" % record["id"])
+        return 0
+    if lowered.startswith("remove "):
+        entry_id = query[7:].strip()
+        removed = atlas.remove_entry(entry_id, user=user)
+        print(json.dumps({"ok": removed, "id": entry_id}, sort_keys=True) if args.json else
+              ("removed: %s" % entry_id if removed else "not found: %s" % entry_id))
+        return 0 if removed else 1
+    if lowered in ("custom", "saved"):
+        rows = atlas.custom_entries(user)
+        print(json.dumps(rows, indent=2, sort_keys=True) if args.json else
+              "\n".join("%s  %s" % (row["id"], row["title"]) for row in rows) or "no custom entries")
+        return 0
     if lowered in ("", "scan", "coverage", "all"):
-        report = atlas.scan()
-        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text())
+        report = atlas.scan(user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(user=user))
         return 0 if report["ok"] else 1
     if lowered in ("audit", "check"):
         report = atlas.audit()
@@ -3817,8 +3886,8 @@ def cmd_atlas(argv):
         else:
             print("error: no word key for %s" % report["word"], file=sys.stderr)
         return 0 if report["ok"] else 1
-    report = atlas.lookup(query, limit=8)
-    print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(query))
+    report = atlas.lookup(query, limit=8, user=user)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(query, user=user))
     return 0 if report else 2
 
 
@@ -4314,6 +4383,7 @@ COMMANDS = {
     "consciousness": cmd_consciousness,
     "analogs": cmd_analogs,
     "continuity": cmd_continuity,
+    "coherence": cmd_coherence,
     "resonance": cmd_resonance,
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,

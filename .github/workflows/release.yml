@@ -615,6 +615,7 @@ jobs:
           export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
           python -m pip install --quiet huggingface_hub
           python scripts/sync_release_index.py --tag "$RELEASE_TAG"
+          python scripts/sync_release_history.py
           python scripts/sync_hf_space.py \
             --repo-id VOIDASI/voidasi-bot \
             --folder hf-spaces/voidasi-bot \

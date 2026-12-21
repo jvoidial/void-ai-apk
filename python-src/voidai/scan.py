@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import (
-    atlas, books, codex, earth, geometry, knowledge, knowledge_packs, longevity,
+    atlas, atlas_expand, books, codex, earth, geometry, knowledge, knowledge_packs, longevity,
     magic, metrics, mindscape, placestate, sacred, scan_notes, substrate, thresholds,
 )
 
@@ -72,7 +72,8 @@ def _domain_count(coverage_data: dict[str, Any], names: tuple[str, ...]) -> int:
 
 
 def scan(user=None) -> dict[str, Any]:
-    atlas_data = atlas.scan()
+    atlas_data = atlas.scan(user=user)
+    expansion_data = atlas_expand.scan()
     earth_data = earth.scan()
     sacred_data = sacred.coverage()
     codex_data = codex.scan()
@@ -181,6 +182,10 @@ def scan(user=None) -> dict[str, Any]:
             "claims": magic_data["claims"],
             "regions": magic_data["regions"],
         },
+        "atlas_expansion": {
+            "entries": expansion_data["count"],
+            "categories": expansion_data["categories"],
+        },
         "geometry": {
             "count": geometry_data["count"],
             "scans": len(geometry_data["scan_geometries"]),
@@ -242,6 +247,7 @@ def scan(user=None) -> dict[str, Any]:
             "knowledge_packs": len(packs_data["packs"]),
             "placestate_entries": placestate_data["count"],
             "magic_entries": magic_data["count"],
+            "atlas_expansion_entries": expansion_data["count"],
             "longevity_entries": longevity_data["count"],
             "notes": notes_data["count"],
             "schumann_fundamental_hz": geometry_data["schumann"]["fundamental_hz"],
@@ -289,7 +295,7 @@ def audit(user=None) -> dict[str, Any]:
             invalid.append(key)
     for module in (
         "atlas", "earth", "codex", "books", "knowledge", "packs", "mindscape",
-        "substrate", "metrics", "longevity", "magic", "geometry", "schumann",
+        "substrate", "metrics", "longevity", "magic", "atlas_expansion", "geometry", "schumann",
         "shadow_triangle", "placestate", "notes", "topics",
     ):
         if not data.get(module):
@@ -414,6 +420,11 @@ def context(text: str, limit: int = 8, user=None) -> str:
         pack_block = knowledge_packs.context(text, limit=3)
         if pack_block:
             lines.append(pack_block)
+    expanded = atlas_expand.search(text, limit=3, min_score=2)
+    if expanded:
+        lines.append("[ATLAS EXPANSION] " + "; ".join(
+            "%s [%s]" % (item["title"], item["category"]) for item in expanded
+        ))
     notes_block = scan_notes.context(text, user=user, limit=4)
     if notes_block:
         lines.append(notes_block)
@@ -457,6 +468,7 @@ def text(query: str = "", user=None) -> str:
     lines.append("PLACESTATE: %d symbolic place states" % data["placestate"]["entries"])
     lines.append("LONGEVITY: %d entries; 0 verified immortality; 0 verified resurrection" % data["longevity"]["entries"])
     lines.append("MAGIC: %d entries; history, belief, and culture only" % data["magic"]["entries"])
+    lines.append("ATLAS EXPANSION: %d derived geometry, layer, threshold, mode, surface, and domain entries" % data["atlas_expansion"]["entries"])
     lines.append("")
     lines.append("TOPICS")
     for name, row in data["topics"].items():

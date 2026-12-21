@@ -17,7 +17,7 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertEqual(data["version"], "1.1")
         self.assertEqual(data["atlas"]["entries"], 443)
-        self.assertEqual(data["atlas"]["word_keys"], 2871)
+        self.assertEqual(data["atlas"]["word_keys"], 3300)
         self.assertEqual(data["earth"]["entries"], 127)
         self.assertEqual(data["earth"]["sacred_sites"], 81)
         self.assertEqual(data["earth"]["temples"], 26)
@@ -30,6 +30,8 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(data["substrate"]["entries"], 32)
         self.assertEqual(data["metrics"]["keys"], 34)
         self.assertEqual(data["longevity"]["entries"], 32)
+        self.assertEqual(data["atlas_expansion"]["entries"], 127)
+        self.assertEqual(data["totals"]["atlas_expansion_entries"], 127)
         self.assertEqual(data["geometry"]["count"], 24)
         self.assertEqual(data["geometry"]["scans"], 18)
         self.assertEqual(data["placestate"]["entries"], 81)
@@ -42,7 +44,7 @@ class ScanTests(unittest.TestCase):
         sources = atlas.scan()["sources"]
         for name in (
             "atlas", "books", "codex", "earth", "knowledge", "longevity",
-            "metrics", "mindscape", "sacred", "substrate",
+            "magic", "metrics", "mindscape", "sacred", "substrate",
         ):
             self.assertIn(name, sources)
 

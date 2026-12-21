@@ -12,6 +12,9 @@ Endpoints:
     GET  /api/astra/status
     GET  /v1/models
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
+    GET  /atlas?q=<text>&limit=<n>&full=1  full local atlas, custom entries, and derived expansion
+    GET  /atlas/universe?q=<text>&limit=<n>  universal local index over atlas and knowledge packs
+    GET  /coherence       cross-surface engine, atlas, geometry, mode, and persona audit
     GET  /packs?q=<text>     local math, CS, science, paper, patent, and boundary packs
     GET  /papers?q=<text>&source=openalex|arxiv|pubmed|crossref  live paper metadata
     GET  /patents?q=<text>   local patent catalog plus optional USPTO ODP
@@ -38,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import astra, chat, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship
+from . import atlas, astra, chat, coherence, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -320,6 +323,29 @@ class VoidAIHandler(BaseHTTPRequestHandler):
                 "scan": knowledge_scan.scan(uid),
                 "context": knowledge_scan.context(topic, user=uid) if topic else "",
             })
+        if parsed.path in ("/atlas", "/api/atlas"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            raw_limit = (query.get("limit") or [""])[0]
+            full = (query.get("full") or ["0"])[0].lower() in ("1", "true", "yes")
+            try:
+                limit = int(raw_limit) if raw_limit else (None if full else 25)
+            except ValueError:
+                return self._send(400, {"error": "limit must be an integer"})
+            if limit is not None:
+                limit = max(1, min(limit, 500))
+            return self._send(200, atlas.read(text, limit=limit, user=self._user()))
+        if parsed.path in ("/atlas/universe", "/api/atlas/universe"):
+            query = parse_qs(parsed.query)
+            text = (query.get("q") or query.get("query") or [""])[0].strip()
+            raw_limit = (query.get("limit") or ["12"])[0] or "12"
+            try:
+                limit = max(1, min(50, int(raw_limit)))
+            except ValueError:
+                return self._send(400, {"error": "limit must be an integer"})
+            return self._send(200, atlas.universe(text, limit=limit, user=self._user()))
+        if parsed.path in ("/coherence", "/api/coherence"):
+            return self._send(200, coherence.report(self._user()))
         if parsed.path in ("/packs", "/api/packs"):
             query = parse_qs(parsed.query)
             text = (query.get("q") or query.get("query") or [""])[0].strip()

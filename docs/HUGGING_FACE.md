@@ -75,7 +75,37 @@ a 0.9M-parameter CPU training check, not full production weights.
 - [VOIDASI/voidasi-system](https://huggingface.co/spaces/VOIDASI/voidasi-system)
   — system map.
 - Dataset repositories: `voidasi-astra-seed`, `voidasi-gpt-corpus`,
-  `voidasi-coherence-curriculum`, and `voidasi-production-prompts`.
+  `voidasi-coherence-curriculum`, `voidasi-production-prompts`,
+  `voidasi-curriculum`, and `voidasi-production-curriculum`.
+
+## Dataset viewer configs
+
+A dataset repository with several JSONL files must declare explicit `configs`
+in its README front matter when the files have different columns. Without them,
+the viewer treats every JSONL file as part of the default config and fails with
+`DatasetGenerationError: CastError` when it reaches a file with different keys.
+
+Example:
+
+```yaml
+configs:
+- config_name: default
+  data_files:
+  - split: train
+    path: train.jsonl
+  - split: validation
+    path: val.jsonl
+  - split: test
+    path: test.jsonl
+- config_name: eval
+  data_files:
+  - split: train
+    path: eval_prompts.jsonl
+```
+
+Keep training rows in one schema (`messages`, `facet`, `provenance`) and keep
+`eval_prompts.jsonl` in its own config. Do not merge prompt-only rows into a
+conversation split; the columns do not match by design.
 
 Full Astra or from-scratch GPT weights require a self-hosted CUDA run, a
 reviewed 5k-20k example set, and an evaluation report. The workflows are
@@ -102,6 +132,24 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
   dumps.
 - Keep training data review and consent records outside the model repository.
 - Do not bypass gated-model acceptance or access controls.
+
+## Release synchronization
+
+`hf-spaces/voidasi-bot/releases-history.json` is the complete published-tag
+index (currently 80 releases). The signed `releases.json` remains the current
+release with full asset metadata. `scripts/sync_release_history.py` refreshes
+the history index after every release.
+
+The 0.6B preview is copied from Hugging Face into every GitHub release by
+`scripts/fetch_own_model_release_assets.py`. Verify both hosts after a release:
+
+```bash
+python3 scripts/check_model_sync.py
+```
+
+It compares the Hugging Face LFS SHA-256 (`lfs.oid`) with the GitHub release
+digest, and checks the small model-card and status files by SHA-256. This is a
+public check and needs no HF token. It does not upload or modify either host.
 
 ## Model card checks
 

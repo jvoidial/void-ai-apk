@@ -8,10 +8,13 @@ Every word key is a deterministic retrieval label, not a secret key.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import re
 from typing import Any
 
-from . import books, codex, earth, knowledge, longevity, magic, metrics, mindscape, sacred, substrate
+from . import books, codex, config, earth, knowledge, longevity, magic, metrics, mindscape, sacred, substrate
 
 DISCLOSURE = (
     "Bounded local atlas. It indexes catalog metadata, short summaries, and "
@@ -47,6 +50,7 @@ STOPWORDS = {
 }
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+SHORT_TERMS = {"rf", "ai", "ml", "h2", "ph"}
 
 EXTRA_ENTRIES: tuple[dict[str, Any], ...] = (
     {
@@ -358,6 +362,123 @@ def _aggregate() -> tuple[dict[str, Any], ...]:
 
 ENTRIES = _aggregate()
 
+CUSTOM_FILENAME = "atlas_entries.json"
+CUSTOM_LIMIT = 500
+
+
+def _custom_path(user=None):
+    return config.user_dir(user) / CUSTOM_FILENAME
+
+
+def _custom_record(item: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(item, dict):
+        raise ValueError("entry must be an object")
+    title = config.redact(str(item.get("title") or "")).strip()[:200]
+    summary = config.redact(str(item.get("summary") or "")).strip()[:2000]
+    url = str(item.get("url") or "").strip()
+    claim = str(item.get("claim") or "culture").strip().lower()
+    category = config.safe_kind(str(item.get("category") or "custom"))[:40]
+    if not title or not summary:
+        raise ValueError("title and summary are required")
+    if not url.startswith("https://"):
+        raise ValueError("url must start with https://")
+    if claim not in CLAIMS:
+        raise ValueError("claim must be one of: " + ", ".join(CLAIMS))
+    raw_keywords = item.get("keywords") or ()
+    if isinstance(raw_keywords, str):
+        raw_keywords = raw_keywords.split(",")
+    keywords = tuple(
+        dict.fromkeys(
+            config.redact(str(word)).strip().lower()[:40]
+            for word in raw_keywords
+            if str(word).strip()
+        )
+    )[:24]
+    raw_id = str(item.get("id") or "").strip().lower()
+    entry_id = re.sub(r"[^a-z0-9_-]+", "-", raw_id).strip("-")[:80]
+    if not entry_id:
+        entry_id = "entry-" + hashlib.sha256((title + url).encode("utf-8")).hexdigest()[:10]
+    return {
+        "id": entry_id,
+        "title": title,
+        "category": category,
+        "claim": claim,
+        "summary": summary,
+        "keywords": keywords,
+        "url": url,
+    }
+
+
+def custom_entries(user=None) -> tuple[dict[str, Any], ...]:
+    path = _custom_path(user)
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return ()
+    if not isinstance(data, list):
+        return ()
+    rows = []
+    for item in data[:CUSTOM_LIMIT]:
+        try:
+            record = _custom_record(item)
+        except ValueError:
+            continue
+        rows.append(_entry("custom", record, record["category"], record["claim"]))
+    return tuple(rows)
+
+
+def add_entry(item: dict[str, Any], user=None) -> dict[str, Any]:
+    record = _custom_record(item)
+    path = _custom_path(user)
+    existing = []
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+            if isinstance(data, list):
+                existing = data
+    except (OSError, ValueError):
+        existing = []
+    if any(str(row.get("id")) == record["id"] for row in existing if isinstance(row, dict)):
+        raise ValueError("entry id already exists")
+    if len(existing) >= CUSTOM_LIMIT:
+        raise ValueError("custom atlas is full")
+    existing.append(record)
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(existing, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    tmp.replace(path)
+    return _entry("custom", record, record["category"], record["claim"])
+
+
+def remove_entry(entry_id: str, user=None) -> bool:
+    path = _custom_path(user)
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return False
+    if not isinstance(data, list):
+        return False
+    kept = [row for row in data if not (isinstance(row, dict) and str(row.get("id")) == entry_id)]
+    if len(kept) == len(data):
+        return False
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(kept, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    tmp.replace(path)
+    return True
+
 
 def _tokens(value: str) -> set[str]:
     return set(_TOKEN_RE.findall(str(value or "").lower()))
@@ -368,7 +489,9 @@ def _content_words(value: str) -> set[str]:
 
 
 def _lookup_words(value: str) -> set[str]:
-    words = _content_words(value)
+    raw = _tokens(value)
+    words = {token for token in raw if (len(token) >= 3 or token in SHORT_TERMS)}
+    words -= STOPWORDS
     expanded = set(words)
     for token in words:
         if token.endswith("ies") and len(token) > 4:
@@ -380,9 +503,9 @@ def _lookup_words(value: str) -> set[str]:
     return expanded
 
 
-def word_keys() -> dict[str, dict[str, Any]]:
+def _word_index(rows) -> dict[str, dict[str, Any]]:
     index: dict[str, dict[str, Any]] = {}
-    for item in ENTRIES:
+    for item in rows:
         text = " ".join((
             item["title"], item["summary"], " ".join(item["keywords"]),
             item["category"], item["claim"],
@@ -402,42 +525,114 @@ def word_keys() -> dict[str, dict[str, Any]]:
     return index
 
 
-def word_key(word: str) -> dict[str, Any]:
+def word_keys(include_expansion: bool = True) -> dict[str, dict[str, Any]]:
+    return _word_index(_all_rows(include_expansion=include_expansion))
+
+
+PACK_FALLBACK_URL = (
+    "https://github.com/jvoidial/void-ai-apk/blob/main/"
+    "python-src/voidai/data/knowledge_packs.json"
+)
+
+
+def pack_rows() -> list[dict[str, Any]]:
+    """Normalise every local knowledge-pack entry into an atlas row."""
+    try:
+        from . import knowledge_packs
+        packs = knowledge_packs.load().get("packs") or {}
+    except Exception:
+        return []
+    rows = []
+    for pack_id, pack in packs.items():
+        for entry in pack.get("entries") or ():
+            title = str(entry.get("title") or "").strip()
+            summary = str(entry.get("summary") or "").strip()
+            url = str(entry.get("url") or "").strip()
+            if not title or not summary:
+                continue
+            if not url.startswith("https://"):
+                url = PACK_FALLBACK_URL
+            words = []
+            for key in ("kind", "field", "section"):
+                if entry.get(key):
+                    words.append(str(entry[key]))
+            for key in ("keywords", "topics"):
+                value = entry.get(key) or ()
+                if isinstance(value, str):
+                    value = [value]
+                words.extend(str(word) for word in value if str(word).strip())
+            rows.append(_entry("packs", {
+                "id": "%s:%s" % (pack_id, entry.get("id") or title),
+                "title": title,
+                "summary": summary[:2000],
+                "keywords": tuple(dict.fromkeys(words))[:32],
+                "url": url,
+            }, "packs", "record"))
+    return rows
+
+
+def universe_rows(user=None) -> list[dict[str, Any]]:
+    return _all_rows(user, include_expansion=True) + pack_rows()
+
+
+def universe_word_keys(user=None) -> dict[str, dict[str, Any]]:
+    return _word_index(universe_rows(user))
+
+
+def word_key(word: str, universe: bool = False) -> dict[str, Any]:
     tokens = _TOKEN_RE.findall(str(word or "").lower())
     token = tokens[0] if tokens else ""
-    record = word_keys().get("word:%s" % token)
+    index = universe_word_keys() if universe else word_keys()
+    record = index.get("word:%s" % token)
     if not record:
         return {"ok": False, "word": token, "key": "word:%s" % token, "entries": [], "sources": []}
     return {"ok": True, **record, "count": len(record["entries"])}
 
 
-def word_keys_for(text: str, limit: int = 8) -> list[str]:
+def word_keys_for(text: str, limit: int = 8, universe: bool = False) -> list[str]:
+    index = universe_word_keys() if universe else word_keys()
     keys = []
     for token in sorted(_content_words(text)):
-        if "word:%s" % token in word_keys():
+        if "word:%s" % token in index:
             keys.append("word:%s" % token)
         if len(keys) >= limit:
             break
     return keys
 
 
-def lookup(query: str, limit: int = 5, min_score: int = 0) -> list[dict[str, Any]]:
+def _all_rows(user=None, include_expansion: bool = False) -> list[dict[str, Any]]:
+    rows = list(ENTRIES) + list(custom_entries(user))
+    if include_expansion:
+        from . import atlas_expand
+        rows.extend(
+            _entry("expansion", item, item["category"], item["claim"])
+            for item in atlas_expand.entries()
+        )
+    return rows
+
+
+def _rank(rows, query: str, limit: int = 5, min_score: int = 0) -> list[dict[str, Any]]:
     needle = str(query or "").strip().lower()
     if not needle:
         return []
     query_tokens = _lookup_words(needle)
     ranked = []
-    for item in ENTRIES:
+    for item in rows:
         title = item["title"].lower()
-        source_id = item["source_id"].lower()
+        source_id = item.get("source_id", "").lower()
         score = 0
         if needle == title or needle == source_id:
             score += 30
-        elif needle in title or needle in source_id:
+        elif title and title in needle:
+            score += 25
+        elif len(needle) >= 3 and (needle in title or needle in source_id):
             score += 15
         score += 4 * len(query_tokens & _lookup_words(title))
-        score += 2 * len(query_tokens & _lookup_words(" ".join(item["keywords"])))
-        score += 1 * len(query_tokens & _lookup_words(item["summary"]))
+        keyword_set = {str(value).lower() for value in (item.get("keywords") or ())}
+        if needle in keyword_set:
+            score += 20
+        score += 2 * len(query_tokens & _lookup_words(" ".join(item.get("keywords") or ())))
+        score += 1 * len(query_tokens & _lookup_words(item.get("summary", "")))
         if score and score >= min_score:
             ranked.append((score, item))
     ranked.sort(key=lambda pair: (-pair[0], pair[1]["title"]))
@@ -454,18 +649,127 @@ def lookup(query: str, limit: int = 5, min_score: int = 0) -> list[dict[str, Any
     return result
 
 
-def scan() -> dict[str, Any]:
-    index = word_keys()
+def lookup(query: str, limit: int = 5, min_score: int = 0, user=None) -> list[dict[str, Any]]:
+    return _rank(_all_rows(user, include_expansion=True), query, limit=limit, min_score=min_score)
+
+
+def pack_lookup(query: str, limit: int = 5) -> list[dict[str, Any]]:
+    return _rank(pack_rows(), query, limit=limit)
+
+
+def universe_lookup(query: str, limit: int = 5, user=None) -> list[dict[str, Any]]:
+    return _rank(universe_rows(user), query, limit=limit)
+
+
+def universe_stats(user=None) -> dict[str, Any]:
+    rows = universe_rows(user)
+    sources = {}
+    categories = {}
+    for item in rows:
+        sources[item["source"]] = sources.get(item["source"], 0) + 1
+        categories[item["category"]] = categories.get(item["category"], 0) + 1
+    return {
+        "ok": True,
+        "entries": len(rows),
+        "pack_entries": len(pack_rows()),
+        "word_keys": len(universe_word_keys(user)),
+        "sources": sources,
+        "categories": categories,
+        "disclosure": DISCLOSURE,
+    }
+
+
+def universe(query: str = "", limit: int = 12, user=None) -> dict[str, Any]:
+    rows = universe_rows(user)
+    selected = _rank(rows, query, limit=limit or None) if query else rows[:limit]
+    stats = universe_stats(user)
+    return {
+        "ok": True,
+        "command": "UNIVERSE",
+        "query": query or "",
+        "count": len(selected),
+        "total": len(rows),
+        "entries": selected,
+        "pack_entries": stats["pack_entries"],
+        "word_keys": stats["word_keys"],
+        "sources": stats["sources"],
+        "categories": stats["categories"],
+        "disclosure": DISCLOSURE,
+    }
+
+
+def universe_result_text(data: dict[str, Any]) -> str:
+    if data.get("query"):
+        lines = ["VOIDAI ATLAS UNIVERSE: %s" % data["query"]]
+        for item in data.get("entries", []):
+            lines.extend([
+                "",
+                "## %s [%s / %s]" % (item["title"], item["category"], item["claim"]),
+                "Source: %s:%s" % (item["source"], item["source_id"]),
+                item["summary"],
+                "Reference: " + item["url"],
+            ])
+        lines.extend(["", DISCLOSURE])
+        return "\n".join(lines)
+    lines = [
+        "VOIDAI ATLAS UNIVERSE",
+        "- entries: %d" % data.get("total", 0),
+        "- pack entries: %d" % data.get("pack_entries", 0),
+        "- word keys: %d" % data.get("word_keys", 0),
+        "- sources: " + ", ".join("%s=%d" % pair for pair in sorted(data.get("sources", {}).items())),
+        "- categories: " + ", ".join("%s=%d" % pair for pair in sorted(data.get("categories", {}).items())[:24]),
+        "",
+        DISCLOSURE,
+    ]
+    return "\n".join(lines)
+
+
+def universe_text(query: str = "", limit: int = 12, user=None) -> str:
+    return universe_result_text(universe(query, limit=limit, user=user))
+
+
+def read(query: str = "", limit=None, user=None, include_expansion: bool = True) -> dict[str, Any]:
+    """Read the base atlas, custom entries, and the derived expansion."""
+    rows = _all_rows(user, include_expansion=include_expansion)
+    total = len(rows)
+    if query:
+        selected = _rank(rows, query, limit=limit or 25)
+    else:
+        selected = rows[:limit] if limit else rows
     sources = {}
     categories = {}
     claims = {name: 0 for name in CLAIMS}
-    for item in ENTRIES:
+    for item in rows:
         sources[item["source"]] = sources.get(item["source"], 0) + 1
         categories[item["category"]] = categories.get(item["category"], 0) + 1
         claims[item["claim"]] = claims.get(item["claim"], 0) + 1
     return {
         "ok": True,
-        "count": len(ENTRIES),
+        "query": query or "",
+        "count": len(selected),
+        "total": total,
+        "entries": selected,
+        "sources": sources,
+        "categories": categories,
+        "claims": claims,
+        "custom": len(custom_entries(user)),
+        "expansion": total - len(ENTRIES) - len(custom_entries(user)),
+        "disclosure": DISCLOSURE,
+    }
+
+def scan(user=None, include_expansion: bool = False) -> dict[str, Any]:
+    index = word_keys()
+    rows = _all_rows(user, include_expansion=include_expansion)
+    sources = {}
+    categories = {}
+    claims = {name: 0 for name in CLAIMS}
+    for item in rows:
+        sources[item["source"]] = sources.get(item["source"], 0) + 1
+        categories[item["category"]] = categories.get(item["category"], 0) + 1
+        claims[item["claim"]] = claims.get(item["claim"], 0) + 1
+    return {
+        "ok": True,
+        "count": len(rows),
         "sources": sources,
         "categories": categories,
         "claims": claims,
@@ -477,10 +781,11 @@ def scan() -> dict[str, Any]:
     }
 
 
-def audit() -> dict[str, Any]:
-    data = scan()
+def audit(user=None, include_expansion: bool = False) -> dict[str, Any]:
+    data = scan(user, include_expansion=include_expansion)
+    rows = _all_rows(user, include_expansion=include_expansion)
     invalid = []
-    for item in ENTRIES:
+    for item in rows:
         if not item["title"].strip() or not item["summary"].strip():
             invalid.append(item["id"])
             continue
@@ -493,7 +798,7 @@ def audit() -> dict[str, Any]:
         "ok": not invalid and data["word_keys"] > 0
         and not data["secret_claims"] and not data["unlock_claims"] and not data["portal_claims"],
         "count": data["count"],
-        "expected": len(ENTRIES),
+        "expected": len(rows),
         "sources": data["sources"],
         "categories": data["categories"],
         "claims": data["claims"],
@@ -508,16 +813,23 @@ def audit() -> dict[str, Any]:
 
 def context(text: str, limit: int = 3) -> str:
     rows = lookup(text, limit=limit, min_score=8)
-    if not rows:
+    from . import atlas_expand
+    expanded = atlas_expand.search(text, limit=2, min_score=2)
+    if not rows and not expanded:
         return ""
     keys = word_keys_for(text)
     data = scan()
-    lines = ["[ATLAS] bounded local index: %d entries, %d word keys" % (data["count"], data["word_keys"])]
+    lines = ["[ATLAS] bounded local index: %d entries, %d word keys, %d derived entries"
+             % (data["count"], data["word_keys"], atlas_expand.scan()["count"])]
     for item in rows:
         lines.append(
             "- %s [%s/%s] source=%s"
             % (item["title"], item["category"], item["claim"], item["source"])
         )
+    for item in expanded:
+        lines.append("- %s [%s/%s] source=expansion" % (
+            item["title"], item["category"], item["claim"],
+        ))
     if keys:
         lines.append("word keys: " + ", ".join(keys))
     lines.append(
@@ -527,9 +839,9 @@ def context(text: str, limit: int = 3) -> str:
     return "\n".join(lines)
 
 
-def text(query: str = "") -> str:
+def text(query: str = "", user=None) -> str:
     if query:
-        rows = lookup(query, limit=8)
+        rows = lookup(query, limit=8, user=user)
         keys = word_keys_for(query)
         lines = ["VOIDAI ATLAS: %s" % query]
         if not rows:
@@ -546,7 +858,7 @@ def text(query: str = "") -> str:
         lines.append("")
         lines.append(DISCLOSURE)
         return "\n".join(lines)
-    data = scan()
+    data = scan(user)
     lines = [
         "VOIDAI ATLAS",
         "- entries: %d" % data["count"],
@@ -568,12 +880,33 @@ def text(query: str = "") -> str:
     return "\n".join(lines)
 
 
+def read_text(report: dict[str, Any]) -> str:
+    lines = [
+        "VOIDAI ATLAS READ",
+        "- query: %s" % (report.get("query") or "(all)"),
+        "- shown: %d of %d" % (report.get("count", 0), report.get("total", 0)),
+        "- sources: " + ", ".join("%s=%d" % pair for pair in sorted(report.get("sources", {}).items())),
+        "- custom entries: %d" % report.get("custom", 0),
+        "- derived expansion: %d" % report.get("expansion", 0),
+        "",
+    ]
+    for item in report.get("entries", []):
+        lines.append("- %s [%s / %s] source=%s" % (
+            item["title"], item["category"], item["claim"], item["source"],
+        ))
+        lines.append("  " + item["summary"])
+        lines.append("  " + item["url"])
+    lines.append("")
+    lines.append(report.get("disclosure", DISCLOSURE))
+    return "\n".join(lines)
+
+
 def words_text(limit: int = 30) -> str:
     index = word_keys()
     lines = [
         "VOIDAI ATLAS WORD KEYS",
         "- unique keys: %d" % len(index),
-        "- scope: every indexed content word in the atlas catalog",
+        "- scope: every indexed content word in the base and derived atlas catalog",
         "",
     ]
     for key in sorted(index)[:max(1, limit)]:

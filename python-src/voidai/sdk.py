@@ -566,6 +566,46 @@ class ScienceResource(_Resource):
         return science.gc_content(sequence)
 
 
+class AtlasResource(_Resource):
+    """Local atlas reader. It includes custom entries and the derived expansion."""
+
+    def read(self, query="", limit=None, user=None, include_expansion=True):
+        from . import atlas
+        return atlas.read(query, limit=limit, user=user, include_expansion=include_expansion)
+
+    def add(self, item, user=None):
+        from . import atlas
+        return atlas.add_entry(item, user=user)
+
+    def remove(self, entry_id, user=None):
+        from . import atlas
+        return atlas.remove_entry(entry_id, user=user)
+
+    def custom(self, user=None):
+        from . import atlas
+        return atlas.custom_entries(user)
+
+    def universe(self, query="", limit=12, user=None):
+        from . import atlas
+        return atlas.universe(query, limit=limit, user=user)
+
+    def universe_text(self, query="", limit=12, user=None):
+        from . import atlas
+        return atlas.universe_text(query, limit=limit, user=user)
+
+
+class CoherenceResource(_Resource):
+    """Local cross-surface wiring audit. It never calls the network."""
+
+    def report(self, user=None):
+        from . import coherence
+        return coherence.report(user)
+
+    def text(self, user=None):
+        from . import coherence
+        return coherence.text(user)
+
+
 class MagicResource(_Resource):
     """Local Kabbalah and world magic timeline. This resource never uses the network."""
 
@@ -1050,6 +1090,8 @@ class VoidAIClient:
         self.science = ScienceResource(self)
         self.predict = PredictResource(self)
         self.magic = MagicResource(self)
+        self.atlas = AtlasResource(self)
+        self.coherence = CoherenceResource(self)
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
         self.packs = KnowledgePacksResource(self)

@@ -46,3 +46,16 @@ appear in this file, so add a row when you add a route.
   LoRA preview, not the production 8B model.
 - Symbolic routes (`/brain`, `/state`, `/vortex`, `/physics`) return descriptors
   of a symbolic state, not measurements.
+
+## Local Python server
+
+These routes are served by `python -m voidai.server` and are local-only unless
+an operator exposes the server. They are not Worker routes.
+
+- `GET /coherence` — cross-surface wiring audit for the engine, continuity,
+  workspace, chronovisor, Vitruvian, atlas, geometry, modes, Nora, and Alice.
+- `GET /atlas/universe?q=<text>&limit=<n>` — universal local index over the
+  atlas, derived expansion, and knowledge packs. This is local catalog search,
+  not live search or omniscience.
+
+Both routes return JSON and follow the server's optional bearer-token setting.

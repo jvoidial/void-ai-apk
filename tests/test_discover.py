@@ -261,7 +261,7 @@ class DiscoverTests(unittest.TestCase):
             "kpi", "geometry", "metrics", "chronovisor", "temples",
             "keys", "atoms", "medical", "biology", "chemistry", "genome",
             "proteins", "clinical", "states_of_matter", "isotopes",
-            "curevax", "quantum", "consciousness", "atlas",
+            "curevax", "quantum", "consciousness", "atlas", "universe",
         }
         self.assertEqual(required - names, set())
         by_name = {item["name"]: item for item in data["indexes"]}
@@ -297,6 +297,9 @@ class DiscoverTests(unittest.TestCase):
             ["curiosity", "focus", "openness", "rigor", "creativity"],
         )
         self.assertEqual(by_name["atlas"]["entries"], 443)
+        self.assertEqual(by_name["universe"]["entries"], 1917)
+        self.assertEqual(by_name["universe"]["pack_entries"], 1347)
+        self.assertGreater(by_name["universe"]["word_keys"], 7000)
 
     def test_state_reports_requested_state_quantities(self):
         data = discover.state()
@@ -359,6 +362,8 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(data["keys"]["unlock_claims"], [])
         self.assertEqual(data["atlas"]["entries"], 443)
         self.assertIn("geometry", data["atlas"]["categories"])
+        self.assertEqual(data["universe"]["entries"], 1917)
+        self.assertEqual(data["universe"]["pack_entries"], 1347)
 
     def test_cli_index_and_state(self):
         env = os.environ.copy()

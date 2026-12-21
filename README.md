@@ -72,7 +72,7 @@ weights follow Hugging Face's terms and regional availability; see
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
 | Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, an optional HTTPS runner, and a paper Trading Desk for simulated crypto markets and bot strategy desks. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
-| Knowledge scan | One bounded scan across 443 atlas entries, 2,871 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
+| Knowledge scan | One bounded scan across 443 atlas entries, 3,300 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 127 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,917 searchable entries and 7,782 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
 
 The PHB layers are a symbolic style guide for pacing and focus. They are not
@@ -289,6 +289,8 @@ GET  /health
 GET  /api/agents
 GET  /api/memory?user=ID
 GET  /api/history?user=ID
+GET  /atlas?q=TEXT&limit=N&full=1  full atlas, custom entries, and derived expansion
+GET  /scan?topic=TEXT  aggregate bounded knowledge scan
 POST /api/chat {"message": "...", "user_id": "alice", "history": [...]}
 ```
 
@@ -329,6 +331,7 @@ App commands include `/physics force mass=5 acceleration=2` and
 | Chronovisor | A symbolic timeline of stored forecasts and outcomes. It is not past-viewing or precognition | `voidai chronovisor timeline` |
 | Scenario geometry | A probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread. It is not physical geometry | `voidai chronovisor geometry "Will ...?"` |
 | Continuity engine 0.1 | Composed symbolic state across PHB, workspace, thresholds, and Nora. It is not consciousness or superintelligence | `voidai continuity` |
+| Cross-surface coherence | Engine, continuity, voxels, chronovisor, Vitruvian, atlas, geometry, modes, and Alice wiring audit. It is not a measurement | `voidai coherence` |
 | Symbolic resonance 0.1 | Bounded coherence diagnostic over PHB, attention, thresholds, and continuity. It is not consciousness | `voidai resonance` |
 | Verifier 0.1 | Deterministic reply checks and an optional one-shot retry. It is not a truth oracle | `voidai verify "reply"` |
 | Calibration | Sweeps veil, energy, decay, and narrative bound against retention and freshness | `voidai calibrate` |

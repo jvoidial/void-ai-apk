@@ -94,7 +94,7 @@ The shared mobile/iOS UI exposes both helpers:
 ```
 
 The commands call the Worker routes and render the result in chat. They do not
-change the 11 modes, the PHB persona, or the existing UI.
+change the 12 modes, the PHB persona, or the existing UI.
 
 ## RF and UV
 
@@ -146,7 +146,7 @@ diagnosis, treatment, or safety-critical microbiology, use a qualified lab.
 chemistry, and biology plus beyond-syllabus topics such as RF, UV, and
 microbiology. `voidai boundary` classifies alchemy, magic, astrology,
 perpetual motion, and similar claims as non-science. Neither command changes
-the 11 modes or the PHB persona.
+the 12 modes or the PHB persona.
 
 ## Boundaries
 

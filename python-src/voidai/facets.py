@@ -44,7 +44,7 @@ REQUIRED_MESSAGE_ROLES = frozenset({"system", "user", "assistant"})
 FACETS = (
     {
         "id": "core_chat",
-        "name": "Core chat and eleven modes",
+        "name": "Core chat and twelve modes",
         "surfaces": ("web", "android", "ios", "cli", "desktop", "bot"),
         "description": "Direct answers, mode routing, Alice voice, and the PHB boundary.",
         "data": ("owned conversations", "reviewed human examples", "open-weight synthetic self-talk"),

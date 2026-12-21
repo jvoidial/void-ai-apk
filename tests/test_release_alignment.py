@@ -209,6 +209,27 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertNotIn("production-gpt.yml", index)
         self.assertIn("build-astra.yml", index)
 
+    def test_hf_history_index_covers_every_published_release(self):
+        index = json.loads(read("hf-spaces/voidasi-bot/releases.json"))
+        history = json.loads(read("hf-spaces/voidasi-bot/releases-history.json"))
+        self.assertEqual(history["latest"], index["latest"])
+        self.assertGreaterEqual(history["count"], 80)
+        self.assertEqual(history["count"], len(history["releases"]))
+        tags = {item["tag"] for item in history["releases"]}
+        self.assertIn(index["latest"], tags)
+        self.assertIn("v1.8.56", tags)
+        self.assertTrue(all(item["url"].startswith("https://github.com/") for item in history["releases"]))
+
+    def test_hf_space_assets_referenced_by_the_page_exist(self):
+        html = read("hf-spaces/voidasi-bot/index.html")
+        for name in ("style.css", "app.js"):
+            self.assertIn(name, html)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "hf-spaces", "voidasi-bot", name)))
+        script = read("hf-spaces/voidasi-bot/app.js")
+        self.assertIn("releases.json", script)
+        self.assertIn("releases-history.json", script)
+        self.assertNotIn("hf_", script)
+
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")
         self.assertIn("schedule:", workflow)

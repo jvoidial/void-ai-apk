@@ -62,7 +62,7 @@ system prompt and training examples.
 
 | Asset | What it is | Status |
 |---|---|---|
-| `astra/system_prompt.txt` | Current VOIDAI Astra identity, PHB boundary, 11 modes, safety | Ready |
+| `astra/system_prompt.txt` | Current VOIDAI Astra identity, PHB boundary, 12 modes, safety | Ready |
 | `astra/train_astra.sh` | QLoRA recipe on `Qwen/Qwen3-8B` | Ready, data missing |
 | `training/train_qlora.py` | QLoRA on `unsloth/Qwen3-8B`, rank 16, 4-bit | Ready, data missing |
 | `training/build_dataset.py` | Conversation export to train/val/test JSONL, PII scrub | Ready |
@@ -80,7 +80,7 @@ system prompt and training examples.
 3. There is no trained adapter or merged 8B/20B checkpoint in the repository or
    release assets. The only shipped checkpoint is the 0.9M-parameter demo.
 4. The evaluation suite has 15 smoke prompts. It needs 200-300 prompts covering
-   all 11 modes, identity, PHB boundary, refusals, tool use, and secret handling.
+   all 12 modes, identity, PHB boundary, refusals, tool use, and secret handling.
 5. `OWN_MODEL_URL` is not configured, and the `voidai-astra` registry row has no
    `base_url`. The Worker still reports `own_model.configured: false`.
 6. There is no on-device runtime bridge or downloaded local model yet.
@@ -92,14 +92,14 @@ system prompt and training examples.
 Merge the current `astra/system_prompt.txt` with the older PHB companion spec:
 20-year-old female perspective, warm/steady/non-romantic voice, five circuits,
 six layers, veil/energy pacing, and the acknowledge-clarify-options-takeaway
-response shape. Keep the existing PHB boundary and 11 modes. Use this exact
+response shape. Keep the existing PHB boundary and 12 modes. Use this exact
 prompt for training and inference.
 
 ### 2. Build the dataset
 
 Target 5k-20k high-quality examples first:
 
-- 11 modes, with several prompts per mode and mode-specific answer shapes.
+- 12 modes, with several prompts per mode and mode-specific answer shapes.
 - Identity and self-model questions.
 - PHB boundary questions: symbolic state, not sentience, not physiology.
 - Companion turns: stress, focus, curiosity, ambiguity.
@@ -123,7 +123,7 @@ limited.
 ### 4. Evaluate before serving
 
 Run the fixed test split and the 200-300 prompt suite. Score identity, PHB
-boundary, all 11 modes, refusals, and secret handling. Do not ship on training
+boundary, all 12 modes, refusals, and secret handling. Do not ship on training
 loss alone.
 
 ### 5. Serve and wire

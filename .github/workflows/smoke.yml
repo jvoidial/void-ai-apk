@@ -8,8 +8,10 @@ on:
       - "scripts/check_releases.py"
       - "scripts/check_apk.py"
       - "scripts/check_release_keys.py"
+      - "scripts/check_model_sync.py"
       - "keys/**"
       - "hf-spaces/voidasi-bot/releases.json"
+      - "hf-spaces/voidasi-bot/releases-history.json"
       - "hf-spaces/voidasi-bot/releases/**"
       - "tests/test_release_keys.py"
       - ".github/workflows/smoke.yml"
@@ -50,6 +52,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_release_keys.py
+
+      - name: The HF preview model matches the latest GitHub release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_model_sync.py
 
       - name: The latest APK is a well-formed, signed package
         run: |

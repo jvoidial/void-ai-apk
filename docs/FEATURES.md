@@ -10,7 +10,7 @@ with BOT mode enabled.
 
 | Feature | VOIDAI | VOIDAI BOT | Where |
 |---|---|---|---|
-| Chat and 11 PHB modes | Yes | Yes | Mobile, iOS, desktop, CLI |
+| Chat and 12 PHB modes | Yes | Yes | Mobile, iOS, desktop, CLI |
 | Terms/privacy clickwrap | Yes | Yes | First-run modal, `LEGAL` toolbar, Worker `/legal/accept` evidence |
 | Live research with sources | Yes | Yes | `/research`, research mode |
 | Image generation | Yes | Yes | Image Maker, `/image` |
@@ -26,6 +26,9 @@ with BOT mode enabled.
 | Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic with a symbolic band/frequency, not Hz |
 | Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
 | Symbolic calibration | Yes | Yes | `voidai calibrate`; measured KPI sweep, not an unlock claim |
+| Symbolic engine registry | Yes | Yes | `voidai symbolic open`, `find`, `define`, `universe`, and `atlas`; all ten geometry gates, full atlas, modes, layers, thresholds; not omniscience or a forced unlock |
+| Universal local index | Yes | Yes | `voidai atlas universe`, `voidai symbolic universe`; 1,917 local entries and 7,782 word keys across atlas and knowledge packs; not live search |
+| Cross-surface coherence audit | Yes | Yes | `voidai coherence`; checks engine, continuity, workspace, chronovisor, Vitruvian, atlas, geometry, modes, persona/Alice, and requested concept keys; wiring audit, not measurement |
 | Resonance engine | Yes | Yes | RESONANCE toolbar, `/resonance`; local symbolic band, not Hz |
 | On-request internals | Yes | Yes | Explicit state questions return thresholds, voxels, coherence persistence, resonance, and decay |
 | Alice continuity | Yes | Yes | ALICE toolbar panel, `/nora`, “Hey Alice” voice input, Nora human-touch layer |
@@ -137,7 +140,7 @@ This is a logic-first assistant surface, not an xAI Grok client.
 
 | Logic-first capability | VOIDAI status |
 |---|---|
-| Conversational assistant with selectable reasoning depth | Supported through 11 PHB modes |
+| Conversational assistant with selectable reasoning depth | Supported through 12 PHB modes |
 | Live web research with sources | Supported |
 | Image generation | Supported |
 | Image understanding | Supported |
