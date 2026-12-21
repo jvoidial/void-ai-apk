@@ -23,6 +23,20 @@ class TerminalUiTests(unittest.TestCase):
         self.assertIn("window.voidaiCloseTerminal", self.html)
         self.assertIn("voidai-terminal-modal", self.html)
 
+    def test_terminal_uses_the_omp_cloud_console_layout(self):
+        self.assertIn("vt-brand", self.html)
+        self.assertIn("CLOUD GITHUB ACTIONS", self.html)
+        self.assertIn("LOCAL 0 CPU", self.html)
+        self.assertIn("GPU 0", self.html)
+
+    def test_terminal_exposes_cloud_build_commands(self):
+        block = self._terminal_block()
+        for command in ("cloud", "build", "doctor", "model", "ship", "agent"):
+            with self.subTest(command=command):
+                self.assertRegex(block, r"cmd === '" + re.escape(command) + r"'")
+        self.assertIn("window.voidaiWorkerFetch", block)
+        self.assertNotIn("fetch(", block)
+
     def test_terminal_editions_launch_from_a_flag(self):
         self.assertIn("window.voidaiLaunchTerminal", self.html)
         self.assertIn("query.get('terminal') === '1'", self.html)

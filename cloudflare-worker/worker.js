@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.43';
+const WORKER_VERSION = '3.8.44';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -364,6 +364,88 @@ async function buildSelfModel(env, ctx) {
   } finally {
     _buildingSelfModel = false;
   }
+}
+
+const CLOUD_WORKFLOWS = {
+  android: 'build.yml',
+  ios: 'ios-unsigned.yml',
+  space: 'deploy-hf-space.yml'
+};
+
+function cloudRepo(env) {
+  return env.GITHUB_DISPATCH_REPO || 'jvoidial/void-ai-apk';
+}
+
+function cloudConfigured(env) {
+  return !!(env.GITHUB_DISPATCH_TOKEN && env.GITHUB_DISPATCH_REPO !== 'disabled');
+}
+
+async function githubApi(env, path, opts) {
+  opts = opts || {};
+  var headers = {
+    'Accept': 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + env.GITHUB_DISPATCH_TOKEN,
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'voidai-cloud-builder'
+  };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  var res = await fetchWithTimeout('https://api.github.com' + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body
+  }, 12000);
+  var raw = await res.text();
+  var data = null;
+  try { data = JSON.parse(raw); } catch (e) {}
+  return { ok: res.ok, status: res.status, data: data, text: raw };
+}
+
+async function dispatchCloudWorkflow(env, target) {
+  var workflow = CLOUD_WORKFLOWS[target];
+  if (!workflow) return { ok: false, status: 400, error: 'unknown build target' };
+  if (!cloudConfigured(env)) {
+    return { ok: false, status: 503, error: 'cloud build is not configured',
+      hint: 'Set GITHUB_DISPATCH_TOKEN with Actions:write and GITHUB_DISPATCH_REPO.' };
+  }
+  var repo = cloudRepo(env);
+  var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/dispatches', {
+    method: 'POST',
+    body: JSON.stringify({ ref: 'main' })
+  });
+  if (!result.ok) {
+    return { ok: false, status: result.status || 502, error: briefProviderError(result.text, result.status) };
+  }
+  return {
+    ok: true,
+    target: target,
+    workflow: workflow,
+    repo: repo,
+    ref: 'main',
+    actions_url: 'https://github.com/' + repo + '/actions/workflows/' + workflow,
+    note: 'The build runs on a GitHub-hosted runner, not on this phone.'
+  };
+}
+
+async function cloudWorkflowStatus(env, target) {
+  var workflow = CLOUD_WORKFLOWS[target];
+  if (!workflow) return { target: target, error: 'unknown target' };
+  if (!cloudConfigured(env)) return { target: target, workflow: workflow, enabled: false };
+  var repo = cloudRepo(env);
+  var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/runs?per_page=1');
+  if (!result.ok || !result.data || !Array.isArray(result.data.workflow_runs) || !result.data.workflow_runs.length) {
+    return { target: target, workflow: workflow, enabled: true, error: 'no run found' };
+  }
+  var run = result.data.workflow_runs[0];
+  return {
+    target: target,
+    workflow: workflow,
+    enabled: true,
+    status: run.status,
+    conclusion: run.conclusion,
+    created_at: run.created_at,
+    updated_at: run.updated_at,
+    html_url: run.html_url
+  };
 }
 
 async function authenticateUser(request, env) {
@@ -5055,6 +5137,39 @@ export default {
           source: env.OWN_MODEL_URL ? 'worker_secret' : (astra ? 'supabase_registry' : 'none')
         }
       });
+    }
+
+    if (new URL(request.url).pathname === '/cloud/status' && request.method === 'GET') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      var cloudTargets = Object.keys(CLOUD_WORKFLOWS);
+      var cloudRuns = [];
+      for (var ci = 0; ci < cloudTargets.length; ci++) {
+        cloudRuns.push(await cloudWorkflowStatus(env, cloudTargets[ci]));
+      }
+      return json({
+        ok: true,
+        architecture: 'github-actions-runner + cloudflare-worker + supabase + huggingface',
+        local_compute: { cpu: 0, gpu: 0 },
+        enabled: cloudConfigured(env),
+        repo: cloudRepo(env),
+        targets: CLOUD_WORKFLOWS,
+        runs: cloudRuns,
+        own_model: {
+          configured: !!(env.OWN_MODEL_URL),
+          name: env.OWN_MODEL_NAME || null,
+          primary: env.OWN_MODEL_PRIMARY === '1'
+        },
+        note: 'Cloud builds run on GitHub Actions. The client requests them; it does not run them locally.'
+      });
+    }
+
+    if (new URL(request.url).pathname === '/cloud/build' && request.method === 'POST') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      var cloudBody;
+      try { cloudBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      var buildResult = await dispatchCloudWorkflow(env, String((cloudBody && cloudBody.target) || '').toLowerCase());
+      return json(buildResult, buildResult.ok ? 202 : (buildResult.status || 502));
     }
 
     if (new URL(request.url).pathname === '/protein/status' && request.method === 'GET') {

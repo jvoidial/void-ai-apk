@@ -19,6 +19,8 @@ appear in this file, so add a row when you add a route.
 | GET | `/voidai-gpt` | own-model status and card |
 | POST | `/voidai-gpt` | own-model turn |
 | GET | `/sync/status` | sync and clock status |
+| GET | `/cloud/status` | GitHub Actions build targets and latest runs |
+| POST | `/cloud/build` | dispatch a bounded GitHub Actions client build |
 | GET | `/diagnose` | provider diagnostics |
 | GET | `/diagnose/providers` | per-provider health |
 | GET | `/legal/version` | current legal terms and privacy version |

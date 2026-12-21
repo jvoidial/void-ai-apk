@@ -59,6 +59,8 @@ them the same way.
 The terminal console is still an app console, not an OS shell. It has no root,
 no device filesystem, and no shell process.
 
+See [CLOUD_BUILD.md](CLOUD_BUILD.md) for the terminal cloud build console and the GitHub Actions dispatch path.
+
 ## Terminal on Android
 
 The release terminal archives are desktop x86_64 builds
