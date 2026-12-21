@@ -60,7 +60,8 @@ The client adapter contract is in
 - It does not train an 8B adapter.
 - It does not make the 0.6B preview equal to the 8B production model.
 - It does not remove the need for one GPU training run if you want 8B.
-- Free CPU Spaces sleep when idle, so the first request after sleep is slow.
+- Docker and Gradio Spaces on `cpu-basic` require a Hugging Face PRO subscription. Static Spaces are free. Do not describe the Docker Space as free-hosted unless the account has PRO or a self-hosted endpoint.
+- A CPU Space sleeps when idle, so the first request after sleep is slow.
 
 For 8B, train the adapter on a free Kaggle T4 with
 [COMPUTE_NODE.md](COMPUTE_NODE.md), publish it with `scripts/hf_publish.py`, then
