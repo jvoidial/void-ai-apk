@@ -30,6 +30,7 @@ from . import (
     engine,
     geometry,
     godcode_vortex,
+    isotopes,
     knowledge,
     knowledge_packs,
     longevity,
@@ -41,6 +42,7 @@ from . import (
     quantum,
     sacred,
     scholarship,
+    states_of_matter,
     substrate,
 )
 
@@ -62,6 +64,10 @@ ALLOWED_HOSTS = (
     "api.crossref.org",
     "wsearch.nlm.nih.gov",
     "pubchem.ncbi.nlm.nih.gov",
+    "rest.uniprot.org",
+    "eutils.ncbi.nlm.nih.gov",
+    "clinicaltrials.gov",
+    "rest.ensembl.org",
 )
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 
@@ -451,6 +457,111 @@ def medlineplus(query: str, limit: int, endpoints: dict) -> list[dict]:
     return rows[:limit]
 
 
+def uniprot(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get("uniprot", "https://rest.uniprot.org/uniprotkb/search")
+    data = _fetch_json(_url(base, {"query": query, "format": "json", "size": limit}))
+    rows = []
+    for item in (data.get("results") or [])[:limit]:
+        accession = item.get("primaryAccession") or ""
+        protein = item.get("proteinDescription") or {}
+        recommended = protein.get("recommendedName") or {}
+        full = recommended.get("fullName") or {}
+        description = full.get("value") or ""
+        organism = (item.get("organism") or {}).get("scientificName") or ""
+        rows.append({
+            "source": "uniprot",
+            "title": "%s %s" % (accession, description),
+            "summary": organism,
+            "url": "https://www.uniprot.org/uniprotkb/%s/entry" % accession,
+        })
+    return rows
+
+
+def ncbi(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get("ncbi", "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi")
+    data = _fetch_json(_url(base, {
+        "db": "nuccore",
+        "term": query,
+        "retmode": "json",
+        "retmax": limit,
+    }))
+    ids = (data.get("esearchresult") or {}).get("idlist") or []
+    return [
+        {
+            "source": "ncbi",
+            "title": "NCBI nuccore %s" % uid,
+            "summary": "nucleotide record (DNA/RNA)",
+            "url": "https://www.ncbi.nlm.nih.gov/nuccore/%s" % uid,
+        }
+        for uid in ids[:limit]
+    ]
+
+
+def clinicaltrials(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get("clinicaltrials", "https://clinicaltrials.gov/api/v2/studies")
+    data = _fetch_json(_url(base, {"query.term": query, "pageSize": limit}))
+    rows = []
+    for study in (data.get("studies") or [])[:limit]:
+        protocol = study.get("protocolSection") or {}
+        identification = protocol.get("identificationModule") or {}
+        status = protocol.get("statusModule") or {}
+        nct = identification.get("nctId") or ""
+        title = identification.get("briefTitle") or ""
+        rows.append({
+            "source": "clinicaltrials",
+            "title": "%s %s" % (nct, title),
+            "summary": status.get("overallStatus") or "",
+            "url": "https://clinicaltrials.gov/study/%s" % nct,
+        })
+    return rows
+
+
+def pubchem_compound(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get(
+        "pubchem_compound",
+        "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name",
+    )
+    url = "%s/%s/property/MolecularFormula,MolecularWeight,IUPACName/JSON" % (
+        base.rstrip("/"),
+        urllib.parse.quote(query, safe=""),
+    )
+    data = _fetch_json(url)
+    rows = []
+    for item in ((data.get("PropertyTable") or {}).get("Properties") or [])[:limit]:
+        cid = item.get("CID")
+        name = item.get("IUPACName") or item.get("MolecularFormula") or ""
+        rows.append({
+            "source": "pubchem_compound",
+            "title": "CID %s %s" % (cid, name),
+            "summary": "formula %s; weight %s" % (
+                item.get("MolecularFormula", "?"),
+                item.get("MolecularWeight", "?"),
+            ),
+            "url": "https://pubchem.ncbi.nlm.nih.gov/compound/%s" % cid,
+        })
+    return rows
+
+
+def ensembl(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get(
+        "ensembl",
+        "https://rest.ensembl.org/lookup/symbol/homo_sapiens",
+    )
+    url = "%s/%s?content-type=application/json" % (
+        base.rstrip("/"),
+        urllib.parse.quote(query, safe=""),
+    )
+    data = _fetch_json(url)
+    if not data.get("id"):
+        return []
+    return [{
+        "source": "ensembl",
+        "title": "%s %s" % (data.get("id"), data.get("display_name") or query),
+        "summary": data.get("description") or data.get("biotype") or "",
+        "url": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=%s" % data.get("id"),
+    }]
+
+
 LIVE_CONNECTORS = {
     "wikipedia": wikipedia,
     "wikidata": wikidata,
@@ -461,6 +572,11 @@ LIVE_CONNECTORS = {
     "crossref": crossref,
     "medlineplus": medlineplus,
     "pubchem": pubchem,
+    "pubchem_compound": pubchem_compound,
+    "uniprot": uniprot,
+    "ncbi": ncbi,
+    "clinicaltrials": clinicaltrials,
+    "ensembl": ensembl,
 }
 LIVE_SOURCES = tuple(LIVE_CONNECTORS)
 
@@ -632,6 +748,60 @@ def indexes(user=None) -> dict:
             "summary": "medical encyclopedia metadata",
             "source": "MedlinePlus health topics (live)",
             "boundary": "Reference metadata only; not diagnosis, treatment, dosing, or medical advice.",
+        },
+        {
+            "name": "biology",
+            "summary": "public biology records",
+            "sources": ["ncbi", "uniprot", "ensembl"],
+            "boundary": "Metadata discovery only; not a lab result or clinical interpretation.",
+        },
+        {
+            "name": "chemistry",
+            "summary": "PubChem compound metadata",
+            "source": "pubchem_compound (live)",
+            "boundary": "Chemical metadata only; not synthesis instructions or safety advice.",
+        },
+        {
+            "name": "genome",
+            "summary": "DNA, RNA, and mtDNA records",
+            "sources": ["ncbi", "ensembl"],
+            "boundary": "Public records only; not a genome browser or clinical interpretation.",
+        },
+        {
+            "name": "proteins",
+            "summary": "protein records via UniProt",
+            "source": "uniprot (live)",
+            "boundary": "Metadata only; no folding, binding, or wet-lab validation.",
+        },
+        {
+            "name": "clinical",
+            "summary": "ClinicalTrials.gov study metadata",
+            "source": "clinicaltrials (live)",
+            "boundary": "Trial metadata only; not eligibility, diagnosis, or treatment advice.",
+        },
+        {
+            "name": "states_of_matter",
+            "summary": "physical states of matter index",
+            "count": states_of_matter.scan()["count"],
+            "source": states_of_matter.SOURCE,
+            "boundary": states_of_matter.DISCLOSURE,
+        },
+        {
+            "name": "isotopes",
+            "summary": "bounded isotope index",
+            "count": isotopes.scan()["count"],
+            "tritium": "3H",
+            "trithuim_note": "not a standard isotope name; resolved to tritium (3H)",
+            "source": isotopes.SOURCE,
+            "boundary": isotopes.DISCLOSURE,
+        },
+        {
+            "name": "curevax",
+            "summary": "public CureVAX search status",
+            "public_matches": 0,
+            "hashes": [],
+            "status": "not-found",
+            "boundary": "No public CureVAX repository, model, dataset, or binary hash was found. This is not an unlock and does not provide hashes for unverified binaries.",
         },
         {
             "name": "quantum",
@@ -848,6 +1018,15 @@ def full() -> dict:
         "metrics": metrics_state,
         "atoms": by_name.get("atoms", {}),
         "medical": by_name.get("medical", {}),
+        "states_of_matter": states_of_matter.scan(),
+        "isotopes": isotopes.scan(),
+        "science_indexes": {
+            name: by_name.get(name, {})
+            for name in (
+                "biology", "chemistry", "genome", "proteins", "clinical",
+                "curevax",
+            )
+        },
         "keys": sacred.key_audit(),
         "atlas": {
             "entries": atlas_scan["count"],
@@ -986,6 +1165,30 @@ def full_text(data=None) -> str:
     lines.append("- medical: %s; %s" % (
         medical.get("source", ""),
         medical.get("boundary", ""),
+    ))
+    matter = data["states_of_matter"]
+    lines.append("- states of matter: %d; source %s" % (
+        matter.get("count", 0),
+        matter.get("source", ""),
+    ))
+    isotope_data = data["isotopes"]
+    lines.append("- isotopes: %d; tritium 3H; %s" % (
+        isotope_data.get("count", 0),
+        isotope_data.get("note", ""),
+    ))
+    science = data["science_indexes"]
+    lines.append("- science indexes: " + "; ".join(
+        "%s=%s" % (
+            name,
+            item.get("source") or ",".join(item.get("sources", [])),
+        )
+        for name, item in sorted(science.items())
+    ))
+    curevax = science.get("curevax", {})
+    lines.append("- CureVAX: status %s; public matches %d; hashes %d" % (
+        curevax.get("status", "?"),
+        curevax.get("public_matches", 0),
+        len(curevax.get("hashes", [])),
     ))
     keys_data = data["keys"]
     lines.append("- keys: %d checked; %d mentions; %d unlock claims" % (

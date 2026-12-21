@@ -18,6 +18,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -78,6 +79,8 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
+  states [QUERY]                    states-of-matter index (bounded; not a complete list)
+  isotopes [QUERY]                  isotope index; tritium is 3H, "trithuim" is not standard
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -4196,6 +4199,30 @@ def cmd_release(argv):
     return 0 if result.get("ok") else 1
 
 
+def cmd_states(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai states",
+        description="Bounded states-of-matter index.",
+    )
+    parser.add_argument("query", nargs="*", help="optional search text")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    print(states_of_matter.text(query))
+    return 0
+
+
+def cmd_isotopes(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai isotopes",
+        description="Bounded isotope index; tritium is 3H.",
+    )
+    parser.add_argument("query", nargs="*", help="optional isotope search text")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    print(isotopes.text(query))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -4261,6 +4288,8 @@ COMMANDS = {
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
+    "states": cmd_states,
+    "isotopes": cmd_isotopes,
     "math": cmd_math,
     "science": cmd_science,
     "understand": cmd_understand,

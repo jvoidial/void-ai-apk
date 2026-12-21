@@ -422,6 +422,38 @@ class MedicalResource(_Resource):
         return medical.bsa(weight_kg, height_cm)
 
 
+class StatesResource(_Resource):
+    """Local states-of-matter index. This resource never uses the network."""
+
+    def scan(self):
+        from . import states_of_matter
+        return states_of_matter.scan()
+
+    def lookup(self, query, limit=20):
+        from . import states_of_matter
+        return states_of_matter.lookup(query, limit=limit)
+
+    def text(self, query=""):
+        from . import states_of_matter
+        return states_of_matter.text(query)
+
+
+class IsotopesResource(_Resource):
+    """Local isotope index. This resource never uses the network."""
+
+    def scan(self):
+        from . import isotopes
+        return isotopes.scan()
+
+    def lookup(self, query, limit=20):
+        from . import isotopes
+        return isotopes.lookup(query, limit=limit)
+
+    def text(self, query=""):
+        from . import isotopes
+        return isotopes.text(query)
+
+
 class MathResource(_Resource):
     """Local safe deterministic math engine. This resource never uses the network."""
 
@@ -988,6 +1020,8 @@ class VoidAIClient:
         self.verify = VerifyResource(self)
         self.physics = PhysicsResource(self)
         self.medical = MedicalResource(self)
+        self.states = StatesResource(self)
+        self.isotopes = IsotopesResource(self)
         self.math = MathResource(self)
         self.science = ScienceResource(self)
         self.predict = PredictResource(self)

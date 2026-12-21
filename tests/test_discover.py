@@ -62,6 +62,54 @@ class _Handler(BaseHTTPRequestHandler):
                 b'<content name="organizationName">National Library of Medicine</content>'
                 b"</document></list></nlmSearchResult>"
             )
+        elif self.path.startswith("/uniprotkb/search"):
+            payload = json.dumps({
+                "results": [{
+                    "primaryAccession": "P38398",
+                    "proteinDescription": {
+                        "recommendedName": {
+                            "fullName": {
+                                "value": "Breast cancer type 1 susceptibility protein"
+                            }
+                        }
+                    },
+                    "organism": {"scientificName": "Homo sapiens"},
+                }]
+            }).encode("utf-8")
+        elif self.path.startswith("/entrez/eutils/esearch.fcgi"):
+            payload = json.dumps({
+                "esearchresult": {"idlist": ["12345"]}
+            }).encode("utf-8")
+        elif self.path.startswith("/api/v2/studies"):
+            payload = json.dumps({
+                "studies": [{
+                    "protocolSection": {
+                        "identificationModule": {
+                            "nctId": "NCT00000001",
+                            "briefTitle": "A Study of Diabetes",
+                        },
+                        "statusModule": {"overallStatus": "Recruiting"},
+                    }
+                }]
+            }).encode("utf-8")
+        elif self.path.startswith("/rest/pug/compound/name/"):
+            payload = json.dumps({
+                "PropertyTable": {
+                    "Properties": [{
+                        "CID": 2244,
+                        "MolecularFormula": "C9H8O4",
+                        "MolecularWeight": "180.16",
+                        "IUPACName": "2-acetoxybenzoic acid",
+                    }]
+                }
+            }).encode("utf-8")
+        elif self.path.startswith("/lookup/symbol/homo_sapiens/"):
+            payload = json.dumps({
+                "id": "ENSG00000012048",
+                "display_name": "BRCA1",
+                "description": "BRCA1 DNA repair associated",
+                "biotype": "protein_coding",
+            }).encode("utf-8")
         else:
             self.send_response(404)
             self.end_headers()
@@ -170,12 +218,50 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("Diabetes", row["title"])
         self.assertIn("medlineplus.gov", row["url"])
 
+    def test_science_connectors_use_real_http(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            base = "http://127.0.0.1:%d" % port
+            endpoints = {
+                "uniprot": base + "/uniprotkb/search",
+                "ncbi": base + "/entrez/eutils/esearch.fcgi",
+                "clinicaltrials": base + "/api/v2/studies",
+                "pubchem_compound": base + "/rest/pug/compound/name",
+                "ensembl": base + "/lookup/symbol/homo_sapiens",
+            }
+            cases = (
+                ("uniprot", "BRCA1", "P38398"),
+                ("ncbi", "BRCA1", "NCBI nuccore 12345"),
+                ("clinicaltrials", "diabetes", "NCT00000001"),
+                ("pubchem_compound", "aspirin", "CID 2244"),
+                ("ensembl", "BRCA2", "ENSG00000012048"),
+            )
+            results = {
+                source: discover.search(
+                    query, limit=3, live=True, sources=[source], endpoints=endpoints,
+                )
+                for source, query, _ in cases
+            }
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        for source, _, marker in cases:
+            rows = [item for item in results[source]["results"] if item["source"] == source]
+            self.assertTrue(rows, (source, results[source]))
+            self.assertIn(marker, rows[0]["title"])
+
     def test_indexes_cover_kpi_geometry_temples_keys_atoms_and_quantum(self):
         data = discover.indexes()
         names = {item["name"] for item in data["indexes"]}
         required = {
             "kpi", "geometry", "metrics", "chronovisor", "temples",
-            "keys", "atoms", "medical", "quantum", "consciousness", "atlas",
+            "keys", "atoms", "medical", "biology", "chemistry", "genome",
+            "proteins", "clinical", "states_of_matter", "isotopes",
+            "curevax", "quantum", "consciousness", "atlas",
         }
         self.assertEqual(required - names, set())
         by_name = {item["name"]: item for item in data["indexes"]}
@@ -197,6 +283,14 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("rings", by_name["atoms"])
         self.assertIn("not every atom in existence", by_name["atoms"]["boundary"])
         self.assertIn("MedlinePlus", by_name["medical"]["source"])
+        self.assertIn("uniprot", by_name["biology"]["sources"])
+        self.assertIn("pubchem_compound", by_name["chemistry"]["source"])
+        self.assertIn("ncbi", by_name["genome"]["sources"])
+        self.assertGreaterEqual(by_name["states_of_matter"]["count"], 20)
+        self.assertGreaterEqual(by_name["isotopes"]["count"], 10)
+        self.assertEqual(by_name["isotopes"]["tritium"], "3H")
+        self.assertEqual(by_name["curevax"]["status"], "not-found")
+        self.assertEqual(by_name["curevax"]["hashes"], [])
         self.assertGreaterEqual(by_name["quantum"]["max_qubits"], 1)
         self.assertEqual(
             by_name["quantum"]["symbolic_axes"],
@@ -259,6 +353,9 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(data["metrics"]["keys"], 34)
         self.assertEqual(data["atoms"]["elements"], 118)
         self.assertIn("MedlinePlus", data["medical"]["source"])
+        self.assertGreaterEqual(data["states_of_matter"]["count"], 20)
+        self.assertGreaterEqual(data["isotopes"]["count"], 10)
+        self.assertEqual(data["science_indexes"]["curevax"]["hashes"], [])
         self.assertEqual(data["keys"]["unlock_claims"], [])
         self.assertEqual(data["atlas"]["entries"], 426)
         self.assertIn("geometry", data["atlas"]["categories"])
