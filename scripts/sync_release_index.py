@@ -82,7 +82,13 @@ def write_sidecar(index_path, entry):
 
 
 def rename(name, old_version, new_version, old_sdk, new_sdk):
-    return name.replace(old_version, new_version).replace(old_sdk, new_sdk)
+    out = name.replace(old_version, new_version).replace(old_sdk, new_sdk)
+    if new_version >= "1.8.63":
+        out = out.replace("VOID-AI-Odyssey-%s-terminal.apk" % new_version,
+                          "VOIDASI.%s.apk" % new_version)
+        out = out.replace("VOID-AI-BOT-%s-terminal.apk" % new_version,
+                          "VOID-ASI-BOT-%s-terminal.apk" % new_version)
+    return out
 
 
 def main(argv=None):
