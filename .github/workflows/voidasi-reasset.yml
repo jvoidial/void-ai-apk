@@ -122,6 +122,9 @@ jobs:
       - name: Sign the replacement manifest
         run: |
           version="${TAG#v}"
+          rm -f release-assets/release-manifest.json \
+                release-assets/release-manifest.json.mldsa65.sig \
+                release-assets/release-manifest.sha256
           umask 077
           tmp_root="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
           private_key="$(mktemp "$tmp_root/pqc-private.XXXXXX")"
