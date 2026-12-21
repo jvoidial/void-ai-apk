@@ -131,6 +131,8 @@ def main(argv=None):
                 entry["name"], old_version, new_version, old_sdk, new_sdk
             )
             if name not in available:
+                if same_tag:
+                    continue
                 raise SystemExit("missing asset in %s: %s" % (label, name))
             out.append(available[name])
         return out
