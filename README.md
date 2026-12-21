@@ -598,6 +598,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PHONE_CONNECT.md](docs/PHONE_CONNECT.md) | Install the APK/IPA and connect the phone to the live Worker and Supabase project |
 | [docs/CLOUD_BUILD.md](docs/CLOUD_BUILD.md) | Terminal cloud console, GitHub Actions dispatch, zero local CPU/GPU |
 | [docs/WEIGHT_PHREAKING.md](docs/WEIGHT_PHREAKING.md) | Audit of the NemoChonk sound-byte abliteration claim |
+| [docs/PRODUCTION_8B.md](docs/PRODUCTION_8B.md) | 8B-and-beyond lanes, GLP runtime steering, GPU build and serve |
 | [docs/HF_SPACE_0_6B.md](docs/HF_SPACE_0_6B.md) | Serve the existing 0.6B preview from a CPU Space when PRO or self-hosted; static Spaces are free |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
-    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
+    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production,
     geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -54,6 +54,7 @@ Project:
   release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
+  glp inspect|validate|plan [VECTOR]    audit a GLP runtime steering vector
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
 
 Worker:
@@ -3124,6 +3125,44 @@ def cmd_node(argv):
         return 1
 
 
+def cmd_glp(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai glp",
+        description=(
+            "Audit GLP (GGUF Layer Projection) runtime steering vectors. "
+            "A GLP vector changes activations at inference; it does not change "
+            "the base checkpoint."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    inspect_parser = sub.add_parser("inspect", help="validate a vector and print its layer/rank/alpha")
+    inspect_parser.add_argument("path")
+    inspect_parser.add_argument("--json", action="store_true")
+    inspect_parser.add_argument("--no-stats", action="store_true", help="skip norm and orthonormality checks")
+    validate_parser = sub.add_parser("validate", help="exit non-zero when a vector fails the reader gates")
+    validate_parser.add_argument("path")
+    validate_parser.add_argument("--json", action="store_true")
+    validate_parser.add_argument("--no-stats", action="store_true")
+    plan_parser = sub.add_parser("plan", help="show the 8B-and-beyond production lane")
+    plan_parser.add_argument("lane", nargs="?", default="8b", help="0.6b, 8b, 14b, 27b, 70b, or 422b")
+    plan_parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.command == "plan":
+        report = production.plan(args.lane)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else production.text_plan(report))
+        return 0
+
+    report = glp.audit(args.path, stats=not args.no_stats)
+    if args.command == "inspect":
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report))
+    elif report.get("ok"):
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report))
+    else:
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report), file=sys.stderr)
+    return 0 if report.get("ok") else 1
+
+
 def cmd_build(argv):
     parser = argparse.ArgumentParser(
         prog="voidai build",
@@ -4438,6 +4477,7 @@ COMMANDS = {
     "geometric": cmd_geometric,
     "geometry": cmd_geometry,
     "build": cmd_build,
+    "glp": cmd_glp,
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,

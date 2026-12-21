@@ -31,7 +31,7 @@ class TerminalUiTests(unittest.TestCase):
 
     def test_terminal_exposes_cloud_build_commands(self):
         block = self._terminal_block()
-        for command in ("cloud", "build", "doctor", "model", "phreak", "ship", "agent"):
+        for command in ("cloud", "build", "doctor", "model", "glp", "phreak", "ship", "agent"):
             with self.subTest(command=command):
                 self.assertRegex(block, r"cmd === '" + re.escape(command) + r"'")
         self.assertIn("window.voidaiWorkerFetch", block)

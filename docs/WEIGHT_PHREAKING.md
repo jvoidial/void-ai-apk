@@ -89,6 +89,9 @@ The terminal can inspect the claim, but it must not present a 1.3 KB file as a
 - A full 8B or 422B production model needs paid GPU serving or a self-hosted
   CUDA endpoint. A refusal patch does not remove that cost.
 
+The production scale path for VOIDAI is runtime GLP steering, not an
+audio-carried weight patch. See [PRODUCTION_8B.md](PRODUCTION_8B.md).
+
 ## Boundary
 
 Weight-phreaking is a behavioral edit. It is not model compression, not

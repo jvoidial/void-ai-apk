@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.44';
+const WORKER_VERSION = '3.8.45';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -369,7 +369,8 @@ async function buildSelfModel(env, ctx) {
 const CLOUD_WORKFLOWS = {
   android: 'build.yml',
   ios: 'ios-unsigned.yml',
-  space: 'deploy-hf-space.yml'
+  space: 'deploy-hf-space.yml',
+  model: 'build-astra.yml'
 };
 
 function cloudRepo(env) {
@@ -378,6 +379,10 @@ function cloudRepo(env) {
 
 function cloudConfigured(env) {
   return !!(env.GITHUB_DISPATCH_TOKEN && env.GITHUB_DISPATCH_REPO !== 'disabled');
+}
+
+function cloudModelConfigured(env) {
+  return !!(cloudConfigured(env) && env.CLOUD_MODEL_BUILD === '1' && env.CLOUD_MODEL_HF_REPO);
 }
 
 async function githubApi(env, path, opts) {
@@ -403,14 +408,29 @@ async function githubApi(env, path, opts) {
 async function dispatchCloudWorkflow(env, target) {
   var workflow = CLOUD_WORKFLOWS[target];
   if (!workflow) return { ok: false, status: 400, error: 'unknown build target' };
+  if (target === 'model' && !cloudModelConfigured(env)) {
+    return { ok: false, status: 403, error: 'model build is owner-gated',
+      hint: 'Set CLOUD_MODEL_BUILD=1 and CLOUD_MODEL_HF_REPO on a private Worker. Model builds need a CUDA runner and a Hub token.' };
+  }
   if (!cloudConfigured(env)) {
     return { ok: false, status: 503, error: 'cloud build is not configured',
       hint: 'Set GITHUB_DISPATCH_TOKEN with Actions:write and GITHUB_DISPATCH_REPO.' };
   }
   var repo = cloudRepo(env);
+  var inputs = {};
+  if (target === 'model') {
+    inputs = {
+      runner: env.CLOUD_MODEL_RUNNER || 'gpu',
+      base: env.CLOUD_MODEL_BASE || 'Qwen/Qwen3-8B',
+      data: env.CLOUD_MODEL_DATA || '',
+      epochs: env.CLOUD_MODEL_EPOCHS || '1',
+      upload_hf: true,
+      hf_repo: env.CLOUD_MODEL_HF_REPO
+    };
+  }
   var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/dispatches', {
     method: 'POST',
-    body: JSON.stringify({ ref: 'main' })
+    body: JSON.stringify({ ref: 'main', inputs: inputs })
   });
   if (!result.ok) {
     return { ok: false, status: result.status || 502, error: briefProviderError(result.text, result.status) };
@@ -422,13 +442,19 @@ async function dispatchCloudWorkflow(env, target) {
     repo: repo,
     ref: 'main',
     actions_url: 'https://github.com/' + repo + '/actions/workflows/' + workflow,
-    note: 'The build runs on a GitHub-hosted runner, not on this phone.'
+    note: target === 'model'
+      ? 'The model build runs on the self-hosted CUDA runner, not on this phone. It is owner-gated and may take hours.'
+      : 'The build runs on a GitHub-hosted runner, not on this phone.'
   };
 }
 
 async function cloudWorkflowStatus(env, target) {
   var workflow = CLOUD_WORKFLOWS[target];
   if (!workflow) return { target: target, error: 'unknown target' };
+  if (target === 'model' && !cloudModelConfigured(env)) {
+    return { target: target, workflow: workflow, enabled: false,
+      owner_only: true, reason: 'set CLOUD_MODEL_BUILD=1 and CLOUD_MODEL_HF_REPO' };
+  }
   if (!cloudConfigured(env)) return { target: target, workflow: workflow, enabled: false };
   var repo = cloudRepo(env);
   var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/runs?per_page=1');
@@ -5153,6 +5179,13 @@ export default {
         enabled: cloudConfigured(env),
         repo: cloudRepo(env),
         targets: CLOUD_WORKFLOWS,
+        model_build: {
+          enabled: cloudModelConfigured(env),
+          owner_only: true,
+          workflow: CLOUD_WORKFLOWS.model,
+          base: env.CLOUD_MODEL_BASE || 'Qwen/Qwen3-8B',
+          hf_repo: env.CLOUD_MODEL_HF_REPO || null
+        },
         runs: cloudRuns,
         own_model: {
           configured: !!(env.OWN_MODEL_URL),

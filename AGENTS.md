@@ -1645,3 +1645,28 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
 - Use selective refusal calibration for VOIDAI. Do not ship a blanket
   jailbreak to every user; keep hard blocks for illegal, weapon, CSAM,
   credential, diagnosis, and dosing requests.
+
+## Production 8B and GLP runtime steering
+
+- `python-src/voidai/glp.py` is a stdlib-only GLP/GGUF reader and audit. It
+  enforces mode=project, hook_point=residual_stream_post_layer, spec version,
+  direction.0 rejection, rank/width consistency, orthonormality, finite
+  directions, and the base pin. `voidai glp inspect|validate|plan` exposes it.
+- GLP is runtime activation steering (`h <- h - alpha (h.d)d`), not a
+  checkpoint, quantization, distillation, or training. The weights stay on the
+  serving host; the vector is a few hundred KB.
+- `python-src/voidai/production.py` is the lane catalog for 0.6B, 8B, 14B, 27B,
+  70B, and 422B. `voidai glp plan LANE` prints the hardware floor and workflow.
+- `deploy/production-8b/` serves a checkpoint with vLLM plus the pinned
+  `msuiche/weightless` plugin. `setup.sh` pins commit
+  `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
+  before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.45 adds a `model` cloud target mapped to `build-astra.yml`. It is
+  owner-gated: `CLOUD_MODEL_BUILD=1` and a non-empty `CLOUD_MODEL_HF_REPO` are
+  required. The public gate key must not start GPU training.
+- Weight-space abliteration is checkpoint-bound and dense-only in practice; it
+  is not the 8B+ scale path. GLP is the runtime path for quantized and MoE
+  models. The audio weight-phreaking demo carries a patch, not model weights.
+- Keep the safety boundary: selective refusal calibration, hard blocks for
+  illegal, weapon, CSAM, credential, diagnosis, and dosing requests. Do not ship
+  blanket abliteration to every user.

@@ -1020,9 +1020,12 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.44'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.45'", worker)
         self.assertIn('/cloud/status', worker)
         self.assertIn('/cloud/build', worker)
+        self.assertIn("model: 'build-astra.yml'", worker)
+        self.assertIn("cloudModelConfigured", worker)
+        self.assertIn("CLOUD_MODEL_BUILD", worker)
 
     def test_shared_ui_has_offline_local_mode(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

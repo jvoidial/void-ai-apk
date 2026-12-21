@@ -46,6 +46,19 @@ npx wrangler deploy
 
 `GITHUB_DISPATCH_REPO` is `jvoidial/void-ai-apk`.
 
+Model builds are off by default. On an owner-controlled deployment, add:
+
+```toml
+[vars]
+CLOUD_MODEL_BUILD = "1"
+CLOUD_MODEL_HF_REPO = "VOIDASI/voidasi-astra-8b"
+CLOUD_MODEL_RUNNER = "gpu"
+CLOUD_MODEL_BASE = "Qwen/Qwen3-8B"
+```
+
+Do not enable these on the public Worker. A public gate key must not be able to
+start GPU training.
+
 Deploy the updated Worker, then open the terminal:
 
 ```text
@@ -54,27 +67,33 @@ cloud status
 build android
 build ios
 build space
+build model
 ```
 
 `build android` dispatches `build.yml`. `build ios` dispatches
 `ios-unsigned.yml`. `build space` dispatches `deploy-hf-space.yml`.
+`build model` dispatches `build-astra.yml` only when the model build is
+owner-enabled. It uses a self-hosted CUDA runner and can take hours.
 
 ## Routes
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/cloud/status` | targets, latest runs, own-model state |
+| GET | `/cloud/status` | targets, latest runs, own-model and model-build state |
 | POST | `/cloud/build` | dispatch one allow-listed workflow on `main` |
 
-`POST /cloud/build` requires `X-VOID-KEY` and accepts one of the three targets.
-It never accepts an arbitrary workflow, repository, or ref.
+`POST /cloud/build` requires `X-VOID-KEY` and accepts one of four targets:
+`android`, `ios`, `space`, or `model`. The `model` target also requires
+`CLOUD_MODEL_BUILD=1` and a non-empty `CLOUD_MODEL_HF_REPO`. It never accepts an
+arbitrary workflow, repository, or ref.
 
 ## Security boundary
 
 - The GitHub token stays in the Worker secret store. It is never in the app,
   the terminal, localStorage, or the response body.
-- The public gate key can queue only the three build workflows. It cannot tag,
-  publish a release, change repository settings, or read repository contents.
+- The public gate key can queue only the four allow-listed workflows. It cannot
+  tag, publish a release, change repository settings, or read repository
+  contents. The model target is owner-gated on top of that.
 - The dispatch is fixed to `main` so a branch cannot swap the workflow file.
 - Release authority stays with `release.yml` on a tag. The terminal can show the
   ship checklist, but it cannot publish a release.
@@ -88,7 +107,8 @@ It never accepts an arbitrary workflow, repository, or ref.
 - GitHub-hosted minutes and concurrency apply. Private repositories consume
   included minutes; macOS runners consume at a higher multiplier.
 - iOS builds need the Intel macOS runner configured in `ios-unsigned.yml`.
-- Hugging Face CPU Spaces are for the 0.6B preview. The 8B production model
-  needs a CUDA endpoint or a paid inference service.
+- Hugging Face CPU Spaces are for the 0.6B preview. Docker/Gradio Spaces require
+  PRO on `cpu-basic`. The 8B production model needs a CUDA endpoint or a paid
+  inference service; see [PRODUCTION_8B.md](PRODUCTION_8B.md).
 - The cloud client is not 24/7, not a hosted desktop, and not a general-purpose
   VM. Jobs end when the workflow ends.

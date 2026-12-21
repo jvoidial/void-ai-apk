@@ -11327,6 +11327,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
     '  build space              dispatch the Hugging Face Space deploy',
     '  doctor                   Worker and cloud diagnostics',
     '  model                    own-model, preview, and production path',
+    '  glp | steer              GLP runtime steering plan and audit',
     '  phreak | weightphreak    audit the NemoChonk sound-byte claim',
     '  ship                     release checklist and exact next commands',
     '  geometric [family]       geometric mode + send',
@@ -11482,6 +11483,11 @@ body.va-bot-shell #voidai-astra-tools button.active {
           (run.conclusion ? ' / ' + run.conclusion : '') +
           (run.html_url ? ' · ' + run.html_url : ''), run.error ? 'warn' : 'dim');
       });
+      if (data.model_build) {
+        print('model build    ' + (data.model_build.enabled ? 'owner-gated · ready' : 'disabled') +
+          ' · ' + (data.model_build.workflow || 'build-astra.yml'), data.model_build.enabled ? 'ok' : 'warn');
+        if (data.model_build.hf_repo) print('model target   ' + data.model_build.hf_repo, 'dim');
+      }
       if (data.own_model) {
         print('own model      ' + (data.own_model.configured ? (data.own_model.name || 'configured') : 'not configured') +
           (data.own_model.primary ? ' · primary' : ' · fallback'), 'dim');
@@ -11494,12 +11500,15 @@ body.va-bot-shell #voidai-astra-tools button.active {
 
   function cloudBuild(target) {
     if (!target) {
-      print('usage: build android | ios | space', 'warn');
+      print('usage: build android | ios | space | model', 'warn');
       return;
     }
-    if (['android', 'ios', 'space'].indexOf(target) === -1) {
-      print('unknown build target: ' + target + ' (try android, ios, or space)', 'err');
+    if (['android', 'ios', 'space', 'model'].indexOf(target) === -1) {
+      print('unknown build target: ' + target + ' (try android, ios, space, or model)', 'err');
       return;
+    }
+    if (target === 'model') {
+      print('model build → CUDA runner, not this phone. Owner-gated; may take hours.', 'warn');
     }
     print('cloud → dispatching ' + target + ' …', 'dim');
     cloudJson('/cloud/build', {
@@ -11531,9 +11540,26 @@ body.va-bot-shell #voidai-astra-tools button.active {
     print([
       'MODEL ROUTER   Cloudflare Worker → Groq / OpenRouter / Gemini / Workers AI',
       'OWN PREVIEW    VOIDASI/voidasi-gpt-0.6b · CPU Space · 0 local GPU',
-      'FULL 8B        Qwen3-8B QLoRA + CUDA runner · not trained in this build',
-      'ADAPTER        LoRA adapter + merged checkpoint live on Hugging Face',
+      'FULL 8B        Qwen3-8B QLoRA · 24 GB GPU train · 24 GB GPU serve',
+      '14B/27B        32-48 GB / 1x80 GB · vLLM, tensor parallel',
+      '70B/422B       2x80 GB / 8xH100 or 4xB300 · quantized MoE',
+      'GLP STEERING   few-hundred-KB runtime vector · weights unchanged',
       'BOUNDARY       The 0.6B is a preview, not the 8B production model.'
+    ].join('\n'), 'brand');
+  }
+
+  function glpInfo() {
+    print([
+      'GLP RUNTIME STEERING',
+      '  format      GGUF Layer Projection v4 · per-layer directions',
+      '  operation   h <- h - alpha * (h . d) d at runtime',
+      '  size        a few hundred KB · not a checkpoint or quantization',
+      '  base        weights unchanged · quantized and MoE safe',
+      '  serve       vLLM + weightless-steer plugin',
+      '  audit       voidai glp inspect VECTOR.gguf',
+      '  plan        voidai glp plan 8b | 14b | 27b | 70b | 422b',
+      '  build       build model · owner-gated CUDA runner',
+      '  docs        docs/PRODUCTION_8B.md'
     ].join('\n'), 'brand');
   }
 
@@ -11696,12 +11722,12 @@ body.va-bot-shell #voidai-astra-tools button.active {
       if (rest.toLowerCase() === 'status') { cloudStatus(); return; }
       print([
         'CLOUD BUILD SURFACE',
-        '  GitHub Actions  builds Android, iOS, and the model Space',
+        '  GitHub Actions  builds Android, iOS, the Space, and the 8B+ model',
         '  Cloudflare      routes chat, memory, images, and cloud dispatch',
         '  Supabase        identity, memory, and conversation archive',
         '  Hugging Face    model weights, adapter, and CPU Space preview',
         '',
-        'Local compute: 0 CPU, 0 GPU. Use: build android | build ios | build space | cloud status'
+        'Local compute: 0 CPU, 0 GPU. Use: build android | build ios | build space | build model | cloud status'
       ].join('\n'), 'brand');
       return;
     }
@@ -11713,6 +11739,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
     }
     if (cmd === 'doctor') { doctor(); return; }
     if (cmd === 'model') { modelInfo(); return; }
+    if (cmd === 'glp' || cmd === 'steer' || cmd === 'weightless') { glpInfo(); return; }
     if (cmd === 'phreak' || cmd === 'weightphreak') { phreakInfo(); return; }
     if (cmd === 'ship') { shipInfo(); return; }
     if (cmd === 'agent') { agentPlan(rest); return; }
