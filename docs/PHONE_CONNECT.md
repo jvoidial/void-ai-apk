@@ -52,10 +52,10 @@ The Android terminal editions keep the same package ids (`com.voidai.app`,
 build flag and the `-terminal` version suffix; the app opens directly into the
 terminal console. Installing one replaces the normal edition but keeps app data.
 
-`VOIDASI.<version>.apk` is the original terminal APK name and stays the VOIDAI
-terminal app. `VOIDASI-GPT.<version>.apk` is the separate black VOIDASI GPT
-own-model UI with package id `com.voidasi.gpt`. It installs beside VOIDAI and
-VOIDASI BOT and is built from `android-app/voidasi-app/`.
+`VOIDASI.<version>.apk` is the separate VOIDASI GPT chat app with package id
+`com.voidasi.gpt`. It installs beside VOIDAI and VOIDASI BOT and is built from
+`android-app/voidasi-app/`. The terminal CLI, SDK, and LLM CLI are separate
+`VOIDAI-Terminal-*` archives.
 
 The iOS editions keep the same bundle ids and are unsigned like the normal IPAs.
 Their display names are `VOIDAI TERMINAL` and `VOIDASI LOGIC TERMINAL`. Sideload

@@ -24,12 +24,12 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   terminal IPA, desktop archives, and Linux/Windows/macOS terminal archives
   from the same shared UI and Python source.
 - Keeps VOIDASI GPT, VOIDAI, and VOIDASI BOT as separate Android packages.
-  `VOIDASI.<version>.apk` and `VOID-AI-Odyssey-<version>-terminal.apk` are the
-  original VOIDAI terminal app, `VOID-ASI-BOT-<version>-terminal.apk` is the
-  VOIDASI BOT terminal app, and `VOIDASI-GPT.<version>.apk`
-  (`com.voidasi.gpt`) is the separate black GPT own-model UI. The terminal IPA
-  names and the Linux/Windows/macOS terminal archive names stay separate and
-  unchanged.
+  `VOIDASI.<version>.apk` is the VOIDASI GPT chat app (`com.voidasi.gpt`),
+  `VOID-AI-Odyssey-<version>-terminal.apk` is the original VOIDAI terminal app,
+  and `VOID-ASI-BOT-<version>-terminal.apk` is the VOIDASI BOT terminal app.
+  The terminal CLI, SDK, and LLM CLI stay in the separate
+  `VOIDAI-Terminal-*` archives. The terminal IPA names and the
+  Linux/Windows/macOS terminal archive names stay separate and unchanged.
 - Refreshes the HF Space release index so every release asset is listed,
   including the terminal APK/IPA editions that were missing from the v1.8.62
   index. `releases-history.json` covers every published tag.
