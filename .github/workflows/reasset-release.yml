@@ -52,10 +52,12 @@ jobs:
           root = Path("release-assets")
           version = os.environ["VERSION"]
           mapping = {
-              "VOID-AI-Odyssey-%s-terminal.apk" % version: "VOIDASI.%s-terminal.apk" % version,
+              "VOID-AI-Odyssey-%s-terminal.apk" % version: "VOIDASI.%s.apk" % version,
               "VOID-AI-BOT-%s-terminal.apk" % version: "VOID-ASI-BOT-%s-terminal.apk" % version,
-              "VOID-AI-Odyssey-%s-terminal.apk.sha256" % version: "VOIDASI.%s-terminal.apk.sha256" % version,
+              "VOID-AI-Odyssey-%s-terminal.apk.sha256" % version: "VOIDASI.%s.apk.sha256" % version,
               "VOID-AI-BOT-%s-terminal.apk.sha256" % version: "VOID-ASI-BOT-%s-terminal.apk.sha256" % version,
+              "VOIDASI.%s-terminal.apk" % version: "VOIDASI.%s.apk" % version,
+              "VOIDASI.%s-terminal.apk.sha256" % version: "VOIDASI.%s.apk.sha256" % version,
           }
           for old, new in mapping.items():
               source = root / old
@@ -65,7 +67,7 @@ jobs:
               elif not target.is_file():
                   raise SystemExit("missing terminal asset: %s" % old)
 
-          for name in ("VOIDASI.%s-terminal.apk" % version,
+          for name in ("VOIDASI.%s.apk" % version,
                        "VOID-ASI-BOT-%s-terminal.apk" % version):
               path = root / name
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -122,7 +124,9 @@ jobs:
             "VOID-AI-Odyssey-${version}-terminal.apk" \
             "VOID-AI-BOT-${version}-terminal.apk" \
             "VOID-AI-Odyssey-${version}-terminal.apk.sha256" \
-            "VOID-AI-BOT-${version}-terminal.apk.sha256"; do
+            "VOID-AI-BOT-${version}-terminal.apk.sha256" \
+            "VOIDASI.${version}-terminal.apk" \
+            "VOIDASI.${version}-terminal.apk.sha256"; do
             gh release delete-asset "$TAG" "$name" --yes || true
           done
 

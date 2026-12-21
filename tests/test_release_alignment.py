@@ -163,7 +163,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         ):
             self.assertIn(name, edition)
         renamed = verifier.expected_assets("1.8.63", "0.7.13")
-        self.assertIn("VOIDASI.1.8.63-terminal.apk", renamed)
+        self.assertIn("VOIDASI.1.8.63.apk", renamed)
         self.assertIn("VOID-ASI-BOT-1.8.63-terminal.apk", renamed)
         self.assertNotIn("VOID-AI-Odyssey-1.8.63-terminal.apk", renamed)
         older = verifier.expected_assets("1.8.61", "0.7.13")
@@ -221,7 +221,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         names = [asset["name"] for asset in latest["bot_assets"]]
         asset_names = {asset["name"] for asset in latest["assets"]}
         self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
-        self.assertIn(("VOIDASI.%s-terminal.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-Odyssey-%s-terminal.apk" % listed), asset_names)
+        self.assertIn(("VOIDASI.%s.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-Odyssey-%s-terminal.apk" % listed), asset_names)
         self.assertIn(("VOID-ASI-BOT-%s-terminal.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-BOT-%s-terminal.apk" % listed), asset_names)
         self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
         for asset in latest["bot_assets"]:
