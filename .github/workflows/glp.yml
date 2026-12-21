@@ -1,0 +1,81 @@
+name: Build GLP vector
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Hugging Face model id or local path
+        required: true
+        default: Qwen/Qwen3-0.6B
+      hf_repo:
+        description: Destination model repo (namespace/name)
+        required: true
+        default: VOIDASI/glp-qwen3-0.6b
+      base_revision:
+        description: Pin the base revision
+        required: false
+        default: ""
+      runner:
+        description: Runner label; use gpu for 8B and above
+        required: true
+        default: ubuntu-latest
+      alpha:
+        description: Default steering strength
+        required: true
+        default: "1.0"
+      private:
+        description: Create a private Hugging Face repo
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  derive:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install GLP producer dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch transformers accelerate safetensors gguf huggingface_hub
+      - name: Derive the vector
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HF_TOKEN }}
+          VECTOR_NAME: ${{ inputs.hf_repo }}
+          BASE_REVISION: ${{ inputs.base_revision }}
+        run: |
+          name="${VECTOR_NAME##*/}"
+          args=(--install --model "${{ inputs.model }}"
+            --harmful training/glp/pairs/refusal.json
+            --harmless training/glp/pairs/ordinary.json
+            --out "vectors/${name}.gguf" --alpha "${{ inputs.alpha }}")
+          if [ -n "$BASE_REVISION" ]; then args+=(--revision "$BASE_REVISION"); fi
+          python scripts/glp_derive.py "${args[@]}"
+      - name: Check the vector against the model config
+        env:
+          VECTOR_NAME: ${{ inputs.hf_repo }}
+          BASE_REVISION: ${{ inputs.base_revision }}
+        run: |
+          name="${VECTOR_NAME##*/}"
+          args=(--model "${{ inputs.model }}")
+          if [ -n "$BASE_REVISION" ]; then args+=(--revision "$BASE_REVISION"); fi
+          PYTHONPATH=python-src python -m voidai glp match "vectors/${name}.gguf" "${args[@]}"
+      - name: Publish the vector and provenance card
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HF_TOKEN }}
+          VECTOR_NAME: ${{ inputs.hf_repo }}
+        run: |
+          name="${VECTOR_NAME##*/}"
+          args=(--vector "vectors/${name}.gguf" --repo "${{ inputs.hf_repo }}"
+            --base "${{ inputs.model }}" --revision "${{ inputs.base_revision }}")
+          if [ "${{ inputs.private }}" = "true" ]; then args+=(--private); fi
+          python scripts/glp_publish.py "${args[@]}"
