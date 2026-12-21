@@ -42,7 +42,7 @@ def version_matches(actual: str, expected: str) -> bool:
     return actual in (expected, expected + "-terminal", expected + "-bot-terminal")
 
 
-def check(path: Path, expect_version: str = "", expect_code: str = "") -> list[tuple[str, bool, str]]:
+def check(path: Path, expect_version: str = "", expect_code: str = "", expect_package: str = "com.voidai.app") -> list[tuple[str, bool, str]]:
     results: list[tuple[str, bool, str]] = []
 
     def record(name: str, ok: bool, detail: str = "") -> None:
@@ -78,7 +78,7 @@ def check(path: Path, expect_version: str = "", expect_code: str = "") -> list[t
         record("manifest", False, "unreadable: %s" % type(exc).__name__)
         return results
 
-    record("package", package == "com.voidai.app", package)
+    record("package", package == expect_package, package)
     record("version", version_matches(version, expect_version),
            "%s (tree %s)" % (version, expect_version or "?"))
     record("version code", not expect_code or str(code) == str(expect_code),
@@ -101,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", default="VOID-AI-Odyssey-{version}-release.apk")
     parser.add_argument("--expect-version", default="")
     parser.add_argument("--expect-code", default="")
+    parser.add_argument("--expect-package", default="com.voidai.app")
     args = parser.parse_args(argv)
 
     tree_version, tree_code = _expected()
@@ -122,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         print("error: give an APK path or --tag", file=sys.stderr)
         return 1
 
-    results = check(path, expect_version, expect_code)
+    results = check(path, expect_version, expect_code, args.expect_package)
     print("APK: %s" % path)
     for name, ok, detail in results:
         print("  %-18s %s  %s" % (name, "PASS" if ok else "FAIL", detail))
