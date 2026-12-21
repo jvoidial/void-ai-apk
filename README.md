@@ -39,9 +39,10 @@ Latest tagged release: v1.8.63. Python package: 0.7.15.
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOID-ASI-BOT-1.8.63-terminal.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk) | Signed APK, `com.voidai.bot` |
-| Android release | [VOID-AI-BOT-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk) | Signed APK, `com.voidai.bot` |
+| Android release | [VOID-AI-BOT-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk) | Signed APK, `com.voidai.bot`, logic bot shell |
+| Android terminal | [VOID-ASI-BOT-1.8.63-terminal.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk) | Signed APK, `com.voidai.bot`, logic bot shell with app console |
 | iOS | [VOID-AI-BOT-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
+| iOS terminal | [VOID-AI-BOT-1.8.63-terminal.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-terminal.ipa) | Unsigned IPA, bundle `com.voidai.bot`, app console |
 | Desktop | `VOIDAI-BOT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
 | Terminal | `VOIDAI-BOT-Terminal-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | `voidai-bot` executable |
 
@@ -61,7 +62,9 @@ Latest tagged release: v1.8.63. Python package: 0.7.15.
 | Platform | File | Package / form |
 |---|---|---|
 | Android | [VOID-AI-Odyssey-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-release.apk) | Signed APK, `com.voidai.app` |
+| Android terminal | [VOID-AI-Odyssey-1.8.63-terminal.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-terminal.apk) | Signed APK, `com.voidai.app`, app console |
 | iOS | [VOID-AI-Odyssey-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-unsigned.ipa) | Unsigned IPA, bundle `com.voidai.app` |
+| iOS terminal | [VOID-AI-Odyssey-1.8.63-terminal.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-terminal.ipa) | Unsigned IPA, bundle `com.voidai.app`, app console |
 | Desktop | `VOIDAI-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
 | Source | [VOID-AI-Odyssey-1.8.63-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-source.zip) | Full source snapshot |
 
