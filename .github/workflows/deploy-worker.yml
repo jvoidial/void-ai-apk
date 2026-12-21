@@ -37,6 +37,31 @@ jobs:
           workingDirectory: cloudflare-worker
           command: deploy
 
+      # Optional service links. Add the repository secret once; every deploy
+      # then keeps the Worker copy in sync. Values are piped to wrangler and
+      # never printed.
+      - name: Sync optional service secrets
+        working-directory: cloudflare-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          OPENHANDS_CLOUD_API_KEY: ${{ secrets.OPENHANDS_CLOUD_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${HF_TOKEN:-}" ]; then
+            printf '%s' "$HF_TOKEN" | npx --yes wrangler secret put HF_TOKEN
+            echo "HF_TOKEN synced to the Worker."
+          else
+            echo "HF_TOKEN repository secret is not set; skipping Hugging Face link."
+          fi
+          if [ -n "${OPENHANDS_CLOUD_API_KEY:-}" ]; then
+            printf '%s' "$OPENHANDS_CLOUD_API_KEY" | npx --yes wrangler secret put OPENHANDS_CLOUD_API_KEY
+            echo "OPENHANDS_CLOUD_API_KEY synced to the Worker."
+          else
+            echo "OPENHANDS_CLOUD_API_KEY repository secret is not set; skipping All Hands link."
+          fi
+
       - name: Show deployment
         working-directory: cloudflare-worker
         env:

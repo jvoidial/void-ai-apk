@@ -62,6 +62,11 @@ npx wrangler deploy
 HF token needs write access to the `VOIDASI` organisation if it uploads models
 or vectors. The All Hands key is read only for the identity check.
 
+`Deploy Worker` syncs the optional `HF_TOKEN` repository secret to the Worker on
+every deploy. The value is piped to `wrangler secret put` and never printed. Add
+an `OPENHANDS_CLOUD_API_KEY` repository secret to enable the same sync for All
+Hands; until then `connect verify` reports it as not configured.
+
 ## Verify from a terminal
 
 ```sh

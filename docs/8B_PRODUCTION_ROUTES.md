@@ -4,6 +4,21 @@ The phone is a control surface: 0 local CPU and 0 local GPU. Every route below
 runs elsewhere and publishes to Hugging Face. Pick the route by what you
 already have, not by a configuration switch.
 
+## Current assets
+
+The VOIDASI organisation already has a cleared, owned corpus:
+
+| Repository | What is in it |
+|---|---|
+| `VOIDASI/voidasi-production-curriculum` | 2,169 verified examples: 1,739 train, 214 validation, 216 test, with a manifest and SHA-256 |
+| `VOIDASI/voidasi-production-prompts` | production prompt set and facets |
+| `VOIDASI/voidasi-astra-seed` | reviewed Astra persona, mode, safety, and PHB calibration seed |
+
+`VOIDASI/voidasi-gpt-0.6b` has real merged weights and an adapter.
+`VOIDASI/voidasi-astra` is a card and status repository only; it has no 8B
+weights yet. Do not change that status to production until the merged weights
+and evaluation exist.
+
 ## Route comparison
 
 | Route | What it produces | Compute | Best for |
@@ -22,6 +37,8 @@ checkpoint until it is merged and evaluated.
 
 The existing workflow is `build-astra.yml`. It runs QLoRA on a runner labelled
 `gpu`, merges the adapter, writes a manifest, and can upload to Hugging Face.
+The workflow checks out this repository only; stage the production curriculum
+on the runner or extend the workflow before pointing `data` at it.
 
 ```sh
 gh workflow run build-astra.yml \
@@ -51,7 +68,13 @@ git clone https://github.com/jvoidial/void-ai-apk.git
 cd void-ai-apk
 python3 -m pip install -r training/requirements.txt
 
+git clone --depth 1 \
+  https://huggingface.co/datasets/VOIDASI/voidasi-production-curriculum \
+  /kaggle/working/corpus
+
 HF_TOKEN=... HUB_MODEL_ID=VOIDASI/voidasi-astra-adapter \
+TRAIN=/kaggle/working/corpus/train.jsonl \
+VAL=/kaggle/working/corpus/val.jsonl \
 STEPS=300 OUT=/kaggle/working/voidai-astra-free \
   bash scripts/free_8b_qlora.sh
 ```
