@@ -3253,25 +3253,92 @@ window.voidaiToggleSidebar = function() {
     }
   }
 
-  window.voidaiSignIn = function() {
-    var bridge = nativeBridge();
-    if (!bridge || typeof bridge.signInWithGitHub !== 'function') {
-      status('sign-in requires the native app');
-      addMsg('assistant', '**Sign-in error:** GitHub sign-in is the primary identity for cloud builds, Hugging Face links, and All Hands links. It requires the installed Android or iOS app.');
+  var WEB_SESSION_KEY = 'voidai_supabase_session_v1';
+  var SUPABASE_URL = 'https://wtyksmoqeehmbcqwedkc.supabase.co';
+  var SUPABASE_ANON = 'sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P';
+
+  function voidaiWebSession() {
+    try {
+      var data = JSON.parse(localStorage.getItem(WEB_SESSION_KEY) || 'null');
+      return data && data.access_token ? data : null;
+    } catch(e) { return null; }
+  }
+
+  function voidaiStoreWebSession(data) {
+    try { localStorage.setItem(WEB_SESSION_KEY, JSON.stringify(data)); } catch(e) {}
+    window.voidaiAccessToken = data.access_token || '';
+  }
+
+  function voidaiClearWebSession() {
+    try { localStorage.removeItem(WEB_SESSION_KEY); } catch(e) {}
+    window.voidaiAccessToken = '';
+  }
+
+  // The browser flow returns the Supabase tokens in the URL fragment. Read them
+  // once, keep them, and strip the hash so a refresh cannot replay a stale one.
+  function voidaiCaptureWebSession() {
+    var raw = String(location.hash || '').replace(/^#/, '');
+    if (!raw) return false;
+    var params;
+    try { params = new URLSearchParams(raw); } catch(e) { return false; }
+    var token = params.get('access_token');
+    if (!token) return false;
+    var seconds = parseInt(params.get('expires_in') || '0', 10) || 0;
+    voidaiStoreWebSession({
+      access_token: token,
+      refresh_token: params.get('refresh_token') || '',
+      expires_at: seconds ? Math.floor(Date.now() / 1000) + seconds : 0
+    });
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+    return true;
+  }
+
+  function voidaiLoadWebAccount() {
+    var session = voidaiWebSession();
+    if (!session) return;
+    if (session.expires_at && session.expires_at - 60 <= Math.floor(Date.now() / 1000)) {
+      voidaiClearWebSession();
       return;
     }
+    window.voidaiAccessToken = session.access_token;
+    fetch(SUPABASE_URL + '/auth/v1/user', {
+      headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + session.access_token }
+    }).then(function(r) { return r.ok ? r.json() : null; }).then(function(user) {
+      if (!user) { voidaiClearWebSession(); return; }
+      var meta = user.user_metadata || {};
+      window.onSignedIn(meta.user_name || meta.preferred_username || meta.name || user.email || '', meta.name || '');
+    }).catch(function() {});
+  }
+
+  function voidaiWebSignIn() {
     status('opening GitHub…');
-    try { bridge.signInWithGitHub(); }
-    catch(e) {
-      if (typeof window.onAuthError === 'function') window.onAuthError(e.message || 'sign-in could not start');
-      else { status('sign-in error'); addMsg('assistant', '**Sign-in error:** ' + (e.message || 'sign-in could not start')); }
+    location.href = SUPABASE_URL + '/auth/v1/authorize?provider=github&redirect_to='
+      + encodeURIComponent(location.origin + location.pathname);
+  }
+
+  window.voidaiSignIn = function() {
+    var bridge = nativeBridge();
+    if (bridge && typeof bridge.signInWithGitHub === 'function') {
+      status('opening GitHub…');
+      try { bridge.signInWithGitHub(); }
+      catch(e) {
+        if (typeof window.onAuthError === 'function') window.onAuthError(e.message || 'sign-in could not start');
+        else { status('sign-in error'); addMsg('assistant', '**Sign-in error:** ' + (e.message || 'sign-in could not start')); }
+      }
+      return;
     }
+    if (/^https?:/i.test(location.protocol)) { voidaiWebSignIn(); return; }
+    status('update required');
+    addMsg('assistant', '**Sign-in needs the updated app.** This build has no GitHub OAuth bridge, so it cannot open GitHub. Install the current VOIDASI build from https://github.com/jvoidial/void-ai-apk/releases/latest, then tap SIGN IN again.');
   };
 
   window.voidaiSignOut = function() {
+    voidaiClearWebSession();
     var bridge = nativeBridge();
-    if (!bridge || typeof bridge.signOut !== 'function') return;
-    try { bridge.signOut(); } catch(e) {}
+    if (bridge && typeof bridge.signOut === 'function') {
+      try { bridge.signOut(); return; } catch(e) {}
+    }
+    window.onSignedOut();
   };
 
   window.onSignedIn = function(email, name) {
@@ -3359,8 +3426,8 @@ window.voidaiToggleSidebar = function() {
         updateAuthUI(e || '', n || '');
       } catch(err) { updateAuthUI('', ''); }
     } else {
-      var sb = document.getElementById('signin-bar');
-      if (sb) sb.style.display = 'none';
+      voidaiCaptureWebSession();
+      voidaiLoadWebAccount();
     }
 
     var restoredConv = false;

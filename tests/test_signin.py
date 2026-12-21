@@ -331,6 +331,20 @@ class SignInSurfaceTests(unittest.TestCase):
             "window.onSignedIn = function(",
         ))
 
+    def test_web_ui_never_hides_the_sign_in_button(self):
+        text = self.read("android-app/app/src/main/assets/index.html")
+        self.assertNotIn("if (sb) sb.style.display = 'none';", text)
+
+    def test_web_ui_signs_in_without_a_native_bridge(self):
+        self.assert_markers("android-app/app/src/main/assets/index.html", (
+            "function voidaiWebSignIn()",
+            "/auth/v1/authorize?provider=github&redirect_to=",
+            "function voidaiCaptureWebSession()",
+            "function voidaiLoadWebAccount()",
+            "voidai_supabase_session_v1",
+            "voidaiAccessToken = session.access_token",
+        ))
+
     def test_android_voidai_and_bot_share_the_bridge(self):
         self.assert_markers("android-app/app/src/main/java/com/voidai/app/MainActivity.kt", (
             "addJavascriptInterface",
