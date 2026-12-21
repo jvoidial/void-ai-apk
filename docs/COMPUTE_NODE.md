@@ -211,6 +211,13 @@ voidai node probe --endpoint https://YOUR-TUNNEL.trycloudflare.com
 voidai build plan --base astra --gpu t4 --seq 768 --no-merge \
   --max-steps 300 --hub-model-id VOIDASI/voidasi-astra-adapter --out plan.json
 voidai build dispatch --plan plan.json --endpoint https://YOUR-TUNNEL.trycloudflare.com
+```
+
+The plan's `hub_model_id` uploads checkpoints during training. Publish the final
+adapter from the node (or from the phone after pulling the adapter from the Hub):
+
+```bash
+# on the node, where the artifact exists
 voidai build publish --model-dir dist/voidai-astra \
   --repo-id VOIDASI/voidasi-astra-adapter
 ```

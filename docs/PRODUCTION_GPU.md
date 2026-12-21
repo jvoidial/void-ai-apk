@@ -23,11 +23,11 @@ sending a job to another machine. The honest phone production loop is:
 voidai build plan --base astra --gpu t4 --seq 768 --no-merge \
   --max-steps 300 --hub-model-id VOIDASI/voidasi-astra-adapter --out plan.json
 voidai build dispatch --plan plan.json --endpoint https://GPU-NODE
-voidai build publish --model-dir dist/voidai-astra \
-  --repo-id VOIDASI/voidasi-astra-adapter
 ```
 
-The GPU node can be Kaggle, Colab, a rented card, or a desktop. The phone does
+The plan's `hub_model_id` uploads checkpoints. Publish the final adapter on the
+node, or pull it from the Hub and publish from the phone. The GPU node can be
+Kaggle, Colab, a rented card, or a desktop. The phone does
 the planning, review, dispatch, and publication; the GPU does the matrix math.
 
 ## Pick a target by card size
