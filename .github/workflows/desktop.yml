@@ -104,7 +104,7 @@ jobs:
           for f in VOIDAI-BOT-Desktop-*; do mv "$f" "VOIDASI-BOT-Desktop-${f#VOIDAI-BOT-Desktop-}"; done
           for f in VOIDAI-Desktop-*; do mv "$f" "VOIDASI-Desktop-${f#VOIDAI-Desktop-}"; done
           for f in *.sha256; do
-            sed -i 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
+            perl -pi -e 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
           done
 
       - name: Smoke-test diagnostics
