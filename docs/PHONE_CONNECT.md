@@ -70,6 +70,25 @@ The iOS app cannot run a terminal binary. Use the unsigned IPA, sideloaded.
 None of the three trains an 8B model. They serve and store what was trained
 elsewhere.
 
+## An adapter is not the whole production stack
+
+A LoRA adapter is a small delta file. It does not run by itself. The full stack
+is:
+
+| Layer | Artifact | Lives on |
+|---|---|---|
+| Weights | base model plus adapter, or merged weights | Hugging Face |
+| Serving | vLLM, a Hugging Face Space, or a Cloudflare Worker | Cloud GPU or Workers AI |
+| Client | APK, IPA, desktop app, terminal, SDK | phone or desktop |
+| State | auth sessions and memory rows | Supabase |
+| Config | endpoint URL, model id, adapter id, no secrets | app build or a public client JSON |
+
+The 0.6B preview is already a complete bundle: the public
+`VOIDASI/voidasi-gpt-0.6b` repository has merged weights, the adapter, the
+tokenizer, and the model card. An 8B production bundle needs the same set plus a
+trained adapter and a serving endpoint. Uploading only the adapter gives you the
+delta, not the full model.
+
 ## Fine-tuned inference on Cloudflare
 
 Workers AI has a beta LoRA feature. It accepts an adapter for a supported base
