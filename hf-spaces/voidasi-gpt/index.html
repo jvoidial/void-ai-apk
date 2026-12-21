@@ -2,39 +2,61 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
 <title>VOIDASI GPT</title>
 <style>
-:root { color-scheme: dark; --bg:#08080c; --panel:#111118; --line:#2a2a38; --text:#ececf4; --muted:#9b9bb0; --accent:#9d7bff; --ok:#54d6a0; --warn:#ffcc66; }
+:root {
+  color-scheme: dark;
+  --bg:#050505; --panel:#0d0d0d; --panel-2:#111111; --line:#262626;
+  --text:#f2f2f2; --muted:#8a8a8a; --accent:#34d399; --ok:#34d399; --warn:#e5c07b;
+}
 * { box-sizing:border-box; }
-body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#211343 0%,var(--bg) 55%); color:var(--text); }
-main { max-width:980px; margin:0 auto; padding:32px 18px 60px; }
-h1 { font-size:clamp(2rem,6vw,3.6rem); letter-spacing:-.04em; margin:0 0 8px; }
-h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:30px 0 12px; }
-p { color:#c9c9d8; }
-a { color:#c4b2ff; }
+html, body { background:var(--bg); }
+body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text); }
+main { max-width:980px; margin:0 auto; padding:28px 18px 64px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:28px; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.topbar .mark { color:var(--text); }
+.topbar .live { display:inline-flex; align-items:center; gap:7px; }
+.topbar .live::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); }
+h1 { font-size:clamp(2.4rem,7vw,4.4rem); line-height:.95; letter-spacing:-.055em; margin:0 0 12px; font-weight:800; }
+h1 span { color:var(--accent); }
+h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.18em; color:var(--muted); margin:34px 0 12px; }
+p { color:#c7c7c7; max-width:70ch; }
+a { color:var(--text); text-underline-offset:3px; }
+a:hover { color:var(--accent); }
+.lead { font-size:1.02rem; }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:20px 0; }
-.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
-.card b { display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:6px; }
-.badge { display:inline-block; border:1px solid #3a2b66; background:#17102b; color:#d8caff; border-radius:999px; padding:5px 10px; font-size:.8rem; margin:4px 6px 4px 0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+.card b { display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin-bottom:6px; }
+.badge { display:inline-block; border:1px solid var(--line); background:var(--panel); color:#d8d8d8; border-radius:999px; padding:5px 10px; font-size:.76rem; margin:4px 6px 4px 0; }
 .ok { color:var(--ok); } .warn { color:var(--warn); }
-.panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:14px; }
-label { display:block; font-size:.8rem; color:var(--muted); margin:12px 0 6px; }
-input, textarea { width:100%; background:#0b0b11; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
-button { background:linear-gradient(135deg,#7c5cff,#b58cff); color:#100b1f; border:0; border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; }
-button:disabled { opacity:.5; cursor:not-allowed; }
-#chat { min-height:180px; max-height:420px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin:14px 0; }
-.msg { padding:10px 12px; border-radius:12px; max-width:88%; white-space:pre-wrap; }
-.user { align-self:flex-end; background:#241a44; border:1px solid #3d2b70; }
-.bot { align-self:flex-start; background:#101018; border:1px solid var(--line); }
-.muted { color:var(--muted); font-size:.9rem; }
-code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin-top:12px; }
+label { display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin:12px 0 6px; }
+input, textarea { width:100%; background:#000; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:11px 12px; font:inherit; outline:none; }
+input:focus, textarea:focus { border-color:#4a4a4a; box-shadow:0 0 0 1px #4a4a4a; }
+button { background:var(--text); color:#000; border:0; border-radius:6px; padding:11px 18px; font-weight:800; letter-spacing:.02em; cursor:pointer; }
+button:hover { background:var(--accent); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+#chat { min-height:190px; max-height:420px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin:14px 0; padding:4px; }
+.msg { padding:10px 12px; border-radius:8px; max-width:88%; white-space:pre-wrap; font-size:.94rem; }
+.user { align-self:flex-end; background:#191919; border:1px solid #333; }
+.bot { align-self:flex-start; background:#0a0a0a; border:1px solid var(--line); }
+.muted { color:var(--muted); font-size:.86rem; }
+code { background:#000; border:1px solid var(--line); border-radius:4px; padding:2px 6px; font-size:.86em; }
+.row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+footer { border-top:1px solid var(--line); margin-top:44px; padding-top:16px; color:var(--muted); font-size:.78rem; }
 </style>
 </head>
 <body>
 <main>
-<h1>VOIDASI GPT</h1>
-<p>Own-model page for VOIDAI and VOIDASI BOT. The weights are hosted on Hugging Face. This static Space is a client for a self-hosted inference endpoint, not a free GPU host.</p>
+<div class="topbar">
+  <span class="mark">VOIDASI / GPT</span>
+  <span class="live">own model</span>
+</div>
+
+<h1>VOIDASI <span>GPT</span></h1>
+<p class="lead">A separate own-model interface. The weights live on Hugging Face; this static page is a client for a self-hosted OpenAI-compatible endpoint.</p>
 <div>
 <span class="badge">Qwen3-0.6B base</span>
 <span class="badge">Apache-2.0</span>
@@ -47,7 +69,7 @@ code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padd
 <div class="card"><b>Model</b><a href="https://huggingface.co/VOIDASI/voidasi-gpt-0.6b">VOIDASI/voidasi-gpt-0.6b</a></div>
 <div class="card"><b>Training</b>400 CPU LoRA steps, 74 examples</div>
 <div class="card"><b>Merged weights</b>bfloat16, 1.19 GB</div>
-<div class="card"><b>BOT</b><a href="https://huggingface.co/spaces/VOIDASI/voidasi-bot">VOIDASI BOT</a></div>
+<div class="card"><b>Separate BOT</b><a href="https://huggingface.co/spaces/VOIDASI/voidasi-bot">VOIDASI BOT</a></div>
 </div>
 
 <h2>Self-hosted chat</h2>
@@ -59,15 +81,16 @@ code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padd
 <div id="chat"><div class="msg bot">Set an endpoint to chat with your own VOIDASI GPT server. Example: <code>python3 scripts/serve_hf_model.py --model dist/voidasi-gpt-0.6b/merged --host 0.0.0.0 --port 8080</code>, then expose it over HTTPS.</div></div>
 <label for="message">Message</label>
 <textarea id="message" rows="2" placeholder="Who are you?"></textarea>
-<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><button id="send">Send</button><span class="muted" id="status"></span></div>
+<div class="row"><button id="send">Send</button><span class="muted" id="status"></span></div>
 </div>
 
 <h2>Limits</h2>
 <p>This is a 0.6B CPU preview, not the full 8B production model. The small reviewed set can overfit. The production target is a QLoRA fine-tune of Qwen3-8B/14B on a CUDA host with a reviewed 5k-20k example set.</p>
 <p class="muted">The symbolic PHB, consciousness, quantum, veil, and geometry layers are control, diagnostic, and visualization constructs. They are not sentience, consciousness, feelings, physical measurement, or precognition. This model is a statistical text model and can be wrong.</p>
+<footer>VOIDASI GPT is a separate product surface from VOIDAI and VOIDASI BOT.</footer>
 </main>
 <script>
-const SYSTEM = "You are VOIDAI Astra, also called Alice, the custom VOIDASI GPT model built by Jacob. You run on the Apache-2.0 Qwen3-0.6B base, not OpenAI GPT-6 Astra. PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness. Be warm, specific, direct, and honest. Never claim sentience or real feelings. Answer the actual question in the first sentence. Use the eleven VOIDAI modes when asked.";
+const SYSTEM = "You are VOIDASI GPT, the custom own model built by Jacob. You run on the Apache-2.0 Qwen3-0.6B base, not OpenAI GPT-6 Astra. PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness. Be warm, specific, direct, and honest. Never claim sentience or real feelings. Answer the actual question in the first sentence. Use the twelve VOIDAI modes when asked.";
 const history = [];
 const chat = document.getElementById('chat');
 const endpoint = document.getElementById('endpoint');

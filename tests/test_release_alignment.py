@@ -165,7 +165,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         renamed = verifier.expected_assets("1.8.63", "0.7.13")
         self.assertIn("VOIDASI.1.8.63.apk", renamed)
         self.assertIn("VOID-ASI-BOT-1.8.63-terminal.apk", renamed)
-        self.assertNotIn("VOID-AI-Odyssey-1.8.63-terminal.apk", renamed)
+        self.assertIn("VOID-AI-Odyssey-1.8.63-terminal.apk", renamed)
         older = verifier.expected_assets("1.8.61", "0.7.13")
         self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
@@ -173,8 +173,19 @@ class ReleaseAlignmentTests(unittest.TestCase):
         ui = read("hf-spaces/voidasi-gpt/index.html")
         self.assertIn("<title>VOIDASI GPT</title>", ui)
         self.assertIn("Self-hosted chat", ui)
+        self.assertIn("--bg:#050505", ui)
+        self.assertIn("separate product surface", ui)
         self.assertNotIn("<title>VOIDASI BOT</title>", ui)
         self.assertNotEqual(ui, read("hf-spaces/voidasi-bot/index.html"))
+
+    def test_voidasi_gpt_app_is_a_separate_android_package(self):
+        build = read("android-app/voidasi-app/build.gradle")
+        self.assertIn('applicationId "com.voidasi.gpt"', build)
+        self.assertIn("':voidasi-app'", read("android-app/settings.gradle"))
+        self.assertEqual(read("android-app/voidasi-app/src/main/assets/index.html"),
+                         read("hf-spaces/voidasi-gpt/index.html"))
+        self.assertIn('android:label="VOIDASI GPT"',
+                      read("android-app/voidasi-app/src/main/AndroidManifest.xml"))
 
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")
@@ -228,7 +239,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
         names = [asset["name"] for asset in latest["bot_assets"]]
         asset_names = {asset["name"] for asset in latest["assets"]}
         self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
-        self.assertIn(("VOIDASI.%s.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-Odyssey-%s-terminal.apk" % listed), asset_names)
+        self.assertIn("VOID-AI-Odyssey-%s-terminal.apk" % listed, asset_names)
+        if listed >= "1.8.63":
+            self.assertIn("VOIDASI.%s.apk" % listed, asset_names)
         self.assertIn(("VOID-ASI-BOT-%s-terminal.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-BOT-%s-terminal.apk" % listed), asset_names)
         self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
         for asset in latest["bot_assets"]:
