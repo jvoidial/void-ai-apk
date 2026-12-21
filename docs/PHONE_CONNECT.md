@@ -52,7 +52,7 @@ The Android terminal editions keep the same package ids (`com.voidai.app`,
 build flag and the `-terminal` version suffix; the app opens directly into the
 terminal console. Installing one replaces the normal edition but keeps app data.
 
-`VOIDASI.<version>.apk` is the separate VOIDASI GPT chat app with package id
+`VOIDASI.<version>.apk` is the separate VOIDASI GPT Chat app with package id
 `com.voidasi.gpt`. It installs beside VOIDAI and VOIDASI BOT and is built from
 `android-app/voidasi-app/`. The terminal CLI, SDK, and LLM CLI are separate
 `VOIDAI-Terminal-*` archives.
