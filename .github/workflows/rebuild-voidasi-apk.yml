@@ -78,16 +78,14 @@ jobs:
 
           root = Path("release-assets")
           version = os.environ["VERSION"]
-          odyssey = root / ("VOID-AI-Odyssey-%s-terminal.apk" % version)
-          gpt = root / ("VOIDASI-GPT.%s.apk" % version)
-          bot = root / ("VOID-ASI-BOT-%s-terminal.apk" % version)
+          gpt = root / ("VOIDASI.%s.apk" % version)
 
           built = Path("android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk")
           if not built.is_file():
               raise SystemExit("VOIDASI GPT APK was not built")
           shutil.copy2(built, gpt)
 
-          for name in (odyssey.name, bot.name, gpt.name):
+          for name in (gpt.name,):
               path = root / name
               if not path.is_file():
                   raise SystemExit("missing asset: %s" % name)
@@ -97,7 +95,7 @@ jobs:
           for name in ("release-manifest.json", "release-manifest.json.mldsa65.sig",
                        "release-manifest.sha256"):
               (root / name).unlink(missing_ok=True)
-          print("updated VOIDASI-GPT apk; VOIDASI terminal APK untouched")
+          print("updated VOIDASI GPT chat APK")
           PY
 
       - name: Sign the replacement manifest

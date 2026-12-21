@@ -25,11 +25,17 @@ android {
         }
     }
 
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets', '../app/src/main/assets']
+        }
+    }
+
     defaultConfig {
         applicationId "com.voidasi.gpt"
         minSdk 26
         targetSdk 34
-        versionCode 91
+        versionCode 92
         versionName "1.8.63"
     }
 

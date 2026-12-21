@@ -119,13 +119,12 @@ class Check:
         self.errors.append(message)
 
 
-def terminal_apk_names(version: str) -> tuple[str, str, str, str]:
+def terminal_apk_names(version: str) -> tuple[str, str, str]:
     odyssey = "VOID-AI-Odyssey-%s-terminal.apk" % version
     if _version_at_least(version, TERMINAL_APK_RENAME_RELEASE):
         return (odyssey, "VOID-ASI-BOT-%s-terminal.apk" % version,
-                "VOIDASI.%s.apk" % version,
-                "VOIDASI-GPT.%s.apk" % version)
-    return (odyssey, "VOID-AI-BOT-%s-terminal.apk" % version, "", "")
+                "VOIDASI.%s.apk" % version)
+    return (odyssey, "VOID-AI-BOT-%s-terminal.apk" % version, "")
 
 
 def expected_assets(version: str, sdk_version: str) -> list[str]:
@@ -142,15 +141,13 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "VOIDAI-BOT-Desktop-windows-x86_64.zip",
     ]
     if _version_at_least(version, TERMINAL_EDITION_RELEASE):
-        app_terminal, bot_terminal, legacy_apk, gpt_apk = terminal_apk_names(version)
+        app_terminal, bot_terminal, gpt_apk = terminal_apk_names(version)
         assets.extend([
             app_terminal,
             bot_terminal,
             "VOID-AI-Odyssey-%s-terminal.ipa" % version,
             "VOID-AI-BOT-%s-terminal.ipa" % version,
         ])
-        if legacy_apk:
-            assets.append(legacy_apk)
         if gpt_apk:
             assets.append(gpt_apk)
     if _version_at_least(version, TERMINAL_RELEASE):
@@ -476,17 +473,14 @@ def main() -> int:
                "com.voidai.bot", "VOIDAI BOT", check, markers)
     if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
-        app_terminal, bot_terminal, legacy_apk, gpt_apk = terminal_apk_names(args.version)
+        app_terminal, bot_terminal, gpt_apk = terminal_apk_names(args.version)
         verify_apk(root / app_terminal,
                    "com.voidai.app", "com.voidai.bot", check, terminal_markers)
         verify_apk(root / bot_terminal,
                    "com.voidai.bot", "", check, terminal_markers)
-        if legacy_apk:
-            verify_apk(root / legacy_apk, "com.voidai.app", "com.voidai.bot", check,
-                       terminal_markers)
         if gpt_apk:
             verify_apk(root / gpt_apk, "com.voidasi.gpt", "com.voidai.app", check,
-                       (b"VOIDASI GPT", b"Self-hosted chat", b"voidasi_gpt_endpoint"))
+                       (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
         verify_ipa(root / ("VOID-AI-Odyssey-%s-terminal.ipa" % args.version),
                    "com.voidai.app", "VOIDAI TERMINAL", check, terminal_markers)
         verify_ipa(root / ("VOID-AI-BOT-%s-terminal.ipa" % args.version),
