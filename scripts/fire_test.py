@@ -120,7 +120,7 @@ class FireTest:
         caps = self.get_json("capabilities", "/capabilities")
         if caps:
             modes = caps.get("modes") or []
-            if len(modes) == 11 and set(modes) == {m for m, _ in MODES}:
+            if len(modes) == len(MODES) and set(modes) == {m for m, _ in MODES}:
                 self.record("capabilities modes", "PASS", 0, ",".join(modes))
             else:
                 self.record("capabilities modes", "FAIL", 0, str(modes))
