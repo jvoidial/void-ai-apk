@@ -4,7 +4,9 @@ VOIDAI runs on three compute tiers. Most verification does not need a
 supercomputer.
 
 For the 0.1B-70B budget ladder, current GPU price ranges, free tiers, grants,
-and open corpora, see [COMPUTE_AND_CORPUS.md](COMPUTE_AND_CORPUS.md). Use
+and open corpora, see [COMPUTE_AND_CORPUS.md](COMPUTE_AND_CORPUS.md). For the
+free 8B QLoRA route and its real limits, see
+[FREE_8B_ROUTE.md](FREE_8B_ROUTE.md). Use
 `voidai compute plan|estimate|corpora|grants` and
 `scripts/fetch_corpus_sample.py` to size a run and pull a bounded,
 provenance-tagged sample.

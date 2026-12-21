@@ -19,9 +19,31 @@ def parse_args():
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument("--rank", type=int, default=16)
     parser.add_argument("--alpha", type=int, default=32)
+    parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--save-steps", type=int, default=50)
+    parser.add_argument("--eval-steps", type=int, default=50)
+    parser.add_argument("--save-total-limit", type=int, default=2)
+    parser.add_argument(
+        "--resume-from-checkpoint",
+        default=None,
+        help="Checkpoint path, or 'auto' to resume the newest checkpoint in --output.",
+    )
+    parser.add_argument("--optim", default="adamw_8bit")
+    parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
+
+
+def latest_checkpoint(output):
+    candidates = [
+        path
+        for path in Path(output).glob("checkpoint-*")
+        if path.is_dir() and path.name.rsplit("-", 1)[-1].isdigit()
+    ]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda path: int(path.name.rsplit("-", 1)[-1]))
 
 
 def count_lines(path):
@@ -36,6 +58,8 @@ def main():
     config = vars(args).copy()
     config["train_size"] = count_lines(args.train)
     config["val_size"] = count_lines(args.val)
+    if args.resume_from_checkpoint == "auto":
+        config["resume_from_checkpoint"] = str(latest_checkpoint(args.output) or "")
     if args.dry_run:
         print(json.dumps(config, indent=2))
         return
@@ -62,7 +86,7 @@ def main():
             "gate_proj", "up_proj", "down_proj",
         ],
         use_gradient_checkpointing="unsloth",
-        random_state=7,
+        random_state=args.seed,
     )
 
     data = load_dataset("json", data_files={"train": args.train, "val": args.val})
@@ -84,18 +108,25 @@ def main():
             per_device_train_batch_size=args.batch_size,
             gradient_accumulation_steps=args.grad_accum,
             num_train_epochs=args.epochs,
+            max_steps=args.max_steps,
             learning_rate=args.learning_rate,
             logging_steps=10,
-            save_strategy="epoch",
-            eval_strategy="epoch",
+            save_strategy="steps",
+            save_steps=max(args.save_steps, 1),
+            save_total_limit=max(args.save_total_limit, 1),
+            eval_strategy="steps",
+            eval_steps=max(args.eval_steps, 1),
             bf16=torch.cuda.is_bf16_supported(),
             fp16=not torch.cuda.is_bf16_supported(),
-            optim="adamw_8bit",
+            optim=args.optim,
             lr_scheduler_type="linear",
             warmup_steps=5,
             max_length=args.max_seq_length,
             dataset_text_field="text",
             report_to="none",
+            seed=args.seed,
+            data_seed=args.seed,
+            dataloader_num_workers=2,
         )
     except ImportError:
         from transformers import TrainingArguments
@@ -104,17 +135,29 @@ def main():
             per_device_train_batch_size=args.batch_size,
             gradient_accumulation_steps=args.grad_accum,
             num_train_epochs=args.epochs,
+            max_steps=args.max_steps,
             learning_rate=args.learning_rate,
             logging_steps=10,
-            save_strategy="epoch",
-            evaluation_strategy="epoch",
+            save_strategy="steps",
+            save_steps=max(args.save_steps, 1),
+            save_total_limit=max(args.save_total_limit, 1),
+            evaluation_strategy="steps",
+            eval_steps=max(args.eval_steps, 1),
             bf16=torch.cuda.is_bf16_supported(),
             fp16=not torch.cuda.is_bf16_supported(),
-            optim="adamw_8bit",
+            optim=args.optim,
             lr_scheduler_type="linear",
             warmup_steps=5,
             report_to="none",
+            seed=args.seed,
+            data_seed=args.seed,
+            dataloader_num_workers=2,
         )
+
+    resume = args.resume_from_checkpoint
+    if resume == "auto":
+        found = latest_checkpoint(args.output)
+        resume = str(found) if found else None
 
     trainer = SFTTrainer(
         model=model,
@@ -134,7 +177,7 @@ def main():
     except Exception:
         pass
 
-    trainer.train()
+    trainer.train(resume_from_checkpoint=resume)
     Path(args.output).mkdir(parents=True, exist_ok=True)
     model.save_pretrained(args.output)
     tokenizer.save_pretrained(args.output)

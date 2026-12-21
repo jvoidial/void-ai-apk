@@ -60,8 +60,8 @@ move daily. Spot instances can be reclaimed.
 | --- | --- | --- |
 | Kaggle Notebooks | ~30 GPU hours/week, 2x T4 | 12-hour session; not for serving |
 | Google Colab | Free T4, unpublished hours | Availability-limited |
-| Lightning AI | 15 free credits/month (~22 T4 hours) | Credits change |
-| Modal | $30/month free | Serverless burst jobs |
+| Lightning AI | Free-plan credits; 1 free Studio | 4-hour restarts; T4 sessions limited |
+| Modal | $30/month free; academic grants up to $10k | Serverless burst jobs; application for the larger grant |
 
 ### Startup credit programs
 
@@ -84,6 +84,10 @@ move daily. Spot instances can be reclaimed.
 | TPU Research Cloud | Free Cloud TPU cluster | Researchers anywhere; public sharing required |
 | NAIRR Pilot | In-kind GPU and cloud allocations | US academic, nonprofit, federal, or startup with a federal grant |
 | EuroHPC AI Factories | Free GPU hours; Playground to 50K+ Fast Lane | EU SMEs and startups for innovation |
+
+The 8B QLoRA recipe, VRAM limits, resume commands, and the honest difference
+between an adapter and a from-scratch pretrain are in
+[FREE_8B_ROUTE.md](FREE_8B_ROUTE.md).
 
 The practical order for a bootstrapped team is:
 

@@ -26,6 +26,7 @@ LOCK = threading.Lock()
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--adapter", default="")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--max-new-tokens", type=int, default=512)
@@ -45,6 +46,10 @@ def load_model(path: str):
         dtype=torch.float32 if ARGS.device == "cpu" else torch.float16,
         device_map=None,
     )
+    if ARGS.adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, ARGS.adapter)
     model.to(ARGS.device).eval()
     MODEL = model
     TOKENIZER = tokenizer
@@ -80,7 +85,7 @@ def completion(payload: dict) -> dict:
     return {
         "id": "voidasi-local",
         "object": "chat.completion",
-        "model": str(Path(ARGS.model).name),
+        "model": str(Path(ARGS.adapter or ARGS.model).name),
         "choices": [
             {
                 "index": 0,
@@ -115,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path in ("/health", "/healthz"):
-            self._send(200, {"ok": True, "model": str(Path(ARGS.model).name)})
+            self._send(200, {"ok": True, "model": str(Path(ARGS.adapter or ARGS.model).name)})
         elif self.path == "/v1/models":
             self._send(
                 200,
@@ -123,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
                     "object": "list",
                     "data": [
                         {
-                            "id": str(Path(ARGS.model).name),
+                            "id": str(Path(ARGS.adapter or ARGS.model).name),
                             "object": "model",
                             "owned_by": "VOIDASI",
                         }
@@ -154,7 +159,8 @@ def main() -> int:
     ARGS = parse_args()
     load_model(ARGS.model)
     server = ThreadingHTTPServer((ARGS.host, ARGS.port), Handler)
-    print("serving %s on http://%s:%d" % (ARGS.model, ARGS.host, ARGS.port), flush=True)
+    label = ARGS.adapter or ARGS.model
+    print("serving %s on http://%s:%d" % (label, ARGS.host, ARGS.port), flush=True)
     server.serve_forever()
     return 0
 
