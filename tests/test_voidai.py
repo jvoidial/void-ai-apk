@@ -990,9 +990,14 @@ class ConversationHistorySyncTests(unittest.TestCase):
         app = open(os.path.join(ROOT, "android-app", "app", "src", "main",
                                 "assets", "index.html"), encoding="utf-8").read()
         self.assertIn("function xhrPost(", app)
+        self.assertIn("function xhrRequest(", app)
+        self.assertIn("function voidaiWorkerFetch(", app)
+        self.assertIn("window.voidaiWorkerFetch = voidaiWorkerFetch", app)
         self.assertIn("function sendChatRequest(", app)
         self.assertIn("xhr.open('POST', url, true)", app)
         self.assertIn("xhr.onerror = function() { reject(new TypeError('Failed to fetch')); }", app)
+        self.assertIn("xhr.responseType = responseType", app)
+        self.assertIn("return xhrRequest(url, opts, timeoutMs, responseKind);", app)
         self.assertIn("network blip · retrying…", app)
         self.assertIn("var MAX_REQUEST_CHARS = 500000;", app)
         self.assertIn("body = JSON.stringify({", app)
@@ -1316,6 +1321,15 @@ class SecurityHardeningTests(unittest.TestCase):
         self.assertIn("builder request timed out", html)
         self.assertIn("return pfetch(app.PROXY_URL + '/protein/design-llm'", html)
         self.assertIn("glFetch(app.PROXY_URL", html)
+        for marker in (
+            "window.voidaiWorkerFetch(PROXY_URL + '/protein/fold'",
+            "window.voidaiWorkerFetch(PROXY_URL + '/protein/design'",
+            "window.voidaiWorkerFetch(PROXY_URL + '/image'",
+            "window.voidaiWorkerFetch(app.PROXY_URL + '/image'",
+            "window.voidaiWorkerFetch(app.PROXY_URL + '/vision'",
+            "responseType: 'blob'",
+        ):
+            self.assertIn(marker, html)
 
     def test_bot_ops_surface_is_wired_in_both_bot_packages(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",

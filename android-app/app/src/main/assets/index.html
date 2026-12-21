@@ -798,6 +798,76 @@ window.voidaiToggleSidebar = function() {
   var COMPACT_REQUEST_CHARS = 120000;
   var REPLY_TIMEOUT_MS = 90000;
   var REQUEST_TIMEOUT_MS = 45000;
+
+  function xhrRequest(url, opts, timeoutMs, responseType) {
+    opts = opts || {};
+    return new Promise(function(resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open(opts.method || 'GET', url, true);
+      xhr.timeout = timeoutMs || REQUEST_TIMEOUT_MS;
+      if (responseType) xhr.responseType = responseType;
+      Object.keys(opts.headers || {}).forEach(function(k) {
+        try { xhr.setRequestHeader(k, opts.headers[k]); } catch (e) {}
+      });
+      xhr.onload = function() {
+        resolve({
+          ok: xhr.status >= 200 && xhr.status < 300,
+          status: xhr.status,
+          headers: { get: function(n) { try { return xhr.getResponseHeader(n); } catch (e) { return null; } } },
+          text: function() {
+            if (responseType === 'blob' && xhr.response && typeof xhr.response.text === 'function') return xhr.response.text();
+            try { return Promise.resolve(xhr.responseText || ''); } catch (e) { return Promise.resolve(''); }
+          },
+          blob: function() { return Promise.resolve(xhr.response); }
+        });
+      };
+      xhr.onerror = function() { reject(new TypeError('Failed to fetch')); };
+      xhr.ontimeout = function() {
+        var e = new Error('request timed out after ' + Math.round((timeoutMs || REQUEST_TIMEOUT_MS) / 1000) + 's');
+        e.name = 'AbortError';
+        reject(e);
+      };
+      xhr.onabort = function() { var e = new Error('aborted'); e.name = 'AbortError'; reject(e); };
+      xhr.send(opts.body == null ? null : opts.body);
+    });
+  }
+
+  // One transport for every Worker tool. Android file:// WebViews can reject
+  // cross-origin fetch even with correct CORS, so retry the same request over
+  // XHR before treating the Worker as unreachable.
+  function voidaiWorkerFetch(url, opts, timeoutMs, responseType) {
+    opts = opts || {};
+    var responseKind = responseType || opts.responseType || '';
+    if (typeof fetch !== 'function') return xhrRequest(url, opts, timeoutMs, responseKind);
+    var ownController = null;
+    var timer = 0;
+    var fetchOpts = opts;
+    if (opts.responseType) {
+      fetchOpts = Object.assign({}, opts);
+      delete fetchOpts.responseType;
+    }
+    if (!opts.signal && timeoutMs && typeof AbortController !== 'undefined') {
+      ownController = new AbortController();
+      fetchOpts = Object.assign({}, fetchOpts, { signal: ownController.signal });
+      timer = setTimeout(function() { try { ownController.abort(); } catch (e) {} }, timeoutMs);
+    }
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+    return fetch(url, fetchOpts).then(function(res) {
+      clearTimer();
+      return res;
+    }).catch(function(err) {
+      clearTimer();
+      if (err && err.name === 'AbortError') {
+        if (!ownController) throw err;
+        var timeoutErr = new Error('request timed out after ' + Math.round(timeoutMs / 1000) + 's');
+        timeoutErr.name = 'AbortError';
+        throw timeoutErr;
+      }
+      if (typeof XMLHttpRequest === 'undefined') throw err;
+      return xhrRequest(url, opts, timeoutMs, responseKind);
+    });
+  }
+  try { window.voidaiWorkerFetch = voidaiWorkerFetch; } catch (e) {}
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
@@ -1713,7 +1783,7 @@ window.voidaiToggleSidebar = function() {
         recordTurn(historyText, body);
       };
       if (!physicsRaw || physicsRaw.toLowerCase() === 'list') {
-        fetch(PROXY_URL + '/physics', { headers: physicsHeaders })
+        window.voidaiWorkerFetch(PROXY_URL + '/physics', { headers: physicsHeaders })
           .then(function (r) { return r.json(); })
           .then(finishPhysics)
           .catch(function (e) { addMsg('assistant', 'Physics request failed: ' + e); });
@@ -1726,7 +1796,7 @@ window.voidaiToggleSidebar = function() {
         var kv = part.split('=');
         if (kv.length === 2 && kv[1] !== '') physicsArgs[kv[0]] = Number(kv[1]);
       });
-      fetch(PROXY_URL + '/physics', {
+      window.voidaiWorkerFetch(PROXY_URL + '/physics', {
         method: 'POST',
         headers: physicsHeaders,
         body: JSON.stringify({ formula: physicsFormula, args: physicsArgs })
@@ -1743,7 +1813,7 @@ window.voidaiToggleSidebar = function() {
         addMsg('assistant', 'Usage: `/medical triage TEXT`. Not medical advice or diagnosis.');
         return;
       }
-      fetch(PROXY_URL + '/medical/triage', {
+      window.voidaiWorkerFetch(PROXY_URL + '/medical/triage', {
         method: 'POST',
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify({ symptoms: medicalText, region: 'US' })
@@ -2161,7 +2231,7 @@ window.voidaiToggleSidebar = function() {
       saveMemory();
       if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
       status('folding…');
-      fetch(PROXY_URL + '/protein/fold', {
+      window.voidaiWorkerFetch(PROXY_URL + '/protein/fold', {
         method: 'POST',
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify({
@@ -2252,7 +2322,7 @@ window.voidaiToggleSidebar = function() {
       };
       if (designSeed) designBody.seed_sequence = designSeed;
       else { designBody.allow_de_novo = true; designBody.length = 60; }
-      fetch(PROXY_URL + '/protein/design', {
+      window.voidaiWorkerFetch(PROXY_URL + '/protein/design', {
         method: 'POST',
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
         body: JSON.stringify(designBody)
@@ -2349,11 +2419,12 @@ window.voidaiToggleSidebar = function() {
       saveMemory();
       if (typeof voidaiSaveConv === 'function') voidaiSaveConv();
       status('generating image…');
-      fetch(PROXY_URL + '/image', {
+      window.voidaiWorkerFetch(PROXY_URL + '/image', {
         method: 'POST',
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY),
-        body: JSON.stringify({ prompt: imagePrompt, width: 1024, height: 1024 })
-      })
+        body: JSON.stringify({ prompt: imagePrompt, width: 1024, height: 1024 }),
+        responseType: 'blob'
+      }, 90000)
       .then(function(r) {
         if (!r.ok) {
           return r.text().then(function(raw) {
@@ -2504,7 +2575,7 @@ window.voidaiToggleSidebar = function() {
       addMsg('user', shownText);
       history.push({ role: 'user', content: historyText });
       status('syncing…');
-      fetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
+      window.voidaiWorkerFetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
         .then(function(r) {
           return r.text().then(function(raw) {
             var d = null;
@@ -2595,11 +2666,11 @@ window.voidaiToggleSidebar = function() {
         return lines.join('\n');
       };
 
-      fetch(PROXY_URL + '/state', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
+      window.voidaiWorkerFetch(PROXY_URL + '/state', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
         .then(function (r) {
           if (r.ok) return r.json();
           if (r.status === 404) {
-            return fetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
+            return window.voidaiWorkerFetch(PROXY_URL + '/brain', { headers: window.voidaiWorkerHeaders(VOIDAI_KEY) })
               .then(function (br) {
                 if (!br.ok) throw new Error('HTTP ' + br.status);
                 return br.json();
@@ -2655,7 +2726,7 @@ window.voidaiToggleSidebar = function() {
       history.push({ role: 'user', content: historyText });
       status('reading vortex…');
       var vortexSeed = (currentUserId() || 'guest') + ':' + (vortexArg || 'state');
-      fetch(PROXY_URL + '/vortex?seed=' + encodeURIComponent(vortexSeed) + '&steps=60&attempts=12', {
+      window.voidaiWorkerFetch(PROXY_URL + '/vortex?seed=' + encodeURIComponent(vortexSeed) + '&steps=60&attempts=12', {
         headers: window.voidaiWorkerHeaders(VOIDAI_KEY)
       })
         .then(function(r) {
@@ -2784,6 +2855,7 @@ window.voidaiToggleSidebar = function() {
         xhr.send(body);
       });
     }
+
 
     // Some Android WebViews reject cross-origin fetch from file:// pages even
     // when CORS is correct. XHR uses the same stack but a different code path.
@@ -3254,7 +3326,7 @@ window.voidaiToggleSidebar = function() {
     if (!restoredConv && !loadMemory()) addMsg('assistant', 'Ready when you are.');
     updateHero();
     status('connecting…');
-    fetch(PROXY_URL, { method: 'GET' })
+    window.voidaiWorkerFetch(PROXY_URL, { method: 'GET' })
       .then(function(r) {
         if (r.status === 204 || r.status === 205) return { status: 'ok', empty: true };
         return r.text().then(function(raw) {
@@ -3338,7 +3410,7 @@ window.voidaiToggleSidebar = function() {
       privacy_version: record.privacy_version,
       source: record.source || 'web'
     };
-    return fetch(workerUrl('/legal/accept'), {
+    return window.voidaiWorkerFetch(workerUrl('/legal/accept'), {
       method: 'POST',
       headers: workerHeaders(),
       body: JSON.stringify(body)
@@ -3893,7 +3965,7 @@ window.voidaiToggleSidebar = function() {
     });
     var opts = { method: 'POST', headers: headers, body: JSON.stringify(body) };
     if (controller) opts.signal = controller.signal;
-    return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+    return Promise.race([(typeof window.voidaiWorkerFetch === 'function' ? window.voidaiWorkerFetch(url, opts) : fetch(url, opts)), timeout]).then(function(res) {
       clearTimeout(timer);
       return res.text().then(function(raw) {
         var data = null;
@@ -5649,7 +5721,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         reject(new Error('builder request timed out after ' + Math.round((timeoutMs || 60000) / 1000) + 's'));
       }, timeoutMs || 60000);
     });
-    return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+    return Promise.race([(typeof window.voidaiWorkerFetch === 'function' ? window.voidaiWorkerFetch(url, opts) : fetch(url, opts)), timeout]).then(function(res) {
       clearTimeout(timer);
       return res;
     }, function(err) {
@@ -6586,7 +6658,7 @@ function voidaiCloudApi(path, payload) {
     body: JSON.stringify(payload || {})
   };
   if (controller) options.signal = controller.signal;
-  return fetch(base + path, options).then(function(res) {
+  return window.voidaiWorkerFetch(base + path, options).then(function(res) {
     if (timer) clearTimeout(timer);
     if (res.status === 204 || res.status === 205) return { ok: true, empty: true };
     return res.text().then(function(raw) {
@@ -7130,7 +7202,7 @@ function voidaiSendImage(dataUrl, fname, promptOverride, onReply) {
   var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   var timeout = controller ? setTimeout(function() { controller.abort(); }, 120000) : null;
 
-  fetch(app.PROXY_URL + '/vision', {
+  window.voidaiWorkerFetch(app.PROXY_URL + '/vision', {
     method: 'POST',
     headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
     body: JSON.stringify({
@@ -8604,7 +8676,7 @@ voidaiReassertSidebar();
     var statusEl = document.getElementById('va-cap-status');
     var routingEl = document.getElementById('va-routing');
     if (statusEl) statusEl.textContent = 'Loading Worker capabilities…';
-    fetch(app.PROXY_URL + '/capabilities', { headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY) })
+    window.voidaiWorkerFetch(app.PROXY_URL + '/capabilities', { headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY) })
       .then(function (r) {
         return r.text().then(function (raw) {
           var d = null;
@@ -8715,11 +8787,12 @@ voidaiReassertSidebar();
     var btn = document.getElementById('img-generate');
     if (btn) { btn.disabled = true; btn.textContent = 'GENERATING…'; }
     imgStatus('Generating with ' + body.model + ' at ' + width + '×' + height + '…', false);
-    fetch(app.PROXY_URL + '/image', {
+    window.voidaiWorkerFetch(app.PROXY_URL + '/image', {
       method: 'POST',
       headers: window.voidaiWorkerHeaders(app.VOIDAI_KEY),
-      body: JSON.stringify(body)
-    }).then(function (r) {
+      body: JSON.stringify(body),
+      responseType: 'blob'
+    }, 90000).then(function (r) {
       if (!r.ok) {
         return r.text().then(function (raw) {
           var message = 'HTTP ' + r.status;
@@ -8825,7 +8898,7 @@ voidaiReassertSidebar();
           reject(new Error('protein request timed out after ' + Math.round((timeoutMs || 60000) / 1000) + 's'));
         }, timeoutMs || 60000);
       });
-      return Promise.race([fetch(url, opts), timeout]).then(function(res) {
+      return Promise.race([(typeof window.voidaiWorkerFetch === 'function' ? window.voidaiWorkerFetch(url, opts) : fetch(url, opts)), timeout]).then(function(res) {
         clearTimeout(timer);
         return res;
       }, function(err) {
