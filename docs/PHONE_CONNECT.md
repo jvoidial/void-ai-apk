@@ -42,8 +42,8 @@ and Supabase project, so there is no second backend to configure.
 From the next release, `release.yml` also builds terminal-first editions of both
 apps:
 
-- `VOID-AI-Odyssey-<version>-terminal.apk`
-- `VOID-AI-BOT-<version>-terminal.apk`
+- `VOIDASI.<version>-terminal.apk` from 1.8.63 onward
+- `VOID-ASI-BOT-<version>-terminal.apk` from 1.8.63 onward
 - `VOID-AI-Odyssey-<version>-terminal.ipa`
 - `VOID-AI-BOT-<version>-terminal.ipa`
 

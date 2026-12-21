@@ -118,6 +118,14 @@ class Check:
         self.errors.append(message)
 
 
+def terminal_apk_names(version: str) -> tuple[str, str]:
+    if _version_at_least(version, TERMINAL_APK_RENAME_RELEASE):
+        return ("VOIDASI.%s-terminal.apk" % version,
+                "VOID-ASI-BOT-%s-terminal.apk" % version)
+    return ("VOID-AI-Odyssey-%s-terminal.apk" % version,
+            "VOID-AI-BOT-%s-terminal.apk" % version)
+
+
 def expected_assets(version: str, sdk_version: str) -> list[str]:
     assets = [
         "VOID-AI-Odyssey-%s-release.apk" % version,
@@ -132,9 +140,10 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "VOIDAI-BOT-Desktop-windows-x86_64.zip",
     ]
     if _version_at_least(version, TERMINAL_EDITION_RELEASE):
+        app_terminal, bot_terminal = terminal_apk_names(version)
         assets.extend([
-            "VOID-AI-Odyssey-%s-terminal.apk" % version,
-            "VOID-AI-BOT-%s-terminal.apk" % version,
+            app_terminal,
+            bot_terminal,
             "VOID-AI-Odyssey-%s-terminal.ipa" % version,
             "VOID-AI-BOT-%s-terminal.ipa" % version,
         ])
@@ -461,9 +470,10 @@ def main() -> int:
                "com.voidai.bot", "VOIDAI BOT", check, markers)
     if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
-        verify_apk(root / ("VOID-AI-Odyssey-%s-terminal.apk" % args.version),
+        app_terminal, bot_terminal = terminal_apk_names(args.version)
+        verify_apk(root / app_terminal,
                    "com.voidai.app", "com.voidai.bot", check, terminal_markers)
-        verify_apk(root / ("VOID-AI-BOT-%s-terminal.apk" % args.version),
+        verify_apk(root / bot_terminal,
                    "com.voidai.bot", "", check, terminal_markers)
         verify_ipa(root / ("VOID-AI-Odyssey-%s-terminal.ipa" % args.version),
                    "com.voidai.app", "VOIDAI TERMINAL", check, terminal_markers)
