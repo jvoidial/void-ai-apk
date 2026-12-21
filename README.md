@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.60. Python package: 0.7.15.
+Latest tagged release: v1.8.61. Python package: 0.7.15.
 
 ## Contents
 

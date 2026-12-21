@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.8.61 — Federation, quantum hardening, and one synced surface
+
+Published: 2026-12-21
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds `voidai discover --all`: 24 geometries, 18 scan sections, Schumann
+  modes, PHB layers/modes/circuits, vortex, engine, energy, veil, voxels,
+  metrics, keys, atlas, and KPI.
+- Adds live science discovery through UniProt, NCBI nuccore, Ensembl,
+  ClinicalTrials.gov, PubChem compounds, MedlinePlus, and PubChem elements.
+- Adds 32 states of matter and 12 isotope records with `voidai states` and
+  `voidai isotopes`; `trithuim` resolves to tritium (3H) with a spelling note.
+- Adds an explicit CureVAX public-search status: 0 public matches, 0 binary
+  hashes, `not-found`, with no private binary unlocked.
+- Fixes the shared UI BB84 intercept-resend model to use Eve's measured bit.
+  BB84 now defaults to 128 bits, warns below 128, discards the key above the
+  11% error threshold, and the Quantum and PQC workflow asserts detection.
+- Adds ML-DSA-65 sign/verify/tamper and ML-KEM-768 round-trip and
+  implicit-rejection tests. Hybrid X25519MLKEM768 TLS and the pinned ML-DSA-65
+  release signature remain verified.
+- Adds the fixed-point relation curriculum example and strict facet validation.
+- Rebuilds the VOIDAI and VOIDAI BOT APK, IPA, desktop, and terminal assets from
+  the same shared UI, and syncs the VOIDAI BOT Space release index to this tag.
+- No changes to Worker/Supabase URLs, keys, bindings, package IDs, or mode and
+  persona behavior.
+
 ## v1.8.60 — Geometry that runs on a clock, a map of every state, and a clock you turn on
 
 Published: 2026-12-20
