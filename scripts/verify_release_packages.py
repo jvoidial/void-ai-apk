@@ -82,6 +82,7 @@ TERMINAL_RELEASE = (1, 8, 55)
 OWN_MODEL_RELEASE = (1, 8, 57)
 TERMINAL_EDITION_RELEASE = (1, 8, 62)
 TERMINAL_APK_RENAME_RELEASE = (1, 8, 63)
+VOIDASI_NAMING_RELEASE = (1, 8, 63)
 
 
 def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
@@ -119,7 +120,14 @@ class Check:
         self.errors.append(message)
 
 
+def voidasi_naming(version: str) -> bool:
+    """Return True when the release uses the unified VOIDASI asset names."""
+    return _version_at_least(version, VOIDASI_NAMING_RELEASE)
+
+
 def terminal_apk_names(version: str) -> tuple[str, str, str]:
+    if voidasi_naming(version):
+        return ("VOIDASI-TERMINAL.%s.apk" % version, "", "VOIDASI-GPT.%s.apk" % version)
     odyssey = "VOID-AI-Odyssey-%s-terminal.apk" % version
     if _version_at_least(version, TERMINAL_APK_RENAME_RELEASE):
         return (odyssey, "VOID-ASI-BOT-%s-terminal.apk" % version,
@@ -127,7 +135,49 @@ def terminal_apk_names(version: str) -> tuple[str, str, str]:
     return (odyssey, "VOID-AI-BOT-%s-terminal.apk" % version, "")
 
 
+def _own_model_assets() -> list[str]:
+    return [
+        "voidasi-gpt-0.6b-model.safetensors",
+        "voidasi-gpt-0.6b-adapter.safetensors",
+        "voidasi-gpt-0.6b-README.md",
+        "voidasi-gpt-0.6b-MODEL_STATUS.json",
+        "voidasi-gpt-0.6b-TRAINING.md",
+        "voidasi-gpt-0.6b-training_report.json",
+        "voidasi-gpt-0.6b-LICENSE",
+    ]
+
+
 def expected_assets(version: str, sdk_version: str) -> list[str]:
+    if voidasi_naming(version):
+        assets = [
+            "VOIDASI.%s.apk" % version,
+            "VOIDASI.%s.ipa" % version,
+            "VOIDASI.%s-source.zip" % version,
+            "VOIDASI-GPT.%s.apk" % version,
+            "VOIDASI-BOT.%s.apk" % version,
+            "VOIDASI-BOT.%s.ipa" % version,
+            "VOIDASI-TERMINAL.%s.apk" % version,
+            "VOIDASI-TERMINAL.%s.ipa" % version,
+            "VOIDASI-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-Desktop-macos-x86_64.tar.gz",
+            "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz",
+            "VOIDASI-Desktop-windows-x86_64.zip",
+            "VOIDASI-BOT-Desktop-windows-x86_64.zip",
+            "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
+            "VOIDASI-TERMINAL-macos-x86_64.tar.gz",
+            "VOIDASI-TERMINAL-windows-x86_64.zip",
+            "voidai-%s-py3-none-any.whl" % sdk_version,
+            "voidai-%s.tar.gz" % sdk_version,
+            "voidai-gpt-tiny-demo.pt",
+            "voidai-gpt-tiny-demo-tokenizer.json",
+            "voidai-astra-tiny-demo.pt",
+            "voidai-astra-tiny-demo-tokenizer.json",
+            "voidai-models-demo.json",
+        ]
+        if _version_at_least(version, OWN_MODEL_RELEASE):
+            assets.extend(_own_model_assets())
+        return assets
     assets = [
         "VOID-AI-Odyssey-%s-release.apk" % version,
         "VOID-AI-BOT-%s-release.apk" % version,
@@ -170,15 +220,7 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "voidai-models-demo.json",
     ])
     if _version_at_least(version, OWN_MODEL_RELEASE):
-        assets.extend([
-            "voidasi-gpt-0.6b-model.safetensors",
-            "voidasi-gpt-0.6b-adapter.safetensors",
-            "voidasi-gpt-0.6b-README.md",
-            "voidasi-gpt-0.6b-MODEL_STATUS.json",
-            "voidasi-gpt-0.6b-TRAINING.md",
-            "voidasi-gpt-0.6b-training_report.json",
-            "voidasi-gpt-0.6b-LICENSE",
-        ])
+        assets.extend(_own_model_assets())
     return assets
 
 
@@ -463,56 +505,95 @@ def main() -> int:
             verify_sidecar(path, check)
 
     markers = ui_markers(args.version)
-    verify_apk(root / ("VOID-AI-Odyssey-%s-release.apk" % args.version),
-               "com.voidai.app", "com.voidai.bot", check, markers)
-    verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
-               "com.voidai.bot", "", check, markers)
-    verify_ipa(root / ("VOID-AI-Odyssey-%s-unsigned.ipa" % args.version),
-               "com.voidai.app", "VOIDAI", check, markers)
-    verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
-               "com.voidai.bot", "VOIDASI BOT", check, markers)
-    if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
+    if voidasi_naming(args.version):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
-        app_terminal, bot_terminal, gpt_apk = terminal_apk_names(args.version)
-        verify_apk(root / app_terminal,
+        verify_apk(root / ("VOIDASI.%s.apk" % args.version),
+                   "com.voidai.app", "com.voidai.bot", check, markers)
+        verify_ipa(root / ("VOIDASI.%s.ipa" % args.version),
+                   "com.voidai.app", "VOIDAI", check, markers)
+        verify_apk(root / ("VOIDASI-GPT.%s.apk" % args.version),
+                   "com.voidasi.gpt", "com.voidai.app", check,
+                   (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
+        verify_apk(root / ("VOIDASI-BOT.%s.apk" % args.version),
+                   "com.voidai.bot", "", check, markers)
+        verify_ipa(root / ("VOIDASI-BOT.%s.ipa" % args.version),
+                   "com.voidai.bot", "VOIDASI BOT", check, markers)
+        verify_apk(root / ("VOIDASI-TERMINAL.%s.apk" % args.version),
                    "com.voidai.app", "com.voidai.bot", check, terminal_markers)
-        verify_apk(root / bot_terminal,
-                   "com.voidai.bot", "", check, terminal_markers)
-        if gpt_apk:
-            verify_apk(root / gpt_apk, "com.voidasi.gpt", "com.voidai.app", check,
-                       (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
-        verify_ipa(root / ("VOID-AI-Odyssey-%s-terminal.ipa" % args.version),
+        verify_ipa(root / ("VOIDASI-TERMINAL.%s.ipa" % args.version),
                    "com.voidai.app", "VOIDAI TERMINAL", check, terminal_markers)
-        verify_ipa(root / ("VOID-AI-BOT-%s-terminal.ipa" % args.version),
-                   "com.voidai.bot", "VOIDASI LOGIC TERMINAL", check, terminal_markers)
-    verify_desktop_linux(root / "VOIDAI-Desktop-linux-x86_64.tar.gz",
-                         "VOIDAI-Desktop", check)
-    verify_desktop_linux(root / "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
-                         "VOIDAI-BOT-Desktop", check)
-    verify_desktop_windows(root / "VOIDAI-Desktop-windows-x86_64.zip",
-                           "VOIDAI-Desktop.exe", check)
-    verify_desktop_windows(root / "VOIDAI-BOT-Desktop-windows-x86_64.zip",
-                           "VOIDAI-BOT-Desktop.exe", check)
-    verify_desktop_macos(root / "VOIDAI-Desktop-macos-x86_64.tar.gz",
-                         "VOIDAI-Desktop", "com.voidai.desktop", check)
-    verify_desktop_macos(root / "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
-                         "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
-    if _version_at_least(args.version, TERMINAL_RELEASE):
-        verify_terminal_tar(root / "VOIDAI-Terminal-linux-x86_64.tar.gz",
+        verify_desktop_linux(root / "VOIDASI-Desktop-linux-x86_64.tar.gz",
+                             "VOIDAI-Desktop", check)
+        verify_desktop_linux(root / "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
+                             "VOIDAI-BOT-Desktop", check)
+        verify_desktop_windows(root / "VOIDASI-Desktop-windows-x86_64.zip",
+                               "VOIDAI-Desktop.exe", check)
+        verify_desktop_windows(root / "VOIDASI-BOT-Desktop-windows-x86_64.zip",
+                               "VOIDAI-BOT-Desktop.exe", check)
+        verify_desktop_macos(root / "VOIDASI-Desktop-macos-x86_64.tar.gz",
+                             "VOIDAI-Desktop", "com.voidai.desktop", check)
+        verify_desktop_macos(root / "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz",
+                             "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
+        verify_terminal_tar(root / "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
                             "voidai", check)
-        verify_terminal_tar(root / "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
-                            "voidai-bot", check)
-        verify_terminal_tar(root / "VOIDAI-Terminal-macos-x86_64.tar.gz",
+        verify_terminal_tar(root / "VOIDASI-TERMINAL-macos-x86_64.tar.gz",
                             "voidai", check)
-        verify_terminal_tar(root / "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
-                            "voidai-bot", check)
-        verify_terminal_zip(root / "VOIDAI-Terminal-windows-x86_64.zip",
+        verify_terminal_zip(root / "VOIDASI-TERMINAL-windows-x86_64.zip",
                             "voidai.exe", check)
-        verify_terminal_zip(root / "VOIDAI-BOT-Terminal-windows-x86_64.zip",
-                            "voidai-bot.exe", check)
-    verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
-                 args.sdk_version, check)
-    verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), args.sdk_version, check)
+        verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
+                     args.sdk_version, check)
+        verify_source(root / ("VOIDASI.%s-source.zip" % args.version), args.sdk_version, check)
+    else:
+        verify_apk(root / ("VOID-AI-Odyssey-%s-release.apk" % args.version),
+                   "com.voidai.app", "com.voidai.bot", check, markers)
+        verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
+                   "com.voidai.bot", "", check, markers)
+        verify_ipa(root / ("VOID-AI-Odyssey-%s-unsigned.ipa" % args.version),
+                   "com.voidai.app", "VOIDAI", check, markers)
+        verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
+                   "com.voidai.bot", "VOIDASI BOT", check, markers)
+        if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
+            terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
+            app_terminal, bot_terminal, gpt_apk = terminal_apk_names(args.version)
+            verify_apk(root / app_terminal,
+                       "com.voidai.app", "com.voidai.bot", check, terminal_markers)
+            verify_apk(root / bot_terminal,
+                       "com.voidai.bot", "", check, terminal_markers)
+            if gpt_apk:
+                verify_apk(root / gpt_apk, "com.voidasi.gpt", "com.voidai.app", check,
+                           (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
+            verify_ipa(root / ("VOID-AI-Odyssey-%s-terminal.ipa" % args.version),
+                       "com.voidai.app", "VOIDAI TERMINAL", check, terminal_markers)
+            verify_ipa(root / ("VOID-AI-BOT-%s-terminal.ipa" % args.version),
+                       "com.voidai.bot", "VOIDASI LOGIC TERMINAL", check, terminal_markers)
+        verify_desktop_linux(root / "VOIDAI-Desktop-linux-x86_64.tar.gz",
+                             "VOIDAI-Desktop", check)
+        verify_desktop_linux(root / "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
+                             "VOIDAI-BOT-Desktop", check)
+        verify_desktop_windows(root / "VOIDAI-Desktop-windows-x86_64.zip",
+                               "VOIDAI-Desktop.exe", check)
+        verify_desktop_windows(root / "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+                               "VOIDAI-BOT-Desktop.exe", check)
+        verify_desktop_macos(root / "VOIDAI-Desktop-macos-x86_64.tar.gz",
+                             "VOIDAI-Desktop", "com.voidai.desktop", check)
+        verify_desktop_macos(root / "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
+                             "VOIDAI-BOT-Desktop", "com.voidai.bot.desktop", check)
+        if _version_at_least(args.version, TERMINAL_RELEASE):
+            verify_terminal_tar(root / "VOIDAI-Terminal-linux-x86_64.tar.gz",
+                                "voidai", check)
+            verify_terminal_tar(root / "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz",
+                                "voidai-bot", check)
+            verify_terminal_tar(root / "VOIDAI-Terminal-macos-x86_64.tar.gz",
+                                "voidai", check)
+            verify_terminal_tar(root / "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz",
+                                "voidai-bot", check)
+            verify_terminal_zip(root / "VOIDAI-Terminal-windows-x86_64.zip",
+                                "voidai.exe", check)
+            verify_terminal_zip(root / "VOIDAI-BOT-Terminal-windows-x86_64.zip",
+                                "voidai-bot.exe", check)
+        verify_wheel(root / ("voidai-%s-py3-none-any.whl" % args.sdk_version),
+                     args.sdk_version, check)
+        verify_source(root / ("VOID-AI-Odyssey-%s-source.zip" % args.version), args.sdk_version, check)
 
     if check.errors:
         print("Release package verification failed (%d checks):" % check.checks)

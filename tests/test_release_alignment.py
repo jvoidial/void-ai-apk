@@ -127,7 +127,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("desktop, terminal, models", workflow)
         self.assertIn("assembleTerminal", workflow)
         self.assertIn("-terminal.apk", workflow)
-        self.assertIn("VOIDAI-Terminal-unsigned.ipa", workflow)
+        self.assertIn("VOIDASI-TERMINAL.${version}.ipa", workflow)
+        self.assertIn("VOIDASI.${version}.apk", workflow)
+        self.assertIn("VOIDASI-GPT.${version}.apk", workflow)
 
     def test_terminal_workflow_builds_and_smoke_tests(self):
         workflow = read(".github/workflows/terminal.yml")
@@ -163,9 +165,21 @@ class ReleaseAlignmentTests(unittest.TestCase):
         ):
             self.assertIn(name, edition)
         renamed = verifier.expected_assets("1.8.63", "0.7.13")
-        self.assertIn("VOIDASI.1.8.63.apk", renamed)
-        self.assertIn("VOID-ASI-BOT-1.8.63-terminal.apk", renamed)
-        self.assertIn("VOID-AI-Odyssey-1.8.63-terminal.apk", renamed)
+        for name in (
+            "VOIDASI.1.8.63.apk",
+            "VOIDASI.1.8.63.ipa",
+            "VOIDASI-GPT.1.8.63.apk",
+            "VOIDASI-BOT.1.8.63.apk",
+            "VOIDASI-BOT.1.8.63.ipa",
+            "VOIDASI-TERMINAL.1.8.63.apk",
+            "VOIDASI-TERMINAL.1.8.63.ipa",
+            "VOIDASI-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
+        ):
+            self.assertIn(name, renamed)
+        self.assertNotIn("VOID-ASI-BOT-1.8.63-terminal.apk", renamed)
+        self.assertNotIn("VOID-AI-BOT-1.8.63-terminal.ipa", renamed)
         older = verifier.expected_assets("1.8.61", "0.7.13")
         self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
@@ -202,9 +216,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
 
     def test_readme_lists_terminal_downloads(self):
         readme = read("README.md")
-        self.assertIn("### 3. VOIDASI Terminal", readme)
+        self.assertIn("### 3. VOIDASI TERMINAL", readme)
         self.assertIn("VOIDASI BOT", readme)
-        self.assertIn("VOIDAI-Terminal-", readme)
+        self.assertIn("VOIDASI-TERMINAL-", readme)
 
     def test_release_notes_come_from_the_changelog(self):
         notes = release_notes().extract("1.8.53")
@@ -243,12 +257,21 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertEqual(data["latest"], "v" + listed)
         names = [asset["name"] for asset in latest["bot_assets"]]
         asset_names = {asset["name"] for asset in latest["assets"]}
-        self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
-        self.assertIn("VOID-AI-Odyssey-%s-terminal.apk" % listed, asset_names)
-        if listed >= "1.8.63":
-            self.assertIn("VOIDASI.%s.apk" % listed, asset_names)
-        self.assertIn(("VOID-ASI-BOT-%s-terminal.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-BOT-%s-terminal.apk" % listed), asset_names)
-        self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
+        if listed >= "1.8.63" and "VOIDASI-GPT.%s.apk" % listed in asset_names:
+            self.assertIn("VOIDASI-GPT.%s.apk" % listed, asset_names)
+            self.assertIn("VOIDASI-BOT.%s.apk" % listed, names)
+            self.assertIn("VOIDASI-TERMINAL.%s.apk" % listed, asset_names)
+            self.assertIn("VOIDASI.%s.ipa" % listed, asset_names)
+            self.assertIn("VOIDASI-TERMINAL.%s.ipa" % listed, asset_names)
+            self.assertNotIn("VOID-ASI-BOT-%s-terminal.apk" % listed, asset_names)
+            self.assertNotIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
+        else:
+            self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
+            self.assertIn("VOID-AI-Odyssey-%s-terminal.apk" % listed, asset_names)
+            if listed >= "1.8.63":
+                self.assertIn("VOIDASI.%s.apk" % listed, asset_names)
+            self.assertIn(("VOID-ASI-BOT-%s-terminal.apk" % listed) if listed >= "1.8.63" else ("VOID-AI-BOT-%s-terminal.apk" % listed), asset_names)
+            self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
         for asset in latest["bot_assets"]:
             self.assertIn(asset["name"], asset_names)
             self.assertIn("/releases/download/v%s/" % listed, asset["url"])

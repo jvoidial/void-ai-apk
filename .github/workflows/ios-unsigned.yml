@@ -59,15 +59,13 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name }}"
           version="${tag#v}"
-          main="VOID-AI-Odyssey-${version}-unsigned.ipa"
-          bot="VOID-AI-BOT-${version}-unsigned.ipa"
-          term="VOID-AI-Odyssey-${version}-terminal.ipa"
-          bot_term="VOID-AI-BOT-${version}-terminal.ipa"
+          main="VOIDASI.${version}.ipa"
+          bot="VOIDASI-BOT.${version}.ipa"
+          term="VOIDASI-TERMINAL.${version}.ipa"
           cp ios-app/build/VOIDAI-unsigned.ipa "$main"
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "$bot"
           cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "$term"
-          cp ios-app/build/VOIDAI-BOT-Terminal-unsigned.ipa "$bot_term"
-          for asset in "$main" "$bot" "$term" "$bot_term"; do
+          for asset in "$main" "$bot" "$term"; do
             shasum -a 256 "$asset" > "$asset.sha256"
           done
-          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" "$bot_term" "$bot_term.sha256" --clobber
+          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" --clobber
