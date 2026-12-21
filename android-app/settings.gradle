@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 rootProject.name = "VoidAI"
 include ':app'
 include ':bot-app'
+include ':voidasi-app'

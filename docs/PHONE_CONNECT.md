@@ -42,15 +42,19 @@ and Supabase project, so there is no second backend to configure.
 From the next release, `release.yml` also builds terminal-first editions of both
 apps:
 
-- `VOIDASI.<version>.apk` from 1.8.63 onward
+- `VOID-AI-Odyssey-<version>-terminal.apk`
 - `VOID-ASI-BOT-<version>-terminal.apk` from 1.8.63 onward
 - `VOID-AI-Odyssey-<version>-terminal.ipa`
 - `VOID-AI-BOT-<version>-terminal.ipa`
 
-The Android editions keep the same package ids (`com.voidai.app`,
+The Android terminal editions keep the same package ids (`com.voidai.app`,
 `com.voidai.bot`) and the same release signing key. The only difference is the
 build flag and the `-terminal` version suffix; the app opens directly into the
 terminal console. Installing one replaces the normal edition but keeps app data.
+
+`VOIDASI.<version>.apk` is not a terminal edition. It is the separate black
+VOIDASI GPT own-model UI with package id `com.voidasi.gpt`. It installs beside
+VOIDAI and VOIDASI BOT and is built from `android-app/voidasi-app/`.
 
 The iOS editions keep the same bundle ids and are unsigned like the normal IPAs.
 Their display names are `VOIDAI TERMINAL` and `VOIDASI LOGIC TERMINAL`. Sideload
