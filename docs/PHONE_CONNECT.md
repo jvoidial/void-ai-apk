@@ -43,7 +43,7 @@ From the next release, `release.yml` also builds terminal-first editions of both
 apps:
 
 - `VOID-AI-Odyssey-<version>-terminal.apk`
-- `VOID-ASI-BOT-<version>-terminal.apk` from 1.8.63 onward
+- `VOID-ASI-BOT-<version>.apk` from 1.8.63 onward
 - `VOID-AI-Odyssey-<version>-terminal.ipa`
 - `VOID-AI-BOT-<version>-terminal.ipa`
 
