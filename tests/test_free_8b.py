@@ -61,7 +61,7 @@ class FreeRunTests(unittest.TestCase):
         self.assertIn("--resume-from-checkpoint", text)
         self.assertIn("--hub-model-id", text)
         self.assertIn("MERGE:-0", text)
-        self.assertNotIn("hf_", text)
+        self.assertNotRegex(text, r"hf_[A-Za-z0-9]{20,}")
 
     def test_server_accepts_an_adapter(self):
         text = (ROOT / "scripts" / "serve_hf_model.py").read_text(encoding="utf-8")
@@ -75,6 +75,24 @@ class FreeRunTests(unittest.TestCase):
             (path / "adapter_model.safetensors").write_bytes(b"stub")
             files = PUBLISH.validate_model_dir(path)
         self.assertEqual({item.name for item in files}, {"adapter_config.json", "adapter_model.safetensors"})
+
+    def test_publish_ignores_checkpoint_directories_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "adapter_config.json").write_text("{}", encoding="utf-8")
+            (path / "adapter_model.safetensors").write_bytes(b"stub")
+            checkpoint = path / "checkpoint-25"
+            checkpoint.mkdir()
+            (checkpoint / "adapter_model.safetensors").write_bytes(b"stub")
+            files = PUBLISH.validate_model_dir(path)
+            with_checks = PUBLISH.validate_model_dir(path, include_checkpoints=True)
+        self.assertEqual({item.name for item in files}, {"adapter_config.json", "adapter_model.safetensors"})
+        self.assertEqual(len(with_checks), 3)
+
+    def test_hub_checkpoint_restore_script_is_present(self):
+        text = (ROOT / "scripts" / "sync_hf_checkpoints.py").read_text(encoding="utf-8")
+        self.assertIn("snapshot_download", text)
+        self.assertIn('allow_patterns=["checkpoint-*/**"]', text)
 
 
 if __name__ == "__main__":

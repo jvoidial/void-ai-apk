@@ -37,10 +37,22 @@ ALPHA="${ALPHA:-64}"
 LR="${LR:-1e-4}"
 RESUME="${RESUME:-auto}"
 HUB_MODEL_ID="${HUB_MODEL_ID:-}"
+SYNC_FROM_HUB="${SYNC_FROM_HUB:-0}"
 
 if [ "${DRY_RUN:-0}" != "1" ] && ! command -v nvidia-smi >/dev/null 2>&1; then
   echo "error: nvidia-smi is required; run this on a CUDA host" >&2
   exit 2
+fi
+
+if [ "$SYNC_FROM_HUB" = "1" ]; then
+  if [ -z "$HUB_MODEL_ID" ]; then
+    echo "error: SYNC_FROM_HUB=1 needs HUB_MODEL_ID" >&2
+    exit 2
+  fi
+  mkdir -p "$OUT"
+  if ! python3 scripts/sync_hf_checkpoints.py --repo-id "$HUB_MODEL_ID" --out "$OUT"; then
+    echo "warning: could not restore Hugging Face checkpoints; starting fresh" >&2
+  fi
 fi
 
 if [ ! -f "$TRAIN" ] || [ ! -f "$VAL" ]; then

@@ -97,9 +97,15 @@ out of memory, lower `SEQ` to 512 or `RANK` to 16 before reducing the dataset.
 Kaggle and Colab terminate sessions. Keep `OUT` on persistent storage and run:
 
 ```bash
-RESUME=auto OUT=/kaggle/working/voidai-astra-free \
+SYNC_FROM_HUB=1 RESUME=auto \
+HUB_MODEL_ID=VOIDASI/voidasi-astra-adapter \
+OUT=/kaggle/working/voidai-astra-free \
   bash scripts/free_8b_qlora.sh
 ```
+
+`SYNC_FROM_HUB=1` restores the newest `checkpoint-*` directories from the
+private Hugging Face repository before training resumes. This is the recovery
+path when the notebook's local disk is wiped.
 
 The trainer saves `checkpoint-*` directories every `SAVE_STEPS` steps and keeps
 the newest two by default. With `HUB_MODEL_ID` set, the checkpoint strategy also
@@ -124,6 +130,8 @@ python3 training/eval_local.py \
 An adapter is a valid artifact. Publish it to a private Hugging Face model
 repository together with the base-model id, training report, evaluation JSON,
 and licence. Do not label it `production` until the evaluation gates pass.
+`hf_publish.py` skips `checkpoint-*` and `.cache` by default, so the final
+adapter repository does not contain the training scratch space.
 
 ```bash
 python3 scripts/hf_publish.py \
