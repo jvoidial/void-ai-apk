@@ -255,6 +255,29 @@ class SignInTests(unittest.TestCase):
         webbrowser._browsers = {}
         return browser
 
+    def test_desktop_binary_signin_and_signout_flags(self):
+        from voidai_desktop import app as desktop
+
+        previous = {key: os.environ.get(key) for key in ("BROWSER", "SUPABASE_URL", "SUPABASE_ANON_KEY")}
+        self._use_browser()
+        os.environ["SUPABASE_URL"] = self.base_url
+        os.environ["SUPABASE_ANON_KEY"] = "anon"
+        try:
+            out = StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(desktop.main(["--signin"]), 0)
+            self.assertIn("signed in as alice", out.getvalue())
+            self.assertTrue(signin.status()["signed_in"])
+            with redirect_stdout(StringIO()):
+                self.assertEqual(desktop.main(["--signout"]), 0)
+            self.assertFalse(signin.status()["signed_in"])
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
     def test_bot_shell_signin_and_signout(self):
         from voidai.bot import VoidBot
         from voidai.bot_cli import BotShell
@@ -283,6 +306,89 @@ class SignInTests(unittest.TestCase):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
+
+
+class SignInSurfaceTests(unittest.TestCase):
+    """Every shipped shell must expose a GitHub sign-in path."""
+
+    root = Path(__file__).resolve().parent.parent
+
+    def read(self, relative):
+        return (self.root / relative).read_text(encoding="utf-8")
+
+    def assert_markers(self, relative, markers):
+        text = self.read(relative)
+        for marker in markers:
+            with self.subTest(file=relative, marker=marker):
+                self.assertIn(marker, text)
+
+    def test_shared_web_ui_has_the_account_button(self):
+        self.assert_markers("android-app/app/src/main/assets/index.html", (
+            'id="signin-bar"',
+            'id="signin-btn"',
+            "window.voidaiSignIn = function()",
+            "function nativeBridge()",
+            "window.onSignedIn = function(",
+        ))
+
+    def test_android_voidai_and_bot_share_the_bridge(self):
+        self.assert_markers("android-app/app/src/main/java/com/voidai/app/MainActivity.kt", (
+            "addJavascriptInterface",
+            "fun signInWithGitHub()",
+            "fun signOut()",
+            "handleDeeplinks",
+            "voidai://auth-callback",
+            "window.onSignedIn",
+        ))
+        self.assert_markers("android-app/bot-app/build.gradle", (
+            "java.srcDirs = ['../app/src/main/java']",
+            "kotlin.srcDirs = ['../app/src/main/java']",
+        ))
+
+    def test_ios_targets_share_the_auth_manager(self):
+        self.assert_markers("ios-app/VOIDAI/ViewController.swift", (
+            "window.webkit.messageHandlers.voidai",
+            'case "signIn":',
+            'case "signOut":',
+        ))
+        self.assert_markers("ios-app/VOIDAI/AuthManager.swift", (
+            "func signIn(",
+            "func signOut(",
+        ))
+        self.assertIn("<string>voidai</string>", self.read("ios-app/VOIDAI/Info.plist"))
+        project = self.read("ios-app/project.yml")
+        self.assertGreaterEqual(project.count("path: VOIDAI\n"), 5)
+
+    def test_desktop_has_header_and_settings_sign_in(self):
+        self.assert_markers("python-src/voidai_desktop/app.py", (
+            "SIGN IN",
+            "def toggle_signin(",
+            "signin.login(",
+            "signin.refresh_session(",
+            "def refresh_account(",
+        ))
+        self.assert_markers("python-src/voidai_desktop/settings.py", (
+            "def save_session(",
+            "def clear_session(",
+        ))
+
+    def test_cli_and_bot_cli_have_sign_in_commands(self):
+        self.assert_markers("python-src/voidai/commands.py", (
+            'sub.add_parser("signin"',
+            "auth signin",
+            "signin.login(",
+            '"account": account["account"]',
+        ))
+        self.assert_markers("python-src/voidai/bot_cli.py", (
+            "def _cmd_signin(",
+            "def _cmd_signout(",
+            "/signin",
+            "/signout",
+        ))
+
+    def test_feature_manifest_names_every_sign_in_surface(self):
+        text = self.read("python-src/voidai/features.py")
+        self.assertIn("mobile, desktop, and CLI", text)
 
 
 class GptAppSignInTests(unittest.TestCase):

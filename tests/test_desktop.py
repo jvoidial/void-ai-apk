@@ -2,6 +2,7 @@
 
 import json
 import os
+import queue
 import stat
 import sys
 import tempfile
@@ -203,6 +204,37 @@ class DesktopTests(unittest.TestCase):
                 self.assertEqual(app._account_label(), "ALICE")
                 settings.save_session({"access_token": "token", "account": ""})
                 self.assertEqual(app._account_label(), "GITHUB LINKED")
+
+    def test_desktop_poll_persists_a_signed_in_event(self):
+        class FakeButton:
+            def configure(self, **_kwargs):
+                pass
+
+        class FakeRoot:
+            def __init__(self):
+                self.scheduled = 0
+
+            def after(self, _delay, _callback):
+                self.scheduled += 1
+
+        app = object.__new__(DesktopApp)
+        app.root = FakeRoot()
+        app.queue = queue.Queue()
+        app.account_button = FakeButton()
+        app._shutdown = False
+        app._reload_bot = lambda: None
+        app._append = lambda *_args, **_kwargs: None
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "config.json")
+            with patch.dict(os.environ, {"VOIDAI_CONFIG": path}, clear=False):
+                app.queue.put(("signed_in", {
+                    "access_token": "token", "refresh_token": "refresh",
+                    "expires_at": 4102444800, "account": "alice",
+                }))
+                app._poll()
+                self.assertEqual(settings.session()["account"], "alice")
+                self.assertEqual(app._account_label(), "ALICE")
+                self.assertEqual(app.root.scheduled, 1)
 
     def test_openai_bot_omits_worker_fields(self):
         client = VoidAIClient(

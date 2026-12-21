@@ -22,7 +22,8 @@ starts with BOT mode enabled, and is built as `VOIDAI-BOT-Desktop-*`.
   `/symbolic [CMD] [TEXT]` runs the unified symbolic protocol (vortex,
   geometry, classify, terms), `/speak` uses the local TTS engine, and `/copy`
   copies the last reply.
-- **SIGN IN** in the header (and Settings) runs GitHub sign-in through Supabase
+- **SIGN IN** in the header (and Settings) runs GitHub sign-in through Supabase;
+  `voidai-desktop --signin` and `--signout` do the same without opening the window
   in the system browser and saves the session to the existing `0600` config, so
   memory, links, and cloud dispatch follow your account. Sign out from the same
   button.

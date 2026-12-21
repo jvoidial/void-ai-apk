@@ -1393,21 +1393,27 @@ def cmd_auth(argv):
             return _fail(args, exc, 2)
         return 0
     if args.action == "status":
+        account = signin.status()
         data = {
             "path": str(config.config_path()),
             "worker_url": config.redact(config.worker_url()),
             "gate_key_set": bool(config.worker_key()),
             "supabase_token_set": bool(config.supabase_token()),
+            "signed_in": account["signed_in"],
+            "account": account["account"],
+            "expires_at": account["expires_at"],
+            "refreshable": account["refreshable"],
             "astra_url": config.redact(config.astra_url()),
             "astra_model": config.astra_model(),
             "astra_key_set": bool(config.astra_key()),
             "github_token_set": github_auth.status()["token_set"],
             "github_token_path": github_auth.status()["path"],
         }
-        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s astra_url=%s astra_key=%s github_token=%s" % (
+        _emit(args, data, "worker_url=%s gate_key=%s supabase_token=%s account=%s astra_url=%s astra_key=%s github_token=%s" % (
             data["worker_url"] or "unset",
             "set" if data["gate_key_set"] else "unset",
             "set" if data["supabase_token_set"] else "unset",
+            data["account"] or ("signed in" if data["signed_in"] else "unset"),
             data["astra_url"] or "unset",
             "set" if data["astra_key_set"] else "unset",
             "set" if data["github_token_set"] else "unset",

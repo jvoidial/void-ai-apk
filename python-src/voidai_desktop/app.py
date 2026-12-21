@@ -835,9 +835,26 @@ def main(argv=None):
     parser.add_argument("--resonance", action="store_true", help="print local symbolic resonance diagnostic")
     parser.add_argument("--bot", action="store_true", help="start in VOIDASI BOT mode")
     parser.add_argument("--gpt", action="store_true", help="start the VOIDASI GPT desktop chat")
+    parser.add_argument("--signin", action="store_true", help="sign in with GitHub in the browser, then exit")
+    parser.add_argument("--signout", action="store_true", help="forget the saved GitHub session, then exit")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 
+    if args.signout:
+        signin.sign_out()
+        print("signed out")
+        return 0
+    if args.signin:
+        try:
+            saved = signin.save_session(signin.login())
+        except signin.SignInError as exc:
+            print("sign-in failed: " + config.redact(str(exc)), file=sys.stderr)
+            return 2
+        except KeyboardInterrupt:
+            print("sign-in cancelled", file=sys.stderr)
+            return 130
+        print("signed in as " + (saved["account"] or "GitHub"))
+        return 0
     if args.resonance:
         print(resonance.text(config.default_user()))
         return 0
