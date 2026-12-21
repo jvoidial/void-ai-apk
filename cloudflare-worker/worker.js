@@ -4735,7 +4735,7 @@ function describeState(s, resonance) {
 // ════════════════════════════════════════════════════════════
 
 function detectMode(userText, requestedMode) {
-  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
   const aliases = {
     think: 'deep', search: 'research', bio: 'protein', future: 'predict',
     sim: 'builder', simulation: 'builder', build: 'builder',
@@ -5036,7 +5036,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder'],
+        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder','geometric'],
         consciousness: true,
         brain_module: true,
         resonance_layers: 6,
@@ -5599,7 +5599,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
         version: WORKER_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         consciousness: true,
@@ -5793,7 +5793,7 @@ export default {
           disclosure: 'Conversational style and local memory only; not feelings, therapy, or diagnosis.'
         },
         circuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
         legal: { acceptance: true, terms_version: LEGAL_TERMS_VERSION, privacy_version: LEGAL_PRIVACY_VERSION },

@@ -871,7 +871,7 @@ window.voidaiToggleSidebar = function() {
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
-    '- Chat and 11 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim',
+    '- Chat and 12 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric',
     '- Live research with cited sources',
     '- Image generation and gallery photo vision',
     '- Optional voice input, TTS, and spoken replies',
@@ -1477,7 +1477,7 @@ window.voidaiToggleSidebar = function() {
     if (!low || /^[@\/]/.test(low)) return null;
     var action = /\b(open|launch|start|show|build|make|create|render|run|use|generate|visuali[sz]e|take|snap|capture|read|speak|say|switch|change|set|activate|sync|refresh|recap|summari[sz]e|stop|mute|enable|turn)\b/.test(low);
 
-    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder)(?:\s+mode)?\b/);
+    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric)(?:\s+mode)?\b/);
     if (mode) return '/mode ' + mode[1];
     if (/\b(protein|binder|antibody|peptide)\b/.test(low) && /\b(design|build|make|generate|studio|blueprint)\b/.test(low)) {
       var target = text.replace(/^.*?\b(?:design|build|make|generate|create|open|launch|start)\b\s*(?:me\s+)?(?:a\s+)?(?:new\s+)?/i, '').trim();
@@ -1995,7 +1995,7 @@ window.voidaiToggleSidebar = function() {
         '',
         '**Modes**',
         '- `/mode` — list all 12 modes',
-        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder`',
+        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric`',
         '',
         '**Tools**',
         '- `/images` — open the separate Image Maker tab',
@@ -2052,13 +2052,13 @@ window.voidaiToggleSidebar = function() {
     if (modeCmd) {
       var wantedMode = (modeCmd[1] || '').toLowerCase();
       if (!wantedMode) {
-        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim.\nUse `/mode deep`, or pick a mode in the toolbar.';
+        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.\nUse `/mode deep`, or pick a mode in the toolbar.';
         addMsg('assistant', modeList);
         recordTurn(historyText, modeList);
         return;
       }
       if (typeof window.voidaiSetMode !== 'function' || !window.voidaiSetMode(wantedMode, false)) {
-        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim.';
+        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.';
         addMsg('assistant', badMode);
         recordTurn(historyText, badMode);
       } else {
@@ -3551,7 +3551,7 @@ window.voidaiToggleSidebar = function() {
   'use strict';
 
   var STORE = 'voidai_botops_v1';
-  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
   var modal = null;
   var activeTab = 'bots';
   var tickTimer = 0;

@@ -111,7 +111,7 @@ VOIDAI has five runtime surfaces:
   frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
   `expected_ratio` visible so sampling coverage is not mistaken for quantum
   advantage.
-- `scripts/eval_modes.py` audits all 11 mode instructions, aliases, circuits,
+- `scripts/eval_modes.py` audits all 12 mode instructions, aliases, circuits,
   and Worker `modeInstructions` / `modeCircuits` keys. Keep the capability
   matrix aligned when mode behavior changes. The audit measures instruction
   coverage, not intelligence or superintelligence.
@@ -212,7 +212,7 @@ VOIDAI has five runtime surfaces:
   IIFEs and must use the global header builder.
 - The standalone BOT shell is branded `VOIDASI LOGIC`: logic-first header,
   welcome hero, suggestion cards, and attach/mic controls in the composer. Keep
-  the VOIDAI BOT feature set, Worker path, package IDs, and 11 modes unchanged.
+  the VOIDAI BOT feature set, Worker path, package IDs, and 12 modes unchanged.
 - `index.html` includes a self-contained Trading Desk IIFE after the Astra
   layer. Open it from the `TRADING` toolbar button, `/trading`, `/crypto`,
   `/trade [SYMBOL]`, or `/desk`, or from the BOT OPS `TRADING DESK` button.
@@ -246,7 +246,7 @@ VOIDAI has five runtime surfaces:
   `voidaiSaveConv()`; keep the restore, switch, delete, clear, and quota paths
   working. Chat requests must send `mode: requestedMode`, never an undeclared
   `mode` identifier.
-- Keep all eleven modes aligned with `phb.MODES`, the Worker mode arrays, and
+- Keep all twelve modes aligned with `phb.MODES`, the Worker mode arrays, and
   the Astra `MODES` table.
 - Never render `VOIDAI_KEY` or provider keys in the capability sheet, chat,
   logs, or artifacts. The sheet may show model/provider names and tool names.
@@ -1253,7 +1253,7 @@ does not prove persistence.
   seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny
   CPU run proves the pipeline, not model quality; full GPT/Astra training needs
   a CUDA host and a licensed corpus.
-- `voidai.models` is the shared parity catalog for the 11 chat/bot modes, the
+- `voidai.models` is the shared parity catalog for the 12 chat/bot modes, the
   `flux`/`turbo`/`kontext` image models, and Worker routing names. Keep
   `BOT_MODES` aligned with `phb.MODES`; `voidai models` and desktop diagnostics
   expose the catalog without secrets.
@@ -1512,7 +1512,7 @@ does not prove persistence.
 - Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
   Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
   select and adds an enabled-row policy without anon write access.
-- Live fire test: `python3 scripts/fire_test.py` checks all 11 modes, 10
+- Live fire test: `python3 scripts/fire_test.py` checks all 12 modes, 10
   aliases, `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`,
   and `/voidai-gpt`. `DEGRADED` means a provider quota forced the local
   fallback; it is not a mode-routing failure.
