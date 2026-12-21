@@ -45,7 +45,7 @@
         },
         {
           "content_type": "application/json",
-          "digest": "sha256:b8eaea639a1a73ab0f66ccc2b66ef29fd859559dc557eb59e29fce28ba2dec41",
+          "digest": "sha256:644ff0f1ad8660ffae08691b02c4592d12963aa9618aaa9cda1e715b053f4132",
           "download_count": 0,
           "name": "release-manifest.json",
           "size": 13539,
@@ -53,7 +53,7 @@
         },
         {
           "content_type": "application/pgp-signature",
-          "digest": "sha256:2bf3a51a6ada4f51aefae1b1139381a60a0ddb27977bb878f1ac98c681fb5bb7",
+          "digest": "sha256:daae29dd234fe67b12a80bfbffef03f3e723aab9d0302addb385bb5af22ec3e2",
           "download_count": 0,
           "name": "release-manifest.json.mldsa65.sig",
           "size": 3309,
@@ -61,7 +61,7 @@
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:036b054f1130d6da3e5897e001d34be9dcd99094c09f2cdfa1f42a94164e6947",
+          "digest": "sha256:92b259f81930a85696d8acd8e4c84c2d15cb55b21353454e1e2e9f63feca3f6b",
           "download_count": 0,
           "name": "release-manifest.sha256",
           "size": 275,
@@ -77,15 +77,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:16e559fe99a7781af4d8f25ed8a86c8c6b147e8bc0a501c2860605ddf8d41026",
+          "digest": "sha256:81a51df83d1494ce50ca47694307d16cca3a308e70efa9bfc52f4d3c60b7591c",
           "download_count": 0,
           "name": "VOID-AI-BOT-1.8.63-release.apk",
-          "size": 7472695,
+          "size": 7472819,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:b4db89b25fc9df88e178c9306f4c59cacd19fa65e1bb4dbb59d8cfe516d46e97",
+          "digest": "sha256:f240f81669416e5427e3b65fbbe99e80e1c877c85583e3fe3fc1ef68c716e70c",
           "download_count": 0,
           "name": "VOID-AI-BOT-1.8.63-release.apk.sha256",
           "size": 97,
@@ -109,15 +109,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:cc582da344bd1e21b11747b44f99ca43d883fc1685f395c10503a42afb6a4655",
+          "digest": "sha256:18d7c07033e33e07e2242401b82f60bb6cdca2eb82dc9d78ed5593abc9606e9e",
           "download_count": 0,
           "name": "VOID-AI-Odyssey-1.8.63-release.apk",
-          "size": 7472539,
+          "size": 7472667,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-release.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:c6d65e77aa6d9555ee7cb90d7fd67fb930be524753f2b62da694029d3cc27af9",
+          "digest": "sha256:d8bf37224d8cc393193c04ac35104a593ba1aef93cdb995763a9e7ac8ebfa960",
           "download_count": 0,
           "name": "VOID-AI-Odyssey-1.8.63-release.apk.sha256",
           "size": 101,
@@ -573,15 +573,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:9a2485c19e628ca61f174f69f01e0a12502289b62b0dc74a2fe954b88bc210e5",
+          "digest": "sha256:366c2e38bc2fc3342dc1772a39fe2cabb284d712943faa875171d6acd08bd502",
           "download_count": 0,
           "name": "VOID-ASI-BOT-1.8.63-terminal.apk",
-          "size": 7472367,
+          "size": 7472491,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:c3b81d0a5b5da1fdaa5869776502cde0118e7bbfd33659b3e46a9304d8884b9e",
+          "digest": "sha256:93f0dbf783f4a2abdace72be961e7b33b99f1360a384216611b288e2018d2744",
           "download_count": 0,
           "name": "VOID-ASI-BOT-1.8.63-terminal.apk.sha256",
           "size": 99,
@@ -605,15 +605,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:07d05cf35f88909e1a2c4cbe5c5cb641426bc02d437c455f9507aeb837a28db1",
+          "digest": "sha256:6e1fa4674516a1a6c2a15090dffc2bd5b208cfe89fc8226ef6169bb729c28a4d",
           "download_count": 0,
           "name": "VOID-AI-Odyssey-1.8.63-terminal.apk",
-          "size": 7472483,
+          "size": 7472607,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-terminal.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:3bd6a3440ccfd9ce99d6b973025b1ce268502a85d144aeffba8066f8bd890bf1",
+          "digest": "sha256:822259cc28319b0a8e8c956d02c4c991883478a2e8591618cc6b94c1b880bd6f",
           "download_count": 0,
           "name": "VOID-AI-Odyssey-1.8.63-terminal.apk.sha256",
           "size": 102,
@@ -637,15 +637,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:afc351b524679087b0d853e2d3cdb8396310fedf964b1d944fcf11c66c5002e6",
+          "digest": "sha256:c270c36d752c7c848b8aae90a03ad4d246fe8e186ba9e43554796b7067eec0a0",
           "download_count": 0,
           "name": "VOIDASI.1.8.63.apk",
-          "size": 1120508,
+          "size": 1120632,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:bc0ae4b096990ec659252015dcc944ff560730a036bf28e8fb7fb7b8a2b0c9c7",
+          "digest": "sha256:c553a0096632e27832f9d5df79f17a91e4dcb6ac10bbf3c1e2d52a54e6f475cc",
           "download_count": 0,
           "name": "VOIDASI.1.8.63.apk.sha256",
           "size": 85,
@@ -656,15 +656,15 @@
       "bot_assets": [
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:16e559fe99a7781af4d8f25ed8a86c8c6b147e8bc0a501c2860605ddf8d41026",
+          "digest": "sha256:81a51df83d1494ce50ca47694307d16cca3a308e70efa9bfc52f4d3c60b7591c",
           "download_count": 0,
           "name": "VOID-AI-BOT-1.8.63-release.apk",
-          "size": 7472695,
+          "size": 7472819,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:b4db89b25fc9df88e178c9306f4c59cacd19fa65e1bb4dbb59d8cfe516d46e97",
+          "digest": "sha256:f240f81669416e5427e3b65fbbe99e80e1c877c85583e3fe3fc1ef68c716e70c",
           "download_count": 0,
           "name": "VOID-AI-BOT-1.8.63-release.apk.sha256",
           "size": 97,
@@ -832,15 +832,15 @@
         },
         {
           "content_type": "application/vnd.android.package-archive",
-          "digest": "sha256:9a2485c19e628ca61f174f69f01e0a12502289b62b0dc74a2fe954b88bc210e5",
+          "digest": "sha256:366c2e38bc2fc3342dc1772a39fe2cabb284d712943faa875171d6acd08bd502",
           "download_count": 0,
           "name": "VOID-ASI-BOT-1.8.63-terminal.apk",
-          "size": 7472367,
+          "size": 7472491,
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk"
         },
         {
           "content_type": "application/octet-stream",
-          "digest": "sha256:c3b81d0a5b5da1fdaa5869776502cde0118e7bbfd33659b3e46a9304d8884b9e",
+          "digest": "sha256:93f0dbf783f4a2abdace72be961e7b33b99f1360a384216611b288e2018d2744",
           "download_count": 0,
           "name": "VOID-ASI-BOT-1.8.63-terminal.apk.sha256",
           "size": 99,
@@ -863,7 +863,7 @@
           "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-terminal.ipa.sha256"
         }
       ],
-      "generated_at": "2026-12-21T11:11:02+00:00",
+      "generated_at": "2026-12-21T11:42:25+00:00",
       "gpt_assets": [
         {
           "content_type": "application/json",
@@ -7707,5 +7707,5 @@
     }
   ],
   "schema": 1,
-  "updated_at": "2026-12-21T11:11:02+00:00"
+  "updated_at": "2026-12-21T11:42:25+00:00"
 }
