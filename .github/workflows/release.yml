@@ -151,7 +151,7 @@ jobs:
           test -s "VOID-ASI-BOT-${version}-terminal.apk"
           sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
           sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
-          sha256sum "VOIDASI.${version}.apk" > "VOIDASI.${version}-terminal.apk.sha256"
+          sha256sum "VOIDASI.${version}.apk" > "VOIDASI.${version}.apk.sha256"
           sha256sum "VOID-ASI-BOT-${version}-terminal.apk" > "VOID-ASI-BOT-${version}-terminal.apk.sha256"
       - name: Verify APK signatures
         run: |
