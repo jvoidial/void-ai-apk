@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -102,8 +103,20 @@ def command_for(kind: str, params: dict, workdir: str | Path) -> tuple[list[str]
             "--max-seq-length", str(_int(params, "seq", 128, 8192, 2048)),
             "--batch-size", str(_int(params, "batch_size", 1, 16, 1)),
             "--grad-accum", str(_int(params, "grad_accum", 1, 64, 8)),
-            "--merge",
+            "--save-steps", str(_int(params, "save_steps", 1, 10000, 25)),
+            "--eval-steps", str(_int(params, "eval_steps", 1, 10000, 50)),
         ]
+        if params.get("merge", True):
+            command.append("--merge")
+        if "max_steps" in params:
+            command.extend(["--max-steps", str(_int(params, "max_steps", 1, 100000, 300))])
+        hub_model_id = str(params.get("hub_model_id") or "").strip()
+        if hub_model_id:
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", hub_model_id):
+                raise NodeRequestError("hub_model_id must look like owner/name")
+            command.extend(["--hub-model-id", hub_model_id])
+            if params.get("hub_public"):
+                command.append("--hub-public")
         if params.get("dry_run"):
             command.append("--dry-run")
         return command, pythonpath

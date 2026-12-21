@@ -42,6 +42,7 @@ not to beat the base model.
 
 | GPU | VRAM | Low | High | Best use |
 | --- | --- | --- | --- | --- |
+| T4 | 16 GB | free on Kaggle | ~$0.40/hr | 8B adapter-only QLoRA at seq 768 |
 | RTX 4090 | 24 GB | $0.34/hr | $0.74/hr | 7B-8B QLoRA, short context |
 | L40S | 48 GB | $0.69/hr | $1.15/hr | 7B-8B QLoRA and inference |
 | A100 80GB | 80 GB | $0.81/hr | $3.19/hr | 1B-8B workhorse |
@@ -60,8 +61,8 @@ move daily. Spot instances can be reclaimed.
 | --- | --- | --- |
 | Kaggle Notebooks | ~30 GPU hours/week, 2x T4 | 12-hour session; not for serving |
 | Google Colab | Free T4, unpublished hours | Availability-limited |
-| Lightning AI | 15 free credits/month (~22 T4 hours) | Credits change |
-| Modal | $30/month free | Serverless burst jobs |
+| Lightning AI | Free-plan credits; 1 free Studio | 4-hour restarts; T4 sessions limited |
+| Modal | $30/month free; academic grants up to $10k | Serverless burst jobs; application for the larger grant |
 
 ### Startup credit programs
 
@@ -84,6 +85,15 @@ move daily. Spot instances can be reclaimed.
 | TPU Research Cloud | Free Cloud TPU cluster | Researchers anywhere; public sharing required |
 | NAIRR Pilot | In-kind GPU and cloud allocations | US academic, nonprofit, federal, or startup with a federal grant |
 | EuroHPC AI Factories | Free GPU hours; Playground to 50K+ Fast Lane | EU SMEs and startups for innovation |
+
+Hugging Face Hub and GitHub Actions are storage, deployment, and CI. Neither
+includes free GPU training: HF Jobs are prepaid and GitHub GPU runners require a
+paid Team or Enterprise plan. See
+[FREE_8B_ROUTE.md](FREE_8B_ROUTE.md).
+
+The 8B QLoRA recipe, VRAM limits, resume commands, and the honest difference
+between an adapter and a from-scratch pretrain are in
+[FREE_8B_ROUTE.md](FREE_8B_ROUTE.md).
 
 The practical order for a bootstrapped team is:
 

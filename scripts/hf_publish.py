@@ -18,17 +18,34 @@ from pathlib import Path
 WEIGHT_SUFFIXES = (".safetensors", ".bin", ".pt", ".pth", ".gguf")
 
 
-def model_files(path: Path) -> list[Path]:
-    return sorted(item for item in path.rglob("*") if item.is_file() and ".git" not in item.parts)
+def model_files(path: Path, include_checkpoints: bool = False) -> list[Path]:
+    files = []
+    for item in path.rglob("*"):
+        if not item.is_file() or ".git" in item.parts or ".cache" in item.parts:
+            continue
+        if not include_checkpoints and any(part.startswith("checkpoint-") for part in item.parts):
+            continue
+        files.append(item)
+    return sorted(files)
 
 
-def validate_model_dir(path: Path) -> list[Path]:
+def validate_model_dir(path: Path, include_checkpoints: bool = False) -> list[Path]:
     if not path.is_dir():
         raise SystemExit("model directory does not exist: %s" % path)
-    files = model_files(path)
+    files = model_files(path, include_checkpoints=include_checkpoints)
     names = {item.name for item in files}
+    is_adapter = "adapter_config.json" in names
+    if is_adapter:
+        has_adapter_weight = any(
+            item.name.startswith("adapter_model")
+            and item.suffix.lower() in WEIGHT_SUFFIXES
+            for item in files
+        )
+        if not has_adapter_weight:
+            raise SystemExit("adapter directory needs adapter_model.safetensors or adapter_model.bin")
+        return files
     if "config.json" not in names:
-        raise SystemExit("model directory needs config.json")
+        raise SystemExit("model directory needs config.json or adapter_config.json")
     if not any(item.suffix.lower() in WEIGHT_SUFFIXES for item in files):
         raise SystemExit("model directory needs a weight file (%s)" % ", ".join(WEIGHT_SUFFIXES))
     return files
@@ -42,16 +59,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--public", action="store_true", help="create a public repository")
     parser.add_argument("--message", default="Upload VOIDAI model")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--include-checkpoints", action="store_true")
     parser.add_argument("--token-env", default="HF_TOKEN")
     args = parser.parse_args(argv)
 
     path = Path(args.model_dir).expanduser().resolve()
-    files = validate_model_dir(path)
+    files = validate_model_dir(path, include_checkpoints=args.include_checkpoints)
     total = sum(item.stat().st_size for item in files)
     plan = {
         "model_dir": str(path),
         "repo_id": args.repo_id,
         "private": not args.public,
+        "kind": "adapter" if (path / "adapter_config.json").is_file() else "model",
         "files": [str(item.relative_to(path)) for item in files],
         "bytes": total,
         "dry_run": bool(args.dry_run),
@@ -75,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         repo_type="model",
         folder_path=str(path),
         commit_message=args.message,
+        ignore_patterns=[] if args.include_checkpoints else ["checkpoint-*/*"],
     )
     print("uploaded %d files (%d bytes) to https://huggingface.co/%s" % (
         len(files), total, args.repo_id,

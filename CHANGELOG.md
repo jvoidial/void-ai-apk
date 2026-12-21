@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.8.62 — Universal GLP and terminal editions in every release
+
+Published: 2026-12-20
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Adds universal GLP model support. `voidai glp probe MODEL` reads only
+  `config.json`; `match` checks width and depth; `derive` wraps the pinned
+  `captain-vector` producer; `publish` uploads the vector, provenance card, and
+  SHA-256 manifest; `serve` runs the universal transformers hook server for
+  architectures without a vLLM adapter.
+- Adds `deploy/glp-universal/` with setup, serve, and check scripts. The server
+  applies `h <- h - alpha * sum_j (h . d_j) d_j` at the listed residual layers
+  and exposes an OpenAI-compatible chat route on loopback by default.
+- Adds terminal APK and IPA editions to the release gate. Every release from
+  `v1.8.62` carries `VOID-AI-Odyssey-<version>-terminal.apk`,
+  `VOID-AI-BOT-<version>-terminal.apk`,
+  `VOID-AI-Odyssey-<version>-terminal.ipa`, and
+  `VOID-AI-BOT-<version>-terminal.ipa` beside the existing desktop and
+  Linux/Windows/macOS terminal archives.
+- Keeps GLP framed as runtime activation steering: not a checkpoint,
+  quantization, distillation, training, or a smaller model. Base weights stay
+  on the serving host.
+- No changes to Worker/Supabase URLs, keys, bindings, package IDs, or persona
+  behavior.
+
 ## v1.8.61 — Federation, quantum hardening, and one synced surface
 
 Published: 2026-12-21

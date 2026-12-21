@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +27,7 @@ LOCK = threading.Lock()
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--adapter", default="")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--max-new-tokens", type=int, default=512)
@@ -45,21 +47,45 @@ def load_model(path: str):
         dtype=torch.float32 if ARGS.device == "cpu" else torch.float16,
         device_map=None,
     )
+    if ARGS.adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, ARGS.adapter)
     model.to(ARGS.device).eval()
     MODEL = model
     TOKENIZER = tokenizer
+
+
+def strip_thinking(text: str) -> str:
+    text = re.sub(r"<think\b[^>]*>.*?</think>", "", text, flags=re.IGNORECASE | re.DOTALL).strip()
+    if re.search(r"<think\b", text, flags=re.IGNORECASE):
+        return ""
+    return text
+
+
+def render_prompt(messages: list[dict]) -> str:
+    try:
+        return TOKENIZER.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+    except Exception as error:
+        if "enable_thinking" not in str(error):
+            raise
+        return TOKENIZER.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+        )
 
 
 def completion(payload: dict) -> dict:
     messages = payload.get("messages") or []
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages must be a non-empty list")
-    text = TOKENIZER.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
-    )
+    text = render_prompt(messages)
     if len(text) > ARGS.max_input_chars:
         raise ValueError("input too large")
     encoded = TOKENIZER(text, return_tensors="pt").to(ARGS.device)
@@ -76,11 +102,11 @@ def completion(payload: dict) -> dict:
             pad_token_id=TOKENIZER.pad_token_id,
         )
     generated = output[0][encoded["input_ids"].shape[-1] :]
-    content = TOKENIZER.decode(generated, skip_special_tokens=True).strip()
+    content = strip_thinking(TOKENIZER.decode(generated, skip_special_tokens=True))
     return {
         "id": "voidasi-local",
         "object": "chat.completion",
-        "model": str(Path(ARGS.model).name),
+        "model": str(Path(ARGS.adapter or ARGS.model).name),
         "choices": [
             {
                 "index": 0,
@@ -115,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path in ("/health", "/healthz"):
-            self._send(200, {"ok": True, "model": str(Path(ARGS.model).name)})
+            self._send(200, {"ok": True, "model": str(Path(ARGS.adapter or ARGS.model).name)})
         elif self.path == "/v1/models":
             self._send(
                 200,
@@ -123,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
                     "object": "list",
                     "data": [
                         {
-                            "id": str(Path(ARGS.model).name),
+                            "id": str(Path(ARGS.adapter or ARGS.model).name),
                             "object": "model",
                             "owned_by": "VOIDASI",
                         }
@@ -154,7 +180,8 @@ def main() -> int:
     ARGS = parse_args()
     load_model(ARGS.model)
     server = ThreadingHTTPServer((ARGS.host, ARGS.port), Handler)
-    print("serving %s on http://%s:%d" % (ARGS.model, ARGS.host, ARGS.port), flush=True)
+    label = ARGS.adapter or ARGS.model
+    print("serving %s on http://%s:%d" % (label, ARGS.host, ARGS.port), flush=True)
     server.serve_forever()
     return 0
 

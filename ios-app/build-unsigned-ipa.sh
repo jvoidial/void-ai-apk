@@ -51,3 +51,5 @@ build_ipa() {
 
 build_ipa VOIDAI VOIDAI VOIDAI-unsigned.ipa
 build_ipa VOIDAIBOT VOIDAIBOT VOIDAI-BOT-unsigned.ipa
+build_ipa VOIDAITERMINAL VOIDAITERMINAL VOIDAI-Terminal-unsigned.ipa
+build_ipa VOIDAIBOTTERMINAL VOIDAIBOTTERMINAL VOIDAI-BOT-Terminal-unsigned.ipa

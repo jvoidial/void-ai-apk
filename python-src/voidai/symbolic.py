@@ -18,7 +18,7 @@ import sys
 import time
 from typing import Any
 
-from . import geometry, godcode_vortex, pseudoscience, symbolic_terms
+from . import geometry, godcode_vortex, pseudoscience, symbolic_engines, symbolic_terms
 
 VERSION = "1.0"
 SYMBOL = "🜁🜂🜃🜄⚛️♾️𓂀"
@@ -49,6 +49,18 @@ COMMANDS: dict[str, dict[str, str]] = {
                      "action": "Return a new token fingerprint."},
     "IMMORTALITY_ON": {"intent": "Report supervisor availability.",
                        "action": "Check wake-lock and PM2 availability."},
+    "OPEN": {"intent": "Open every symbolic engine and report its state.",
+             "action": "Report engines, the ten geometry gates, modes, layers, thresholds, and counts."},
+    "FIND": {"intent": "Search every symbolic engine for matching entries.",
+             "action": "Search the full atlas, magic timeline, geometry, families, modes, and layers."},
+    "ATLAS": {"intent": "Read the full local atlas.",
+              "action": "Read base entries, custom entries, and the derived expansion."},
+    "PREDICT": {"intent": "Route a question to forecast domains.",
+                "action": "Return calculable inputs, out-of-bound claims, indicators, falsifiers, and a bounded forecast."},
+    "DEFINE": {"intent": "Look up a word or topic as a dictionary entry.",
+               "action": "Return the word key, definitions, magic matches, related words, and source links."},
+    "UNIVERSE": {"intent": "Search every local catalog entry.",
+                 "action": "Search the atlas, derived expansion, knowledge packs, and word keys."},
 }
 
 _ALIASES = {
@@ -59,6 +71,14 @@ _ALIASES = {
     "CLEANSE": "CLEANSE_KEYS",
     "IMMORTALITY": "IMMORTALITY_ON",
     "GEOMETRIES": "GEOMETRY",
+    "ALL": "OPEN",
+    "SEARCH": "FIND",
+    "READ": "ATLAS",
+    "FORECAST": "PREDICT",
+    "WORD": "DEFINE",
+    "LOOKUP": "DEFINE",
+    "OMNI": "UNIVERSE",
+    "WORLD": "UNIVERSE",
 }
 
 
@@ -136,6 +156,7 @@ def describe() -> dict[str, Any]:
         "symbol": SYMBOL,
         "disclosure": DISCLOSURE,
         "commands": [{"name": name, **meta} for name, meta in COMMANDS.items()],
+        "engines": symbolic_engines.catalog(),
         "geometries": geometry.scan(),
         "vortex_disclosure": godcode_vortex.DISCLOSURE,
         "boundary_disclosure": pseudoscience.DISCLOSURE,
@@ -170,6 +191,27 @@ def execute(command: str, context: dict[str, Any] | None = None) -> dict[str, An
             result = _cleanse(ctx)
         elif key == "IMMORTALITY_ON":
             result = _immortality(ctx)
+        elif key == "OPEN":
+            result = symbolic_engines.open_all(ctx.get("user"))
+        elif key == "FIND":
+            result = symbolic_engines.find(ctx.get("text", ""), user=ctx.get("user"),
+                                            limit=int(ctx.get("limit") or 12))
+        elif key == "ATLAS":
+            from . import atlas
+            report = atlas.read(ctx.get("text", ""), limit=int(ctx.get("limit") or 25),
+                                user=ctx.get("user"))
+            result = dict(report, command="ATLAS")
+        elif key == "PREDICT":
+            from . import predict
+            result = predict.brief(ctx.get("text", ""))
+            result.setdefault("command", "PREDICT")
+        elif key == "DEFINE":
+            result = symbolic_engines.define(ctx.get("text", ""), user=ctx.get("user"),
+                                              limit=int(ctx.get("limit") or 8))
+        elif key == "UNIVERSE":
+            from . import atlas
+            result = atlas.universe(ctx.get("text", ""), limit=int(ctx.get("limit") or 12),
+                                    user=ctx.get("user"))
         else:
             return {"ok": False, "error": "unknown_command", "command": key,
                     "available": sorted(COMMANDS)}
@@ -184,7 +226,7 @@ def format_text(result: dict[str, Any]) -> str:
     command = result.get("command", "")
     if command == "VORTEX" or "anchor" in result:
         return godcode_vortex.format_report(result)
-    if command == "CLASSIFY" or "label" in result:
+    if (command == "CLASSIFY" or "label" in result) and "forecast" not in result:
         return "\n".join([
             "VOIDAI boundary classifier",
             f"- claim: {result.get('claim', '')}",
@@ -197,6 +239,30 @@ def format_text(result: dict[str, Any]) -> str:
         return geometry.text()
     if command == "TERMS" or "terms" in result:
         return symbolic_terms.text()
+    if command == "DEFINE":
+        return symbolic_engines.define_text(result)
+    if command == "UNIVERSE":
+        from . import atlas
+        return atlas.universe_result_text(result)
+    if command == "ATLAS" or "entries" in result:
+        from . import atlas
+        return atlas.read_text(result)
+    if command == "OPEN" or "engines" in result:
+        return symbolic_engines.open_text(result)
+    if command == "FIND" or "atlas" in result:
+        return symbolic_engines.find_text(result)
+    if command == "PREDICT" or "forecast" in result:
+        return "\n".join([
+            "VOIDAI SYMBOLIC PREDICT",
+            "- question: %s" % result.get("question", ""),
+            "- domains: %s" % ", ".join(result.get("domains", [])),
+            "- in bound: %s" % ", ".join(result.get("in_bound", [])),
+            "- out of bound: %s" % "; ".join(result.get("out_of_bound", [])),
+            "- indicators: %s" % ", ".join(result.get("indicators", [])),
+            "- falsifiers: %s" % ", ".join(result.get("falsifiers", [])),
+            "- confidence: %s" % result.get("forecast", {}).get("confidence_label"),
+            "- " + result.get("disclosure", ""),
+        ])
     return json.dumps(result, indent=2, ensure_ascii=False)
 
 
@@ -207,7 +273,10 @@ def command(arg: str = "", user: str | None = None) -> str:
     parts = text.split(None, 1)
     name = parts[0]
     rest = parts[1].strip() if len(parts) > 1 else ""
-    context: dict[str, Any] = {"repo": "voidai", "seed": f"{user or 'guest'}:{rest or name}"}
+    context: dict[str, Any] = {
+        "repo": "voidai", "seed": f"{user or 'guest'}:{rest or name}",
+        "user": user or "guest",
+    }
     if rest:
         context["text"] = rest
     return format_text(execute(name, context))

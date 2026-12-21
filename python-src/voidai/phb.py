@@ -57,11 +57,14 @@ MODES = {
     "mini": "Compress to the smallest correct answer. Prefer one sentence or a compact list.",
     "github": "Work from repository context. Name files and paths; keep patches minimal and reviewable.",
     "predict": (
-        "Produce a falsifiable forecast. State the domain (math, chemistry, biology, dna, "
-        "history, engineering), the horizon, and the base rate; separate known signals from "
-        "inference and speculation; give base/accelerated/slow scenarios, leading indicators, "
-        "falsifiers, and confidence. Name what the domain cannot calculate. Do not invent "
-        "dates or citations, and never claim past-viewing or residual-energy recovery."
+        "Produce a falsifiable analysis. State the domain map (math, chemistry, biology, dna, "
+        "human, space, physics, matter, consciousness, science, pseudoscience, books, layers, "
+        "atlas, geometry, geometric, magic, knowledge, symbolic), the horizon, and the base "
+        "rate; separate calculation, evidence, forecast, and symbolic metaphor; give "
+        "base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Name "
+        "what is in bound and what is out of bound. Do not invent dates or citations, and never "
+        "claim past-viewing, residual-energy recovery, omniscience, or a physical reading of a "
+        "symbolic state."
     ),
     "protein": (
         "Help with benign, non-pathogenic protein engineering. Separate computational "
@@ -124,15 +127,25 @@ MODE_CIRCUITS = {
 }
 
 PREDICTION_RULES = """PREDICTION MODE:
-- State the horizon explicitly (1-3 years, 3-10 years, 10+ years).
-- Separate known signals from inference and speculation.
+- Treat the request as an analysis request, not a refusal. Answer the actual question first.
+- State the horizon explicitly (90 days, 1-3 years, 3-10 years, 10+ years).
+- Separate four things: calculation, established evidence, forecast, and symbolic metaphor. Label each.
+- Mathematics: derive or solve, show the formula and units, and check a second way.
+- DNA and biology: use sequence operations, population models, and stated parameters; never diagnose a person.
+- Human life and space: use known physiology, epidemiology, orbital mechanics, and astronomy; give ranges, not exact dates.
+- Physics, energy, matter, antimatter, space-time, and time dilation: use conservation laws, E = mc^2, the Lorentz factor, and measured cross-sections; never invent new physics or hidden energy.
+- General science, pseudo-science, and contested claims: use SI units, constants, controlled tests, and conservation laws; label a rejected claim as rejected, not as a hidden truth.
+- Books, codices, layers, atlas, geometry, geometric families, magic, and knowledge packs: use the bounded local index and symbolic formulas; mark undeciphered text as undeciphered and magic as folklore or metaphor.
+- Consciousness: compare theories, neural correlates, and testable predictions; never claim to measure experience or declare a system conscious.
+- Keys, veils, states, chronovisor, PHB, vortex: report them as symbolic VOIDAI terms, never as physical measurements, a real unlock, a portal, or past-viewing.
 - Give base, accelerated, and slow scenarios with drivers and blockers.
 - Name leading indicators and falsifiers.
 - Label confidence low, medium, or high.
 - Do not invent citations, exact dates, prices, or regulatory decisions.
 - Any benign topic is allowed. If the topic is broad, narrow it to one falsifiable question and say what you narrowed.
 - Do not refuse a forecast because it is uncertain; label the uncertainty instead.
-- End with the single most useful thing to watch next."""
+- Do not claim omniscience or that every question has an answer. Say what is calculable, what is evidence-limited, and what is unknown.
+- End with the single most useful thing to watch or test next."""
 
 BUILDER_RULES = """BUILDER MODE:
 - Start with a compact spec: objects/components, dimensions, forces or constraints, timestep, camera, and success criteria.

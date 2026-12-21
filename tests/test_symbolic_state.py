@@ -41,6 +41,8 @@ class SymbolicStateTests(unittest.TestCase):
         self.assertIn("wantsStateReport(gptUserText)", worker)
         self.assertIn("describeDetail(defaultMindState(), BRAIN.resonance())", worker)
         self.assertIn("const stateReportSuppressed = mode === 'builder' || mode === 'protein'", worker)
+        self.assertIn("mode === 'github' || mode === 'predict'", worker)
+        self.assertIn("predictBrief(userText)", worker)
         self.assertIn("if (!stateReportSuppressed && wantsStateReport(userText)) {", worker)
         self.assertLess(
             worker.index("wantsSelfModel(gptUserText)"),

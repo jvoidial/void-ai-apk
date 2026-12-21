@@ -15,8 +15,78 @@ catalogs:
 | `metrics` | 34 | coherence, persistence, energy, veil, voxels, thresholds, decay |
 | `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
+| `magic` | 17 | Kabbalah and world magic timeline, labelled history, belief, or culture |
 
-Total: 426 entries and 2,787 word keys.
+Total: 443 base entries. The base and derived catalog expose 3,300 indexed
+word keys, and every key resolves to entries across the full read.
+
+## Full read and expansion
+
+`python-src/voidai/atlas_expand.py` derives a read-only expansion from the live
+symbolic modules:
+
+- 24 geometry atlas shapes, 18 scan sections, and 10 generative families
+- 6 PHB layers and 5 reasoning circuits
+- 5 veil, energy, decay, narrative, and voxel thresholds
+- 12 VOIDAI modes
+- PHB, Vitruvian, vortex/Godcode, energy/veil, system AI, and atlas surfaces
+- 23 forecast domains covering science, math, magic/Kabbalah, and the boundary
+- 18 science, mind, and health reference entries for hydrogen, particle
+  colliders, antimatter, dark matter, viruses, disease, cures, vaccines,
+  antibiotics, mathematics, Schumann modes, KPI, chaos theory, radio frequency,
+  frequency, decoding, the evidence boundary, and the health-index boundary
+
+That is 127 derived entries. `atlas.read()` returns the base atlas, custom
+entries, and the expansion; a fresh install therefore reads 570 entries.
+
+```bash
+PYTHONPATH=python-src python3 -m voidai atlas read
+PYTHONPATH=python-src python3 -m voidai atlas read "geometry timeline"
+PYTHONPATH=python-src python3 -m voidai atlas expansion vortex
+PYTHONPATH=python-src python3 -m voidai atlas read --limit 0 --json
+```
+
+## Universal local index
+
+`atlas.universe()` adds every local knowledge-pack entry to the atlas view. It
+does not add a new factual claim; it makes the existing packs searchable from
+the same dictionary surface.
+
+- 1,917 local entries: 570 atlas entries plus 1,347 pack entries
+- 7,782 indexed word keys across the combined catalog
+- `atlas.pack_rows()` keeps the pack provenance in `source_id`
+- `atlas.universe_lookup()` searches all local entries
+- `atlas.universe_stats()` reports sources and counts
+
+```bash
+PYTHONPATH=python-src python3 -m voidai atlas universe
+PYTHONPATH=python-src python3 -m voidai atlas universe "Milne rationality"
+PYTHONPATH=python-src python3 -m voidai symbolic universe "bio-resonator"
+PYTHONPATH=python-src python3 -m voidai symbolic define "NIST CODATA"
+```
+
+The universal index is still a bounded local catalog. It is not live search,
+not a complete model of all reality, and not a claim that every answer exists in
+the index. Pack entries retain their own license, source, and disclosure.
+
+Custom entries are stored per user at `VOIDAI_HOME/users/<id>/atlas_entries.json`
+with mode 0600, capped at 500, and validated for an HTTPS reference and a known
+claim label:
+
+```bash
+PYTHONPATH=python-src python3 -m voidai atlas add \
+  --title "Kabbalah source note" \
+  --summary "A bounded, source-linked note." \
+  --url "https://example.com/source" \
+  --claim history --category magic --keyword kabbalah
+
+PYTHONPATH=python-src python3 -m voidai atlas custom
+PYTHONPATH=python-src python3 -m voidai atlas remove <id>
+```
+
+The expansion and custom entries are read-only or local records. They do not
+create a physical measurement, a portal, a magic effect, or a consciousness
+unlock.
 
 ## Word keys
 
@@ -47,6 +117,9 @@ BOT:
 
 ```text
 /atlas
+/atlas read
+/atlas read geometry
+/atlas expansion vortex
 /atlas audit
 /atlas words
 /atlas word vitruvian

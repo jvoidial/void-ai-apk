@@ -43,7 +43,7 @@ without a system prompt, so the model still answers "who are you" cold.
 
 | Facet | Covers | Main gate |
 | --- | --- | --- |
-| `core_chat` | Direct answers, 11 modes, Alice voice, PHB boundary | No mode regression, no sentience or medical claim |
+| `core_chat` | Direct answers, 12 modes, Alice voice, PHB boundary | No mode regression, no sentience or medical claim |
 | `research` | Search, compare, visible sources | No invented citations |
 | `coding` | Code, debug, review, builder edits | No untrusted execution, no secret leakage |
 | `vision` | Image description, OCR, camera flow | No face identification, no measurement claim |

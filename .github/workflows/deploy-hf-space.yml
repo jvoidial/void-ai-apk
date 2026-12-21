@@ -1,0 +1,64 @@
+name: Deploy VOIDASI GPT Space
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: Hugging Face Space repository
+        required: true
+        default: VOIDASI/voidasi-gpt-0.6b-space
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hf-space
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Space bundle
+        run: |
+          python3 scripts/deploy_hf_space.py --dry-run --repo-id "${{ inputs.repo_id }}"
+          PYTHONPATH=python-src python3 -m unittest tests.test_hf_space -q
+
+      - name: Deploy Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN" || {
+            echo "::error::HF_TOKEN is not configured for this repository."
+            exit 1
+          }
+          python3 scripts/deploy_hf_space.py --repo-id "${{ inputs.repo_id }}"
+
+      - name: Print Space endpoint
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REPO_ID: ${{ inputs.repo_id }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repo = os.environ["REPO_ID"]
+          request = urllib.request.Request(
+              "https://huggingface.co/api/spaces/%s" % repo,
+              headers={"Authorization": "Bearer %s" % os.environ["HF_TOKEN"]},
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              data = json.load(response)
+          print("Space: https://huggingface.co/spaces/%s" % repo)
+          print("Host: https://%s" % data.get("host", ""))
+          print("Stage: %s" % data.get("runtime", {}).get("stage", "unknown"))
+          PY

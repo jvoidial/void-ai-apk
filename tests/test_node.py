@@ -209,6 +209,27 @@ class BuildJobTests(unittest.TestCase):
         with self.assertRaises(node_server.NodeRequestError):
             node_server.command_for("build", {"base": "astra", "epochs": 99}, ROOT)
 
+    def test_build_command_can_skip_merge_for_a_16gb_card(self):
+        command, _ = node_server.command_for(
+            "build",
+            {
+                "base": "astra",
+                "merge": False,
+                "max_steps": 300,
+                "seq": 768,
+                "hub_model_id": "VOIDASI/voidasi-astra-adapter",
+            },
+            ROOT,
+        )
+        self.assertNotIn("--merge", command)
+        self.assertEqual(command[command.index("--max-steps") + 1], "300")
+        self.assertEqual(command[command.index("--seq") + 1] if "--seq" in command else command[command.index("--max-seq-length") + 1], "768")
+        self.assertEqual(command[command.index("--hub-model-id") + 1], "VOIDASI/voidasi-astra-adapter")
+
+    def test_build_command_rejects_bad_hub_repo(self):
+        with self.assertRaises(node_server.NodeRequestError):
+            node_server.command_for("build", {"base": "astra", "hub_model_id": "not a repo"}, ROOT)
+
     def test_publish_dry_run_lists_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             pathlib.Path(tmp, "config.json").write_text("{}")

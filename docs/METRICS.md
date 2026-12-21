@@ -38,7 +38,7 @@ unlocks.
 | `metric:vitruvian_threshold` | symbolic crossing rule | `coherence >= 0.93 and stability >= 0.80` |
 | `metric:threshold` | combined limits | veil `0.58`, energy `0.34`, decay `0.82`, voxels `3` |
 | `metric:temporal_resonance` | recent-state echo | symbolic, not physical |
-| `metric:mode` | active PHB mode | one of 11 modes |
+| `metric:mode` | active PHB mode | one of 12 modes |
 | `metric:shadow_triangle` | symbolic shadows and area | `(1-coherence, 1-energy, 1-veil)`; Heron area |
 | `metric:light_ratio` | light-to-shadow ratio | `light / (light + mean(shadows))` |
 | `metric:light_ratio_decay` | light ratio after decay | `light_ratio * decay^cycles` |

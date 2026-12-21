@@ -161,7 +161,7 @@ command. It scores coherence, continuity, persistence, attention, and grounding
 over the active thread, shows a symbolic frequency band, and stores only numeric
 diagnostics under `voidai_resonance_v1`. The band is not a physical frequency in
 Hz. It sends nothing to the Worker or Supabase and does not change the PHB
-persona or the 11 modes.
+persona or the 12 modes.
 
 Resonance is a coherence diagnostic, not an intelligence score, and the
 verifier is a guardrail, not a truth oracle.

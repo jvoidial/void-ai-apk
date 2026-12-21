@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live VOIDAI fire test: all 11 modes, PHB brain, vortex, and registry."""
+"""Live VOIDAI fire test: all 12 modes, PHB brain, vortex, and registry."""
 
 import argparse
 import json
@@ -29,6 +29,7 @@ MODES = [
     ("predict", "Give one falsifiable prediction about AI agents in 2027 with a confidence number."),
     ("protein", "In one sentence, what makes a protein target benign for computational design?"),
     ("builder", "Give a one-sentence spec for a bouncing-ball simulation."),
+    ("geometric", "Name one deterministic symbolic geometry family and its gate."),
 ]
 
 
@@ -119,10 +120,17 @@ class FireTest:
         caps = self.get_json("capabilities", "/capabilities")
         if caps:
             modes = caps.get("modes") or []
-            if len(modes) == 11 and set(modes) == {m for m, _ in MODES}:
+            if len(modes) == len(MODES) and set(modes) == {m for m, _ in MODES}:
                 self.record("capabilities modes", "PASS", 0, ",".join(modes))
             else:
                 self.record("capabilities modes", "FAIL", 0, str(modes))
+
+        conn = self.get_json("connections", "/connections/status")
+        if conn:
+            required = ("github", "huggingface", "openhands", "cloudflare", "supabase", "own_model", "user_links")
+            missing = [key for key in required if key not in conn]
+            self.record("connections matrix", "PASS" if not missing else "FAIL", 0,
+                        "services=" + ",".join(required) if not missing else "missing=" + ",".join(missing))
 
         diag = self.get_json("diagnose", "/diagnose")
         if diag:
@@ -223,10 +231,10 @@ class FireTest:
 def local_mode_check():
     sys.path.insert(0, str(ROOT / "python-src"))
     from voidai import phb
-    assert len(phb.MODES) == 11, len(phb.MODES)
+    assert len(phb.MODES) == 12, len(phb.MODES)
     for alias, target in phb.MODE_ALIASES.items():
         assert phb.normalize_mode(alias) == target, (alias, target)
-    print(f"PASS      local modes            0.00s  11 modes + {len(phb.MODE_ALIASES)} aliases")
+    print(f"PASS      local modes            0.00s  12 modes + {len(phb.MODE_ALIASES)} aliases")
 
 
 def main():

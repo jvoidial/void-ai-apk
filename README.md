@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.61. Python package: 0.7.15.
+Latest tagged release: v1.8.62. Python package: 0.7.15.
 
 ## Contents
 
@@ -29,22 +29,22 @@ Latest tagged release: v1.8.61. Python package: 0.7.15.
 
 | I want to install | File | Notes |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.57-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.57-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-BOT-1.8.57-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.57-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.57-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-BOT-1.8.57-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Desktop-*` archives |
-| VOIDAI in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Windows, Linux, and macOS `voidai` executable |
-| VOIDAI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Terminal-*` archives |
-| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
-| Source code | [VOID-AI-Odyssey-1.8.57-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-source.zip) | Full source snapshot |
+| VOIDAI on Android | [VOID-AI-Odyssey-1.8.61-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-release.apk) | Signed APK, package `com.voidai.app` |
+| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.61-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-BOT-1.8.61-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.61-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
+| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.61-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-BOT-1.8.61-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Windows, Linux, and macOS tray client |
+| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | `VOIDAI-BOT-Desktop-*` archives |
+| VOIDAI in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Windows, Linux, and macOS `voidai` executable |
+| VOIDAI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | `VOIDAI-BOT-Terminal-*` archives |
+| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
+| Source code | [VOID-AI-Odyssey-1.8.61-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-source.zip) | Full source snapshot |
 
 Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
 sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.57](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) for the
+[v1.8.61](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) for the
 full asset list and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -72,7 +72,7 @@ weights follow Hugging Face's terms and regional availability; see
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
 | Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, an optional HTTPS runner, and a paper Trading Desk for simulated crypto markets and bot strategy desks. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
-| Knowledge scan | One bounded scan across 426 atlas entries, 2,787 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
+| Knowledge scan | One bounded scan across 443 atlas entries, 3,300 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 127 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,917 searchable entries and 7,782 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
 
 The PHB layers are a symbolic style guide for pacing and focus. They are not
@@ -289,6 +289,8 @@ GET  /health
 GET  /api/agents
 GET  /api/memory?user=ID
 GET  /api/history?user=ID
+GET  /atlas?q=TEXT&limit=N&full=1  full atlas, custom entries, and derived expansion
+GET  /scan?topic=TEXT  aggregate bounded knowledge scan
 POST /api/chat {"message": "...", "user_id": "alice", "history": [...]}
 ```
 
@@ -329,6 +331,7 @@ App commands include `/physics force mass=5 acceleration=2` and
 | Chronovisor | A symbolic timeline of stored forecasts and outcomes. It is not past-viewing or precognition | `voidai chronovisor timeline` |
 | Scenario geometry | A probability simplex over stored forecast branches with entropy, concentration, dominant branch, and spread. It is not physical geometry | `voidai chronovisor geometry "Will ...?"` |
 | Continuity engine 0.1 | Composed symbolic state across PHB, workspace, thresholds, and Nora. It is not consciousness or superintelligence | `voidai continuity` |
+| Cross-surface coherence | Engine, continuity, voxels, chronovisor, Vitruvian, atlas, geometry, modes, and Alice wiring audit. It is not a measurement | `voidai coherence` |
 | Symbolic resonance 0.1 | Bounded coherence diagnostic over PHB, attention, thresholds, and continuity. It is not consciousness | `voidai resonance` |
 | Verifier 0.1 | Deterministic reply checks and an optional one-shot retry. It is not a truth oracle | `voidai verify "reply"` |
 | Calibration | Sweeps veil, energy, decay, and narrative bound against retention and freshness | `voidai calibrate` |
@@ -592,6 +595,15 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/ANALOG_OPTICAL.md](docs/ANALOG_OPTICAL.md) | Analog optical accelerators: citation, what the paper claims, and why training stays on CPU or CUDA |
 | [docs/PRODUCTION_GPU.md](docs/PRODUCTION_GPU.md) | Building production weights from a phone: free GPU tiers, DeepSeek R1 distills, and what GitHub Actions can and cannot do |
 | [docs/COMPUTE_NODE.md](docs/COMPUTE_NODE.md) | Compute node protocol: make a phone, laptop, or GPU box addressable and drive it from the CLI |
+| [docs/PHONE_CONNECT.md](docs/PHONE_CONNECT.md) | Install the APK/IPA and connect the phone to the live Worker and Supabase project |
+| [docs/CLOUD_BUILD.md](docs/CLOUD_BUILD.md) | Terminal cloud console, GitHub Actions dispatch, zero local CPU/GPU |
+| [docs/WEIGHT_PHREAKING.md](docs/WEIGHT_PHREAKING.md) | Audit of the NemoChonk sound-byte abliteration claim |
+| [docs/PRODUCTION_8B.md](docs/PRODUCTION_8B.md) | 8B-and-beyond lanes, GLP runtime steering, GPU build and serve |
+| [deploy/glp-universal/README.md](deploy/glp-universal/README.md) | GLP probe, derive, serve, and publish for any Hugging Face decoder |
+| [docs/GLP.md](docs/GLP.md) | What GLP is, how to derive and publish a vector, and its limits |
+| [docs/CONNECTIONS.md](docs/CONNECTIONS.md) | GitHub primary sign-in and the Worker/Actions key links for Hugging Face and All Hands |
+| [docs/8B_PRODUCTION_ROUTES.md](docs/8B_PRODUCTION_ROUTES.md) | The realistic train, adapter, rented-GPU, and upload routes to an 8B model |
+| [docs/HF_SPACE_0_6B.md](docs/HF_SPACE_0_6B.md) | Serve the existing 0.6B preview from a CPU Space when PRO or self-hosted; static Spaces are free |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |

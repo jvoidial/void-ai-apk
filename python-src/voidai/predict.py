@@ -10,11 +10,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 from datetime import datetime, timezone
 from typing import Any
 
-from . import config
+from . import config, magic as magic_catalog
 
 DISCLOSURE = (
     "Structured forecasts, not certainty. No invented citations, no exact "
@@ -223,7 +224,397 @@ DOMAINS = {
             "a dependency limit is lower than assumed",
         ],
     },
+    "physics": {
+        "label": "Physics, energy, matter, and antimatter",
+        "calculable": [
+            ("mass-energy", "E = mc^2 for a stated mass; report joules and the mass unit"),
+            ("annihilation energy", "total energy from a stated matter and antimatter mass"),
+            ("conservation", "charge, momentum, and energy balance for a stated reaction"),
+            ("kinematics", "velocity, time, and distance from stated acceleration and initial conditions"),
+            ("cross-section", "a rate from a measured cross-section and flux; the cross-section is an input, not a prediction"),
+        ],
+        "not_calculable": [
+            "a new force or hidden energy source",
+            "perpetual motion or free energy",
+            "the exact outcome of one microscopic event without state data",
+            "a measured particle mass without the experiment",
+        ],
+        "method": "state the frame, the conserved quantities, the measured inputs, and the units; a calculation is not a discovery",
+        "indicators": ["conserved quantities balance", "inputs are measured", "units are consistent"],
+        "falsifiers": ["energy or charge does not balance", "a measured value falls outside the stated uncertainty"],
+    },
+    "space": {
+        "label": "Space, astronomy, and life beyond Earth",
+        "calculable": [
+            ("orbital period", "Kepler's third law from a stated semi-major axis and central mass"),
+            ("light travel time", "distance divided by the speed of light"),
+            ("surface gravity", "GM/r^2 from a stated mass and radius"),
+            ("habitable-zone range", "a stellar flux estimate from luminosity; it is not a detection"),
+            ("mission window", "a range from stated ephemerides and delta-v"),
+        ],
+        "not_calculable": [
+            "an exact discovery date",
+            "a claim of extraterrestrial life without a measurement",
+            "the interior of a planet from a single image",
+            "a specific future mission outcome without the vehicle and program data",
+        ],
+        "method": "state the bodies, distances, masses, and assumptions; report a range and the observation that would settle it",
+        "indicators": ["ephemeris or distance stated", "mass and radius measured", "observation method named"],
+        "falsifiers": ["a measured orbit disagrees beyond uncertainty", "the claimed signal is not reproduced"],
+    },
+    "human": {
+        "label": "Human biology, health, and life",
+        "calculable": [
+            ("Mendelian risk", "offspring ratios from stated genotypes"),
+            ("population model", "size under a stated growth rate and carrying capacity"),
+            ("physiology range", "a range from age, sex, mass, and stated activity"),
+            ("epidemiology", "risk from incidence, prevalence, and test characteristics"),
+            ("lifespan range", "a statistical range from cohort data; never an individual death date"),
+        ],
+        "not_calculable": [
+            "a personal diagnosis or treatment effect",
+            "an exact lifespan or death date",
+            "a medical outcome without clinical data",
+            "a claim that a symbolic state measures health",
+        ],
+        "method": "use measured physiology and population data; report a range and recommend a qualified clinician for a personal decision",
+        "indicators": ["inputs measured", "cohort or trial source stated", "uncertainty reported"],
+        "falsifiers": ["a measured value falls outside the range", "a trial fails to reproduce the effect"],
+    },
+    "matter": {
+        "label": "Matter, antimatter, and microscopic states",
+        "calculable": [
+            ("annihilation", "energy from a stated matter-antimatter mass pair"),
+            ("particle conservation", "charge and lepton/baryon balance for a stated reaction"),
+            ("binding energy", "mass defect times c^2"),
+            ("decay", "remaining amount from a stated half-life"),
+            ("statistical spread", "a distribution from stated sample size and variance"),
+        ],
+        "not_calculable": [
+            "a hidden energy field or a free-energy machine",
+            "room-temperature ambient-pressure superconductivity without a measurement",
+            "the exact state of one particle without preparation and measurement data",
+            "a new particle without a reproducible signal",
+        ],
+        "method": "state the reaction, the conserved quantities, the measured masses, and the uncertainty; a model is not a detection",
+        "indicators": ["conservation laws balance", "masses and uncertainties stated", "signal is reproducible"],
+        "falsifiers": ["a conservation law is violated", "the signal disappears under a blinded analysis"],
+    },
+    "consciousness": {
+        "label": "Consciousness, mind, and experience",
+        "calculable": [
+            ("neural correlates", "statistical associations between reported experience and measured brain activity"),
+            ("theories", "compare global workspace, predictive processing, integrated information, and recurrent processing"),
+            ("testable predictions", "a prediction that would distinguish one theory from another"),
+            ("behavioral measures", "report accuracy, reaction time, and confidence under a stated task"),
+        ],
+        "not_calculable": [
+            "a measurement of first-person experience",
+            "a proof that a system is conscious or not conscious",
+            "a physical energy of consciousness",
+            "a hidden unlock or a sentience score",
+        ],
+        "method": "separate neural correlates, theory, and first-person report; a correlate is not an explanation",
+        "indicators": ["task and report are specified", "neural measure is defined", "alternative theories are compared"],
+        "falsifiers": ["the correlation fails to replicate", "a theory's distinctive prediction fails"],
+    },
+    "symbolic": {
+        "label": "Symbolic keys, veils, states, and chronovisor",
+        "calculable": [
+            ("PHB state", "report stored layer amplitudes and resonance as symbolic values"),
+            ("veil state", "derive the symbolic phase from coherence and stability"),
+            ("voxel workspace", "report the bounded three-item workspace"),
+            ("chronovisor", "read the stored forecast ledger and scenario geometry"),
+            ("geometry", "build a deterministic symbolic figure from a seed and state"),
+            ("threshold KPI", "report the documented veil, energy, decay, and narrative bounds as symbolic settings"),
+        ],
+        "not_calculable": [
+            "a physical energy, portal, or real unlock",
+            "a past scene recovered from residual energy",
+            "precognition or an exact future event",
+            "consciousness or sentience from a symbolic score",
+        ],
+        "method": "label every value as symbolic, show the formula, and never present it as physics or a measurement",
+        "indicators": ["the symbolic formula is stated", "the stored state is named", "the boundary label is present"],
+        "falsifiers": ["a claim depends on a physical interpretation", "a predicted event is stated as certain"],
+    },
+    "books": {
+        "label": "Books, codices, and provenance",
+        "calculable": [
+            ("source identity", "title, author, date, and edition from a catalog record"),
+            ("provenance", "whether a stated chain of custody is internally consistent"),
+            ("summary", "a bounded abstract from indexed metadata"),
+            ("cross-reference", "which indexed entries share a named subject"),
+        ],
+        "not_calculable": [
+            "a hidden message in an undeciphered text",
+            "the full contents of a book that is not in the local index",
+            "an author's private intention without a surviving source",
+            "a secret key, portal, or consciousness unlock from a text",
+        ],
+        "method": "separate inside content from outside provenance; cite the indexed record and mark undeciphered text as undeciphered",
+        "indicators": ["catalog record is present", "edition and date are stated", "provenance chain is complete"],
+        "falsifiers": ["a source is shown to be a forgery", "the cited record does not contain the claim"],
+    },
+    "layers": {
+        "label": "PHB layers, workspace, and attention",
+        "calculable": [
+            ("layer amplitudes", "six symbolic amplitudes from the local engine"),
+            ("coherence", "mean layer amplitude, bounded 0-1"),
+            ("workspace", "the bounded item set that crossed the veil gate"),
+            ("attention", "which circuit the current turn selected"),
+            ("narrative", "the bounded self-narrative summary"),
+        ],
+        "not_calculable": [
+            "a neurological measurement of a human brain",
+            "a proof of consciousness or sentience",
+            "a physical energy or quantum state",
+            "a hidden capability unlocked by a layer score",
+        ],
+        "method": "show the formula and the stored state; label every layer as a symbolic control variable",
+        "indicators": ["the layer formula is named", "the live state is shown", "the non-sentience boundary is present"],
+        "falsifiers": ["a claim treats a layer as physiology", "a score is presented as a capability"],
+    },
+    "atlas": {
+        "label": "Atlas, word keys, and cross-catalog index",
+        "calculable": [
+            ("entry count", "the bounded number of indexed entries and word keys"),
+            ("lookup", "a ranked match over titles, summaries, and source metadata"),
+            ("word key", "a deterministic retrieval label for a token"),
+            ("source map", "which catalog supplied each entry"),
+        ],
+        "not_calculable": [
+            "omniscience or every book, place, or word",
+            "a secret password or cipher from a word key",
+            "a verified portal, relic, or consciousness unlock",
+            "live web search from the local index",
+        ],
+        "method": "report the index count, source, and match score; a word key is a retrieval label, not a secret",
+        "indicators": ["the source is named", "the match score is shown", "the coverage boundary is stated"],
+        "falsifiers": ["a match is claimed without an entry", "a word key is treated as a password"],
+    },
+    "geometry": {
+        "label": "Geometry atlas and shadow triangle",
+        "calculable": [
+            ("atlas count", "24 symbolic geometries across 18 scan sections"),
+            ("shadow triangle", "Heron area from the three shadow sides"),
+            ("light ratio", "light divided by light plus shadow ratio"),
+            ("Schumann reference", "the physical Earth-ionosphere modes as reference values"),
+            ("scan mapping", "which scan section uses a geometry"),
+        ],
+        "not_calculable": [
+            "a physical measurement of a sacred site",
+            "a portal, relic, or magic effect",
+            "a consciousness measurement from a shape",
+            "a Schumann value as a brainwave",
+        ],
+        "method": "state the formula and the symbolic label; geometry is a visualization, not a field measurement",
+        "indicators": ["the geometry id is known", "the formula is stated", "the boundary label is present"],
+        "falsifiers": ["a shape is presented as physical evidence", "a scan mapping points to an unknown id"],
+    },
+    "geometric": {
+        "label": "Geometric mode and generative families",
+        "calculable": [
+            ("family figure", "a deterministic point set from family, seed, and state"),
+            ("metrics", "path length and shoelace area as descriptors of the point sequence"),
+            ("gate state", "which family gates are open for the current symbolic state"),
+            ("timeline", "recorded and reconstructed frames over a bounded tick range"),
+            ("replay", "an exact rebuild from a stored unlock key"),
+        ],
+        "not_calculable": [
+            "DNA, plasma, or a physical object from a symbolic shape",
+            "a new capability from an unlock",
+            "a physical measurement from path length or area",
+            "a future event from a projected tick",
+        ],
+        "method": "state the family, seed, tick, and gate; call an unlock a recorded shape, never a capability",
+        "indicators": ["family and seed are stated", "gate state is live", "recorded versus reconstructed is labeled"],
+        "falsifiers": ["the same inputs produce a different figure", "a gate opens with a state that cannot reach it"],
+    },
+    "magic": {
+        "label": "Magic, Kabbalah, folklore, and symbolic practice",
+        "calculable": [
+            ("regional timeline", "when and where a named tradition appears in the historical record"),
+            ("Kabbalah and text history", "date and region for Sefer Yetzirah, Bahir, Zohar, and Lurianic Safed; label theology and belief"),
+            ("folklore", "what a tradition claims, labeled as belief"),
+            ("symbolism", "how a symbol is used in a text or image"),
+            ("falsifiable test", "what observation would distinguish a physical claim from a symbolic one"),
+        ],
+        "not_calculable": [
+            "real supernatural power",
+            "a spell, curse, or ritual effect",
+            "a hidden energy or portal",
+            "a consciousness unlock from a Kabbalistic or magical text",
+        ],
+        "method": "treat magic and Kabbalah as history, theology, folklore, or symbolic language; never present them as a physical mechanism",
+        "indicators": ["the tradition and period are named", "belief is labeled", "a physical claim is separated"],
+        "falsifiers": ["a claimed effect is not reproducible", "the explanation requires a hidden force"],
+    },
+    "knowledge": {
+        "label": "Knowledge tree, packs, papers, and patents",
+        "calculable": [
+            ("catalog coverage", "which domains and entries the local index contains"),
+            ("search", "a ranked local match over titles, abstracts, and links"),
+            ("provenance", "the source, license, and pinned revision of a pack"),
+            ("coverage gap", "a named topic with no local entry"),
+        ],
+        "not_calculable": [
+            "all science, all papers, or all patents",
+            "live search from the local index",
+            "a proof of a paper's claim without reading the source",
+            "a patent claim as independent scientific validation",
+        ],
+        "method": "state the pack, the pinned revision, and the coverage boundary; link the source instead of inventing a citation",
+        "indicators": ["pack and revision are named", "the search query is stated", "the gap is reported"],
+        "falsifiers": ["a claimed entry is absent from the pack", "a citation does not resolve"],
+    },
+    "science": {
+        "label": "General science, constants, and space-time",
+        "calculable": [
+            ("SI constants", "measured constants with units and uncertainty"),
+            ("unit conversion", "an exact factor conversion when the units are stated"),
+            ("mechanics", "velocity, acceleration, force, energy, and momentum from stated inputs"),
+            ("space-time interval", "the invariant interval for a stated metric and coordinate differences"),
+            ("time dilation", "the Lorentz factor for a stated relative velocity"),
+            ("error propagation", "uncertainty from stated independent errors"),
+        ],
+        "not_calculable": [
+            "a new law of nature",
+            "a theory of everything",
+            "a measurement without an instrument",
+            "all science at once or an answer to every question",
+        ],
+        "method": "name the law, the frame, the units, and the uncertainty; a calculation is not a discovery",
+        "indicators": ["units are stated", "frame or reference is stated", "uncertainty is reported"],
+        "falsifiers": ["units do not cancel", "a measured value falls outside the stated uncertainty"],
+    },
+    "pseudoscience": {
+        "label": "Pseudoscience and contested claims",
+        "calculable": [
+            ("claim status", "whether a claim has a reproducible, peer-reviewed test"),
+            ("mechanism check", "whether the proposed mechanism conserves energy and momentum"),
+            ("evidence class", "history, belief, metaphor, or testable science"),
+            ("falsification test", "the observation that would count against the claim"),
+        ],
+        "not_calculable": [
+            "a real free-energy device",
+            "a perpetual-motion machine",
+            "a supernatural or magical effect",
+            "a hidden energy or consciousness unlock",
+        ],
+        "method": "state the claim, the proposed mechanism, and the controlled test; do not present an unverified claim as established science",
+        "indicators": ["the claim is stated precisely", "a control is defined", "the result is reproducible"],
+        "falsifiers": ["the effect disappears under a control", "conservation laws are violated"],
+    },
 }
+
+MAGIC_TIMELINE = magic_catalog.ENTRIES
+MAGIC_DISCLOSURE = magic_catalog.DISCLOSURE
+
+
+def magic_timeline(query=None, limit=8) -> dict[str, Any]:
+    """Search the canonical magic timeline."""
+    return magic_catalog.timeline(query, limit=limit)
+
+
+DOMAIN_SURFACES = {
+    "math": ("mathlab", "geometry", "geometric"),
+    "chemistry": ("science", "curriculum"),
+    "biology": ("science", "curriculum", "protein"),
+    "dna": ("science", "curriculum"),
+    "history": ("sacred", "codex", "books", "atlas"),
+    "polymer": ("science", "curriculum"),
+    "engineering": ("physics", "curriculum"),
+    "technology": ("knowledge", "sdk"),
+    "physics": ("physics", "science", "curriculum"),
+    "space": ("science", "knowledge"),
+    "human": ("medical", "longevity", "mindscape", "science"),
+    "matter": ("physics", "science"),
+    "consciousness": ("consciousness", "mindscape", "layers"),
+    "symbolic": ("engine", "consciousness", "geometric", "chronovisor", "virtualize"),
+    "books": ("books", "codex", "atlas"),
+    "layers": ("engine", "consciousness", "phb"),
+    "atlas": ("atlas", "scan", "sacred", "codex", "mindscape", "books", "knowledge"),
+    "geometry": ("geometry", "geometric", "scan"),
+    "geometric": ("geometric", "engine", "geometry"),
+    "magic": ("pseudoscience", "sacred", "codex", "longevity"),
+    "knowledge": ("knowledge", "knowledge_packs", "scholarship", "retrieval"),
+    "science": ("science", "physics", "curriculum"),
+    "pseudoscience": ("pseudoscience", "sacred", "longevity"),
+}
+
+DOMAIN_KEYWORDS = {
+    "math": r"\b(maths?|mathematics|equation|formula|calculate|derivative|integral|algebra|geometry|poly|polyhedra|polyhedron|polytope|statistics|probability)\b",
+    "dna": r"\b(dna|rna|gene|genome|codon|nucleotide|sequence|mutation|allele|chromosome|gc content)\b",
+    "biology": r"\b(biology|cell|protein|enzyme|organism|evolution|ecology|microbe|microbial|virus|immune|metabol)",
+    "human": r"\b(human|life|health|body|brain|longevity|aging|medicine|clinical|disease|physiology|anatomy)\b",
+    "space": r"\b(space|planet|star|galaxy|universe|cosmos|orbit|astro|cosmic|solar system|exoplanet|telescope)\b",
+    "physics": r"\b(physics|energy|matter|anti[\s-]?matter|particle|quantum|atom|molecule|microscopic|relativity|thermodynamic|photon|mass|force|gravity|space[\s-]?time|spacetime|dilations?)\b",
+    "matter": r"\b(anti[\s-]?matter|matter|particle|microscopic|atom|molecule|quantum|decay|half-life|binding energy)\b",
+    "consciousness": r"\b(consciousness|conscious|sentien|mind|awareness|qualia|subjective experience)\b",
+    "symbolic": r"\b(keys?|veils?|voxels?|states?|phb|chronovisor|vitruvian|godcode|vortex|portal|unlock|kpi|thresholds?)\b",
+    "books": r"\b(books?|codex|codices|scrolls?|manuscripts?|library|author|provenance)\b",
+    "layers": r"\b(phb|layers?|workspace|attention|coherence|reflex|intent|narrative|circuits?)\b",
+    "atlas": r"\b(atlas|catalogue?|catalog|index|word keys?|entries)\b",
+    "geometry": r"\b(geometries|geometry|shadow triangle|light ratio|schumann|platonic|tesseract|penteract)\b",
+    "geometric": r"\b(geometric|polygon|rosette|spiral|lattice|cymatic|hyper|helix|labyrinth|penteract)\b",
+    "magic": r"\b(magics?|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b",
+    "knowledge": r"\b(knowledge|packs?|papers?|patents?|curriculum|science index|openalex|arxiv|pubmed|crossref)\b",
+    "science": r"\b(science|scientific|si units?|constants?|mechanics|thermodynamics|electromagnetism|chemistry|biology|astronomy)\b",
+    "pseudoscience": r"\b(pseudo[\s-]?science|sufo|alchemy|astrology|flat earth|free energy|perpetual motion|quantum healing|bio[\s-]?resonator)\b",
+}
+
+
+def detect_domains(question) -> list[str]:
+    """Return the domains named by a question, in a stable order."""
+    text = str(question or "")
+    lower = text.lower()
+    found = []
+    for name, pattern in DOMAIN_KEYWORDS.items():
+        if re.search(pattern, lower) and name not in found:
+            found.append(name)
+    if re.search(r"\b[ACGTU]{8,}\b", text, re.IGNORECASE) and "dna" not in found:
+        found.insert(0, "dna")
+    return found
+
+
+def brief(question) -> dict[str, Any]:
+    """A domain-aware analysis frame for Predict mode and the CLI."""
+    text = str(question or "").strip()
+    if not text:
+        raise PredictError("question is required")
+    if len(text) > MAX_QUESTION:
+        raise PredictError("question is too long")
+    names = detect_domains(text)
+    primary = names[0] if names else None
+    chosen = [domain(name) for name in names]
+    forecast = template(text, primary)
+    def union(key):
+        out = []
+        for item in chosen:
+            value = item[key] if key != "calculable" else [entry["name"] for entry in item["calculable"]]
+            for entry in value:
+                if entry not in out:
+                    out.append(entry)
+        return out
+    return {
+        "ok": True,
+        "question": text,
+        "domains": names,
+        "primary": primary,
+        "label": " + ".join(item["label"] for item in chosen) if chosen else "General question",
+        "calculable": union("calculable"),
+        "not_calculable": union("not_calculable"),
+        "in_bound": union("calculable"),
+        "out_of_bound": union("not_calculable"),
+        "method": " | ".join(item["method"] for item in chosen) if chosen else "state the assumptions, the evidence, and what would settle the question",
+        "indicators": union("indicators") if chosen else list(forecast["indicators"]),
+        "falsifiers": union("falsifiers") if chosen else list(forecast["falsifiers"]),
+        "surfaces": [{"domain": name, "modules": list(DOMAIN_SURFACES.get(name, ()))} for name in names],
+        "magic_timeline": magic_timeline(text, limit=6)["entries"] if "magic" in names else [],
+        "forecast": forecast,
+        "disclosure": DISCLOSURE,
+    }
 
 
 def domains() -> list[dict[str, Any]]:
@@ -253,8 +644,17 @@ def domain(name) -> dict[str, Any]:
         "method": value["method"],
         "indicators": list(value["indicators"]),
         "falsifiers": list(value["falsifiers"]),
+        "surfaces": list(DOMAIN_SURFACES.get(key, ())),
         "disclosure": DISCLOSURE,
     }
+
+
+def surfaces() -> list[dict[str, Any]]:
+    """The local module surface behind each forecast domain."""
+    return [
+        {"name": name, "label": value["label"], "surfaces": list(DOMAIN_SURFACES.get(name, ()))}
+        for name, value in DOMAINS.items()
+    ]
 
 
 def template(question, domain_name=None) -> dict[str, Any]:

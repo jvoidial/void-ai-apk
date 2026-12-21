@@ -41,6 +41,11 @@ class ComputeEstimateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compute.estimate(1.0, 20.0, gpu_id="not-a-gpu")
 
+    def test_t4_is_available_for_the_free_route(self):
+        card = compute.gpu("t4")
+        self.assertEqual(card["vram_gb"], 16)
+        self.assertEqual(card["price_low"], 0.0)
+
     def test_corpus_for_returns_large_enough_options(self):
         options = compute.corpus_for(1.0)
         self.assertTrue(any(item["id"] == "fineweb" for item in options))

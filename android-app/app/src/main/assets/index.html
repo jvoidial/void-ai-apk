@@ -509,7 +509,7 @@ window.voidaiToggleSidebar = function() {
     <button id="voidai-menu-btn" onclick="voidaiToggleSidebar()" style="background:#1a1a1a;border:1px solid #444;color:#fff;padding:5px 10px;border-radius:8px;font-size:14px;line-height:1;cursor:pointer;font-family:inherit;">&#9776;</button>
   </div>
 <div id="signin-bar" style="position:absolute; top:12px; right:16px; z-index:10;">
-    <button id="signin-btn" onclick="voidaiSignIn()" style="background:#fff;border:none;color:#000;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">Sign in</button>
+    <button id="signin-btn" onclick="voidaiSignIn()" title="GitHub sign-in enables cloud builds, Hugging Face links, and All Hands links" style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d0d7de;color:#111;padding:6px 11px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#111;color:#fff;font-size:9px;font-weight:900;">GH</span> Sign in with GitHub</button>
   </div>
   <div id="auth-bar" style="display:none; position:absolute; top:12px; right:16px; z-index:10; align-items:center; gap:8px;">
     <span id="user-display" style="font-size:11px; color:#888; font-family:ui-monospace,monospace;"></span>
@@ -871,7 +871,7 @@ window.voidaiToggleSidebar = function() {
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
-    '- Chat and 11 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim',
+    '- Chat and 12 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric',
     '- Live research with cited sources',
     '- Image generation and gallery photo vision',
     '- Optional voice input, TTS, and spoken replies',
@@ -1477,7 +1477,7 @@ window.voidaiToggleSidebar = function() {
     if (!low || /^[@\/]/.test(low)) return null;
     var action = /\b(open|launch|start|show|build|make|create|render|run|use|generate|visuali[sz]e|take|snap|capture|read|speak|say|switch|change|set|activate|sync|refresh|recap|summari[sz]e|stop|mute|enable|turn)\b/.test(low);
 
-    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder)(?:\s+mode)?\b/);
+    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric)(?:\s+mode)?\b/);
     if (mode) return '/mode ' + mode[1];
     if (/\b(protein|binder|antibody|peptide)\b/.test(low) && /\b(design|build|make|generate|studio|blueprint)\b/.test(low)) {
       var target = text.replace(/^.*?\b(?:design|build|make|generate|create|open|launch|start)\b\s*(?:me\s+)?(?:a\s+)?(?:new\s+)?/i, '').trim();
@@ -1995,7 +1995,7 @@ window.voidaiToggleSidebar = function() {
         '',
         '**Modes**',
         '- `/mode` — list all 12 modes',
-        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder`',
+        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric`',
         '',
         '**Tools**',
         '- `/images` — open the separate Image Maker tab',
@@ -2052,13 +2052,13 @@ window.voidaiToggleSidebar = function() {
     if (modeCmd) {
       var wantedMode = (modeCmd[1] || '').toLowerCase();
       if (!wantedMode) {
-        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim.\nUse `/mode deep`, or pick a mode in the toolbar.';
+        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.\nUse `/mode deep`, or pick a mode in the toolbar.';
         addMsg('assistant', modeList);
         recordTurn(historyText, modeList);
         return;
       }
       if (typeof window.voidaiSetMode !== 'function' || !window.voidaiSetMode(wantedMode, false)) {
-        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim.';
+        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.';
         addMsg('assistant', badMode);
         recordTurn(historyText, badMode);
       } else {
@@ -3220,7 +3220,7 @@ window.voidaiToggleSidebar = function() {
     var bridge = nativeBridge();
     if (!bridge || typeof bridge.signInWithGitHub !== 'function') {
       status('sign-in requires the native app');
-      addMsg('assistant', '**Sign-in error:** GitHub sign-in is available in the installed Android or iOS app.');
+      addMsg('assistant', '**Sign-in error:** GitHub sign-in is the primary identity for cloud builds, Hugging Face links, and All Hands links. It requires the installed Android or iOS app.');
       return;
     }
     status('opening GitHub…');
@@ -3299,7 +3299,14 @@ window.voidaiToggleSidebar = function() {
     SYSTEM_MSG: SYSTEM_MSG,
     PROXY_URL: PROXY_URL,
     VOIDAI_KEY: VOIDAI_KEY,
-    currentUserId: currentUserId
+    currentUserId: currentUserId,
+    isSignedIn: function() {
+      var bridge = nativeBridge();
+      if (bridge && typeof bridge.getUserId === 'function') {
+        try { return !!String(bridge.getUserId() || '').trim(); } catch(e) {}
+      }
+      try { return !!localStorage.getItem(USER_KEY); } catch(e) { return false; }
+    }
   };
 
   function init() {
@@ -3551,7 +3558,7 @@ window.voidaiToggleSidebar = function() {
   'use strict';
 
   var STORE = 'voidai_botops_v1';
-  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
   var modal = null;
   var activeTab = 'bots';
   var tickTimer = 0;
@@ -4900,6 +4907,7 @@ window.voidaiToggleSidebar = function() {
   }
   function close() {
     if (!modal) return;
+    if (metaTimer) { clearInterval(metaTimer); metaTimer = 0; }
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
   }
@@ -11295,6 +11303,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
   var input = null;
   var lines = [];
   var cursor = 0;
+  var metaTimer = 0;
 
   var MODES = [
     ['fast', 'Fast'], ['deep', 'Deep'], ['research', 'Research'],
@@ -11304,9 +11313,9 @@ body.va-bot-shell #voidai-astra-tools button.active {
   ];
 
   var HELP = [
-    'VOIDAI TERMINAL — app console, not an OS shell.',
-    'No root, no device filesystem, no shell process. Local commands run in this app;',
-    'everything else goes through the existing Worker chat.',
+    'VOIDAI TERMINAL — OMP-style cloud build console, not an OS shell.',
+    'No root, no device filesystem, no shell process. Local compute is zero;',
+    'builds and model work run on GitHub Actions, Cloudflare, Supabase, or Hugging Face.',
     '',
     '  help                     this list',
     '  clear | cls              clear the console',
@@ -11317,6 +11326,25 @@ body.va-bot-shell #voidai-astra-tools button.active {
     '  predict <topic>          predict mode + send',
     '  coder <task>             coder mode + send',
     '  github <task>            github mode + send',
+    '  agent <task>             builder-mode build plan; no local execution',
+    '  cloud                    show the cloud build architecture',
+    '  cloud status             latest GitHub Actions runs',
+    '  build android            dispatch the Android client build',
+    '  build ios                dispatch the iOS IPA build',
+    '  build space              dispatch the Hugging Face Space deploy',
+    '  doctor                   Worker and cloud diagnostics',
+    '  model                    own-model, preview, and production path',
+    '  model routes             ways to train or upload an 8B production model',
+    '  connect                  GitHub, Hugging Face, All Hands link status',
+    '  connect github           open GitHub sign-in (primary identity)',
+    '  connect hf               open Hugging Face token settings',
+    '  connect hf USER          link your HF account to this GitHub identity',
+    '  connect allhands         open All Hands API-key settings',
+    '  connect allhands USER    link your All Hands account',
+    '  connect verify           probe the configured service keys',
+    '  glp | steer              GLP runtime steering plan and audit',
+    '  phreak | weightphreak    audit the NemoChonk sound-byte claim',
+    '  ship                     release checklist and exact next commands',
     '  geometric [family]       geometric mode + send',
     '  geometry                 list the 10 families and gates',
     '  state | engine | brain   ask the Worker for the symbolic state',
@@ -11339,23 +11367,35 @@ body.va-bot-shell #voidai-astra-tools button.active {
     var style = document.createElement('style');
     style.id = 'voidai-terminal-style';
     style.textContent = [
-      '#voidai-terminal-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:stretch;justify-content:center;padding:10px;background:rgba(0,0,0,.78);}',
+      '#voidai-terminal-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:stretch;justify-content:center;padding:10px;background:rgba(2,4,9,.86);backdrop-filter:blur(3px);}',
       '#voidai-terminal-modal.open{display:flex;}',
-      '#voidai-terminal-panel{width:100%;max-width:960px;height:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;background:#050807;border:1px solid #1f3a2a;border-radius:12px;box-shadow:0 24px 90px #000;color:#b7f7cf;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
-      '#voidai-terminal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #173022;background:linear-gradient(180deg,#0b1510,#07100b);}',
-      '#voidai-terminal-title{font-size:11px;letter-spacing:.16em;color:#8fe0b0;}',
-      '#voidai-terminal-sub{font-size:10px;color:#6d8f7c;letter-spacing:.04em;}',
-      '#voidai-terminal-close{border:1px solid #2a4a38;background:#0b1510;color:#9fe7ba;border-radius:7px;padding:5px 9px;font:10px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;}',
-      '#voidai-terminal-out{flex:1;overflow:auto;padding:12px;white-space:pre-wrap;word-break:break-word;background:radial-gradient(900px 500px at 20% 0%,#0a1710 0%,#050807 60%);}',
-      '#voidai-terminal-out .vt-line{margin:0 0 3px;}',
-      '#voidai-terminal-out .vt-dim{color:#6d8f7c;}',
-      '#voidai-terminal-out .vt-err{color:#f0a08a;}',
-      '#voidai-terminal-out .vt-ok{color:#9fe7ba;}',
-      '#voidai-terminal-out .vt-warn{color:#e7d39a;}',
-      '#voidai-terminal-inrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #173022;background:#07100b;}',
-      '#voidai-terminal-prompt{color:#7ee0a4;font-weight:700;}',
-      '#voidai-terminal-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#d6ffe6;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;caret-color:#7ee0a4;}',
-      '#voidai-terminal-hint{padding:0 12px 8px;color:#5d7a68;font-size:10px;background:#07100b;}'
+      '#voidai-terminal-panel{width:100%;max-width:1080px;height:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;background:#0a0d14;border:1px solid #2b3447;border-radius:10px;box-shadow:0 30px 110px #000,0 0 0 1px rgba(137,113,255,.12) inset;color:#d6dcf0;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+      '#voidai-terminal-head{display:flex;align-items:stretch;gap:0;border-bottom:1px solid #232b3d;background:#0d111a;overflow:hidden;}',
+      '.vt-brand{display:flex;align-items:center;padding:9px 16px;background:linear-gradient(135deg,#7a5cff,#4d7cff);color:#fff;font-weight:800;font-size:12px;letter-spacing:.18em;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);}',
+      '.vt-headseg{display:flex;align-items:center;gap:7px;padding:9px 13px;border-right:1px solid #232b3d;color:#8d9ab5;font-size:10px;letter-spacing:.08em;white-space:nowrap;}',
+      '.vt-headseg b{color:#eef2ff;font-weight:700;}',
+      '.vt-headseg .dot{width:7px;height:7px;border-radius:50%;background:#7dffb2;box-shadow:0 0 10px #4dff96;}',
+      '#voidai-terminal-head .spacer{flex:1;}',
+      '#voidai-terminal-title{font-size:11px;letter-spacing:.16em;color:#cdd5ff;}',
+      '#voidai-terminal-sub{font-size:9px;color:#6d7893;letter-spacing:.04em;}',
+      '#voidai-terminal-close{align-self:center;margin:0 9px;border:1px solid #38445e;background:#111725;color:#c7d1ef;border-radius:5px;padding:5px 9px;font:10px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;}',
+      '#voidai-terminal-meta{display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px;border-bottom:1px solid #1d2435;background:#0b0f18;}',
+      '#voidai-terminal-meta .seg{padding:3px 8px;border:1px solid #2a3347;border-radius:4px;background:#111827;color:#8e9ab7;font-size:9px;letter-spacing:.08em;text-transform:uppercase;}',
+      '#voidai-terminal-meta .seg.strong{border-color:#4b3d8f;background:#171330;color:#cfc6ff;}',
+      '#voidai-terminal-meta .seg.live{border-color:#245c45;background:#0e211a;color:#8ff0bb;}',
+      '#voidai-terminal-out{flex:1;overflow:auto;padding:14px 16px;white-space:pre-wrap;word-break:break-word;background:radial-gradient(900px 500px at 15% 0%,#111528 0%,#0a0d14 62%);}',
+      '#voidai-terminal-out .vt-line{margin:0 0 4px;}',
+      '#voidai-terminal-out .vt-dim{color:#6f7c99;}',
+      '#voidai-terminal-out .vt-err{color:#ff9c92;}',
+      '#voidai-terminal-out .vt-ok{color:#8ff0bb;}',
+      '#voidai-terminal-out .vt-warn{color:#f0d38b;}',
+      '#voidai-terminal-out .vt-brand{color:#b9adff;}',
+      '#voidai-terminal-inrow{display:flex;align-items:center;gap:9px;padding:10px 14px;border-top:1px solid #232b3d;background:#0b0f18;}',
+      '#voidai-terminal-prompt{color:#a99bff;font-weight:800;font-size:15px;}',
+      '#voidai-terminal-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eef2ff;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;caret-color:#a99bff;}',
+      '#voidai-terminal-hint{padding:0 14px 8px;color:#59647f;font-size:10px;background:#0b0f18;}',
+      '@media(max-width:640px){#voidai-terminal-sub{display:none}.vt-headseg{padding:8px 9px;font-size:9px}.vt-brand{padding:8px 12px;font-size:11px}}'
+
     ].join('');
     document.head.appendChild(style);
   }
@@ -11369,15 +11409,28 @@ body.va-bot-shell #voidai-astra-tools button.active {
     modal.innerHTML =
       '<div id="voidai-terminal-panel" role="dialog" aria-modal="true" aria-label="VOIDAI terminal console">' +
         '<div id="voidai-terminal-head">' +
-          '<div><div id="voidai-terminal-title">VOIDAI // TERMINAL</div>' +
-          '<div id="voidai-terminal-sub">APP CONSOLE — not an OS shell. No root, no device filesystem.</div></div>' +
+          '<div class="vt-brand">VOIDAI</div>' +
+          '<div class="vt-headseg"><span class="dot"></span><b>OMP</b> CLOUD CONSOLE</div>' +
+          '<div class="vt-headseg" id="voidai-terminal-sub">APP CONSOLE — not an OS shell. No root, no device filesystem.</div>' +
+          '<div class="vt-headseg"><b>LOCAL</b> 0 CPU / 0 GPU</div>' +
+          '<div class="spacer"></div>' +
+          '<div id="voidai-terminal-title">TERMINAL</div>' +
           '<button id="voidai-terminal-close" type="button">CLOSE</button>' +
         '</div>' +
+        '<div id="voidai-terminal-meta">' +
+          '<span class="seg strong" id="voidai-terminal-meta-mode">MODE FAST</span>' +
+          '<span class="seg" id="voidai-terminal-meta-account">GITHUB SIGN-IN</span>' +
+          '<span class="seg" id="voidai-terminal-meta-model">MODEL ROUTER</span>' +
+          '<span class="seg live" id="voidai-terminal-meta-cloud">CLOUD GITHUB ACTIONS</span>' +
+          '<span class="seg" id="voidai-terminal-meta-local">LOCAL 0 CPU</span>' +
+          '<span class="seg" id="voidai-terminal-meta-gpu">GPU 0</span>' +
+          '<span class="seg" id="voidai-terminal-meta-time">--:--:--</span>' +
+        '</div>' +
         '<div id="voidai-terminal-out" tabindex="0"></div>' +
-        '<div id="voidai-terminal-inrow"><span id="voidai-terminal-prompt">voidai&gt;</span>' +
+        '<div id="voidai-terminal-inrow"><span id="voidai-terminal-prompt">❯</span>' +
           '<input id="voidai-terminal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command" />' +
         '</div>' +
-        '<div id="voidai-terminal-hint">Enter runs · Up/Down history · Ctrl+L clears · Esc closes</div>' +
+        '<div id="voidai-terminal-hint">Enter runs · Up/Down history · Ctrl+L clears · Esc closes · type help</div>' +
       '</div>';
     document.body.appendChild(modal);
     output = document.getElementById('voidai-terminal-out');
@@ -11399,8 +11452,305 @@ body.va-bot-shell #voidai-astra-tools button.active {
     output.scrollTop = output.scrollHeight;
   }
 
+  function setMeta(id, text) {
+    var el = document.getElementById('voidai-terminal-meta-' + id);
+    if (el) el.textContent = text;
+  }
+
+  function updateMeta() {
+    var mode = String(window.voidaiMode || 'fast').toUpperCase();
+    var signed = false;
+    try {
+      signed = !!(window.voidaiApp && typeof window.voidaiApp.isSignedIn === 'function' && window.voidaiApp.isSignedIn());
+    } catch (e) {}
+    setMeta('mode', 'MODE ' + mode);
+    setMeta('account', signed ? 'GITHUB LINKED' : 'GITHUB SIGN-IN');
+    setMeta('model', window.voidaiPremium ? 'MODEL ASTRA 6.3 API' : 'MODEL WORKER ROUTER');
+    setMeta('cloud', 'CLOUD GITHUB ACTIONS');
+    setMeta('local', 'LOCAL 0 CPU');
+    setMeta('gpu', 'GPU 0');
+    setMeta('time', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  }
+
+  function cloudJson(path, opts) {
+    var app = window.voidaiApp || {};
+    if (!app.PROXY_URL || typeof window.voidaiWorkerFetch !== 'function') {
+      return Promise.reject(new Error('Worker bridge unavailable in this build.'));
+    }
+    opts = opts || {};
+    opts.headers = window.voidaiWorkerHeaders
+      ? window.voidaiWorkerHeaders(app.VOIDAI_KEY)
+      : { 'Content-Type': 'application/json', 'X-VOID-KEY': app.VOIDAI_KEY || '' };
+    return window.voidaiWorkerFetch(app.PROXY_URL + path, opts, 30000).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) {
+          var message = data && data.error && data.error.message ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(message);
+        }
+        return data;
+      });
+    });
+  }
+
+  function cloudStatus() {
+    print('cloud → querying GitHub Actions status …', 'dim');
+    cloudJson('/cloud/status').then(function (data) {
+      print('architecture  ' + data.architecture, 'brand');
+      print('local compute  CPU ' + data.local_compute.cpu + ' · GPU ' + data.local_compute.gpu, 'ok');
+      print('runner         ' + (data.enabled ? 'configured' : 'disabled — set GITHUB_DISPATCH_TOKEN'), data.enabled ? 'ok' : 'warn');
+      print('repo           ' + data.repo);
+      (data.runs || []).forEach(function (run) {
+        print('  ' + run.target + ' · ' + (run.status || 'unknown') +
+          (run.conclusion ? ' / ' + run.conclusion : '') +
+          (run.html_url ? ' · ' + run.html_url : ''), run.error ? 'warn' : 'dim');
+      });
+      if (data.model_build) {
+        print('model build    ' + (data.model_build.enabled ? 'owner-gated · ready' : 'disabled') +
+          ' · ' + (data.model_build.workflow || 'build-astra.yml'), data.model_build.enabled ? 'ok' : 'warn');
+        if (data.model_build.hf_repo) print('model target   ' + data.model_build.hf_repo, 'dim');
+      }
+      if (data.own_model) {
+        print('own model      ' + (data.own_model.configured ? (data.own_model.name || 'configured') : 'not configured') +
+          (data.own_model.primary ? ' · primary' : ' · fallback'), 'dim');
+      }
+    }).catch(function (err) {
+      print('cloud status failed: ' + err.message, 'err');
+      print('The Worker needs /cloud/status and GITHUB_DISPATCH_TOKEN for build dispatch.', 'dim');
+    });
+  }
+
+  function cloudBuild(target) {
+    if (!target) {
+      print('usage: build android | ios | space | model', 'warn');
+      return;
+    }
+    if (['android', 'ios', 'space', 'model'].indexOf(target) === -1) {
+      print('unknown build target: ' + target + ' (try android, ios, space, or model)', 'err');
+      return;
+    }
+    if (target === 'model') {
+      print('model build → CUDA runner, not this phone. Owner-gated; may take hours.', 'warn');
+    }
+    print('cloud → dispatching ' + target + ' …', 'dim');
+    cloudJson('/cloud/build', {
+      method: 'POST',
+      body: JSON.stringify({ target: target })
+    }).then(function (data) {
+      print('queued ' + data.target + ' via ' + data.workflow, 'ok');
+      print('runner ' + data.repo + ' @ ' + data.ref + ' · local CPU/GPU untouched', 'ok');
+      if (data.actions_url) print('actions ' + data.actions_url, 'dim');
+      print(data.note || 'The build runs on GitHub-hosted infrastructure.', 'dim');
+    }).catch(function (err) {
+      print('build dispatch failed: ' + err.message, 'err');
+      if (/unauthorized/i.test(err.message)) print('Sign in with GitHub, then retry. The GitHub identity gates cloud dispatch.', 'warn');
+      print('Cloud builds need GITHUB_DISPATCH_TOKEN (Actions: write) and GITHUB_DISPATCH_REPO on the Worker.', 'dim');
+    });
+  }
+
+  function openExternal(url) {
+    print('link ' + url, 'dim');
+    try {
+      var opened = window.open(url, '_blank', 'noopener');
+      if (!opened) print('If the link did not open, copy it into a browser.', 'dim');
+    } catch (e) {
+      print('If the link did not open, copy it into a browser.', 'dim');
+    }
+  }
+
+  function showConnections(data) {
+    function row(label, ok, detail) {
+      print('  ' + (ok ? '[linked] ' : '[open]   ') + label + ' — ' + detail, ok ? 'ok' : 'warn');
+    }
+    var gh = data.github || {};
+    var hf = data.huggingface || {};
+    var oh = data.openhands || {};
+    var links = data.user_links || {};
+    print('CONNECTION LINKS', 'brand');
+    row('GitHub identity', !!gh.signed_in, gh.signed_in ? ('signed in as ' + (gh.account || 'account')) : 'sign in with GitHub at the top of the app');
+    if (links.github && links.github.account) print('  your GitHub link: ' + links.github.account, 'dim');
+    row('GitHub Actions', !!gh.dispatch_configured, gh.dispatch_configured ? ('dispatch enabled for ' + (gh.repo || 'repo')) : 'set GITHUB_DISPATCH_TOKEN on the Worker');
+    row('Hugging Face', !!hf.configured, hf.configured ? ('Hugging Face token configured · org ' + (hf.org || 'VOIDASI')) : 'set the Hugging Face token on the Worker and in GitHub Actions');
+    if (links.huggingface && links.huggingface.account) print('  your Hugging Face link: ' + links.huggingface.account, 'dim');
+    row('All Hands', !!oh.configured, oh.configured ? ('OPENHANDS key is configured · ' + (oh.base_url || 'app.all-hands.dev')) : 'set OPENHANDS_CLOUD_API_KEY on the Worker');
+    if (links.openhands && links.openhands.account) print('  your All Hands link: ' + links.openhands.account, 'dim');
+    row('Cloudflare', !!(data.cloudflare && data.cloudflare.configured), (data.cloudflare && data.cloudflare.configured) ? 'source/diagnostics token configured' : 'CF_ACCOUNT_ID and CF_SOURCE_TOKEN not set');
+    row('Supabase', !!(data.supabase && data.supabase.configured), (data.supabase && data.supabase.configured) ? 'GitHub OAuth and memory configured' : 'SUPABASE_URL and anon key not set');
+    row('Own model', !!(data.own_model && data.own_model.configured), (data.own_model && data.own_model.configured) ? ((data.own_model.name || 'configured') + (data.own_model.primary ? ' · primary' : ' · fallback')) : 'OWN_MODEL_URL not set');
+    print('  account links are per user; keys stay Worker/Actions secrets and are never shown.', 'dim');
+  }
+
+  function connectStatus() {
+    print('connect → reading Worker connection status …', 'dim');
+    cloudJson('/connections/status').then(showConnections).catch(function (err) {
+      print('connect status failed: ' + err.message, 'err');
+      print('Sign in with GitHub first. Cloud connections require an authenticated Worker request.', 'warn');
+    });
+  }
+
+  function connectVerify() {
+    print('connect → probing configured keys …', 'dim');
+    cloudJson('/connections/probe', {
+      method: 'POST',
+      body: JSON.stringify({ service: 'all' })
+    }).then(function (data) {
+      (data.results || []).forEach(function (item) {
+        print('  ' + item.provider + ' · ' + (item.reachable ? 'reachable' : 'not reachable') + ' · ' + item.detail,
+          item.reachable ? 'ok' : 'warn');
+      });
+    }).catch(function (err) {
+      print('connect verify failed: ' + err.message, 'err');
+    });
+  }
+
+  function linkAccount(provider, account) {
+    if (!account) {
+      print('usage: connect ' + provider + ' <account>', 'warn');
+      return;
+    }
+    print('connect → linking ' + provider + ' account ' + account + ' to your GitHub identity …', 'dim');
+    cloudJson('/connections/link', {
+      method: 'POST',
+      body: JSON.stringify({ provider: provider, account: account })
+    }).then(function (data) {
+      print('linked ' + (data.provider || provider) + ' account ' + (data.account || account) + ' to this user.', 'ok');
+      print(data.note || 'Account link only. Provider credentials stay Worker-owned.', 'dim');
+    }).catch(function (err) {
+      print('link failed: ' + err.message, 'err');
+      print('Sign in with GitHub first. Per-user links need a Supabase session.', 'warn');
+    });
+  }
+
+  function connect(service) {
+    var parts = String(service || '').trim().split(/\s+/);
+    var target = String(parts[0] || '').toLowerCase();
+    var account = parts.slice(1).join(' ').trim();
+    if (target === 'verify' || target === 'check') { connectVerify(); return; }
+    if (target === 'github' || target === 'gh') {
+      print('GitHub is the primary identity. It links Supabase memory and cloud build dispatch.', 'dim');
+      if (typeof window.voidaiSignIn === 'function') window.voidaiSignIn();
+      else print('GitHub sign-in requires the native app (Android/iOS).', 'warn');
+      return;
+    }
+    if (target === 'huggingface' || target === 'hf') {
+      if (account) { linkAccount('huggingface', account); return; }
+      print('Hugging Face token: set it as a Worker secret and a GitHub Actions secret.', 'dim');
+      print('Page: https://huggingface.co/settings/tokens · Org: https://huggingface.co/VOIDASI', 'dim');
+      openExternal('https://huggingface.co/settings/tokens');
+      return;
+    }
+    if (target === 'allhands' || target === 'all-hands' || target === 'openhands' || target === 'oh') {
+      if (account) { linkAccount('openhands', account); return; }
+      print('All Hands key: Worker secret OPENHANDS_CLOUD_API_KEY (or OPENHANDS_API_KEY).', 'dim');
+      print('Page: https://app.all-hands.dev/settings/api-keys', 'dim');
+      openExternal('https://app.all-hands.dev/settings/api-keys');
+      return;
+    }
+    print('usage: connect [status|verify|github|hf|allhands]', 'warn');
+  }
+
+  function modelRoutes() {
+    print([
+      'WAYS TO A PRODUCTION 8B',
+      '  1. GitHub Actions + self-hosted CUDA runner',
+      '     build-astra.yml → QLoRA Qwen3-8B → merge → HF upload',
+      '     needs: runner label gpu, 24 GB VRAM, a Hub write token, reviewed data',
+      '  2. Kaggle / Colab free adapter route',
+      '     scripts/free_8b_qlora.sh → private adapter → merge on 24 GB+',
+      '     this is an adapter first, not a merged production checkpoint',
+      '  3. Rented GPU (RunPod / Lambda / Vast / Modal credits)',
+      '     run the same QLoRA recipe, then upload merged weights to VOIDASI',
+      '  4. Upload an existing 8B base and attach GLP',
+      '     no training; derive a runtime vector, publish it, serve beside the base',
+      '',
+      'Corpus already published: VOIDASI/voidasi-production-curriculum (2,169 examples).',
+      'Current status: 0.6B has weights; VOIDASI/voidasi-astra has no 8B weights yet.',
+      'Exact commands: docs/8B_PRODUCTION_ROUTES.md and docs/FREE_8B_ROUTE.md',
+      'The phone has 0 local CPU and 0 local GPU. It dispatches; it does not train.'
+    ].join('\n'), 'brand');
+  }
+
+  function doctor() {
+    print('doctor → Worker health …', 'dim');
+    cloudJson('/health').then(function (data) {
+      print('worker ' + (data.version || '?') + ' · model ' + (data.model || '?') + ' · provider ' + (data.provider || '?'), 'ok');
+      print('fallbacks ' + ((data.fallbacks || []).join(' -> ') || 'none'), 'dim');
+      print('premium ' + (data.premium_enabled ? 'on' : 'off') + ' · protein ' + (data.protein_design_llm ? 'on' : 'off'), 'dim');
+    }).catch(function (err) {
+      print('doctor failed: ' + err.message, 'err');
+    });
+  }
+
+  function modelInfo() {
+    print([
+      'MODEL ROUTER   Cloudflare Worker → Groq / OpenRouter / Gemini / Workers AI',
+      'OWN PREVIEW    VOIDASI/voidasi-gpt-0.6b · CPU Space · 0 local GPU',
+      'FULL 8B        Qwen3-8B QLoRA · 24 GB GPU train · 24 GB GPU serve',
+      '14B/27B        32-48 GB / 1x80 GB · vLLM, tensor parallel',
+      '70B/422B       2x80 GB / 8xH100 or 4xB300 · quantized MoE',
+      'GLP STEERING   few-hundred-KB runtime vector · weights unchanged',
+      'BOUNDARY       The 0.6B is a preview, not the 8B production model.'
+    ].join('\n'), 'brand');
+  }
+
+  function glpInfo() {
+    print([
+      'GLP RUNTIME STEERING',
+      '  format      GGUF Layer Projection v4 · per-layer directions',
+      '  operation   h <- h - alpha * (h . d) d at runtime',
+      '  size        a few hundred KB · not a checkpoint or quantization',
+      '  base        weights unchanged · quantized and MoE safe',
+      '  serve       vLLM plugin or universal transformers hooks',
+      '  audit       voidai glp inspect VECTOR.gguf',
+      '  fit         voidai glp match VECTOR.gguf --model ORG/MODEL',
+      '  probe       voidai glp probe ORG/MODEL · config only',
+      '  derive      voidai glp derive · pinned captain-vector',
+      '  publish     voidai glp publish · HF card + manifest',
+      '  serve any   voidai glp serve · any HF decoder',
+      '  plan        voidai glp plan 8b | 14b | 27b | 70b | 422b',
+      '  build       build model · owner-gated CUDA runner',
+      '  docs        docs/PRODUCTION_8B.md + deploy/glp-universal'
+    ].join('\n'), 'brand');
+  }
+
+  function phreakInfo() {
+    print([
+      'WEIGHT-PHREAK AUDIT',
+      '  claim        3.6 s audio contains a 422B abliteration patch',
+      '  verified     published basis is 1,036,800 bytes, rank-3, blocks 8-35',
+      '  correction   258 GB -> 1,367 B compares a patch with the whole model',
+      '  audio        transport/OFDM, not model compression',
+      '  benchmark    94% -> 6% JBB-100 is self-reported, not replicated',
+      '  production   a refusal patch is behavior, not a model build',
+      '  policy       selective refusal calibration; keep hard safety blocks',
+      '  docs         docs/WEIGHT_PHREAKING.md'
+    ].join('\n'), 'brand');
+  }
+
+  function shipInfo() {
+    print([
+      'SHIP CHECKLIST',
+      '  1. merge the release branch after CI is green',
+      '  2. bump Android versionCode/versionName and iOS MARKETING_VERSION',
+      '  3. add the CHANGELOG section for the tag',
+      '  4. push tag vX.Y.Z; release.yml builds signed APK/IPA, terminal editions, desktop, terminal archives',
+      '  5. verify the ML-DSA-65 manifest and SHA-256 sidecars',
+      '',
+      'The console does not tag or publish by itself. That keeps release authority off a public gate key.'
+    ].join('\n'), 'warn');
+  }
+
+  function agentPlan(task) {
+    if (!task) { print('usage: agent <task>', 'warn'); return; }
+    setMode('builder');
+    sendToChat('Act as the VOIDAI build agent. Produce a bounded implementation plan for: ' + task +
+      '. Use GitHub Actions for compute, Cloudflare Worker for routing, Supabase for identity/memory, and Hugging Face for model hosting. ' +
+      'Do not claim you executed anything. End with exact commands and the files to change.', '→ agent: ');
+  }
+
   function open() {
     build();
+    updateMeta();
+    if (!metaTimer) metaTimer = setInterval(updateMeta, 1000);
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     try { input.focus(); } catch (e) {}
@@ -11408,6 +11758,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
 
   function close() {
     if (!modal) return;
+    if (metaTimer) { clearInterval(metaTimer); metaTimer = 0; }
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
   }
@@ -11425,7 +11776,9 @@ body.va-bot-shell #voidai-astra-tools button.active {
 
   function setMode(id) {
     if (typeof window.voidaiSetMode !== 'function') return false;
-    return window.voidaiSetMode(id, false);
+    var changed = window.voidaiSetMode(id, false);
+    if (changed) updateMeta();
+    return changed;
   }
 
   function openPanel(name) {
@@ -11514,6 +11867,37 @@ body.va-bot-shell #voidai-astra-tools button.active {
     if (cmd === 'state' || cmd === 'engine' || cmd === 'brain') { sendToChat('/state', '→ state: '); return; }
     if (cmd === 'scan') { sendToChat('/scan', '→ scan: '); return; }
     if (cmd === 'features') { sendToChat('/features', '→ features: '); return; }
+    if (cmd === 'cloud') {
+      if (rest.toLowerCase() === 'status') { cloudStatus(); return; }
+      print([
+        'CLOUD BUILD SURFACE',
+        '  GitHub Actions  builds Android, iOS, the Space, and the 8B+ model',
+        '  Cloudflare      routes chat, memory, images, and cloud dispatch',
+        '  Supabase        identity, memory, and conversation archive',
+        '  Hugging Face    model weights, adapter, and CPU Space preview',
+        '',
+        'Links: GitHub sign-in, Hugging Face token, All Hands key. Use: connect | connect verify',
+        'Local compute: 0 CPU, 0 GPU. Use: build android | build ios | build space | build model | cloud status'
+      ].join('\n'), 'brand');
+      return;
+    }
+    if (cmd === 'build') {
+      var buildTarget = (rest.split(/\s+/)[0] || '').toLowerCase();
+      if (buildTarget === 'status') { cloudStatus(); return; }
+      cloudBuild(buildTarget);
+      return;
+    }
+    if (cmd === 'doctor') { doctor(); return; }
+    if (cmd === 'model') {
+      if (rest.toLowerCase() === 'routes' || rest.toLowerCase() === 'production') { modelRoutes(); return; }
+      modelInfo();
+      return;
+    }
+    if (cmd === 'connect' || cmd === 'connections' || cmd === 'keys') { connect(rest); return; }
+    if (cmd === 'glp' || cmd === 'steer' || cmd === 'weightless') { glpInfo(); return; }
+    if (cmd === 'phreak' || cmd === 'weightphreak') { phreakInfo(); return; }
+    if (cmd === 'ship') { shipInfo(); return; }
+    if (cmd === 'agent') { agentPlan(rest); return; }
     if (cmd === 'quantum' || cmd === 'botops' || cmd === 'trading' || cmd === 'resonance') {
       openPanel(cmd);
       return;
@@ -11576,7 +11960,29 @@ body.va-bot-shell #voidai-astra-tools button.active {
   }
 
   window.voidaiOpenTerminal = open;
+  window.voidaiLaunchTerminal = open;
   window.voidaiCloseTerminal = close;
+})();
+</script>
+<script>
+/* Terminal editions launch the console from a query or hash. This is outside
+   the console block so the console stays free of storage APIs. */
+(function () {
+  function launchFromFlag() {
+    try {
+      var query = new URLSearchParams(window.location.search || '');
+      var flagged = query.get('terminal') === '1' ||
+        window.location.hash === '#terminal';
+      if (flagged && typeof window.voidaiOpenTerminal === 'function') {
+        setTimeout(window.voidaiOpenTerminal, 0);
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', launchFromFlag);
+  } else {
+    launchFromFlag();
+  }
 })();
 </script>
 

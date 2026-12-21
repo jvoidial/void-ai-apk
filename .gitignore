@@ -90,3 +90,6 @@ dist/
 build/
 
 .agent_tmp/
+
+# Pinned by scripts/glp_derive.py --install
+third_party/weightless/

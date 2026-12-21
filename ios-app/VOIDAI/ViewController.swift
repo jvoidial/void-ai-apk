@@ -38,6 +38,15 @@ final class ViewController: UIViewController {
             )
         )
         #endif
+        #if TERMINAL_APP
+        config.userContentController.addUserScript(
+            WKUserScript(
+                source: "setTimeout(function () { if (typeof window.voidaiOpenTerminal === 'function') window.voidaiOpenTerminal(); }, 0);",
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: true
+            )
+        )
+        #endif
         config.userContentController.addUserScript(
             WKUserScript(
                 source: bridgeSource(),

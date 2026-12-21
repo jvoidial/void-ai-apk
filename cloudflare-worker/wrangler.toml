@@ -2,6 +2,16 @@ name = "void-ai-proxy"
 main = "worker.js"
 compatibility_date = "2024-09-23"
 
+[vars]
+GITHUB_DISPATCH_REPO = "jvoidial/void-ai-apk"
+# Model builds are owner-gated: set CLOUD_MODEL_BUILD=1 and CLOUD_MODEL_HF_REPO
+# only on a private deployment. The public gate must not start GPU training.
+CLOUD_MODEL_BUILD = "0"
+CLOUD_MODEL_BASE = "Qwen/Qwen3-8B"
+CLOUD_MODEL_RUNNER = "gpu"
+CLOUD_MODEL_EPOCHS = "1"
+CLOUD_MODEL_HF_REPO = ""
+
 [ai]
 binding = "AI"
 

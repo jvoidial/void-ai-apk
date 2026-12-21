@@ -8,7 +8,13 @@ on:
         type: choice
         options:
           - VOIDASI/voidasi-bot
+          - VOIDASI/voidasi-gpt-0.6b-space
         default: VOIDASI/voidasi-bot
+      folder:
+        description: Optional local folder override
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -35,9 +41,11 @@ jobs:
           fi
           space="${{ inputs.space }}"
           name="${space#*/}"
+          folder="${{ inputs.folder }}"
+          if [ -z "$folder" ]; then folder="hf-spaces/$name"; fi
           python scripts/sync_hf_space.py \
             --repo-id "$space" \
-            --folder "hf-spaces/$name" \
+            --folder "$folder" \
             --message "Sync $space from ${{ github.sha }}"
       - name: Ensure collection lists every repository
         env:

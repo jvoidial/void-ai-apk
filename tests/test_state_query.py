@@ -40,6 +40,7 @@ ORDINARY_QUESTIONS = [
     "What is the geometry of a benzene ring?",
     "Can you help me with my math homework?",
     "What is resonance in music?",
+    "Explain energy, resonance, and coherence in physics.",
     "How does radioactive decay work?",
     "What are the features of a good essay?",
     "Can you explain the architecture of a CPU?",

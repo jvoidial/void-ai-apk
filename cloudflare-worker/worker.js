@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════
 // VOIDAI Worker v2 — Perplexity-class answer engine
-// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder
+// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder | geometric
 // ════════════════════════════════════════════════════════════
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.43';
+const WORKER_VERSION = '3.8.46';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -364,6 +364,313 @@ async function buildSelfModel(env, ctx) {
   } finally {
     _buildingSelfModel = false;
   }
+}
+
+const CLOUD_WORKFLOWS = {
+  android: 'build.yml',
+  ios: 'ios-unsigned.yml',
+  space: 'deploy-hf-space.yml',
+  model: 'build-astra.yml'
+};
+
+function cloudRepo(env) {
+  return env.GITHUB_DISPATCH_REPO || 'jvoidial/void-ai-apk';
+}
+
+function cloudConfigured(env) {
+  return !!(env.GITHUB_DISPATCH_TOKEN && env.GITHUB_DISPATCH_REPO !== 'disabled');
+}
+
+function cloudModelConfigured(env) {
+  return !!(cloudConfigured(env) && env.CLOUD_MODEL_BUILD === '1' && env.CLOUD_MODEL_HF_REPO);
+}
+
+const CONNECTION_LINKS = {
+  github_signin: 'https://github.com/login',
+  github_tokens: 'https://github.com/settings/tokens',
+  github_actions: 'https://github.com/jvoidial/void-ai-apk/actions',
+  huggingface_tokens: 'https://huggingface.co/settings/tokens',
+  huggingface_org: 'https://huggingface.co/VOIDASI',
+  openhands_keys: 'https://app.all-hands.dev/settings/api-keys',
+  openhands_cloud: 'https://app.all-hands.dev'
+};
+
+function openHandsBase(env) {
+  const configured = String((env && env.OPENHANDS_BASE_URL) || '').replace(/\/+$/, '');
+  return safeRemoteUrl(configured) ? configured : 'https://app.all-hands.dev';
+}
+
+function openHandsToken(env) {
+  return String((env && (env.OPENHANDS_CLOUD_API_KEY || env.OPENHANDS_API_KEY)) || '');
+}
+
+function connectionConfig(env, authUser, userLinks) {
+  const signedIn = !!(authUser && authUser.user);
+  const links = userLinks || {};
+  const email = signedIn ? String(authUser.user.email || authUser.user.user_metadata && authUser.user.user_metadata.user_name || authUser.id || '') : '';
+  return {
+    ok: true,
+    github: {
+      provider: 'github',
+      oauth: 'supabase-github',
+      native_sign_in: true,
+      signed_in: signedIn,
+      account: email || null,
+      linked_account: links.github ? links.github.account || null : null,
+      dispatch_configured: cloudConfigured(env),
+      repo: cloudRepo(env),
+      env: ['GITHUB_DISPATCH_TOKEN', 'GITHUB_DISPATCH_REPO'],
+      connect_url: CONNECTION_LINKS.github_signin
+    },
+    huggingface: {
+      provider: 'huggingface',
+      configured: !!env.HF_TOKEN,
+      linked_account: links.huggingface ? links.huggingface.account || null : null,
+      org: 'VOIDASI',
+      env: ['HF_TOKEN'],
+      token_url: CONNECTION_LINKS.huggingface_tokens
+    },
+    openhands: {
+      provider: 'openhands',
+      configured: !!openHandsToken(env),
+      linked_account: links.openhands ? links.openhands.account || null : null,
+      base_url: openHandsBase(env),
+      env: ['OPENHANDS_CLOUD_API_KEY', 'OPENHANDS_API_KEY'],
+      token_url: CONNECTION_LINKS.openhands_keys
+    },
+    cloudflare: {
+      provider: 'cloudflare',
+      configured: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
+      source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
+      env: ['CF_ACCOUNT_ID', 'CF_SOURCE_TOKEN', 'CLOUDFLARE_API_TOKEN']
+    },
+    supabase: {
+      provider: 'supabase',
+      configured: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+      auth: 'github-oauth',
+      memory: true,
+      env: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']
+    },
+    own_model: {
+      provider: 'own-model',
+      configured: !!env.OWN_MODEL_URL,
+      name: env.OWN_MODEL_NAME || null,
+      primary: env.OWN_MODEL_PRIMARY === '1',
+      env: ['OWN_MODEL_URL', 'OWN_MODEL_NAME', 'OWN_MODEL_KEY', 'OWN_MODEL_PRIMARY']
+    },
+    user_links: links,
+    links: CONNECTION_LINKS,
+    note: 'Values are never returned. Provider credentials stay Worker-owned; user_links records only account names.'
+  };
+}
+
+async function loadUserConnectionLinks(env, authUser) {
+  if (!authUser || !authUser.id || !env.SUPABASE_URL) return {};
+  const uid = safeUserId(authUser.id) + ':connections';
+  try {
+    const res = await sbFetch(env,
+      '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) +
+      '&kind=like.' + encodeURIComponent('connection:*') +
+      '&order=created_at.desc&limit=20&select=kind,content', { method: 'GET' });
+    if (!res.ok) return {};
+    const rows = await res.json();
+    const out = {};
+    if (!Array.isArray(rows)) return out;
+    for (const row of rows) {
+      const provider = String(row.kind || '').replace('connection:', '');
+      if (!provider || out[provider]) continue;
+      try {
+        const data = JSON.parse(row.content || '{}');
+        if (data && data.account) out[provider] = { account: String(data.account), linked_at: data.linked_at || null };
+      } catch (e) {}
+    }
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+
+async function saveUserConnectionLink(env, authUser, provider, account) {
+  if (!authUser || !authUser.id) throw new Error('sign in with GitHub first');
+  const uid = safeUserId(authUser.id) + ':connections';
+  const kind = 'connection:' + provider;
+  const del = await sbFetch(env,
+    '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) +
+    '&kind=eq.' + encodeURIComponent(kind), { method: 'DELETE' });
+  if (!del.ok) throw new Error('link store is not writable');
+  const res = await sbFetch(env, '/rest/v1/voidai_reflections', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({
+      user_id: uid,
+      kind: kind,
+      content: JSON.stringify({ account: account, linked_at: new Date().toISOString() }),
+      weight: 1
+    })
+  });
+  if (!res.ok) throw new Error('link store write failed');
+}
+
+async function probeGithubConnection(env, authUser) {
+  if (!cloudConfigured(env)) {
+    return { provider: 'github', configured: false, reachable: false, detail: 'GITHUB_DISPATCH_TOKEN is not set' };
+  }
+  const result = await githubApi(env, '/user', {});
+  const login = result.ok && result.data ? result.data.login : '';
+  return {
+    provider: 'github',
+    configured: true,
+    reachable: result.ok,
+    signed_in: !!(authUser && authUser.user),
+    detail: result.ok ? 'dispatch token acts as ' + (login || '?') : 'GitHub API returned ' + result.status
+  };
+}
+
+async function probeHuggingFaceConnection(env) {
+  if (!env.HF_TOKEN) {
+    return { provider: 'huggingface', configured: false, reachable: false, detail: 'HF_TOKEN is not set' };
+  }
+  try {
+    const res = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', {
+      headers: { 'Authorization': 'Bearer ' + env.HF_TOKEN, 'Accept': 'application/json', 'User-Agent': 'voidai-connections' }
+    }, 10000);
+    let body = {};
+    try { body = await res.json(); } catch (e) {}
+    const who = body && (body.name || body.email || body.preferred_username);
+    return {
+      provider: 'huggingface',
+      configured: true,
+      reachable: res.ok,
+      detail: res.ok ? ('token acts as ' + (who || '?')) : ('whoami returned ' + res.status)
+    };
+  } catch (e) {
+    return { provider: 'huggingface', configured: true, reachable: false, detail: 'whoami request failed' };
+  }
+}
+
+async function probeOpenHandsConnection(env) {
+  const token = openHandsToken(env);
+  if (!token) {
+    return { provider: 'openhands', configured: false, reachable: false, detail: 'OPENHANDS_CLOUD_API_KEY is not set' };
+  }
+  const base = openHandsBase(env);
+  try {
+    const res = await fetchWithTimeout(base + '/api/v1/users/me', {
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json', 'User-Agent': 'voidai-connections' }
+    }, 12000);
+    let body = {};
+    try { body = await res.json(); } catch (e) {}
+    const who = body && (body.email || body.name || body.login || (body.user && (body.user.email || body.user.name)));
+    return {
+      provider: 'openhands',
+      configured: true,
+      reachable: res.ok,
+      detail: res.ok ? ('key acts as ' + (who || 'account')) : ('users/me returned ' + res.status)
+    };
+  } catch (e) {
+    return { provider: 'openhands', configured: true, reachable: false, detail: 'users/me request failed' };
+  }
+}
+
+async function probeConnections(env, authUser, service) {
+  const wanted = String(service || 'all').toLowerCase();
+  if (['all', 'github', 'huggingface', 'openhands'].indexOf(wanted) === -1) {
+    return { ok: false, status: 400, error: 'unknown service', allowed: ['all', 'github', 'huggingface', 'openhands'] };
+  }
+  const results = [];
+  if (wanted === 'all' || wanted === 'github') results.push(await probeGithubConnection(env, authUser));
+  if (wanted === 'all' || wanted === 'huggingface') results.push(await probeHuggingFaceConnection(env));
+  if (wanted === 'all' || wanted === 'openhands') results.push(await probeOpenHandsConnection(env));
+  return { ok: true, service: wanted, results: results };
+}
+
+async function githubApi(env, path, opts) {
+  opts = opts || {};
+  var headers = {
+    'Accept': 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + env.GITHUB_DISPATCH_TOKEN,
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'voidai-cloud-builder'
+  };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  var res = await fetchWithTimeout('https://api.github.com' + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body
+  }, 12000);
+  var raw = await res.text();
+  var data = null;
+  try { data = JSON.parse(raw); } catch (e) {}
+  return { ok: res.ok, status: res.status, data: data, text: raw };
+}
+
+async function dispatchCloudWorkflow(env, target) {
+  var workflow = CLOUD_WORKFLOWS[target];
+  if (!workflow) return { ok: false, status: 400, error: 'unknown build target' };
+  if (target === 'model' && !cloudModelConfigured(env)) {
+    return { ok: false, status: 403, error: 'model build is owner-gated',
+      hint: 'Set CLOUD_MODEL_BUILD=1 and CLOUD_MODEL_HF_REPO on a private Worker. Model builds need a CUDA runner and a Hub token.' };
+  }
+  if (!cloudConfigured(env)) {
+    return { ok: false, status: 503, error: 'cloud build is not configured',
+      hint: 'Set GITHUB_DISPATCH_TOKEN with Actions:write and GITHUB_DISPATCH_REPO.' };
+  }
+  var repo = cloudRepo(env);
+  var inputs = {};
+  if (target === 'model') {
+    inputs = {
+      runner: env.CLOUD_MODEL_RUNNER || 'gpu',
+      base: env.CLOUD_MODEL_BASE || 'Qwen/Qwen3-8B',
+      data: env.CLOUD_MODEL_DATA || '',
+      epochs: env.CLOUD_MODEL_EPOCHS || '1',
+      upload_hf: true,
+      hf_repo: env.CLOUD_MODEL_HF_REPO
+    };
+  }
+  var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/dispatches', {
+    method: 'POST',
+    body: JSON.stringify({ ref: 'main', inputs: inputs })
+  });
+  if (!result.ok) {
+    return { ok: false, status: result.status || 502, error: briefProviderError(result.text, result.status) };
+  }
+  return {
+    ok: true,
+    target: target,
+    workflow: workflow,
+    repo: repo,
+    ref: 'main',
+    actions_url: 'https://github.com/' + repo + '/actions/workflows/' + workflow,
+    note: target === 'model'
+      ? 'The model build runs on the self-hosted CUDA runner, not on this phone. It is owner-gated and may take hours.'
+      : 'The build runs on a GitHub-hosted runner, not on this phone.'
+  };
+}
+
+async function cloudWorkflowStatus(env, target) {
+  var workflow = CLOUD_WORKFLOWS[target];
+  if (!workflow) return { target: target, error: 'unknown target' };
+  if (target === 'model' && !cloudModelConfigured(env)) {
+    return { target: target, workflow: workflow, enabled: false,
+      owner_only: true, reason: 'set CLOUD_MODEL_BUILD=1 and CLOUD_MODEL_HF_REPO' };
+  }
+  if (!cloudConfigured(env)) return { target: target, workflow: workflow, enabled: false };
+  var repo = cloudRepo(env);
+  var result = await githubApi(env, '/repos/' + repo + '/actions/workflows/' + workflow + '/runs?per_page=1');
+  if (!result.ok || !result.data || !Array.isArray(result.data.workflow_runs) || !result.data.workflow_runs.length) {
+    return { target: target, workflow: workflow, enabled: true, error: 'no run found' };
+  }
+  var run = result.data.workflow_runs[0];
+  return {
+    target: target,
+    workflow: workflow,
+    enabled: true,
+    status: run.status,
+    conclusion: run.conclusion,
+    created_at: run.created_at,
+    updated_at: run.updated_at,
+    html_url: run.html_url
+  };
 }
 
 async function authenticateUser(request, env) {
@@ -1768,7 +2075,8 @@ function redactSecrets(value, env) {
     'PROTEIN_DESIGN_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY',
     'SUPABASE_TOKEN', 'CF_SOURCE_TOKEN', 'CF_ACCOUNT_ID', 'GITHUB_TOKEN',
     'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'HF_TOKEN',
-    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'OWN_MODEL_KEY', 'VOIDAI'];
+    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'OWN_MODEL_KEY',
+    'OPENHANDS_CLOUD_API_KEY', 'OPENHANDS_API_KEY', 'VOIDAI'];
   if (env) {
     for (const name of names) {
       const secret = env[name];
@@ -3327,7 +3635,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     coder: 'MODE: Coder — Write clean, runnable code with language-tagged fences and short explanations. Prefer minimal diffs and name the files you touch.',
     mini: 'MODE: Mini — Compress to the smallest correct answer. Prefer one sentence or a compact list.',
     github: 'MODE: GitHub — Work from repository context. Name files and paths; keep patches minimal and reviewable.',
-    predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic. State horizons, separate known signals from inference, give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
+    predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic, and a full domain-aware analysis. Cover the domain map (math, chemistry, biology, DNA, human, space, physics, matter, consciousness, science, pseudoscience, books, layers, atlas, geometry, geometric, magic, knowledge, symbolic). State horizons, separate calculation, evidence, forecast, and symbolic metaphor; give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Name what is in bound and out of bound. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
     protein: 'MODE: Protein / Bio — Help with benign, non-pathogenic protein engineering. Separate computational predictions from wet-lab facts. Never claim binding or lab validation without an assay. Refuse pathogen, toxin, virulence, or weaponization work. /protein/fold predicts structures. /protein/design runs a CPU-only heuristic sequence search; it cannot prove foldability. ESMFold filtering is optional. Never claim parity with GPT-6.2, Astra, or a wet-lab result.',
     builder: 'MODE: Builder — Produce runnable, self-contained code for the requested artifact. In the Three.js sandbox use the provided THREE, scene, camera, and renderer globals; never import from a CDN, redeclare those globals, or append a canvas. Define window.update for animation. Outside the sandbox, give a complete file with no placeholders and state how to run it.',
     geometric: 'MODE: Geometric — Build, show, find, and adapt symbolic geometry. Simulate a polygon, rosette, spiral, lattice, or cymatic figure; keep the figure deterministic for a given seed and state; record a shape as unlocked only when its state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, or consciousness.'
@@ -3516,13 +3824,23 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     ...(mode === 'predict' ? [
       '',
       'PREDICTION MODE:',
-      '- State the horizon explicitly (1-3 years, 3-10 years, 10+ years).',
-      '- Separate known signals from inference and speculation.',
+      '- Treat this as an analysis request, not a refusal. Answer the actual question first.',
+      '- State the horizon explicitly (90 days, 1-3 years, 3-10 years, 10+ years).',
+      '- Separate four things: calculation, established evidence, forecast, and symbolic metaphor. Label each.',
+      '- Mathematics: derive or solve, show the formula and units, and check a second way.',
+      '- DNA and biology: use sequence operations, population models, and stated parameters; never diagnose a person.',
+      '- Human life and space: use known physiology, epidemiology, orbital mechanics, and astronomy; give ranges, not exact dates.',
+      '- Physics, energy, matter, antimatter, space-time, and time dilation: use conservation laws, E = mc², the Lorentz factor, and measured cross-sections; never invent new physics or hidden energy.',
+      '- General science, pseudo-science, and contested claims: use SI units, constants, controlled tests, and conservation laws; label a rejected claim as rejected, not as a hidden truth.',
+      '- Books, codices, layers, atlas, geometry, geometric families, magic, and knowledge packs: use the bounded local index and symbolic formulas; mark undeciphered text as undeciphered and magic as folklore or metaphor.',
+      '- Consciousness: compare theories, neural correlates, and testable predictions; never claim to measure experience or declare a system conscious.',
+      '- Keys, veils, states, chronovisor, PHB, vortex: report them as symbolic VOIDAI terms, never as physical measurements, a real unlock, a portal, or past-viewing.',
       '- Give base, accelerated, and slow scenarios with drivers and blockers.',
       '- Name leading indicators and falsifiers.',
       '- Label confidence low, medium, or high.',
       '- Do not invent citations, exact dates, prices, or regulatory decisions.',
-      '- End with the single most useful thing to watch next.',
+      '- Do not claim omniscience or that every question has an answer. Say what is calculable, what is evidence-limited, and what is unknown.',
+      '- End with the single most useful thing to watch or test next.',
       ''
     ] : []),
     ...(mode === 'builder' ? [
@@ -4022,6 +4340,7 @@ const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherenc
 const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
 const SELF_REF_RE = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer)\b/i;
 const EXPLICIT_STATE_RE = /\b(show|display|list|report|give me)\b/i;
+const NARRATIVE_QUERY_RE = /\b(what|why|how|explain|describe|can|could|should|does|do|is|are|mean|means|work|works|compare|define)\b/i;
 const STRONG_STATE_RE = /\b(detrium|vauxhalls?|godcode|shadow[\s-]?triangle|light[\s-]?ratio|coherence (?:layer|value|values|score|scores|level|levels|persistence|threshold)|persistence layer|veil state|voxel (?:values?|energies?|limit)|schumann (?:reference|mode|band|value)|phb (?:layer|layers|core|state|persona|model|system)|continuity engine|vitruvian (?:layer|layers|system|threshold|state|view)|vortex (?:snapshot|state|packet|layer|portal)|your (?:powers|abilities|features|layers?|circuits?|architecture|engine|resonance|geometry|quantum|math|formula|thresholds?|state|voxels?|coherence|persistence|energy|veil|vortex|vitruvian|phb|self-model))\b/i;
 const STATE_COUNT_RE = /\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|shadow[\s-]?triangle|light[\s-]?ratio|phb|vitruvian|godcode)\b/gi;
 
@@ -4086,7 +4405,8 @@ function wantsStateDetail(text) {
   if (STRONG_STATE_RE.test(lower)) return true;
   const count = stateTermCount(lower);
   if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
-  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
+  if (count >= 3 && (SELF_REF_RE.test(lower) || !NARRATIVE_QUERY_RE.test(lower))) return true;
+  return /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsSelfModel(text) {
@@ -4099,7 +4419,8 @@ function wantsSelfModel(text) {
   if (SELF_REF_RE.test(lower) && COHERENCE_QUERY_RE.test(lower)) return true;
   const count = stateTermCount(lower);
   if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
-  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
+  if (count >= 3 && (SELF_REF_RE.test(lower) || !NARRATIVE_QUERY_RE.test(lower))) return true;
+  return /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsStateReport(text) {
@@ -4136,7 +4457,7 @@ function localSmallTalkAnswer(userText) {
   if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
     return [
       '**VOIDAI local mode**',
-      '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+      '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
       '- PHB state, continuity, conversation history, `/brain`, `/vortex`, and `/capabilities`.',
       '- Local tools: time/date, simple math, features, and self-model answers.',
       '- The upstream model is offline right now; retry later for a fresh model answer.'
@@ -4170,7 +4491,7 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
   var smallTalk = localSmallTalkAnswer(userText);
   if (smallTalk) {
     answer = smallTalk;
-  } else if (mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github' && wantsSelfModel(userText)) {
+  } else if (mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github' && mode !== 'predict' && wantsSelfModel(userText)) {
     answer = selfModelAnswer(state || defaultMindState(), resonance || BRAIN.resonance());
   } else if (mode === 'predict') {
     return localForecastResult(userText);
@@ -4204,44 +4525,215 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
   };
 }
 
+const MAGIC_TIMELINE = [
+  { id: 'heka-egypt', title: 'Heka in ancient Egypt', region: 'Egypt', period: 'c. 3000 BCE-4th century CE', claim: 'history', summary: 'Ritual and medical power in Egyptian texts; historical religion, not a verified spell.' },
+  { id: 'ashipu-mesopotamia', title: 'Ashipu and asu in Mesopotamia', region: 'Mesopotamia (modern Iraq)', period: 'c. 2nd millennium BCE', claim: 'history', summary: 'Incantations, amulets, and healing rituals in the cuneiform record.' },
+  { id: 'mageia-greece', title: 'Mageia and goeteia in the Greek world', region: 'Greece and the eastern Mediterranean', period: '5th century BCE-4th century CE', claim: 'history', summary: 'Curse tablets, amulets, and ritual specialists in Greek and Roman sources.' },
+  { id: 'hermetica', title: 'Hermetic texts', region: 'Hellenistic Egypt', period: '1st-3rd century CE', claim: 'history', summary: 'Greek philosophy, astrology, alchemy, and theurgy in historical texts.' },
+  { id: 'sefer-yetzirah', title: 'Sefer Yetzirah (Book of Formation)', region: 'Levant and Italy; provenance debated', period: 'early medieval', claim: 'history', summary: 'A Hebrew cosmological text on letters, numbers, and creation; date and transmission are debated.' },
+  { id: 'bahir', title: 'Sefer ha-Bahir', region: 'Provence, southern France', period: '12th century CE', claim: 'belief', summary: 'An early Kabbalistic text on emanations, the Tree of Life, and symbolic scripture.' },
+  { id: 'kabbalah', title: 'Kabbalah', region: 'Southern France and Spain, later Safed', period: '12th-13th century CE', claim: 'belief', summary: 'Jewish mystical tradition; Ein Sof, the Sefirot, and the Tree of Life are theology and interpretation, not a magic device.' },
+  { id: 'zohar', title: 'The Zohar', region: 'Castile, Spain', period: 'late 13th century CE', claim: 'belief', summary: 'Central medieval Kabbalistic commentary, traditionally attributed to Shimon bar Yochai.' },
+  { id: 'lurianic-safed', title: 'Lurianic Kabbalah in Safed', region: 'Safed, Ottoman Galilee', period: '16th century CE', claim: 'belief', summary: 'Isaac Luria taught tzimtzum, shevirat ha-kelim, and tikkun olam as theology.' },
+  { id: 'chinese-fangshi', title: 'Fangshi traditions in China', region: 'China', period: 'Warring States to Han dynasty', claim: 'history', summary: 'Wuxing, divination, elixirs, and ritual in historical texts; no verified immortality elixir.' },
+  { id: 'indian-mantra', title: 'Mantra and yantra traditions', region: 'South Asia', period: 'Vedic period to medieval India', claim: 'belief', summary: 'Ritual recitation and diagrams in Hindu, Buddhist, and Jain traditions; not a measured energy technology.' },
+  { id: 'norse-runes', title: 'Runic writing and ritual', region: 'Scandinavia and Germanic Europe', period: '2nd-11th century CE', claim: 'history', summary: 'A writing system with historical ritual uses; later magic claims are interpretation.' },
+  { id: 'jabir-alchemy', title: 'Jabirian alchemy', region: 'Islamic world', period: '8th-10th century CE', claim: 'history', summary: 'Alchemy, cosmology, and laboratory practice; a historical corpus.' },
+  { id: 'ifa-yoruba', title: 'Ifá divination', region: 'Yoruba-speaking West Africa', period: 'long oral tradition', claim: 'belief', summary: 'A living divination system and oral corpus, not a proven predictive technology.' },
+  { id: 'maya-calendar', title: 'Maya calendar and ritual', region: 'Mesoamerica', period: 'c. 1000 BCE-16th century CE', claim: 'history', summary: 'Astronomical observation and ritual cycles, not a magical countdown.' },
+  { id: 'grimoires-europe', title: 'European grimoires', region: 'Europe', period: '15th-18th century CE', claim: 'history', summary: 'Ritual manuscripts mixing astrology, folk medicine, and stagecraft; not verified spell books.' },
+  { id: 'occult-revival', title: 'The modern occult revival', region: 'Europe and the United States', period: '19th-early 20th century CE', claim: 'culture', summary: 'Spiritualism, Theosophy, and the Golden Dawn as cultural history.' }
+];
+
+function magicTimeline(text, limit) {
+  const raw = String(text || '').toLowerCase();
+  const tokens = raw.match(/[a-z0-9]{4,}/g) || [];
+  const rows = MAGIC_TIMELINE.filter(function (item) {
+    const haystack = (item.title + ' ' + item.region + ' ' + item.period + ' ' + item.summary).toLowerCase();
+    return tokens.length === 0 || tokens.some(function (token) { return haystack.indexOf(token) !== -1; });
+  });
+  return rows.slice(0, Math.max(1, Math.min(Number(limit) || 3, rows.length)));
+}
+
+const PREDICT_DOMAIN_LABELS = {
+  math: 'mathematics',
+  dna: 'DNA and sequence',
+  biology: 'biology',
+  human: 'human biology and life',
+  space: 'space and astronomy',
+  physics: 'physics, energy, matter, and antimatter',
+  consciousness: 'consciousness and mind',
+  symbolic: 'symbolic keys, veils, states, and chronovisor',
+  books: 'books, codices, and provenance',
+  layers: 'PHB layers, workspace, and attention',
+  atlas: 'atlas, word keys, and cross-catalog index',
+  geometry: 'geometry atlas and shadow triangle',
+  geometric: 'geometric mode and generative families',
+  magic: 'magic, Kabbalah, folklore, and symbolic practice',
+  knowledge: 'knowledge tree, packs, papers, and patents',
+  science: 'general science, constants, and space-time',
+  pseudoscience: 'pseudoscience and contested claims'
+};
+
+function predictDomains(text) {
+  const raw = String(text || '');
+  const lower = raw.toLowerCase();
+  const found = [];
+  const add = function (name, re) {
+    if (re.test(lower) && found.indexOf(name) === -1) found.push(name);
+  };
+  add('math', /\b(maths?|mathematics|equation|formula|calculate|calculation|derivative|integral|algebra|geometry|poly|polyhedra|polyhedron|polytope|statistics|probability)\b/);
+  add('dna', /\b(dna|rna|gene|genome|codon|nucleotide|sequence|mutation|allele|chromosome|gc content)\b/);
+  add('biology', /\b(biology|cell|protein|enzyme|organism|evolution|ecology|microbe|microbial|virus|immune|metabol)/);
+  add('human', /\b(human|life|health|body|brain|longevity|aging|medicine|clinical|disease|physiology|anatomy)\b/);
+  add('space', /\b(space|planet|star|galaxy|universe|cosmos|orbit|astro|cosmic|solar system|exoplanet|telescope)\b/);
+  add('physics', /\b(physics|energy|matter|anti[\s-]?matter|particle|quantum|atom|molecule|microscopic|relativity|thermodynamic|photon|mass|force|gravity|space[\s-]?time|spacetime|dilations?)\b/);
+  add('consciousness', /\b(consciousness|conscious|sentien|mind|awareness|qualia|subjective experience)\b/);
+  add('symbolic', /\b(key|keys|veil|veils|voxel|voxels|state|states|chronovisor|phb|resonance|coherence|vitruvian|godcode|vortex|portal|kpi|threshold|thresholds)\b/);
+  add('books', /\b(book|books|codex|codices|scroll|scrolls|manuscript|manuscripts|library|author|provenance)\b/);
+  add('layers', /\b(phb|layer|layers|workspace|attention|coherence|reflex|intent|narrative|circuit|circuits)\b/);
+  add('atlas', /\b(atlas|catalog|catalogue|index|word key|word keys|entries)\b/);
+  add('geometry', /\b(geometry|geometries|shadow triangle|light ratio|schumann|platonic|tesseract|penteract)\b/);
+  add('geometric', /\b(geometric|polygon|rosette|spiral|lattice|cymatic|hyper|helix|labyrinth|penteract)\b/);
+  add('magic', /\b(magics?|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b/);
+  add('knowledge', /\b(knowledge|pack|packs|paper|papers|patent|patents|curriculum|science index|openalex|arxiv|pubmed|crossref)\b/);
+  add('science', /\b(science|scientific|si units?|constants?|mechanics|thermodynamics|electromagnetism|chemistry|biology|astronomy)\b/);
+  add('pseudoscience', /\b(pseudo[\s-]?science|sufo|alchemy|astrology|flat earth|free energy|perpetual motion|quantum healing|bio[\s-]?resonator)\b/);
+  if (/\b[ACGTU]{8,}\b/i.test(raw)) add('dna', /x/);
+  return found;
+}
+
+function predictBrief(text) {
+  const raw = String(text || '').trim();
+  const domains = predictDomains(raw);
+  const labels = domains.map(function (name) { return PREDICT_DOMAIN_LABELS[name] || name; });
+  const calculate = [];
+  const refuse = [];
+  const history = [];
+  if (domains.indexOf('math') !== -1) {
+    calculate.push('solve or derive the stated expression and check it a second way; show units');
+    refuse.push('whether an open conjecture is true without a proof');
+  }
+  if (domains.indexOf('dna') !== -1) {
+    calculate.push('GC content, reverse complement, translation, and population-genetic ratios from a stated sequence');
+    refuse.push('phenotype, identity, or ancestry from a short sequence without a reference');
+  }
+  if (domains.indexOf('biology') !== -1) {
+    calculate.push('model rates, ratios, growth, and enzyme kinetics from stated parameters');
+    refuse.push('what an organism will do or a diagnosis for a person');
+  }
+  if (domains.indexOf('human') !== -1) {
+    calculate.push('known physiology and epidemiology; risk ranges from stated inputs');
+    refuse.push('personal diagnosis, treatment effect, or an exact lifespan');
+  }
+  if (domains.indexOf('space') !== -1) {
+    calculate.push('orbital mechanics, light travel time, and mission windows from stated masses and distances');
+    refuse.push('an exact discovery date or a claim of extraterrestrial life without evidence');
+  }
+  if (domains.indexOf('physics') !== -1) {
+    calculate.push('mass-energy, conservation, annihilation, and cross-sections from stated inputs');
+    refuse.push('new physics, perpetual motion, free energy, or a measured microscopic event with no data');
+  }
+  if (domains.indexOf('consciousness') !== -1) {
+    calculate.push('neuroscience correlates, theories, and testable predictions');
+    refuse.push('measuring first-person experience or declaring any system conscious');
+  }
+  if (domains.indexOf('symbolic') !== -1) {
+    calculate.push('report the stored PHB/vortex numbers and the documented veil/energy/decay/narrative KPI bounds as symbolic labels; map keys, veils, and states to that symbolic state');
+    refuse.push('a real unlock, portal, past scene, physical energy, or precognition');
+  }
+  if (domains.indexOf('books') !== -1) {
+    calculate.push('identify the indexed title, author, date, provenance, and summary');
+    refuse.push('a hidden message, full unindexed contents, a secret key, or a consciousness unlock from a text');
+  }
+  if (domains.indexOf('layers') !== -1) {
+    calculate.push('report PHB layer amplitudes, coherence, workspace, attention, and narrative as symbolic control values');
+    refuse.push('a neurological measurement, physical energy, proof of sentience, or a hidden capability');
+  }
+  if (domains.indexOf('atlas') !== -1) {
+    calculate.push('report the bounded entry count, source, match score, and word-key retrieval label');
+    refuse.push('omniscience, a secret password, a verified portal, or live web search from the local index');
+  }
+  if (domains.indexOf('geometry') !== -1) {
+    calculate.push('report the 24-geometry / 18-scan atlas, shadow triangle, light ratio, and Schumann reference values');
+    refuse.push('a physical measurement of a place, a portal, magic, or a consciousness reading from a shape');
+  }
+  if (domains.indexOf('geometric') !== -1) {
+    calculate.push('build a deterministic family figure from seed, tick, and gate state; label recorded versus reconstructed frames');
+    refuse.push('DNA, plasma, a physical object, a new capability from an unlock, or a future event from a projected tick');
+  }
+  if (domains.indexOf('magic') !== -1) {
+    calculate.push('place the practice in history and folklore; separate a symbolic meaning from a physical claim');
+    refuse.push('real supernatural power, a spell effect, a hidden energy, or a consciousness unlock');
+    magicTimeline(raw, 4).forEach(function (item) {
+      history.push(item.title + ' (' + item.region + ', ' + item.period + ', ' + item.claim + ')');
+    });
+  }
+  if (domains.indexOf('knowledge') !== -1) {
+    calculate.push('report local pack coverage, provenance, pinned revision, and a ranked local match');
+    refuse.push('all science, all papers, all patents, live search, or a paper claim treated as proven without reading it');
+  }
+  if (domains.indexOf('science') !== -1) {
+    calculate.push('use SI constants, units, mechanics, thermodynamics, space-time intervals, and Lorentz factors from stated inputs');
+    refuse.push('a new law of nature, a theory of everything, a measurement without an instrument, or all science at once');
+  }
+  if (domains.indexOf('pseudoscience') !== -1) {
+    calculate.push('classify the claim, check energy and momentum conservation, and name the controlled test');
+    refuse.push('a real free-energy device, perpetual motion, a supernatural effect, or a hidden energy source');
+  }
+  return [
+    '[PREDICT BRIEF — local, bounded]',
+    'Question: ' + raw.slice(0, 400),
+    'Detected domains: ' + (labels.length ? labels.join(', ') : 'general'),
+    'In bound (calculate or verify): ' + (calculate.length ? calculate.join('; ') : 'state assumptions, use a named formula, and show units.'),
+    'Out of bound (do not claim): ' + (refuse.length ? refuse.join('; ') : 'certainty, hidden data, or an exact date without evidence.'),
+    history.length ? 'Regional history: ' + history.join('; ') : '',
+    'Response shape: answer the actual question first; separate calculation, established evidence, forecast, and symbolic metaphor; give horizon, base/upside/downside scenarios, leading indicators, falsifiers, and a confidence label.',
+    'Boundary: no omniscience, no precognition, no past-viewing, no consciousness measurement, no medical diagnosis, and no invented citations. If the question asks for one of those, give the closest calculable or testable answer and say what is missing.'
+  ].filter(function (line) { return line !== ''; }).join('\n');
+}
+
 function localForecastResult(userText) {
+  const domains = predictDomains(userText);
+  const brief = predictBrief(userText);
+  const topic = String(userText || '').trim().slice(0, 240) || 'the question';
   const answer = [
-    '**VOIDAI baseline forecast — not live data.** This is a structured projection, not a claim of certainty.',
+    '**VOIDAI structured forecast — not live data.** This is a bounded analysis, not a claim of certainty.',
     '',
-    '### Life, 2026–2035',
-    '- The near-term gains are boring and real: better diagnostics, mRNA/protein design, continuous monitoring, and cheaper sequencing. Most added healthy years will come from prevention and chronic-disease control, not a single longevity drug.',
-    '- 2028–2032: AI-designed proteins and RNA make drug discovery faster, but clinical trials remain the bottleneck. Expect more precise immunotherapies, organoids, and cell therapies; fewer broad “anti-aging” claims.',
-    '- 2032–2040: epigenetic reprogramming, senolytics, and partial reprogramming move from mouse work into small human trials. Some will fail. The ones that work will likely treat specific tissues, not the whole body.',
-    '- No known result makes biological immortality a near-term engineering target. Cancer suppression, brain preservation, and delivery to every cell are hard constraints.',
+    'Question: ' + topic,
     '',
-    '### AI, 2026–2035',
-    '- 2026–2028: tool-using agents become normal for coding, research, and back-office work. The differentiator is reliability, memory, and verification, not raw benchmark scores.',
-    '- 2028–2032: multimodal models plus world models move into robotics and lab automation. AI systems start proposing and running experiments, with humans auditing the loop.',
-    '- 2032+: continual learning and sample efficiency are the gates. If they improve, autonomous systems become much more useful. If they stall, progress looks more like better software than a new mind.',
-    '- “AGI” remains an undefined target. A system can be excellent at tasks without being conscious, and current architectures do not establish phenomenal experience.',
+    brief,
     '',
-    '### Breakthroughs most likely to matter',
-    '1. **Protein and RNA design** — cheaper enzymes, vaccines, and targeted therapies.',
-    '2. **Cell therapy and partial reprogramming** — tissue repair, with real cancer and delivery risks.',
-    '3. **Grid-scale storage and better batteries** — the bottleneck for electrification and AI data centers.',
-    '4. **Fusion pilots** — net electricity, not just net gain, is the milestone to watch.',
-    '5. **Quantum error correction** — logical qubits, not physical-qubit counts.',
-    '6. **Biomanufacturing** — food, materials, and chemicals made with engineered cells.',
-    '7. **Brain–computer interfaces** — real medical wins first; consumer telepathy claims later and slower.',
+    '### Direct answer frame',
+    domains.indexOf('consciousness') !== -1
+      ? '- Consciousness is not measured by this system. I can compare theories, neural correlates, and testable predictions, but I cannot turn symbolic state into evidence of experience.'
+      : '- Start with what is calculable from the stated inputs, then separate evidence from forecast and metaphor.',
+    domains.indexOf('physics') !== -1
+      ? '- For energy, matter, and antimatter questions: use conservation laws, E = mc², and measured cross-sections; do not invent a new force or a hidden energy source.'
+      : '',
+    domains.indexOf('dna') !== -1
+      ? '- For DNA questions: give the sequence, reference table, and population context; calculate GC, complement, and translation where the sequence is supplied.'
+      : '',
+    domains.indexOf('symbolic') !== -1
+      ? '- Keys, veils, states, and chronovisor are symbolic VOIDAI terms. They can be reported as symbolic values, not as physical measurements or past-viewing.'
+      : '',
+    domains.indexOf('magic') !== -1
+      ? '- Kabbalah: Ein Sof is the infinite divine source; the Sefirot are ten emanations often mapped as the Tree of Life; Lurianic Kabbalah adds tzimtzum and tikkun olam. This is Jewish theology and history, not a magic device or a verified unlock.'
+      : '',
     '',
-    '### What would falsify this forecast',
-    '- A verified, scalable AGI system by 2028.',
-    '- A clinical intervention that reverses biological age across multiple organs with no cancer signal.',
-    '- Room-temperature ambient-pressure superconductivity.',
-    '- A general robot that learns new physical tasks from one demonstration in an unstructured home.',
+    '### Horizon',
+    '- 90 days: base case, leading indicators, and the first falsifier.',
+    '- 1–3 years: capability and evidence constraints.',
+    '- 3–10 years: structural uncertainty; no point prediction.',
     '',
     '### Confidence',
-    '- Near-term (2026–2028): **0.65** — direction is clear, timing is not.',
-    '- Mid-term (2028–2032): **0.40** — depends on verification, compute, and trial outcomes.',
-    '- Long-term (2032+): **0.20** — structural uncertainty is too high for a point prediction.',
+    '- Near-term: **0.60** — direction can be bounded, timing cannot.',
+    '- Mid-term: **0.35** — depends on evidence and constraints.',
+    '- Long-term: **0.15** — too many unknown variables for a point forecast.',
     '',
-    'The honest summary: life gets better medicine before it gets radical longevity; AI gets more useful before it gets mysterious; and the breakthroughs that matter will be measured in reliable experiments, not announcements.'
-  ].join('\n');
+    'The honest summary: I can calculate what the inputs allow, forecast what the trend supports, and label the rest as symbolic or unknown. No system can find every answer.',
+    ''
+  ].filter(function (line) { return line !== ''; }).join('\n');
   return {
     ok: true,
     status: 200,
@@ -4340,7 +4832,7 @@ function selfModelAnswer(s, resonance) {
     '- **Quantum Lab** simulates statevectors locally, but it is a separate tool, not the persona’s brain.',
     '',
     '### Modes and engines',
-    '- 11 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder.',
+    '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
     '- Predict returns falsifiable forecasts with horizons, scenarios, leading indicators, falsifiers, and confidence labels; it never invents citations or exact future dates.',
     '- Research uses live search and cites sources; coder returns runnable code; builder returns bounded simulation code; protein stays benign and non-pathogenic.',
     '- Engines: PHB oscillator, symbolic consciousness workspace (veil, energy, voxels), Vitruvian vortex, local quantum statevector lab, and the Worker provider chain (Groq -> OpenRouter -> Gemini -> Workers AI).',
@@ -4443,7 +4935,7 @@ function describeState(s, resonance) {
 // ════════════════════════════════════════════════════════════
 
 function detectMode(userText, requestedMode) {
-  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'];
+  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
   const aliases = {
     think: 'deep', search: 'research', bio: 'protein', future: 'predict',
     sim: 'builder', simulation: 'builder', build: 'builder',
@@ -4744,7 +5236,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder'],
+        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder','geometric'],
         consciousness: true,
         brain_module: true,
         resonance_layers: 6,
@@ -4871,6 +5363,85 @@ export default {
           source: env.OWN_MODEL_URL ? 'worker_secret' : (astra ? 'supabase_registry' : 'none')
         }
       });
+    }
+
+    if (new URL(request.url).pathname === '/connections/status' && request.method === 'GET') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      const userLinks = await loadUserConnectionLinks(env, authUser);
+      return json(connectionConfig(env, authUser, userLinks));
+    }
+
+    if (new URL(request.url).pathname === '/connections/link' && request.method === 'POST') {
+      if (!authUser) return json({ error: { message: 'sign in with GitHub to link a per-user account' } }, 401);
+      let linkBody;
+      try { linkBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const provider = String((linkBody && linkBody.provider) || '').toLowerCase();
+      const account = String((linkBody && linkBody.account) || '').trim();
+      if (['github', 'huggingface', 'hf', 'openhands', 'allhands'].indexOf(provider) === -1) {
+        return json({ ok: false, error: 'unknown provider' }, 400);
+      }
+      if (!/^[A-Za-z0-9][A-Za-z0-9_.@:-]{0,79}$/.test(account)) {
+        return json({ ok: false, error: 'account must be 1-80 identifier characters' }, 400);
+      }
+      const canonical = provider === 'hf' ? 'huggingface' : (provider === 'allhands' ? 'openhands' : provider);
+      try {
+        await saveUserConnectionLink(env, authUser, canonical, account);
+      } catch (e) {
+        return json({ ok: false, error: 'link_not_saved', detail: redactSecrets(String(e), env) }, 503);
+      }
+      const userLinks = await loadUserConnectionLinks(env, authUser);
+      return json({ ok: true, provider: canonical, account: account, user_links: userLinks,
+        note: 'Account link only. Provider credentials stay Worker-owned.' });
+    }
+
+    if (new URL(request.url).pathname === '/connections/probe' && request.method === 'POST') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      let connectionBody;
+      try { connectionBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const probe = await probeConnections(env, authUser, connectionBody && connectionBody.service);
+      return json(probe, probe.ok ? 200 : (probe.status || 400));
+    }
+
+    if (new URL(request.url).pathname === '/cloud/status' && request.method === 'GET') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      var cloudTargets = Object.keys(CLOUD_WORKFLOWS);
+      var cloudRuns = [];
+      for (var ci = 0; ci < cloudTargets.length; ci++) {
+        cloudRuns.push(await cloudWorkflowStatus(env, cloudTargets[ci]));
+      }
+      return json({
+        ok: true,
+        architecture: 'github-actions-runner + cloudflare-worker + supabase + huggingface',
+        local_compute: { cpu: 0, gpu: 0 },
+        enabled: cloudConfigured(env),
+        repo: cloudRepo(env),
+        targets: CLOUD_WORKFLOWS,
+        model_build: {
+          enabled: cloudModelConfigured(env),
+          owner_only: true,
+          workflow: CLOUD_WORKFLOWS.model,
+          base: env.CLOUD_MODEL_BASE || 'Qwen/Qwen3-8B',
+          hf_repo: env.CLOUD_MODEL_HF_REPO || null
+        },
+        runs: cloudRuns,
+        own_model: {
+          configured: !!(env.OWN_MODEL_URL),
+          name: env.OWN_MODEL_NAME || null,
+          primary: env.OWN_MODEL_PRIMARY === '1'
+        },
+        note: 'Cloud builds run on GitHub Actions. The client requests them; it does not run them locally.'
+      });
+    }
+
+    if (new URL(request.url).pathname === '/cloud/build' && request.method === 'POST') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      var cloudBody;
+      try { cloudBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      var buildResult = await dispatchCloudWorkflow(env, String((cloudBody && cloudBody.target) || '').toLowerCase());
+      return json(buildResult, buildResult.ok ? 202 : (buildResult.status || 502));
     }
 
     if (new URL(request.url).pathname === '/protein/status' && request.method === 'GET') {
@@ -5267,7 +5838,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
         version: WORKER_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         consciousness: true,
@@ -5461,7 +6032,7 @@ export default {
           disclosure: 'Conversational style and local memory only; not feelings, therapy, or diagnosis.'
         },
         circuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
         legal: { acceptance: true, terms_version: LEGAL_TERMS_VERSION, privacy_version: LEGAL_PRIVACY_VERSION },
@@ -5703,7 +6274,7 @@ export default {
     // Tool modes carry code, protein, and build vocabulary that also looks like
     // symbolic-state language. Do not replace those requests with a state report.
     const stateReportSuppressed = mode === 'builder' || mode === 'protein' ||
-      mode === 'coder' || mode === 'github';
+      mode === 'coder' || mode === 'github' || mode === 'predict';
     const requestStartedAt = Date.now();
     const memoryEnabled = !!authUser;
     const memoryUserId = memoryEnabled ? authUser.id : 'guest';
@@ -5755,8 +6326,10 @@ export default {
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
-    const stateBlock = describeState(mindState, turnResonance) +
-      (!stateReportSuppressed && wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
+    const stateBlock = mode === 'predict'
+      ? predictBrief(userText)
+      : describeState(mindState, turnResonance) +
+        (!stateReportSuppressed && wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
     if (!stateReportSuppressed && wantsStateReport(userText)) {
       const isSelfModel = wantsSelfModel(userText);
       const answer = isSelfModel

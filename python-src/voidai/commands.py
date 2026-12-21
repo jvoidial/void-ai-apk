@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
-    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
-    geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production,
+    geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -54,6 +54,7 @@ Project:
   release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
+  glp inspect|validate|plan [VECTOR]    audit a GLP runtime steering vector
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
 
 Worker:
@@ -65,7 +66,7 @@ Worker:
   diagnose                          GET /diagnose
   brain                             GET /brain (PHB resonance and topology)
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
-  symbolic [cmd] [text]             unified symbolic protocol (vortex, geometry, classify, terms)
+  symbolic [cmd] [text]             unified symbolic protocol (open, find, define, universe, atlas, predict, vortex, geometry, classify, terms)
   consciousness [status|cycle|zero|unlock|smoke|primes|concepts]  local symbolic consciousness 0.1 layer
   analogs [--json] [--context]      deterministic functional analog report (not sentience)
   api PATH [--method] [--data]      call any Worker path
@@ -87,7 +88,7 @@ Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
   science constants|convert|molar|ph|orbit|dna...             deterministic science reference
   understand TEXT                                            domain, intent, entities, and plan
-  predict template|new|list|resolve|score                    forecast ledger and calibration
+  predict brief|magic|surfaces|template|new|list|resolve|score  domain-aware brief, magic timeline, surfaces, ledger
   chronovisor timeline|scenarios|map|ledger                  symbolic timeline and state map (not past-viewing)
   virtualize map|grid|find|answer|explain                    map every state and mode (truth value: none)
   telemetry [--json] [--reset]                               bounded local metrics
@@ -95,6 +96,7 @@ Mind Lab:
   code outline|lint|scaffold|error|json|regex                static code helper (no execution)
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
+  coherence [--json]                                       cross-surface engine, atlas, geometry, mode, and persona audit
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
@@ -105,7 +107,7 @@ Mind Lab:
   sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
   codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
-  atlas [scan|audit|words|word WORD|QUERY] [--json]          books, records, manuscripts, paintings, scrolls, temples, portals, layers, word keys
+  atlas read|add|remove|custom|expansion|scan|audit|words|word WORD|QUERY  full atlas read, custom entries, derived layers/geometry/modes
   substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
   metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
@@ -120,6 +122,7 @@ Mind Lab:
   patents QUERY [--limit N] [--json]                        local patent catalog plus optional live USPTO ODP
   academics QUERY [--limit N] [--json]                      science and academic reference catalog
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog (alias: pseudoscience)
+  magic [QUERY] [--limit N] [--json]                         bounded Kabbalah and world magic timeline (alias: magics)
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
@@ -533,12 +536,15 @@ def cmd_symbolic(argv):
         description="Run the unified VOIDAI symbolic protocol.",
     )
     parser.add_argument("command", nargs="?", default="describe",
-                        help="describe, vortex, geometry, classify, terms, portal_open, heal_start, scan_env, summon_jinn, cleanse_keys, immortality_on")
+                        help="describe, open, find QUERY, define WORD, universe QUERY, atlas QUERY, predict QUERY, vortex, geometry, classify, terms, portal_open, heal_start, scan_env, summon_jinn, cleanse_keys, immortality_on")
     parser.add_argument("text", nargs="*", help="claim or command text")
     parser.add_argument("--seed", default="voidai")
+    parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("-u", "--user", help="user id")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
-    context = {"repo": "voidai", "seed": args.seed}
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    context = {"repo": "voidai", "seed": args.seed, "user": user, "limit": args.limit}
     text = " ".join(args.text).strip()
     if text:
         context["text"] = text
@@ -1931,12 +1937,35 @@ def cmd_predict(argv):
     parser.add_argument("--falsifier", action="append", default=None, help="falsifier; repeatable")
     parser.add_argument("--status", default=None)
     parser.add_argument("--notes", default="")
-    parser.add_argument("--domain", default=None, help="math, chemistry, biology, dna, history, engineering")
+    parser.add_argument("--limit", type=int, default=8, help="maximum rows for predict magic/brief")
+    parser.add_argument("--domain", default=None,
+                        help="math, chemistry, biology, dna, history, engineering, physics, space, human, matter, consciousness, symbolic")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     action = (args.action or "list").strip().lower()
     values = args.args
     try:
+        if action in ("magic", "magic-timeline"):
+            query = " ".join(values).strip()
+            data = predict.magic_timeline(query, limit=args.limit)
+            if args.json:
+                print(json.dumps(data, indent=2, sort_keys=True))
+            else:
+                print("VOIDAI MAGIC TIMELINE (%d shown, %d bounded entries)" % (data["count"], data["total"]))
+                for item in data["entries"]:
+                    print("- %s [%s] %s — %s" % (item["title"], item["claim"], item["region"], item["period"]))
+                    print("  " + item["summary"])
+                print(data["disclosure"])
+            return 0
+        if action == "surfaces":
+            data = predict.surfaces()
+            if args.json:
+                print(json.dumps(data, indent=2, sort_keys=True))
+            else:
+                print("PREDICT DOMAIN SURFACES")
+                for item in data:
+                    print("- %-12s %s" % (item["name"], ", ".join(item["surfaces"])))
+            return 0
         if action in ("domains", "domain"):
             if action == "domain" and values:
                 data = predict.domain(values[0])
@@ -1951,6 +1980,7 @@ def cmd_predict(argv):
                     for item in data["not_calculable"]:
                         print("  - " + item)
                     print("method: " + data["method"])
+                    print("surfaces: " + ", ".join(data["surfaces"]))
                     print(data["disclosure"])
                 return 0
             data = predict.domains()
@@ -1964,6 +1994,33 @@ def cmd_predict(argv):
                         print("    calculates: " + name)
                     for name in item["not_calculable"]:
                         print("    refuses:    " + name)
+            return 0
+        if action in ("brief", "analyze"):
+            question = " ".join(values).strip()
+            if not question:
+                print("error: usage: voidai predict brief QUESTION", file=sys.stderr)
+                return 2
+            result = predict.brief(question)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("PREDICT BRIEF: %s" % result["question"])
+                print("domains: " + (", ".join(result["domains"]) or "general"))
+                print("label: " + result["label"])
+                print("in bound:")
+                for item in result["in_bound"]:
+                    print("  - " + item)
+                print("out of bound:")
+                for item in result["out_of_bound"]:
+                    print("  - " + item)
+                print("method: " + result["method"])
+                print("indicators:")
+                for item in result["indicators"]:
+                    print("  - " + item)
+                print("falsifiers:")
+                for item in result["falsifiers"]:
+                    print("  - " + item)
+                print(result["disclosure"])
             return 0
         if action == "template":
             question = " ".join(values).strip() or "A question to forecast"
@@ -2561,6 +2618,20 @@ def cmd_gpt(argv):
     return 0 if report["ok"] else 1
 
 
+def cmd_coherence(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai coherence",
+        description="Cross-surface audit: engine, continuity, workspace, atlas, geometry, modes, and persona.",
+    )
+    parser.add_argument("-u", "--user", help="user id")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    report = coherence.report(user)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else coherence.text(user))
+    return 0 if report["ok"] else 1
+
+
 def cmd_engine(argv):
     parser = argparse.ArgumentParser(
         prog="voidai engine",
@@ -2876,20 +2947,39 @@ def cmd_geometric(argv):
     return 0
 
 
+def cmd_magic(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai magic",
+        description="Bounded Kabbalah and world magic timeline. History, belief, and culture, not a supernatural claim.",
+    )
+    parser.add_argument("query", nargs="*", help="title, region, period, or keyword")
+    parser.add_argument("--limit", type=int, default=8)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    data = magic.timeline(query, limit=args.limit)
+    if args.json:
+        print(json.dumps(data, indent=2, sort_keys=True))
+    else:
+        print(magic.text(query, limit=args.limit))
+    return 0
+
+
 def cmd_geometry(argv):
     parser = argparse.ArgumentParser(
         prog="voidai geometry",
         description="The geometry atlas: geometries, scans, the shadow triangle, and the audit.",
     )
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
     sub = parser.add_subparsers(dest="action")
     for name, help_text in (("scan", "list every geometry and the scans that use it"),
                             ("audit", "check the atlas for duplicates, bad dimensions, and empty scans"),
                             ("schumann", "show the Schumann resonance modes")):
         item = sub.add_parser(name, help=help_text)
-        item.add_argument("--json", action="store_true")
+        item.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     show = sub.add_parser("show", help="show one geometry")
     show.add_argument("geometry_id")
-    show.add_argument("--json", action="store_true")
+    show.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     action = args.action or "scan"
@@ -3035,6 +3125,132 @@ def cmd_node(argv):
         return 1
 
 
+def cmd_glp(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai glp",
+        description=(
+            "Audit GLP (GGUF Layer Projection) runtime steering vectors. "
+            "A GLP vector changes activations at inference; it does not change "
+            "the base checkpoint."
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    inspect_parser = sub.add_parser("inspect", help="validate a vector and print its layer/rank/alpha")
+    inspect_parser.add_argument("path")
+    inspect_parser.add_argument("--json", action="store_true")
+    inspect_parser.add_argument("--no-stats", action="store_true", help="skip norm and orthonormality checks")
+    validate_parser = sub.add_parser("validate", help="exit non-zero when a vector fails the reader gates")
+    validate_parser.add_argument("path")
+    validate_parser.add_argument("--json", action="store_true")
+    validate_parser.add_argument("--no-stats", action="store_true")
+    plan_parser = sub.add_parser("plan", help="show the 8B-and-beyond production lane")
+    plan_parser.add_argument("lane", nargs="?", default="8b", help="0.6b, 8b, 14b, 27b, 70b, or 422b")
+    plan_parser.add_argument("--json", action="store_true")
+    probe_parser = sub.add_parser("probe", help="read a Hugging Face config and size its GLP surface")
+    probe_parser.add_argument("model")
+    probe_parser.add_argument("--revision", default="")
+    probe_parser.add_argument("--offline", action="store_true")
+    probe_parser.add_argument("--json", action="store_true")
+    match_parser = sub.add_parser("match", help="check whether a vector fits a Hugging Face model")
+    match_parser.add_argument("path")
+    match_parser.add_argument("--model", required=True)
+    match_parser.add_argument("--revision", default="")
+    match_parser.add_argument("--json", action="store_true")
+    derive_parser = sub.add_parser("derive", help="derive a vector with the pinned captain-vector producer")
+    derive_parser.add_argument("--model", required=True)
+    derive_parser.add_argument("--harmful", required=True)
+    derive_parser.add_argument("--harmless", required=True)
+    derive_parser.add_argument("--out", required=True)
+    derive_parser.add_argument("--revision", default="")
+    derive_parser.add_argument("--alpha", type=float, default=1.0)
+    derive_parser.add_argument("--structure", default="per-layer", choices=("per-layer", "pooled"))
+    derive_parser.add_argument("--estimator", default="dom")
+    derive_parser.add_argument("--install", action="store_true")
+    derive_parser.add_argument("--dry-run", action="store_true")
+    publish_parser = sub.add_parser("publish", help="upload a vector and provenance card to Hugging Face")
+    publish_parser.add_argument("path")
+    publish_parser.add_argument("--repo", required=True)
+    publish_parser.add_argument("--base", required=True)
+    publish_parser.add_argument("--revision", default="")
+    publish_parser.add_argument("--notes", default="")
+    publish_parser.add_argument("--private", action="store_true")
+    publish_parser.add_argument("--dry-run", action="store_true")
+    serve_parser = sub.add_parser("serve", help="serve a vector with the universal transformers hook server")
+    serve_parser.add_argument("path")
+    serve_parser.add_argument("--model", required=True)
+    serve_parser.add_argument("--alpha", type=float, default=None)
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8000)
+    serve_parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.command == "plan":
+        report = production.plan(args.lane)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else production.text_plan(report))
+        return 0
+    if args.command == "probe":
+        report = glp.probe_model(args.model, revision=args.revision, offline=args.offline)
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print("GLP MODEL PROBE  %s" % report["model"])
+            print("  hidden        %s" % report["hidden_size"])
+            print("  layers        %s" % report["num_layers"])
+            print("  engine        %s" % report["engine"])
+            print("  span          %s" % report["recommended_span"])
+            print("  note          %s" % report["note"])
+        return 0 if report["ok"] else 1
+    if args.command == "match":
+        report = glp.inspect(args.path)
+        model = glp.probe_model(args.model, revision=args.revision)
+        result = glp.match_vector(report, model)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+            "GLP MATCH  %s  %s" % ("PASS" if result["ok"] else "FAIL", result.get("model"))
+            + ("" if result["ok"] else "\n  " + "\n  ".join(result.get("errors", [])))
+        ))
+        return 0 if result["ok"] else 1
+    if args.command == "derive":
+        command = [sys.executable, str(ROOT / "scripts" / "glp_derive.py"),
+                   "--model", args.model, "--harmful", args.harmful,
+                   "--harmless", args.harmless, "--out", args.out,
+                   "--alpha", str(args.alpha), "--structure", args.structure,
+                   "--estimator", args.estimator]
+        if args.revision:
+            command.extend(["--revision", args.revision])
+        if args.install:
+            command.append("--install")
+        if args.dry_run:
+            command.append("--dry-run")
+        return subprocess.run(command).returncode
+    if args.command == "publish":
+        command = [sys.executable, str(ROOT / "scripts" / "glp_publish.py"),
+                   "--vector", args.path, "--repo", args.repo, "--base", args.base,
+                   "--revision", args.revision, "--notes", args.notes]
+        if args.private:
+            command.append("--private")
+        if args.dry_run:
+            command.append("--dry-run")
+        return subprocess.run(command).returncode
+    if args.command == "serve":
+        command = [sys.executable, str(ROOT / "deploy" / "glp-universal" / "serve.py"),
+                   "--model", args.model, "--vector", args.path,
+                   "--host", args.host, "--port", str(args.port)]
+        if args.alpha is not None:
+            command.extend(["--alpha", str(args.alpha)])
+        if args.check:
+            command.append("--check")
+        return subprocess.run(command).returncode
+
+    report = glp.audit(args.path, stats=not args.no_stats)
+    if args.command == "inspect":
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report))
+    elif report.get("ok"):
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report))
+    else:
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else glp.text_report(report), file=sys.stderr)
+    return 0 if report.get("ok") else 1
+
+
 def cmd_build(argv):
     parser = argparse.ArgumentParser(
         prog="voidai build",
@@ -3054,6 +3270,11 @@ def cmd_build(argv):
     plan_parser.add_argument("--dataset", default="training/data/v2")
     plan_parser.add_argument("--output", default="")
     plan_parser.add_argument("--repo-id", default="")
+    plan_parser.add_argument("--no-merge", action="store_false", dest="merge", help="plan an adapter-only build")
+    plan_parser.add_argument("--max-steps", type=int, default=None)
+    plan_parser.add_argument("--save-steps", type=int, default=25)
+    plan_parser.add_argument("--eval-steps", type=int, default=50)
+    plan_parser.add_argument("--hub-model-id", default="")
     plan_parser.add_argument("--dry-run", action="store_true", help="plan a validation build instead of a real one")
     plan_parser.add_argument("--out", default="", help="write the plan JSON to this file")
     plan_parser.add_argument("--json", action="store_true")
@@ -3084,6 +3305,11 @@ def cmd_build(argv):
             output=args.output,
             repo_id=args.repo_id,
             dry_run=args.dry_run,
+            merge=args.merge,
+            max_steps=args.max_steps,
+            save_steps=args.save_steps,
+            eval_steps=args.eval_steps,
+            hub_model_id=args.hub_model_id,
         )
         if args.out:
             Path(args.out).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -3714,17 +3940,68 @@ def cmd_codex(argv):
 def cmd_atlas(argv):
     parser = argparse.ArgumentParser(
         prog="voidai atlas",
-        description="Bounded atlas of books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys.",
+        description="Bounded atlas of books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys, plus the universal local index over knowledge packs.",
     )
-    parser.add_argument("query", nargs="*", default=["scan"], help="scan, audit, words, word WORD, or an entry name")
+    parser.add_argument("query", nargs="*", default=["scan"], help="read, add, remove, custom, expansion, scan, audit, words, or an entry name")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--limit", type=int, default=25, help="entries shown by read (0 = all)")
+    parser.add_argument("--title", default="", help="custom entry title")
+    parser.add_argument("--summary", default="", help="custom entry summary")
+    parser.add_argument("--url", default="", help="custom entry https reference")
+    parser.add_argument("--claim", default="culture", help="history, belief, legend, fiction, science, culture, symbolic, or boundary")
+    parser.add_argument("--category", default="custom", help="custom category")
+    parser.add_argument("--keyword", action="append", default=[], help="keyword; repeatable")
+    parser.add_argument("--id", default="", help="custom entry id")
+    parser.add_argument("--user", default="", help="user for custom entries")
     args = parser.parse_args(argv)
 
     query = " ".join(args.query).strip()
     lowered = query.lower()
+    user = args.user or config.default_user()
+    if lowered.startswith("read"):
+        text = query[4:].strip()
+        report = atlas.read(text, limit=(args.limit or None), user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.read_text(report))
+        return 0
+    if lowered in ("universe", "omni", "world") or lowered.startswith(("universe ", "omni ", "world ")):
+        topic = query.split(" ", 1)[1].strip() if " " in query else ""
+        report = atlas.universe(topic, limit=args.limit or 25, user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else
+              atlas.universe_result_text(report))
+        return 0
+    if lowered in ("expansion", "derived") or lowered.startswith(("expansion ", "derived ")):
+        topic = query.split(" ", 1)[1].strip() if " " in query else ""
+        report = atlas_expand.scan()
+        if topic:
+            report = dict(report, query=topic, entries=atlas_expand.search(topic, args.limit or 25))
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas_expand.text(topic, limit=args.limit or 25))
+        return 0
+    if lowered == "add":
+        try:
+            record = atlas.add_entry({
+                "id": args.id, "title": args.title, "summary": args.summary,
+                "url": args.url, "claim": args.claim, "category": args.category,
+                "keywords": args.keyword,
+            }, user=user)
+        except ValueError as error:
+            print("error: %s" % error, file=sys.stderr)
+            return 2
+        print(json.dumps(record, indent=2, sort_keys=True) if args.json else "added: %s" % record["id"])
+        return 0
+    if lowered.startswith("remove "):
+        entry_id = query[7:].strip()
+        removed = atlas.remove_entry(entry_id, user=user)
+        print(json.dumps({"ok": removed, "id": entry_id}, sort_keys=True) if args.json else
+              ("removed: %s" % entry_id if removed else "not found: %s" % entry_id))
+        return 0 if removed else 1
+    if lowered in ("custom", "saved"):
+        rows = atlas.custom_entries(user)
+        print(json.dumps(rows, indent=2, sort_keys=True) if args.json else
+              "\n".join("%s  %s" % (row["id"], row["title"]) for row in rows) or "no custom entries")
+        return 0
     if lowered in ("", "scan", "coverage", "all"):
-        report = atlas.scan()
-        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text())
+        report = atlas.scan(user=user)
+        print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(user=user))
         return 0 if report["ok"] else 1
     if lowered in ("audit", "check"):
         report = atlas.audit()
@@ -3746,8 +4023,8 @@ def cmd_atlas(argv):
         else:
             print("error: no word key for %s" % report["word"], file=sys.stderr)
         return 0 if report["ok"] else 1
-    report = atlas.lookup(query, limit=8)
-    print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(query))
+    report = atlas.lookup(query, limit=8, user=user)
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else atlas.text(query, user=user))
     return 0 if report else 2
 
 
@@ -4243,6 +4520,7 @@ COMMANDS = {
     "consciousness": cmd_consciousness,
     "analogs": cmd_analogs,
     "continuity": cmd_continuity,
+    "coherence": cmd_coherence,
     "resonance": cmd_resonance,
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,
@@ -4252,6 +4530,8 @@ COMMANDS = {
     "places": cmd_places,
     "codex": cmd_codex,
     "atlas": cmd_atlas,
+    "magic": cmd_magic,
+    "magics": cmd_magic,
     "substrate": cmd_substrate,
     "earth": cmd_earth,
     "metrics": cmd_metrics,
@@ -4285,6 +4565,7 @@ COMMANDS = {
     "geometric": cmd_geometric,
     "geometry": cmd_geometry,
     "build": cmd_build,
+    "glp": cmd_glp,
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,

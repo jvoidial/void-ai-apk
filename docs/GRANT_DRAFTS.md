@@ -9,7 +9,7 @@ Contact: jacobgrainger@live.co.uk
 ## One-paragraph project summary
 
 VOIDAI is a symbolic humanoid-AI control architecture with Android, iOS,
-desktop, web, CLI, and bot surfaces. It runs eleven chat modes, a bounded
+desktop, web, CLI, and bot surfaces. It runs twelve chat modes, a bounded
 personal-continuity layer, local quantum and protein labs, and a shared
 capability manifest. The symbolic layers are control, diagnostic, and
 visualisation only. They are not sentience, consciousness, feelings, medical

@@ -12,8 +12,8 @@ from __future__ import annotations
 from typing import Any
 
 from . import (
-    atlas, books, codex, earth, geometry, knowledge, knowledge_packs, longevity,
-    metrics, mindscape, placestate, sacred, scan_notes, substrate, thresholds,
+    atlas, atlas_expand, books, codex, earth, geometry, knowledge, knowledge_packs, longevity,
+    magic, metrics, mindscape, placestate, sacred, scan_notes, substrate, thresholds,
 )
 
 SCAN_VERSION = "1.1"
@@ -72,7 +72,8 @@ def _domain_count(coverage_data: dict[str, Any], names: tuple[str, ...]) -> int:
 
 
 def scan(user=None) -> dict[str, Any]:
-    atlas_data = atlas.scan()
+    atlas_data = atlas.scan(user=user)
+    expansion_data = atlas_expand.scan()
     earth_data = earth.scan()
     sacred_data = sacred.coverage()
     codex_data = codex.scan()
@@ -83,6 +84,7 @@ def scan(user=None) -> dict[str, Any]:
     substrate_data = substrate.scan()
     metrics_data = metrics.scan(user)
     longevity_data = longevity.scan()
+    magic_data = magic.scan()
     geometry_data = geometry.scan()
     placestate_data = placestate.states()
     notes_data = scan_notes.summary(user)
@@ -175,6 +177,15 @@ def scan(user=None) -> dict[str, Any]:
             "entries": longevity_data["count"],
             "claims": longevity_data["claims"],
         },
+        "magic": {
+            "entries": magic_data["count"],
+            "claims": magic_data["claims"],
+            "regions": magic_data["regions"],
+        },
+        "atlas_expansion": {
+            "entries": expansion_data["count"],
+            "categories": expansion_data["categories"],
+        },
         "geometry": {
             "count": geometry_data["count"],
             "scans": len(geometry_data["scan_geometries"]),
@@ -192,6 +203,7 @@ def scan(user=None) -> dict[str, Any]:
         "topics": {
             "magic": {
                 "knowledge": magic_count,
+                "catalog": magic_data["count"],
                 "notes": note_counts.get("magic", 0),
             },
             "manuscripts": {
@@ -234,6 +246,9 @@ def scan(user=None) -> dict[str, Any]:
             "knowledge_pack_entries": packs_data["entries"],
             "knowledge_packs": len(packs_data["packs"]),
             "placestate_entries": placestate_data["count"],
+            "magic_entries": magic_data["count"],
+            "atlas_expansion_entries": expansion_data["count"],
+            "longevity_entries": longevity_data["count"],
             "notes": notes_data["count"],
             "schumann_fundamental_hz": geometry_data["schumann"]["fundamental_hz"],
             "verified_temple_keys": 0,
@@ -280,7 +295,7 @@ def audit(user=None) -> dict[str, Any]:
             invalid.append(key)
     for module in (
         "atlas", "earth", "codex", "books", "knowledge", "packs", "mindscape",
-        "substrate", "metrics", "longevity", "geometry", "schumann",
+        "substrate", "metrics", "longevity", "magic", "atlas_expansion", "geometry", "schumann",
         "shadow_triangle", "placestate", "notes", "topics",
     ):
         if not data.get(module):
@@ -304,7 +319,7 @@ def context(text: str, limit: int = 8, user=None) -> str:
         "longevity", "immortality", "resurrection", "jesus", "geometry",
         "geometries", "shadow", "light ratio", "schumann", "schummon",
         "voxel", "coherence", "persistence", "threshold", "decay", "energy",
-        "note", "notes", "manuscript", "book", "magic", "science", "math",
+        "note", "notes", "manuscript", "book", "magic", "magics", "kabbalah", "sefirot", "zohar", "science", "math",
         "coding", "consciousness", "superintelligence", "tesseract", "penteract",
         "pack", "packs", "openai math", "ossu", "course", "courses", "curriculum",
         "theorem", "proof", "conjecture", "algorithm", "computer science",
@@ -331,6 +346,11 @@ def context(text: str, limit: int = 8, user=None) -> str:
         lines.append("temples: " + ", ".join(names[:12]) + (" ..." if len(names) > 12 else ""))
     if any(word in lowered for word in ("portal", "portals", "gate", "gateway")):
         lines.append("portals: " + ", ".join(item["title"] for item in data["portals"]["entries"]))
+    if any(word in lowered for word in ("magic", "magics", "kabbalah", "sefirot", "zohar", "occult")):
+        lines.append("magic: %d bounded entries; %s" % (
+            data["magic"]["entries"],
+            ", ".join(item["title"] for item in magic.timeline(lowered, 4)["entries"]),
+        ))
     if any(word in lowered for word in (
         "geometry", "geometries", "shadow", "light ratio", "schumann",
         "schummon", "tesseract", "penteract",
@@ -400,6 +420,11 @@ def context(text: str, limit: int = 8, user=None) -> str:
         pack_block = knowledge_packs.context(text, limit=3)
         if pack_block:
             lines.append(pack_block)
+    expanded = atlas_expand.search(text, limit=3, min_score=2)
+    if expanded:
+        lines.append("[ATLAS EXPANSION] " + "; ".join(
+            "%s [%s]" % (item["title"], item["category"]) for item in expanded
+        ))
     notes_block = scan_notes.context(text, user=user, limit=4)
     if notes_block:
         lines.append(notes_block)
@@ -442,6 +467,8 @@ def text(query: str = "", user=None) -> str:
     lines.append("GEOMETRY: %d shapes across %d scans" % (data["geometry"]["count"], data["geometry"]["scans"]))
     lines.append("PLACESTATE: %d symbolic place states" % data["placestate"]["entries"])
     lines.append("LONGEVITY: %d entries; 0 verified immortality; 0 verified resurrection" % data["longevity"]["entries"])
+    lines.append("MAGIC: %d entries; history, belief, and culture only" % data["magic"]["entries"])
+    lines.append("ATLAS EXPANSION: %d derived geometry, layer, threshold, mode, surface, and domain entries" % data["atlas_expansion"]["entries"])
     lines.append("")
     lines.append("TOPICS")
     for name, row in data["topics"].items():

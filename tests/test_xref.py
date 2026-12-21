@@ -34,7 +34,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(counts["geometry_families"], 24)
         self.assertEqual(counts["geometry_scans"], 18)
         self.assertEqual(counts["metric_keys"], 34)
-        self.assertEqual(counts["atlas_entries"], 426)
+        self.assertEqual(counts["atlas_entries"], 443)
         self.assertEqual(counts["kpi_configs"], 81)
         self.assertEqual(counts["kpi_passing"], 27)
         data_checks = [item for item in self.data["checks"] if item["name"].startswith("data:")]
@@ -50,7 +50,7 @@ class HelpParsingTests(unittest.TestCase):
     def test_declared_aliases_count_as_documented(self):
         # "aliases?" would mean "aliase" + optional "s"; the word is "alias".
         names = xref.help_commands()
-        for alias in ("virtualise", "vmap", "pseudoscience"):
+        for alias in ("virtualise", "vmap", "pseudoscience", "magics"):
             self.assertIn(alias, names)
 
 

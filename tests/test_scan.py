@@ -16,8 +16,8 @@ class ScanTests(unittest.TestCase):
         data = scan.scan()
         self.assertTrue(data["ok"])
         self.assertEqual(data["version"], "1.1")
-        self.assertEqual(data["atlas"]["entries"], 426)
-        self.assertEqual(data["atlas"]["word_keys"], 2787)
+        self.assertEqual(data["atlas"]["entries"], 443)
+        self.assertEqual(data["atlas"]["word_keys"], 3300)
         self.assertEqual(data["earth"]["entries"], 127)
         self.assertEqual(data["earth"]["sacred_sites"], 81)
         self.assertEqual(data["earth"]["temples"], 26)
@@ -30,6 +30,8 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(data["substrate"]["entries"], 32)
         self.assertEqual(data["metrics"]["keys"], 34)
         self.assertEqual(data["longevity"]["entries"], 32)
+        self.assertEqual(data["atlas_expansion"]["entries"], 127)
+        self.assertEqual(data["totals"]["atlas_expansion_entries"], 127)
         self.assertEqual(data["geometry"]["count"], 24)
         self.assertEqual(data["geometry"]["scans"], 18)
         self.assertEqual(data["placestate"]["entries"], 81)
@@ -42,7 +44,7 @@ class ScanTests(unittest.TestCase):
         sources = atlas.scan()["sources"]
         for name in (
             "atlas", "books", "codex", "earth", "knowledge", "longevity",
-            "metrics", "mindscape", "sacred", "substrate",
+            "magic", "metrics", "mindscape", "sacred", "substrate",
         ):
             self.assertIn(name, sources)
 
@@ -73,7 +75,7 @@ class ScanTests(unittest.TestCase):
     def test_context_triggers_on_scan_topics_and_keeps_boundary(self):
         text = scan.context("scan all temples portals everywhere on earth")
         self.assertIn("[SCAN]", text)
-        self.assertIn("426 atlas entries", text)
+        self.assertIn("443 atlas entries", text)
         self.assertIn("26 temple entries", text)
         self.assertIn("4 portal entries", text)
         self.assertIn("Göbekli Tepe", text)
@@ -85,7 +87,7 @@ class ScanTests(unittest.TestCase):
     def test_text_reports_all_catalogs_and_zero_claims(self):
         text = scan.text()
         for marker in (
-            "ATLAS: 426 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
+            "ATLAS: 443 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
             "PORTALS: 4 audited", "CODEX: 16 entries", "BOOKS: 57 books",
             "KNOWLEDGE: 59 entries", "MINDSCAPE: 49 entries",
             "SUBSTRATE: 32 entries", "METRICS: 34 symbolic keys",

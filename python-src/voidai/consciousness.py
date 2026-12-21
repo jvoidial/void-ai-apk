@@ -952,6 +952,11 @@ SELF_REF = re.compile(
     re.IGNORECASE,
 )
 EXPLICIT_STATE = re.compile(r"\b(show|display|list|report|give me)\b", re.IGNORECASE)
+NARRATIVE_QUERY = re.compile(
+    r"\b(what|why|how|explain|describe|can|could|should|does|do|is|are|"
+    r"mean|means|work|works|compare|define)\b",
+    re.IGNORECASE,
+)
 STRONG_STATE = re.compile(
     r"\b(detrium|vauxhalls?|godcode|shadow[\s-]?triangle|light[\s-]?ratio|"
     r"coherence (?:layer|value|values|score|scores|level|levels|persistence|threshold)|"
@@ -986,7 +991,9 @@ def wants_detail(text):
     count = _state_term_count(lower)
     if EXPLICIT_STATE.search(lower) and count >= 2:
         return True
-    return count >= 3 or bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
+    if count >= 3 and (SELF_REF.search(lower) or not NARRATIVE_QUERY.search(lower)):
+        return True
+    return bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
 
 
 def detail(user=None, phb_state=None, mode="fast", snapshot=None):

@@ -15,6 +15,7 @@ import urllib.request
 HF_BASE = "https://huggingface.co"
 GITHUB_BASE = "https://api.github.com"
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+OPENHANDS_BASE = "https://app.all-hands.dev"
 
 
 def _get(url: str, token: str | None = None, timeout: float = 10.0) -> tuple[int, dict, dict]:
@@ -83,6 +84,22 @@ def openrouter(token: str | None = None, base: str = OPENROUTER_BASE) -> dict:
             "detail": "key ok; usage %s of %s" % (data.get("usage", "?"), data.get("limit", "unlimited"))}
 
 
+def openhands(token: str | None = None, base: str = OPENHANDS_BASE) -> dict:
+    token = token if token is not None else (os.environ.get("OPENHANDS_CLOUD_API_KEY")
+                                             or os.environ.get("OPENHANDS_API_KEY") or "")
+    base = (base or OPENHANDS_BASE).rstrip("/")
+    if not token:
+        return {"provider": "openhands", "env": "OPENHANDS_CLOUD_API_KEY", "configured": False,
+                "reachable": False, "detail": "OPENHANDS_CLOUD_API_KEY not set"}
+    status, body, _ = _get(base + "/api/v1/users/me", token, timeout=12.0)
+    if status != 200:
+        return {"provider": "openhands", "env": "OPENHANDS_CLOUD_API_KEY", "configured": True,
+                "reachable": False, "detail": "users/me returned %s" % (status or "no response")}
+    who = body.get("email") or body.get("name") or body.get("login") or "account"
+    return {"provider": "openhands", "env": "OPENHANDS_CLOUD_API_KEY", "configured": True,
+            "reachable": True, "detail": "authenticated as %s" % who}
+
+
 def worker(url: str | None = None) -> dict:
     """Probe the deployed Worker, which holds the provider keys in its own secrets."""
     from . import config
@@ -115,7 +132,7 @@ def node(endpoint: str | None = None) -> dict:
 
 
 def report(repo: str = "jvoidial/void-ai-apk", endpoint: str | None = None) -> dict:
-    items = [huggingface(), github(repo=repo), openrouter(), worker(), node(endpoint)]
+    items = [huggingface(), github(repo=repo), openrouter(), openhands(), worker(), node(endpoint)]
     return {
         "providers": items,
         "ready": [item["provider"] for item in items if item["configured"] and item["reachable"]],

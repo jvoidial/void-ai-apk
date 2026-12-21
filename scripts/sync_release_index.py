@@ -89,6 +89,7 @@ def main(argv=None):
     global REPO
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True, help="Tag to publish into the index, e.g. v1.8.58")
+    parser.add_argument("--refresh", action="store_true", help="Rebuild the current tag in place")
     parser.add_argument("--index", default=INDEX)
     parser.add_argument("--repo", default=REPO)
     parser.add_argument("--dry-run", action="store_true")
@@ -101,12 +102,13 @@ def main(argv=None):
     with open(args.index, encoding="utf-8") as handle:
         index = json.load(handle)
 
-    if index["releases"] and index["releases"][0]["tag"] == new_tag:
+    if index["releases"] and index["releases"][0]["tag"] == new_tag and not args.refresh:
         write_sidecar(args.index, index["releases"][0])
         print("index already lists %s" % new_tag)
         return 0
 
     template = index["releases"][0]
+    same_tag = template["tag"] == new_tag
     old_tag = template["tag"]
     old_version = template["version"]
     old_sdk = next(
@@ -125,19 +127,31 @@ def main(argv=None):
     def remap(entries, label):
         out = []
         for entry in entries:
-            name = rename(entry["name"], old_version, new_version, old_sdk, new_sdk)
+            name = entry["name"] if same_tag else rename(
+                entry["name"], old_version, new_version, old_sdk, new_sdk
+            )
             if name not in available:
                 raise SystemExit("missing asset in %s: %s" % (label, name))
             out.append(available[name])
         return out
 
+    def extras(entries, predicate):
+        seen = {entry["name"] for entry in entries}
+        return [available[name] for name in sorted(available) if name not in seen and predicate(name)]
+
     entry = dict(template)
     entry["assets"] = remap(template["assets"], "assets")
     entry["bot_assets"] = remap(template["bot_assets"], "bot_assets")
     entry["gpt_assets"] = remap(template["gpt_assets"], "gpt_assets")
+    entry["assets"] += extras(entry["assets"], lambda name: True)
+    entry["bot_assets"] += extras(entry["bot_assets"], lambda name: "BOT" in name.upper())
+    entry["gpt_assets"] += extras(
+        entry["gpt_assets"],
+        lambda name: name.startswith(("voidai-astra", "voidai-gpt", "voidai-models-demo", "voidasi-gpt")),
+    )
     entry["tag"] = new_tag
     entry["version"] = new_version
-    entry["name"] = template["name"].replace(old_version, new_version)
+    entry["name"] = template["name"] if same_tag else template["name"].replace(old_version, new_version)
     entry["url"] = "https://github.com/%s/releases/tag/%s" % (REPO, new_tag)
     entry["published_at"] = release["published_at"]
     entry["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

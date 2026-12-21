@@ -932,7 +932,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
                       encoding="utf-8").read()
         self.assertNotIn("llama-3.3-70b-versatile", worker)
         self.assertIn("localForecastResult", worker)
-        self.assertIn("VOIDAI baseline forecast", worker)
+        self.assertIn("predictBrief", worker)
+        self.assertIn("VOIDAI structured forecast", worker)
         self.assertIn("Math.min(deadline, Date.now() + 12000)", worker)
 
     def test_worker_has_local_chat_fallback_and_provider_probe(self):
@@ -1019,7 +1020,15 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.43'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.46'", worker)
+        self.assertIn('/cloud/status', worker)
+        self.assertIn('/cloud/build', worker)
+        self.assertIn('/connections/status', worker)
+        self.assertIn('/connections/probe', worker)
+        self.assertIn('/connections/link', worker)
+        self.assertIn("model: 'build-astra.yml'", worker)
+        self.assertIn("cloudModelConfigured", worker)
+        self.assertIn("CLOUD_MODEL_BUILD", worker)
 
     def test_shared_ui_has_offline_local_mode(self):
         html = open(os.path.join(ROOT, "android-app", "app", "src", "main",
@@ -2160,15 +2169,17 @@ class FeatureSurfaceTests(unittest.TestCase):
         ):
             self.assertIn(marker, html)
 
-    def test_both_ios_targets_use_one_shared_surface(self):
+    def test_all_ios_targets_use_one_shared_surface(self):
         project = open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8").read()
-        self.assertIn("VOIDAI:", project)
-        self.assertIn("VOIDAIBOT:", project)
-        self.assertEqual(project.count("path: VOIDAI\n"), 2)
-        self.assertEqual(project.count("path: ../android-app/app/src/main/assets/index.html"), 2)
+        for target in ("VOIDAI:", "VOIDAIBOT:", "VOIDAITERMINAL:", "VOIDAIBOTTERMINAL:"):
+            self.assertIn(target, project)
+        self.assertEqual(project.count("path: VOIDAI\n"), 4)
+        self.assertEqual(project.count("path: ../android-app/app/src/main/assets/index.html"), 4)
         self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app", project)
         self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot", project)
         self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: TERMINAL_APP", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: \"BOT_APP TERMINAL_APP\"", project)
 
     def test_desktop_and_cli_expose_features_command(self):
         with open(os.path.join(ROOT, "python-src", "voidai_desktop", "app.py"), encoding="utf-8") as handle:

@@ -67,7 +67,7 @@ second submit gets `409`.
 | --- | --- | --- |
 | `selftest` | none | runs `voidai own-model fit --json` |
 | `train-cpu` | `steps`, `seq`, `train`, `val`, `output` | steps 1-5000, seq 128-2048, paths inside the node workdir |
-| `build` | `base`, `epochs`, `seq`, `batch_size`, `grad_accum`, `train`, `val`, `output`, `dry_run` | base from the own-model registry, epochs 0.1-5, seq 128-8192 |
+| `build` | `base`, `epochs`, `seq`, `batch_size`, `grad_accum`, `merge`, `max_steps`, `save_steps`, `eval_steps`, `hub_model_id`, `train`, `val`, `output`, `dry_run` | base from the own-model registry, epochs 0.1-5, seq 128-8192 |
 
 Requests cannot carry a command string, a shell fragment, or a path that
 escapes the workdir. Anything else returns `400`. The node is not a remote
@@ -114,6 +114,18 @@ A finished build returns a manifest: every file under the adapter and merged
 directories with its size and SHA-256, plus the base model id and licence. That
 is what makes the result shareable — the recipient can verify what they
 downloaded instead of trusting the uploader.
+
+A 16 GB T4 cannot merge 8B weights in 16-bit. Plan an adapter-only build:
+
+```bash
+voidai build plan --base astra --gpu t4 --seq 768 --no-merge \
+  --max-steps 300 --save-steps 25 --eval-steps 50 \
+  --hub-model-id VOIDASI/voidasi-astra-adapter --out plan.json
+```
+
+The node passes `--merge` only when the plan says `merge: true`. With
+`hub_model_id` set, the trainer uploads every checkpoint; a dead Kaggle or
+Colab session can resume from the Hub.
 
 ```bash
 voidai node manifest --endpoint URL --id JOBID
@@ -168,6 +180,50 @@ cloudflared tunnel --url http://127.0.0.1:8765
 
 The printed `https://…trycloudflare.com` URL is the endpoint. Put an access
 policy on it; a quick tunnel is public.
+
+## Phone browser to a free Kaggle GPU
+
+The phone is the control plane. A Kaggle notebook is the GPU node:
+
+```python
+# Kaggle notebook, T4 x2
+!git clone https://github.com/jvoidial/void-ai-apk
+%cd void-ai-apk
+!python -m pip install -q -r training/requirements.txt
+
+import os, secrets
+os.environ["VOIDAI_NODE_TOKEN"] = secrets.token_urlsafe(24)
+os.environ["HF_TOKEN"] = "..."  # use Kaggle Secrets; never commit it
+!nohup python scripts/compute_node.py --port 8765 > /kaggle/working/node.log 2>&1 &
+
+# public tunnel for the phone; the node still requires the bearer token
+!wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -O cloudflared
+!chmod +x cloudflared
+!nohup ./cloudflared tunnel --url http://127.0.0.1:8765 > /kaggle/working/tunnel.log 2>&1 &
+!grep -o 'https://[^ ]*trycloudflare.com' /kaggle/working/tunnel.log | head -1
+```
+
+On the phone:
+
+```bash
+export VOIDAI_NODE_TOKEN="the same token"
+voidai node probe --endpoint https://YOUR-TUNNEL.trycloudflare.com
+voidai build plan --base astra --gpu t4 --seq 768 --no-merge \
+  --max-steps 300 --hub-model-id VOIDASI/voidasi-astra-adapter --out plan.json
+voidai build dispatch --plan plan.json --endpoint https://YOUR-TUNNEL.trycloudflare.com
+```
+
+The plan's `hub_model_id` uploads checkpoints during training. Publish the final
+adapter from the node (or from the phone after pulling the adapter from the Hub):
+
+```bash
+# on the node, where the artifact exists
+voidai build publish --model-dir dist/voidai-astra \
+  --repo-id VOIDASI/voidasi-astra-adapter
+```
+
+Kaggle sessions are capped at 12 hours. The checkpoint upload is what makes the
+run survive the cap. Do not expose a tokenless node; a quick tunnel is public.
 
 ## Native APK or IPA
 

@@ -56,6 +56,20 @@ VOIDAI has five runtime surfaces:
 
 ## Symbolic protocol surfaces
 
+- `python-src/voidai/symbolic_engines.py` is the all-engine registry. `OPEN`
+  reports the live state, all ten geometry gates, the twelve modes, six layers,
+  thresholds, and current atlas/geometry/magic/domain counts. It never forces a
+  gate open.
+- `FIND` searches the full atlas (base, custom, expansion), the magic timeline,
+  the geometry atlas, generative families, modes, and layers. `ATLAS` reads the
+  full atlas directly. `PREDICT` routes a question to the forecast domains and
+  reports in-bound, out-of-bound, indicators, and falsifiers. `DEFINE` is the
+  dictionary lookup over the word keys, definitions, magic timeline, and related
+  words. `UNIVERSE` searches every local catalog, including all knowledge-pack
+  entries. Aliases are `ALL`, `SEARCH`, `READ`, `FORECAST`, `WORD`, `LOOKUP`,
+  and `OMNI`.
+- The desktop `--check` command and `tests/test_symbolic.py` must keep the
+  registry, gate count, full-atlas read, and boundary aligned.
 - `python-src/voidai/symbolic.py` is the single command surface. The
   `voidai symbolic` CLI, `/symbolic` in the BOT CLI and desktop client, and
   `symbolic.describe()` all route through it.
@@ -97,7 +111,7 @@ VOIDAI has five runtime surfaces:
   frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
   `expected_ratio` visible so sampling coverage is not mistaken for quantum
   advantage.
-- `scripts/eval_modes.py` audits all 11 mode instructions, aliases, circuits,
+- `scripts/eval_modes.py` audits all 12 mode instructions, aliases, circuits,
   and Worker `modeInstructions` / `modeCircuits` keys. Keep the capability
   matrix aligned when mode behavior changes. The audit measures instruction
   coverage, not intelligence or superintelligence.
@@ -105,12 +119,14 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.57 is the current release: tag `v1.8.57`. It adds the VOIDASI GPT 0.6B
-  own-model preview and attaches those assets to every release, with full
-  manifest coverage and SHA-256 sidecars. The desktop client reports 1.8.57;
-  the Python SDK stays 0.7.13. No changes to the 11 modes, PHB persona copy,
-  Worker/Supabase URLs, app behavior, or the separate VOIDAI/VOIDAI BOT
-  packaging.
+- v1.8.62 is the current release: tag `v1.8.62`. It adds universal GLP model
+  probe, derive, match, publish, and serve commands plus
+  `deploy/glp-universal/`, and it puts both terminal APK and IPA editions in
+  every release from this tag onward. The desktop client reports 1.8.62; the
+  Python SDK is 0.7.15. No changes to the 11 modes, PHB persona copy,
+  Worker/Supabase URLs, keys, bindings, app behavior, or the separate
+  VOIDAI/VOIDAI BOT packaging. Releases before 1.8.62 carry the standalone
+  Linux/Windows/macOS terminal archives but not the terminal APK/IPA editions.
 - v1.8.56 was a security hardening release: `cryptography>=51.0.1`, removal of
   wallet and crypto deploy secrets, disabled crypto signing workflows, branch
   protection, secret scanning, and Dependabot security updates.
@@ -196,7 +212,7 @@ VOIDAI has five runtime surfaces:
   IIFEs and must use the global header builder.
 - The standalone BOT shell is branded `VOIDASI LOGIC`: logic-first header,
   welcome hero, suggestion cards, and attach/mic controls in the composer. Keep
-  the VOIDAI BOT feature set, Worker path, package IDs, and 11 modes unchanged.
+  the VOIDAI BOT feature set, Worker path, package IDs, and 12 modes unchanged.
 - `index.html` includes a self-contained Trading Desk IIFE after the Astra
   layer. Open it from the `TRADING` toolbar button, `/trading`, `/crypto`,
   `/trade [SYMBOL]`, or `/desk`, or from the BOT OPS `TRADING DESK` button.
@@ -230,7 +246,7 @@ VOIDAI has five runtime surfaces:
   `voidaiSaveConv()`; keep the restore, switch, delete, clear, and quota paths
   working. Chat requests must send `mode: requestedMode`, never an undeclared
   `mode` identifier.
-- Keep all eleven modes aligned with `phb.MODES`, the Worker mode arrays, and
+- Keep all twelve modes aligned with `phb.MODES`, the Worker mode arrays, and
   the Astra `MODES` table.
 - Never render `VOIDAI_KEY` or provider keys in the capability sheet, chat,
   logs, or artifacts. The sheet may show model/provider names and tool names.
@@ -374,6 +390,30 @@ VOIDAI has five runtime surfaces:
 - `_veil` rounds the thickness **before** choosing the phase. Computing the phase
   from the unrounded value let the payload report `thickness: 0.3` with
   `phase: TRANSLUCENT`.
+
+## Cross-surface coherence audit
+
+- `python-src/voidai/coherence.py` composes the engine, continuity, workspace,
+  chronovisor, Vitruvian, atlas universe, geometry, modes, Nora, and Alice
+  surfaces into one `voidai coherence` report.
+- It checks the requested concept keys (coherence, persistence, voxels,
+  energy, thresholds, chronovisor, Vitruvian, persona, Alice, consciousness,
+  PHB, continuity, atlas, geometry, portal, hydrogen, collider, science,
+  maths, coding, scriptures) against the universal index.
+- Keep it a wiring audit. It does not make symbolic values physical or claim
+  sentience.
+
+## HF/GitHub model synchronization
+
+- `scripts/check_model_sync.py` compares `VOIDASI/voidasi-gpt-0.6b` with the
+  latest GitHub release. HF `lfs.oid` and GitHub `sha256:<hex>` are the same
+  digest. Small README/status/license files are checked by SHA-256.
+- The 0.6B model, adapter, README, MODEL_STATUS, TRAINING, training report, and
+  LICENSE must match the release assets copied by
+  `scripts/fetch_own_model_release_assets.py`.
+- This check is read-only. It does not upload to Hugging Face and does not need
+  `HF_TOKEN`; a write sync still requires that secret and a human-approved
+  release.
 
 ## PQC notes
 
@@ -737,6 +777,34 @@ does not prove persistence.
   self-fetch to `/source`; a Worker fetching its own route returns a false
   negative even when `/source` works for clients.
 
+## Connection links and primary identity
+
+- GitHub is the primary app identity through Supabase OAuth. The top-right
+  button says **Sign in with GitHub**; the OMP console shows `GITHUB LINKED` or
+  `GITHUB SIGN-IN`. Do not add a second password login.
+- `GET /connections/status` returns the non-secret link matrix for GitHub,
+  Hugging Face, All Hands, Cloudflare, Supabase, and the own model. `POST
+  /connections/probe` performs an identity check with the configured service
+  key. Both routes require the Worker gate key or a Supabase session.
+- `POST /connections/link` stores only a provider account name under
+  `<auth-user>:connections` in `voidai_reflections`; it requires a Supabase
+  session. Do not store provider tokens there. Worker-owned service keys still
+  perform the action.
+- `Deploy Worker` syncs `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and
+  `VOIDAI_GITHUB_DISPATCH_TOKEN` from repository secrets. GitHub rejects secret
+  names that start with `GITHUB_`; the Worker binding stays
+  `GITHUB_DISPATCH_TOKEN`.
+- Hugging Face uses `HF_TOKEN` in Worker and GitHub Actions secrets. All Hands
+  uses `OPENHANDS_CLOUD_API_KEY` (legacy alias `OPENHANDS_API_KEY`) and checks
+  `GET /api/v1/users/me` on `OPENHANDS_BASE_URL`. Never return or print a token.
+- The app console `connect`, `connect github`, `connect hf`, `connect allhands`,
+  and `connect verify` commands are the user-facing path. They must stay free of
+  `localStorage` and must not open a raw socket or shell.
+- 8B production routes are documented in `docs/8B_PRODUCTION_ROUTES.md`:
+  GitHub Actions plus a self-hosted GPU, Kaggle/Colab adapter, rented GPU,
+  upload a base plus GLP, or a grant allocation. Do not describe a free
+  notebook or an adapter as a merged 8B production checkpoint.
+
 ## Chat transport and auth
 
 - The Worker retries an empty or 502 provider result through `callGroqAuto`
@@ -998,6 +1066,39 @@ does not prove persistence.
   boundary labels, the license files, the embedded UI index, live-connector
   parsing, HTTPS links, and key redaction.
 
+## Magic and Kabbalah timeline
+
+- `python-src/voidai/magic.py` is the canonical 17-entry, bounded Kabbalah and
+  world magic timeline. It labels every entry history, belief, or culture and
+  keeps the no-supernatural-claim boundary.
+- `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
+  and 3,300 word keys. `scan` exposes `MAGIC: 17 entries` and
+  `topics.magic.catalog`.
+- The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
+  `tests/test_magic.py` fails when the two lists drift.
+- `voidai magic [QUERY]`, `voidai predict magic`, `/predict`, and
+  `client.magic` expose the same entries. Kabbalah is theology and history, not
+  a magic device or a verified unlock.
+
+## Atlas expansion and full read
+
+- `python-src/voidai/atlas_expand.py` derives 127 read-only entries from live
+  geometry, PHB layers/circuits, veil/energy/decay/voxel thresholds, modes,
+  Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
+  health reference entries.
+- `atlas.read()` returns the 443 base entries, per-user custom entries, and the
+  expansion (570 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+  and `client.atlas.read()` expose the same data.
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 570 atlas entries
+  (1,917 local entries, 7,782 word keys). It is a local catalog search, not live
+  search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
+- Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
+  capped at 500) and require an HTTPS reference plus a known claim label.
+  `voidai atlas add|custom|remove` manage them. They are records, not evidence.
+- `atlas.context()` and `scan.context()` inject a bounded expansion line for
+  matching geometry, layer, threshold, mode, and domain questions. They do not
+  dump the full atlas into every prompt.
+
 ## Shared feature surface
 
 - `python-src/voidai/sacred.py` is a bounded historical and cultural catalog
@@ -1180,7 +1281,7 @@ does not prove persistence.
   seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny
   CPU run proves the pipeline, not model quality; full GPT/Astra training needs
   a CUDA host and a licensed corpus.
-- `voidai.models` is the shared parity catalog for the 11 chat/bot modes, the
+- `voidai.models` is the shared parity catalog for the 12 chat/bot modes, the
   `flux`/`turbo`/`kontext` image models, and Worker routing names. Keep
   `BOT_MODES` aligned with `phb.MODES`; `voidai models` and desktop diagnostics
   expose the catalog without secrets.
@@ -1370,6 +1471,10 @@ does not prove persistence.
   persistence/energy/veil/voxel/quantum questions deterministically, before any
   provider call. This prevents `empty_upstream`/“Failed to fetch” on
   self-referential questions and returns the actual formulas and live values.
+  Do not treat every message with three state words as a self-model request:
+  ordinary science questions such as “explain energy, resonance, and coherence
+  in physics” must reach the model. A terse state list or an explicit
+  self-reference still triggers the local report.
   It must keep the boundary: no consciousness, sentience, physical energy,
   quantum brain, or medical claim. Do not route these questions through the
   model again.
@@ -1387,6 +1492,10 @@ does not prove persistence.
   inference. `scripts/fetch_own_model_release_assets.py` attaches the 0.6B
   weights, adapter, model card, training report, and license to every release
   from `v1.8.57` onward. It is a preview, not the full 8B production model.
+- The free 8B QLoRA route is `scripts/free_8b_qlora.sh` plus
+  `docs/FREE_8B_ROUTE.md`. It is an adapter run on a 16 GB T4, not a from-scratch
+  8B pretrain. Keep checkpoint and resume support, and do not describe a free
+  notebook as a permanent trainer or server.
 - `hf-spaces/voidasi-bot/` mirrors the reviewed VOIDASI BOT Space source.
   `.github/workflows/sync-hf-spaces.yml` uploads it with the `HF_TOKEN` secret
   and adds any missing repositories to the public VOIDASI collection. The
@@ -1414,6 +1523,10 @@ does not prove persistence.
   before upload. Keep the base Apache 2.0 licence and NOTICE files with merged
   weights, use a private repository unless the data is cleared, and never put
   `HF_TOKEN` in the app, logs, or a public repo.
+- A dataset repository with several JSONL files needs explicit README
+  `configs` when their columns differ. Otherwise the viewer merges them into
+  one default split and fails with `DatasetGenerationError: CastError`.
+  `scripts/repair_hf_dataset_configs.py` checks and repairs the known cards.
 - Do not claim Hugging Face is available in every country. Hugging Face hosting
   follows its Terms of Service, Acceptable Use Policy, and applicable export
   law; Inference Endpoints run only in selected North America and Europe
@@ -1427,7 +1540,7 @@ does not prove persistence.
 - Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
   Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
   select and adds an enabled-row policy without anon write access.
-- Live fire test: `python3 scripts/fire_test.py` checks all 11 modes, 10
+- Live fire test: `python3 scripts/fire_test.py` checks all 12 modes, 10
   aliases, `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`,
   and `/voidai-gpt`. `DEGRADED` means a provider quota forced the local
   fallback; it is not a mode-routing failure.
@@ -1506,7 +1619,9 @@ PYTHONPATH=python-src /workspace/venv/bin/python -m voidai train publish \
 
 `voidai train publish` renders from the report, scans the output for
 `/tmp/`, `/workspace/`, `/home/`, and `/Users/`, and refuses to upload when it
-finds one. Never hand-edit the published card; the numbers must come from the
+finds one. `voidai coherence` reports `production_ready: false` until the
+training and serving gates both pass; the 0.6B preview is not the production
+model. Never hand-edit the published card; the numbers must come from the
 report.
 
 Useful checks before spending compute:
@@ -1529,3 +1644,74 @@ voidai release audit --all --limit 10     # sweep recent releases
 
 Exit code is 0 only when every checked release matches. A missing asset, a
 digest mismatch, an asset without a digest, or a missing signature all fail.
+
+## Terminal-first APK/IPA editions
+
+- `android-app` and `android-app/bot-app` have a `terminal` build type:
+  `TERMINAL_APP=true`, `versionNameSuffix "-terminal"`, same application id,
+  and the release keystore when configured. `MainActivity` appends
+  `?terminal=1`.
+- `ios-app/project.yml` has `VOIDAITERMINAL` and `VOIDAIBOTTERMINAL` targets.
+  They share the Android `index.html`, use the same bundle ids, and inject an
+  at-document-end `window.voidaiOpenTerminal()` call under `TERMINAL_APP`.
+- The shared UI reads `?terminal=1` or `#terminal` outside the terminal console
+  block. Do not store a persistent terminal flag; the editions share app data.
+- `release.yml` requires the four `-terminal` APK/IPA assets from `1.8.62`;
+  `verify_release_packages.TERMINAL_EDITION_RELEASE` is the gate. CI debug
+  artifacts come from `build.yml` and `ios-unsigned.yml`.
+- `.github/workflows/deploy-hf-space.yml` deploys
+  `VOIDASI/voidasi-gpt-0.6b-space`; `workflow_dispatch` only works after the
+  workflow exists on the default branch.
+
+## Weight-phreaking audit
+
+- `docs/WEIGHT_PHREAKING.md` records the NemoChonk sound-byte claim. The
+  1,367-byte headline is a refusal-direction patch, not a 258 GB model. The
+  published `abliteration_edit.safetensors` is 1,036,800 bytes, rank-3,
+  blocks 8-35, and must not be described as model compression.
+- The terminal `phreak` / `weightphreak` command prints that audit. Keep the
+  boundary: a refusal patch is behavior, not a model build, not quantization,
+  not distillation, and not ASI.
+- Use selective refusal calibration for VOIDAI. Do not ship a blanket
+  jailbreak to every user; keep hard blocks for illegal, weapon, CSAM,
+  credential, diagnosis, and dosing requests.
+
+## Production 8B and GLP runtime steering
+
+- `python-src/voidai/glp.py` is a stdlib-only GLP/GGUF reader and audit. It
+  enforces mode=project, hook_point=residual_stream_post_layer, spec version,
+  direction.0 rejection, rank/width consistency, orthonormality, finite
+  directions, and the base pin. `voidai glp inspect|validate|plan` exposes it.
+- GLP is runtime activation steering (`h <- h - alpha (h.d)d`), not a
+  checkpoint, quantization, distillation, or training. The weights stay on the
+  serving host; the vector is a few hundred KB.
+- `python-src/voidai/production.py` is the lane catalog for 0.6B, 8B, 14B, 27B,
+  70B, and 422B. `voidai glp plan LANE` prints the hardware floor and workflow.
+- `voidai glp probe MODEL` reads only `config.json` and reports hidden size,
+  decoder depth, architecture, and whether vLLM has an adapter. `voidai glp
+  match VECTOR --model MODEL` fails on a width or depth mismatch.
+- `deploy/glp-universal/serve.py` applies GLP to any Hugging Face causal LM with
+  forward hooks, for architectures without a vLLM adapter. It binds to loopback
+  by default and exposes only `/health`, `/v1/models`, and
+  `/v1/chat/completions`.
+- `scripts/glp_derive.py` wraps the pinned `captain-vector` producer; it does
+  not reimplement the null gate. `scripts/glp_publish.py` uploads the vector,
+  card, and manifest, then re-downloads and verifies SHA-256. It never uploads
+  prompts, datasets, weights, or credentials.
+- `deploy/production-8b/` serves a checkpoint with vLLM plus the pinned
+  `msuiche/weightless` plugin. `setup.sh` pins commit
+  `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
+  before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.46 adds the authenticated `/connections/status` and
+  `/connections/probe` matrix for GitHub, Hugging Face, All Hands, Cloudflare,
+  Supabase, and the own model. It returns link state and account names, never a
+  token value.
+- Worker 3.8.45 adds a `model` cloud target mapped to `build-astra.yml`. It is
+  owner-gated: `CLOUD_MODEL_BUILD=1` and a non-empty `CLOUD_MODEL_HF_REPO` are
+  required. The public gate key must not start GPU training.
+- Weight-space abliteration is checkpoint-bound and dense-only in practice; it
+  is not the 8B+ scale path. GLP is the runtime path for quantized and MoE
+  models. The audio weight-phreaking demo carries a patch, not model weights.
+- Keep the safety boundary: selective refusal calibration, hard blocks for
+  illegal, weapon, CSAM, credential, diagnosis, and dosing requests. Do not ship
+  blanket abliteration to every user.

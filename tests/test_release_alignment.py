@@ -125,6 +125,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("terminal/dist/*.tar.gz", workflow)
         self.assertIn("terminal/dist/*.zip", workflow)
         self.assertIn("desktop, terminal, models", workflow)
+        self.assertIn("assembleTerminal", workflow)
+        self.assertIn("-terminal.apk", workflow)
+        self.assertIn("VOIDAI-Terminal-unsigned.ipa", workflow)
 
     def test_terminal_workflow_builds_and_smoke_tests(self):
         workflow = read(".github/workflows/terminal.yml")
@@ -151,6 +154,16 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertNotIn("VOIDAI-Terminal-linux-x86_64.tar.gz", previous)
         self.assertTrue(hasattr(verifier, "verify_terminal_tar"))
         self.assertTrue(hasattr(verifier, "verify_terminal_zip"))
+        edition = verifier.expected_assets("1.8.62", "0.7.13")
+        for name in (
+            "VOID-AI-Odyssey-1.8.62-terminal.apk",
+            "VOID-AI-BOT-1.8.62-terminal.apk",
+            "VOID-AI-Odyssey-1.8.62-terminal.ipa",
+            "VOID-AI-BOT-1.8.62-terminal.ipa",
+        ):
+            self.assertIn(name, edition)
+        older = verifier.expected_assets("1.8.61", "0.7.13")
+        self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")
@@ -202,12 +215,42 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertLessEqual(headings.index(listed), 1, "index lags by more than one release")
         self.assertEqual(data["latest"], "v" + listed)
         names = [asset["name"] for asset in latest["bot_assets"]]
+        asset_names = {asset["name"] for asset in latest["assets"]}
         self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
+        self.assertIn("VOID-AI-BOT-%s-terminal.apk" % listed, asset_names)
+        self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
         for asset in latest["bot_assets"]:
+            self.assertIn(asset["name"], asset_names)
             self.assertIn("/releases/download/v%s/" % listed, asset["url"])
         index = read("hf-spaces/voidasi-bot/index.html")
         self.assertNotIn("production-gpt.yml", index)
         self.assertIn("build-astra.yml", index)
+
+    def test_release_index_refresh_keeps_new_assets(self):
+        script = read("scripts/sync_release_index.py")
+        self.assertIn("--refresh", script)
+        self.assertIn("def extras", script)
+
+    def test_hf_history_index_covers_every_published_release(self):
+        index = json.loads(read("hf-spaces/voidasi-bot/releases.json"))
+        history = json.loads(read("hf-spaces/voidasi-bot/releases-history.json"))
+        self.assertEqual(history["latest"], index["latest"])
+        self.assertGreaterEqual(history["count"], 80)
+        self.assertEqual(history["count"], len(history["releases"]))
+        tags = {item["tag"] for item in history["releases"]}
+        self.assertIn(index["latest"], tags)
+        self.assertIn("v1.8.56", tags)
+        self.assertTrue(all(item["url"].startswith("https://github.com/") for item in history["releases"]))
+
+    def test_hf_space_assets_referenced_by_the_page_exist(self):
+        html = read("hf-spaces/voidasi-bot/index.html")
+        for name in ("style.css", "app.js"):
+            self.assertIn(name, html)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "hf-spaces", "voidasi-bot", name)))
+        script = read("hf-spaces/voidasi-bot/app.js")
+        self.assertIn("releases.json", script)
+        self.assertIn("releases-history.json", script)
+        self.assertNotIn("hf_", script)
 
     def test_upgrade_and_fire_test_workflow_is_scheduled(self):
         workflow = read(".github/workflows/upgrade-fire.yml")

@@ -21,6 +21,7 @@ from typing import Any
 from . import (
     archetypes,
     atlas,
+    atlas_expand,
     books,
     calibration,
     chronovisor,
@@ -115,6 +116,8 @@ def _local_source(name: str, query: str, limit: int) -> Any:
         return codex.scan(query)
     if name == "atlas":
         return atlas.lookup(query, limit=limit)
+    if name == "expansion":
+        return atlas_expand.search(query, limit=limit)
     if name == "earth":
         return earth.lookup(query, limit=limit, min_score=1)
     if name == "longevity":
@@ -138,6 +141,7 @@ LOCAL_SOURCES = (
     "sacred",
     "codex",
     "atlas",
+    "expansion",
     "earth",
     "longevity",
     "mindscape",
@@ -677,6 +681,7 @@ def _kpi() -> dict:
 def indexes(user=None) -> dict:
     earth_scan = earth.scan()
     atlas_scan = atlas.scan()
+    universe_scan = atlas.universe_stats(user=user)
     geometry_scan = geometry.scan()
     schumann = geometry.schumann()
     key_audit = sacred.key_audit()
@@ -822,6 +827,21 @@ def indexes(user=None) -> dict:
             "entries": atlas_scan["count"],
             "word_keys": atlas_scan["word_keys"],
             "boundary": "Bounded local atlas; word keys are retrieval labels, not secret keys.",
+        },
+        {
+            "name": "expansion",
+            "summary": "derived geometry, layer, threshold, mode, surface, and domain index",
+            "entries": atlas_expand.scan()["count"],
+            "boundary": "Derived symbolic entries; not physical measurements, portals, or consciousness unlocks.",
+        },
+        {
+            "name": "universe",
+            "summary": "universal local index over atlas, expansion, and knowledge packs",
+            "entries": universe_scan["entries"],
+            "pack_entries": universe_scan["pack_entries"],
+            "word_keys": universe_scan["word_keys"],
+            "sources": universe_scan["sources"],
+            "boundary": "Local catalog search, not live search, omniscience, or a complete inventory of reality.",
         },
     ]
     return {
@@ -980,6 +1000,7 @@ def full() -> dict:
     geometry_scan = geometry.scan()
     schumann = geometry.schumann()
     atlas_scan = atlas.scan()
+    universe_scan = atlas.universe_stats()
     index_data = indexes()
     by_name = {item["name"]: item for item in index_data["indexes"]}
     return {
@@ -1032,6 +1053,12 @@ def full() -> dict:
             "entries": atlas_scan["count"],
             "word_keys": atlas_scan["word_keys"],
             "categories": atlas_scan.get("categories", {}),
+        },
+        "universe": {
+            "entries": universe_scan["entries"],
+            "pack_entries": universe_scan["pack_entries"],
+            "word_keys": universe_scan["word_keys"],
+            "sources": universe_scan["sources"],
         },
         "chronovisor": by_name.get("chronovisor", {}),
         "disclosure": DISCLOSURE + (
@@ -1206,6 +1233,12 @@ def full_text(data=None) -> str:
     lines.append("- atlas: %d entries; %d word keys" % (
         atlas_data.get("entries", 0),
         atlas_data.get("word_keys", 0),
+    ))
+    universe_data = data.get("universe", {})
+    lines.append("- universe: %d entries; %d packs; %d word keys" % (
+        universe_data.get("entries", 0),
+        universe_data.get("pack_entries", 0),
+        universe_data.get("word_keys", 0),
     ))
     lines.append("  categories: " + ", ".join(
         "%s=%s" % (key, value)

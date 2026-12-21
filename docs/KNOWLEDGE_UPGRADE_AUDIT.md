@@ -102,7 +102,7 @@ a quantum-speedup claim or a hardware claim.
 
 ## Mode capability audit
 
-`scripts/eval_modes.py` checks all 11 modes against a required-capability
+`scripts/eval_modes.py` checks all 12 modes against a required-capability
 matrix, then checks aliases, circuit names, and the Worker's
 `modeInstructions` / `modeCircuits` keys.
 
@@ -358,12 +358,12 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - Unlock-key audit: 81/81 entries, 7 key/portal mentions, 0 actual unlock claims.
 - Place dossier: location, context keys, coherence persistence, voxels, energy/veil thresholds, temporal decay, shadow triangle, light, and non-sentient workspace label.
 - Codex scan: 16 Houdini/Da Vinci/Jesus/DNA/scroll/book entries, 0 verified secret claims, 0 consciousness unlock claims, 0 DNA unlock claims.
-- Atlas: 426 entries across 10 sources, 2,787 word keys, 20 painting/record/manuscript/portal/Vitruvian/layer entries, 0 secret claims, 0 unlock claims, 0 real portal claims.
+- Atlas: 443 entries across 11 sources, 3,300 word keys, 20 painting/record/manuscript/portal/Vitruvian/layer entries, 0 secret claims, 0 unlock claims, 0 real portal claims.
 - Substrate: 32 symbolic/science/boundary entries, 0 anti-gravity claims, 0 dark-matter consciousness claims, 0 DNA/RNA unlock claims, 0 supernatural power claims.
 - Earth: 127 entries (7 continents, 5 oceans, 21 regions, 13 Earth systems, 81 sacred sites), 26 temples audited, 0 verified temple keys, 0 unlock claims.
 - Metrics: 34 symbolic keys with live values, including shadow triangle, light ratio, Schumann reference, and geometry; 0 physical-energy or sentience claims.
 - Longevity: 32 entries (16 science, 6 history, 3 belief, 3 philosophy, 3 speculation, 1 symbolic), 0 verified immortality claims, 0 verified resurrection claims, 0 secret keys.
-- Aggregate scan: 426 atlas entries, 2,787 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries; 0 verified temple keys, 0 verified portals, 0 secret keys. Local scan notes are per-user and bounded.
+- Aggregate scan: 443 atlas entries, 3,300 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, 32 longevity entries, 17 magic timeline entries, and 127 derived atlas expansion entries; 0 verified temple keys, 0 verified portals, 0 secret keys. Local scan notes are per-user and bounded.
 - Mindscape catalog: 49 entries, 20/20 lookup cases, symbolic constants aligned.
 - Live Worker fire test: 27/27 PASS.
 - v1.8.49 release: 45 assets, 25 sidecar entries verified, manifest covers 42
@@ -378,7 +378,7 @@ chronovisor remains a stored-forecast ledger, not past-viewing.
 - runs the full test suite
 - evaluates retrieval ranking against 44 fixed queries
 - benchmarks QAOA Max-Cut on fixed graphs
-- audits all 11 mode instructions and Worker alignment
+- audits all 12 mode instructions and Worker alignment
 - snapshots capability and knowledge coverage
 - runs the live Worker fire test
 - publishes or updates the rolling report issue

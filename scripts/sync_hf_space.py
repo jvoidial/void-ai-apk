@@ -42,6 +42,19 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("install huggingface_hub first: pip install huggingface_hub")
 
     api = HfApi(token=token)
+    try:
+        api.repo_info(repo_id=args.repo_id, repo_type="space")
+    except Exception:
+        try:
+            api.create_repo(repo_id=args.repo_id, repo_type="space", space_sdk="docker", private=False)
+        except Exception as exc:
+            if "402" in str(exc) or "Payment Required" in str(exc):
+                raise SystemExit(
+                    "Hugging Face requires a PRO subscription to create a Docker or "
+                    "Gradio Space on free cpu-basic. Static Spaces are free. Use a "
+                    "PRO account, an existing Space, or a self-hosted CPU endpoint."
+                )
+            raise
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="space",

@@ -1,7 +1,7 @@
 """VOIDAI BOT command-line client.
 
 This is the terminal surface of VOIDAI BOT: persistent chat with the same
-eleven PHB modes as the mobile and desktop apps, plus research, images,
+twelve PHB modes as the mobile and desktop apps, plus research, images,
 vision, safe attachments, sessions, export/share, and local speech output.
 """
 
@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, atlas, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
+from . import __version__, atlas, atlas_expand, codex, config, consciousness, earth, features, functional_analogs, geometry, longevity, metrics, netsec, nora, phb_mind, placestate, pqc, quantum, sacred, scan as knowledge_scan, scan_notes, substrate, symbolic
 from .bot import (
     BOT_MODES,
     DEFAULT_BOT_MODE,
@@ -47,7 +47,7 @@ HELP = """VOIDAI BOT commands
   /analogs [context]       deterministic functional analog report (not sentience)
   /places [list|audit|keys|dossier|QUERY] symbolic place states and unlock-key audit
   /codex [scan|audit|QUERY] Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan
-  /atlas [scan|audit|words|word WORD|QUERY] books, records, paintings, portals, layers, word keys
+  /atlas [read|expansion|scan|audit|words|word WORD|QUERY] full read, derived layers/geometry/modes, records
   /substrate [scan|audit|QUERY] symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   /earth [scan|audit|temples|QUERY] continents, oceans, regions, Earth systems, sacred sites, temple keys
   /metrics [keys|audit|QUERY] coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
@@ -701,6 +701,13 @@ class BotShell:
         lowered = arg.lower()
         if lowered in ("", "scan", "all", "coverage"):
             print(atlas.text())
+            return True
+        if lowered.startswith("read"):
+            print(atlas.read_text(atlas.read(arg[4:].strip(), limit=25)))
+            return True
+        if lowered in ("expansion", "derived") or lowered.startswith(("expansion ", "derived ")):
+            topic = arg.split(" ", 1)[1].strip() if " " in arg else ""
+            print(atlas_expand.text(topic, limit=12))
             return True
         if lowered in ("audit", "check"):
             print(atlas.audit_text())

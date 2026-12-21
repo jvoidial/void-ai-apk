@@ -11,7 +11,7 @@ books, relics, legends, and fictional places.
 - Not a measurement of a place.
 - Not physical energy, magic, consciousness, or a portal.
 - Not evidence that a relic, text, or site has supernatural power.
-- Not a change to model weights, the Worker, Supabase, or the 11 modes.
+- Not a change to model weights, the Worker, Supabase, or the 12 modes.
 
 The values are stable hashes of catalog ids plus the existing PHB constants.
 Running the index twice gives the same result. A high value is a symbolic tag,
