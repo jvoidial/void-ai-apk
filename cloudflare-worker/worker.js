@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════
 // VOIDAI Worker v2 — Perplexity-class answer engine
-// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder
+// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder | geometric
 // ════════════════════════════════════════════════════════════
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.45';
+const WORKER_VERSION = '3.8.46';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -383,6 +383,153 @@ function cloudConfigured(env) {
 
 function cloudModelConfigured(env) {
   return !!(cloudConfigured(env) && env.CLOUD_MODEL_BUILD === '1' && env.CLOUD_MODEL_HF_REPO);
+}
+
+const CONNECTION_LINKS = {
+  github_signin: 'https://github.com/login',
+  github_tokens: 'https://github.com/settings/tokens',
+  github_actions: 'https://github.com/jvoidial/void-ai-apk/actions',
+  huggingface_tokens: 'https://huggingface.co/settings/tokens',
+  huggingface_org: 'https://huggingface.co/VOIDASI',
+  openhands_keys: 'https://app.all-hands.dev/settings/api-keys',
+  openhands_cloud: 'https://app.all-hands.dev'
+};
+
+function openHandsBase(env) {
+  const configured = String((env && env.OPENHANDS_BASE_URL) || '').replace(/\/+$/, '');
+  return safeRemoteUrl(configured) ? configured : 'https://app.all-hands.dev';
+}
+
+function openHandsToken(env) {
+  return String((env && (env.OPENHANDS_CLOUD_API_KEY || env.OPENHANDS_API_KEY)) || '');
+}
+
+function connectionConfig(env, authUser) {
+  const signedIn = !!(authUser && authUser.user);
+  const email = signedIn ? String(authUser.user.email || authUser.user.user_metadata && authUser.user.user_metadata.user_name || authUser.id || '') : '';
+  return {
+    ok: true,
+    github: {
+      provider: 'github',
+      oauth: 'supabase-github',
+      native_sign_in: true,
+      signed_in: signedIn,
+      account: email || null,
+      dispatch_configured: cloudConfigured(env),
+      repo: cloudRepo(env),
+      env: ['GITHUB_DISPATCH_TOKEN', 'GITHUB_DISPATCH_REPO'],
+      connect_url: CONNECTION_LINKS.github_signin
+    },
+    huggingface: {
+      provider: 'huggingface',
+      configured: !!env.HF_TOKEN,
+      org: 'VOIDASI',
+      env: ['HF_TOKEN'],
+      token_url: CONNECTION_LINKS.huggingface_tokens
+    },
+    openhands: {
+      provider: 'openhands',
+      configured: !!openHandsToken(env),
+      base_url: openHandsBase(env),
+      env: ['OPENHANDS_CLOUD_API_KEY', 'OPENHANDS_API_KEY'],
+      token_url: CONNECTION_LINKS.openhands_keys
+    },
+    cloudflare: {
+      provider: 'cloudflare',
+      configured: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
+      source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
+      env: ['CF_ACCOUNT_ID', 'CF_SOURCE_TOKEN', 'CLOUDFLARE_API_TOKEN']
+    },
+    supabase: {
+      provider: 'supabase',
+      configured: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+      auth: 'github-oauth',
+      memory: true,
+      env: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']
+    },
+    own_model: {
+      provider: 'own-model',
+      configured: !!env.OWN_MODEL_URL,
+      name: env.OWN_MODEL_NAME || null,
+      primary: env.OWN_MODEL_PRIMARY === '1',
+      env: ['OWN_MODEL_URL', 'OWN_MODEL_NAME', 'OWN_MODEL_KEY', 'OWN_MODEL_PRIMARY']
+    },
+    links: CONNECTION_LINKS,
+    note: 'Values are never returned. Configure tokens as Worker secrets or GitHub Actions secrets.'
+  };
+}
+
+async function probeGithubConnection(env, authUser) {
+  if (!cloudConfigured(env)) {
+    return { provider: 'github', configured: false, reachable: false, detail: 'GITHUB_DISPATCH_TOKEN is not set' };
+  }
+  const result = await githubApi(env, '/user', {});
+  const login = result.ok && result.data ? result.data.login : '';
+  return {
+    provider: 'github',
+    configured: true,
+    reachable: result.ok,
+    signed_in: !!(authUser && authUser.user),
+    detail: result.ok ? 'dispatch token acts as ' + (login || '?') : 'GitHub API returned ' + result.status
+  };
+}
+
+async function probeHuggingFaceConnection(env) {
+  if (!env.HF_TOKEN) {
+    return { provider: 'huggingface', configured: false, reachable: false, detail: 'HF_TOKEN is not set' };
+  }
+  try {
+    const res = await fetchWithTimeout('https://huggingface.co/api/whoami-v2', {
+      headers: { 'Authorization': 'Bearer ' + env.HF_TOKEN, 'Accept': 'application/json', 'User-Agent': 'voidai-connections' }
+    }, 10000);
+    let body = {};
+    try { body = await res.json(); } catch (e) {}
+    const who = body && (body.name || body.email || body.preferred_username);
+    return {
+      provider: 'huggingface',
+      configured: true,
+      reachable: res.ok,
+      detail: res.ok ? ('token acts as ' + (who || '?')) : ('whoami returned ' + res.status)
+    };
+  } catch (e) {
+    return { provider: 'huggingface', configured: true, reachable: false, detail: 'whoami request failed' };
+  }
+}
+
+async function probeOpenHandsConnection(env) {
+  const token = openHandsToken(env);
+  if (!token) {
+    return { provider: 'openhands', configured: false, reachable: false, detail: 'OPENHANDS_CLOUD_API_KEY is not set' };
+  }
+  const base = openHandsBase(env);
+  try {
+    const res = await fetchWithTimeout(base + '/api/v1/users/me', {
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json', 'User-Agent': 'voidai-connections' }
+    }, 12000);
+    let body = {};
+    try { body = await res.json(); } catch (e) {}
+    const who = body && (body.email || body.name || body.login || (body.user && (body.user.email || body.user.name)));
+    return {
+      provider: 'openhands',
+      configured: true,
+      reachable: res.ok,
+      detail: res.ok ? ('key acts as ' + (who || 'account')) : ('users/me returned ' + res.status)
+    };
+  } catch (e) {
+    return { provider: 'openhands', configured: true, reachable: false, detail: 'users/me request failed' };
+  }
+}
+
+async function probeConnections(env, authUser, service) {
+  const wanted = String(service || 'all').toLowerCase();
+  if (['all', 'github', 'huggingface', 'openhands'].indexOf(wanted) === -1) {
+    return { ok: false, status: 400, error: 'unknown service', allowed: ['all', 'github', 'huggingface', 'openhands'] };
+  }
+  const results = [];
+  if (wanted === 'all' || wanted === 'github') results.push(await probeGithubConnection(env, authUser));
+  if (wanted === 'all' || wanted === 'huggingface') results.push(await probeHuggingFaceConnection(env));
+  if (wanted === 'all' || wanted === 'openhands') results.push(await probeOpenHandsConnection(env));
+  return { ok: true, service: wanted, results: results };
 }
 
 async function githubApi(env, path, opts) {
@@ -1876,7 +2023,8 @@ function redactSecrets(value, env) {
     'PROTEIN_DESIGN_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY',
     'SUPABASE_TOKEN', 'CF_SOURCE_TOKEN', 'CF_ACCOUNT_ID', 'GITHUB_TOKEN',
     'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'HF_TOKEN',
-    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'OWN_MODEL_KEY', 'VOIDAI'];
+    'REPLICATE_API_TOKEN', 'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ANTHROPIC_API_KEY', 'OWN_MODEL_KEY',
+    'OPENHANDS_CLOUD_API_KEY', 'OPENHANDS_API_KEY', 'VOIDAI'];
   if (env) {
     for (const name of names) {
       const secret = env[name];
@@ -5163,6 +5311,20 @@ export default {
           source: env.OWN_MODEL_URL ? 'worker_secret' : (astra ? 'supabase_registry' : 'none')
         }
       });
+    }
+
+    if (new URL(request.url).pathname === '/connections/status' && request.method === 'GET') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      return json(connectionConfig(env, authUser));
+    }
+
+    if (new URL(request.url).pathname === '/connections/probe' && request.method === 'POST') {
+      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      let connectionBody;
+      try { connectionBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const probe = await probeConnections(env, authUser, connectionBody && connectionBody.service);
+      return json(probe, probe.ok ? 200 : (probe.status || 400));
     }
 
     if (new URL(request.url).pathname === '/cloud/status' && request.method === 'GET') {

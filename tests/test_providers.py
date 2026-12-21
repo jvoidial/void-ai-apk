@@ -47,6 +47,11 @@ class ProviderProbeTests(unittest.TestCase):
                     self._send(200, {"permissions": {"push": True}})
                 elif path == "/repos/o/readonly":
                     self._send(200, {"permissions": {"push": False}})
+                elif path == "/api/v1/users/me":
+                    if auth == GOOD:
+                        self._send(200, {"email": "tester@example.com"})
+                    else:
+                        self._send(401, {})
                 elif path == "/health":
                     self._send(200, {"status": "ok", "version": "3.8.43", "provider": "groq",
                                      "fallback": "openrouter, workers-ai"})
@@ -110,6 +115,17 @@ class ProviderProbeTests(unittest.TestCase):
         self.assertTrue(report["configured"])
         self.assertTrue(report["reachable"])
         self.assertIn("1.5", report["detail"])
+
+    def test_openhands_without_key_is_not_configured(self):
+        report = providers.openhands(token="", base=self.base)
+        self.assertFalse(report["configured"])
+        self.assertIn("OPENHANDS", report["detail"])
+
+    def test_openhands_with_key_reports_identity(self):
+        report = providers.openhands(token="good-token", base=self.base)
+        self.assertTrue(report["configured"])
+        self.assertTrue(report["reachable"])
+        self.assertIn("tester@example.com", report["detail"])
 
     def test_worker_reports_the_provider_chain_without_a_key(self):
         report = providers.worker(self.base)

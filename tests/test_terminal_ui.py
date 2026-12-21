@@ -31,7 +31,7 @@ class TerminalUiTests(unittest.TestCase):
 
     def test_terminal_exposes_cloud_build_commands(self):
         block = self._terminal_block()
-        for command in ("cloud", "build", "doctor", "model", "glp", "phreak", "ship", "agent"):
+        for command in ("cloud", "build", "doctor", "model", "glp", "phreak", "ship", "agent", "connect"):
             with self.subTest(command=command):
                 self.assertRegex(block, r"cmd === '" + re.escape(command) + r"'")
         self.assertIn("window.voidaiWorkerFetch", block)
@@ -53,6 +53,8 @@ class TerminalUiTests(unittest.TestCase):
         self.assertIn("window.voidaiSetMode", block)
         self.assertIn("voidaiOpenQuantum", block)
         self.assertIn("voidaiOpenBotOps", block)
+        self.assertIn("/connections/status", block)
+        self.assertIn("/connections/probe", block)
 
     def test_terminal_does_not_spawn_a_shell_or_open_a_socket(self):
         block = self._terminal_block()
@@ -70,6 +72,13 @@ class TerminalUiTests(unittest.TestCase):
         for token in forbidden:
             with self.subTest(token=token):
                 self.assertNotIn(token, block)
+
+    def test_terminal_shows_github_as_primary_identity(self):
+        block = self._terminal_block()
+        self.assertIn("GITHUB SIGN-IN", block)
+        self.assertIn("connect github", block)
+        self.assertIn("connect hf", block)
+        self.assertIn("connect allhands", block)
 
     def test_terminal_documents_the_holyc_boundary(self):
         block = self._terminal_block()

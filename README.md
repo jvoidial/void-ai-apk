@@ -601,6 +601,8 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PRODUCTION_8B.md](docs/PRODUCTION_8B.md) | 8B-and-beyond lanes, GLP runtime steering, GPU build and serve |
 | [deploy/glp-universal/README.md](deploy/glp-universal/README.md) | GLP probe, derive, serve, and publish for any Hugging Face decoder |
 | [docs/GLP.md](docs/GLP.md) | What GLP is, how to derive and publish a vector, and its limits |
+| [docs/CONNECTIONS.md](docs/CONNECTIONS.md) | GitHub primary sign-in and the Worker/Actions key links for Hugging Face and All Hands |
+| [docs/8B_PRODUCTION_ROUTES.md](docs/8B_PRODUCTION_ROUTES.md) | The realistic train, adapter, rented-GPU, and upload routes to an 8B model |
 | [docs/HF_SPACE_0_6B.md](docs/HF_SPACE_0_6B.md) | Serve the existing 0.6B preview from a CPU Space when PRO or self-hosted; static Spaces are free |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |

@@ -46,6 +46,19 @@ npx wrangler deploy
 
 `GITHUB_DISPATCH_REPO` is `jvoidial/void-ai-apk`.
 
+GitHub is also the primary app identity. Sign in with GitHub once to link
+Supabase memory and cloud dispatch. Hugging Face and All Hands use separate
+service keys:
+
+```bash
+npx wrangler secret put HF_TOKEN
+npx wrangler secret put OPENHANDS_CLOUD_API_KEY
+```
+
+The OMP console shows the link matrix with `connect` and verifies keys with
+`connect verify`. See [CONNECTIONS.md](CONNECTIONS.md). No token is returned to
+the client.
+
 Model builds are off by default. On an owner-controlled deployment, add:
 
 ```toml
@@ -79,6 +92,8 @@ owner-enabled. It uses a self-hosted CUDA runner and can take hours.
 
 | Method | Route | Purpose |
 |---|---|---|
+| GET | `/connections/status` | GitHub, Hugging Face, All Hands, Cloudflare, Supabase, and own-model link state |
+| POST | `/connections/probe` | identity check for a configured service key |
 | GET | `/cloud/status` | targets, latest runs, own-model and model-build state |
 | POST | `/cloud/build` | dispatch one allow-listed workflow on `main` |
 

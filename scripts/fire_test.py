@@ -125,6 +125,13 @@ class FireTest:
             else:
                 self.record("capabilities modes", "FAIL", 0, str(modes))
 
+        conn = self.get_json("connections", "/connections/status")
+        if conn:
+            required = ("github", "huggingface", "openhands", "cloudflare", "supabase", "own_model")
+            missing = [key for key in required if key not in conn]
+            self.record("connections matrix", "PASS" if not missing else "FAIL", 0,
+                        "services=" + ",".join(required) if not missing else "missing=" + ",".join(missing))
+
         diag = self.get_json("diagnose", "/diagnose")
         if diag:
             for key in ("brain_ok", "topology_ok"):

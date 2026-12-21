@@ -777,6 +777,26 @@ does not prove persistence.
   self-fetch to `/source`; a Worker fetching its own route returns a false
   negative even when `/source` works for clients.
 
+## Connection links and primary identity
+
+- GitHub is the primary app identity through Supabase OAuth. The top-right
+  button says **Sign in with GitHub**; the OMP console shows `GITHUB LINKED` or
+  `GITHUB SIGN-IN`. Do not add a second password login.
+- `GET /connections/status` returns the non-secret link matrix for GitHub,
+  Hugging Face, All Hands, Cloudflare, Supabase, and the own model. `POST
+  /connections/probe` performs an identity check with the configured service
+  key. Both routes require the Worker gate key or a Supabase session.
+- Hugging Face uses `HF_TOKEN` in Worker and GitHub Actions secrets. All Hands
+  uses `OPENHANDS_CLOUD_API_KEY` (legacy alias `OPENHANDS_API_KEY`) and checks
+  `GET /api/v1/users/me` on `OPENHANDS_BASE_URL`. Never return or print a token.
+- The app console `connect`, `connect github`, `connect hf`, `connect allhands`,
+  and `connect verify` commands are the user-facing path. They must stay free of
+  `localStorage` and must not open a raw socket or shell.
+- 8B production routes are documented in `docs/8B_PRODUCTION_ROUTES.md`:
+  GitHub Actions plus a self-hosted GPU, Kaggle/Colab adapter, rented GPU,
+  upload a base plus GLP, or a grant allocation. Do not describe a free
+  notebook or an adapter as a merged 8B production checkpoint.
+
 ## Chat transport and auth
 
 - The Worker retries an empty or 502 provider result through `callGroqAuto`
@@ -1674,6 +1694,10 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
   `msuiche/weightless` plugin. `setup.sh` pins commit
   `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
   before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.46 adds the authenticated `/connections/status` and
+  `/connections/probe` matrix for GitHub, Hugging Face, All Hands, Cloudflare,
+  Supabase, and the own model. It returns link state and account names, never a
+  token value.
 - Worker 3.8.45 adds a `model` cloud target mapped to `build-astra.yml`. It is
   owner-gated: `CLOUD_MODEL_BUILD=1` and a non-empty `CLOUD_MODEL_HF_REPO` are
   required. The public gate key must not start GPU training.

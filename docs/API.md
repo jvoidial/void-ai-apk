@@ -19,6 +19,8 @@ appear in this file, so add a row when you add a route.
 | GET | `/voidai-gpt` | own-model status and card |
 | POST | `/voidai-gpt` | own-model turn |
 | GET | `/sync/status` | sync and clock status |
+| GET | `/connections/status` | GitHub, Hugging Face, All Hands, Cloudflare, Supabase, and own-model link state |
+| POST | `/connections/probe` | identity check for the configured GitHub, HF, or All Hands key |
 | GET | `/cloud/status` | GitHub Actions build targets and latest runs |
 | POST | `/cloud/build` | dispatch a bounded GitHub Actions client or owner-gated model build |
 | GET | `/diagnose` | provider diagnostics |
