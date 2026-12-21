@@ -39,6 +39,30 @@ class QuantumBenchmarkTests(unittest.TestCase):
         module = load_benchmark()
         self.assertEqual(module.evaluate(), module.evaluate())
 
+    def test_bb84_default_bits_detect_eavesdropper(self):
+        dirty = quantum.bb84(eavesdropper=True, seed="eve-demo")
+        self.assertEqual(dirty["bits"], 128)
+        self.assertGreater(dirty["error_rate"], dirty["threshold"])
+        self.assertEqual(dirty["status"], "compromised")
+        self.assertEqual(dirty["key"], [])
+        self.assertEqual(dirty["warning"], "")
+
+    def test_bb84_small_sample_warns(self):
+        text = quantum.command("bb84 32 eve", user="alice")
+        self.assertIn("warning", text.lower())
+
+    def test_shared_ui_bb84_uses_eve_measurement_and_128_default(self):
+        path = os.path.join(ROOT, "android-app", "app", "src", "main", "assets", "index.html")
+        with open(path, encoding="utf-8") as handle:
+            html = handle.read()
+        self.assertIn("eveBits.push", html)
+        self.assertIn("bobBases[j] === eveBases[j] ? eveBits[j] : bit()", html)
+        self.assertIn("qkdBits: 128", html)
+        self.assertIn(
+            'id="qm-qkd-bits" class="qm-input" type="number" min="16" max="256" value="128"',
+            html,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

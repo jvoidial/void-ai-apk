@@ -385,9 +385,9 @@ def from_program(program, qubits=None):
     return circuit
 
 
-def bb84(bits=32, eavesdropper=False, seed=None):
+def bb84(bits=128, eavesdropper=False, seed=None):
     """Simulate one BB84 key exchange and report the sifted error rate."""
-    bits = _clamp_int(bits, 8, 256, 32)
+    bits = _clamp_int(bits, 8, 256, 128)
     rng = random.Random(_seed(seed) if seed is not None else None)
     alice_bits = [rng.getrandbits(1) for _ in range(bits)]
     alice_bases = [rng.getrandbits(1) for _ in range(bits)]
@@ -413,6 +413,12 @@ def bb84(bits=32, eavesdropper=False, seed=None):
     status = "insufficient sifted bits" if len(sifted) < 4 else (
         "compromised" if error_rate > 0.11 else "secure"
     )
+    warning = ""
+    if eavesdropper and bits < 128:
+        warning = (
+            "fewer than 128 bits; eavesdropper detection is statistical "
+            "and may miss Eve."
+        )
     return {
         "bits": bits,
         "eavesdropper": bool(eavesdropper),
@@ -428,6 +434,7 @@ def bb84(bits=32, eavesdropper=False, seed=None):
         "error_rate": round(error_rate, 6),
         "status": status,
         "threshold": 0.11,
+        "warning": warning,
         "disclosure": BB84_DISCLOSURE,
     }
 
@@ -533,6 +540,8 @@ def _bb84_text(result):
         "",
         result["disclosure"],
     ]
+    if result.get("warning"):
+        lines.insert(-2, "- warning: " + result["warning"])
     return "\n".join(lines)
 
 
@@ -584,7 +593,7 @@ def command(arg="", user=None):
             count = _clamp_int(parts[1] if len(parts) > 1 else 2, 1, MAX_QUBITS, 2)
             return _circuit_text(superposition(count).run(shots=1024, seed=seed))
         if action == "bb84":
-            bits = _clamp_int(parts[1] if len(parts) > 1 else 32, 8, 256, 32)
+            bits = _clamp_int(parts[1] if len(parts) > 1 else 128, 8, 256, 128)
             eve = len(parts) > 2 and parts[2].lower() in ("eve", "eavesdropper", "on")
             return _bb84_text(bb84(bits=bits, eavesdropper=eve, seed=seed))
         if action == "maxcut":

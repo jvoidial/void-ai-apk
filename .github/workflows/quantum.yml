@@ -10,6 +10,8 @@ on:
       - "python-src/voidai/chat.py"
       - "android-app/app/src/main/assets/index.html"
       - "tests/test_voidai.py"
+      - "tests/test_quantum_benchmark.py"
+      - "tests/test_pqc.py"
       - "docs/QUANTUM.md"
       - "docs/PQC.md"
       - "pyproject.toml"
@@ -23,6 +25,8 @@ on:
       - "python-src/voidai/chat.py"
       - "android-app/app/src/main/assets/index.html"
       - "tests/test_voidai.py"
+      - "tests/test_quantum_benchmark.py"
+      - "tests/test_pqc.py"
       - "pyproject.toml"
   workflow_dispatch:
 
@@ -56,4 +60,6 @@ jobs:
         run: |
           python -m voidai quantum bell --shots 256 --seed ci
           python -m voidai quantum maxcut --shots 256 --seed ci
+          python -m voidai quantum bb84 --bits 128 --eve --seed eve-demo | tee /tmp/bb84.txt
+          grep -q "status: COMPROMISED" /tmp/bb84.txt
           python -m voidai pqc status

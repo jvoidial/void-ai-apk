@@ -4144,7 +4144,7 @@ window.voidaiToggleSidebar = function() {
   var LAB_KEY = 'voidai_quantum_lab_v1';
   var modal = null;
   var activeTab = 'circuit';
-  var lab = { qubits: 2, shots: 1024, program: 'H 0\nCX 0 1', qkdBits: 64, qkdEve: false };
+  var lab = { qubits: 2, shots: 1024, program: 'H 0\nCX 0 1', qkdBits: 128, qkdEve: false };
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
@@ -4390,16 +4390,17 @@ window.voidaiToggleSidebar = function() {
     bits = Math.round(clamp(bits, 16, 256));
     var rng = rngFor(seed);
     var bit = function() { return rng() < 0.5 ? 0 : 1; };
-    var aliceBits = [], aliceBases = [], bobBases = [], eveBases = [], bobBits = [];
+    var aliceBits = [], aliceBases = [], bobBases = [], eveBases = [], eveBits = [], bobBits = [];
     for (var i = 0; i < bits; i++) {
       aliceBits.push(bit());
       aliceBases.push(bit());
       bobBases.push(bit());
       eveBases.push(eavesdropper ? bit() : 0);
+      eveBits.push(eavesdropper ? (eveBases[i] === aliceBases[i] ? aliceBits[i] : bit()) : 0);
     }
     for (var j = 0; j < bits; j++) {
       if (eavesdropper) {
-        bobBits.push(bobBases[j] === eveBases[j] ? aliceBits[j] : bit());
+        bobBits.push(bobBases[j] === eveBases[j] ? eveBits[j] : bit());
       } else {
         bobBits.push(bobBases[j] === aliceBases[j] ? aliceBits[j] : bit());
       }
@@ -4412,17 +4413,20 @@ window.voidaiToggleSidebar = function() {
     for (var m = 0; m < aliceKey.length; m++) if (aliceKey[m] !== bobKey[m]) errors++;
     var rate = sifted.length ? errors / sifted.length : 0;
     var status = sifted.length < 4 ? 'insufficient sifted bits' : (rate > 0.11 ? 'compromised' : 'secure');
+    var warning = eavesdropper && bits < 128 ? 'fewer than 128 bits; eavesdropper detection is statistical and may miss Eve.' : '';
     return {
       bits: bits,
       sifted: sifted.length,
       errors: errors,
       rate: rate,
       status: status,
+      eavesdropper: !!eavesdropper,
+      warning: warning,
       key: status === 'secure' ? aliceKey : []
     };
   }
   function bb84Text(data) {
-    return [
+    var lines = [
       'PHB QUANTUM // BB84 KEY EXCHANGE',
       '- bits sent: ' + data.bits,
       '- sifted bits: ' + data.sifted,
@@ -4431,7 +4435,9 @@ window.voidaiToggleSidebar = function() {
       '- key: ' + (data.key.length ? data.key.slice(0, 32).join('') : '(discarded)'),
       '',
       'BB84 simulation for education. A real QKD link needs a physical quantum channel and authenticated classical post-processing.'
-    ].join('\n');
+    ];
+    if (data.warning) lines.splice(lines.length - 2, 0, '- warning: ' + data.warning);
+    return lines.join('\n');
   }
   function loadMind() {
     var data = null;
@@ -4558,8 +4564,8 @@ window.voidaiToggleSidebar = function() {
             '<div id="qm-circuit-out" class="qm-out">Choose a preset or edit the program, then RUN.</div>' +
           '</div>' +
           '<div class="qm-view" data-qm-view="qkd">' +
-            '<p class="qm-note">BB84 intercept-resend simulation. Alice and Bob compare bases, sift the key, and estimate the error rate. This is an education model, not a deployed QKD link.</p>' +
-            '<div class="qm-row"><span class="qm-label">BITS</span><input id="qm-qkd-bits" class="qm-input" type="number" min="16" max="256" value="64" style="width:92px" /><label class="qm-label"><input id="qm-qkd-eve" type="checkbox" /> EAVESDROPPER</label><button id="qm-qkd-run" class="qm-btn primary" type="button">RUN BB84</button></div>' +
+            '<p class="qm-note">BB84 intercept-resend simulation. Alice and Bob compare bases, sift the key, and estimate the error rate. Use at least 128 bits for reliable eavesdropper detection. This is an education model, not a deployed QKD link.</p>' +
+            '<div class="qm-row"><span class="qm-label">BITS</span><input id="qm-qkd-bits" class="qm-input" type="number" min="16" max="256" value="128" style="width:92px" /><label class="qm-label"><input id="qm-qkd-eve" type="checkbox" /> EAVESDROPPER</label><button id="qm-qkd-run" class="qm-btn primary" type="button">RUN BB84</button></div>' +
             '<div id="qm-qkd-out" class="qm-out">Run BB84 to see the sifted key and error rate.</div>' +
           '</div>' +
           '<div class="qm-view" data-qm-view="mind">' +
@@ -4692,7 +4698,7 @@ window.voidaiToggleSidebar = function() {
     }
   }
   function runQkdFromForm() {
-    lab.qkdBits = parseInt(qm('qm-qkd-bits').value, 10) || 64;
+    lab.qkdBits = parseInt(qm('qm-qkd-bits').value, 10) || 128;
     lab.qkdEve = !!qm('qm-qkd-eve').checked;
     var data = bb84(lab.qkdBits, lab.qkdEve, 'ui:bb84:' + lab.qkdBits + ':' + lab.qkdEve);
     var tone = data.status === 'secure' ? '#a9cbb7' : '#e08a8a';
@@ -4830,7 +4836,7 @@ window.voidaiToggleSidebar = function() {
     var parts = text.split(/\s+/);
     var action = (parts[0] || '').toLowerCase();
     if (kind === 'qkd') {
-      var bits = parseInt(parts[0], 10) || 64;
+      var bits = parseInt(parts[0], 10) || 128;
       var eve = /eve|eaves|on/i.test(text);
       return bb84Text(bb84(bits, eve, 'cmd:' + text));
     }
@@ -4848,7 +4854,7 @@ window.voidaiToggleSidebar = function() {
       }
       if (action === 'maxcut') return maxCutText(runMaxCut(2048, 'cmd:maxcut'));
       if (action === 'bb84') {
-        var qbits = parseInt(parts[1], 10) || 64;
+        var qbits = parseInt(parts[1], 10) || 128;
         var qeve = parts.length > 2 && /eve|eaves|on/i.test(parts[2]);
         return bb84Text(bb84(qbits, qeve, 'cmd:bb84:' + qbits + ':' + qeve));
       }
