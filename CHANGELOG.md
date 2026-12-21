@@ -23,13 +23,14 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Rebuilds the VOIDAI and VOIDAI BOT Android APK, terminal APK, unsigned IPA,
   terminal IPA, desktop archives, and Linux/Windows/macOS terminal archives
   from the same shared UI and Python source.
-- Keeps VOIDASI GPT, VOIDAI, and VOIDASI BOT as separate Android packages.
-  `VOIDASI.<version>.apk` is the VOIDASI GPT chat app (`com.voidasi.gpt`),
-  `VOID-AI-Odyssey-<version>-terminal.apk` is the original VOIDAI terminal app,
-  and `VOID-ASI-BOT-<version>-terminal.apk` is the VOIDASI BOT terminal app.
-  The terminal CLI, SDK, and LLM CLI stay in the separate
-  `VOIDAI-Terminal-*` archives. The terminal IPA names and the
-  Linux/Windows/macOS terminal archive names stay separate and unchanged.
+- Ships one VOIDASI asset family. `VOIDASI.<version>.apk` and `.ipa` are the
+  main app (`com.voidai.app`), `VOIDASI-TERMINAL.<version>.apk` and `.ipa` are
+  the app console edition, `VOIDASI-BOT.<version>.apk` and `.ipa` are the
+  standard BOT app (`com.voidai.bot`), and `VOIDASI-GPT.<version>.apk` is the
+  separate own-model chat (`com.voidasi.gpt`). Desktop and terminal archives
+  use `VOIDASI-Desktop-*`, `VOIDASI-BOT-Desktop-*`, and `VOIDASI-TERMINAL-*`.
+  The BOT terminal edition is retired. The terminal CLI, SDK, and LLM CLI stay
+  in the separate `VOIDASI-TERMINAL-*` archives.
 - Refreshes the HF Space release index so every release asset is listed,
   including the terminal APK/IPA editions that were missing from the v1.8.62
   index. `releases-history.json` covers every published tag.

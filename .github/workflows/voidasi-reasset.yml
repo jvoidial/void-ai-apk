@@ -1,0 +1,235 @@
+name: Reasset a release to the VOIDASI names
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published tag to repair, for example v1.8.63
+        required: true
+        default: v1.8.63
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  reasset:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      PQC_SIGNING_KEY: ${{ secrets.PQC_SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install signing dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "cryptography>=51.0.1"
+          python -m pip install -e .
+
+      - name: Download published assets
+        run: |
+          mkdir -p release-assets
+          gh release download "$TAG" --dir release-assets
+
+      - name: Rename assets to the unified VOIDASI set
+        run: |
+          export VERSION="${TAG#v}"
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import shutil
+          from pathlib import Path
+
+          root = Path("release-assets")
+          version = os.environ["VERSION"]
+
+          def asset(name):
+              return root / name
+
+          def move(old_name, new_name):
+              old = asset(old_name)
+              new = asset(new_name)
+              if not old.is_file():
+                  raise SystemExit("missing asset: %s" % old_name)
+              shutil.copy2(old, new)
+              old.unlink()
+              (root / (old_name + ".sha256")).unlink(missing_ok=True)
+              (root / (new_name + ".sha256")).unlink(missing_ok=True)
+
+          def drop(name):
+              asset(name).unlink(missing_ok=True)
+              (root / (name + ".sha256")).unlink(missing_ok=True)
+
+          # The GPT own-model app used to own the VOIDASI.<version>.apk name.
+          gpt_old = "VOIDASI.%s.apk" % version
+          gpt_new = "VOIDASI-GPT.%s.apk" % version
+          if asset(gpt_old).is_file():
+              shutil.copy2(asset(gpt_old), asset(gpt_new))
+
+          # Main app -> VOIDASI.
+          move("VOID-AI-Odyssey-%s-release.apk" % version, "VOIDASI.%s.apk" % version)
+          move("VOID-AI-Odyssey-%s-unsigned.ipa" % version, "VOIDASI.%s.ipa" % version)
+          move("VOID-AI-Odyssey-%s-source.zip" % version, "VOIDASI.%s-source.zip" % version)
+
+          # Terminal edition -> VOIDASI-TERMINAL.
+          move("VOID-AI-Odyssey-%s-terminal.apk" % version, "VOIDASI-TERMINAL.%s.apk" % version)
+          move("VOID-AI-Odyssey-%s-terminal.ipa" % version, "VOIDASI-TERMINAL.%s.ipa" % version)
+
+          # BOT standard -> VOIDASI-BOT. The terminal BOT edition is retired.
+          move("VOID-AI-BOT-%s-release.apk" % version, "VOIDASI-BOT.%s.apk" % version)
+          move("VOID-AI-BOT-%s-unsigned.ipa" % version, "VOIDASI-BOT.%s.ipa" % version)
+          drop("VOID-ASI-BOT-%s-terminal.apk" % version)
+          drop("VOID-AI-BOT-%s-terminal.ipa" % version)
+
+          platforms = ("linux-x86_64.tar.gz", "macos-x86_64.tar.gz", "windows-x86_64.zip")
+          for suffix in platforms:
+              move("VOIDAI-Desktop-%s" % suffix, "VOIDASI-Desktop-%s" % suffix)
+              move("VOIDAI-BOT-Desktop-%s" % suffix, "VOIDASI-BOT-Desktop-%s" % suffix)
+              move("VOIDAI-Terminal-%s" % suffix, "VOIDASI-TERMINAL-%s" % suffix)
+              drop("VOIDAI-BOT-Terminal-%s" % suffix)
+
+          for name in ("release-manifest.json", "release-manifest.json.mldsa65.sig",
+                       "release-manifest.sha256"):
+              (root / name).unlink(missing_ok=True)
+
+          for path in sorted(root.iterdir()):
+              if not path.is_file():
+                  continue
+              if path.name.endswith(".sha256") or path.name.startswith("release-manifest"):
+                  continue
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              (root / (path.name + ".sha256")).write_text("%s  %s\n" % (digest, path.name))
+          print("reassetted %s to the VOIDASI names" % version)
+          PY
+
+      - name: Sign the replacement manifest
+        run: |
+          version="${TAG#v}"
+          umask 077
+          tmp_root="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+          private_key="$(mktemp "$tmp_root/pqc-private.XXXXXX")"
+          trap 'rm -f "$private_key"' EXIT
+          if [ -z "$PQC_SIGNING_KEY" ]; then
+            echo "::error::PQC_SIGNING_KEY is not configured; refusing to sign."
+            exit 1
+          fi
+          printf '%s' "$PQC_SIGNING_KEY" > "$private_key"
+          cd release-assets
+          PQC_PRIVATE_KEY="$private_key" python -c "import os; from cryptography.hazmat.primitives import serialization as s; from pathlib import Path; k=s.load_pem_private_key(Path(os.environ['PQC_PRIVATE_KEY']).read_bytes(), password=None); Path('ml-dsa-65-public.pem').write_bytes(k.public_key().public_bytes(s.Encoding.PEM, s.PublicFormat.SubjectPublicKeyInfo))"
+          pinned="$(python3 -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('../keys/release-ml-dsa-65-public.pem').read_bytes().strip()).hexdigest())")"
+          derived="$(python3 -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('ml-dsa-65-public.pem').read_bytes().strip()).hexdigest())")"
+          if [ "$pinned" != "$derived" ]; then
+            echo "::error::PQC_SIGNING_KEY does not match the pinned release key."
+            exit 1
+          fi
+          python -m voidai pqc manifest ./* --root . --out release-manifest.json --version "$version"
+          python -m voidai pqc sign release-manifest.json --key "$private_key" --out release-manifest.json.mldsa65.sig
+          sha256sum release-manifest.json release-manifest.json.mldsa65.sig ml-dsa-65-public.pem > release-manifest.sha256
+
+      - name: Verify the reassetted asset set
+        run: |
+          version="${TAG#v}"
+          sdk_version="$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          python3 scripts/verify_pq_release.py \
+            --manifest release-assets/release-manifest.json \
+            --signature release-assets/release-manifest.json.mldsa65.sig \
+            --public-key release-assets/ml-dsa-65-public.pem \
+            --root release-assets \
+            --require-all
+          python3 scripts/verify_release_packages.py release-assets \
+            --version "$version" --sdk-version "$sdk_version"
+
+      - name: Publish the reassetted assets
+        run: |
+          gh release upload "$TAG" release-assets/* --clobber
+
+      - name: Remove the superseded asset names
+        run: |
+          version="${TAG#v}"
+          for name in \
+            "VOID-AI-Odyssey-${version}-release.apk" \
+            "VOID-AI-Odyssey-${version}-unsigned.ipa" \
+            "VOID-AI-Odyssey-${version}-source.zip" \
+            "VOID-AI-Odyssey-${version}-terminal.apk" \
+            "VOID-AI-Odyssey-${version}-terminal.ipa" \
+            "VOID-AI-BOT-${version}-release.apk" \
+            "VOID-AI-BOT-${version}-unsigned.ipa" \
+            "VOID-AI-BOT-${version}-terminal.ipa" \
+            "VOID-ASI-BOT-${version}-terminal.apk" \
+            "VOIDAI-Desktop-linux-x86_64.tar.gz" \
+            "VOIDAI-Desktop-macos-x86_64.tar.gz" \
+            "VOIDAI-Desktop-windows-x86_64.zip" \
+            "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz" \
+            "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz" \
+            "VOIDAI-BOT-Desktop-windows-x86_64.zip" \
+            "VOIDAI-Terminal-linux-x86_64.tar.gz" \
+            "VOIDAI-Terminal-macos-x86_64.tar.gz" \
+            "VOIDAI-Terminal-windows-x86_64.zip" \
+            "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz" \
+            "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz" \
+            "VOIDAI-BOT-Terminal-windows-x86_64.zip"; do
+            gh release delete-asset "$TAG" "$name" --yes || true
+            gh release delete-asset "$TAG" "${name}.sha256" --yes || true
+          done
+
+      - name: Update the Space release index
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+        run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          python -m pip install --quiet huggingface_hub
+          python scripts/sync_release_index.py --tag "$TAG" --refresh
+          python scripts/sync_release_history.py
+          if [ -n "$HF_TOKEN" ]; then
+            python scripts/sync_hf_space.py \
+              --repo-id VOIDASI/voidasi-bot \
+              --folder hf-spaces/voidasi-bot \
+              --message "Reasset $TAG to the VOIDASI names"
+          else
+            echo "::warning::HF_TOKEN is not configured; skipping the Space upload"
+          fi
+          if git diff --quiet -- hf-spaces/voidasi-bot; then
+            echo "index already current"
+            exit 0
+          fi
+          git config user.name "voidai-release"
+          git config user.email "release@voidai.local"
+          git add hf-spaces/voidasi-bot
+          git commit -m "Sync the Space release index after the VOIDASI reasset [skip ci]"
+          git push origin HEAD:main || \
+            echo "::warning::index committed locally but not pushed; main has moved"
+
+      - name: Refresh the release notes
+        run: |
+          version="${TAG#v}"
+          sdk_version="$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          python3 scripts/release_notes.py --version "$version" --require > notes.md
+          cat >> notes.md <<EOF
+
+          ### VOIDASI assets
+
+          | Family | Android | iOS | Desktop |
+          |---|---|---|---|
+          | VOIDASI | \`VOIDASI.${version}.apk\` | \`VOIDASI.${version}.ipa\` | \`VOIDASI-Desktop-*\` |
+          | VOIDASI BOT | \`VOIDASI-BOT.${version}.apk\` | \`VOIDASI-BOT.${version}.ipa\` | \`VOIDASI-BOT-Desktop-*\` |
+          | VOIDASI TERMINAL | \`VOIDASI-TERMINAL.${version}.apk\` | \`VOIDASI-TERMINAL.${version}.ipa\` | \`VOIDASI-TERMINAL-*\` |
+          | VOIDASI GPT | \`VOIDASI-GPT.${version}.apk\` | - | Space |
+
+          Package IDs: \`com.voidai.app\` (VOIDASI and VOIDASI TERMINAL),
+          \`com.voidai.bot\` (VOIDASI BOT), \`com.voidasi.gpt\` (VOIDASI GPT).
+          The BOT terminal edition is retired. The Python SDK is
+          \`voidai-${sdk_version}-py3-none-any.whl\`.
+          EOF
+          gh release edit "$TAG" --notes-file notes.md
+
+      - name: Dispatch release verification
+        run: gh workflow run release-check.yml --ref main -f tag="$TAG"

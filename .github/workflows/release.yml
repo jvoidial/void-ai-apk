@@ -80,12 +80,12 @@ jobs:
         run: |
           version="${RELEASE_TAG#v}"
           git archive --format=zip --prefix="void-ai-apk-${version}/" \
-            -o "VOID-AI-Odyssey-${version}-source.zip" HEAD
-          sha256sum "VOID-AI-Odyssey-${version}-source.zip" > "VOID-AI-Odyssey-${version}-source.zip.sha256"
+            -o "VOIDASI.${version}-source.zip" HEAD
+          sha256sum "VOIDASI.${version}-source.zip" > "VOIDASI.${version}-source.zip.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: release-source
-          path: VOID-AI-Odyssey-*-source.zip*
+          path: VOIDASI.*-source.zip*
 
   python:
     runs-on: ubuntu-latest
@@ -143,25 +143,23 @@ jobs:
       - name: Name APK assets
         run: |
           version="${RELEASE_TAG#v}"
-          cp android-app/app/build/outputs/apk/release/app-release.apk "VOID-AI-Odyssey-${version}-release.apk"
-          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOID-AI-BOT-${version}-release.apk"
-          cp android-app/app/build/outputs/apk/terminal/app-terminal.apk "VOID-AI-Odyssey-${version}-terminal.apk"
-          cp android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk "VOID-ASI-BOT-${version}-terminal.apk"
-          cp android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk "VOIDASI.${version}.apk"
-          test -s "VOID-AI-Odyssey-${version}-terminal.apk"
-          test -s "VOID-ASI-BOT-${version}-terminal.apk"
+          cp android-app/app/build/outputs/apk/release/app-release.apk "VOIDASI.${version}.apk"
+          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOIDASI-BOT.${version}.apk"
+          cp android-app/app/build/outputs/apk/terminal/app-terminal.apk "VOIDASI-TERMINAL.${version}.apk"
+          cp android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk "VOIDASI-GPT.${version}.apk"
           test -s "VOIDASI.${version}.apk"
-          sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
-          sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
-          sha256sum "VOID-AI-Odyssey-${version}-terminal.apk" > "VOID-AI-Odyssey-${version}-terminal.apk.sha256"
-          sha256sum "VOID-ASI-BOT-${version}-terminal.apk" > "VOID-ASI-BOT-${version}-terminal.apk.sha256"
+          test -s "VOIDASI-TERMINAL.${version}.apk"
+          test -s "VOIDASI-GPT.${version}.apk"
           sha256sum "VOIDASI.${version}.apk" > "VOIDASI.${version}.apk.sha256"
+          sha256sum "VOIDASI-BOT.${version}.apk" > "VOIDASI-BOT.${version}.apk.sha256"
+          sha256sum "VOIDASI-TERMINAL.${version}.apk" > "VOIDASI-TERMINAL.${version}.apk.sha256"
+          sha256sum "VOIDASI-GPT.${version}.apk" > "VOIDASI-GPT.${version}.apk.sha256"
       - name: Verify APK signatures
         run: |
           version="${RELEASE_TAG#v}"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          for apk in "VOID-AI-Odyssey-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk" "VOID-AI-Odyssey-${version}-terminal.apk" "VOID-ASI-BOT-${version}-terminal.apk" "VOIDASI.${version}.apk"; do
+          for apk in "VOIDASI.${version}.apk" "VOIDASI-BOT.${version}.apk" "VOIDASI-TERMINAL.${version}.apk" "VOIDASI-GPT.${version}.apk"; do
             "$apksigner" verify --verbose "$apk"
             "$apksigner" verify --print-certs "$apk" | grep -Fq "SHA-256 digest: ${ANDROID_SIGNING_CERT_SHA256}"
           done
@@ -187,20 +185,17 @@ jobs:
       - name: Name IPA assets
         run: |
           version="${RELEASE_TAG#v}"
-          cp ios-app/build/VOIDAI-unsigned.ipa "VOID-AI-Odyssey-${version}-unsigned.ipa"
-          cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOID-AI-BOT-${version}-unsigned.ipa"
-          cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "VOID-AI-Odyssey-${version}-terminal.ipa"
-          cp ios-app/build/VOIDAI-BOT-Terminal-unsigned.ipa "VOID-AI-BOT-${version}-terminal.ipa"
-          test -s "VOID-AI-Odyssey-${version}-terminal.ipa"
-          test -s "VOID-AI-BOT-${version}-terminal.ipa"
-          shasum -a 256 "VOID-AI-Odyssey-${version}-unsigned.ipa" > "VOID-AI-Odyssey-${version}-unsigned.ipa.sha256"
-          shasum -a 256 "VOID-AI-BOT-${version}-unsigned.ipa" > "VOID-AI-BOT-${version}-unsigned.ipa.sha256"
-          shasum -a 256 "VOID-AI-Odyssey-${version}-terminal.ipa" > "VOID-AI-Odyssey-${version}-terminal.ipa.sha256"
-          shasum -a 256 "VOID-AI-BOT-${version}-terminal.ipa" > "VOID-AI-BOT-${version}-terminal.ipa.sha256"
+          cp ios-app/build/VOIDAI-unsigned.ipa "VOIDASI.${version}.ipa"
+          cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOIDASI-BOT.${version}.ipa"
+          cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "VOIDASI-TERMINAL.${version}.ipa"
+          test -s "VOIDASI-TERMINAL.${version}.ipa"
+          shasum -a 256 "VOIDASI.${version}.ipa" > "VOIDASI.${version}.ipa.sha256"
+          shasum -a 256 "VOIDASI-BOT.${version}.ipa" > "VOIDASI-BOT.${version}.ipa.sha256"
+          shasum -a 256 "VOIDASI-TERMINAL.${version}.ipa" > "VOIDASI-TERMINAL.${version}.ipa.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: release-ios
-          path: VOID-AI-*.ipa*
+          path: VOIDASI*.ipa*
           if-no-files-found: error
 
   desktop:
@@ -267,6 +262,15 @@ jobs:
               "./desktop/dist/${app}" --check
             fi
           done
+      - name: Rename desktop archives to VOIDASI
+        shell: bash
+        run: |
+          cd desktop/dist
+          for f in VOIDAI-BOT-Desktop-*; do mv "$f" "VOIDASI-BOT-Desktop-${f#VOIDAI-BOT-Desktop-}"; done
+          for f in VOIDAI-Desktop-*; do mv "$f" "VOIDASI-Desktop-${f#VOIDAI-Desktop-}"; done
+          for f in *.sha256; do
+            sed -i 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: release-desktop-${{ matrix.name }}
@@ -318,6 +322,13 @@ jobs:
           if ($symbolic.version -ne '1.0') { throw 'symbolic protocol version mismatch' }
           .\terminal\dist\voidai-bot.exe --version
           .\terminal\dist\voidai-bot.exe --help | Out-Null
+      - name: Rename terminal archives to VOIDASI
+        shell: bash
+        run: |
+          cd terminal/dist
+          rm -f VOIDAI-BOT-Terminal-*
+          for f in VOIDAI-Terminal-*; do mv "$f" "VOIDASI-TERMINAL-${f#VOIDAI-Terminal-}"; done
+          for f in *.sha256; do sed -i 's/VOIDAI-Terminal/VOIDASI-TERMINAL/g' "$f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: release-terminal-${{ matrix.name }}
@@ -603,9 +614,9 @@ jobs:
           PY
             fi
             echo
-            echo "Assets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
+            echo "Assets include the VOIDASI, VOIDASI BOT, VOIDASI TERMINAL, and VOIDASI GPT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
             echo
-            echo "Android package IDs: com.voidai.app, com.voidai.bot, and the separate black VOIDASI GPT app com.voidasi.gpt. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables."
+            echo "Android package IDs: com.voidai.app (VOIDASI and VOIDASI TERMINAL), com.voidai.bot (VOIDASI BOT), and com.voidasi.gpt (VOIDASI GPT). iOS bundle IDs: com.voidai.app and com.voidai.bot."
             if [ -f release-assets/MODEL_NOTES.md ]; then
               echo
               cat release-assets/MODEL_NOTES.md

@@ -58,7 +58,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease :bot-app:assembleRelease :voidasi-app:assembleRelease :app:assembleTerminal :bot-app:assembleTerminal --no-daemon
+          ./gradlew :app:assembleRelease :bot-app:assembleRelease :voidasi-app:assembleRelease :app:assembleTerminal --no-daemon
 
       - name: Download published assets
         run: |
@@ -78,19 +78,21 @@ jobs:
 
           root = Path("release-assets")
           version = os.environ["VERSION"]
-          alias = root / ("VOIDASI-GPT.%s.apk" % version)
-          alias.unlink(missing_ok=True)
-          (root / (alias.name + ".sha256")).unlink(missing_ok=True)
-          renamed_bot = root / ("VOID-ASI-BOT-%s.apk" % version)
-          renamed_bot.unlink(missing_ok=True)
-          (root / (renamed_bot.name + ".sha256")).unlink(missing_ok=True)
+          for name in (
+              "VOID-AI-Odyssey-%s-release.apk" % version,
+              "VOID-AI-BOT-%s-release.apk" % version,
+              "VOID-AI-Odyssey-%s-terminal.apk" % version,
+              "VOID-ASI-BOT-%s-terminal.apk" % version,
+              "VOID-AI-BOT-%s-terminal.apk" % version,
+          ):
+              (root / name).unlink(missing_ok=True)
+              (root / (name + ".sha256")).unlink(missing_ok=True)
 
           outputs = {
-              "VOIDASI.%s.apk" % version: "android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk",
-              "VOID-AI-Odyssey-%s-release.apk" % version: "android-app/app/build/outputs/apk/release/app-release.apk",
-              "VOID-AI-BOT-%s-release.apk" % version: "android-app/bot-app/build/outputs/apk/release/bot-app-release.apk",
-              "VOID-AI-Odyssey-%s-terminal.apk" % version: "android-app/app/build/outputs/apk/terminal/app-terminal.apk",
-              "VOID-ASI-BOT-%s-terminal.apk" % version: "android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk",
+              "VOIDASI.%s.apk" % version: "android-app/app/build/outputs/apk/release/app-release.apk",
+              "VOIDASI-BOT.%s.apk" % version: "android-app/bot-app/build/outputs/apk/release/bot-app-release.apk",
+              "VOIDASI-TERMINAL.%s.apk" % version: "android-app/app/build/outputs/apk/terminal/app-terminal.apk",
+              "VOIDASI-GPT.%s.apk" % version: "android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk",
           }
           for name, source in outputs.items():
               built = Path(source)
@@ -153,9 +155,15 @@ jobs:
           version="${TAG#v}"
           gh release upload "$TAG" release-assets/* --clobber
           for name in \
+            "VOID-AI-Odyssey-${version}-release.apk" \
+            "VOID-AI-BOT-${version}-release.apk" \
+            "VOID-AI-Odyssey-${version}-terminal.apk" \
+            "VOID-ASI-BOT-${version}-terminal.apk" \
+            "VOID-AI-BOT-${version}-terminal.apk" \
             "VOIDASI.${version}-terminal.apk" \
-            "VOIDASI.${version}-terminal.apk.sha256"; do
+            "VOIDASI-GPT.${version}.apk"; do
             gh release delete-asset "$TAG" "$name" --yes || true
+            gh release delete-asset "$TAG" "${name}.sha256" --yes || true
           done
 
       - name: Update the Space release index
