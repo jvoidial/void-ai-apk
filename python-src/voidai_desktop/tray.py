@@ -38,7 +38,7 @@ class Tray:
             items = [
                 pystray.MenuItem("Summon VOIDAI", lambda: self.on_show(), default=True),
                 pystray.MenuItem("New chat", lambda: self.on_new()),
-                pystray.MenuItem("VOIDAI BOT", lambda: self.on_bot()),
+                pystray.MenuItem("VOIDASI BOT", lambda: self.on_bot()),
             ]
             items.extend([
                 pystray.MenuItem("Settings", lambda: self.on_settings()),
