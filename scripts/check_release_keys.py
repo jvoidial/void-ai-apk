@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -42,9 +43,17 @@ def _get(url: str, raw: bool = False):
     token = _token()
     if token:
         request.add_header("Authorization", "Bearer " + token)
-    with urllib.request.urlopen(request, timeout=120) as response:
-        body = response.read()
-    return body if raw else json.loads(body)
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                body = response.read()
+            return body if raw else json.loads(body)
+        except Exception as exc:
+            last = exc
+            if attempt < 2:
+                time.sleep(1 + attempt)
+    raise last if last else RuntimeError("download failed")
 
 
 def releases(limit: int = 0) -> list[dict]:
