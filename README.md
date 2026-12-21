@@ -596,6 +596,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PRODUCTION_GPU.md](docs/PRODUCTION_GPU.md) | Building production weights from a phone: free GPU tiers, DeepSeek R1 distills, and what GitHub Actions can and cannot do |
 | [docs/COMPUTE_NODE.md](docs/COMPUTE_NODE.md) | Compute node protocol: make a phone, laptop, or GPU box addressable and drive it from the CLI |
 | [docs/PHONE_CONNECT.md](docs/PHONE_CONNECT.md) | Install the APK/IPA and connect the phone to the live Worker and Supabase project |
+| [docs/HF_SPACE_0_6B.md](docs/HF_SPACE_0_6B.md) | Serve the existing 0.6B preview from a free CPU Hugging Face Space and wire it into the Worker |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |

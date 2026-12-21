@@ -11576,7 +11576,29 @@ body.va-bot-shell #voidai-astra-tools button.active {
   }
 
   window.voidaiOpenTerminal = open;
+  window.voidaiLaunchTerminal = open;
   window.voidaiCloseTerminal = close;
+})();
+</script>
+<script>
+/* Terminal editions launch the console from a query or hash. This is outside
+   the console block so the console stays free of storage APIs. */
+(function () {
+  function launchFromFlag() {
+    try {
+      var query = new URLSearchParams(window.location.search || '');
+      var flagged = query.get('terminal') === '1' ||
+        window.location.hash === '#terminal';
+      if (flagged && typeof window.voidaiOpenTerminal === 'function') {
+        setTimeout(window.voidaiOpenTerminal, 0);
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', launchFromFlag);
+  } else {
+    launchFromFlag();
+  }
 })();
 </script>
 

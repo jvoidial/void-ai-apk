@@ -423,12 +423,14 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
 
         // Load the chat page directly (login button lives inside it now).
-        // The standalone BOT package starts with its BOT surface enabled.
-        val assetUrl = if (BuildConfig.BOT_APP) {
-            "file:///android_asset/index.html?bot=1"
-        } else {
-            "file:///android_asset/index.html"
+        // The standalone BOT package starts on its BOT surface; the terminal
+        // edition starts on the app console. Both use the same package and key.
+        val launchFlags = buildList {
+            if (BuildConfig.BOT_APP) add("bot=1")
+            if (BuildConfig.TERMINAL_APP) add("terminal=1")
         }
+        val assetUrl = "file:///android_asset/index.html" +
+            if (launchFlags.isEmpty()) "" else "?" + launchFlags.joinToString("&")
         webView.loadUrl(assetUrl)
     }
 

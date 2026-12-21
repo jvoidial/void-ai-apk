@@ -125,6 +125,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("terminal/dist/*.tar.gz", workflow)
         self.assertIn("terminal/dist/*.zip", workflow)
         self.assertIn("desktop, terminal, models", workflow)
+        self.assertIn("assembleTerminal", workflow)
+        self.assertIn("-terminal.apk", workflow)
+        self.assertIn("VOIDAI-Terminal-unsigned.ipa", workflow)
 
     def test_terminal_workflow_builds_and_smoke_tests(self):
         workflow = read(".github/workflows/terminal.yml")
@@ -151,6 +154,16 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertNotIn("VOIDAI-Terminal-linux-x86_64.tar.gz", previous)
         self.assertTrue(hasattr(verifier, "verify_terminal_tar"))
         self.assertTrue(hasattr(verifier, "verify_terminal_zip"))
+        edition = verifier.expected_assets("1.8.62", "0.7.13")
+        for name in (
+            "VOID-AI-Odyssey-1.8.62-terminal.apk",
+            "VOID-AI-BOT-1.8.62-terminal.apk",
+            "VOID-AI-Odyssey-1.8.62-terminal.ipa",
+            "VOID-AI-BOT-1.8.62-terminal.ipa",
+        ):
+            self.assertIn(name, edition)
+        older = verifier.expected_assets("1.8.61", "0.7.13")
+        self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")

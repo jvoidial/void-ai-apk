@@ -48,6 +48,7 @@ android {
         buildConfigField "String", "SUPABASE_ANON_KEY", "\"" + voidaiGet("SUPABASE_ANON_KEY", "sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P") + "\""
         // Provider keys stay in the Cloudflare Worker. Never embed them in an APK.
         buildConfigField "boolean", "BOT_APP", "false"
+        buildConfigField "boolean", "TERMINAL_APP", "false"
 
         applicationId "com.voidai.app"
         minSdk 26
@@ -63,6 +64,12 @@ android {
             if (releaseKeystore || debugKeystore.exists()) {
                 signingConfig signingConfigs.release
             }
+        }
+        terminal {
+            initWith release
+            versionNameSuffix "-terminal"
+            buildConfigField "boolean", "TERMINAL_APP", "true"
+            signingConfig = releaseKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
 

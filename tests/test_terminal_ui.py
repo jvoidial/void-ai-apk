@@ -23,6 +23,11 @@ class TerminalUiTests(unittest.TestCase):
         self.assertIn("window.voidaiCloseTerminal", self.html)
         self.assertIn("voidai-terminal-modal", self.html)
 
+    def test_terminal_editions_launch_from_a_flag(self):
+        self.assertIn("window.voidaiLaunchTerminal", self.html)
+        self.assertIn("query.get('terminal') === '1'", self.html)
+        self.assertIn("window.location.hash === '#terminal'", self.html)
+
     def test_terminal_is_labelled_as_an_app_console(self):
         self.assertIn("APP CONSOLE", self.html)
         self.assertIn("not an OS shell", self.html)

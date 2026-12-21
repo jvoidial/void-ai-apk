@@ -80,6 +80,7 @@ NOTES_RELEASE = (1, 8, 49)
 TRADING_RELEASE = (1, 8, 51)
 TERMINAL_RELEASE = (1, 8, 55)
 OWN_MODEL_RELEASE = (1, 8, 57)
+TERMINAL_EDITION_RELEASE = (1, 8, 62)
 
 
 def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
@@ -130,6 +131,13 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
         "VOIDAI-Desktop-windows-x86_64.zip",
         "VOIDAI-BOT-Desktop-windows-x86_64.zip",
     ]
+    if _version_at_least(version, TERMINAL_EDITION_RELEASE):
+        assets.extend([
+            "VOID-AI-Odyssey-%s-terminal.apk" % version,
+            "VOID-AI-BOT-%s-terminal.apk" % version,
+            "VOID-AI-Odyssey-%s-terminal.ipa" % version,
+            "VOID-AI-BOT-%s-terminal.ipa" % version,
+        ])
     if _version_at_least(version, TERMINAL_RELEASE):
         assets.extend([
             "VOIDAI-Terminal-linux-x86_64.tar.gz",
@@ -451,6 +459,16 @@ def main() -> int:
                "com.voidai.app", "VOIDAI", check, markers)
     verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
                "com.voidai.bot", "VOIDAI BOT", check, markers)
+    if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
+        terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
+        verify_apk(root / ("VOID-AI-Odyssey-%s-terminal.apk" % args.version),
+                   "com.voidai.app", "com.voidai.bot", check, terminal_markers)
+        verify_apk(root / ("VOID-AI-BOT-%s-terminal.apk" % args.version),
+                   "com.voidai.bot", "", check, terminal_markers)
+        verify_ipa(root / ("VOID-AI-Odyssey-%s-terminal.ipa" % args.version),
+                   "com.voidai.app", "VOIDAI TERMINAL", check, terminal_markers)
+        verify_ipa(root / ("VOID-AI-BOT-%s-terminal.ipa" % args.version),
+                   "com.voidai.bot", "VOIDASI LOGIC TERMINAL", check, terminal_markers)
     verify_desktop_linux(root / "VOIDAI-Desktop-linux-x86_64.tar.gz",
                          "VOIDAI-Desktop", check)
     verify_desktop_linux(root / "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",

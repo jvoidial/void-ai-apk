@@ -27,10 +27,11 @@ jobs:
         working-directory: ios-app
         run: ./build-unsigned-ipa.sh
 
-      - name: Verify both IPA identities
+      - name: Verify all IPA identities
         run: |
-          test -f ios-app/build/VOIDAI-unsigned.ipa
-          test -f ios-app/build/VOIDAI-BOT-unsigned.ipa
+          for ipa in VOIDAI-unsigned.ipa VOIDAI-BOT-unsigned.ipa VOIDAI-Terminal-unsigned.ipa VOIDAI-BOT-Terminal-unsigned.ipa; do
+            test -f "ios-app/build/$ipa"
+          done
           for ipa in ios-app/build/*.ipa; do
             tmp="$(mktemp -d)"
             unzip -q "$ipa" -d "$tmp"
@@ -60,8 +61,13 @@ jobs:
           version="${tag#v}"
           main="VOID-AI-Odyssey-${version}-unsigned.ipa"
           bot="VOID-AI-BOT-${version}-unsigned.ipa"
+          term="VOID-AI-Odyssey-${version}-terminal.ipa"
+          bot_term="VOID-AI-BOT-${version}-terminal.ipa"
           cp ios-app/build/VOIDAI-unsigned.ipa "$main"
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "$bot"
-          shasum -a 256 "$main" > "$main.sha256"
-          shasum -a 256 "$bot" > "$bot.sha256"
-          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" --clobber
+          cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "$term"
+          cp ios-app/build/VOIDAI-BOT-Terminal-unsigned.ipa "$bot_term"
+          for asset in "$main" "$bot" "$term" "$bot_term"; do
+            shasum -a 256 "$asset" > "$asset.sha256"
+          done
+          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" "$bot_term" "$bot_term.sha256" --clobber

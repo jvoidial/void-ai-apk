@@ -37,6 +37,28 @@ The IPA is unsigned. Install it with AltStore, Sideloadly, or Xcode; iOS does
 not install an unsigned IPA by tapping it. The iOS target uses the same Worker
 and Supabase project, so there is no second backend to configure.
 
+## Terminal editions as APK/IPA
+
+From the next release, `release.yml` also builds terminal-first editions of both
+apps:
+
+- `VOID-AI-Odyssey-<version>-terminal.apk`
+- `VOID-AI-BOT-<version>-terminal.apk`
+- `VOID-AI-Odyssey-<version>-terminal.ipa`
+- `VOID-AI-BOT-<version>-terminal.ipa`
+
+The Android editions keep the same package ids (`com.voidai.app`,
+`com.voidai.bot`) and the same release signing key. The only difference is the
+build flag and the `-terminal` version suffix; the app opens directly into the
+terminal console. Installing one replaces the normal edition but keeps app data.
+
+The iOS editions keep the same bundle ids and are unsigned like the normal IPAs.
+Their display names are `VOIDAI TERMINAL` and `VOIDASI LOGIC TERMINAL`. Sideload
+them the same way.
+
+The terminal console is still an app console, not an OS shell. It has no root,
+no device filesystem, and no shell process.
+
 ## Terminal on Android
 
 The release terminal archives are desktop x86_64 builds

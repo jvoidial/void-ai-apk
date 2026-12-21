@@ -74,8 +74,8 @@ def report(root: Path = ROOT) -> dict:
     if ios_versions and release_version not in ios_versions:
         errors.append("iOS marketing version %s does not match app version %s" % (
             ", ".join(sorted(set(ios_versions))), release_version))
-    if ios_versions and len(ios_versions) != 2:
-        errors.append("iOS project.yml: expected two MARKETING_VERSION entries")
+    if ios_versions and len(ios_versions) < 2:
+        errors.append("iOS project.yml: expected at least two MARKETING_VERSION entries")
 
     return {
         "ok": not errors,
