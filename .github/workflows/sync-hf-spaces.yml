@@ -8,6 +8,7 @@ on:
         type: choice
         options:
           - VOIDASI/voidasi-bot
+          - VOIDASI/voidasi-gpt
           - VOIDASI/voidasi-gpt-0.6b-space
         default: VOIDASI/voidasi-bot
       folder:

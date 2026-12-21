@@ -169,6 +169,13 @@ class ReleaseAlignmentTests(unittest.TestCase):
         older = verifier.expected_assets("1.8.61", "0.7.13")
         self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
+    def test_voidasi_gpt_ui_stays_separate(self):
+        ui = read("hf-spaces/voidasi-gpt/index.html")
+        self.assertIn("<title>VOIDASI GPT</title>", ui)
+        self.assertIn("Self-hosted chat", ui)
+        self.assertNotIn("<title>VOIDASI BOT</title>", ui)
+        self.assertNotEqual(ui, read("hf-spaces/voidasi-bot/index.html"))
+
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")
         self.assertIn("VOIDAI-Terminal", script)
