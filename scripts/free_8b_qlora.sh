@@ -10,6 +10,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# Unsloth uses one GPU; selecting the first visible T4 avoids DataParallel overhead.
+export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+
 if [ -z "${OUT:-}" ]; then
   if [ -d /kaggle/working ]; then
     OUT=/kaggle/working/voidai-astra-free

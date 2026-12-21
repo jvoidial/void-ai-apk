@@ -82,6 +82,14 @@ On a 16 GB card the script uses sequence length 768. On 24 GB it uses 1536,
 and on 40 GB+ it uses 2048 or 4096. Override with `SEQ=1024` if the card has
 more headroom.
 
+Planning time on one T4, with effective batch size 16:
+
+- 5,000 examples, one epoch: about 310 optimizer steps, roughly 1-3 hours.
+- 20,000 examples, one epoch: about 1,250 optimizer steps, roughly 6-12 hours.
+
+That fits inside Kaggle's weekly allowance across sessions. If the card runs
+out of memory, lower `SEQ` to 512 or `RANK` to 16 before reducing the dataset.
+
 ### 3. Resume after the session ends
 
 Kaggle and Colab terminate sessions. Keep `OUT` on persistent storage and run:
