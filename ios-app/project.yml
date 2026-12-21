@@ -31,6 +31,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: VOIDAI
         VOIDAI_DISPLAY_NAME: VOIDAI
         INFOPLIST_FILE: VOIDAI/Info.plist
@@ -60,6 +61,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: VOIDAIBOT
         VOIDAI_DISPLAY_NAME: "VOIDASI BOT"
         INFOPLIST_FILE: VOIDAI/Info.plist
@@ -90,6 +92,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: VOIDAITERMINAL
         VOIDAI_DISPLAY_NAME: "VOIDAI TERMINAL"
         INFOPLIST_FILE: VOIDAI/Info.plist
@@ -120,6 +123,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: VOIDAIBOTTERMINAL
         VOIDAI_DISPLAY_NAME: "VOIDASI LOGIC TERMINAL"
         INFOPLIST_FILE: VOIDAI/Info.plist
@@ -150,6 +154,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidasi.gpt
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_NAME: VOIDASIGPT
         VOIDAI_DISPLAY_NAME: "VOIDASI GPT"
         INFOPLIST_FILE: VOIDAI/Info.plist
