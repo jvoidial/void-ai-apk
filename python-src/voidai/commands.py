@@ -945,7 +945,7 @@ def cmd_quantum(argv):
         if name == "ghz":
             item.add_argument("--qubits", type=int, default=3)
         if name == "bb84":
-            item.add_argument("--bits", type=int, default=64)
+            item.add_argument("--bits", type=int, default=128)
             item.add_argument("--eve", action="store_true")
         if name == "maxcut":
             item.add_argument("--edges", help="JSON list of [left, right] edges")

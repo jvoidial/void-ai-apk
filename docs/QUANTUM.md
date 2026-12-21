@@ -40,6 +40,11 @@ Open **QUANTUM** in the Astra toolbar, or use `/quantum`, `/qkd`, or `/mind`.
 | PHB MIND | Adjust five axes, set a goal, sync toward the target, and read recommendations |
 | SECURITY | Show the honest transport, manifest, application, and package-signing posture |
 
+BB84 defaults to 128 bits. Below 128 bits the result carries a small-sample
+warning because intercept-resend detection is statistical. The key is discarded
+when the sifted error rate exceeds 11%. The Python and shared UI paths both use
+Eve's measured bit, not Alice's bit, when the eavesdropper is enabled.
+
 The lab is local-only. It does not send circuits, keys, or mind state to the
 Worker, Supabase, or any third party.
 
