@@ -29,6 +29,18 @@ class AuditTests(unittest.TestCase):
         self.assertGreaterEqual(counts["http_routes"], 20)
         self.assertGreaterEqual(counts["help_entries"], counts["cli_commands"] - 5)
 
+    def test_data_indexes_and_kpi_are_cross_referenced(self):
+        counts = self.data["counts"]
+        self.assertEqual(counts["geometry_families"], 24)
+        self.assertEqual(counts["geometry_scans"], 18)
+        self.assertEqual(counts["metric_keys"], 34)
+        self.assertEqual(counts["atlas_entries"], 426)
+        self.assertEqual(counts["kpi_configs"], 81)
+        self.assertEqual(counts["kpi_passing"], 27)
+        data_checks = [item for item in self.data["checks"] if item["name"].startswith("data:")]
+        self.assertGreaterEqual(len(data_checks), 6)
+        self.assertTrue(all(item["ok"] for item in data_checks))
+
 
 class HelpParsingTests(unittest.TestCase):
     def test_usage_lines_are_not_commands(self):
@@ -82,6 +94,17 @@ class XrefCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
         self.assertTrue(payload["consistent"])
+
+    def test_cli_data_audit(self):
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT / "python-src")
+        result = subprocess.run(
+            [sys.executable, "-m", "voidai", "xref", "data"],
+            cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("DATA AND INDEXES", result.stdout)
+        self.assertIn("all data checks pass", result.stdout)
 
 
 if __name__ == "__main__":

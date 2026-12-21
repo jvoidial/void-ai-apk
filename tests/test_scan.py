@@ -16,15 +16,15 @@ class ScanTests(unittest.TestCase):
         data = scan.scan()
         self.assertTrue(data["ok"])
         self.assertEqual(data["version"], "1.1")
-        self.assertEqual(data["atlas"]["entries"], 425)
-        self.assertEqual(data["atlas"]["word_keys"], 2782)
+        self.assertEqual(data["atlas"]["entries"], 426)
+        self.assertEqual(data["atlas"]["word_keys"], 2787)
         self.assertEqual(data["earth"]["entries"], 127)
         self.assertEqual(data["earth"]["sacred_sites"], 81)
         self.assertEqual(data["earth"]["temples"], 26)
         self.assertEqual(data["temples"]["count"], 26)
         self.assertEqual(data["portals"]["count"], 4)
         self.assertEqual(data["codex"]["entries"], 16)
-        self.assertEqual(data["books"]["books"], 56)
+        self.assertEqual(data["books"]["books"], 57)
         self.assertEqual(data["knowledge"]["entries"], 59)
         self.assertEqual(data["mindscape"]["entries"], 49)
         self.assertEqual(data["substrate"]["entries"], 32)
@@ -73,7 +73,7 @@ class ScanTests(unittest.TestCase):
     def test_context_triggers_on_scan_topics_and_keeps_boundary(self):
         text = scan.context("scan all temples portals everywhere on earth")
         self.assertIn("[SCAN]", text)
-        self.assertIn("425 atlas entries", text)
+        self.assertIn("426 atlas entries", text)
         self.assertIn("26 temple entries", text)
         self.assertIn("4 portal entries", text)
         self.assertIn("Göbekli Tepe", text)
@@ -85,8 +85,8 @@ class ScanTests(unittest.TestCase):
     def test_text_reports_all_catalogs_and_zero_claims(self):
         text = scan.text()
         for marker in (
-            "ATLAS: 425 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
-            "PORTALS: 4 audited", "CODEX: 16 entries", "BOOKS: 56 books",
+            "ATLAS: 426 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
+            "PORTALS: 4 audited", "CODEX: 16 entries", "BOOKS: 57 books",
             "KNOWLEDGE: 59 entries", "MINDSCAPE: 49 entries",
             "SUBSTRATE: 32 entries", "METRICS: 34 symbolic keys",
             "GEOMETRY: 24 shapes", "PLACESTATE: 81 symbolic place states",

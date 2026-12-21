@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 REPO_ID = "VOIDASI/voidasi-gpt-0.6b"
@@ -29,6 +30,15 @@ DRIFT_NAMES = ("Clara", "Fred")
 # Keys that hold paths on the training host. They are stripped before the report
 # is published so the public artifact never exposes local directory layout.
 HOST_PATH_KEYS = ("train_file", "val_file", "adapter", "merged")
+
+
+def strip_thinking(text: str) -> str:
+    """Drop a Qwen3 thinking block so the published card never shows it."""
+    value = str(text or "")
+    value = re.sub(r"<think\b[^>]*>.*?</think>", "", value, flags=re.IGNORECASE | re.DOTALL)
+    if re.match(r"\s*<think\b", value, flags=re.IGNORECASE):
+        return ""
+    return value.strip()
 
 
 def human_duration(seconds: float) -> str:
@@ -130,7 +140,7 @@ def render_training_md(report: dict) -> str:
 
 
 def render_readme(report: dict, results: list[dict], facets: dict) -> str:
-    sample = report.get("sample", "").strip()
+    sample = strip_thinking(report.get("sample", ""))
     drift = [name for name in DRIFT_NAMES if name in sample]
     passed = sum(1 for row in results if row.get("ok"))
 
@@ -263,13 +273,19 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
             '    {"role": "user", "content": "Who are you?"},',
             "]",
             "text = tokenizer.apply_chat_template(",
-            "    messages, tokenize=False, add_generation_prompt=True",
+            "    messages,",
+            "    tokenize=False,",
+            "    add_generation_prompt=True,",
+            "    enable_thinking=False,",
             ")",
             'inputs = tokenizer(text, return_tensors="pt")',
             "with torch.inference_mode():",
-            "    output = model.generate(**inputs, max_new_tokens=80)",
+            "    output = model.generate(**inputs, max_new_tokens=256)",
             'print(tokenizer.decode(output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True))',
             "```",
+            "",
+            "`enable_thinking=False` matters for Qwen3 bases. Without it the model can",
+            "spend the whole token budget inside a ` thinking` block and return no answer.",
             "",
             "Local OpenAI-compatible server:",
             "",
@@ -417,6 +433,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     published = {key: value for key, value in report.items() if key not in HOST_PATH_KEYS}
     published["dataset"] = DATASET_ID
+    if "sample" in published:
+        published["sample"] = strip_thinking(published.get("sample", ""))
     (out / "training_report.json").write_text(
         json.dumps(published, indent=2) + "\n", encoding="utf-8"
     )

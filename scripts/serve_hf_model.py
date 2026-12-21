@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", required=True)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
-    parser.add_argument("--max-new-tokens", type=int, default=256)
+    parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--max-input-chars", type=int, default=12000)
     parser.add_argument("--device", default="cpu")
     return parser.parse_args()
@@ -55,7 +55,10 @@ def completion(payload: dict) -> dict:
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages must be a non-empty list")
     text = TOKENIZER.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
     )
     if len(text) > ARGS.max_input_chars:
         raise ValueError("input too large")

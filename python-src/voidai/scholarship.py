@@ -523,6 +523,8 @@ def text(query=None, kind="papers", source="openalex", limit=DEFAULT_LIMIT) -> s
         lines.append("- notice: %s" % result["notice"])
     if not result.get("results"):
         lines.append("- no results")
+        if kind == "pseudoscience":
+            lines.append("- try the history/culture catalogs: voidai sacred QUERY, voidai atlas QUERY, voidai codex QUERY")
     for item in result.get("results") or []:
         lines.append("- %s" % item.get("title"))
         authors = item.get("authors") or []

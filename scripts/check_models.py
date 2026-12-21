@@ -87,7 +87,9 @@ def _generate_transformers(repo: str, prompt: str, max_new_tokens: int) -> str:
     model = AutoModelForCausalLM.from_pretrained(repo, dtype=torch.float32, token=_token())
     model.eval()
     messages = [{"role": "user", "content": prompt}]
-    text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+    text = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, tokenize=False, enable_thinking=False
+    )
     encoded = tokenizer(text, return_tensors="pt")
     with torch.no_grad():
         output = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False)

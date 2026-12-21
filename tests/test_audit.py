@@ -5,6 +5,7 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -186,10 +187,31 @@ class PqcTests(unittest.TestCase):
         self.assertEqual([item for item in checks if not item["ok"]], [])
 
 
+class AuditStateIndependenceTests(unittest.TestCase):
+    def test_audit_does_not_depend_on_the_default_user_state(self):
+        from voidai import phb
+
+        with tempfile.TemporaryDirectory() as home:
+            previous = os.environ.get("VOIDAI_HOME")
+            os.environ["VOIDAI_HOME"] = home
+            try:
+                phb.save_state({name: 0.2 for name in phb.LAYERS}, user=None)
+                data = audit.audit()
+            finally:
+                if previous is None:
+                    os.environ.pop("VOIDAI_HOME", None)
+                else:
+                    os.environ["VOIDAI_HOME"] = previous
+        failed = [item for item in data["checks"] if not item["ok"]]
+        self.assertEqual(failed, [], "failed: %s" % ", ".join(item["name"] for item in failed))
+        self.assertTrue(data["consistent"])
+
+
 class AuditCliTests(unittest.TestCase):
     def test_cli_json_exits_zero(self):
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT / "python-src")
+        env["VOIDAI_HOME"] = tempfile.mkdtemp(prefix="voidai-audit-cli-")
         result = subprocess.run(
             [sys.executable, "-m", "voidai", "audit", "--json"],
             cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=180,

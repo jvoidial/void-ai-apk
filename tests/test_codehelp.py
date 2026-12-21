@@ -69,6 +69,24 @@ class CodeHelpTests(unittest.TestCase):
         bad = codehelp.regex_test("(", "x")
         self.assertFalse(bad["ok"])
 
+    def test_holyc_reference_is_bounded(self):
+        data = codehelp.holyc_reference()
+        self.assertEqual(data["language"], "HolyC")
+        self.assertIn("TempleOS", data["origin"])
+        self.assertIn("U0 Main()", data["example"])
+        self.assertIn("not executed", data["status"])
+        self.assertIn("does not ship TempleOS", data["boundary"])
+        self.assertIn("HOLYC / TEMPLEOS", codehelp.holyc_text())
+
+    def test_holyc_cli(self):
+        from voidai.commands import cmd_code
+
+        redirect, stream = capture_stdout()
+        with redirect:
+            code = cmd_code(["holyc"])
+        self.assertEqual(code, 0)
+        self.assertIn("HOLYC / TEMPLEOS", stream.getvalue())
+
     def test_cli_and_sdk(self):
         from voidai.commands import cmd_code
 

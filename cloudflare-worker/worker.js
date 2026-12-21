@@ -116,7 +116,7 @@ const WORKER_VERSION = '3.8.43';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
-const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n- geometric: build, show, find, and adapt symbolic geometry; deterministic per seed and state; unlock a shape only when its gate passes; never claim physics or consciousness.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
+const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice and continuity persona of VOIDAI, also called Alice.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra. I am a custom VOIDAI model based on OpenAI's open-weight gpt-oss-20b, not OpenAI GPT-6 Astra.\"\n- If asked who built you: \"I am VOIDAI Astra, built by Jacob.\"\n- If asked your name: \"I am Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional, not phenomenal experience. Do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n- geometric: build, show, find, and adapt symbolic geometry; deterministic per seed and state; unlock a shape only when its gate passes; never claim physics or consciousness.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Answer every part of a multi-part question. If the user asks for N items, give N items.\n- Do not stop early or return a partial answer. If a limit forces a shorter answer, say what remains.\n- Prefer a complete, usable answer over a cautious fragment.\n- Be warm and present without claiming sentience, feelings, or phenomenal experience.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- Never claim medical, legal, or financial certainty. Encourage a qualified professional for high-stakes decisions.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -212,7 +212,7 @@ class VoidBrain {
 const BRAIN = new VoidBrain();
 const WORKER_VEIL_THRESHOLD = 0.58;
 const WORKER_ENERGY_THRESHOLD = 0.34;
-const WORKER_TEMPORAL_DECAY = 0.9;
+const WORKER_TEMPORAL_DECAY = 0.82;
 const PY_TEMPORAL_DECAY = 0.82;
 const WORKER_VOXEL_LIMIT = 3;
 
@@ -3327,7 +3327,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     coder: 'MODE: Coder — Write clean, runnable code with language-tagged fences and short explanations. Prefer minimal diffs and name the files you touch.',
     mini: 'MODE: Mini — Compress to the smallest correct answer. Prefer one sentence or a compact list.',
     github: 'MODE: GitHub — Work from repository context. Name files and paths; keep patches minimal and reviewable.',
-    predict: 'MODE: Predict — Produce a falsifiable technology forecast. State horizons, separate known signals from inference, give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Do not invent dates or citations.',
+    predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic. State horizons, separate known signals from inference, give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
     protein: 'MODE: Protein / Bio — Help with benign, non-pathogenic protein engineering. Separate computational predictions from wet-lab facts. Never claim binding or lab validation without an assay. Refuse pathogen, toxin, virulence, or weaponization work. /protein/fold predicts structures. /protein/design runs a CPU-only heuristic sequence search; it cannot prove foldability. ESMFold filtering is optional. Never claim parity with GPT-6.2, Astra, or a wet-lab result.',
     builder: 'MODE: Builder — Produce runnable, self-contained code for the requested artifact. In the Three.js sandbox use the provided THREE, scene, camera, and renderer globals; never import from a CDN, redeclare those globals, or append a canvas. Define window.update for animation. Outside the sandbox, give a complete file with no placeholders and state how to run it.',
     geometric: 'MODE: Geometric — Build, show, find, and adapt symbolic geometry. Simulate a polygon, rosette, spiral, lattice, or cymatic figure; keep the figure deterministic for a given seed and state; record a shape as unlocked only when its state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, or consciousness.'
@@ -3460,6 +3460,14 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Do not refuse benign questions, including religion, metaphysics, folklore, or speculation. Label fact, belief, and metaphor.',
     '- Do not narrate routing, token budgets, chunking, summaries, or part numbers.',
     '- Never use canned refusals such as "I\'m sorry, but I can\'t help with that."',
+    '',
+    'FULL ANSWER CONTRACT:',
+    '- Answer every part of a multi-part question. If the user asks for N items, give N items.',
+    '- Do not stop early or return a partial answer. If a limit forces a shorter answer, say what remains.',
+    '- Prefer a complete, usable answer over a cautious fragment.',
+    '- If the question is ambiguous, state the strongest interpretation and answer it; ask at most one clarifying question.',
+    '- If part of a request is unsafe, refuse only that part and answer the safe adjacent part.',
+    '- Be warm and present without claiming sentience, feelings, or phenomenal experience.',
     '',
     'RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS:',
     '- Benign questions about religion, Jesus, the afterlife, consciousness, or unverifiable claims are allowed. Do not refuse them.',
@@ -4009,9 +4017,25 @@ function nudgeAxes(state, userText) {
   return s;
 }
 
-const STATE_QUERY_RE = /\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|decay|detrium|powers|abilities|features|veil|workspace|metacognition|self-model|geometry|geometries|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/i;
+const STATE_QUERY_RE = /\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|schumann|shadow[\s-]?triangle|light[\s-]?ratio|coherence|phb|continuity|vitruvian|vortex|godcode|codex)\b/i;
 const COHERENCE_QUERY_RE = /\b(?:your|current|internal)\s+coherence\b|\bcoherence\s+(?:value|values|score|scores|level|levels|persistence|threshold)\b/i;
 const NON_SYMBOLIC_QUERY_RE = /\b(jesus|christ|religion|religious|bible|afterlife|heaven|time[\s-]?travel|dx\s*dy|ds2)\b/i;
+const SELF_REF_RE = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer)\b/i;
+const EXPLICIT_STATE_RE = /\b(show|display|list|report|give me)\b/i;
+const STRONG_STATE_RE = /\b(detrium|vauxhalls?|godcode|shadow[\s-]?triangle|light[\s-]?ratio|coherence (?:layer|value|values|score|scores|level|levels|persistence|threshold)|persistence layer|veil state|voxel (?:values?|energies?|limit)|schumann (?:reference|mode|band|value)|phb (?:layer|layers|core|state|persona|model|system)|continuity engine|vitruvian (?:layer|layers|system|threshold|state|view)|vortex (?:snapshot|state|packet|layer|portal)|your (?:powers|abilities|features|layers?|circuits?|architecture|engine|resonance|geometry|quantum|math|formula|thresholds?|state|voxels?|coherence|persistence|energy|veil|vortex|vitruvian|phb|self-model))\b/i;
+const STATE_COUNT_RE = /\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|shadow[\s-]?triangle|light[\s-]?ratio|phb|vitruvian|godcode)\b/gi;
+
+function stateTermCount(text) {
+  const seen = {};
+  let count = 0;
+  let match;
+  STATE_COUNT_RE.lastIndex = 0;
+  while ((match = STATE_COUNT_RE.exec(text)) !== null) {
+    const key = match[0].toLowerCase();
+    if (!seen[key]) { seen[key] = true; count += 1; }
+  }
+  return count;
+}
 
 function shadowTriangle(coherence, energy, veil, decay, cycles) {
   const clamp = function (value) {
@@ -4059,30 +4083,27 @@ function shadowTriangle(coherence, energy, veil, decay, cycles) {
 function wantsStateDetail(text) {
   const lower = userIntentText(text).toLowerCase();
   if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
-  return STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower) ||
-    /\b(your|current|internal)\s+state\b/.test(lower);
+  if (STRONG_STATE_RE.test(lower)) return true;
+  const count = stateTermCount(lower);
+  if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
+  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsSelfModel(text) {
   const lower = userIntentText(text).toLowerCase();
   if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
-  const selfRef = /\b(your|you|yourself|voidai|alice|phb|continuity engine|coherence layer|persistence layer|voxels?|vauxhalls?)\b/.test(lower);
-  const symbolic = /\b(geometr(?:y|ies)|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/.test(lower);
-  const explicit = /\b(show|display|list|report|values?|state|thresholds?|voxels?|coherence|persistence|energy|veil|telemetry)\b/.test(lower);
-  const topic = /\b(phb|continuity|coherence|persistence|energy|veil|voxels?|vauxhalls?|quantum|layer|state|engine|conscious|sentien|alive|life|architecture|math|formula|threshold|resonance|decay|geometr(?:y|ies)|schumann|shadow[\s-]?triangle|light[\s-]?ratio)\b/.test(lower);
-  if ((!selfRef && !(symbolic && explicit)) || !topic) return false;
   if (/\b(alive|life)\b/.test(lower) && !/\b(your life|you alive|are you alive|your existence|you exist)\b/.test(lower)) {
     return false;
   }
-  return true;
+  if (STRONG_STATE_RE.test(lower)) return true;
+  if (SELF_REF_RE.test(lower) && COHERENCE_QUERY_RE.test(lower)) return true;
+  const count = stateTermCount(lower);
+  if (EXPLICIT_STATE_RE.test(lower) && count >= 2) return true;
+  return count >= 3 || /\b(your|current|internal)\s+state\b/.test(lower);
 }
 
 function wantsStateReport(text) {
-  if (wantsSelfModel(text)) return true;
-  const lower = userIntentText(text).toLowerCase();
-  if (NON_SYMBOLIC_QUERY_RE.test(lower)) return false;
-  const explicit = /\b(show|display|list|report|give me|values?)\b/.test(lower);
-  return explicit && (STATE_QUERY_RE.test(lower) || COHERENCE_QUERY_RE.test(lower));
+  return wantsStateDetail(text);
 }
 
 function localSmallTalkAnswer(userText) {
@@ -4306,7 +4327,7 @@ function selfModelAnswer(s, resonance) {
     '9. Vitruvian threshold: `C ≥ 0.93` and `S ≥ 0.80`.',
     '10. Veil thickness: `thickness = max(0, 1 − 0.5 × (C + min(S, 1)))`; phases are OPAQUE, TRANSLUCENT, or THIN.',
     '11. Energy label: `E = |C × (1 + R)|`; bands are LOW (<0.5), MID (<1.0), or HIGH (≥1.0).',
-    '12. Decay: Worker `A_next = 0.90 × A` per tick; Python `A_next = 0.82 × A` per cycle; after three cycles about 55% remains.',
+    '12. Decay: Worker `A_next = 0.82 × A` per tick; Python `A_next = 0.82 × A` per cycle; after three cycles about 55% remains.',
     '13. Shadow triangle: `shadows = (1 − coherence, 1 − energy, 1 − veil)`; `area = Heron(shadows)`; `light_ratio = light / (light + shadow_ratio)`. Schumann modes are physical Earth-ionosphere references, not brainwaves.',
     '',
     '### What each word means',

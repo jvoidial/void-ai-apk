@@ -26,6 +26,11 @@ builder = load_builder()
 
 
 class KnowledgePackTests(unittest.TestCase):
+    def test_magic_query_finds_boundary_entries(self):
+        result = knowledge_packs.search("magic", limit=5, pack="pseudoscience")
+        self.assertTrue(result["ok"])
+        self.assertTrue(any(item["title"] in ("Alchemy", "Astrology") for item in result["results"]))
+
     def test_pack_counts(self):
         coverage = knowledge_packs.coverage()
         packs = {item["id"]: item for item in coverage["packs"]}

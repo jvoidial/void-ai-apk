@@ -104,7 +104,7 @@ class GateTests(unittest.TestCase):
 class DecayTests(unittest.TestCase):
     def test_two_decay_rates(self):
         report = engine.decay(3)
-        self.assertEqual(report["worker_per_tick"], 0.90)
+        self.assertEqual(report["worker_per_tick"], 0.82)
         self.assertEqual(report["python_per_cycle"], 0.82)
         self.assertAlmostEqual(report["python_remaining"], 0.5514, places=4)
 

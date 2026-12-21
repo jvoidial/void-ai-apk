@@ -8,7 +8,7 @@ catalogs:
 | `sacred` | 81 | temples, sacred sites, sky-and-space, magic books, concepts |
 | `codex` | 16 | Houdini, Da Vinci, Jesus, DNA, scrolls, codices |
 | `mindscape` | 49 | brain, consciousness theories, practices, history, symbolic |
-| `books` | 56 | classic literature, philosophy, religion, science |
+| `books` | 57 | classic literature, philosophy, religion, science |
 | `knowledge` | 59 | Wikipedia-linked science and reference entries |
 | `substrate` | 32 | symbolic metrics, physics, matter, DNA/RNA/mtDNA |
 | `earth` | 46 | continents, oceans, regions, Earth systems |
@@ -16,7 +16,7 @@ catalogs:
 | `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 
-Total: 425 entries and 2,782 word keys.
+Total: 426 entries and 2,787 word keys.
 
 ## Word keys
 

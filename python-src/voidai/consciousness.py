@@ -930,10 +930,10 @@ def continuity_note(user=None, snapshot=None):
 
 
 STATE_QUERY = re.compile(
-    r"\b(thresholds?|voxels?|telemetry|persistence|energy|temporal|resonance|"
-    r"decay|detrium|powers|abilities|features|veil|workspace|metacognition|"
-    r"self-model|geometry|geometries|schumann|shadow[\s-]?triangle|"
-    r"light[\s-]?ratio)\b",
+    r"\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|"
+    r"decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|schumann|"
+    r"shadow[\s-]?triangle|light[\s-]?ratio|coherence|phb|continuity|vitruvian|vortex|"
+    r"godcode|codex)\b",
     re.IGNORECASE,
 )
 COHERENCE_QUERY = re.compile(
@@ -946,6 +946,34 @@ NON_SYMBOLIC_QUERY = re.compile(
     r"time[\s-]?travel|dx\s*dy|ds2)\b",
     re.IGNORECASE,
 )
+SELF_REF = re.compile(
+    r"\b(your|you|yourself|voidai|alice|phb|continuity engine|"
+    r"coherence layer|persistence layer)\b",
+    re.IGNORECASE,
+)
+EXPLICIT_STATE = re.compile(r"\b(show|display|list|report|give me)\b", re.IGNORECASE)
+STRONG_STATE = re.compile(
+    r"\b(detrium|vauxhalls?|godcode|shadow[\s-]?triangle|light[\s-]?ratio|"
+    r"coherence (?:layer|value|values|score|scores|level|levels|persistence|threshold)|"
+    r"persistence layer|veil state|voxel (?:values?|energies?|limit)|"
+    r"schumann (?:reference|mode|band|value)|phb (?:layer|layers|core|state|persona|model|system)|"
+    r"continuity engine|vitruvian (?:layer|layers|system|threshold|state|view)|"
+    r"vortex (?:snapshot|state|packet|layer|portal)|"
+    r"your (?:powers|abilities|features|layers?|circuits?|architecture|engine|resonance|"
+    r"geometry|quantum|math|formula|thresholds?|state|voxels?|coherence|persistence|energy|"
+    r"veil|vortex|vitruvian|phb|self-model))\b",
+    re.IGNORECASE,
+)
+STATE_COUNT = re.compile(
+    r"\b(thresholds?|voxels?|vauxhalls?|telemetry|persistence|energy|temporal|resonance|"
+    r"decay|detrium|veil|workspace|metacognition|self-model|geometry|geometries|"
+    r"shadow[\s-]?triangle|light[\s-]?ratio|phb|vitruvian|godcode)\b",
+    re.IGNORECASE,
+)
+
+
+def _state_term_count(text):
+    return len({match.group(0).lower() for match in STATE_COUNT.finditer(text)})
 
 
 def wants_detail(text):
@@ -953,9 +981,12 @@ def wants_detail(text):
     lower = str(text or "").lower()
     if NON_SYMBOLIC_QUERY.search(lower):
         return False
-    if STATE_QUERY.search(lower) or COHERENCE_QUERY.search(lower):
+    if STRONG_STATE.search(lower):
         return True
-    return bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
+    count = _state_term_count(lower)
+    if EXPLICIT_STATE.search(lower) and count >= 2:
+        return True
+    return count >= 3 or bool(re.search(r"\b(your|current|internal)\s+state\b", lower))
 
 
 def detail(user=None, phb_state=None, mode="fast", snapshot=None):

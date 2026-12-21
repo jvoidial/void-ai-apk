@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import subprocess
@@ -10,6 +11,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python-src"))
 
 from voidai import ownmodel  # noqa: E402
+
+
+def _load_renderer():
+    path = ROOT / "scripts" / "render_own_model_card.py"
+    spec = importlib.util.spec_from_file_location("render_own_model_card_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class OwnModelCardSampleTests(unittest.TestCase):
+    def test_strip_thinking_removes_complete_block(self):
+        module = _load_renderer()
+        self.assertEqual(module.strip_thinking("<think>why</think>Hello"), "Hello")
+
+    def test_strip_thinking_drops_unterminated_block(self):
+        module = _load_renderer()
+        self.assertEqual(module.strip_thinking("<think>why and no close"), "")
+
+    def test_strip_thinking_keeps_plain_text(self):
+        module = _load_renderer()
+        self.assertEqual(module.strip_thinking("Hello"), "Hello")
 
 
 class OwnModelStatusTests(unittest.TestCase):
@@ -226,6 +249,28 @@ class OwnModelCliTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["base"], "astra")
+
+
+class OwnModelServingTests(unittest.TestCase):
+    def test_serving_and_training_disable_qwen3_thinking(self):
+        for relative in (
+            "scripts/serve_hf_model.py",
+            "scripts/train_cpu_lora.py",
+            "training/train_qlora.py",
+            "scripts/check_models.py",
+        ):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn("enable_thinking=False", text, relative)
+
+    def test_server_has_a_real_answer_budget(self):
+        text = (ROOT / "scripts/serve_hf_model.py").read_text(encoding="utf-8")
+        self.assertIn("default=512", text)
+        self.assertNotIn("default=256", text)
+
+    def test_model_card_documents_non_thinking_usage(self):
+        text = (ROOT / "scripts/render_own_model_card.py").read_text(encoding="utf-8")
+        self.assertIn("enable_thinking=False", text)
+        self.assertIn("spend the whole token budget", text)
 
 
 if __name__ == "__main__":
