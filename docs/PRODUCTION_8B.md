@@ -110,19 +110,29 @@ per-layer ids, rank, width, orthonormality, finite values, and the base pin.
 A vector with the wrong operation fails closed rather than producing silently
 wrong output.
 
-## Build a GLP vector
+## Build a GLP vector for any Hugging Face model
 
-Use the pinned reference producer rather than hand-writing GGUF:
+The universal kit is in [deploy/glp-universal](../deploy/glp-universal/README.md).
+It probes any model config, derives with the pinned `captain-vector` producer,
+serves through vLLM or universal transformers hooks, and publishes the vector
+with a provenance card.
 
 ```sh
-git clone https://github.com/msuiche/weightless.git
-cd weightless
-python3 weightless.py --help
+voidai glp probe Qwen/Qwen3-8B
+voidai glp derive --install   --model Qwen/Qwen3-8B   --harmful pairs/target.json   --harmless pairs/ordinary.json   --out vectors/voidasi-qwen3-8b.gguf
+voidai glp match vectors/voidasi-qwen3-8b.gguf --model Qwen/Qwen3-8B
+voidai glp publish vectors/voidasi-qwen3-8b.gguf   --repo VOIDASI/glp-voidasi-astra-8b --base Qwen/Qwen3-8B
 ```
 
-Derivation needs `torch`, `transformers`, `safetensors`, and `gguf`; serving only
-needs the plugin and the vector. Start with the published Qwen lane, then
-calibrate a VOIDASI vector on our own paired prompts.
+For an architecture without a vLLM adapter:
+
+```sh
+voidai glp serve vectors/voidasi-qwen3-8b.gguf --model Qwen/Qwen3-8B
+```
+
+Derivation needs `torch`, `transformers`, `safetensors`, and `gguf`; serving
+needs the plugin (vLLM) or `transformers` (universal hooks). Start with the
+published Qwen lane, then calibrate a VOIDASI vector on our own paired prompts.
 
 Do not ship blanket abliteration to every user. The product policy is selective
 refusal calibration: reduce over-refusal on benign prompts, keep hard blocks for

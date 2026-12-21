@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.61. Python package: 0.7.15.
+Latest tagged release: v1.8.62. Python package: 0.7.15.
 
 ## Contents
 
@@ -599,6 +599,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/CLOUD_BUILD.md](docs/CLOUD_BUILD.md) | Terminal cloud console, GitHub Actions dispatch, zero local CPU/GPU |
 | [docs/WEIGHT_PHREAKING.md](docs/WEIGHT_PHREAKING.md) | Audit of the NemoChonk sound-byte abliteration claim |
 | [docs/PRODUCTION_8B.md](docs/PRODUCTION_8B.md) | 8B-and-beyond lanes, GLP runtime steering, GPU build and serve |
+| [deploy/glp-universal/README.md](deploy/glp-universal/README.md) | GLP probe, derive, serve, and publish for any Hugging Face decoder |
 | [docs/HF_SPACE_0_6B.md](docs/HF_SPACE_0_6B.md) | Serve the existing 0.6B preview from a CPU Space when PRO or self-hosted; static Spaces are free |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |

@@ -110,6 +110,22 @@ class GLPTests(unittest.TestCase):
         self.assertEqual(report["rank"], 2)
         self.assertTrue(report["orthonormal"])
 
+    def test_load_directions_normalizes_rows(self):
+        report, directions = glp.load_directions(self.vector())
+        self.assertTrue(report["ok"])
+        self.assertEqual(sorted(directions), [3, 4])
+        self.assertAlmostEqual(sum(value * value for value in directions[3][0]), 1.0)
+
+    def test_match_vector_checks_width_and_depth(self):
+        report = glp.inspect(self.vector())
+        model = {"ok": True, "model": "example/model", "hidden_size": 3,
+                 "num_layers": 10, "engine": "transformers"}
+        self.assertTrue(glp.match_vector(report, model)["ok"])
+        model["hidden_size"] = 4
+        result = glp.match_vector(report, model)
+        self.assertFalse(result["ok"])
+        self.assertIn("hidden_size", result["errors"][0])
+
     def test_production_lanes_include_8b_and_beyond(self):
         for lane in ("8b", "14b", "27b", "70b", "422b"):
             report = production.plan(lane)

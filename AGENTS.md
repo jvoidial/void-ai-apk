@@ -119,12 +119,14 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.57 is the current release: tag `v1.8.57`. It adds the VOIDASI GPT 0.6B
-  own-model preview and attaches those assets to every release, with full
-  manifest coverage and SHA-256 sidecars. The desktop client reports 1.8.57;
-  the Python SDK stays 0.7.13. No changes to the 11 modes, PHB persona copy,
-  Worker/Supabase URLs, app behavior, or the separate VOIDAI/VOIDAI BOT
-  packaging.
+- v1.8.62 is the current release: tag `v1.8.62`. It adds universal GLP model
+  probe, derive, match, publish, and serve commands plus
+  `deploy/glp-universal/`, and it puts both terminal APK and IPA editions in
+  every release from this tag onward. The desktop client reports 1.8.62; the
+  Python SDK is 0.7.15. No changes to the 11 modes, PHB persona copy,
+  Worker/Supabase URLs, keys, bindings, app behavior, or the separate
+  VOIDAI/VOIDAI BOT packaging. Releases before 1.8.62 carry the standalone
+  Linux/Windows/macOS terminal archives but not the terminal APK/IPA editions.
 - v1.8.56 was a security hardening release: `cryptography>=51.0.1`, removal of
   wallet and crypto deploy secrets, disabled crypto signing workflows, branch
   protection, secret scanning, and Dependabot security updates.
@@ -1657,6 +1659,17 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
   serving host; the vector is a few hundred KB.
 - `python-src/voidai/production.py` is the lane catalog for 0.6B, 8B, 14B, 27B,
   70B, and 422B. `voidai glp plan LANE` prints the hardware floor and workflow.
+- `voidai glp probe MODEL` reads only `config.json` and reports hidden size,
+  decoder depth, architecture, and whether vLLM has an adapter. `voidai glp
+  match VECTOR --model MODEL` fails on a width or depth mismatch.
+- `deploy/glp-universal/serve.py` applies GLP to any Hugging Face causal LM with
+  forward hooks, for architectures without a vLLM adapter. It binds to loopback
+  by default and exposes only `/health`, `/v1/models`, and
+  `/v1/chat/completions`.
+- `scripts/glp_derive.py` wraps the pinned `captain-vector` producer; it does
+  not reimplement the null gate. `scripts/glp_publish.py` uploads the vector,
+  card, and manifest, then re-downloads and verifies SHA-256. It never uploads
+  prompts, datasets, weights, or credentials.
 - `deploy/production-8b/` serves a checkpoint with vLLM plus the pinned
   `msuiche/weightless` plugin. `setup.sh` pins commit
   `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector

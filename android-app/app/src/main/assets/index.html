@@ -11555,11 +11555,16 @@ body.va-bot-shell #voidai-astra-tools button.active {
       '  operation   h <- h - alpha * (h . d) d at runtime',
       '  size        a few hundred KB · not a checkpoint or quantization',
       '  base        weights unchanged · quantized and MoE safe',
-      '  serve       vLLM + weightless-steer plugin',
+      '  serve       vLLM plugin or universal transformers hooks',
       '  audit       voidai glp inspect VECTOR.gguf',
+      '  fit         voidai glp match VECTOR.gguf --model ORG/MODEL',
+      '  probe       voidai glp probe ORG/MODEL · config only',
+      '  derive      voidai glp derive · pinned captain-vector',
+      '  publish     voidai glp publish · HF card + manifest',
+      '  serve any   voidai glp serve · any HF decoder',
       '  plan        voidai glp plan 8b | 14b | 27b | 70b | 422b',
       '  build       build model · owner-gated CUDA runner',
-      '  docs        docs/PRODUCTION_8B.md'
+      '  docs        docs/PRODUCTION_8B.md + deploy/glp-universal'
     ].join('\n'), 'brand');
   }
 

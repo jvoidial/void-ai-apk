@@ -147,6 +147,8 @@ jobs:
           cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOID-AI-BOT-${version}-release.apk"
           cp android-app/app/build/outputs/apk/terminal/app-terminal.apk "VOID-AI-Odyssey-${version}-terminal.apk"
           cp android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk "VOID-AI-BOT-${version}-terminal.apk"
+          test -s "VOID-AI-Odyssey-${version}-terminal.apk"
+          test -s "VOID-AI-BOT-${version}-terminal.apk"
           sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
           sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
           sha256sum "VOID-AI-Odyssey-${version}-terminal.apk" > "VOID-AI-Odyssey-${version}-terminal.apk.sha256"
@@ -164,6 +166,7 @@ jobs:
         with:
           name: release-android
           path: VOID-AI-*-*.apk*
+          if-no-files-found: error
 
   ios:
     runs-on: macos-15-intel
@@ -183,6 +186,8 @@ jobs:
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOID-AI-BOT-${version}-unsigned.ipa"
           cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "VOID-AI-Odyssey-${version}-terminal.ipa"
           cp ios-app/build/VOIDAI-BOT-Terminal-unsigned.ipa "VOID-AI-BOT-${version}-terminal.ipa"
+          test -s "VOID-AI-Odyssey-${version}-terminal.ipa"
+          test -s "VOID-AI-BOT-${version}-terminal.ipa"
           shasum -a 256 "VOID-AI-Odyssey-${version}-unsigned.ipa" > "VOID-AI-Odyssey-${version}-unsigned.ipa.sha256"
           shasum -a 256 "VOID-AI-BOT-${version}-unsigned.ipa" > "VOID-AI-BOT-${version}-unsigned.ipa.sha256"
           shasum -a 256 "VOID-AI-Odyssey-${version}-terminal.ipa" > "VOID-AI-Odyssey-${version}-terminal.ipa.sha256"
@@ -191,6 +196,7 @@ jobs:
         with:
           name: release-ios
           path: VOID-AI-*.ipa*
+          if-no-files-found: error
 
   desktop:
     strategy:

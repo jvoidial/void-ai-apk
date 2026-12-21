@@ -3146,12 +3146,100 @@ def cmd_glp(argv):
     plan_parser = sub.add_parser("plan", help="show the 8B-and-beyond production lane")
     plan_parser.add_argument("lane", nargs="?", default="8b", help="0.6b, 8b, 14b, 27b, 70b, or 422b")
     plan_parser.add_argument("--json", action="store_true")
+    probe_parser = sub.add_parser("probe", help="read a Hugging Face config and size its GLP surface")
+    probe_parser.add_argument("model")
+    probe_parser.add_argument("--revision", default="")
+    probe_parser.add_argument("--offline", action="store_true")
+    probe_parser.add_argument("--json", action="store_true")
+    match_parser = sub.add_parser("match", help="check whether a vector fits a Hugging Face model")
+    match_parser.add_argument("path")
+    match_parser.add_argument("--model", required=True)
+    match_parser.add_argument("--revision", default="")
+    match_parser.add_argument("--json", action="store_true")
+    derive_parser = sub.add_parser("derive", help="derive a vector with the pinned captain-vector producer")
+    derive_parser.add_argument("--model", required=True)
+    derive_parser.add_argument("--harmful", required=True)
+    derive_parser.add_argument("--harmless", required=True)
+    derive_parser.add_argument("--out", required=True)
+    derive_parser.add_argument("--revision", default="")
+    derive_parser.add_argument("--alpha", type=float, default=1.0)
+    derive_parser.add_argument("--structure", default="per-layer", choices=("per-layer", "pooled"))
+    derive_parser.add_argument("--estimator", default="dom")
+    derive_parser.add_argument("--install", action="store_true")
+    derive_parser.add_argument("--dry-run", action="store_true")
+    publish_parser = sub.add_parser("publish", help="upload a vector and provenance card to Hugging Face")
+    publish_parser.add_argument("path")
+    publish_parser.add_argument("--repo", required=True)
+    publish_parser.add_argument("--base", required=True)
+    publish_parser.add_argument("--revision", default="")
+    publish_parser.add_argument("--notes", default="")
+    publish_parser.add_argument("--private", action="store_true")
+    publish_parser.add_argument("--dry-run", action="store_true")
+    serve_parser = sub.add_parser("serve", help="serve a vector with the universal transformers hook server")
+    serve_parser.add_argument("path")
+    serve_parser.add_argument("--model", required=True)
+    serve_parser.add_argument("--alpha", type=float, default=None)
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8000)
+    serve_parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "plan":
         report = production.plan(args.lane)
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else production.text_plan(report))
         return 0
+    if args.command == "probe":
+        report = glp.probe_model(args.model, revision=args.revision, offline=args.offline)
+        if args.json:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print("GLP MODEL PROBE  %s" % report["model"])
+            print("  hidden        %s" % report["hidden_size"])
+            print("  layers        %s" % report["num_layers"])
+            print("  engine        %s" % report["engine"])
+            print("  span          %s" % report["recommended_span"])
+            print("  note          %s" % report["note"])
+        return 0 if report["ok"] else 1
+    if args.command == "match":
+        report = glp.inspect(args.path)
+        model = glp.probe_model(args.model, revision=args.revision)
+        result = glp.match_vector(report, model)
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+            "GLP MATCH  %s  %s" % ("PASS" if result["ok"] else "FAIL", result.get("model"))
+            + ("" if result["ok"] else "\n  " + "\n  ".join(result.get("errors", [])))
+        ))
+        return 0 if result["ok"] else 1
+    if args.command == "derive":
+        command = [sys.executable, str(ROOT / "scripts" / "glp_derive.py"),
+                   "--model", args.model, "--harmful", args.harmful,
+                   "--harmless", args.harmless, "--out", args.out,
+                   "--alpha", str(args.alpha), "--structure", args.structure,
+                   "--estimator", args.estimator]
+        if args.revision:
+            command.extend(["--revision", args.revision])
+        if args.install:
+            command.append("--install")
+        if args.dry_run:
+            command.append("--dry-run")
+        return subprocess.run(command).returncode
+    if args.command == "publish":
+        command = [sys.executable, str(ROOT / "scripts" / "glp_publish.py"),
+                   "--vector", args.path, "--repo", args.repo, "--base", args.base,
+                   "--revision", args.revision, "--notes", args.notes]
+        if args.private:
+            command.append("--private")
+        if args.dry_run:
+            command.append("--dry-run")
+        return subprocess.run(command).returncode
+    if args.command == "serve":
+        command = [sys.executable, str(ROOT / "deploy" / "glp-universal" / "serve.py"),
+                   "--model", args.model, "--vector", args.path,
+                   "--host", args.host, "--port", str(args.port)]
+        if args.alpha is not None:
+            command.extend(["--alpha", str(args.alpha)])
+        if args.check:
+            command.append("--check")
+        return subprocess.run(command).returncode
 
     report = glp.audit(args.path, stats=not args.no_stats)
     if args.command == "inspect":

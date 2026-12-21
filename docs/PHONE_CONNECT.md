@@ -8,13 +8,13 @@ local model, a terminal, or a separate server.
 Download the latest release APK and install it:
 
 ```text
-https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-release.apk
+https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.62/VOID-AI-Odyssey-1.8.62-release.apk
 ```
 
 Or, with the phone connected over USB and USB debugging enabled:
 
 ```bash
-adb install -r VOID-AI-Odyssey-1.8.61-release.apk
+adb install -r VOID-AI-Odyssey-1.8.62-release.apk
 ```
 
 The app contains these endpoints at build time:
@@ -72,7 +72,7 @@ wheel:
 
 ```bash
 pkg update && pkg install python
-python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/voidai-0.7.15-py3-none-any.whl"
+python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.62/voidai-0.7.15-py3-none-any.whl"
 voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev
 voidai "hello"
 ```

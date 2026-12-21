@@ -16,6 +16,7 @@ import json
 import math
 import re
 import struct
+import urllib.request
 from pathlib import Path
 
 MAGIC = b"GGUF"
@@ -323,3 +324,141 @@ def text_report(report: dict) -> str:
     for warning in report.get("warnings", []):
         lines.append("  warning       %s" % warning)
     return "\n".join(lines)
+
+
+def _config_value(config: dict, *keys):
+    for key in keys:
+        value = config.get(key)
+        if value not in (None, ""):
+            return value
+    for nested in ("text_config", "language_config", "llm_config"):
+        sub = config.get(nested)
+        if isinstance(sub, dict):
+            for key in keys:
+                value = sub.get(key)
+                if value not in (None, ""):
+                    return value
+    return None
+
+
+def probe_model(model: str, *, revision: str = "", offline: bool = False,
+                timeout: float = 10.0) -> dict:
+    """Read a Hugging Face config and describe the model's GLP surface.
+
+    This uses only the config file, not the weights. It is a planning probe:
+    hidden size and decoder depth decide whether a vector can apply, not
+    whether the model is good.
+    """
+    model = str(model).strip()
+    if not model:
+        raise GLPError("model id is empty")
+    revision = str(revision or "").strip() or "main"
+    config = {}
+    source = "offline"
+    if not offline:
+        url = "https://huggingface.co/%s/resolve/%s/config.json" % (model, revision)
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "voidai-glp-probe/1"})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.status != 200:
+                    raise GLPError("%s: config HTTP %s" % (model, response.status))
+                payload = response.read(2 * 1024 * 1024 + 1)
+                if len(payload) > 2 * 1024 * 1024:
+                    raise GLPError("%s: config is unexpectedly large" % model)
+                config = json.loads(payload.decode("utf-8"))
+                source = "huggingface"
+        except GLPError:
+            raise
+        except Exception as exc:
+            raise GLPError("%s: could not read config: %s" % (model, exc)) from exc
+    if not isinstance(config, dict):
+        raise GLPError("%s: config is not a JSON object" % model)
+
+    hidden = _as_int(_config_value(config, "hidden_size", "d_model", "n_embd"), 0)
+    layers = _as_int(_config_value(config, "num_hidden_layers", "n_layer", "num_layers"), 0)
+    architectures = config.get("architectures") or []
+    if not isinstance(architectures, list):
+        architectures = [str(architectures)]
+    model_type = str(_config_value(config, "model_type") or "")
+    # The vLLM plugin ships adapters for a known set; everything else can use
+    # the transformers hook server in deploy/glp-universal.
+    vllm_archs = {
+        "LlamaForCausalLM", "Qwen2ForCausalLM", "Qwen3ForCausalLM",
+        "MistralForCausalLM", "GemmaForCausalLM", "Gemma2ForCausalLM",
+        "Gemma3ForCausalLM", "Phi3ForCausalLM", "GPTNeoXForCausalLM",
+        "DeepseekV2ForCausalLM", "DeepseekV3ForCausalLM",
+        "GlmForCausalLM", "Glm4ForCausalLM",
+    }
+    supported = bool(hidden >= 1 and layers >= 2)
+    engine = "vllm" if any(arch in vllm_archs for arch in architectures) else "transformers"
+    recommended = [layer for layer in range(1, max(1, layers))]
+    return {
+        "ok": supported,
+        "model": model,
+        "revision": revision,
+        "source": source,
+        "architectures": [str(arch) for arch in architectures],
+        "model_type": model_type,
+        "hidden_size": hidden,
+        "num_layers": layers,
+        "engine": engine,
+        "vllm_plugin_arch": engine == "vllm",
+        "recommended_layers": recommended,
+        "recommended_span": [recommended[0], recommended[-1]] if recommended else [],
+        "note": "Planning probe only. It reads config.json and does not load weights.",
+    }
+
+
+def match_vector(report: dict, model: dict) -> dict:
+    """Check a GLP report against a model probe."""
+    if not report.get("ok"):
+        return {"ok": False, "error": report.get("error", "invalid vector")}
+    if not model.get("ok"):
+        return {"ok": False, "error": model.get("error", "unknown model surface")}
+    errors = []
+    if report.get("width") != model.get("hidden_size"):
+        errors.append("vector width %s != model hidden_size %s" % (
+            report.get("width"), model.get("hidden_size")))
+    if report.get("layers") and max(report["layers"]) >= model.get("num_layers", 0):
+        errors.append("vector layer %s is outside model depth %s" % (
+            max(report["layers"]), model.get("num_layers")))
+    return {
+        "ok": not errors,
+        "vector": report.get("path"),
+        "model": model.get("model"),
+        "hidden_size": model.get("hidden_size"),
+        "num_layers": model.get("num_layers"),
+        "engine": model.get("engine"),
+        "layers": report.get("layers"),
+        "errors": errors,
+    }
+
+
+def load_directions(path: str | Path) -> tuple[dict, dict[int, list[list[float]]]]:
+    """Validate a vector and return its per-layer directions.
+
+    The return value is ``(report, {layer: [[unit_direction, ...], ...]})``.
+    Rows are normalised here so a projector can assume unit vectors even when
+    a producer rounded the payload. The report is the same object ``inspect``
+    returns.
+    """
+    report = inspect(path)
+    container = _read_gguf(path)
+    grouped: dict[int, dict[int, dict]] = {}
+    for tensor in container["tensors"]:
+        match = _DIRECTION_RE.fullmatch(tensor["name"])
+        if not match:
+            continue
+        grouped.setdefault(int(match.group(1)), {})[int(match.group(2) or 0)] = tensor
+    directions = {}
+    for layer, rows in grouped.items():
+        cleaned = []
+        for index in sorted(rows):
+            vector = _direction_tensor(container, rows[index])
+            norm = math.sqrt(math.fsum(value * value for value in vector))
+            if norm == 0.0 or not math.isfinite(norm):
+                raise GLPError("%s: layer %s has an invalid direction" % (path, layer))
+            cleaned.append([value / norm for value in vector])
+        directions[layer] = cleaned
+    return report, directions
