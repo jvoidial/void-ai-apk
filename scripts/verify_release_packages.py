@@ -306,7 +306,7 @@ def verify_desktop_macos(path: Path, bundle_name: str, bundle_id: str, check: Ch
     check.ok(plist.get("CFBundleIdentifier") == bundle_id,
              "%s: CFBundleIdentifier is %r, expected %r" % (
                  path.name, plist.get("CFBundleIdentifier"), bundle_id))
-    expected_name = "VOIDAI BOT" if bundle_id.startswith("com.voidai.bot") else "VOIDAI"
+    expected_name = "VOIDASI BOT" if bundle_id.startswith("com.voidai.bot") else "VOIDAI"
     check.ok(plist.get("CFBundleDisplayName") == expected_name,
              "%s: CFBundleDisplayName is %r, expected %r" % (
                  path.name, plist.get("CFBundleDisplayName"), expected_name))
@@ -470,7 +470,7 @@ def main() -> int:
     verify_ipa(root / ("VOID-AI-Odyssey-%s-unsigned.ipa" % args.version),
                "com.voidai.app", "VOIDAI", check, markers)
     verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
-               "com.voidai.bot", "VOIDAI BOT", check, markers)
+               "com.voidai.bot", "VOIDASI BOT", check, markers)
     if _version_at_least(args.version, TERMINAL_EDITION_RELEASE):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
         app_terminal, bot_terminal, gpt_apk = terminal_apk_names(args.version)
