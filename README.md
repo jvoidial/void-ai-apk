@@ -27,19 +27,45 @@ Latest tagged release: v1.8.63. Python package: 0.7.15.
 
 ## Download
 
-| I want to install | File | Notes |
+### 1. VOIDASI GPT Chat
+
+| Platform | File | Package / form |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDASI GPT chat on Android | [VOIDASI.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk) | Signed APK, package `com.voidasi.gpt`, full black chat UI |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) | `VOIDAI-BOT-Desktop-*` archives |
-| VOIDASI Terminal / SDK / LLM CLI | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) | Windows, Linux, and macOS `voidai` executable, Python SDK, and LLM CLI |
-| VOIDASI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) | `VOIDAI-BOT-Terminal-*` archives, separate from VOIDASI GPT chat |
-| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
-| Source code | [VOID-AI-Odyssey-1.8.63-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-source.zip) | Full source snapshot |
+| Android | [VOIDASI.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
+| Desktop browser | [VOIDASI GPT Space](https://huggingface.co/spaces/VOIDASI/voidasi-gpt) | Static own-model chat client |
+| Model weights | [voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) | Qwen3-0.6B LoRA preview, adapter, model card |
+
+### 2. VOIDASI BOT
+
+| Platform | File | Package / form |
+|---|---|---|
+| Android | [VOID-ASI-BOT-1.8.63-terminal.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk) | Signed APK, `com.voidai.bot` |
+| Android release | [VOID-AI-BOT-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk) | Signed APK, `com.voidai.bot` |
+| iOS | [VOID-AI-BOT-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
+| Desktop | `VOIDAI-BOT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
+| Terminal | `VOIDAI-BOT-Terminal-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | `voidai-bot` executable |
+
+### 3. VOIDASI Terminal
+
+| Platform | File | Form |
+|---|---|---|
+| Windows | `VOIDAI-Terminal-windows-x86_64.zip` | `voidai` executable |
+| Linux | `VOIDAI-Terminal-linux-x86_64.tar.gz` | `voidai` executable |
+| macOS | `VOIDAI-Terminal-macos-x86_64.tar.gz` | `voidai` executable |
+| Python SDK | [voidai-0.7.15-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/voidai-0.7.15-py3-none-any.whl) | Python package |
+| Source | `voidai-0.7.15.tar.gz` | Python source archive |
+| LLM CLI | `voidai` | CLI, SDK client, and HTTP server |
+
+### VOIDAI base app
+
+| Platform | File | Package / form |
+|---|---|---|
+| Android | [VOID-AI-Odyssey-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-release.apk) | Signed APK, `com.voidai.app` |
+| iOS | [VOID-AI-Odyssey-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-unsigned.ipa) | Unsigned IPA, bundle `com.voidai.app` |
+| Desktop | `VOIDAI-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
+| Source | [VOID-AI-Odyssey-1.8.63-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-source.zip) | Full source snapshot |
+
+Every tagged release carries the VOIDASI GPT Chat, VOIDASI BOT, VOIDASI Terminal, and VOIDAI base families.
 
 Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
 sidecars. The release also
