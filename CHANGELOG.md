@@ -31,6 +31,10 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
   use `VOIDASI-Desktop-*`, `VOIDASI-BOT-Desktop-*`, and `VOIDASI-TERMINAL-*`.
   The BOT terminal edition is retired. The terminal CLI, SDK, and LLM CLI stay
   in the separate `VOIDASI-TERMINAL-*` archives.
+- Completes the VOIDASI GPT family on every platform. It adds the
+  `VOIDASI-GPT.<version>.ipa` iOS target (`com.voidasi.gpt`, loads the shared
+  UI with `?gpt=1`) and the `VOIDASI-GPT-Desktop-*` Windows/Linux/macOS build
+  (`voidai-desktop --gpt`), alongside the existing `VOIDASI-GPT.<version>.apk`.
 - Refreshes the HF Space release index so every release asset is listed,
   including the terminal APK/IPA editions that were missing from the v1.8.62
   index. `releases-history.json` covers every published tag.

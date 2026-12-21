@@ -130,6 +130,36 @@ targets:
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""
 
+  VOIDASIGPT:
+    type: application
+    platform: iOS
+    sources:
+      - path: VOIDAI
+        excludes:
+          - Info.plist
+      - path: ../android-app/app/src/main/assets/index.html
+        buildPhase: resources
+      - path: ../LICENSE
+        buildPhase: resources
+      - path: ../LICENSE-GPL-3.0.txt
+        buildPhase: resources
+      - path: ../LICENSING.md
+        buildPhase: resources
+      - path: ../THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.voidasi.gpt
+        PRODUCT_NAME: VOIDASIGPT
+        VOIDAI_DISPLAY_NAME: "VOIDASI GPT"
+        INFOPLIST_FILE: VOIDAI/Info.plist
+        MARKETING_VERSION: "1.8.63"
+        CURRENT_PROJECT_VERSION: "91"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: GPT_APP
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+
 schemes:
   VOIDAI:
     build:
@@ -159,6 +189,14 @@ schemes:
     build:
       targets:
         VOIDAIBOTTERMINAL: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  VOIDASIGPT:
+    build:
+      targets:
+        VOIDASIGPT: all
     run:
       config: Debug
     archive:

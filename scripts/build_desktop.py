@@ -70,7 +70,14 @@ def _finalize_macos_bundle(app, display_name="VOIDAI"):
         pass
 
 
-def _build(bot=False):
+VARIANTS = {
+    "main": ("VOIDAI-Desktop", "entry.py", "com.voidai.desktop", "VOIDAI"),
+    "bot": ("VOIDAI-BOT-Desktop", "bot_entry.py", "com.voidai.bot.desktop", "VOIDASI BOT"),
+    "gpt": ("VOIDASI-GPT-Desktop", "gpt_entry.py", "com.voidasi.gpt.desktop", "VOIDASI GPT"),
+}
+
+
+def _build(variant="main"):
     try:
         import PyInstaller.__main__
     except ImportError:
@@ -80,8 +87,7 @@ def _build(bot=False):
         shutil.rmtree(BUILD)
     DIST.mkdir(parents=True, exist_ok=True)
     data_sep = ";" if os.name == "nt" else ":"
-    app_name = "VOIDAI-BOT-Desktop" if bot else "VOIDAI-Desktop"
-    entry = "bot_entry.py" if bot else "entry.py"
+    app_name, entry, bundle_id, display_name = VARIANTS[variant]
     args = [
         str(ROOT / "desktop" / entry),
         "--name", app_name,
@@ -102,7 +108,6 @@ def _build(bot=False):
     if icon is not None:
         args.extend(["--icon", str(icon)])
     if sys.platform == "darwin":
-        bundle_id = "com.voidai.bot.desktop" if bot else "com.voidai.desktop"
         args.extend([
             "--osx-bundle-identifier", bundle_id,
             "--collect-all", "AppKit",
@@ -115,7 +120,7 @@ def _build(bot=False):
     if sys.platform == "darwin":
         app = DIST / (app_name + ".app")
         if app.is_dir():
-            _finalize_macos_bundle(app, "VOIDASI BOT" if bot else "VOIDAI")
+            _finalize_macos_bundle(app, display_name)
             try:
                 subprocess.run(
                     ["codesign", "--force", "--deep", "--sign", "-", str(app)],
@@ -131,8 +136,8 @@ def _arch():
     return "arm64" if machine in ("arm64", "aarch64") else "x86_64"
 
 
-def _archive_name(bot=False):
-    prefix = "VOIDAI-BOT-Desktop" if bot else "VOIDAI-Desktop"
+def _archive_name(variant="main"):
+    prefix = VARIANTS[variant][0]
     if sys.platform == "darwin":
         return prefix + "-macos-" + _arch()
     if os.name == "nt":
@@ -140,8 +145,8 @@ def _archive_name(bot=False):
     return prefix + "-linux-x86_64"
 
 
-def _archive(binary, bot=False):
-    name = _archive_name(bot)
+def _archive(binary, variant="main"):
+    name = _archive_name(variant)
     staging = BUILD / "staging"
     if staging.exists():
         shutil.rmtree(staging)
@@ -183,11 +188,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", action="store_true", help="also create a portable archive and checksum")
     parser.add_argument("--bot", action="store_true", help="build the standalone VOIDASI BOT desktop app")
+    parser.add_argument("--gpt", action="store_true", help="build the standalone VOIDASI GPT desktop app")
     args = parser.parse_args(argv)
-    code = _build(args.bot)
+    variant = "gpt" if args.gpt else ("bot" if args.bot else "main")
+    code = _build(variant)
     if code:
         return code
-    app_name = "VOIDAI-BOT-Desktop" if args.bot else "VOIDAI-Desktop"
+    app_name = VARIANTS[variant][0]
     if sys.platform == "darwin":
         binary = DIST / (app_name + ".app")
         if not binary.is_dir():
@@ -199,7 +206,7 @@ def main(argv=None):
         return 1
     print("built", binary)
     if args.archive:
-        _archive(binary, args.bot)
+        _archive(binary, variant)
     return 0
 
 

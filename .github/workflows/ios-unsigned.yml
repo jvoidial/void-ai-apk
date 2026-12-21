@@ -8,6 +8,10 @@ on:
       - 'android-app/app/src/main/assets/index.html'
       - '.github/workflows/ios-unsigned.yml'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach the IPAs to
+        required: false
   release:
     types: [published]
 
@@ -29,7 +33,7 @@ jobs:
 
       - name: Verify all IPA identities
         run: |
-          for ipa in VOIDAI-unsigned.ipa VOIDAI-BOT-unsigned.ipa VOIDAI-Terminal-unsigned.ipa VOIDAI-BOT-Terminal-unsigned.ipa; do
+          for ipa in VOIDAI-unsigned.ipa VOIDAI-BOT-unsigned.ipa VOIDAI-Terminal-unsigned.ipa VOIDAI-BOT-Terminal-unsigned.ipa VOIDASI-GPT-unsigned.ipa; do
             test -f "ios-app/build/$ipa"
           done
           for ipa in ios-app/build/*.ipa; do
@@ -52,20 +56,22 @@ jobs:
           if-no-files-found: error
 
       - name: Attach IPAs to release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ inputs.tag || github.event.release.tag_name }}"
           version="${tag#v}"
           main="VOIDASI.${version}.ipa"
           bot="VOIDASI-BOT.${version}.ipa"
           term="VOIDASI-TERMINAL.${version}.ipa"
+          gpt="VOIDASI-GPT.${version}.ipa"
           cp ios-app/build/VOIDAI-unsigned.ipa "$main"
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "$bot"
           cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "$term"
-          for asset in "$main" "$bot" "$term"; do
+          cp ios-app/build/VOIDASI-GPT-unsigned.ipa "$gpt"
+          for asset in "$main" "$bot" "$term" "$gpt"; do
             shasum -a 256 "$asset" > "$asset.sha256"
           done
-          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" --clobber
+          gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" "$gpt" "$gpt.sha256" --clobber

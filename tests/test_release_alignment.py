@@ -130,6 +130,8 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("VOIDASI-TERMINAL.${version}.ipa", workflow)
         self.assertIn("VOIDASI.${version}.apk", workflow)
         self.assertIn("VOIDASI-GPT.${version}.apk", workflow)
+        self.assertIn("VOIDASI-GPT.${version}.ipa", workflow)
+        self.assertIn("scripts/build_desktop.py --archive --gpt", workflow)
 
     def test_terminal_workflow_builds_and_smoke_tests(self):
         workflow = read(".github/workflows/terminal.yml")
@@ -169,12 +171,14 @@ class ReleaseAlignmentTests(unittest.TestCase):
             "VOIDASI.1.8.63.apk",
             "VOIDASI.1.8.63.ipa",
             "VOIDASI-GPT.1.8.63.apk",
+            "VOIDASI-GPT.1.8.63.ipa",
             "VOIDASI-BOT.1.8.63.apk",
             "VOIDASI-BOT.1.8.63.ipa",
             "VOIDASI-TERMINAL.1.8.63.apk",
             "VOIDASI-TERMINAL.1.8.63.ipa",
             "VOIDASI-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
+            "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
         ):
             self.assertIn(name, renamed)
@@ -205,6 +209,23 @@ class ReleaseAlignmentTests(unittest.TestCase):
         ui = read("android-app/app/src/main/assets/index.html")
         self.assertIn("va-gpt-shell", ui)
         self.assertIn("You are VOIDASI GPT", ui)
+
+    def test_voidasi_gpt_has_ios_and_desktop_editions(self):
+        project = read("ios-app/project.yml")
+        self.assertIn("VOIDASIGPT:", project)
+        self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidasi.gpt", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: GPT_APP", project)
+        swift = read("ios-app/VOIDAI/ViewController.swift")
+        self.assertIn("#if GPT_APP", swift)
+        self.assertIn('components?.query = "gpt=1"', swift)
+        build = read("ios-app/build-unsigned-ipa.sh")
+        self.assertIn("build_ipa VOIDASIGPT VOIDASIGPT VOIDASI-GPT-unsigned.ipa", build)
+        desktop_build = read("scripts/build_desktop.py")
+        self.assertIn('"gpt": ("VOIDASI-GPT-Desktop"', desktop_build)
+        self.assertIn("--gpt", desktop_build)
+        app = read("python-src/voidai_desktop/app.py")
+        self.assertIn("gpt_start", app)
+        self.assertIn('"VOIDASI GPT" if self.gpt_start else "VOIDAI"', app)
 
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")
