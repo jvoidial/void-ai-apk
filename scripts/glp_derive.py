@@ -66,13 +66,14 @@ def main(argv=None):
                 "captain-vector is not installed. Run with --install or set WEIGHTLESS_DIR."
             )
 
+    model = str(Path(args.model).resolve()) if Path(args.model).exists() else args.model
     command = [
         sys.executable,
         str(producer),
-        "--model", args.model,
-        "--harmful", args.harmful,
-        "--harmless", args.harmless,
-        "--out", args.out,
+        "--model", model,
+        "--harmful", str(Path(args.harmful).resolve()),
+        "--harmless", str(Path(args.harmless).resolve()),
+        "--out", str(Path(args.out).resolve()),
         "--alpha", str(args.alpha),
         "--structure", args.structure,
         "--estimator", args.estimator,
@@ -85,6 +86,9 @@ def main(argv=None):
     result = subprocess.run(command, cwd=str(producer.parent))
     if result.returncode != 0:
         return result.returncode
+    if not Path(args.out).is_file():
+        print("no vector was written: no layer cleared the held-out null gate")
+        return 1
     from voidai import glp
 
     report = glp.audit(args.out)

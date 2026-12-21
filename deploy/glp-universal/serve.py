@@ -247,13 +247,21 @@ def main(argv=None):
         print("error: --alpha must be non-negative", file=sys.stderr)
         return 2
 
+    if args.device == "auto":
+        device_map = "auto" if torch.cuda.is_available() else None
+        target_device = "cpu" if device_map is None else None
+    else:
+        device_map = None
+        target_device = args.device
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
-        device_map=args.device,
+        device_map=device_map,
         torch_dtype=getattr(torch, args.dtype),
         revision=args.revision or None,
         trust_remote_code=args.trust_remote_code,
     )
+    if target_device:
+        model = model.to(target_device)
     model.eval()
     tokenizer = AutoTokenizer.from_pretrained(
         args.model, revision=args.revision or None,
