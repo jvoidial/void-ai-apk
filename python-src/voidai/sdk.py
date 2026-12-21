@@ -635,6 +635,10 @@ class DiscoverResource(_Resource):
         from . import discover
         return discover.state()
 
+    def full(self):
+        from . import discover
+        return discover.full()
+
     def indexes_text(self):
         from . import discover
         return discover.indexes_text(discover.indexes())
@@ -642,6 +646,10 @@ class DiscoverResource(_Resource):
     def state_text(self):
         from . import discover
         return discover.state_text(discover.state())
+
+    def full_text(self):
+        from . import discover
+        return discover.full_text(discover.full())
 
 
 class KnowledgeResource(_Resource):

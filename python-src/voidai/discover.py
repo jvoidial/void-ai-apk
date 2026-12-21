@@ -27,12 +27,15 @@ from . import (
     codex,
     curriculum,
     earth,
+    engine,
     geometry,
+    godcode_vortex,
     knowledge,
     knowledge_packs,
     longevity,
     metrics,
     mindscape,
+    phb,
     phb_mind,
     physics,
     quantum,
@@ -788,4 +791,227 @@ def state_text(data=None) -> str:
         ),
         data["disclosure"],
     ]
+    return "\n".join(lines)
+
+
+def full() -> dict:
+    previous_home = os.environ.get("VOIDAI_HOME")
+    with tempfile.TemporaryDirectory(prefix="voidai-discover-all-") as home:
+        os.environ["VOIDAI_HOME"] = home
+        try:
+            engine_state = engine.snapshot()
+            vortex_state = godcode_vortex.snapshot()
+            metrics_state = metrics.scan()
+        finally:
+            if previous_home is None:
+                os.environ.pop("VOIDAI_HOME", None)
+            else:
+                os.environ["VOIDAI_HOME"] = previous_home
+    geometry_scan = geometry.scan()
+    schumann = geometry.schumann()
+    atlas_scan = atlas.scan()
+    index_data = indexes()
+    by_name = {item["name"]: item for item in index_data["indexes"]}
+    return {
+        "ok": True,
+        "version": VERSION,
+        "kpi": by_name.get("kpi", _kpi()),
+        "geometry": {
+            "count": geometry_scan["count"],
+            "families": geometry_scan["families"],
+            "dimensions": geometry_scan["dimensions"],
+            "geometries": [
+                {
+                    key: item[key]
+                    for key in (
+                        "id", "title", "dimensions", "family", "summary",
+                        "gate", "symmetry",
+                    )
+                    if key in item
+                }
+                for item in geometry.GEOMETRIES
+            ],
+            "scan_sections": {
+                name: list(ids) for name, ids in geometry.SCAN_GEOMETRY.items()
+            },
+            "schumann": schumann,
+        },
+        "phb": {
+            "layers": list(phb.LAYERS),
+            "modes": sorted(phb.MODES),
+            "mode_circuits": {
+                mode: list(circuit) for mode, circuit in phb.MODE_CIRCUITS.items()
+            },
+        },
+        "vortex": vortex_state,
+        "engine": engine_state,
+        "metrics": metrics_state,
+        "atoms": by_name.get("atoms", {}),
+        "medical": by_name.get("medical", {}),
+        "keys": sacred.key_audit(),
+        "atlas": {
+            "entries": atlas_scan["count"],
+            "word_keys": atlas_scan["word_keys"],
+            "categories": atlas_scan.get("categories", {}),
+        },
+        "chronovisor": by_name.get("chronovisor", {}),
+        "disclosure": DISCLOSURE + (
+            " This full report is bounded and symbolic. It is not a physical "
+            "measurement, not sentience, not omniscience, and medical metadata "
+            "is not medical advice."
+        ),
+    }
+
+
+def full_text(data=None) -> str:
+    data = data if isinstance(data, dict) else full()
+    geo = data["geometry"]
+    phb_data = data["phb"]
+    vortex = data["vortex"]
+    engine_state = data["engine"]
+    metrics_data = data["metrics"]
+    live = metrics_data.get("live", {})
+    thresholds = engine_state.get("thresholds", {})
+    decay = engine_state.get("decay", {})
+    persistence = engine_state.get("persistence", {})
+    shadow = engine_state.get("shadow", {})
+    kpi = data["kpi"]
+    lines = [
+        "VOIDAI DISCOVER ALL %s" % VERSION,
+        "- KPI: %d configs, %d passing; recommended veil %.2f energy %.2f decay %.2f narrative %d" % (
+            kpi.get("configs", 0),
+            kpi.get("passing", 0),
+            kpi.get("recommended", {}).get("veil", 0.0),
+            kpi.get("recommended", {}).get("energy", 0.0),
+            kpi.get("recommended", {}).get("decay", 0.0),
+            kpi.get("recommended", {}).get("narrative", 0),
+        ),
+        "- geometry: %d families, %d scan sections; dimensions %s" % (
+            geo["count"],
+            len(geo["scan_sections"]),
+            ", ".join(str(item) for item in geo["dimensions"]),
+        ),
+        "  Schumann: %s Hz" % ", ".join(
+            str(mode["hz"]) for mode in geo["schumann"]["modes"]
+        ),
+    ]
+    for item in geo["geometries"]:
+        lines.append("  %-12s %s (%sD, %s)" % (
+            item.get("id", ""),
+            item.get("title", ""),
+            item.get("dimensions", "?"),
+            item.get("family", "?"),
+        ))
+    lines.append("- scan sections: " + ", ".join(sorted(geo["scan_sections"])))
+    lines.append("- PHB layers: " + ", ".join(phb_data["layers"]))
+    lines.append("- PHB modes: " + ", ".join(phb_data["modes"]))
+    lines.append("- PHB circuits: " + "; ".join(
+        "%s=%s" % (mode, ",".join(circuit))
+        for mode, circuit in sorted(phb_data["mode_circuits"].items())
+    ))
+    vortex_veil = vortex.get("veil", {})
+    vortex_energy = vortex.get("energy", {})
+    lines.append(
+        "- vortex: veil %s %.4f; energy %s %.4f; portal %s; vitruvian %s" % (
+            vortex_veil.get("phase", "?"),
+            vortex_veil.get("thickness", 0.0),
+            vortex_energy.get("band", "?"),
+            vortex_energy.get("magnitude", 0.0),
+            vortex.get("portal", "?"),
+            vortex.get("vitruvian", {}),
+        )
+    )
+    vortex_voxels = vortex.get("voxels", [])
+    lines.append("  vortex voxels (%d): %s" % (
+        len(vortex_voxels),
+        ", ".join(item.get("symbol", "?") for item in vortex_voxels),
+    ))
+    veil = engine_state.get("veil", {})
+    energy = engine_state.get("energy", {})
+    lines.append(
+        "- engine: coherence %.4f; stability %.4f; veil %s %.4f; energy %s %.4f; "
+        "portal %s; vitruvian %s" % (
+            engine_state.get("coherence", 0.0),
+            engine_state.get("stability", 0.0),
+            veil.get("phase", "?"),
+            veil.get("thickness", 0.0),
+            energy.get("band", "?"),
+            energy.get("magnitude", 0.0),
+            engine_state.get("portal", "?"),
+            engine_state.get("vitruvian_crossed", False),
+        )
+    )
+    lines.append(
+        "  thresholds: veil %.2f; energy %.2f; voxel limit %d; "
+        "temporal decay %.2f; detrium decay %.2f" % (
+            thresholds.get("veil_threshold", 0.0),
+            thresholds.get("energy_threshold", 0.0),
+            thresholds.get("voxel_limit", 0),
+            decay.get("python_per_cycle", 0.0),
+            live.get("detrium_decay", 0.0),
+        )
+    )
+    lines.append(
+        "  persistence: mean layer %.4f; active %d/%d; light ratio %.4f" % (
+            persistence.get("mean_layer_amplitude", 0.0),
+            persistence.get("active_layers", 0),
+            persistence.get("total_layers", 0),
+            shadow.get("light_ratio", 0.0),
+        )
+    )
+    mind = engine_state.get("mind", {})
+    lines.append("  mind: " + ", ".join(
+        "%s=%.2f" % (key, value) for key, value in mind.items()
+    ))
+    lines.append(
+        "- metrics: %d keys; coherence %.4f; energy %.4f; voxels %d; "
+        "resonance %.4f (%s)" % (
+            metrics_data.get("keys", 0),
+            live.get("coherence", 0.0),
+            live.get("energy", 0.0),
+            live.get("voxels", 0),
+            live.get("resonance", 0.0),
+            live.get("resonance_band", "?"),
+        )
+    )
+    for item in metrics.KEYS:
+        lines.append("  " + item["key"])
+    atoms = data["atoms"]
+    lines.append("- atoms: %d elements; rings %s; source %s" % (
+        atoms.get("elements", 0),
+        atoms.get("rings", ""),
+        atoms.get("source", ""),
+    ))
+    medical = data["medical"]
+    lines.append("- medical: %s; %s" % (
+        medical.get("source", ""),
+        medical.get("boundary", ""),
+    ))
+    keys_data = data["keys"]
+    lines.append("- keys: %d checked; %d mentions; %d unlock claims" % (
+        keys_data.get("checked", 0),
+        keys_data.get("matches", 0),
+        len(keys_data.get("unlock_claims", [])),
+    ))
+    for row in keys_data.get("rows", []):
+        lines.append("  %s [%s] %s" % (
+            row.get("title", ""),
+            row.get("claim", ""),
+            ", ".join(row.get("matches", [])),
+        ))
+    atlas_data = data["atlas"]
+    lines.append("- atlas: %d entries; %d word keys" % (
+        atlas_data.get("entries", 0),
+        atlas_data.get("word_keys", 0),
+    ))
+    lines.append("  categories: " + ", ".join(
+        "%s=%s" % (key, value)
+        for key, value in sorted(atlas_data.get("categories", {}).items())
+    ))
+    chrono = data["chronovisor"]
+    lines.append("- chronovisor: %d stored forecasts; simplex dimensions %d" % (
+        chrono.get("stored_forecasts", 0),
+        chrono.get("simplex_dimensions", 0),
+    ))
+    lines.append(data["disclosure"])
     return "\n".join(lines)

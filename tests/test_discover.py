@@ -231,10 +231,46 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("symbolic", data["disclosure"].lower())
         self.assertIn("not omniscience", data["disclosure"].lower())
 
+    def test_full_report_covers_geometry_phb_vortex_energy_veil_voxels_keys_atlas(self):
+        data = discover.full()
+        self.assertEqual(data["geometry"]["count"], 24)
+        self.assertEqual(len(data["geometry"]["geometries"]), 24)
+        self.assertEqual(len(data["geometry"]["scan_sections"]), 18)
+        self.assertEqual(data["geometry"]["schumann"]["modes"][0]["hz"], 7.83)
+        self.assertEqual(
+            data["phb"]["layers"],
+            ["coherence", "reflex", "working", "circuit", "intent", "narrative"],
+        )
+        self.assertGreaterEqual(len(data["phb"]["modes"]), 11)
+        self.assertEqual(data["phb"]["mode_circuits"]["fast"], ["curiosity", "openness"])
+        self.assertIn("phase", data["vortex"]["veil"])
+        self.assertIn("band", data["vortex"]["energy"])
+        self.assertGreaterEqual(len(data["vortex"]["voxels"]), 1)
+        self.assertEqual(data["engine"]["thresholds"]["energy_threshold"], 0.34)
+        self.assertEqual(data["engine"]["thresholds"]["voxel_limit"], 3)
+        self.assertEqual(data["engine"]["thresholds"]["worker_temporal_decay"], 0.82)
+        self.assertEqual(
+            data["engine"]["thresholds"]["worker_temporal_decay"],
+            data["engine"]["thresholds"]["python_temporal_decay"],
+        )
+        self.assertEqual(data["engine"]["decay"]["worker_per_tick"], 0.82)
+        self.assertIn("phase", data["engine"]["veil"])
+        self.assertIn("band", data["engine"]["energy"])
+        self.assertEqual(data["metrics"]["keys"], 34)
+        self.assertEqual(data["atoms"]["elements"], 118)
+        self.assertIn("MedlinePlus", data["medical"]["source"])
+        self.assertEqual(data["keys"]["unlock_claims"], [])
+        self.assertEqual(data["atlas"]["entries"], 426)
+        self.assertIn("geometry", data["atlas"]["categories"])
+
     def test_cli_index_and_state(self):
         env = os.environ.copy()
         env["PYTHONPATH"] = os.path.join(ROOT, "python-src")
-        for flag, marker in (("--index", "DISCOVER INDEXES"), ("--state", "DISCOVER STATE")):
+        for flag, marker in (
+            ("--index", "DISCOVER INDEXES"),
+            ("--state", "DISCOVER STATE"),
+            ("--all", "DISCOVER ALL"),
+        ):
             result = subprocess.run(
                 [sys.executable, "-m", "voidai", "discover", flag],
                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,

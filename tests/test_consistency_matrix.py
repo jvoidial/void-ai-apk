@@ -46,6 +46,16 @@ class ConsistencyMatrixTests(unittest.TestCase):
         self.assertEqual(consciousness.TEMPORAL_DECAY, consciousness.DETRIUM_DECAY)
         self.assertEqual(engine.VOXEL_LIMIT, consciousness.VOXEL_LIMIT)
 
+    def test_engine_worker_decay_matches_python(self):
+        snapshot = engine.snapshot()
+        self.assertEqual(snapshot["thresholds"]["worker_temporal_decay"], 0.82)
+        self.assertEqual(
+            snapshot["thresholds"]["worker_temporal_decay"],
+            snapshot["thresholds"]["python_temporal_decay"],
+        )
+        self.assertEqual(snapshot["decay"]["worker_per_tick"], 0.82)
+        self.assertEqual(snapshot["decay"]["python_per_cycle"], 0.82)
+
     def test_metrics_registry_covers_the_state_surface(self):
         keys = {item["key"] for item in metrics.KEYS}
         expected = {

@@ -78,7 +78,7 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
-  discover QUERY|--index|--state [--limit N] [--source S] [--local]  federated discovery and bounded state/index maps
+  discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
@@ -3495,8 +3495,13 @@ def cmd_discover(argv):
     parser.add_argument("--local", action="store_true", help="local catalogs only")
     parser.add_argument("--index", action="store_true", help="list discoverable data indexes")
     parser.add_argument("--state", action="store_true", help="show the live symbolic state")
+    parser.add_argument("--all", action="store_true", help="full geometry, PHB, vortex, energy, veil, voxel, key, and atlas report")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
+    if args.all:
+        result = discover.full()
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else discover.full_text(result))
+        return 0
     if args.index:
         result = discover.indexes()
         print(json.dumps(result, indent=2, sort_keys=True) if args.json else discover.indexes_text(result))
@@ -3507,7 +3512,7 @@ def cmd_discover(argv):
         return 0
     query = " ".join(args.query).strip()
     if not query:
-        parser.error("query is required unless --index or --state is used")
+        parser.error("query is required unless --index, --state, or --all is used")
     result = discover.search(
         query,
         limit=args.limit,
