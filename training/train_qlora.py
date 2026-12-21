@@ -30,6 +30,14 @@ def parse_args():
     )
     parser.add_argument("--optim", default="adamw_8bit")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument(
+        "--hub-model-id",
+        default="",
+        help="Optional HF repo, e.g. VOIDASI/voidasi-astra-adapter. Requires HF_TOKEN.",
+    )
+    parser.add_argument("--hub-private", action="store_true", default=True)
+    parser.add_argument("--hub-public", action="store_true")
+    parser.add_argument("--hub-strategy", default="checkpoint")
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
@@ -127,6 +135,10 @@ def main():
             seed=args.seed,
             data_seed=args.seed,
             dataloader_num_workers=2,
+            push_to_hub=bool(args.hub_model_id),
+            hub_model_id=args.hub_model_id or None,
+            hub_private_repo=not args.hub_public,
+            hub_strategy=args.hub_strategy,
         )
     except ImportError:
         from transformers import TrainingArguments
@@ -152,6 +164,10 @@ def main():
             seed=args.seed,
             data_seed=args.seed,
             dataloader_num_workers=2,
+            push_to_hub=bool(args.hub_model_id),
+            hub_model_id=args.hub_model_id or None,
+            hub_private_repo=not args.hub_public,
+            hub_strategy=args.hub_strategy,
         )
 
     resume = args.resume_from_checkpoint

@@ -27,8 +27,13 @@ def validate_model_dir(path: Path) -> list[Path]:
         raise SystemExit("model directory does not exist: %s" % path)
     files = model_files(path)
     names = {item.name for item in files}
+    is_adapter = "adapter_config.json" in names
+    if is_adapter:
+        if not any(item.name.startswith("adapter_model") and item.suffix.lower() in WEIGHT_SUFFIXES for item in files):
+            raise SystemExit("adapter directory needs adapter_model.safetensors or adapter_model.bin")
+        return files
     if "config.json" not in names:
-        raise SystemExit("model directory needs config.json")
+        raise SystemExit("model directory needs config.json or adapter_config.json")
     if not any(item.suffix.lower() in WEIGHT_SUFFIXES for item in files):
         raise SystemExit("model directory needs a weight file (%s)" % ", ".join(WEIGHT_SUFFIXES))
     return files
@@ -52,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         "model_dir": str(path),
         "repo_id": args.repo_id,
         "private": not args.public,
+        "kind": "adapter" if (path / "adapter_config.json").is_file() else "model",
         "files": [str(item.relative_to(path)) for item in files],
         "bytes": total,
         "dry_run": bool(args.dry_run),

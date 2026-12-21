@@ -36,6 +36,7 @@ RANK="${RANK:-32}"
 ALPHA="${ALPHA:-64}"
 LR="${LR:-1e-4}"
 RESUME="${RESUME:-auto}"
+HUB_MODEL_ID="${HUB_MODEL_ID:-}"
 
 if [ "${DRY_RUN:-0}" != "1" ] && ! command -v nvidia-smi >/dev/null 2>&1; then
   echo "error: nvidia-smi is required; run this on a CUDA host" >&2
@@ -99,6 +100,7 @@ python3 training/train_qlora.py \
   --save-steps "$SAVE_STEPS" \
   --eval-steps "$EVAL_STEPS" \
   --save-total-limit 2 \
+  ${HUB_MODEL_ID:+--hub-model-id "$HUB_MODEL_ID"} \
   "${EXTRA[@]}"
 
 echo "adapter: $OUT"

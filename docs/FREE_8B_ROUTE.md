@@ -74,6 +74,8 @@ cd void-ai-apk
 python3 -m pip install -r training/requirements.txt
 
 # A short first run. Remove STEPS to use the epoch count.
+# Set HUB_MODEL_ID to upload each checkpoint to a private HF repo.
+HF_TOKEN=... HUB_MODEL_ID=VOIDASI/voidasi-astra-adapter \
 STEPS=300 OUT=/kaggle/working/voidai-astra-free \
   bash scripts/free_8b_qlora.sh
 ```
@@ -100,7 +102,9 @@ RESUME=auto OUT=/kaggle/working/voidai-astra-free \
 ```
 
 The trainer saves `checkpoint-*` directories every `SAVE_STEPS` steps and keeps
-the newest two by default.
+the newest two by default. With `HUB_MODEL_ID` set, the checkpoint strategy also
+uploads each saved adapter to the private Hugging Face repository, so a dead
+notebook does not lose the run.
 
 ### 4. Evaluate before publishing
 
