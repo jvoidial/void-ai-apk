@@ -26,7 +26,7 @@ This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
 - Keeps VOIDASI GPT, VOIDAI, and VOIDASI BOT as separate Android packages.
   `VOIDASI.<version>.apk` is the VOIDASI GPT chat app (`com.voidasi.gpt`),
   `VOID-AI-Odyssey-<version>-terminal.apk` is the original VOIDAI terminal app,
-  and `VOID-ASI-BOT-<version>.apk` is the VOIDASI BOT app.
+  and `VOID-ASI-BOT-<version>-terminal.apk` is the VOIDASI BOT terminal app.
   The terminal CLI, SDK, and LLM CLI stay in the separate
   `VOIDAI-Terminal-*` archives. The terminal IPA names and the
   Linux/Windows/macOS terminal archive names stay separate and unchanged.

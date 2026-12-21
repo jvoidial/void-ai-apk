@@ -146,22 +146,22 @@ jobs:
           cp android-app/app/build/outputs/apk/release/app-release.apk "VOID-AI-Odyssey-${version}-release.apk"
           cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOID-AI-BOT-${version}-release.apk"
           cp android-app/app/build/outputs/apk/terminal/app-terminal.apk "VOID-AI-Odyssey-${version}-terminal.apk"
-          cp android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk "VOID-ASI-BOT-${version}.apk"
+          cp android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk "VOID-ASI-BOT-${version}-terminal.apk"
           cp android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk "VOIDASI.${version}.apk"
           test -s "VOID-AI-Odyssey-${version}-terminal.apk"
-          test -s "VOID-ASI-BOT-${version}.apk"
+          test -s "VOID-ASI-BOT-${version}-terminal.apk"
           test -s "VOIDASI.${version}.apk"
           sha256sum "VOID-AI-Odyssey-${version}-release.apk" > "VOID-AI-Odyssey-${version}-release.apk.sha256"
           sha256sum "VOID-AI-BOT-${version}-release.apk" > "VOID-AI-BOT-${version}-release.apk.sha256"
           sha256sum "VOID-AI-Odyssey-${version}-terminal.apk" > "VOID-AI-Odyssey-${version}-terminal.apk.sha256"
-          sha256sum "VOID-ASI-BOT-${version}.apk" > "VOID-ASI-BOT-${version}.apk.sha256"
+          sha256sum "VOID-ASI-BOT-${version}-terminal.apk" > "VOID-ASI-BOT-${version}-terminal.apk.sha256"
           sha256sum "VOIDASI.${version}.apk" > "VOIDASI.${version}.apk.sha256"
       - name: Verify APK signatures
         run: |
           version="${RELEASE_TAG#v}"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          for apk in "VOID-AI-Odyssey-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk" "VOID-AI-Odyssey-${version}-terminal.apk" "VOID-ASI-BOT-${version}.apk" "VOIDASI.${version}.apk"; do
+          for apk in "VOID-AI-Odyssey-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk" "VOID-AI-Odyssey-${version}-terminal.apk" "VOID-ASI-BOT-${version}-terminal.apk" "VOIDASI.${version}.apk"; do
             "$apksigner" verify --verbose "$apk"
             "$apksigner" verify --print-certs "$apk" | grep -Fq "SHA-256 digest: ${ANDROID_SIGNING_CERT_SHA256}"
           done
