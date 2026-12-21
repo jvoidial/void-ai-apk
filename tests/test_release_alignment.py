@@ -280,6 +280,8 @@ class ReleaseAlignmentTests(unittest.TestCase):
         asset_names = {asset["name"] for asset in latest["assets"]}
         if listed >= "1.8.63" and "VOIDASI-GPT.%s.apk" % listed in asset_names:
             self.assertIn("VOIDASI-GPT.%s.apk" % listed, asset_names)
+            self.assertIn("VOIDASI-GPT.%s.ipa" % listed, asset_names)
+            self.assertIn("VOIDASI-GPT-Desktop-linux-x86_64.tar.gz", asset_names)
             self.assertIn("VOIDASI-BOT.%s.apk" % listed, names)
             self.assertIn("VOIDASI-TERMINAL.%s.apk" % listed, asset_names)
             self.assertIn("VOIDASI.%s.ipa" % listed, asset_names)
