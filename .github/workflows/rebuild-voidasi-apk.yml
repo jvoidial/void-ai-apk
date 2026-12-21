@@ -81,16 +81,16 @@ jobs:
           alias = root / ("VOIDASI-GPT.%s.apk" % version)
           alias.unlink(missing_ok=True)
           (root / (alias.name + ".sha256")).unlink(missing_ok=True)
-          old_bot = root / ("VOID-ASI-BOT-%s-terminal.apk" % version)
-          old_bot.unlink(missing_ok=True)
-          (root / (old_bot.name + ".sha256")).unlink(missing_ok=True)
+          renamed_bot = root / ("VOID-ASI-BOT-%s.apk" % version)
+          renamed_bot.unlink(missing_ok=True)
+          (root / (renamed_bot.name + ".sha256")).unlink(missing_ok=True)
 
           outputs = {
               "VOIDASI.%s.apk" % version: "android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk",
               "VOID-AI-Odyssey-%s-release.apk" % version: "android-app/app/build/outputs/apk/release/app-release.apk",
               "VOID-AI-BOT-%s-release.apk" % version: "android-app/bot-app/build/outputs/apk/release/bot-app-release.apk",
               "VOID-AI-Odyssey-%s-terminal.apk" % version: "android-app/app/build/outputs/apk/terminal/app-terminal.apk",
-              "VOID-ASI-BOT-%s.apk" % version: "android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk",
+              "VOID-ASI-BOT-%s-terminal.apk" % version: "android-app/bot-app/build/outputs/apk/terminal/bot-app-terminal.apk",
           }
           for name, source in outputs.items():
               built = Path(source)
