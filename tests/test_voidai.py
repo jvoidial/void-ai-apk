@@ -1370,10 +1370,10 @@ class SecurityHardeningTests(unittest.TestCase):
 
         self.assertIn('applicationId "com.voidai.bot"', gradle)
         self.assertIn('buildConfigField "boolean", "BOT_APP", "true"', gradle)
-        self.assertIn('android:label="VOIDAI BOT"', manifest)
+        self.assertIn('android:label="VOIDASI BOT"', manifest)
         self.assertIn("VOIDAIBOT:", project)
         self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot", project)
-        self.assertIn('VOIDAI_DISPLAY_NAME: "VOIDAI BOT"', project)
+        self.assertIn('VOIDAI_DISPLAY_NAME: "VOIDASI BOT"', project)
         self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP", project)
         self.assertIn("VOIDAI-BOT-Desktop", build_script)
         self.assertIn("bot_entry.py", build_script)

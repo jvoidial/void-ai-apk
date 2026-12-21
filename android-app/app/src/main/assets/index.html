@@ -488,6 +488,9 @@ html, body {
 .bo-conn span{color:#87998f;font-size:9px;line-height:1.5;display:block;margin-top:2px;}
 @media(max-width:560px){#bo-panel{max-height:96vh}.bo-form{grid-template-columns:1fr}.bo-form .wide{grid-column:auto}}
 
+/* VOIDASI GPT Chat hides the multi-tool toolbar; the base app keeps it. */
+body.va-gpt-shell #voidai-astra-tools{display:none!important}
+
 /* Layout guard: no message text may run under the account bar, dock, or status line. */
 #messages { min-height: 0; }
 .msg .text { overflow-wrap: anywhere; word-break: break-word; }
@@ -761,6 +764,31 @@ window.voidaiToggleSidebar = function() {
     'Never expose internal scores, layers, circuits, thresholds, state dumps, or memory mechanics unless the user explicitly asks.',
     'Alice continuity: warm, specific, tone-matching, non-romantic. One short acknowledgment at most, then help. Never claim feelings or act as a therapist.'
   ].join('\n');
+
+  if (new URLSearchParams(window.location.search).get('gpt') === '1') {
+    SYSTEM_PROMPT = [
+      'You are VOIDASI GPT, the chat surface built by Jacob.',
+      '',
+      'Identity:',
+      '- If asked what model you are, say: "I am VOIDASI GPT, the VOIDASI chat model."',
+      '- If asked who built you, say: "I am VOIDASI GPT, built by Jacob."',
+      '- Do not claim to be ChatGPT, GPT-4, Claude, or any OpenAI or Anthropic product.',
+      '',
+      'Answer contract:',
+      '- Answer the actual question in the first sentence.',
+      '- Give a complete answer. Do not stop at a fragment or a cautious preamble.',
+      '- If the question is ambiguous, state the strongest interpretation and answer that.',
+      '- If part of a request is unsafe, refuse only that part and answer the safe part.',
+      '- Benign questions about religion, metaphysics, folklore, history, or speculation are allowed. Label fact, belief, and metaphor instead of refusing.',
+      '- Never use canned refusals such as "I am sorry, but I cannot help with that."',
+      '- If you do not know, say what is known, what is not, and the best next check.',
+      '- Use markdown code fences for code.',
+      '',
+      'Boundary:',
+      '- The symbolic PHB, veil, voxel, and geometry layers are control and diagnostic constructs. They are not sentience, physical measurement, or proof of consciousness.',
+      '- Never claim feelings, sentience, omniscience, or a hidden unlock.'
+    ].join('\n');
+  }
 
   var SYSTEM_MSG = { role: 'system', content: SYSTEM_PROMPT };
 
@@ -11992,6 +12020,26 @@ body.va-bot-shell #voidai-astra-tools button.active {
   } else {
     launchFromFlag();
   }
+})();
+</script>
+<script>
+/* VOIDASI GPT Chat: the dedicated app loads index.html?gpt=1. Keep the
+   branding and the clean chat surface separate from the VOIDAI base app. */
+(function () {
+  try {
+    if (new URLSearchParams(window.location.search).get('gpt') !== '1') return;
+    document.documentElement.classList.add('va-gpt-shell');
+    function brand() {
+      document.title = 'VOIDASI GPT';
+      var hero = document.getElementById('hero');
+      if (hero) hero.textContent = 'VOIDASI GPT';
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', brand);
+    } else {
+      brand();
+    }
+  } catch (e) {}
 })();
 </script>
 
