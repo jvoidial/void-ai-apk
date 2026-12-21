@@ -1489,6 +1489,10 @@ does not prove persistence.
   before upload. Keep the base Apache 2.0 licence and NOTICE files with merged
   weights, use a private repository unless the data is cleared, and never put
   `HF_TOKEN` in the app, logs, or a public repo.
+- A dataset repository with several JSONL files needs explicit README
+  `configs` when their columns differ. Otherwise the viewer merges them into
+  one default split and fails with `DatasetGenerationError: CastError`.
+  `scripts/repair_hf_dataset_configs.py` checks and repairs the known cards.
 - Do not claim Hugging Face is available in every country. Hugging Face hosting
   follows its Terms of Service, Acceptable Use Policy, and applicable export
   law; Inference Endpoints run only in selected North America and Europe
