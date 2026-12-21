@@ -1632,3 +1632,16 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
 - `.github/workflows/deploy-hf-space.yml` deploys
   `VOIDASI/voidasi-gpt-0.6b-space`; `workflow_dispatch` only works after the
   workflow exists on the default branch.
+
+## Weight-phreaking audit
+
+- `docs/WEIGHT_PHREAKING.md` records the NemoChonk sound-byte claim. The
+  1,367-byte headline is a refusal-direction patch, not a 258 GB model. The
+  published `abliteration_edit.safetensors` is 1,036,800 bytes, rank-3,
+  blocks 8-35, and must not be described as model compression.
+- The terminal `phreak` / `weightphreak` command prints that audit. Keep the
+  boundary: a refusal patch is behavior, not a model build, not quantization,
+  not distillation, and not ASI.
+- Use selective refusal calibration for VOIDAI. Do not ship a blanket
+  jailbreak to every user; keep hard blocks for illegal, weapon, CSAM,
+  credential, diagnosis, and dosing requests.

@@ -80,6 +80,9 @@ It never accepts an arbitrary workflow, repository, or ref.
   ship checklist, but it cannot publish a release.
 - The Worker rate limit still applies.
 
+`phreak` / `weightphreak` in the terminal prints the separate
+[weight-phreaking audit](WEIGHT_PHREAKING.md). It is not a model build.
+
 ## Limits
 
 - GitHub-hosted minutes and concurrency apply. Private repositories consume

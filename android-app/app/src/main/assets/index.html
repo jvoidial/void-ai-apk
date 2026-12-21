@@ -11327,6 +11327,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
     '  build space              dispatch the Hugging Face Space deploy',
     '  doctor                   Worker and cloud diagnostics',
     '  model                    own-model, preview, and production path',
+    '  phreak | weightphreak    audit the NemoChonk sound-byte claim',
     '  ship                     release checklist and exact next commands',
     '  geometric [family]       geometric mode + send',
     '  geometry                 list the 10 families and gates',
@@ -11536,6 +11537,20 @@ body.va-bot-shell #voidai-astra-tools button.active {
     ].join('\n'), 'brand');
   }
 
+  function phreakInfo() {
+    print([
+      'WEIGHT-PHREAK AUDIT',
+      '  claim        3.6 s audio contains a 422B abliteration patch',
+      '  verified     published basis is 1,036,800 bytes, rank-3, blocks 8-35',
+      '  correction   258 GB -> 1,367 B compares a patch with the whole model',
+      '  audio        transport/OFDM, not model compression',
+      '  benchmark    94% -> 6% JBB-100 is self-reported, not replicated',
+      '  production   a refusal patch is behavior, not a model build',
+      '  policy       selective refusal calibration; keep hard safety blocks',
+      '  docs         docs/WEIGHT_PHREAKING.md'
+    ].join('\n'), 'brand');
+  }
+
   function shipInfo() {
     print([
       'SHIP CHECKLIST',
@@ -11698,6 +11713,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
     }
     if (cmd === 'doctor') { doctor(); return; }
     if (cmd === 'model') { modelInfo(); return; }
+    if (cmd === 'phreak' || cmd === 'weightphreak') { phreakInfo(); return; }
     if (cmd === 'ship') { shipInfo(); return; }
     if (cmd === 'agent') { agentPlan(rest); return; }
     if (cmd === 'quantum' || cmd === 'botops' || cmd === 'trading' || cmd === 'resonance') {
