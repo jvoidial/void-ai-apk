@@ -62,10 +62,12 @@ npx wrangler deploy
 HF token needs write access to the `VOIDASI` organisation if it uploads models
 or vectors. The All Hands key is read only for the identity check.
 
-`Deploy Worker` syncs the optional `HF_TOKEN` repository secret to the Worker on
-every deploy. The value is piped to `wrangler secret put` and never printed. Add
-an `OPENHANDS_CLOUD_API_KEY` repository secret to enable the same sync for All
-Hands; until then `connect verify` reports it as not configured.
+`Deploy Worker` syncs the optional `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and
+`GITHUB_DISPATCH_TOKEN` repository secrets to the Worker on every deploy. Values
+are piped to `wrangler secret put` and never printed. A GitHub sign-in session
+proves identity; `GITHUB_DISPATCH_TOKEN` is separate and needs `Actions: write`
+on the dispatch repository. Use a durable fine-grained token; short-lived OAuth
+tokens expire.
 
 ## Verify from a terminal
 

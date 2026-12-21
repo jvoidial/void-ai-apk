@@ -47,6 +47,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           OPENHANDS_CLOUD_API_KEY: ${{ secrets.OPENHANDS_CLOUD_API_KEY }}
+          GITHUB_DISPATCH_TOKEN: ${{ secrets.GITHUB_DISPATCH_TOKEN }}
         run: |
           set -euo pipefail
           if [ -n "${HF_TOKEN:-}" ]; then
@@ -60,6 +61,12 @@ jobs:
             echo "OPENHANDS_CLOUD_API_KEY synced to the Worker."
           else
             echo "OPENHANDS_CLOUD_API_KEY repository secret is not set; skipping All Hands link."
+          fi
+          if [ -n "${GITHUB_DISPATCH_TOKEN:-}" ]; then
+            printf '%s' "$GITHUB_DISPATCH_TOKEN" | npx --yes wrangler secret put GITHUB_DISPATCH_TOKEN
+            echo "GITHUB_DISPATCH_TOKEN synced to the Worker."
+          else
+            echo "GITHUB_DISPATCH_TOKEN repository secret is not set; skipping cloud build dispatch."
           fi
 
       - name: Show deployment
