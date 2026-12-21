@@ -1,5 +1,39 @@
 # Changelog
 
+## v1.8.63 — Connected accounts and rebuilt terminal editions
+
+Published: 2026-12-21
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Makes GitHub the primary identity. The shared UI shows a top-right
+  **Sign in with GitHub** action, and a signed-in user can link a Hugging Face
+  or All Hands account name to that identity.
+- Adds `GET /connections/status`, `POST /connections/link`, and
+  `POST /connections/probe`. Links store account names only; provider tokens
+  stay in Worker secrets and are never stored in the link row.
+- Adds OMP terminal commands `connect`, `connect hf USER`, `connect allhands
+  USER`, `connect verify`, and `model routes`.
+- Extends `Deploy Worker` to sync `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and
+  `VOIDAI_GITHUB_DISPATCH_TOKEN`. The Worker binding remains
+  `GITHUB_DISPATCH_TOKEN`; GitHub rejects secret names starting with `GITHUB_`.
+- Enables GitHub Actions build dispatch for the Android, iOS, Space, and
+  terminal release paths. A GitHub sign-in session is not a dispatch token;
+  dispatch needs `Actions: write` on `jvoidial/void-ai-apk`.
+- Rebuilds the VOIDAI and VOIDAI BOT Android APK, terminal APK, unsigned IPA,
+  terminal IPA, desktop archives, and Linux/Windows/macOS terminal archives
+  from the same shared UI and Python source.
+- Refreshes the HF Space release index so every release asset is listed,
+  including the terminal APK/IPA editions that were missing from the v1.8.62
+  index. `releases-history.json` covers every published tag.
+- Strips complete or unterminated reasoning blocks from the local
+  OpenAI-compatible model server, so a model that ignores
+  `enable_thinking=False` cannot return an empty or think-only reply.
+- Keeps `VOIDASI/voidasi-gpt-0.6b` as a trained preview. This release does not
+  publish 8B production weights and does not claim a GPU training run.
+- No changes to the Worker/Supabase URLs, gate keys, provider keys, package
+  IDs, or the eleven mode/persona definitions.
+
 ## v1.8.62 — Universal GLP and terminal editions in every release
 
 Published: 2026-12-20
