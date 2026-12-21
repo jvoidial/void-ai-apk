@@ -102,6 +102,13 @@ def main(argv: list[str] | None = None) -> int:
 
     path = Path(args.apk) if args.apk else None
     if path is None and args.tag:
+        # A smoke check of the latest published release may run while the next
+        # release is in flight; check the published version, not the tree version.
+        tag_version = str(args.tag).lstrip("v")
+        if not args.expect_version:
+            expect_version = tag_version
+        if not args.expect_code and tag_version != tree_version:
+            expect_code = ""
         target = Path("/tmp") / args.name.format(version=expect_version)
         path = _download(args.tag, target.name, target)
     if path is None or not path.is_file():
