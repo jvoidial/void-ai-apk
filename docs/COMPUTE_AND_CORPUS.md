@@ -85,6 +85,11 @@ move daily. Spot instances can be reclaimed.
 | NAIRR Pilot | In-kind GPU and cloud allocations | US academic, nonprofit, federal, or startup with a federal grant |
 | EuroHPC AI Factories | Free GPU hours; Playground to 50K+ Fast Lane | EU SMEs and startups for innovation |
 
+Hugging Face Hub and GitHub Actions are storage, deployment, and CI. Neither
+includes free GPU training: HF Jobs are prepaid and GitHub GPU runners require a
+paid Team or Enterprise plan. See
+[FREE_8B_ROUTE.md](FREE_8B_ROUTE.md).
+
 The 8B QLoRA recipe, VRAM limits, resume commands, and the honest difference
 between an adapter and a from-scratch pretrain are in
 [FREE_8B_ROUTE.md](FREE_8B_ROUTE.md).

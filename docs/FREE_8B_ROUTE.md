@@ -18,6 +18,28 @@ A 16 GB T4 can hold the 4-bit base and a small adapter. It cannot hold a full
 The free route therefore produces an **adapter**, not merged weights. Merge it
 later on a 24 GB+ GPU or a CPU host with enough RAM.
 
+## Why Hugging Face and GitHub alone cannot train it
+
+Both services are part of the production pipeline, but neither includes free
+8B training compute:
+
+- **Hugging Face Hub** stores models and datasets. **Spaces ZeroGPU** is for
+  short inference calls (free accounts get roughly 2-5 GPU minutes per day),
+  not a multi-hour trainer. **Jobs** run on prepaid credits; a T4 is about
+  $0.40/hour and an A100-80GB about $2.50/hour. A zero balance cannot start a
+  training job.
+- **GitHub Actions** standard runners are CPU-only. Free minutes on a public
+  repository do not become a free A100. GPU-powered larger runners require a
+  Team or Enterprise Cloud plan and are billed per minute. A self-hosted GPU
+  runner needs a GPU host that you already have or rent.
+- The useful GitHub/Hugging Face roles are exactly what this repository now
+  uses them for: code and CI, checkpoint storage, adapter publication, Space
+  deployment, and recovery after a notebook dies.
+
+So the missing piece is not a configuration switch in GitHub or Hugging Face.
+It is one GPU account or allocation. The repository is wired to use it the
+moment it exists.
+
 ## What is actually free or credit-backed
 
 Quotas change. Check the provider page before starting. These are the useful
