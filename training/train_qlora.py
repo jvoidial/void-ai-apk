@@ -69,7 +69,10 @@ def main():
 
     def to_text(example):
         return {"text": tokenizer.apply_chat_template(
-            example["messages"], tokenize=False, add_generation_prompt=False
+            example["messages"],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
         )}
 
     data = data.map(to_text, remove_columns=data["train"].column_names)

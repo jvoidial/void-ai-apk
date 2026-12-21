@@ -77,7 +77,10 @@ def render(rows: list[dict], tokenizer) -> Dataset:
     for row in rows:
         messages = row.get("messages") or []
         text = tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=False
+            messages,
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
         )
         encoded = tokenizer(
             text,
@@ -222,7 +225,10 @@ def main() -> int:
         sample_messages.append({"role": "system", "content": system_prompt})
     sample_messages.append({"role": "user", "content": "Who are you?"})
     sample_prompt = tokenizer.apply_chat_template(
-        sample_messages, tokenize=False, add_generation_prompt=True
+        sample_messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
     )
     encoded = tokenizer(sample_prompt, return_tensors="pt")
     with torch.no_grad():

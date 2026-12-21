@@ -88,6 +88,16 @@ def _tokens(text: str) -> list[str]:
     ]
 
 
+MAGIC_ALIASES = ("alchemy", "astrology", "ritual", "psychic", "spell", "divination", "occult", "supernatural")
+
+
+def _expand_tokens(text: str) -> list[str]:
+    tokens = _tokens(text)
+    if "magic" in tokens or "magick" in tokens:
+        tokens.extend(alias for alias in MAGIC_ALIASES if alias not in tokens)
+    return tokens
+
+
 def _score(entry: dict[str, Any], query: str, tokens: list[str]) -> int:
     title = str(entry.get("title") or "").lower()
     summary = str(entry.get("summary") or "").lower()
@@ -118,7 +128,7 @@ def search(query, limit=DEFAULT_LIMIT, pack=None) -> dict[str, Any]:
         raise KnowledgePackError("query is required")
     size = max(1, min(20, int(limit)))
     query_lower = text.lower()
-    tokens = _tokens(text)
+    tokens = _expand_tokens(text)
     rows = []
     for pack_data in packs():
         if pack and pack_data.get("id") != pack:

@@ -32,7 +32,7 @@ ENTRIES: list[dict[str, Any]] = [
             "left a private test phrase with Bess Houdini for a possible séance; "
             "it was a fraud test, not an unlock key."
         ),
-        "keywords": ("houdini", "escape artist", "magician", "skeptic", "seance"),
+        "keywords": ("houdini", "escape artist", "magician", "magic", "stage magic", "skeptic", "seance"),
         "url": "https://en.wikipedia.org/wiki/Harry_Houdini",
         "layers": ("stagecraft", "escape", "skepticism", "archive"),
     },
@@ -191,7 +191,7 @@ ENTRIES: list[dict[str, Any]] = [
             "An illustrated manuscript in an undeciphered script. It is a genuine "
             "historical object with no verified translation or secret unlock."
         ),
-        "keywords": ("voynich", "manuscript", "undeciphered", "cipher"),
+        "keywords": ("voynich", "manuscript", "undeciphered", "cipher", "magic", "alchemy"),
         "url": "https://en.wikipedia.org/wiki/Voynich_manuscript",
         "layers": ("text", "illustration", "cipher", "provenance"),
     },
@@ -204,7 +204,7 @@ ENTRIES: list[dict[str, Any]] = [
             "An alchemical scroll attributed to George Ripley. It is studied as "
             "allegory and history, not as a working transmutation or unlock formula."
         ),
-        "keywords": ("ripley scroll", "alchemy", "george ripley", "scroll"),
+        "keywords": ("ripley scroll", "alchemy", "magic", "george ripley", "scroll"),
         "url": "https://en.wikipedia.org/wiki/Ripley_Scroll",
         "layers": ("text", "allegory", "alchemy", "provenance"),
     },
@@ -217,7 +217,7 @@ ENTRIES: list[dict[str, Any]] = [
             "A short Hermetic text known from later Arabic and Latin versions. It is "
             "a historical alchemical and philosophical text, not a verified unlock."
         ),
-        "keywords": ("emerald tablet", "hermetic", "alchemy", "tabula smaragdina"),
+        "keywords": ("emerald tablet", "hermetic", "alchemy", "magic", "tabula smaragdina"),
         "url": "https://en.wikipedia.org/wiki/Emerald_Tablet",
         "layers": ("text", "hermetic", "alchemy", "history"),
     },

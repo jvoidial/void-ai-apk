@@ -24,6 +24,15 @@ STOPWORDS = {
 
 BOOKS = (
     {
+        "id": "book-golden-bough",
+        "title": "The Golden Bough",
+        "author": "James George Frazer",
+        "year": "1890",
+        "domain": "anthropology",
+        "summary": "A comparative study of magic, religion, and folklore, tracing ritual and belief across cultures.",
+        "url": "https://en.wikipedia.org/wiki/The_Golden_Bough",
+    },
+    {
         "id": "book-odyssey",
         "title": "The Odyssey",
         "author": "Homer",
@@ -562,11 +571,15 @@ def _score(book, needle_tokens, needle_text):
     title = str(book["title"]).lower()
     title_tokens = _tokens(title)
     author_tokens = _tokens(book["author"])
+    summary_tokens = _tokens(book["summary"])
+    domain_tokens = _tokens(book["domain"])
     score = 0
     if needle_text and (needle_text in title or title in needle_text):
         score += 6
     score += 2 * len(needle_tokens & title_tokens)
     score += len(needle_tokens & author_tokens)
+    score += len(needle_tokens & summary_tokens)
+    score += 2 * len(needle_tokens & domain_tokens)
     if book["domain"].lower() in needle_text:
         score += 2
     return score

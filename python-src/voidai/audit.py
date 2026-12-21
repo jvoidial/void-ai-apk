@@ -144,7 +144,8 @@ def math_checks():
 
 def geometry_checks():
     checks = []
-    shapes = {family: geometric.spec(family, seed=3, state=0.6) for family in geometric.FAMILIES}
+    gate_state = engine.snapshot("audit-gates", tick=0)
+    shapes = {family: geometric.spec(family, seed=3, state=gate_state) for family in geometric.FAMILIES}
 
     finite = all(
         math.isfinite(value) for figure in shapes.values() for point in figure["points"] for value in point
@@ -204,8 +205,8 @@ def geometry_checks():
         ),
     ))
 
-    again = geometric.spec("vortex", seed=3, state=0.6)
-    other = geometric.spec("vortex", seed=4, state=0.6)
+    again = geometric.spec("vortex", seed=3, state=gate_state)
+    other = geometric.spec("vortex", seed=4, state=gate_state)
     checks.append(_check(
         "specs are deterministic and seed-sensitive",
         again["points"] == shapes["vortex"]["points"]
@@ -466,6 +467,7 @@ def sdk_checks():
         "math", "science", "predict", "chronovisor", "knowledge", "packs",
         "scholarship", "retrieval", "awakening", "asi", "telemetry", "understanding",
         "layers", "code", "curriculum", "boundary", "thresholds", "gpt", "books",
+        "discover",
     }
     checks.append(_check(
         "the client exposes every documented resource",
@@ -518,19 +520,46 @@ DSA_SIZES = {
 }
 
 
+def _skipped_pqc(name):
+    return dict(
+        _check(name, True, "pip install 'voidai[pqc]' to run this check"),
+        skipped=True,
+    )
+
+
+PQC_CHECK_NAMES = (
+    "ML-KEM-768 matches FIPS 203 sizes and round-trips",
+    "ML-KEM-1024 matches FIPS 203 sizes and round-trips",
+    "ML-DSA-44, 65, and 87 match FIPS 204 sizes",
+    "private keys serialise as FIPS seeds (64 bytes KEM, 32 bytes DSA)",
+    "a tampered ciphertext never yields the original secret",
+    "encapsulation is randomised and every ciphertext decapsulates",
+)
+
+PQC_WRAPPER_CHECK_NAMES = (
+    "the wrapper signs a file and verifies it",
+    "a modified file fails verification",
+    "a modified signature fails verification",
+    "the wrapper writes private keys as 0600",
+    "the wrapper encapsulates and decapsulates through files",
+    "a tampered wrapper ciphertext never opens the original secret",
+)
+
+
+def _pqc_skipped_checks():
+    return [_skipped_pqc(name) for name in PQC_CHECK_NAMES]
+
+
+def _pqc_wrapper_skipped_checks():
+    return [_skipped_pqc(name) for name in PQC_WRAPPER_CHECK_NAMES]
+
+
 def pqc_checks():
     """FIPS 203 and FIPS 204 sizes, roundtrips, and tamper rejection."""
     try:
         from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
     except Exception:
-        return [dict(
-            _check(
-                "pqc: the pqc extra is not installed, so the checks are skipped",
-                True,
-                "pip install 'voidai[pqc]' to run them",
-            ),
-            skipped=True,
-        )]
+        return _pqc_skipped_checks()
 
     checks = []
     kem = mlkem.MLKEM768PrivateKey.generate()
@@ -618,9 +647,9 @@ def pqc_wrapper_checks():
     try:
         from . import pqc
     except Exception:
-        return []
+        return _pqc_wrapper_skipped_checks()
     if not pqc.status()["available"]:
-        return []
+        return _pqc_wrapper_skipped_checks()
 
     import base64
     import shutil

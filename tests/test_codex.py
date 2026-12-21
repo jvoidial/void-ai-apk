@@ -11,6 +11,13 @@ from voidai import codex
 
 
 class CodexTests(unittest.TestCase):
+    def test_magic_query_finds_bounded_entries(self):
+        report = codex.scan("magic")
+        self.assertTrue(report["ok"])
+        titles = {row["title"] for row in report["rows"]}
+        self.assertIn("Harry Houdini", titles)
+        self.assertIn("Voynich manuscript", titles)
+
     def test_catalog_covers_requested_topics(self):
         ids = {item["id"] for item in codex.ENTRIES}
         for expected in (

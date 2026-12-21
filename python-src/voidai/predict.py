@@ -200,6 +200,29 @@ DOMAINS = {
         "indicators": ["test coverage", "margin over requirement", "unknown count falling"],
         "falsifiers": ["a test exceeds the margin", "a new unknown appears late"],
     },
+    "technology": {
+        "label": "Technology and systems",
+        "calculable": [
+            ("capacity", "throughput from request rate, concurrency, and service time"),
+            ("latency budget", "the sum of component latencies plus queueing allowance"),
+            ("cost curve", "unit cost from fixed and variable rates at a stated volume"),
+            ("reliability", "availability from component availability and redundancy"),
+            ("adoption curve", "a range from current share, growth rate, and stated constraints"),
+        ],
+        "not_calculable": [
+            "the exact date a specific product ships",
+            "whether an untested system will hold under an unstated workload",
+            "which company will win a market",
+            "a stock price or valuation",
+        ],
+        "method": "state the workload, the component bounds, and the test; report a range and every assumption",
+        "indicators": ["workload and service time measured", "component limits stated", "load-test coverage"],
+        "falsifiers": [
+            "a load test exceeds the capacity bound",
+            "measured latency falls outside the budget",
+            "a dependency limit is lower than assumed",
+        ],
+    },
 }
 
 

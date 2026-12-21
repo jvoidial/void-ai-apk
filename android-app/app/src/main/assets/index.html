@@ -7673,6 +7673,7 @@ voidaiReassertSidebar();
       '<button type="button" data-va-tool="botops" title="Multi-teammate roster, tasks, routines, skills, and approvals">BOT OPS</button>' +
       '<button type="button" data-va-tool="trading" title="Paper crypto markets, positions, and local bot strategy desks">TRADING</button>' +
       '<button type="button" data-va-tool="quantum" title="Local quantum circuits, BB84 QKD, PHB mind state, and post-quantum posture">QUANTUM</button>' +
+      '<button type="button" data-va-tool="terminal" title="Terminal-style app console (not an OS shell)">TERMINAL</button>' +
       '<button type="button" data-va-tool="scan" title="Aggregate atlas, Earth, temples, portals, and knowledge scan">SCAN</button>' +
       '<button type="button" data-va-tool="resonance" title="Local symbolic resonance engine over the active thread">RESONANCE</button>' +
       '<button type="button" data-va-tool="motion" title="Motion graphics lab: local animated symbolic visuals and PNG snapshot">MOTION</button>' +
@@ -7882,6 +7883,7 @@ voidaiReassertSidebar();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'trading') return (typeof window.voidaiOpenTradingDesk === 'function') ? window.voidaiOpenTradingDesk() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'terminal') return (typeof window.voidaiOpenTerminal === 'function') ? window.voidaiOpenTerminal() : null;
     if (name === 'scan') {
       if (app.els && app.els.input) app.els.input.value = '/scan';
       if (typeof app.send === 'function') app.send();
@@ -7915,6 +7917,7 @@ voidaiReassertSidebar();
     if (name === 'botops') return (typeof window.voidaiOpenBotOps === 'function') ? window.voidaiOpenBotOps() : null;
     if (name === 'trading') return (typeof window.voidaiOpenTradingDesk === 'function') ? window.voidaiOpenTradingDesk() : null;
     if (name === 'quantum') return (typeof window.voidaiOpenQuantum === 'function') ? window.voidaiOpenQuantum() : null;
+    if (name === 'terminal') return (typeof window.voidaiOpenTerminal === 'function') ? window.voidaiOpenTerminal() : null;
     if (name === 'scan') {
       if (app.els && app.els.input) app.els.input.value = '/scan';
       if (typeof app.send === 'function') app.send();
@@ -11199,6 +11202,302 @@ body.va-bot-shell #voidai-astra-tools button.active {
       boundary: 'API access only; no weights, training data, hidden reasoning, or distillation rights.'
     };
   };
+})();
+</script>
+
+<script>
+/* VOIDAI TERMINAL — a terminal-style app console, not an OS shell.
+   It runs local UI commands or hands text to the existing Worker chat.
+   It has no root, no device filesystem, and no shell process. */
+(function () {
+  'use strict';
+  var modal = null;
+  var output = null;
+  var input = null;
+  var lines = [];
+  var cursor = 0;
+
+  var MODES = [
+    ['fast', 'Fast'], ['deep', 'Deep'], ['research', 'Research'],
+    ['companion', 'Companion'], ['ultra', 'Ultra'], ['coder', 'Coder'],
+    ['mini', 'Mini'], ['github', 'GitHub'], ['predict', 'Predict'],
+    ['protein', 'Protein'], ['builder', 'Builder'], ['geometric', 'Geometric']
+  ];
+
+  var HELP = [
+    'VOIDAI TERMINAL — app console, not an OS shell.',
+    'No root, no device filesystem, no shell process. Local commands run in this app;',
+    'everything else goes through the existing Worker chat.',
+    '',
+    '  help                     this list',
+    '  clear | cls              clear the console',
+    '  modes                    list the 12 modes',
+    '  mode <name>              select a mode',
+    '  ask <text>               send text to chat',
+    '  research <query>         research mode + send',
+    '  predict <topic>          predict mode + send',
+    '  coder <task>             coder mode + send',
+    '  github <task>            github mode + send',
+    '  geometric [family]       geometric mode + send',
+    '  geometry                 list the 10 families and gates',
+    '  state | engine | brain   ask the Worker for the symbolic state',
+    '  scan                     run the aggregate knowledge scan',
+    '  features                 list the shared feature surface',
+    '  quantum | botops | trading | resonance   open a panel',
+    '  mnist | nist [topic]     explain the local references',
+    '  holyc | templeos [topic] HolyC/TempleOS note and a coder request',
+    '  date | time              local ISO timestamp',
+    '  whoami                   what this console is',
+    '  echo <text>              print text',
+    '  open <panel>             open quantum, botops, trading, or resonance',
+    '  close | exit | quit      close the console',
+    '',
+    'Any other line is sent to chat as a normal prompt.'
+  ].join('\n');
+
+  function ensureStyle() {
+    if (document.getElementById('voidai-terminal-style')) return;
+    var style = document.createElement('style');
+    style.id = 'voidai-terminal-style';
+    style.textContent = [
+      '#voidai-terminal-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:stretch;justify-content:center;padding:10px;background:rgba(0,0,0,.78);}',
+      '#voidai-terminal-modal.open{display:flex;}',
+      '#voidai-terminal-panel{width:100%;max-width:960px;height:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;background:#050807;border:1px solid #1f3a2a;border-radius:12px;box-shadow:0 24px 90px #000;color:#b7f7cf;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+      '#voidai-terminal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #173022;background:linear-gradient(180deg,#0b1510,#07100b);}',
+      '#voidai-terminal-title{font-size:11px;letter-spacing:.16em;color:#8fe0b0;}',
+      '#voidai-terminal-sub{font-size:10px;color:#6d8f7c;letter-spacing:.04em;}',
+      '#voidai-terminal-close{border:1px solid #2a4a38;background:#0b1510;color:#9fe7ba;border-radius:7px;padding:5px 9px;font:10px ui-monospace,monospace;letter-spacing:.1em;cursor:pointer;}',
+      '#voidai-terminal-out{flex:1;overflow:auto;padding:12px;white-space:pre-wrap;word-break:break-word;background:radial-gradient(900px 500px at 20% 0%,#0a1710 0%,#050807 60%);}',
+      '#voidai-terminal-out .vt-line{margin:0 0 3px;}',
+      '#voidai-terminal-out .vt-dim{color:#6d8f7c;}',
+      '#voidai-terminal-out .vt-err{color:#f0a08a;}',
+      '#voidai-terminal-out .vt-ok{color:#9fe7ba;}',
+      '#voidai-terminal-out .vt-warn{color:#e7d39a;}',
+      '#voidai-terminal-inrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #173022;background:#07100b;}',
+      '#voidai-terminal-prompt{color:#7ee0a4;font-weight:700;}',
+      '#voidai-terminal-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#d6ffe6;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;caret-color:#7ee0a4;}',
+      '#voidai-terminal-hint{padding:0 12px 8px;color:#5d7a68;font-size:10px;background:#07100b;}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  function build() {
+    if (modal) return;
+    ensureStyle();
+    modal = document.createElement('div');
+    modal.id = 'voidai-terminal-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML =
+      '<div id="voidai-terminal-panel" role="dialog" aria-modal="true" aria-label="VOIDAI terminal console">' +
+        '<div id="voidai-terminal-head">' +
+          '<div><div id="voidai-terminal-title">VOIDAI // TERMINAL</div>' +
+          '<div id="voidai-terminal-sub">APP CONSOLE — not an OS shell. No root, no device filesystem.</div></div>' +
+          '<button id="voidai-terminal-close" type="button">CLOSE</button>' +
+        '</div>' +
+        '<div id="voidai-terminal-out" tabindex="0"></div>' +
+        '<div id="voidai-terminal-inrow"><span id="voidai-terminal-prompt">voidai&gt;</span>' +
+          '<input id="voidai-terminal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command" />' +
+        '</div>' +
+        '<div id="voidai-terminal-hint">Enter runs · Up/Down history · Ctrl+L clears · Esc closes</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    output = document.getElementById('voidai-terminal-out');
+    input = document.getElementById('voidai-terminal-input');
+    document.getElementById('voidai-terminal-close').addEventListener('click', close);
+    input.addEventListener('keydown', onKey);
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) close();
+    });
+    print('VOIDAI TERMINAL ready. Type help. This is an app console, not a device shell.', 'dim');
+  }
+
+  function print(text, kind) {
+    if (!output) return;
+    var line = document.createElement('div');
+    line.className = 'vt-line' + (kind ? ' vt-' + kind : '');
+    line.textContent = String(text == null ? '' : text);
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function open() {
+    build();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    try { input.focus(); } catch (e) {}
+  }
+
+  function close() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function sendToChat(text, label) {
+    var app = window.voidaiApp;
+    if (!app || typeof app.sendText !== 'function') {
+      print('Chat bridge unavailable in this build.', 'err');
+      return;
+    }
+    print((label || '→ chat: ') + text, 'dim');
+    app.sendText(text);
+    setTimeout(close, 400);
+  }
+
+  function setMode(id) {
+    if (typeof window.voidaiSetMode !== 'function') return false;
+    return window.voidaiSetMode(id, false);
+  }
+
+  function openPanel(name) {
+    var fn = {
+      quantum: window.voidaiOpenQuantum,
+      botops: window.voidaiOpenBotOps,
+      trading: window.voidaiOpenTradingDesk,
+      resonance: window.voidaiOpenResonance
+    }[name];
+    if (typeof fn !== 'function') {
+      print('Panel unavailable: ' + name, 'err');
+      return;
+    }
+    close();
+    fn();
+  }
+
+  function run(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return;
+    lines.push(text);
+    if (lines.length > 100) lines.shift();
+    cursor = lines.length;
+    print('voidai> ' + text);
+    var match = text.match(/^(\S+)(?:\s+([\s\S]*))?$/);
+    var cmd = (match && match[1] || '').toLowerCase();
+    var rest = (match && match[2] || '').trim();
+
+    if (cmd === 'help' || cmd === '?') { print(HELP); return; }
+    if (cmd === 'clear' || cmd === 'cls') { output.textContent = ''; return; }
+    if (cmd === 'close' || cmd === 'exit' || cmd === 'quit') { close(); return; }
+    if (cmd === 'modes') {
+      print(MODES.map(function (m) { return m[1] + ' (' + m[0] + ')'; }).join(' · '));
+      return;
+    }
+    if (cmd === 'mode') {
+      var wanted = rest.toLowerCase();
+      if (!wanted) { print('usage: mode <name>', 'warn'); return; }
+      if (setMode(wanted)) print('mode → ' + wanted, 'ok');
+      else print('unknown mode: ' + wanted + ' (try: modes)', 'err');
+      return;
+    }
+    if (cmd === 'ask') {
+      if (!rest) { print('usage: ask <text>', 'warn'); return; }
+      sendToChat(rest);
+      return;
+    }
+    if (cmd === 'research') {
+      if (!rest) { print('usage: research <query>', 'warn'); return; }
+      setMode('research');
+      sendToChat(rest, '→ research: ');
+      return;
+    }
+    if (cmd === 'predict') {
+      if (!rest) { print('usage: predict <topic>', 'warn'); return; }
+      setMode('predict');
+      sendToChat(rest, '→ predict: ');
+      return;
+    }
+    if (cmd === 'coder') {
+      if (!rest) { print('usage: coder <task>', 'warn'); return; }
+      setMode('coder');
+      sendToChat(rest, '→ coder: ');
+      return;
+    }
+    if (cmd === 'github') {
+      if (!rest) { print('usage: github <task>', 'warn'); return; }
+      setMode('github');
+      sendToChat(rest, '→ github: ');
+      return;
+    }
+    if (cmd === 'geometric') {
+      setMode('geometric');
+      sendToChat(rest ? ('show a ' + rest + ' geometry') : 'show a 7-fold polygon', '→ geometric: ');
+      return;
+    }
+    if (cmd === 'geometry') {
+      print([
+        '10 symbolic families: polygon, rosette, spiral, lattice, cymatic, hyper, helix, vortex, poly, labyrinth.',
+        'Gates read the engine state: polygon always open; cymatic/vortex need energy >= 0.34;',
+        'rosette needs a THIN veil; spiral/hyper need signal >= 0; lattice/helix/poly need stability >= 1.0;',
+        'labyrinth needs coherence >= 0.5. A recorded shape is not a new capability.'
+      ].join('\n'));
+      return;
+    }
+    if (cmd === 'state' || cmd === 'engine' || cmd === 'brain') { sendToChat('/state', '→ state: '); return; }
+    if (cmd === 'scan') { sendToChat('/scan', '→ scan: '); return; }
+    if (cmd === 'features') { sendToChat('/features', '→ features: '); return; }
+    if (cmd === 'quantum' || cmd === 'botops' || cmd === 'trading' || cmd === 'resonance') {
+      openPanel(cmd);
+      return;
+    }
+    if (cmd === 'open') {
+      if (!rest) { print('usage: open <quantum|botops|trading|resonance>', 'warn'); return; }
+      openPanel(rest.toLowerCase());
+      return;
+    }
+    if (cmd === 'mnist' || cmd === 'nist') {
+      print('MNIST digits and NIST metrology/post-quantum standards are reference material, not measurements.', 'dim');
+      sendToChat(rest || ('Explain the ' + cmd.toUpperCase() + ' references in this system, and label what is a fact and what is a boundary.'));
+      return;
+    }
+    if (cmd === 'holyc' || cmd === 'templeos') {
+      print('TempleOS and HolyC are Terry A. Davis\'s historical OS and language. This console is not TempleOS and does not run HolyC.', 'warn');
+      print('Reference: U0 Main() { Print("Hello, world!\\n"); }  (U0 = void, I64 = 64-bit int)', 'dim');
+      if (!rest) {
+        print('Try: holyc hello world — it will ask coder mode for a short, clearly labelled HolyC example.', 'dim');
+        return;
+      }
+      setMode('coder');
+      sendToChat('Write a short HolyC (TempleOS) example for: ' + rest + '. Label it historical/educational. Do not claim this app runs HolyC or TempleOS.');
+      return;
+    }
+    if (cmd === 'date' || cmd === 'time') { print(new Date().toISOString()); return; }
+    if (cmd === 'whoami') { print('VOIDAI terminal session (app console). Not an OS user, not root, no shell.'); return; }
+    if (cmd === 'echo') { print(rest); return; }
+    if (cmd === 'version') { print('VOIDAI terminal console 1.0 (app surface).'); return; }
+
+    sendToChat(text);
+  }
+
+  function onKey(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      var value = input.value;
+      input.value = '';
+      run(value);
+      return;
+    }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!lines.length) return;
+      cursor = Math.max(0, cursor - 1);
+      input.value = lines[cursor] || '';
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      cursor = Math.min(lines.length, cursor + 1);
+      input.value = lines[cursor] || '';
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && (event.key === 'l' || event.key === 'L')) {
+      event.preventDefault();
+      output.textContent = '';
+    }
+  }
+
+  window.voidaiOpenTerminal = open;
+  window.voidaiCloseTerminal = close;
 })();
 </script>
 

@@ -616,6 +616,34 @@ class BooksResource(_Resource):
         return books.text(query, domain)
 
 
+class DiscoverResource(_Resource):
+    """Federated local and live discovery. Live calls are bounded and allowlisted."""
+
+    def search(self, query, limit=20, live=True, sources=None):
+        from . import discover
+        return discover.search(query, limit=limit, live=live, sources=sources)
+
+    def text(self, query, limit=20, live=True, sources=None):
+        from . import discover
+        return discover.text(discover.search(query, limit=limit, live=live, sources=sources))
+
+    def indexes(self):
+        from . import discover
+        return discover.indexes()
+
+    def state(self):
+        from . import discover
+        return discover.state()
+
+    def indexes_text(self):
+        from . import discover
+        return discover.indexes_text(discover.indexes())
+
+    def state_text(self):
+        from . import discover
+        return discover.state_text(discover.state())
+
+
 class KnowledgeResource(_Resource):
     """Local Wikipedia-linked reference index. This resource never uses the network."""
 
@@ -960,6 +988,7 @@ class VoidAIClient:
         self.packs = KnowledgePacksResource(self)
         self.scholarship = ScholarshipResource(self)
         self.books = BooksResource(self)
+        self.discover = DiscoverResource(self)
         self.retrieval = RetrievalResource(self)
         self.awakening = AwakeningResource(self)
         self.asi = AsiResource(self)

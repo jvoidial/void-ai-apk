@@ -111,6 +111,116 @@ def test_mentions():
     return counts
 
 
+def data_checks():
+    """Cross-reference the data indexes: geometry, metrics, atlas, scan, KPI."""
+    import os
+    import tempfile
+
+    from . import atlas, calibration, geometry, metrics, scan as scan_mod
+
+    previous_home = os.environ.get("VOIDAI_HOME")
+    with tempfile.TemporaryDirectory(prefix="voidai-xref-") as home:
+        os.environ["VOIDAI_HOME"] = home
+        try:
+            atlas_scan = atlas.scan()
+            atlas_audit = atlas.audit()
+            geometry_scan = geometry.scan()
+            geometry_audit = geometry.audit()
+            metrics_audit = metrics.audit()
+            scan_data = scan_mod.scan()
+            scan_audit = scan_mod.audit()
+        finally:
+            if previous_home is None:
+                os.environ.pop("VOIDAI_HOME", None)
+            else:
+                os.environ["VOIDAI_HOME"] = previous_home
+
+    checks = []
+
+    def check(name, ok, detail):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+
+    geometry_ids = [item["id"] for item in geometry.GEOMETRIES]
+    scan_ids = {item for ids in geometry.SCAN_GEOMETRY.values() for item in ids}
+    check(
+        "data: geometry ids are unique and every scan id resolves",
+        len(set(geometry_ids)) == len(geometry_ids) and not (scan_ids - set(geometry_ids)),
+        "%d ids, %d scan sections" % (len(geometry_ids), len(geometry.SCAN_GEOMETRY)),
+    )
+    check(
+        "data: geometry index and aggregate scan agree",
+        geometry_audit["ok"]
+        and geometry_scan["count"] == len(geometry.GEOMETRIES)
+        and len(geometry_scan["scan_geometries"]) == len(geometry.SCAN_GEOMETRY)
+        and scan_data["geometry"]["count"] == len(geometry.GEOMETRIES)
+        and scan_data["geometry"]["scans"] == len(geometry.SCAN_GEOMETRY)
+        and scan_data["geometry"]["dimensions"] == geometry_scan["dimensions"]
+        and scan_data["geometry"]["families"] == geometry_scan["families"],
+        "%d families, %d scans" % (len(geometry.GEOMETRIES), len(geometry.SCAN_GEOMETRY)),
+    )
+    metric_keys = {item["key"] for item in metrics.KEYS}
+    check(
+        "data: metric registry is unique and audited",
+        metrics_audit["ok"]
+        and len(metrics.KEYS) == 34
+        and len(metric_keys) == 34
+        and scan_data["metrics"]["keys"] == len(metrics.KEYS),
+        "%d keys" % len(metrics.KEYS),
+    )
+    check(
+        "data: atlas index and aggregate scan agree",
+        atlas_audit["ok"]
+        and atlas_scan["count"] == scan_data["atlas"]["entries"]
+        and atlas_scan["word_keys"] == scan_data["atlas"]["word_keys"],
+        "%d entries, %d word keys" % (atlas_scan["count"], atlas_scan["word_keys"]),
+    )
+    check(
+        "data: aggregate scan audit passes",
+        scan_audit["ok"],
+        ", ".join(scan_audit.get("invalid") or []) or "none",
+    )
+    kpi_configs = (
+        len(calibration.VEILS)
+        * len(calibration.ENERGIES)
+        * len(calibration.DECAYS)
+        * len(calibration.NARRATIVES)
+    )
+    kpi_doc = _read(ROOT / "docs" / "CALIBRATION.md")
+    kpi_audit = _read(ROOT / "docs" / "KNOWLEDGE_UPGRADE_AUDIT.md")
+    check(
+        "data: KPI grid is the documented 81-configuration sweep",
+        kpi_configs == 81
+        and "81 configurations, 27 passing" in kpi_doc
+        and "0.866" in kpi_doc,
+        "%d configurations" % kpi_configs,
+    )
+    check(
+        "data: KPI recommendation matches docs and state constants",
+        calibration.VEILS[1] == 0.58
+        and calibration.ENERGIES[1] == 0.34
+        and calibration.DECAYS[1] == 0.82
+        and calibration.NARRATIVES[-1] == 16
+        and "veil=0.58" in kpi_audit
+        and "energy=0.34" in kpi_audit
+        and "decay=0.82" in kpi_audit
+        and "narrative=16" in kpi_audit,
+        "veil=%.2f energy=%.2f decay=%.2f narrative=%d" % (
+            calibration.VEILS[1],
+            calibration.ENERGIES[1],
+            calibration.DECAYS[1],
+            calibration.NARRATIVES[-1],
+        ),
+    )
+    return checks, {
+        "geometry_families": len(geometry.GEOMETRIES),
+        "geometry_scans": len(geometry.SCAN_GEOMETRY),
+        "metric_keys": len(metrics.KEYS),
+        "atlas_entries": atlas_scan["count"],
+        "kpi_configs": kpi_configs,
+        "kpi_passing": 27,
+    }
+
+
 def audit():
     cli = set(cli_commands())
     help_names = help_commands()
@@ -161,6 +271,9 @@ def audit():
         ", ".join(missing_routes) or "none",
     )
 
+    data_results, data_counts = data_checks()
+    checks.extend(data_results)
+
     untested = sorted(name for name in cli if not mentions.get(name))
     covered = len(cli) - len(untested)
     return {
@@ -173,6 +286,7 @@ def audit():
             "chat_handlers": len(handlers),
             "http_routes": len(routes),
             "commands_with_a_test": covered,
+            **data_counts,
         },
         "untested": untested,
         "handlers": handlers,
@@ -204,6 +318,16 @@ def command(arg="", user=None):
     action = str(arg or "").strip().lower()
     if action in ("", "audit", "status", "show"):
         return text(audit())
+    if action in ("data", "indexes", "kpi"):
+        payload = audit()
+        items = [item for item in payload["checks"] if item["name"].startswith("data:")]
+        lines = ["CROSS-REFERENCE: DATA AND INDEXES"]
+        for item in items:
+            lines.append("  %s %s (%s)" % (
+                "PASS" if item["ok"] else "FAIL", item["name"], item["detail"],
+            ))
+        lines.append("- " + ("all data checks pass" if all(item["ok"] for item in items) else "gaps found"))
+        return "\n".join(lines)
     if action in ("cli", "commands"):
         return "\n".join("%-18s %s" % (name, "tested" if test_mentions().get(name) else "-")
                          for name in cli_commands())
@@ -221,6 +345,8 @@ def command(arg="", user=None):
             "route is missing from the docs.",
             "- test coverage is reported, not enforced: a coverage number is a "
             "measurement, not a defect.",
+            "- data: geometry ids and scan sections, the metric registry, "
+            "atlas/scan counts, and the KPI grid and documented pass count.",
             "- boundary: " + DISCLOSURE,
         ])
-    return "Unknown xref command. Use audit, cli, chat, http, or explain."
+    return "Unknown xref command. Use audit, data, cli, chat, http, or explain."

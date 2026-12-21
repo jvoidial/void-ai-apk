@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
     geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -78,6 +78,7 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
+  discover QUERY|--index|--state [--limit N] [--source S] [--local]  federated discovery and bounded state/index maps
 
 Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
@@ -130,7 +131,7 @@ Mind Lab:
   planet voxel N|layers|resonance|veil|keys SPAN|unlock KEY     voxel shells, reference modes, veil keys
   persistence report|dwell|peaks|entropy|thresholds [SPAN]      dwell times, prominence, entropy, thresholds
   versions audit|explain                                     every version string, and whether tracks agree
-  xref audit|cli|chat|http|explain                            cross-reference CLI, chat, routes, docs, tests
+  xref audit|data|cli|chat|http|explain                     cross-reference CLI, chat, routes, docs, tests, data indexes, KPI
   audit audit|explain                                        recompute formulas, geometry, SVG, vitruvian, modes
   geometry scan|audit|schumann|show ID                          the geometry atlas and its audit
   asi [audit|plan] [--json]                                  capability audit and upgrade plan (not ASI)
@@ -2249,6 +2250,9 @@ def cmd_code(argv):
         if action in ("help", "list"):
             print(codehelp.text())
             return 0
+        if action in ("holyc", "templeos"):
+            print(json.dumps(codehelp.holyc_reference(), indent=2, sort_keys=True) if args.json else codehelp.holyc_text())
+            return 0
         if action == "outline":
             result = codehelp.outline(source(), args.language)
             emit(result, lambda data: "\n".join("%s %s (line %s)" % (item["kind"], item["name"], item["line"]) for item in data["items"]) or "(no definitions)")
@@ -2657,6 +2661,9 @@ def cmd_xref(argv):
     if action == "explain":
         print(xref.command("explain"))
         return 0
+    if action in ("data", "indexes", "kpi"):
+        print(xref.command("data"))
+        return 0
     if action in ("cli", "commands"):
         print("\n".join("%-18s %s" % (name, "tested" if xref.test_mentions().get(name) else "-")
                         for name in xref.cli_commands()))
@@ -2668,7 +2675,7 @@ def cmd_xref(argv):
         print("\n".join(xref.http_routes()))
         return 0
     if action not in ("audit", "status", "show"):
-        print("error: usage: voidai xref [audit|cli|chat|http|explain]", file=sys.stderr)
+        print("error: usage: voidai xref [audit|data|cli|chat|http|explain]", file=sys.stderr)
         return 2
     result = xref.audit()
     print(json.dumps(result, indent=2, sort_keys=True) if args.json else xref.text(result))
@@ -3476,6 +3483,41 @@ def cmd_claims(argv):
     return 0 if result["ok"] else 1
 
 
+def cmd_discover(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai discover",
+        description="Federated local and live discovery over public indexes.",
+    )
+    parser.add_argument("query", nargs="*", help="search text")
+    parser.add_argument("--limit", type=int, default=discover.MAX_RESULTS, help="maximum results")
+    parser.add_argument("--source", action="append", default=[], choices=discover.LIVE_SOURCES,
+                        help="limit live sources; repeatable")
+    parser.add_argument("--local", action="store_true", help="local catalogs only")
+    parser.add_argument("--index", action="store_true", help="list discoverable data indexes")
+    parser.add_argument("--state", action="store_true", help="show the live symbolic state")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    if args.index:
+        result = discover.indexes()
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else discover.indexes_text(result))
+        return 0
+    if args.state:
+        result = discover.state()
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else discover.state_text(result))
+        return 0
+    query = " ".join(args.query).strip()
+    if not query:
+        parser.error("query is required unless --index or --state is used")
+    result = discover.search(
+        query,
+        limit=args.limit,
+        live=not args.local,
+        sources=args.source or None,
+    )
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else discover.text(result))
+    return 0 if result["ok"] else 1
+
+
 def cmd_asi(argv):
     parser = argparse.ArgumentParser(
         prog="voidai asi",
@@ -4185,6 +4227,7 @@ COMMANDS = {
     "scan": cmd_scan,
     "mindmap": cmd_mindmap,
     "books": cmd_books,
+    "discover": cmd_discover,
     "retrieve": cmd_retrieve,
     "packs": cmd_packs,
     "papers": cmd_papers,

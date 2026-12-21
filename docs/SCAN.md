@@ -9,8 +9,8 @@ It does not perform live search and it is not a complete global inventory.
 
 | Surface | Count |
 | --- | ---: |
-| Atlas entries | 425 |
-| Atlas word keys | 2,782 |
+| Atlas entries | 426 |
+| Atlas word keys | 2,787 |
 | Earth entries | 127 |
 | Sacred sites | 81 |
 | Temples audited | 26 |

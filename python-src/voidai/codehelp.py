@@ -190,6 +190,49 @@ def regex_test(pattern, text, flags="") -> dict[str, Any]:
     return {"ok": True, "count": len(matches), "matches": matches, "disclosure": DISCLOSURE}
 
 
+HOLYC_BOUNDARY = (
+    "HolyC is the language of TempleOS, written by Terry A. Davis. This is a "
+    "historical and educational reference. VOIDAI does not ship TempleOS, a "
+    "HolyC compiler, or a JIT, and never executes the example. The code is not "
+    "a scripture, a proof, or a religious claim."
+)
+
+HOLYC_REFERENCE = {
+    "ok": True,
+    "language": "HolyC",
+    "origin": "TempleOS (Terry A. Davis, 2003-2013)",
+    "status": "historical/educational reference; not executed, compiled, or shipped here",
+    "syntax": [
+        "C-like syntax, JIT-compiled inside TempleOS.",
+        'U0 is void; I64 is a 64-bit signed integer; U8 is an unsigned 8-bit integer.',
+        "A typical entry point is U0 Main().",
+        'Print("text\\n"); writes to the TempleOS console.',
+        "Doc and CDoc macros attach inline documentation.",
+    ],
+    "example": 'U0 Main()\n{\n  Print("Hello, world!\\n");\n}\n',
+    "boundary": HOLYC_BOUNDARY,
+}
+
+
+def holyc_reference() -> dict[str, Any]:
+    return dict(HOLYC_REFERENCE)
+
+
+def holyc_text(data=None) -> str:
+    data = data if isinstance(data, dict) else holyc_reference()
+    lines = [
+        "HOLYC / TEMPLEOS REFERENCE (historical, not executed)",
+        "- origin: %s" % data["origin"],
+        "- status: %s" % data["status"],
+        "- syntax:",
+    ]
+    lines.extend("  - " + item for item in data["syntax"])
+    lines.append("- example:")
+    lines.extend("  " + line for line in data["example"].rstrip("\n").splitlines())
+    lines.append("- boundary: " + data["boundary"])
+    return "\n".join(lines)
+
+
 def text() -> str:
     lines = [
         "VOIDAI code (static, no execution):",
@@ -199,6 +242,7 @@ def text() -> str:
         "- error --file TRACEBACK",
         "- json --file DATA.json",
         "- regex PATTERN TEXT [--flags i]",
+        "- holyc — bounded HolyC/TempleOS reference (no execution)",
         "",
         DISCLOSURE,
     ]

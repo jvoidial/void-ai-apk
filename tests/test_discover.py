@@ -1,0 +1,167 @@
+"""Tests for bounded local and live federated discovery."""
+
+import json
+import os
+import subprocess
+import sys
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "python-src"))
+
+from voidai import discover  # noqa: E402
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/w/api.php"):
+            body = {
+                "query": {
+                    "search": [
+                        {"title": "Stonehenge", "snippet": "A <b>Neolithic</b> stone circle."}
+                    ]
+                }
+            }
+        elif self.path.startswith("/search.json"):
+            body = {
+                "docs": [
+                    {
+                        "title": "Stonehenge",
+                        "author_name": ["Test Author"],
+                        "first_publish_year": 2000,
+                        "key": "/works/OL1W",
+                    }
+                ]
+            }
+        else:
+            self.send_response(404)
+            self.end_headers()
+            return
+        payload = json.dumps(body).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, *args):
+        pass
+
+
+class DiscoverTests(unittest.TestCase):
+    def test_local_catalog_finds_magic_entries(self):
+        result = discover.search("magic", limit=40, live=False)
+        self.assertTrue(result["ok"])
+        titles = {item["title"] for item in result["results"]}
+        self.assertIn("The Golden Bough", titles)
+        self.assertIn("Alchemy", titles)
+        self.assertIn("Harry Houdini", titles)
+
+    def test_live_connectors_use_real_http(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            result = discover.search(
+                "zzz-live-test",
+                limit=10,
+                live=True,
+                sources=["wikipedia", "openlibrary"],
+                endpoints={
+                    "wikipedia": "http://127.0.0.1:%d/w/api.php" % port,
+                    "openlibrary": "http://127.0.0.1:%d/search.json" % port,
+                },
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["errors"], {})
+        sources = {item["source"] for item in result["results"]}
+        self.assertIn("wikipedia", sources)
+        self.assertIn("openlibrary", sources)
+
+    def test_remote_plain_http_is_rejected(self):
+        with self.assertRaises(ValueError):
+            discover._fetch_json("http://en.wikipedia.org/w/api.php")
+
+    def test_limit_bounds_results(self):
+        result = discover.search("magic", limit=3, live=False)
+        self.assertLessEqual(len(result["results"]), 3)
+
+    def test_indexes_cover_kpi_geometry_temples_keys_atoms_and_quantum(self):
+        data = discover.indexes()
+        names = {item["name"] for item in data["indexes"]}
+        required = {
+            "kpi", "geometry", "metrics", "chronovisor", "temples",
+            "keys", "atoms", "quantum", "consciousness", "atlas",
+        }
+        self.assertEqual(required - names, set())
+        by_name = {item["name"]: item for item in data["indexes"]}
+        self.assertEqual(by_name["kpi"]["configs"], 81)
+        self.assertEqual(by_name["kpi"]["passing"], 27)
+        self.assertEqual(by_name["geometry"]["count"], 24)
+        self.assertEqual(by_name["geometry"]["scans"], 18)
+        self.assertEqual(
+            by_name["geometry"]["schumann_hz"],
+            [7.83, 14.3, 20.8, 27.3, 33.8],
+        )
+        self.assertEqual(by_name["metrics"]["keys"], 34)
+        self.assertGreaterEqual(by_name["temples"]["maya_matches"], 3)
+        self.assertGreaterEqual(by_name["temples"]["inca_matches"], 1)
+        self.assertEqual(by_name["temples"]["verified_temple_keys"], 0)
+        self.assertEqual(by_name["keys"]["unlock_claims"], 0)
+        self.assertGreaterEqual(by_name["atoms"]["physics_formulas"], 20)
+        self.assertIn("No live atom-by-atom index", by_name["atoms"]["boundary"])
+        self.assertGreaterEqual(by_name["quantum"]["max_qubits"], 1)
+        self.assertEqual(
+            by_name["quantum"]["symbolic_axes"],
+            ["curiosity", "focus", "openness", "rigor", "creativity"],
+        )
+        self.assertEqual(by_name["atlas"]["entries"], 426)
+
+    def test_state_reports_requested_state_quantities(self):
+        data = discover.state()
+        live = data["state"]
+        for key in (
+            "coherence", "voxel_limit", "voxels", "active_voxels",
+            "mean_voxel_energy", "energy_threshold", "veil_threshold",
+            "temporal_decay", "detrium_decay", "resonance", "resonance_band",
+            "geometry_count", "scan_geometries", "vitruvian_k_index",
+            "symmetry", "shadow_triangle", "light_ratio", "light_ratio_decay",
+        ):
+            self.assertIn(key, live)
+        self.assertEqual(live["voxel_limit"], 3)
+        self.assertEqual(live["energy_threshold"], 0.34)
+        self.assertEqual(live["temporal_decay"], 0.82)
+        self.assertEqual(live["detrium_decay"], 0.82)
+        self.assertEqual(data["persistence"]["mean_layer_amplitude"], live["coherence"])
+        self.assertEqual(data["geometry"]["count"], 24)
+        self.assertEqual(data["geometry"]["scans"], 18)
+        self.assertEqual(
+            data["geometry"]["schumann_hz"],
+            [7.83, 14.3, 20.8, 27.3, 33.8],
+        )
+        self.assertEqual(data["kpi"]["configs"], 81)
+        self.assertEqual(data["keys"]["unlock_claims"], 0)
+        self.assertIn("symbolic", data["disclosure"].lower())
+        self.assertIn("not omniscience", data["disclosure"].lower())
+
+    def test_cli_index_and_state(self):
+        env = os.environ.copy()
+        env["PYTHONPATH"] = os.path.join(ROOT, "python-src")
+        for flag, marker in (("--index", "DISCOVER INDEXES"), ("--state", "DISCOVER STATE")):
+            result = subprocess.run(
+                [sys.executable, "-m", "voidai", "discover", flag],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(marker, result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

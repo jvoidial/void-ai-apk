@@ -11,6 +11,11 @@ from voidai import books
 
 
 class BookCatalogTests(unittest.TestCase):
+    def test_magic_query_finds_the_golden_bough(self):
+        result = books.lookup("magic")
+        self.assertTrue(result["ok"])
+        self.assertIn("The Golden Bough", [book["title"] for book in result["matches"]])
+
     def test_lookup_by_title_and_author(self):
         result = books.lookup("Who wrote Pride and Prejudice?")
         self.assertTrue(result["ok"])
