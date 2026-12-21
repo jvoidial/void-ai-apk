@@ -42,6 +42,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("install huggingface_hub first: pip install huggingface_hub")
 
     api = HfApi(token=token)
+    try:
+        api.repo_info(repo_id=args.repo_id, repo_type="space")
+    except Exception:
+        api.create_repo(repo_id=args.repo_id, repo_type="space", space_sdk="docker", private=False)
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="space",
