@@ -61,7 +61,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot
         PRODUCT_NAME: VOIDAIBOT
-        VOIDAI_DISPLAY_NAME: "VOIDAI BOT"
+        VOIDAI_DISPLAY_NAME: "VOIDASI BOT"
         INFOPLIST_FILE: VOIDAI/Info.plist
         MARKETING_VERSION: "1.8.63"
         CURRENT_PROJECT_VERSION: "91"

@@ -18,7 +18,7 @@ class MainActivity : Activity() {
             settings.allowFileAccess = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             webViewClient = WebViewClient()
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("file:///android_asset/index.html?gpt=1")
         }
         setContentView(web)
     }

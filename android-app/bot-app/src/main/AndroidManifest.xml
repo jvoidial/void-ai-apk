@@ -10,7 +10,7 @@
     <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.VOIDAI"
         android:allowBackup="false"
-        android:label="VOIDAI BOT"
+        android:label="VOIDASI BOT"
         android:usesCleartextTraffic="true"
         android:supportsRtl="true">
 

@@ -186,6 +186,11 @@ class ReleaseAlignmentTests(unittest.TestCase):
             ROOT, "android-app", "app", "src", "main", "assets", "index.html")))
         self.assertIn('android:label="VOIDASI GPT"',
                       read("android-app/voidasi-app/src/main/AndroidManifest.xml"))
+        self.assertIn("index.html?gpt=1",
+                      read("android-app/voidasi-app/src/main/java/com/voidasi/gpt/MainActivity.kt"))
+        ui = read("android-app/app/src/main/assets/index.html")
+        self.assertIn("va-gpt-shell", ui)
+        self.assertIn("You are VOIDASI GPT", ui)
 
     def test_terminal_build_script_names_and_docs(self):
         script = read("scripts/build_terminal.py")
