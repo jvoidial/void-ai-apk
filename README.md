@@ -29,22 +29,22 @@ Latest tagged release: v1.8.61. Python package: 0.7.15.
 
 | I want to install | File | Notes |
 |---|---|---|
-| VOIDAI on Android | [VOID-AI-Odyssey-1.8.57-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-release.apk) | Signed APK, package `com.voidai.app` |
-| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.57-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-BOT-1.8.57-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.57-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
-| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.57-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-BOT-1.8.57-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
-| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Windows, Linux, and macOS tray client |
-| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Desktop-*` archives |
-| VOIDAI in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Windows, Linux, and macOS `voidai` executable |
-| VOIDAI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | `VOIDAI-BOT-Terminal-*` archives |
-| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
-| Source code | [VOID-AI-Odyssey-1.8.57-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.57/VOID-AI-Odyssey-1.8.57-source.zip) | Full source snapshot |
+| VOIDAI on Android | [VOID-AI-Odyssey-1.8.61-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-release.apk) | Signed APK, package `com.voidai.app` |
+| VOIDAI BOT on Android | [VOID-AI-BOT-1.8.61-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-BOT-1.8.61-release.apk) | Signed APK, package `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on iOS | [VOID-AI-Odyssey-1.8.61-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-unsigned.ipa) | Unsigned, bundle `com.voidai.app` |
+| VOIDAI BOT on iOS | [VOID-AI-BOT-1.8.61-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-BOT-1.8.61-unsigned.ipa) | Unsigned, bundle `com.voidai.bot`, starts in BOT mode |
+| VOIDAI on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Windows, Linux, and macOS tray client |
+| VOIDAI BOT on desktop | [Desktop archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | `VOIDAI-BOT-Desktop-*` archives |
+| VOIDAI in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Windows, Linux, and macOS `voidai` executable |
+| VOIDAI BOT in a terminal | [Terminal archives](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | `VOIDAI-BOT-Terminal-*` archives |
+| VOIDASI GPT 0.6B | [Own-model assets](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) | Qwen3-0.6B LoRA preview, adapter, model card, training report |
+| Source code | [VOID-AI-Odyssey-1.8.61-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.61/VOID-AI-Odyssey-1.8.61-source.zip) | Full source snapshot |
 
 Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
 sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.57](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.57) for the
+[v1.8.61](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.61) for the
 full asset list and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -595,6 +595,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/ANALOG_OPTICAL.md](docs/ANALOG_OPTICAL.md) | Analog optical accelerators: citation, what the paper claims, and why training stays on CPU or CUDA |
 | [docs/PRODUCTION_GPU.md](docs/PRODUCTION_GPU.md) | Building production weights from a phone: free GPU tiers, DeepSeek R1 distills, and what GitHub Actions can and cannot do |
 | [docs/COMPUTE_NODE.md](docs/COMPUTE_NODE.md) | Compute node protocol: make a phone, laptop, or GPU box addressable and drive it from the CLI |
+| [docs/PHONE_CONNECT.md](docs/PHONE_CONNECT.md) | Install the APK/IPA and connect the phone to the live Worker and Supabase project |
 | [desktop/README.md](desktop/README.md) | Desktop install, hotkey, and build details |
 | [docs/QUANTUM.md](docs/QUANTUM.md) | Quantum Lab, BB84, PHB Mind, and PQC tooling |
 | [docs/PQC.md](docs/PQC.md) | Hybrid TLS, ML-DSA-65 manifests, and ML-KEM-768 |
