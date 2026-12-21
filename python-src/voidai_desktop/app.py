@@ -129,7 +129,7 @@ class SettingsDialog:
         ).grid(row=12, column=0, sticky="w", padx=12)
 
         self.bot_mode = tk.StringVar(value=self.app.settings.get("bot_mode", "fast"))
-        tk.Label(body, text="VOIDAI BOT mode", bg=BG, fg=MUTED, anchor="w", font=FONT).grid(
+        tk.Label(body, text="VOIDASI BOT mode", bg=BG, fg=MUTED, anchor="w", font=FONT).grid(
             row=13, column=0, sticky="w", padx=12, pady=(10, 2)
         )
         ttk.Combobox(
@@ -268,7 +268,7 @@ class DesktopApp:
         )
         self.mode_box.pack(side="left")
         self.bot_button = tk.Button(
-            bar, text="VOIDAI BOT", command=self.toggle_bot, bg=PANEL_2, fg=MUTED,
+            bar, text="VOIDASI BOT", command=self.toggle_bot, bg=PANEL_2, fg=MUTED,
             activebackground=PANEL, activeforeground=ACCENT, relief="flat",
             font=(FONT_FAMILY, 8, "bold"), padx=8, pady=4, cursor="hand2",
         )
@@ -405,7 +405,7 @@ class DesktopApp:
         if command in ("/help", "/bot"):
             self._append(
                 "system",
-                "VOIDAI BOT commands: /research TEXT, /image PROMPT, "
+                "VOIDASI BOT commands: /research TEXT, /image PROMPT, "
                 "/vision PATH [| PROMPT], /attach PATH, /attachments, /detach, "
                 "/retry, /export [PATH], /features, /quantum [CMD], /symbolic [CMD] [TEXT], /qkd [BITS], "
                 "/mind [STATUS|SYNC|GOAL TEXT], /consciousness [STATUS|CYCLE|FOCUS|WHY|RESET], "
@@ -474,7 +474,7 @@ class DesktopApp:
             self.settings["bot_mode"] = rest
             save_settings({"bot_mode": rest})
             self.mode_var.set(rest)
-            self._append("system", "VOIDAI BOT mode: " + rest, "muted")
+            self._append("system", "VOIDASI BOT mode: " + rest, "muted")
             return True
         if command == "/attach":
             if not rest:
@@ -622,17 +622,17 @@ class DesktopApp:
 
     def toggle_bot(self):
         self.bot_enabled = not self.bot_enabled
-        self.root.title("VOIDAI BOT" if self.bot_enabled else "VOIDAI")
+        self.root.title("VOIDASI BOT" if self.bot_enabled else "VOIDAI")
         if self.bot_enabled:
             self._mode_before_bot = self.mode_var.get()
             mode = self.settings.get("bot_mode", "fast")
             self.mode_var.set(mode)
-            self.bot_button.configure(text="VOIDAI BOT ON", fg=ACCENT, bg=PANEL)
+            self.bot_button.configure(text="VOIDASI BOT ON", fg=ACCENT, bg=PANEL)
             self.mode_box.configure(state="disabled")
             detail = "live research with sources" if mode == "research" else "%s chat" % mode
             self._append(
                 "system",
-                "VOIDAI BOT: " + detail + ". Commands: /image, /vision, /attach, "
+                "VOIDASI BOT: " + detail + ". Commands: /image, /vision, /attach, "
                 "/research, /retry, /export, /features, /quantum, /symbolic, /qkd, /mind, /speak, /copy, /mode, /new.",
                 "muted",
             )
@@ -640,9 +640,9 @@ class DesktopApp:
             if self._mode_before_bot in phb.MODES:
                 self.mode_var.set(self._mode_before_bot)
             self._mode_before_bot = None
-            self.bot_button.configure(text="VOIDAI BOT", fg=MUTED, bg=PANEL_2)
+            self.bot_button.configure(text="VOIDASI BOT", fg=MUTED, bg=PANEL_2)
             self.mode_box.configure(state="readonly")
-            self._append("system", "VOIDAI BOT off.", "muted")
+            self._append("system", "VOIDASI BOT off.", "muted")
 
     def new_chat(self):
         self.bot.reset()
@@ -738,7 +738,7 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true", help="print desktop diagnostics as JSON")
     parser.add_argument("--continuity", action="store_true", help="print local continuity engine state")
     parser.add_argument("--resonance", action="store_true", help="print local symbolic resonance diagnostic")
-    parser.add_argument("--bot", action="store_true", help="start in VOIDAI BOT mode")
+    parser.add_argument("--bot", action="store_true", help="start in VOIDASI BOT mode")
     parser.add_argument("--version", action="version", version="voidai-desktop " + __version__)
     args = parser.parse_args(argv)
 

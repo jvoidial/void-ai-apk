@@ -115,7 +115,7 @@ def _build(bot=False):
     if sys.platform == "darwin":
         app = DIST / (app_name + ".app")
         if app.is_dir():
-            _finalize_macos_bundle(app, "VOIDAI BOT" if bot else "VOIDAI")
+            _finalize_macos_bundle(app, "VOIDASI BOT" if bot else "VOIDAI")
             try:
                 subprocess.run(
                     ["codesign", "--force", "--deep", "--sign", "-", str(app)],
@@ -182,7 +182,7 @@ def _archive(binary, bot=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", action="store_true", help="also create a portable archive and checksum")
-    parser.add_argument("--bot", action="store_true", help="build the standalone VOIDAI BOT desktop app")
+    parser.add_argument("--bot", action="store_true", help="build the standalone VOIDASI BOT desktop app")
     args = parser.parse_args(argv)
     code = _build(args.bot)
     if code:
