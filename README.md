@@ -39,7 +39,7 @@ Latest tagged release: v1.8.63. Python package: 0.7.15.
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOID-ASI-BOT-1.8.63-terminal.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63-terminal.apk) | Signed APK, `com.voidai.bot` |
+| Android | [VOID-ASI-BOT-1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-ASI-BOT-1.8.63.apk) | Signed APK, `com.voidai.bot` |
 | Android release | [VOID-AI-BOT-1.8.63-release.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-release.apk) | Signed APK, `com.voidai.bot` |
 | iOS | [VOID-AI-BOT-1.8.63-unsigned.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
 | Desktop | `VOIDAI-BOT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |

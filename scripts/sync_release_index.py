@@ -85,7 +85,7 @@ def rename(name, old_version, new_version, old_sdk, new_sdk):
     out = name.replace(old_version, new_version).replace(old_sdk, new_sdk)
     if new_version >= "1.8.63":
         out = out.replace("VOID-AI-BOT-%s-terminal.apk" % new_version,
-                          "VOID-ASI-BOT-%s-terminal.apk" % new_version)
+                          "VOID-ASI-BOT-%s.apk" % new_version)
     return out
 
 
