@@ -63,11 +63,13 @@ HF token needs write access to the `VOIDASI` organisation if it uploads models
 or vectors. The All Hands key is read only for the identity check.
 
 `Deploy Worker` syncs the optional `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and
-`GITHUB_DISPATCH_TOKEN` repository secrets to the Worker on every deploy. Values
-are piped to `wrangler secret put` and never printed. A GitHub sign-in session
-proves identity; `GITHUB_DISPATCH_TOKEN` is separate and needs `Actions: write`
-on the dispatch repository. Use a durable fine-grained token; short-lived OAuth
-tokens expire.
+`VOIDAI_GITHUB_DISPATCH_TOKEN` repository secrets to the Worker on every deploy.
+Values are piped to `wrangler secret put` and never printed. A GitHub sign-in
+session proves identity; the dispatch token is separate and needs `Actions:
+write` on the dispatch repository. GitHub rejects secret names that start with
+`GITHUB_`, so the repository secret is `VOIDAI_GITHUB_DISPATCH_TOKEN` and the
+Worker binding stays `GITHUB_DISPATCH_TOKEN`. Use a durable fine-grained token;
+short-lived OAuth tokens expire.
 
 ## Verify from a terminal
 
