@@ -4170,7 +4170,7 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
   var smallTalk = localSmallTalkAnswer(userText);
   if (smallTalk) {
     answer = smallTalk;
-  } else if (wantsSelfModel(userText)) {
+  } else if (mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github' && wantsSelfModel(userText)) {
     answer = selfModelAnswer(state || defaultMindState(), resonance || BRAIN.resonance());
   } else if (mode === 'predict') {
     return localForecastResult(userText);
@@ -5700,6 +5700,10 @@ export default {
     const userText = userIntentText(lastUser ? lastUser.content : '');
     const requestedMode = body.mode || null;
     const mode = detectMode(userText, requestedMode);
+    // Tool modes carry code, protein, and build vocabulary that also looks like
+    // symbolic-state language. Do not replace those requests with a state report.
+    const stateReportSuppressed = mode === 'builder' || mode === 'protein' ||
+      mode === 'coder' || mode === 'github';
     const requestStartedAt = Date.now();
     const memoryEnabled = !!authUser;
     const memoryUserId = memoryEnabled ? authUser.id : 'guest';
@@ -5752,8 +5756,8 @@ export default {
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
     const stateBlock = describeState(mindState, turnResonance) +
-      (wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
-    if (wantsStateReport(userText)) {
+      (!stateReportSuppressed && wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
+    if (!stateReportSuppressed && wantsStateReport(userText)) {
       const isSelfModel = wantsSelfModel(userText);
       const answer = isSelfModel
         ? selfModelAnswer(mindState, turnResonance)

@@ -40,12 +40,14 @@ class SymbolicStateTests(unittest.TestCase):
         self.assertIn("Schumann=7.83-33.80 Hz", worker)
         self.assertIn("wantsStateReport(gptUserText)", worker)
         self.assertIn("describeDetail(defaultMindState(), BRAIN.resonance())", worker)
+        self.assertIn("const stateReportSuppressed = mode === 'builder' || mode === 'protein'", worker)
+        self.assertIn("if (!stateReportSuppressed && wantsStateReport(userText)) {", worker)
         self.assertLess(
             worker.index("wantsSelfModel(gptUserText)"),
             worker.index("callGroqAuto(env, gptMessages"),
         )
         self.assertLess(
-            worker.index("if (wantsStateReport(userText)) {"),
+            worker.index("if (!stateReportSuppressed && wantsStateReport(userText)) {"),
             worker.index("mode === 'predict' || mode === 'protein'"),
         )
 
