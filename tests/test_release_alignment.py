@@ -197,9 +197,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
 
     def test_readme_lists_terminal_downloads(self):
         readme = read("README.md")
-        self.assertIn("VOIDAI in a terminal", readme)
-        self.assertIn("VOIDAI BOT in a terminal", readme)
-        self.assertIn("Terminal archives", readme)
+        self.assertIn("### 3. VOIDASI Terminal", readme)
+        self.assertIn("VOIDASI BOT", readme)
+        self.assertIn("VOIDAI-Terminal-", readme)
 
     def test_release_notes_come_from_the_changelog(self):
         notes = release_notes().extract("1.8.53")

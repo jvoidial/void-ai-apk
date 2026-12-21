@@ -81,6 +81,9 @@ jobs:
           alias = root / ("VOIDASI-GPT.%s.apk" % version)
           alias.unlink(missing_ok=True)
           (root / (alias.name + ".sha256")).unlink(missing_ok=True)
+          renamed_bot = root / ("VOID-ASI-BOT-%s.apk" % version)
+          renamed_bot.unlink(missing_ok=True)
+          (root / (renamed_bot.name + ".sha256")).unlink(missing_ok=True)
 
           outputs = {
               "VOIDASI.%s.apk" % version: "android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk",
