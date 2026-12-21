@@ -35,6 +35,24 @@ It exposes `GET /health`, `GET /v1/models`, and
 `POST /v1/chat/completions` on loopback by default. Put an authenticated proxy
 in front before exposing it.
 
+## Route the Worker to the steered model
+
+GLP cannot change Groq, OpenRouter, Gemini, or Workers AI. Those providers run
+their own safety layers and their own weights. The vector only applies to the
+model served by the GLP process, so the Worker must send traffic there:
+
+```sh
+cd cloudflare-worker
+npx wrangler secret put OWN_MODEL_URL      # https://your-glp-host/v1
+npx wrangler secret put OWN_MODEL_NAME     # the name the server reports
+npx wrangler secret put OWN_MODEL_PRIMARY  # 1 to try the own model first
+npx wrangler deploy
+```
+
+Without `OWN_MODEL_PRIMARY=1`, the Worker still prefers Groq/OpenRouter and
+only falls back to the own model. That is why a vector can be installed and
+still appear to make no difference in the app.
+
 ## Derive and publish
 
 ```sh
