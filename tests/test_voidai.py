@@ -1025,6 +1025,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn('/cloud/build', worker)
         self.assertIn('/connections/status', worker)
         self.assertIn('/connections/probe', worker)
+        self.assertIn('/connections/link', worker)
         self.assertIn("model: 'build-astra.yml'", worker)
         self.assertIn("cloudModelConfigured", worker)
         self.assertIn("CLOUD_MODEL_BUILD", worker)

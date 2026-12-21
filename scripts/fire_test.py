@@ -127,7 +127,7 @@ class FireTest:
 
         conn = self.get_json("connections", "/connections/status")
         if conn:
-            required = ("github", "huggingface", "openhands", "cloudflare", "supabase", "own_model")
+            required = ("github", "huggingface", "openhands", "cloudflare", "supabase", "own_model", "user_links")
             missing = [key for key in required if key not in conn]
             self.record("connections matrix", "PASS" if not missing else "FAIL", 0,
                         "services=" + ",".join(required) if not missing else "missing=" + ",".join(missing))

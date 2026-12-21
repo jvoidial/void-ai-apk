@@ -23,6 +23,8 @@ The terminal console adds:
 connect              show GitHub, Hugging Face, All Hands, Cloudflare,
                      Supabase, and own-model link status
 connect github       open GitHub sign-in
+connect hf USER      link your Hugging Face account to your GitHub identity
+connect allhands USER link your All Hands account
 connect hf           open Hugging Face token settings
 connect allhands     open All Hands API-key settings
 connect verify       call the configured identity endpoints
@@ -31,7 +33,14 @@ model routes         ways to train or upload an 8B production model
 
 `connect` calls `GET /connections/status`. `connect verify` calls
 `POST /connections/probe`. Both require the Worker gate key or a Supabase
-session. Neither route returns a token value.
+session. `connect hf USER` and `connect allhands USER` call
+`POST /connections/link`, which requires a GitHub/Supabase session. The link
+record stores the account name under the user's id in `voidai_reflections`;
+it does not store a token.
+
+The Worker-owned `HF_TOKEN` and `OPENHANDS_CLOUD_API_KEY` perform service
+actions. A user link says which HF or All Hands account belongs to that user;
+it does not give the user a new credential or grant access to another account.
 
 ## Configure the Worker
 
@@ -72,8 +81,10 @@ mode `0600`.
   Supabase service key, or an own-model key in `localStorage`.
 - Never add a token to an APK, IPA, desktop bundle, release asset, notebook, or
   repository.
-- `/connections/status` and `/connections/probe` are authenticated. They return
-  booleans, account names, and links, not credentials.
+- `/connections/status`, `/connections/link`, and `/connections/probe` are
+  authenticated. They return booleans, account names, and links, not
+  credentials. `link` requires a GitHub/Supabase session, not just the shared
+  gate key.
 - A failed probe is a configuration result, not a reason to print the key.
 
 ## Related

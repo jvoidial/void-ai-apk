@@ -786,6 +786,10 @@ does not prove persistence.
   Hugging Face, All Hands, Cloudflare, Supabase, and the own model. `POST
   /connections/probe` performs an identity check with the configured service
   key. Both routes require the Worker gate key or a Supabase session.
+- `POST /connections/link` stores only a provider account name under
+  `<auth-user>:connections` in `voidai_reflections`; it requires a Supabase
+  session. Do not store provider tokens there. Worker-owned service keys still
+  perform the action.
 - Hugging Face uses `HF_TOKEN` in Worker and GitHub Actions secrets. All Hands
   uses `OPENHANDS_CLOUD_API_KEY` (legacy alias `OPENHANDS_API_KEY`) and checks
   `GET /api/v1/users/me` on `OPENHANDS_BASE_URL`. Never return or print a token.

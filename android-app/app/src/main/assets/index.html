@@ -11338,7 +11338,9 @@ body.va-bot-shell #voidai-astra-tools button.active {
     '  connect                  GitHub, Hugging Face, All Hands link status',
     '  connect github           open GitHub sign-in (primary identity)',
     '  connect hf               open Hugging Face token settings',
+    '  connect hf USER          link your HF account to this GitHub identity',
     '  connect allhands         open All Hands API-key settings',
+    '  connect allhands USER    link your All Hands account',
     '  connect verify           probe the configured service keys',
     '  glp | steer              GLP runtime steering plan and audit',
     '  phreak | weightphreak    audit the NemoChonk sound-byte claim',
@@ -11562,15 +11564,19 @@ body.va-bot-shell #voidai-astra-tools button.active {
     var gh = data.github || {};
     var hf = data.huggingface || {};
     var oh = data.openhands || {};
+    var links = data.user_links || {};
     print('CONNECTION LINKS', 'brand');
     row('GitHub identity', !!gh.signed_in, gh.signed_in ? ('signed in as ' + (gh.account || 'account')) : 'sign in with GitHub at the top of the app');
+    if (links.github && links.github.account) print('  your GitHub link: ' + links.github.account, 'dim');
     row('GitHub Actions', !!gh.dispatch_configured, gh.dispatch_configured ? ('dispatch enabled for ' + (gh.repo || 'repo')) : 'set GITHUB_DISPATCH_TOKEN on the Worker');
     row('Hugging Face', !!hf.configured, hf.configured ? ('Hugging Face token configured · org ' + (hf.org || 'VOIDASI')) : 'set the Hugging Face token on the Worker and in GitHub Actions');
+    if (links.huggingface && links.huggingface.account) print('  your Hugging Face link: ' + links.huggingface.account, 'dim');
     row('All Hands', !!oh.configured, oh.configured ? ('OPENHANDS key is configured · ' + (oh.base_url || 'app.all-hands.dev')) : 'set OPENHANDS_CLOUD_API_KEY on the Worker');
+    if (links.openhands && links.openhands.account) print('  your All Hands link: ' + links.openhands.account, 'dim');
     row('Cloudflare', !!(data.cloudflare && data.cloudflare.configured), (data.cloudflare && data.cloudflare.configured) ? 'source/diagnostics token configured' : 'CF_ACCOUNT_ID and CF_SOURCE_TOKEN not set');
     row('Supabase', !!(data.supabase && data.supabase.configured), (data.supabase && data.supabase.configured) ? 'GitHub OAuth and memory configured' : 'SUPABASE_URL and anon key not set');
     row('Own model', !!(data.own_model && data.own_model.configured), (data.own_model && data.own_model.configured) ? ((data.own_model.name || 'configured') + (data.own_model.primary ? ' · primary' : ' · fallback')) : 'OWN_MODEL_URL not set');
-    print('  keys are never shown; they live in Worker/Actions secrets.', 'dim');
+    print('  account links are per user; keys stay Worker/Actions secrets and are never shown.', 'dim');
   }
 
   function connectStatus() {
@@ -11596,9 +11602,28 @@ body.va-bot-shell #voidai-astra-tools button.active {
     });
   }
 
+  function linkAccount(provider, account) {
+    if (!account) {
+      print('usage: connect ' + provider + ' <account>', 'warn');
+      return;
+    }
+    print('connect → linking ' + provider + ' account ' + account + ' to your GitHub identity …', 'dim');
+    cloudJson('/connections/link', {
+      method: 'POST',
+      body: JSON.stringify({ provider: provider, account: account })
+    }).then(function (data) {
+      print('linked ' + (data.provider || provider) + ' account ' + (data.account || account) + ' to this user.', 'ok');
+      print(data.note || 'Account link only. Provider credentials stay Worker-owned.', 'dim');
+    }).catch(function (err) {
+      print('link failed: ' + err.message, 'err');
+      print('Sign in with GitHub first. Per-user links need a Supabase session.', 'warn');
+    });
+  }
+
   function connect(service) {
-    var target = String(service || '').toLowerCase();
-    if (!target || target === 'status') { connectStatus(); return; }
+    var parts = String(service || '').trim().split(/\s+/);
+    var target = String(parts[0] || '').toLowerCase();
+    var account = parts.slice(1).join(' ').trim();
     if (target === 'verify' || target === 'check') { connectVerify(); return; }
     if (target === 'github' || target === 'gh') {
       print('GitHub is the primary identity. It links Supabase memory and cloud build dispatch.', 'dim');
@@ -11607,12 +11632,14 @@ body.va-bot-shell #voidai-astra-tools button.active {
       return;
     }
     if (target === 'huggingface' || target === 'hf') {
+      if (account) { linkAccount('huggingface', account); return; }
       print('Hugging Face token: set it as a Worker secret and a GitHub Actions secret.', 'dim');
       print('Page: https://huggingface.co/settings/tokens · Org: https://huggingface.co/VOIDASI', 'dim');
       openExternal('https://huggingface.co/settings/tokens');
       return;
     }
     if (target === 'allhands' || target === 'all-hands' || target === 'openhands' || target === 'oh') {
+      if (account) { linkAccount('openhands', account); return; }
       print('All Hands key: Worker secret OPENHANDS_CLOUD_API_KEY (or OPENHANDS_API_KEY).', 'dim');
       print('Page: https://app.all-hands.dev/settings/api-keys', 'dim');
       openExternal('https://app.all-hands.dev/settings/api-keys');

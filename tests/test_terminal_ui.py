@@ -55,6 +55,8 @@ class TerminalUiTests(unittest.TestCase):
         self.assertIn("voidaiOpenBotOps", block)
         self.assertIn("/connections/status", block)
         self.assertIn("/connections/probe", block)
+        self.assertIn("/connections/link", block)
+        self.assertIn("linkAccount", block)
 
     def test_terminal_does_not_spawn_a_shell_or_open_a_socket(self):
         block = self._terminal_block()

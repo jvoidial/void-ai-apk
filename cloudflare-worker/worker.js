@@ -404,8 +404,9 @@ function openHandsToken(env) {
   return String((env && (env.OPENHANDS_CLOUD_API_KEY || env.OPENHANDS_API_KEY)) || '');
 }
 
-function connectionConfig(env, authUser) {
+function connectionConfig(env, authUser, userLinks) {
   const signedIn = !!(authUser && authUser.user);
+  const links = userLinks || {};
   const email = signedIn ? String(authUser.user.email || authUser.user.user_metadata && authUser.user.user_metadata.user_name || authUser.id || '') : '';
   return {
     ok: true,
@@ -415,6 +416,7 @@ function connectionConfig(env, authUser) {
       native_sign_in: true,
       signed_in: signedIn,
       account: email || null,
+      linked_account: links.github ? links.github.account || null : null,
       dispatch_configured: cloudConfigured(env),
       repo: cloudRepo(env),
       env: ['GITHUB_DISPATCH_TOKEN', 'GITHUB_DISPATCH_REPO'],
@@ -423,6 +425,7 @@ function connectionConfig(env, authUser) {
     huggingface: {
       provider: 'huggingface',
       configured: !!env.HF_TOKEN,
+      linked_account: links.huggingface ? links.huggingface.account || null : null,
       org: 'VOIDASI',
       env: ['HF_TOKEN'],
       token_url: CONNECTION_LINKS.huggingface_tokens
@@ -430,6 +433,7 @@ function connectionConfig(env, authUser) {
     openhands: {
       provider: 'openhands',
       configured: !!openHandsToken(env),
+      linked_account: links.openhands ? links.openhands.account || null : null,
       base_url: openHandsBase(env),
       env: ['OPENHANDS_CLOUD_API_KEY', 'OPENHANDS_API_KEY'],
       token_url: CONNECTION_LINKS.openhands_keys
@@ -454,9 +458,57 @@ function connectionConfig(env, authUser) {
       primary: env.OWN_MODEL_PRIMARY === '1',
       env: ['OWN_MODEL_URL', 'OWN_MODEL_NAME', 'OWN_MODEL_KEY', 'OWN_MODEL_PRIMARY']
     },
+    user_links: links,
     links: CONNECTION_LINKS,
-    note: 'Values are never returned. Configure tokens as Worker secrets or GitHub Actions secrets.'
+    note: 'Values are never returned. Provider credentials stay Worker-owned; user_links records only account names.'
   };
+}
+
+async function loadUserConnectionLinks(env, authUser) {
+  if (!authUser || !authUser.id || !env.SUPABASE_URL) return {};
+  const uid = safeUserId(authUser.id) + ':connections';
+  try {
+    const res = await sbFetch(env,
+      '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) +
+      '&kind=like.' + encodeURIComponent('connection:*') +
+      '&order=created_at.desc&limit=20&select=kind,content', { method: 'GET' });
+    if (!res.ok) return {};
+    const rows = await res.json();
+    const out = {};
+    if (!Array.isArray(rows)) return out;
+    for (const row of rows) {
+      const provider = String(row.kind || '').replace('connection:', '');
+      if (!provider || out[provider]) continue;
+      try {
+        const data = JSON.parse(row.content || '{}');
+        if (data && data.account) out[provider] = { account: String(data.account), linked_at: data.linked_at || null };
+      } catch (e) {}
+    }
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+
+async function saveUserConnectionLink(env, authUser, provider, account) {
+  if (!authUser || !authUser.id) throw new Error('sign in with GitHub first');
+  const uid = safeUserId(authUser.id) + ':connections';
+  const kind = 'connection:' + provider;
+  const del = await sbFetch(env,
+    '/rest/v1/voidai_reflections?user_id=eq.' + encodeURIComponent(uid) +
+    '&kind=eq.' + encodeURIComponent(kind), { method: 'DELETE' });
+  if (!del.ok) throw new Error('link store is not writable');
+  const res = await sbFetch(env, '/rest/v1/voidai_reflections', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({
+      user_id: uid,
+      kind: kind,
+      content: JSON.stringify({ account: account, linked_at: new Date().toISOString() }),
+      weight: 1
+    })
+  });
+  if (!res.ok) throw new Error('link store write failed');
 }
 
 async function probeGithubConnection(env, authUser) {
@@ -5315,7 +5367,32 @@ export default {
 
     if (new URL(request.url).pathname === '/connections/status' && request.method === 'GET') {
       if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
-      return json(connectionConfig(env, authUser));
+      const userLinks = await loadUserConnectionLinks(env, authUser);
+      return json(connectionConfig(env, authUser, userLinks));
+    }
+
+    if (new URL(request.url).pathname === '/connections/link' && request.method === 'POST') {
+      if (!authUser) return json({ error: { message: 'sign in with GitHub to link a per-user account' } }, 401);
+      let linkBody;
+      try { linkBody = await request.json(); }
+      catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+      const provider = String((linkBody && linkBody.provider) || '').toLowerCase();
+      const account = String((linkBody && linkBody.account) || '').trim();
+      if (['github', 'huggingface', 'hf', 'openhands', 'allhands'].indexOf(provider) === -1) {
+        return json({ ok: false, error: 'unknown provider' }, 400);
+      }
+      if (!/^[A-Za-z0-9][A-Za-z0-9_.@:-]{0,79}$/.test(account)) {
+        return json({ ok: false, error: 'account must be 1-80 identifier characters' }, 400);
+      }
+      const canonical = provider === 'hf' ? 'huggingface' : (provider === 'allhands' ? 'openhands' : provider);
+      try {
+        await saveUserConnectionLink(env, authUser, canonical, account);
+      } catch (e) {
+        return json({ ok: false, error: 'link_not_saved', detail: redactSecrets(String(e), env) }, 503);
+      }
+      const userLinks = await loadUserConnectionLinks(env, authUser);
+      return json({ ok: true, provider: canonical, account: account, user_links: userLinks,
+        note: 'Account link only. Provider credentials stay Worker-owned.' });
     }
 
     if (new URL(request.url).pathname === '/connections/probe' && request.method === 'POST') {

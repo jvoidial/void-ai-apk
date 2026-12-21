@@ -93,6 +93,7 @@ owner-enabled. It uses a self-hosted CUDA runner and can take hours.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/connections/status` | GitHub, Hugging Face, All Hands, Cloudflare, Supabase, and own-model link state |
+| POST | `/connections/link` | store a user's HF or All Hands account name |
 | POST | `/connections/probe` | identity check for a configured service key |
 | GET | `/cloud/status` | targets, latest runs, own-model and model-build state |
 | POST | `/cloud/build` | dispatch one allow-listed workflow on `main` |
