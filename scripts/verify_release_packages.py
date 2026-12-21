@@ -81,6 +81,7 @@ TRADING_RELEASE = (1, 8, 51)
 TERMINAL_RELEASE = (1, 8, 55)
 OWN_MODEL_RELEASE = (1, 8, 57)
 TERMINAL_EDITION_RELEASE = (1, 8, 62)
+TERMINAL_APK_RENAME_RELEASE = (1, 8, 63)
 
 
 def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
