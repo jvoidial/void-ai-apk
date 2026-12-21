@@ -566,6 +566,18 @@ class ScienceResource(_Resource):
         return science.gc_content(sequence)
 
 
+class MagicResource(_Resource):
+    """Local Kabbalah and world magic timeline. This resource never uses the network."""
+
+    def timeline(self, query=None, limit=8):
+        from . import magic
+        return magic.timeline(query, limit=limit)
+
+    def scan(self):
+        from . import magic
+        return magic.scan()
+
+
 class PredictResource(_Resource):
     """Local structured forecast ledger. This resource never uses the network."""
 
@@ -1037,6 +1049,7 @@ class VoidAIClient:
         self.math = MathResource(self)
         self.science = ScienceResource(self)
         self.predict = PredictResource(self)
+        self.magic = MagicResource(self)
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)
         self.packs = KnowledgePacksResource(self)

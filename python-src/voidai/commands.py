@@ -17,7 +17,7 @@ from pathlib import Path
 from . import (
     __version__, archetypes, asi, astra, atlas, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict,
-    geometry, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -120,6 +120,7 @@ Mind Lab:
   patents QUERY [--limit N] [--json]                        local patent catalog plus optional live USPTO ODP
   academics QUERY [--limit N] [--json]                      science and academic reference catalog
   claims QUERY [--limit N] [--json]                         pseudoscience and rejected-claim boundary catalog (alias: pseudoscience)
+  magic [QUERY] [--limit N] [--json]                         bounded Kabbalah and world magic timeline (alias: magics)
   gpt [--json] [--require-torch] [--no-smoke]                VOIDASI GPT readiness check
   own-model status|dataset|train|serve|eval|ondevice|manifest|hardware|fit  full GPT basis: QLoRA, vLLM, and on-device
   node probe|submit|status|manifest [--endpoint URL]            drive a compute node on another device
@@ -2927,6 +2928,24 @@ def cmd_geometric(argv):
     return 0
 
 
+def cmd_magic(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai magic",
+        description="Bounded Kabbalah and world magic timeline. History, belief, and culture, not a supernatural claim.",
+    )
+    parser.add_argument("query", nargs="*", help="title, region, period, or keyword")
+    parser.add_argument("--limit", type=int, default=8)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    data = magic.timeline(query, limit=args.limit)
+    if args.json:
+        print(json.dumps(data, indent=2, sort_keys=True))
+    else:
+        print(magic.text(query, limit=args.limit))
+    return 0
+
+
 def cmd_geometry(argv):
     parser = argparse.ArgumentParser(
         prog="voidai geometry",
@@ -4304,6 +4323,8 @@ COMMANDS = {
     "places": cmd_places,
     "codex": cmd_codex,
     "atlas": cmd_atlas,
+    "magic": cmd_magic,
+    "magics": cmd_magic,
     "substrate": cmd_substrate,
     "earth": cmd_earth,
     "metrics": cmd_metrics,

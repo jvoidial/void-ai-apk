@@ -9,14 +9,14 @@ It does not perform live search and it is not a complete global inventory.
 
 | Surface | Count |
 | --- | ---: |
-| Atlas entries | 426 |
-| Atlas word keys | 2,787 |
+| Atlas entries | 443 |
+| Atlas word keys | 2,871 |
 | Earth entries | 127 |
 | Sacred sites | 81 |
 | Temples audited | 26 |
 | Portal entries | 4 |
 | Codex entries | 16 |
-| Books | 56 across 12 domains |
+| Books | 57 across 12 domains |
 | Knowledge entries | 59 across 11 domains |
 | Mindscape entries | 49 |
 | Substrate entries | 32 |
@@ -24,6 +24,7 @@ It does not perform live search and it is not a complete global inventory.
 | Geometry families | 24 across 18 scan sections |
 | Symbolic place states | 81 |
 | Longevity entries | 32 |
+| Magic timeline entries | 17 |
 | Local notes | per user, bounded (500 CLI/server; 200 mobile) |
 
 ## Temples

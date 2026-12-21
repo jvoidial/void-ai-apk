@@ -15,7 +15,7 @@ import secrets
 from datetime import datetime, timezone
 from typing import Any
 
-from . import config
+from . import config, magic as magic_catalog
 
 DISCLOSURE = (
     "Structured forecasts, not certainty. No invented citations, no exact "
@@ -508,192 +508,13 @@ DOMAINS = {
     },
 }
 
-MAGIC_TIMELINE = (
-    {
-        "id": "heka-egypt",
-        "title": "Heka in ancient Egypt",
-        "region": "Egypt",
-        "period": "c. 3000 BCE-4th century CE",
-        "claim": "history",
-        "summary": "Heka is ritual and medical power in Egyptian texts. Temple and funerary spells are historical religion, not a verified supernatural effect.",
-        "keywords": ("egypt", "heka", "ritual", "medicine", "temple"),
-    },
-    {
-        "id": "ashipu-mesopotamia",
-        "title": "Ashipu and asu in Mesopotamia",
-        "region": "Mesopotamia (modern Iraq)",
-        "period": "c. 2nd millennium BCE",
-        "claim": "history",
-        "summary": "Ashipu and asu specialists used incantations, amulets, and healing rituals. The cuneiform record is historical, not a working spell book.",
-        "keywords": ("mesopotamia", "iraq", "ashipu", "incantation", "healing"),
-    },
-    {
-        "id": "mageia-greece",
-        "title": "Mageia and goeteia in the Greek world",
-        "region": "Greece and the eastern Mediterranean",
-        "period": "5th century BCE-4th century CE",
-        "claim": "history",
-        "summary": "Curse tablets, amulets, and ritual specialists appear in Greek and Roman sources. Mageia was often a contested label, not a settled science.",
-        "keywords": ("greece", "greek", "mageia", "goeteia", "curse tablet"),
-    },
-    {
-        "id": "hermetica",
-        "title": "Hermetic texts",
-        "region": "Hellenistic Egypt",
-        "period": "1st-3rd century CE",
-        "claim": "history",
-        "summary": "The Hermetica combine Greek philosophy, astrology, alchemy, and theurgy. They are historical texts, not a verified route to hidden power.",
-        "keywords": ("hermes", "hermetic", "alchemy", "astrology", "theurgy"),
-    },
-    {
-        "id": "kabbalah",
-        "title": "Kabbalah",
-        "region": "Southern France and Spain, later Safed",
-        "period": "12th-13th century CE; earlier roots",
-        "claim": "belief",
-        "summary": "Kabbalah is a Jewish mystical tradition. Ein Sof names the infinite divine source; the Sefirot are ten emanations often mapped as the Tree of Life. It is theology and interpretation, not a magic device.",
-        "keywords": ("kabbalah", "kabbalistic", "sefirot", "ein sof", "tree of life", "zohar"),
-    },
-    {
-        "id": "sefer-yetzirah",
-        "title": "Sefer Yetzirah (Book of Formation)",
-        "region": "Levant and Italy; provenance debated",
-        "period": "early medieval, with earlier roots",
-        "claim": "history",
-        "summary": "A short Hebrew cosmological text on letters, numbers, and creation. Its date and transmission are debated; it is not a verified key to nature.",
-        "keywords": ("sefer yetzirah", "book of formation", "hebrew", "letters", "creation"),
-    },
-    {
-        "id": "bahir",
-        "title": "Sefer ha-Bahir",
-        "region": "Provence, southern France",
-        "period": "12th century CE",
-        "claim": "belief",
-        "summary": "An early Kabbalistic text that develops emanations, the Tree of Life, and symbolic readings of scripture. It is a historical theological work.",
-        "keywords": ("bahir", "provence", "kabbalah", "emanation", "tree of life"),
-    },
-    {
-        "id": "zohar",
-        "title": "The Zohar",
-        "region": "Castile, Spain",
-        "period": "late 13th century CE",
-        "claim": "belief",
-        "summary": "The central medieval Kabbalistic work, traditionally attributed to Shimon bar Yochai and likely produced by Moses de Leon's circle. It is a layered commentary, not a secret unlock.",
-        "keywords": ("zohar", "castile", "spain", "moses de leon", "shimon bar yochai"),
-    },
-    {
-        "id": "lurianic-safed",
-        "title": "Lurianic Kabbalah in Safed",
-        "region": "Safed, Ottoman Galilee",
-        "period": "16th century CE",
-        "claim": "belief",
-        "summary": "Isaac Luria's school taught tzimtzum (divine contraction), shevirat ha-kelim (breaking of the vessels), and tikkun olam (repair of the world). These are theological concepts.",
-        "keywords": ("luria", "safed", "tzimtzum", "tikkun olam", "shevirat ha-kelim"),
-    },
-    {
-        "id": "jabir-alchemy",
-        "title": "Jabirian alchemy",
-        "region": "Islamic world, especially Iraq and Iran",
-        "period": "8th-10th century CE",
-        "claim": "history",
-        "summary": "The Jabirian corpus mixed alchemy, cosmology, and laboratory practice. It contributed techniques to chemistry while retaining symbolic and theological claims.",
-        "keywords": ("jabir", "alchemy", "islamic", "chemistry", "corpus"),
-    },
-    {
-        "id": "chinese-fangshi",
-        "title": "Fangshi traditions in China",
-        "region": "China",
-        "period": "Warring States to Han dynasty",
-        "claim": "history",
-        "summary": "Fangshi specialists worked with wuxing, divination, elixirs, and ritual. The texts are historical; no elixir is a verified immortality treatment.",
-        "keywords": ("china", "fangshi", "wuxing", "elixir", "divination"),
-    },
-    {
-        "id": "indian-mantra",
-        "title": "Mantra and yantra traditions",
-        "region": "South Asia",
-        "period": "Vedic period to medieval India",
-        "claim": "belief",
-        "summary": "Mantra recitation and yantra diagrams are ritual and devotional practices in Hindu, Buddhist, and Jain traditions. They are not a measured energy technology.",
-        "keywords": ("india", "mantra", "yantra", "ritual", "hindu", "buddhist"),
-    },
-    {
-        "id": "norse-runes",
-        "title": "Runic writing and ritual",
-        "region": "Scandinavia and Germanic Europe",
-        "period": "2nd-11th century CE",
-        "claim": "history",
-        "summary": "Runes are a writing system with historical ritual uses. Popular claims of runic magic are later interpretation, not a verified effect.",
-        "keywords": ("norse", "runes", "scandinavia", "germanic", "writing"),
-    },
-    {
-        "id": "ifa-yoruba",
-        "title": "Ifá divination",
-        "region": "Yoruba-speaking West Africa",
-        "period": "long oral tradition; documented from the 19th century",
-        "claim": "belief",
-        "summary": "Ifá is a divination system with a large oral corpus. It is a living religious and cultural practice, not a proven predictive technology.",
-        "keywords": ("ifa", "yoruba", "west africa", "divination", "oral tradition"),
-    },
-    {
-        "id": "maya-calendar",
-        "title": "Maya calendar and ritual",
-        "region": "Mesoamerica",
-        "period": "c. 1000 BCE-16th century CE",
-        "claim": "history",
-        "summary": "Maya calendars combine astronomical observation, ritual cycles, and political authority. The astronomy is historical; the calendar is not a magical countdown.",
-        "keywords": ("maya", "mesoamerica", "calendar", "astronomy", "ritual"),
-    },
-    {
-        "id": "grimoires-europe",
-        "title": "European grimoires",
-        "region": "Europe",
-        "period": "15th-18th century CE",
-        "claim": "history",
-        "summary": "Grimoires are manuscript and print collections of ritual instructions, often mixing astrology, folk medicine, and stagecraft. They are historical texts, not verified spell books.",
-        "keywords": ("grimoire", "europe", "ritual", "astrology", "manuscript"),
-    },
-    {
-        "id": "occult-revival",
-        "title": "The modern occult revival",
-        "region": "Europe and the United States",
-        "period": "19th-early 20th century CE",
-        "claim": "culture",
-        "summary": "Spiritualism, Theosophy, and orders such as the Golden Dawn reshaped older symbols for modern audiences. The movement is cultural history, not evidence of supernatural power.",
-        "keywords": ("occult", "theosophy", "golden dawn", "spiritualism", "modern"),
-    },
-)
-
-MAGIC_DISCLOSURE = (
-    "Bounded historical and cultural timeline. It is not a complete atlas of every "
-    "magical tradition, and no entry proves a spell, curse, relic, portal, energy, "
-    "or key has supernatural power. Kabbalah is presented as Jewish theology and "
-    "history, not as a magic device. Dates and attributions can be debated."
-)
+MAGIC_TIMELINE = magic_catalog.ENTRIES
+MAGIC_DISCLOSURE = magic_catalog.DISCLOSURE
 
 
 def magic_timeline(query=None, limit=8) -> dict[str, Any]:
-    """Search the bounded magic timeline by title, region, period, or keyword."""
-    text = str(query or "").strip().lower()
-    tokens = [token for token in re.findall(r"[a-z0-9]+", text) if len(token) >= 4]
-    scored = []
-    for item in MAGIC_TIMELINE:
-        haystack = " ".join([item["title"], item["region"], item["period"], item["summary"]]).lower()
-        keywords = [word for word in item["keywords"] if word in text]
-        score = len(keywords) + (3 if item["title"].lower() in text else 0)
-        if text and score == 0 and not any(token in haystack for token in tokens):
-            continue
-        scored.append((score, item))
-    scored.sort(key=lambda pair: (-pair[0], pair[1]["title"]))
-    rows = [dict(item) for _, item in scored[:max(1, min(int(limit or 8), len(MAGIC_TIMELINE)))]]
-    return {
-        "ok": True,
-        "query": query or "",
-        "count": len(rows),
-        "total": len(MAGIC_TIMELINE),
-        "entries": rows,
-        "disclosure": MAGIC_DISCLOSURE,
-    }
+    """Search the canonical magic timeline."""
+    return magic_catalog.timeline(query, limit=limit)
 
 
 DOMAIN_SURFACES = {
@@ -737,7 +558,7 @@ DOMAIN_KEYWORDS = {
     "atlas": r"\b(atlas|catalogue?|catalog|index|word keys?|entries)\b",
     "geometry": r"\b(geometries|geometry|shadow triangle|light ratio|schumann|platonic|tesseract|penteract)\b",
     "geometric": r"\b(geometric|polygon|rosette|spiral|lattice|cymatic|hyper|helix|labyrinth|penteract)\b",
-    "magic": r"\b(magic|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b",
+    "magic": r"\b(magics?|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b",
     "knowledge": r"\b(knowledge|packs?|papers?|patents?|curriculum|science index|openalex|arxiv|pubmed|crossref)\b",
     "science": r"\b(science|scientific|si units?|constants?|mechanics|thermodynamics|electromagnetism|chemistry|biology|astronomy)\b",
     "pseudoscience": r"\b(pseudo[\s-]?science|sufo|alchemy|astrology|flat earth|free energy|perpetual motion|quantum healing|bio[\s-]?resonator)\b",

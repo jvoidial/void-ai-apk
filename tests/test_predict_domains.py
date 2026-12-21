@@ -90,6 +90,7 @@ class DomainTests(unittest.TestCase):
     def test_brief_covers_kabbalah_and_magic_history(self):
         data = predict.brief("Explain Kabbalah, the Sefirot, the Zohar, and regional magic history")
         self.assertIn("magic", data["domains"])
+        self.assertIn("magic", predict.brief("all magics and entries")["domains"])
         self.assertIn("Kabbalah and text history", data["calculable"])
         combined = " ".join(data["not_calculable"])
         self.assertIn("supernatural", combined)

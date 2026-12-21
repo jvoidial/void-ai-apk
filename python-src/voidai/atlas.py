@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import books, codex, earth, knowledge, longevity, metrics, mindscape, sacred, substrate
+from . import books, codex, earth, knowledge, longevity, magic, metrics, mindscape, sacred, substrate
 
 DISCLOSURE = (
     "Bounded local atlas. It indexes catalog metadata, short summaries, and "
@@ -349,6 +349,8 @@ def _aggregate() -> tuple[dict[str, Any], ...]:
         rows.append(_entry("metrics", row, "symbolic", "symbolic"))
     for item in longevity.ENTRIES:
         rows.append(_entry("longevity", item, item["domain"], item["claim"]))
+    for item in magic.ENTRIES:
+        rows.append(_entry("magic", item, item["category"], item["claim"]))
     for item in EXTRA_ENTRIES:
         rows.append(_entry("atlas", item, item["category"], item["claim"]))
     return tuple(rows)

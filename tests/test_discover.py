@@ -296,7 +296,7 @@ class DiscoverTests(unittest.TestCase):
             by_name["quantum"]["symbolic_axes"],
             ["curiosity", "focus", "openness", "rigor", "creativity"],
         )
-        self.assertEqual(by_name["atlas"]["entries"], 426)
+        self.assertEqual(by_name["atlas"]["entries"], 443)
 
     def test_state_reports_requested_state_quantities(self):
         data = discover.state()
@@ -357,7 +357,7 @@ class DiscoverTests(unittest.TestCase):
         self.assertGreaterEqual(data["isotopes"]["count"], 10)
         self.assertEqual(data["science_indexes"]["curevax"]["hashes"], [])
         self.assertEqual(data["keys"]["unlock_claims"], [])
-        self.assertEqual(data["atlas"]["entries"], 426)
+        self.assertEqual(data["atlas"]["entries"], 443)
         self.assertIn("geometry", data["atlas"]["categories"])
 
     def test_cli_index_and_state(self):

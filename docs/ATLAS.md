@@ -15,8 +15,9 @@ catalogs:
 | `metrics` | 34 | coherence, persistence, energy, veil, voxels, thresholds, decay |
 | `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
+| `magic` | 17 | Kabbalah and world magic timeline, labelled history, belief, or culture |
 
-Total: 426 entries and 2,787 word keys.
+Total: 443 entries and 2,871 word keys.
 
 ## Word keys
 

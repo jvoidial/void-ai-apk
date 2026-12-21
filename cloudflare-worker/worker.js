@@ -4217,10 +4217,16 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
 const MAGIC_TIMELINE = [
   { id: 'heka-egypt', title: 'Heka in ancient Egypt', region: 'Egypt', period: 'c. 3000 BCE-4th century CE', claim: 'history', summary: 'Ritual and medical power in Egyptian texts; historical religion, not a verified spell.' },
   { id: 'ashipu-mesopotamia', title: 'Ashipu and asu in Mesopotamia', region: 'Mesopotamia (modern Iraq)', period: 'c. 2nd millennium BCE', claim: 'history', summary: 'Incantations, amulets, and healing rituals in the cuneiform record.' },
+  { id: 'mageia-greece', title: 'Mageia and goeteia in the Greek world', region: 'Greece and the eastern Mediterranean', period: '5th century BCE-4th century CE', claim: 'history', summary: 'Curse tablets, amulets, and ritual specialists in Greek and Roman sources.' },
   { id: 'hermetica', title: 'Hermetic texts', region: 'Hellenistic Egypt', period: '1st-3rd century CE', claim: 'history', summary: 'Greek philosophy, astrology, alchemy, and theurgy in historical texts.' },
+  { id: 'sefer-yetzirah', title: 'Sefer Yetzirah (Book of Formation)', region: 'Levant and Italy; provenance debated', period: 'early medieval', claim: 'history', summary: 'A Hebrew cosmological text on letters, numbers, and creation; date and transmission are debated.' },
+  { id: 'bahir', title: 'Sefer ha-Bahir', region: 'Provence, southern France', period: '12th century CE', claim: 'belief', summary: 'An early Kabbalistic text on emanations, the Tree of Life, and symbolic scripture.' },
   { id: 'kabbalah', title: 'Kabbalah', region: 'Southern France and Spain, later Safed', period: '12th-13th century CE', claim: 'belief', summary: 'Jewish mystical tradition; Ein Sof, the Sefirot, and the Tree of Life are theology and interpretation, not a magic device.' },
   { id: 'zohar', title: 'The Zohar', region: 'Castile, Spain', period: 'late 13th century CE', claim: 'belief', summary: 'Central medieval Kabbalistic commentary, traditionally attributed to Shimon bar Yochai.' },
   { id: 'lurianic-safed', title: 'Lurianic Kabbalah in Safed', region: 'Safed, Ottoman Galilee', period: '16th century CE', claim: 'belief', summary: 'Isaac Luria taught tzimtzum, shevirat ha-kelim, and tikkun olam as theology.' },
+  { id: 'chinese-fangshi', title: 'Fangshi traditions in China', region: 'China', period: 'Warring States to Han dynasty', claim: 'history', summary: 'Wuxing, divination, elixirs, and ritual in historical texts; no verified immortality elixir.' },
+  { id: 'indian-mantra', title: 'Mantra and yantra traditions', region: 'South Asia', period: 'Vedic period to medieval India', claim: 'belief', summary: 'Ritual recitation and diagrams in Hindu, Buddhist, and Jain traditions; not a measured energy technology.' },
+  { id: 'norse-runes', title: 'Runic writing and ritual', region: 'Scandinavia and Germanic Europe', period: '2nd-11th century CE', claim: 'history', summary: 'A writing system with historical ritual uses; later magic claims are interpretation.' },
   { id: 'jabir-alchemy', title: 'Jabirian alchemy', region: 'Islamic world', period: '8th-10th century CE', claim: 'history', summary: 'Alchemy, cosmology, and laboratory practice; a historical corpus.' },
   { id: 'ifa-yoruba', title: 'Ifá divination', region: 'Yoruba-speaking West Africa', period: 'long oral tradition', claim: 'belief', summary: 'A living divination system and oral corpus, not a proven predictive technology.' },
   { id: 'maya-calendar', title: 'Maya calendar and ritual', region: 'Mesoamerica', period: 'c. 1000 BCE-16th century CE', claim: 'history', summary: 'Astronomical observation and ritual cycles, not a magical countdown.' },
@@ -4278,7 +4284,7 @@ function predictDomains(text) {
   add('atlas', /\b(atlas|catalog|catalogue|index|word key|word keys|entries)\b/);
   add('geometry', /\b(geometry|geometries|shadow triangle|light ratio|schumann|platonic|tesseract|penteract)\b/);
   add('geometric', /\b(geometric|polygon|rosette|spiral|lattice|cymatic|hyper|helix|labyrinth|penteract)\b/);
-  add('magic', /\b(magic|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b/);
+  add('magic', /\b(magics?|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b/);
   add('knowledge', /\b(knowledge|pack|packs|paper|papers|patent|patents|curriculum|science index|openalex|arxiv|pubmed|crossref)\b/);
   add('science', /\b(science|scientific|si units?|constants?|mechanics|thermodynamics|electromagnetism|chemistry|biology|astronomy)\b/);
   add('pseudoscience', /\b(pseudo[\s-]?science|sufo|alchemy|astrology|flat earth|free energy|perpetual motion|quantum healing|bio[\s-]?resonator)\b/);

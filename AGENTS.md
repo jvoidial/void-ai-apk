@@ -998,6 +998,20 @@ does not prove persistence.
   boundary labels, the license files, the embedded UI index, live-connector
   parsing, HTTPS links, and key redaction.
 
+## Magic and Kabbalah timeline
+
+- `python-src/voidai/magic.py` is the canonical 17-entry, bounded Kabbalah and
+  world magic timeline. It labels every entry history, belief, or culture and
+  keeps the no-supernatural-claim boundary.
+- `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
+  and 2,871 word keys. `scan` exposes `MAGIC: 17 entries` and
+  `topics.magic.catalog`.
+- The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
+  `tests/test_magic.py` fails when the two lists drift.
+- `voidai magic [QUERY]`, `voidai predict magic`, `/predict`, and
+  `client.magic` expose the same entries. Kabbalah is theology and history, not
+  a magic device or a verified unlock.
+
 ## Shared feature surface
 
 - `python-src/voidai/sacred.py` is a bounded historical and cultural catalog
