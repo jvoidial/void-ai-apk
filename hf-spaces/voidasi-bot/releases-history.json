@@ -1,10 +1,10 @@
 {
   "count": 82,
-  "generated_at": "2026-12-21T12:39:30+00:00",
+  "generated_at": "2026-12-21T14:30:03+00:00",
   "latest": "v1.8.63",
   "releases": [
     {
-      "assets": 81,
+      "assets": 76,
       "name": "VOIDAI 1.8.63",
       "prerelease": false,
       "published_at": "2026-12-21T10:07:10Z",
