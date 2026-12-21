@@ -2161,15 +2161,17 @@ class FeatureSurfaceTests(unittest.TestCase):
         ):
             self.assertIn(marker, html)
 
-    def test_both_ios_targets_use_one_shared_surface(self):
+    def test_all_ios_targets_use_one_shared_surface(self):
         project = open(os.path.join(ROOT, "ios-app", "project.yml"), encoding="utf-8").read()
-        self.assertIn("VOIDAI:", project)
-        self.assertIn("VOIDAIBOT:", project)
-        self.assertEqual(project.count("path: VOIDAI\n"), 2)
-        self.assertEqual(project.count("path: ../android-app/app/src/main/assets/index.html"), 2)
+        for target in ("VOIDAI:", "VOIDAIBOT:", "VOIDAITERMINAL:", "VOIDAIBOTTERMINAL:"):
+            self.assertIn(target, project)
+        self.assertEqual(project.count("path: VOIDAI\n"), 4)
+        self.assertEqual(project.count("path: ../android-app/app/src/main/assets/index.html"), 4)
         self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.app", project)
         self.assertIn("PRODUCT_BUNDLE_IDENTIFIER: com.voidai.bot", project)
         self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: BOT_APP", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: TERMINAL_APP", project)
+        self.assertIn("SWIFT_ACTIVE_COMPILATION_CONDITIONS: \"BOT_APP TERMINAL_APP\"", project)
 
     def test_desktop_and_cli_expose_features_command(self):
         with open(os.path.join(ROOT, "python-src", "voidai_desktop", "app.py"), encoding="utf-8") as handle:
