@@ -15,6 +15,7 @@ import re
 import tempfile
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from typing import Any
 
 from . import (
@@ -56,6 +57,8 @@ ALLOWED_HOSTS = (
     "archive.org",
     "api.openalex.org",
     "api.crossref.org",
+    "wsearch.nlm.nih.gov",
+    "pubchem.ncbi.nlm.nih.gov",
 )
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 
@@ -179,7 +182,7 @@ def local_search(query: str, limit: int = PER_SOURCE) -> list[dict]:
     return _dedupe(rows)
 
 
-def _fetch_json(url: str) -> Any:
+def _fetch_bytes(url: str) -> bytes:
     parts = urllib.parse.urlsplit(url)
     host = parts.hostname or ""
     loopback = host in LOOPBACK_HOSTS
@@ -189,7 +192,7 @@ def _fetch_json(url: str) -> Any:
         raise ValueError("host is not allowlisted")
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json, application/xml"},
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         final = urllib.parse.urlsplit(response.geturl())
@@ -201,7 +204,11 @@ def _fetch_json(url: str) -> Any:
         payload = response.read(MAX_BYTES + 1)
     if len(payload) > MAX_BYTES:
         raise ValueError("response is too large")
-    return json.loads(payload.decode("utf-8", "replace"))
+    return payload
+
+
+def _fetch_json(url: str) -> Any:
+    return json.loads(_fetch_bytes(url).decode("utf-8", "replace"))
 
 
 def _url(base: str, params: dict) -> str:
@@ -325,6 +332,122 @@ def crossref(query: str, limit: int, endpoints: dict) -> list[dict]:
     return _scholarly(query, limit, "crossref")
 
 
+NOBLE_GAS_SHELLS = {
+    "He": (2,),
+    "Ne": (2, 8),
+    "Ar": (2, 8, 8),
+    "Kr": (2, 8, 18, 8),
+    "Xe": (2, 8, 18, 18, 8),
+    "Rn": (2, 8, 18, 32, 18, 8),
+}
+
+
+def _shells_from_configuration(config: str) -> list[int]:
+    text = str(config or "").strip()
+    shells = [0] * 7
+    core = re.match(r"\[([A-Z][a-z]?)\]", text)
+    if core:
+        for index, count in enumerate(NOBLE_GAS_SHELLS.get(core.group(1), ())):
+            shells[index] += count
+        text = text[core.end():]
+    for token in text.split():
+        match = re.fullmatch(r"(\d)([spdfg])(\d+)", token)
+        if not match:
+            continue
+        shell = int(match.group(1)) - 1
+        count = int(match.group(3))
+        if 0 <= shell < len(shells):
+            shells[shell] += count
+    while shells and shells[-1] == 0:
+        shells.pop()
+    return shells
+
+
+def _pubchem_elements(base: str) -> list[dict]:
+    data = _fetch_json(base)
+    table = data.get("Table") or {}
+    columns = (table.get("Columns") or {}).get("Column") or []
+    rows = table.get("Row") or []
+    return [dict(zip(columns, row.get("Cell") or [])) for row in rows if isinstance(row, dict)]
+
+
+def pubchem(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get(
+        "pubchem",
+        "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON",
+    )
+    elements = _pubchem_elements(base)
+    needle = query.strip().lower()
+    generic = any(term in needle for term in (
+        "periodic table", "atomic encyclopedia", "atomic ring", "electron shell",
+        "elements", "atom",
+    ))
+    rows = []
+    for item in elements:
+        name = str(item.get("Name") or "")
+        symbol = str(item.get("Symbol") or "")
+        number = str(item.get("AtomicNumber") or "")
+        config = str(item.get("ElectronConfiguration") or "")
+        haystack = " ".join((name, symbol, number, config, str(item.get("GroupBlock") or ""))).lower()
+        if not (generic or needle in haystack):
+            continue
+        shells = _shells_from_configuration(config)
+        rows.append({
+            "source": "pubchem",
+            "title": "%s (%s, Z=%s)" % (name, symbol, number),
+            "summary": "atomic weight %s; shells %s; configuration %s; %s" % (
+                item.get("AtomicWeight", "?"),
+                ", ".join(str(count) for count in shells) or "?",
+                config or "?",
+                item.get("GroupBlock", ""),
+            ),
+            "url": "https://pubchem.ncbi.nlm.nih.gov/element/%s" % number,
+            "atomic_number": int(number) if number.isdigit() else number,
+            "symbol": symbol,
+            "shells": shells,
+            "configuration": config,
+        })
+        if len(rows) >= limit:
+            break
+    return rows
+
+
+def medlineplus(query: str, limit: int, endpoints: dict) -> list[dict]:
+    base = endpoints.get("medlineplus", "https://wsearch.nlm.nih.gov/ws/query")
+    data = _fetch_bytes(_url(base, {
+        "db": "healthTopics",
+        "term": query,
+        "retmax": limit,
+    }))
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError:
+        return []
+    rows = []
+    for document in root.findall(".//document"):
+        contents = {}
+        for content in document.findall("content"):
+            name = content.attrib.get("name")
+            if name and name not in contents:
+                value = "".join(content.itertext())
+                contents[name] = html.unescape(re.sub(r"<[^>]+>", "", value).strip())
+        title = contents.get("title") or ""
+        if not title:
+            continue
+        alt = contents.get("altTitle") or ""
+        organization = contents.get("organizationName") or ""
+        summary = "; ".join(
+            part for part in (("also: " + alt) if alt else "", organization) if part
+        )
+        rows.append({
+            "source": "medlineplus",
+            "title": title,
+            "summary": summary,
+            "url": document.attrib.get("url", ""),
+        })
+    return rows[:limit]
+
+
 LIVE_CONNECTORS = {
     "wikipedia": wikipedia,
     "wikidata": wikidata,
@@ -333,6 +456,8 @@ LIVE_CONNECTORS = {
     "internet_archive": internet_archive,
     "openalex": openalex,
     "crossref": crossref,
+    "medlineplus": medlineplus,
+    "pubchem": pubchem,
 }
 LIVE_SOURCES = tuple(LIVE_CONNECTORS)
 
@@ -366,7 +491,13 @@ def search(
                         live_rows.extend(future.result())
                     except Exception as exc:
                         errors[name] = str(exc)[:200]
-    results = _dedupe(local_rows + live_rows)[:size]
+    combined = []
+    for index in range(max(len(local_rows), len(live_rows))):
+        if index < len(local_rows):
+            combined.append(local_rows[index])
+        if index < len(live_rows):
+            combined.append(live_rows[index])
+    results = _dedupe(combined)[:size]
     return {
         "ok": bool(results),
         "version": VERSION,
@@ -486,9 +617,18 @@ def indexes(user=None) -> dict:
         },
         {
             "name": "atoms",
-            "summary": "physics formulas and science reference",
+            "summary": "atomic encyclopedia and electron-shell rings",
             "physics_formulas": len(physics.FORMULAS),
-            "boundary": "No live atom-by-atom index exists. Physics and science calculators cover formulas, constants, units, and bounded models.",
+            "elements": 118,
+            "rings": "electron shell counts from PubChem configuration",
+            "source": "PubChem periodic table (live)",
+            "boundary": "Every known element, not every atom in existence. PubChem provides element metadata and shell counts; physics formulas cover bounded models.",
+        },
+        {
+            "name": "medical",
+            "summary": "medical encyclopedia metadata",
+            "source": "MedlinePlus health topics (live)",
+            "boundary": "Reference metadata only; not diagnosis, treatment, dosing, or medical advice.",
         },
         {
             "name": "quantum",

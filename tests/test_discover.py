@@ -16,16 +16,17 @@ from voidai import discover  # noqa: E402
 
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        content_type = "application/json"
         if self.path.startswith("/w/api.php"):
-            body = {
+            payload = json.dumps({
                 "query": {
                     "search": [
                         {"title": "Stonehenge", "snippet": "A <b>Neolithic</b> stone circle."}
                     ]
                 }
-            }
+            }).encode("utf-8")
         elif self.path.startswith("/search.json"):
-            body = {
+            payload = json.dumps({
                 "docs": [
                     {
                         "title": "Stonehenge",
@@ -34,14 +35,39 @@ class _Handler(BaseHTTPRequestHandler):
                         "key": "/works/OL1W",
                     }
                 ]
-            }
+            }).encode("utf-8")
+        elif self.path.startswith("/periodictable/JSON"):
+            payload = json.dumps({
+                "Table": {
+                    "Columns": {
+                        "Column": [
+                            "AtomicNumber", "Symbol", "Name", "AtomicWeight",
+                            "ElectronConfiguration", "GroupBlock",
+                        ]
+                    },
+                    "Row": [
+                        {"Cell": ["11", "Na", "Sodium", "22.98976928", "[Ne] 3s1", "Alkali Metal"]},
+                        {"Cell": ["1", "H", "Hydrogen", "1.0080", "1s1", "Nonmetal"]},
+                        {"Cell": ["2", "He", "Helium", "4.002602", "1s2", "Noble Gas"]},
+                    ],
+                }
+            }).encode("utf-8")
+        elif self.path.startswith("/ws/query"):
+            content_type = "application/xml"
+            payload = (
+                b'<nlmSearchResult><list><document rank="0" '
+                b'url="https://medlineplus.gov/diabetes.html">'
+                b'<content name="title">Diabetes</content>'
+                b'<content name="altTitle">Diabetes Mellitus</content>'
+                b'<content name="organizationName">National Library of Medicine</content>'
+                b"</document></list></nlmSearchResult>"
+            )
         else:
             self.send_response(404)
             self.end_headers()
             return
-        payload = json.dumps(body).encode("utf-8")
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
@@ -93,12 +119,63 @@ class DiscoverTests(unittest.TestCase):
         result = discover.search("magic", limit=3, live=False)
         self.assertLessEqual(len(result["results"]), 3)
 
+    def test_pubchem_atomic_rings_and_encyclopedia(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            endpoints = {"pubchem": "http://127.0.0.1:%d/periodictable/JSON" % port}
+            sodium = discover.search(
+                "sodium", limit=5, live=True, sources=["pubchem"], endpoints=endpoints,
+            )
+            rings = discover.search(
+                "atomic rings", limit=6, live=True, sources=["pubchem"], endpoints=endpoints,
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        self.assertTrue(sodium["ok"])
+        row = sodium["results"][0]
+        self.assertEqual(row["source"], "pubchem")
+        self.assertEqual(row["atomic_number"], 11)
+        self.assertEqual(row["shells"], [2, 8, 1])
+        self.assertIn("shells 2, 8, 1", row["summary"])
+        pubchem_rows = [item for item in rings["results"] if item["source"] == "pubchem"]
+        self.assertGreaterEqual(len(pubchem_rows), 2)
+
+    def test_medlineplus_medical_encyclopedia(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            result = discover.search(
+                "diabetes",
+                limit=5,
+                live=True,
+                sources=["medlineplus"],
+                endpoints={"medlineplus": "http://127.0.0.1:%d/ws/query" % port},
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        self.assertTrue(result["ok"])
+        rows = [item for item in result["results"] if item["source"] == "medlineplus"]
+        self.assertTrue(rows)
+        row = rows[0]
+        self.assertEqual(row["source"], "medlineplus")
+        self.assertIn("Diabetes", row["title"])
+        self.assertIn("medlineplus.gov", row["url"])
+
     def test_indexes_cover_kpi_geometry_temples_keys_atoms_and_quantum(self):
         data = discover.indexes()
         names = {item["name"] for item in data["indexes"]}
         required = {
             "kpi", "geometry", "metrics", "chronovisor", "temples",
-            "keys", "atoms", "quantum", "consciousness", "atlas",
+            "keys", "atoms", "medical", "quantum", "consciousness", "atlas",
         }
         self.assertEqual(required - names, set())
         by_name = {item["name"]: item for item in data["indexes"]}
@@ -116,7 +193,10 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(by_name["temples"]["verified_temple_keys"], 0)
         self.assertEqual(by_name["keys"]["unlock_claims"], 0)
         self.assertGreaterEqual(by_name["atoms"]["physics_formulas"], 20)
-        self.assertIn("No live atom-by-atom index", by_name["atoms"]["boundary"])
+        self.assertEqual(by_name["atoms"]["elements"], 118)
+        self.assertIn("rings", by_name["atoms"])
+        self.assertIn("not every atom in existence", by_name["atoms"]["boundary"])
+        self.assertIn("MedlinePlus", by_name["medical"]["source"])
         self.assertGreaterEqual(by_name["quantum"]["max_qubits"], 1)
         self.assertEqual(
             by_name["quantum"]["symbolic_axes"],
