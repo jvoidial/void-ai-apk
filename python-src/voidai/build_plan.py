@@ -27,7 +27,8 @@ def _resolve(path: str | Path) -> Path:
 
 def plan(base: str = "astra", gpu_id: str = "rtx4090", epochs: float = 2.0, seq: int = 2048,
          dataset: str = "training/data/v2", output: str = "", repo_id: str = "",
-         dry_run: bool = False) -> dict:
+         dry_run: bool = False, merge: bool = True, max_steps: int | None = None,
+         save_steps: int = 25, eval_steps: int = 50, hub_model_id: str = "") -> dict:
     if base not in ownmodel.BASE_MODELS:
         raise ValueError("unknown base %r; choose from %s" % (base, ", ".join(sorted(ownmodel.BASE_MODELS))))
     info = ownmodel.BASE_MODELS[base]
@@ -43,25 +44,34 @@ def plan(base: str = "astra", gpu_id: str = "rtx4090", epochs: float = 2.0, seq:
     output_dir = output or "dist/voidai-%s" % base
     fits = hardware["vram_gb"] >= info["min_vram_gb"]
 
-    artifacts = ["%s/adapter" % output_dir, "%s-merged" % output_dir, "manifest.json"]
-    job = {
-        "kind": "build",
-        "params": {
-            "base": base,
-            "epochs": float(epochs),
-            "seq": int(seq),
-            "train": str(train_path.relative_to(ROOT)) if ROOT in train_path.parents else str(train_path),
-            "val": str(val_path.relative_to(ROOT)) if ROOT in val_path.parents else str(val_path),
-            "output": output_dir,
-            "dry_run": bool(dry_run),
-        },
+    artifacts = ["%s/adapter" % output_dir, "manifest.json"]
+    if merge:
+        artifacts.insert(1, "%s-merged" % output_dir)
+    job_params = {
+        "base": base,
+        "epochs": float(epochs),
+        "seq": int(seq),
+        "train": str(train_path.relative_to(ROOT)) if ROOT in train_path.parents else str(train_path),
+        "val": str(val_path.relative_to(ROOT)) if ROOT in val_path.parents else str(val_path),
+        "output": output_dir,
+        "dry_run": bool(dry_run),
+        "merge": bool(merge),
+        "save_steps": int(save_steps),
+        "eval_steps": int(eval_steps),
     }
+    if max_steps is not None:
+        job_params["max_steps"] = int(max_steps)
+    if hub_model_id:
+        job_params["hub_model_id"] = hub_model_id
+    job = {"kind": "build", "params": job_params}
+    model_dir = "%s-merged" % output_dir if merge else output_dir
     publish = [
         "python", "scripts/hf_publish.py",
-        "--model-dir", "%s-merged" % output_dir,
+        "--model-dir", model_dir,
         "--repo-id", repo_id or "YOURNAME/voidasi-%s" % base,
-        "--public",
     ]
+    if merge:
+        publish.append("--public")
 
     notes = []
     if not fits:
@@ -71,6 +81,8 @@ def plan(base: str = "astra", gpu_id: str = "rtx4090", epochs: float = 2.0, seq:
         )
     if examples == 0:
         notes.append("no train.jsonl under %s; build the dataset before dispatching" % dataset_dir)
+    if not merge:
+        notes.append("adapter-only build; use seq 768 and max_steps 300 on a 16 GB T4")
     notes.append("GPU-hours are a planning range; measure tokens/s on the host before committing budget")
 
     return {

@@ -46,6 +46,15 @@ GPU_CATALOG = (
         "notes": "Good value for 7B-8B QLoRA and inference.",
     },
     {
+        "id": "t4",
+        "name": "NVIDIA T4 16GB",
+        "vram_gb": 16,
+        "peak_bf16_tflops": 65,
+        "price_low": 0.0,
+        "price_high": 0.40,
+        "notes": "Kaggle and Colab free tier. Use 4-bit QLoRA, short sequences, and adapter-only builds.",
+    },
+    {
         "id": "rtx4090",
         "name": "NVIDIA RTX 4090 24GB",
         "vram_gb": 24,

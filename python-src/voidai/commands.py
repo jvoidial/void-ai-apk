@@ -3143,6 +3143,11 @@ def cmd_build(argv):
     plan_parser.add_argument("--dataset", default="training/data/v2")
     plan_parser.add_argument("--output", default="")
     plan_parser.add_argument("--repo-id", default="")
+    plan_parser.add_argument("--no-merge", action="store_false", dest="merge", help="plan an adapter-only build")
+    plan_parser.add_argument("--max-steps", type=int, default=None)
+    plan_parser.add_argument("--save-steps", type=int, default=25)
+    plan_parser.add_argument("--eval-steps", type=int, default=50)
+    plan_parser.add_argument("--hub-model-id", default="")
     plan_parser.add_argument("--dry-run", action="store_true", help="plan a validation build instead of a real one")
     plan_parser.add_argument("--out", default="", help="write the plan JSON to this file")
     plan_parser.add_argument("--json", action="store_true")
@@ -3173,6 +3178,11 @@ def cmd_build(argv):
             output=args.output,
             repo_id=args.repo_id,
             dry_run=args.dry_run,
+            merge=args.merge,
+            max_steps=args.max_steps,
+            save_steps=args.save_steps,
+            eval_steps=args.eval_steps,
+            hub_model_id=args.hub_model_id,
         )
         if args.out:
             Path(args.out).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

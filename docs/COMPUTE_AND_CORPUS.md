@@ -42,6 +42,7 @@ not to beat the base model.
 
 | GPU | VRAM | Low | High | Best use |
 | --- | --- | --- | --- | --- |
+| T4 | 16 GB | free on Kaggle | ~$0.40/hr | 8B adapter-only QLoRA at seq 768 |
 | RTX 4090 | 24 GB | $0.34/hr | $0.74/hr | 7B-8B QLoRA, short context |
 | L40S | 48 GB | $0.69/hr | $1.15/hr | 7B-8B QLoRA and inference |
 | A100 80GB | 80 GB | $0.81/hr | $3.19/hr | 1B-8B workhorse |
