@@ -67,7 +67,7 @@ def main(argv=None):
     parser.add_argument("--repo", default=REPO)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    data = build(os.environ.get("GITHUB_TOKEN", ""), args.repo)
+    data = build(os.environ.get("GITHUB_TOKEN", "") or os.environ.get("GH_TOKEN", ""), args.repo)
     print("releases: %d; latest: %s" % (data["count"], data["latest"]))
     if args.dry_run:
         return 0

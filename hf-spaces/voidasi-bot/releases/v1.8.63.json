@@ -42,7 +42,7 @@
     },
     {
       "content_type": "application/json",
-      "digest": "sha256:644ff0f1ad8660ffae08691b02c4592d12963aa9618aaa9cda1e715b053f4132",
+      "digest": "sha256:7bd1c6b61f0071165e4d8f561dfb3c8c49d19c452007d88d8eb45dc86d268399",
       "download_count": 0,
       "name": "release-manifest.json",
       "size": 13539,
@@ -50,7 +50,7 @@
     },
     {
       "content_type": "application/pgp-signature",
-      "digest": "sha256:daae29dd234fe67b12a80bfbffef03f3e723aab9d0302addb385bb5af22ec3e2",
+      "digest": "sha256:4947c8a9e9e93440b9e6df3ab394e3739a2885d3c241fd51163bcaaefe71f412",
       "download_count": 0,
       "name": "release-manifest.json.mldsa65.sig",
       "size": 3309,
@@ -58,7 +58,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:92b259f81930a85696d8acd8e4c84c2d15cb55b21353454e1e2e9f63feca3f6b",
+      "digest": "sha256:6c76c7c243a8f162d097a0e1ced328573aed62aa238958437f1e63838c5d8d7a",
       "download_count": 0,
       "name": "release-manifest.sha256",
       "size": 275,
@@ -74,7 +74,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:81a51df83d1494ce50ca47694307d16cca3a308e70efa9bfc52f4d3c60b7591c",
+      "digest": "sha256:afb88f411267428916e2adf51368dbc3e04273aad1b5571bd32bf504d52c41d1",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-release.apk",
       "size": 7472819,
@@ -82,7 +82,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:f240f81669416e5427e3b65fbbe99e80e1c877c85583e3fe3fc1ef68c716e70c",
+      "digest": "sha256:0fe761fabc52ba30ef63e2b8ee7fa16bf3268c1b91b8f2d9817e81e956101cc9",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-release.apk.sha256",
       "size": 97,
@@ -90,15 +90,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:b325c2c8ee3892a98faaaeb5cb48f7e20ff43906fbac046f026aef228cc6e2b7",
+      "digest": "sha256:eb6cf755bf7d98aa3d0b27af3ece364b6e88a5e0b6a15421ba8e364039081bf3",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-unsigned.ipa",
-      "size": 576166,
+      "size": 576298,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:ed6cea757ebcf547baddda2d08278f550ac5ba56b3f43b5c2635369951de6acb",
+      "digest": "sha256:dc06d708618b22ea7f96e220cd6fcc64a2a2a020fae859009167d3250b8ac7fe",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-unsigned.ipa.sha256",
       "size": 98,
@@ -106,7 +106,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:18d7c07033e33e07e2242401b82f60bb6cdca2eb82dc9d78ed5593abc9606e9e",
+      "digest": "sha256:1872399fde36ba43233ceb81d2b93ad15322e2c3a9ea8e225b72536cfe079ddd",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-release.apk",
       "size": 7472667,
@@ -114,7 +114,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:d8bf37224d8cc393193c04ac35104a593ba1aef93cdb995763a9e7ac8ebfa960",
+      "digest": "sha256:5d59165ed9110a9efcf19f29538fddd6210c50da0e07dbd7779d8bd7c73a7d80",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-release.apk.sha256",
       "size": 101,
@@ -122,15 +122,15 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:6dbf66ef5e8977712887d23021e0f6e48262897aa106f3a9091b27576bbde1b4",
+      "digest": "sha256:0a85ce79c525de31321f2e37d0db34a54f90f3baef5b1773c160320454664c76",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-source.zip",
-      "size": 2846349,
+      "size": 2873338,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-source.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:8b4a03f7003709174e70b71cda8cdef1ff6d33caaecde92ca43f13fd62a1cf11",
+      "digest": "sha256:95d565602835f5b27088aca253779d6aae84e64ed3ff4eacc97e378c7c0da897",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-source.zip.sha256",
       "size": 100,
@@ -138,15 +138,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:8e7950e7530158f4d93a2c0901666a82909150f5822720cef887756a4d95992a",
+      "digest": "sha256:17f8ef92b48487baecd0e43237e40967de2e34ac1c26aab32739e2f9088aa650",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-unsigned.ipa",
-      "size": 575967,
+      "size": 576099,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-unsigned.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:d80798a612aa7e5781e401dfa196303962867715e6e1f88357d6ad191cf77d39",
+      "digest": "sha256:eb7b741d022524b37c25dcf51a14e3a28ff05695cb1ac30c19a7e09b10518873",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-unsigned.ipa.sha256",
       "size": 102,
@@ -570,7 +570,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:366c2e38bc2fc3342dc1772a39fe2cabb284d712943faa875171d6acd08bd502",
+      "digest": "sha256:685e62fa86ddfcb69ff8ac761afb23512cb9f89bc5ed99d2c8c40a4c23024d8b",
       "download_count": 0,
       "name": "VOID-ASI-BOT-1.8.63-terminal.apk",
       "size": 7472491,
@@ -578,7 +578,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:93f0dbf783f4a2abdace72be961e7b33b99f1360a384216611b288e2018d2744",
+      "digest": "sha256:83f1d6f503e649a4f44ed739c573165836c5da3dc4b60cc267b8ecfdb8d5ac1d",
       "download_count": 0,
       "name": "VOID-ASI-BOT-1.8.63-terminal.apk.sha256",
       "size": 99,
@@ -586,15 +586,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:836227c257616a7164ca898f44cbe56d2efd0b4efe713ae7683fd6c285c22055",
+      "digest": "sha256:a777263af55ff757a4086639253ef6a68cf147a6a3c9af2c5d8b98237a5c70da",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-terminal.ipa",
-      "size": 576459,
+      "size": 576591,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-terminal.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:e063a771ab3eccf0ac2e5b04ca145184583ea181535f12c0a7376032671a841a",
+      "digest": "sha256:ba9101f69fb9060d0f1270c479c9a9abb8e2572133b4b35bdb0f02e9846fa0b4",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-terminal.ipa.sha256",
       "size": 98,
@@ -602,7 +602,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:6e1fa4674516a1a6c2a15090dffc2bd5b208cfe89fc8226ef6169bb729c28a4d",
+      "digest": "sha256:956f31a3bb8977ad00ab7fada12ef700605ea69ffa90307d4beb5c86badb924b",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-terminal.apk",
       "size": 7472607,
@@ -610,7 +610,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:822259cc28319b0a8e8c956d02c4c991883478a2e8591618cc6b94c1b880bd6f",
+      "digest": "sha256:0700905f8aab6b251d6a41ea93eacc9fe71b3ccf40212a2a4bfa21dbdb00c971",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-terminal.apk.sha256",
       "size": 102,
@@ -618,15 +618,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:1fd9c3a62496fd617ff04fd076473f039d344657ad153c00204f6ac264d57430",
+      "digest": "sha256:a48a9a0a3abf592ba4b6d67d322f2d8c84bb976ecb5950d42bd2be5e7dae22c9",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-terminal.ipa",
-      "size": 576329,
+      "size": 576461,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-terminal.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:baf850155fbeed0673b00f9995245b32703e28de33e53dcdf8b527ef536c3c86",
+      "digest": "sha256:eb13346cf2699caa720c2829b003daf8fe1dbe1b0f9354308c2e1858ce8c0026",
       "download_count": 0,
       "name": "VOID-AI-Odyssey-1.8.63-terminal.ipa.sha256",
       "size": 102,
@@ -634,7 +634,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:c270c36d752c7c848b8aae90a03ad4d246fe8e186ba9e43554796b7067eec0a0",
+      "digest": "sha256:3e48005acc66f1d340531570ba6fd329999a56d38ff8d923e8922cd0e270ae1c",
       "download_count": 0,
       "name": "VOIDASI.1.8.63.apk",
       "size": 1120632,
@@ -642,18 +642,18 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:c553a0096632e27832f9d5df79f17a91e4dcb6ac10bbf3c1e2d52a54e6f475cc",
+      "digest": "sha256:e2a672a9d158d812151b50f002fe49fb0bb083ce61f54c108b28b3c2484775c9",
       "download_count": 0,
       "name": "VOIDASI.1.8.63.apk.sha256",
       "size": 85,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk.sha256"
     }
   ],
-  "body": "VOIDAI 1.8.63 release.\n\nPublished: 2026-12-21\n\nThis release was prepared by an AI agent (OpenHands) on behalf of jvoidial.\n\n- Makes GitHub the primary identity. The shared UI shows a top-right\n  **Sign in with GitHub** action, and a signed-in user can link a Hugging Face\n  or All Hands account name to that identity.\n- Adds `GET /connections/status`, `POST /connections/link`, and\n  `POST /connections/probe`. Links store account names only; provider tokens\n  stay in Worker secrets and are never stored in the link row.\n- Adds OMP terminal commands `connect`, `connect hf USER`, `connect allhands\n  USER`, `connect verify`, and `model routes`.\n- Extends `Deploy Worker` to sync `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and\n  `VOIDAI_GITHUB_DISPATCH_TOKEN`. The Worker binding remains\n  `GITHUB_DISPATCH_TOKEN`; GitHub rejects secret names starting with `GITHUB_`.\n- Enables GitHub Actions build dispatch for the Android, iOS, Space, and\n  terminal release paths. A GitHub sign-in session is not a dispatch token;\n  dispatch needs `Actions: write` on `jvoidial/void-ai-apk`.\n- Rebuilds the VOIDAI and VOIDAI BOT Android APK, terminal APK, unsigned IPA,\n  terminal IPA, desktop archives, and Linux/Windows/macOS terminal archives\n  from the same shared UI and Python source.\n- Refreshes the HF Space release index so every release asset is listed,\n  including the terminal APK/IPA editions that were missing from the v1.8.62\n  index. `releases-history.json` covers every published tag.\n- Strips complete or unterminated reasoning blocks from the local\n  OpenAI-compatible model server, so a model that ignores\n  `enable_thinking=False` cannot return an empty or think-only reply.\n- Keeps `VOIDASI/voidasi-gpt-0.6b` as a trained preview. This release does not\n  publish 8B production weights and does not claim a GPU training run.\n- No changes to the Worker/Supabase URLs, gate keys, provider keys, package\n  IDs, or the eleven mode/persona definitions.\n\nAssets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports 1.8.63; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment.\n\nAndroid package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.\n",
+  "body": "VOIDAI 1.8.63 release.\n\nPublished: 2026-12-21\n\nThis release was prepared by an AI agent (OpenHands) on behalf of jvoidial.\n\n- Makes GitHub the primary identity. The shared UI shows a top-right\n  **Sign in with GitHub** action, and a signed-in user can link a Hugging Face\n  or All Hands account name to that identity.\n- Adds `GET /connections/status`, `POST /connections/link`, and\n  `POST /connections/probe`. Links store account names only; provider tokens\n  stay in Worker secrets and are never stored in the link row.\n- Adds OMP terminal commands `connect`, `connect hf USER`, `connect allhands\n  USER`, `connect verify`, and `model routes`.\n- Extends `Deploy Worker` to sync `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and\n  `VOIDAI_GITHUB_DISPATCH_TOKEN`. The Worker binding remains\n  `GITHUB_DISPATCH_TOKEN`; GitHub rejects secret names starting with `GITHUB_`.\n- Enables GitHub Actions build dispatch for the Android, iOS, Space, and\n  terminal release paths. A GitHub sign-in session is not a dispatch token;\n  dispatch needs `Actions: write` on `jvoidial/void-ai-apk`.\n- Rebuilds the VOIDASI GPT Chat, VOIDASI BOT, and VOIDAI Android APKs, the\n  unsigned and terminal iOS IPAs, the desktop archives, and the\n  Linux/Windows/macOS terminal archives from the same shared UI and Python\n  source. The shared UI carries the message-wrap and status-bar layout guard.\n- Refreshes the HF Space release index so every release asset is listed,\n  including the terminal APK/IPA editions that were missing from the v1.8.62\n  index. `releases-history.json` covers every published tag.\n- Strips complete or unterminated reasoning blocks from the local\n  OpenAI-compatible model server, so a model that ignores\n  `enable_thinking=False` cannot return an empty or think-only reply.\n- Keeps `VOIDASI/voidasi-gpt-0.6b` as a trained preview. This release does not\n  publish 8B production weights and does not claim a GPU training run.\n- No changes to the Worker/Supabase URLs, gate keys, provider keys, package\n  IDs, or the eleven mode/persona definitions.\n\n## Assets\n\n### 1. VOIDASI GPT Chat\n\n- `VOIDASI.1.8.63.apk` - Android, package `com.voidasi.gpt`\n- `voidasi-gpt-0.6b-*` - trained 0.6B preview, adapter, model card, and training report\n- The desktop surface is the VOIDASI GPT Space; the 0.6B preview is not 8B production weights\n\n### 2. VOIDASI BOT\n\n- `VOID-AI-BOT-1.8.63-release.apk` - signed release APK, package `com.voidai.bot`\n- `VOID-ASI-BOT-1.8.63-terminal.apk` - logic-bot terminal edition, package `com.voidai.bot`\n- `VOID-AI-BOT-1.8.63-unsigned.ipa` - unsigned iOS IPA, bundle `com.voidai.bot`\n- `VOID-AI-BOT-1.8.63-terminal.ipa` - terminal iOS edition, bundle `com.voidai.bot`\n- `VOIDAI-BOT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}`\n- `VOIDAI-BOT-Terminal-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}`\n\n### 3. VOIDASI Terminal\n\n- `VOIDAI-Terminal-windows-x86_64.zip` - `voidai.exe`\n- `VOIDAI-Terminal-linux-x86_64.tar.gz` - `voidai`\n- `VOIDAI-Terminal-macos-x86_64.tar.gz` - `voidai`\n- `voidai-0.7.15-py3-none-any.whl` and `voidai-0.7.15.tar.gz` - Python SDK\n- `voidai` - LLM CLI, SDK client, and HTTP server\n\n### VOIDAI base app\n\n- `VOID-AI-Odyssey-1.8.63-release.apk` - signed release APK, package `com.voidai.app`\n- `VOID-AI-Odyssey-1.8.63-terminal.apk` - terminal edition, package `com.voidai.app`\n- `VOID-AI-Odyssey-1.8.63-unsigned.ipa` - unsigned iOS IPA, bundle `com.voidai.app`\n- `VOID-AI-Odyssey-1.8.63-terminal.ipa` - terminal iOS edition, bundle `com.voidai.app`\n- `VOIDAI-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}`\n- `VOID-AI-Odyssey-1.8.63-source.zip` - full source snapshot\n\nEvery file has a `.sha256` sidecar. `release-manifest.json` covers every release asset except its own manifest, signature, and checksum files, and is signed with ML-DSA-65. The public key is published; the private key stays in the signing environment. The desktop clients report 1.8.63; the terminal binaries carry the Python SDK 0.7.15 code.\n\nAndroid package IDs: `com.voidasi.gpt`, `com.voidai.app`, and `com.voidai.bot`. iOS bundle IDs: `com.voidai.app` and `com.voidai.bot`. Desktop builds keep separate VOIDAI and VOIDAI BOT executables.\n\n",
   "bot_assets": [
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:81a51df83d1494ce50ca47694307d16cca3a308e70efa9bfc52f4d3c60b7591c",
+      "digest": "sha256:afb88f411267428916e2adf51368dbc3e04273aad1b5571bd32bf504d52c41d1",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-release.apk",
       "size": 7472819,
@@ -661,7 +661,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:f240f81669416e5427e3b65fbbe99e80e1c877c85583e3fe3fc1ef68c716e70c",
+      "digest": "sha256:0fe761fabc52ba30ef63e2b8ee7fa16bf3268c1b91b8f2d9817e81e956101cc9",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-release.apk.sha256",
       "size": 97,
@@ -669,15 +669,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:b325c2c8ee3892a98faaaeb5cb48f7e20ff43906fbac046f026aef228cc6e2b7",
+      "digest": "sha256:eb6cf755bf7d98aa3d0b27af3ece364b6e88a5e0b6a15421ba8e364039081bf3",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-unsigned.ipa",
-      "size": 576166,
+      "size": 576298,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-unsigned.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:ed6cea757ebcf547baddda2d08278f550ac5ba56b3f43b5c2635369951de6acb",
+      "digest": "sha256:dc06d708618b22ea7f96e220cd6fcc64a2a2a020fae859009167d3250b8ac7fe",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-unsigned.ipa.sha256",
       "size": 98,
@@ -829,7 +829,7 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:366c2e38bc2fc3342dc1772a39fe2cabb284d712943faa875171d6acd08bd502",
+      "digest": "sha256:685e62fa86ddfcb69ff8ac761afb23512cb9f89bc5ed99d2c8c40a4c23024d8b",
       "download_count": 0,
       "name": "VOID-ASI-BOT-1.8.63-terminal.apk",
       "size": 7472491,
@@ -837,7 +837,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:93f0dbf783f4a2abdace72be961e7b33b99f1360a384216611b288e2018d2744",
+      "digest": "sha256:83f1d6f503e649a4f44ed739c573165836c5da3dc4b60cc267b8ecfdb8d5ac1d",
       "download_count": 0,
       "name": "VOID-ASI-BOT-1.8.63-terminal.apk.sha256",
       "size": 99,
@@ -845,22 +845,22 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:836227c257616a7164ca898f44cbe56d2efd0b4efe713ae7683fd6c285c22055",
+      "digest": "sha256:a777263af55ff757a4086639253ef6a68cf147a6a3c9af2c5d8b98237a5c70da",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-terminal.ipa",
-      "size": 576459,
+      "size": 576591,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-terminal.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:e063a771ab3eccf0ac2e5b04ca145184583ea181535f12c0a7376032671a841a",
+      "digest": "sha256:ba9101f69fb9060d0f1270c479c9a9abb8e2572133b4b35bdb0f02e9846fa0b4",
       "download_count": 0,
       "name": "VOID-AI-BOT-1.8.63-terminal.ipa.sha256",
       "size": 98,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-BOT-1.8.63-terminal.ipa.sha256"
     }
   ],
-  "generated_at": "2026-12-21T11:42:25+00:00",
+  "generated_at": "2026-12-21T12:39:26+00:00",
   "gpt_assets": [
     {
       "content_type": "application/json",
