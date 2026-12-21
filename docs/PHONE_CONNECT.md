@@ -89,6 +89,26 @@ tokenizer, and the model card. An 8B production bundle needs the same set plus a
 trained adapter and a serving endpoint. Uploading only the adapter gives you the
 delta, not the full model.
 
+A client adapter is a small, public connection contract. It contains no gate key,
+no provider key, and no Supabase service token:
+
+```json
+{
+  "schema": "voidai.client/1",
+  "worker_url": "https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
+  "supabase_url": "https://wtyksmoqeehmbcqwedkc.supabase.co",
+  "model": "VOIDASI/voidasi-astra-8b",
+  "base_model": "Qwen/Qwen3-8B",
+  "adapter": "adapter",
+  "modes": 11,
+  "contains_secrets": false
+}
+```
+
+The APK and IPA currently embed those endpoint values in their builds. A client
+adapter makes the same contract explicit for terminal, SDK, and future app
+builds; it does not make the model run by itself.
+
 ## Fine-tuned inference on Cloudflare
 
 Workers AI has a beta LoRA feature. It accepts an adapter for a supported base
