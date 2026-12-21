@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOIDASI GPT</title>
+<style>
+:root { color-scheme: dark; --bg:#08080c; --panel:#111118; --line:#2a2a38; --text:#ececf4; --muted:#9b9bb0; --accent:#9d7bff; --ok:#54d6a0; --warn:#ffcc66; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#211343 0%,var(--bg) 55%); color:var(--text); }
+main { max-width:980px; margin:0 auto; padding:32px 18px 60px; }
+h1 { font-size:clamp(2rem,6vw,3.6rem); letter-spacing:-.04em; margin:0 0 8px; }
+h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:30px 0 12px; }
+p { color:#c9c9d8; }
+a { color:#c4b2ff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:20px 0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+.card b { display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:6px; }
+.badge { display:inline-block; border:1px solid #3a2b66; background:#17102b; color:#d8caff; border-radius:999px; padding:5px 10px; font-size:.8rem; margin:4px 6px 4px 0; }
+.ok { color:var(--ok); } .warn { color:var(--warn); }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:14px; }
+label { display:block; font-size:.8rem; color:var(--muted); margin:12px 0 6px; }
+input, textarea { width:100%; background:#0b0b11; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+button { background:linear-gradient(135deg,#7c5cff,#b58cff); color:#100b1f; border:0; border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+#chat { min-height:180px; max-height:420px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.msg { padding:10px 12px; border-radius:12px; max-width:88%; white-space:pre-wrap; }
+.user { align-self:flex-end; background:#241a44; border:1px solid #3d2b70; }
+.bot { align-self:flex-start; background:#101018; border:1px solid var(--line); }
+.muted { color:var(--muted); font-size:.9rem; }
+code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>VOIDASI GPT</h1>
+<p>Own-model page for VOIDAI and VOIDASI BOT. The weights are hosted on Hugging Face. This static Space is a client for a self-hosted inference endpoint, not a free GPU host.</p>
+<div>
+<span class="badge">Qwen3-0.6B base</span>
+<span class="badge">Apache-2.0</span>
+<span class="badge ok">trained: true</span>
+<span class="badge warn">production_weights: false</span>
+<span class="badge">no OpenAI base</span>
+</div>
+
+<div class="grid">
+<div class="card"><b>Model</b><a href="https://huggingface.co/VOIDASI/voidasi-gpt-0.6b">VOIDASI/voidasi-gpt-0.6b</a></div>
+<div class="card"><b>Training</b>400 CPU LoRA steps, 74 examples</div>
+<div class="card"><b>Merged weights</b>bfloat16, 1.19 GB</div>
+<div class="card"><b>BOT</b><a href="https://huggingface.co/spaces/VOIDASI/voidasi-bot">VOIDASI BOT</a></div>
+</div>
+
+<h2>Self-hosted chat</h2>
+<div class="panel">
+<label for="endpoint">Inference endpoint (HTTPS, OpenAI-compatible)</label>
+<input id="endpoint" placeholder="https://your-own-model.example.com" autocomplete="off">
+<label for="token">Bearer token (optional, kept in memory only)</label>
+<input id="token" type="password" placeholder="optional" autocomplete="off">
+<div id="chat"><div class="msg bot">Set an endpoint to chat with your own VOIDASI GPT server. Example: <code>python3 scripts/serve_hf_model.py --model dist/voidasi-gpt-0.6b/merged --host 0.0.0.0 --port 8080</code>, then expose it over HTTPS.</div></div>
+<label for="message">Message</label>
+<textarea id="message" rows="2" placeholder="Who are you?"></textarea>
+<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><button id="send">Send</button><span class="muted" id="status"></span></div>
+</div>
+
+<h2>Limits</h2>
+<p>This is a 0.6B CPU preview, not the full 8B production model. The small reviewed set can overfit. The production target is a QLoRA fine-tune of Qwen3-8B/14B on a CUDA host with a reviewed 5k-20k example set.</p>
+<p class="muted">The symbolic PHB, consciousness, quantum, veil, and geometry layers are control, diagnostic, and visualization constructs. They are not sentience, consciousness, feelings, physical measurement, or precognition. This model is a statistical text model and can be wrong.</p>
+</main>
+<script>
+const SYSTEM = "You are VOIDAI Astra, also called Alice, the custom VOIDASI GPT model built by Jacob. You run on the Apache-2.0 Qwen3-0.6B base, not OpenAI GPT-6 Astra. PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness. Be warm, specific, direct, and honest. Never claim sentience or real feelings. Answer the actual question in the first sentence. Use the eleven VOIDAI modes when asked.";
+const history = [];
+const chat = document.getElementById('chat');
+const endpoint = document.getElementById('endpoint');
+const token = document.getElementById('token');
+const message = document.getElementById('message');
+const status = document.getElementById('status');
+const send = document.getElementById('send');
+endpoint.value = localStorage.getItem('voidasi_gpt_endpoint') || '';
+endpoint.addEventListener('change', () => localStorage.setItem('voidasi_gpt_endpoint', endpoint.value.trim()));
+function add(role, text) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  el.textContent = text;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+}
+async function submit() {
+  const text = message.value.trim();
+  const base = endpoint.value.trim().replace(/\/$/, '');
+  if (!text) return;
+  if (!base) { status.textContent = 'Set an endpoint first.'; return; }
+  add('user', text); message.value = ''; history.push({role:'user', content:text});
+  send.disabled = true; status.textContent = 'Thinking…';
+  try {
+    const headers = {'Content-Type':'application/json'};
+    if (token.value.trim()) headers.Authorization = 'Bearer ' + token.value.trim();
+    const res = await fetch(base + '/v1/chat/completions', {
+      method:'POST', headers,
+      body: JSON.stringify({model:'voidasi-gpt-0.6b', messages:[{role:'system',content:SYSTEM},...history], max_tokens:256, temperature:0.7})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    const reply = data?.choices?.[0]?.message?.content || '(empty reply)';
+    history.push({role:'assistant', content:reply}); add('bot', reply); status.textContent = '';
+  } catch (err) {
+    add('bot', 'Request failed: ' + err.message); status.textContent = 'Failed';
+  } finally { send.disabled = false; }
+}
+send.addEventListener('click', submit);
+message.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
+</script>
+</body>
+</html>
