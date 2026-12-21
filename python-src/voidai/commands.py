@@ -87,7 +87,7 @@ Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
   science constants|convert|molar|ph|orbit|dna...             deterministic science reference
   understand TEXT                                            domain, intent, entities, and plan
-  predict template|new|list|resolve|score                    forecast ledger and calibration
+  predict brief|magic|surfaces|template|new|list|resolve|score  domain-aware brief, magic timeline, surfaces, ledger
   chronovisor timeline|scenarios|map|ledger                  symbolic timeline and state map (not past-viewing)
   virtualize map|grid|find|answer|explain                    map every state and mode (truth value: none)
   telemetry [--json] [--reset]                               bounded local metrics
@@ -1931,12 +1931,35 @@ def cmd_predict(argv):
     parser.add_argument("--falsifier", action="append", default=None, help="falsifier; repeatable")
     parser.add_argument("--status", default=None)
     parser.add_argument("--notes", default="")
-    parser.add_argument("--domain", default=None, help="math, chemistry, biology, dna, history, engineering")
+    parser.add_argument("--limit", type=int, default=8, help="maximum rows for predict magic/brief")
+    parser.add_argument("--domain", default=None,
+                        help="math, chemistry, biology, dna, history, engineering, physics, space, human, matter, consciousness, symbolic")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     action = (args.action or "list").strip().lower()
     values = args.args
     try:
+        if action in ("magic", "magic-timeline"):
+            query = " ".join(values).strip()
+            data = predict.magic_timeline(query, limit=args.limit)
+            if args.json:
+                print(json.dumps(data, indent=2, sort_keys=True))
+            else:
+                print("VOIDAI MAGIC TIMELINE (%d shown, %d bounded entries)" % (data["count"], data["total"]))
+                for item in data["entries"]:
+                    print("- %s [%s] %s — %s" % (item["title"], item["claim"], item["region"], item["period"]))
+                    print("  " + item["summary"])
+                print(data["disclosure"])
+            return 0
+        if action == "surfaces":
+            data = predict.surfaces()
+            if args.json:
+                print(json.dumps(data, indent=2, sort_keys=True))
+            else:
+                print("PREDICT DOMAIN SURFACES")
+                for item in data:
+                    print("- %-12s %s" % (item["name"], ", ".join(item["surfaces"])))
+            return 0
         if action in ("domains", "domain"):
             if action == "domain" and values:
                 data = predict.domain(values[0])
@@ -1951,6 +1974,7 @@ def cmd_predict(argv):
                     for item in data["not_calculable"]:
                         print("  - " + item)
                     print("method: " + data["method"])
+                    print("surfaces: " + ", ".join(data["surfaces"]))
                     print(data["disclosure"])
                 return 0
             data = predict.domains()
@@ -1964,6 +1988,33 @@ def cmd_predict(argv):
                         print("    calculates: " + name)
                     for name in item["not_calculable"]:
                         print("    refuses:    " + name)
+            return 0
+        if action in ("brief", "analyze"):
+            question = " ".join(values).strip()
+            if not question:
+                print("error: usage: voidai predict brief QUESTION", file=sys.stderr)
+                return 2
+            result = predict.brief(question)
+            if args.json:
+                print(json.dumps(result, indent=2, sort_keys=True))
+            else:
+                print("PREDICT BRIEF: %s" % result["question"])
+                print("domains: " + (", ".join(result["domains"]) or "general"))
+                print("label: " + result["label"])
+                print("in bound:")
+                for item in result["in_bound"]:
+                    print("  - " + item)
+                print("out of bound:")
+                for item in result["out_of_bound"]:
+                    print("  - " + item)
+                print("method: " + result["method"])
+                print("indicators:")
+                for item in result["indicators"]:
+                    print("  - " + item)
+                print("falsifiers:")
+                for item in result["falsifiers"]:
+                    print("  - " + item)
+                print(result["disclosure"])
             return 0
         if action == "template":
             question = " ".join(values).strip() or "A question to forecast"
@@ -2881,15 +2932,16 @@ def cmd_geometry(argv):
         prog="voidai geometry",
         description="The geometry atlas: geometries, scans, the shadow triangle, and the audit.",
     )
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
     sub = parser.add_subparsers(dest="action")
     for name, help_text in (("scan", "list every geometry and the scans that use it"),
                             ("audit", "check the atlas for duplicates, bad dimensions, and empty scans"),
                             ("schumann", "show the Schumann resonance modes")):
         item = sub.add_parser(name, help=help_text)
-        item.add_argument("--json", action="store_true")
+        item.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     show = sub.add_parser("show", help="show one geometry")
     show.add_argument("geometry_id")
-    show.add_argument("--json", action="store_true")
+    show.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     action = args.action or "scan"

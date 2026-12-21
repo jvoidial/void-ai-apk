@@ -79,6 +79,11 @@ class GeometryCommandTests(unittest.TestCase):
         self.assertIn("24 geometries", out)
         self.assertIn("hypersphere", out)
 
+    def test_bare_json_flag_does_not_crash(self):
+        code, out = self.run_cli("--json")
+        self.assertEqual(code, 0)
+        self.assertIn('"count": 24', out)
+
     def test_audit_passes(self):
         code, out = self.run_cli("audit")
         self.assertEqual(code, 0)

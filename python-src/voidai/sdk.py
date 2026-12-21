@@ -569,6 +569,18 @@ class ScienceResource(_Resource):
 class PredictResource(_Resource):
     """Local structured forecast ledger. This resource never uses the network."""
 
+    def brief(self, question):
+        from . import predict
+        return predict.brief(question)
+
+    def surfaces(self):
+        from . import predict
+        return predict.surfaces()
+
+    def magic_timeline(self, query=None, limit=8):
+        from . import predict
+        return predict.magic_timeline(query, limit=limit)
+
     def template(self, question):
         from . import predict
         return predict.template(question)

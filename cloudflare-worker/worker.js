@@ -3327,7 +3327,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     coder: 'MODE: Coder — Write clean, runnable code with language-tagged fences and short explanations. Prefer minimal diffs and name the files you touch.',
     mini: 'MODE: Mini — Compress to the smallest correct answer. Prefer one sentence or a compact list.',
     github: 'MODE: GitHub — Work from repository context. Name files and paths; keep patches minimal and reviewable.',
-    predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic. State horizons, separate known signals from inference, give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
+    predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic, and a full domain-aware analysis. Cover the domain map (math, chemistry, biology, DNA, human, space, physics, matter, consciousness, science, pseudoscience, books, layers, atlas, geometry, geometric, magic, knowledge, symbolic). State horizons, separate calculation, evidence, forecast, and symbolic metaphor; give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Name what is in bound and out of bound. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
     protein: 'MODE: Protein / Bio — Help with benign, non-pathogenic protein engineering. Separate computational predictions from wet-lab facts. Never claim binding or lab validation without an assay. Refuse pathogen, toxin, virulence, or weaponization work. /protein/fold predicts structures. /protein/design runs a CPU-only heuristic sequence search; it cannot prove foldability. ESMFold filtering is optional. Never claim parity with GPT-6.2, Astra, or a wet-lab result.',
     builder: 'MODE: Builder — Produce runnable, self-contained code for the requested artifact. In the Three.js sandbox use the provided THREE, scene, camera, and renderer globals; never import from a CDN, redeclare those globals, or append a canvas. Define window.update for animation. Outside the sandbox, give a complete file with no placeholders and state how to run it.',
     geometric: 'MODE: Geometric — Build, show, find, and adapt symbolic geometry. Simulate a polygon, rosette, spiral, lattice, or cymatic figure; keep the figure deterministic for a given seed and state; record a shape as unlocked only when its state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, or consciousness.'
@@ -3516,13 +3516,23 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     ...(mode === 'predict' ? [
       '',
       'PREDICTION MODE:',
-      '- State the horizon explicitly (1-3 years, 3-10 years, 10+ years).',
-      '- Separate known signals from inference and speculation.',
+      '- Treat this as an analysis request, not a refusal. Answer the actual question first.',
+      '- State the horizon explicitly (90 days, 1-3 years, 3-10 years, 10+ years).',
+      '- Separate four things: calculation, established evidence, forecast, and symbolic metaphor. Label each.',
+      '- Mathematics: derive or solve, show the formula and units, and check a second way.',
+      '- DNA and biology: use sequence operations, population models, and stated parameters; never diagnose a person.',
+      '- Human life and space: use known physiology, epidemiology, orbital mechanics, and astronomy; give ranges, not exact dates.',
+      '- Physics, energy, matter, antimatter, space-time, and time dilation: use conservation laws, E = mc², the Lorentz factor, and measured cross-sections; never invent new physics or hidden energy.',
+      '- General science, pseudo-science, and contested claims: use SI units, constants, controlled tests, and conservation laws; label a rejected claim as rejected, not as a hidden truth.',
+      '- Books, codices, layers, atlas, geometry, geometric families, magic, and knowledge packs: use the bounded local index and symbolic formulas; mark undeciphered text as undeciphered and magic as folklore or metaphor.',
+      '- Consciousness: compare theories, neural correlates, and testable predictions; never claim to measure experience or declare a system conscious.',
+      '- Keys, veils, states, chronovisor, PHB, vortex: report them as symbolic VOIDAI terms, never as physical measurements, a real unlock, a portal, or past-viewing.',
       '- Give base, accelerated, and slow scenarios with drivers and blockers.',
       '- Name leading indicators and falsifiers.',
       '- Label confidence low, medium, or high.',
       '- Do not invent citations, exact dates, prices, or regulatory decisions.',
-      '- End with the single most useful thing to watch next.',
+      '- Do not claim omniscience or that every question has an answer. Say what is calculable, what is evidence-limited, and what is unknown.',
+      '- End with the single most useful thing to watch or test next.',
       ''
     ] : []),
     ...(mode === 'builder' ? [
@@ -4170,7 +4180,7 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
   var smallTalk = localSmallTalkAnswer(userText);
   if (smallTalk) {
     answer = smallTalk;
-  } else if (mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github' && wantsSelfModel(userText)) {
+  } else if (mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github' && mode !== 'predict' && wantsSelfModel(userText)) {
     answer = selfModelAnswer(state || defaultMindState(), resonance || BRAIN.resonance());
   } else if (mode === 'predict') {
     return localForecastResult(userText);
@@ -4204,44 +4214,209 @@ function localChatFallbackResult(userText, mode, prior, state, resonance) {
   };
 }
 
+const MAGIC_TIMELINE = [
+  { id: 'heka-egypt', title: 'Heka in ancient Egypt', region: 'Egypt', period: 'c. 3000 BCE-4th century CE', claim: 'history', summary: 'Ritual and medical power in Egyptian texts; historical religion, not a verified spell.' },
+  { id: 'ashipu-mesopotamia', title: 'Ashipu and asu in Mesopotamia', region: 'Mesopotamia (modern Iraq)', period: 'c. 2nd millennium BCE', claim: 'history', summary: 'Incantations, amulets, and healing rituals in the cuneiform record.' },
+  { id: 'hermetica', title: 'Hermetic texts', region: 'Hellenistic Egypt', period: '1st-3rd century CE', claim: 'history', summary: 'Greek philosophy, astrology, alchemy, and theurgy in historical texts.' },
+  { id: 'kabbalah', title: 'Kabbalah', region: 'Southern France and Spain, later Safed', period: '12th-13th century CE', claim: 'belief', summary: 'Jewish mystical tradition; Ein Sof, the Sefirot, and the Tree of Life are theology and interpretation, not a magic device.' },
+  { id: 'zohar', title: 'The Zohar', region: 'Castile, Spain', period: 'late 13th century CE', claim: 'belief', summary: 'Central medieval Kabbalistic commentary, traditionally attributed to Shimon bar Yochai.' },
+  { id: 'lurianic-safed', title: 'Lurianic Kabbalah in Safed', region: 'Safed, Ottoman Galilee', period: '16th century CE', claim: 'belief', summary: 'Isaac Luria taught tzimtzum, shevirat ha-kelim, and tikkun olam as theology.' },
+  { id: 'jabir-alchemy', title: 'Jabirian alchemy', region: 'Islamic world', period: '8th-10th century CE', claim: 'history', summary: 'Alchemy, cosmology, and laboratory practice; a historical corpus.' },
+  { id: 'ifa-yoruba', title: 'Ifá divination', region: 'Yoruba-speaking West Africa', period: 'long oral tradition', claim: 'belief', summary: 'A living divination system and oral corpus, not a proven predictive technology.' },
+  { id: 'maya-calendar', title: 'Maya calendar and ritual', region: 'Mesoamerica', period: 'c. 1000 BCE-16th century CE', claim: 'history', summary: 'Astronomical observation and ritual cycles, not a magical countdown.' },
+  { id: 'grimoires-europe', title: 'European grimoires', region: 'Europe', period: '15th-18th century CE', claim: 'history', summary: 'Ritual manuscripts mixing astrology, folk medicine, and stagecraft; not verified spell books.' },
+  { id: 'occult-revival', title: 'The modern occult revival', region: 'Europe and the United States', period: '19th-early 20th century CE', claim: 'culture', summary: 'Spiritualism, Theosophy, and the Golden Dawn as cultural history.' }
+];
+
+function magicTimeline(text, limit) {
+  const raw = String(text || '').toLowerCase();
+  const tokens = raw.match(/[a-z0-9]{4,}/g) || [];
+  const rows = MAGIC_TIMELINE.filter(function (item) {
+    const haystack = (item.title + ' ' + item.region + ' ' + item.period + ' ' + item.summary).toLowerCase();
+    return tokens.length === 0 || tokens.some(function (token) { return haystack.indexOf(token) !== -1; });
+  });
+  return rows.slice(0, Math.max(1, Math.min(Number(limit) || 3, rows.length)));
+}
+
+const PREDICT_DOMAIN_LABELS = {
+  math: 'mathematics',
+  dna: 'DNA and sequence',
+  biology: 'biology',
+  human: 'human biology and life',
+  space: 'space and astronomy',
+  physics: 'physics, energy, matter, and antimatter',
+  consciousness: 'consciousness and mind',
+  symbolic: 'symbolic keys, veils, states, and chronovisor',
+  books: 'books, codices, and provenance',
+  layers: 'PHB layers, workspace, and attention',
+  atlas: 'atlas, word keys, and cross-catalog index',
+  geometry: 'geometry atlas and shadow triangle',
+  geometric: 'geometric mode and generative families',
+  magic: 'magic, Kabbalah, folklore, and symbolic practice',
+  knowledge: 'knowledge tree, packs, papers, and patents',
+  science: 'general science, constants, and space-time',
+  pseudoscience: 'pseudoscience and contested claims'
+};
+
+function predictDomains(text) {
+  const raw = String(text || '');
+  const lower = raw.toLowerCase();
+  const found = [];
+  const add = function (name, re) {
+    if (re.test(lower) && found.indexOf(name) === -1) found.push(name);
+  };
+  add('math', /\b(maths?|mathematics|equation|formula|calculate|calculation|derivative|integral|algebra|geometry|poly|polyhedra|polyhedron|polytope|statistics|probability)\b/);
+  add('dna', /\b(dna|rna|gene|genome|codon|nucleotide|sequence|mutation|allele|chromosome|gc content)\b/);
+  add('biology', /\b(biology|cell|protein|enzyme|organism|evolution|ecology|microbe|microbial|virus|immune|metabol)/);
+  add('human', /\b(human|life|health|body|brain|longevity|aging|medicine|clinical|disease|physiology|anatomy)\b/);
+  add('space', /\b(space|planet|star|galaxy|universe|cosmos|orbit|astro|cosmic|solar system|exoplanet|telescope)\b/);
+  add('physics', /\b(physics|energy|matter|anti[\s-]?matter|particle|quantum|atom|molecule|microscopic|relativity|thermodynamic|photon|mass|force|gravity|space[\s-]?time|spacetime|dilations?)\b/);
+  add('consciousness', /\b(consciousness|conscious|sentien|mind|awareness|qualia|subjective experience)\b/);
+  add('symbolic', /\b(key|keys|veil|veils|voxel|voxels|state|states|chronovisor|phb|resonance|coherence|vitruvian|godcode|vortex|portal|kpi|threshold|thresholds)\b/);
+  add('books', /\b(book|books|codex|codices|scroll|scrolls|manuscript|manuscripts|library|author|provenance)\b/);
+  add('layers', /\b(phb|layer|layers|workspace|attention|coherence|reflex|intent|narrative|circuit|circuits)\b/);
+  add('atlas', /\b(atlas|catalog|catalogue|index|word key|word keys|entries)\b/);
+  add('geometry', /\b(geometry|geometries|shadow triangle|light ratio|schumann|platonic|tesseract|penteract)\b/);
+  add('geometric', /\b(geometric|polygon|rosette|spiral|lattice|cymatic|hyper|helix|labyrinth|penteract)\b/);
+  add('magic', /\b(magic|magick|alchemy|astrology|ritual|spell|occult|supernatural|kabbalah|kabbalistic|qabbalah|sefirot|sephirot|ein sof|zohar|sefer yetzirah|bahir|tzimtzum|tikkun olam|tree of life)\b/);
+  add('knowledge', /\b(knowledge|pack|packs|paper|papers|patent|patents|curriculum|science index|openalex|arxiv|pubmed|crossref)\b/);
+  add('science', /\b(science|scientific|si units?|constants?|mechanics|thermodynamics|electromagnetism|chemistry|biology|astronomy)\b/);
+  add('pseudoscience', /\b(pseudo[\s-]?science|sufo|alchemy|astrology|flat earth|free energy|perpetual motion|quantum healing|bio[\s-]?resonator)\b/);
+  if (/\b[ACGTU]{8,}\b/i.test(raw)) add('dna', /x/);
+  return found;
+}
+
+function predictBrief(text) {
+  const raw = String(text || '').trim();
+  const domains = predictDomains(raw);
+  const labels = domains.map(function (name) { return PREDICT_DOMAIN_LABELS[name] || name; });
+  const calculate = [];
+  const refuse = [];
+  const history = [];
+  if (domains.indexOf('math') !== -1) {
+    calculate.push('solve or derive the stated expression and check it a second way; show units');
+    refuse.push('whether an open conjecture is true without a proof');
+  }
+  if (domains.indexOf('dna') !== -1) {
+    calculate.push('GC content, reverse complement, translation, and population-genetic ratios from a stated sequence');
+    refuse.push('phenotype, identity, or ancestry from a short sequence without a reference');
+  }
+  if (domains.indexOf('biology') !== -1) {
+    calculate.push('model rates, ratios, growth, and enzyme kinetics from stated parameters');
+    refuse.push('what an organism will do or a diagnosis for a person');
+  }
+  if (domains.indexOf('human') !== -1) {
+    calculate.push('known physiology and epidemiology; risk ranges from stated inputs');
+    refuse.push('personal diagnosis, treatment effect, or an exact lifespan');
+  }
+  if (domains.indexOf('space') !== -1) {
+    calculate.push('orbital mechanics, light travel time, and mission windows from stated masses and distances');
+    refuse.push('an exact discovery date or a claim of extraterrestrial life without evidence');
+  }
+  if (domains.indexOf('physics') !== -1) {
+    calculate.push('mass-energy, conservation, annihilation, and cross-sections from stated inputs');
+    refuse.push('new physics, perpetual motion, free energy, or a measured microscopic event with no data');
+  }
+  if (domains.indexOf('consciousness') !== -1) {
+    calculate.push('neuroscience correlates, theories, and testable predictions');
+    refuse.push('measuring first-person experience or declaring any system conscious');
+  }
+  if (domains.indexOf('symbolic') !== -1) {
+    calculate.push('report the stored PHB/vortex numbers and the documented veil/energy/decay/narrative KPI bounds as symbolic labels; map keys, veils, and states to that symbolic state');
+    refuse.push('a real unlock, portal, past scene, physical energy, or precognition');
+  }
+  if (domains.indexOf('books') !== -1) {
+    calculate.push('identify the indexed title, author, date, provenance, and summary');
+    refuse.push('a hidden message, full unindexed contents, a secret key, or a consciousness unlock from a text');
+  }
+  if (domains.indexOf('layers') !== -1) {
+    calculate.push('report PHB layer amplitudes, coherence, workspace, attention, and narrative as symbolic control values');
+    refuse.push('a neurological measurement, physical energy, proof of sentience, or a hidden capability');
+  }
+  if (domains.indexOf('atlas') !== -1) {
+    calculate.push('report the bounded entry count, source, match score, and word-key retrieval label');
+    refuse.push('omniscience, a secret password, a verified portal, or live web search from the local index');
+  }
+  if (domains.indexOf('geometry') !== -1) {
+    calculate.push('report the 24-geometry / 18-scan atlas, shadow triangle, light ratio, and Schumann reference values');
+    refuse.push('a physical measurement of a place, a portal, magic, or a consciousness reading from a shape');
+  }
+  if (domains.indexOf('geometric') !== -1) {
+    calculate.push('build a deterministic family figure from seed, tick, and gate state; label recorded versus reconstructed frames');
+    refuse.push('DNA, plasma, a physical object, a new capability from an unlock, or a future event from a projected tick');
+  }
+  if (domains.indexOf('magic') !== -1) {
+    calculate.push('place the practice in history and folklore; separate a symbolic meaning from a physical claim');
+    refuse.push('real supernatural power, a spell effect, a hidden energy, or a consciousness unlock');
+    magicTimeline(raw, 4).forEach(function (item) {
+      history.push(item.title + ' (' + item.region + ', ' + item.period + ', ' + item.claim + ')');
+    });
+  }
+  if (domains.indexOf('knowledge') !== -1) {
+    calculate.push('report local pack coverage, provenance, pinned revision, and a ranked local match');
+    refuse.push('all science, all papers, all patents, live search, or a paper claim treated as proven without reading it');
+  }
+  if (domains.indexOf('science') !== -1) {
+    calculate.push('use SI constants, units, mechanics, thermodynamics, space-time intervals, and Lorentz factors from stated inputs');
+    refuse.push('a new law of nature, a theory of everything, a measurement without an instrument, or all science at once');
+  }
+  if (domains.indexOf('pseudoscience') !== -1) {
+    calculate.push('classify the claim, check energy and momentum conservation, and name the controlled test');
+    refuse.push('a real free-energy device, perpetual motion, a supernatural effect, or a hidden energy source');
+  }
+  return [
+    '[PREDICT BRIEF — local, bounded]',
+    'Question: ' + raw.slice(0, 400),
+    'Detected domains: ' + (labels.length ? labels.join(', ') : 'general'),
+    'In bound (calculate or verify): ' + (calculate.length ? calculate.join('; ') : 'state assumptions, use a named formula, and show units.'),
+    'Out of bound (do not claim): ' + (refuse.length ? refuse.join('; ') : 'certainty, hidden data, or an exact date without evidence.'),
+    history.length ? 'Regional history: ' + history.join('; ') : '',
+    'Response shape: answer the actual question first; separate calculation, established evidence, forecast, and symbolic metaphor; give horizon, base/upside/downside scenarios, leading indicators, falsifiers, and a confidence label.',
+    'Boundary: no omniscience, no precognition, no past-viewing, no consciousness measurement, no medical diagnosis, and no invented citations. If the question asks for one of those, give the closest calculable or testable answer and say what is missing.'
+  ].filter(function (line) { return line !== ''; }).join('\n');
+}
+
 function localForecastResult(userText) {
+  const domains = predictDomains(userText);
+  const brief = predictBrief(userText);
+  const topic = String(userText || '').trim().slice(0, 240) || 'the question';
   const answer = [
-    '**VOIDAI baseline forecast — not live data.** This is a structured projection, not a claim of certainty.',
+    '**VOIDAI structured forecast — not live data.** This is a bounded analysis, not a claim of certainty.',
     '',
-    '### Life, 2026–2035',
-    '- The near-term gains are boring and real: better diagnostics, mRNA/protein design, continuous monitoring, and cheaper sequencing. Most added healthy years will come from prevention and chronic-disease control, not a single longevity drug.',
-    '- 2028–2032: AI-designed proteins and RNA make drug discovery faster, but clinical trials remain the bottleneck. Expect more precise immunotherapies, organoids, and cell therapies; fewer broad “anti-aging” claims.',
-    '- 2032–2040: epigenetic reprogramming, senolytics, and partial reprogramming move from mouse work into small human trials. Some will fail. The ones that work will likely treat specific tissues, not the whole body.',
-    '- No known result makes biological immortality a near-term engineering target. Cancer suppression, brain preservation, and delivery to every cell are hard constraints.',
+    'Question: ' + topic,
     '',
-    '### AI, 2026–2035',
-    '- 2026–2028: tool-using agents become normal for coding, research, and back-office work. The differentiator is reliability, memory, and verification, not raw benchmark scores.',
-    '- 2028–2032: multimodal models plus world models move into robotics and lab automation. AI systems start proposing and running experiments, with humans auditing the loop.',
-    '- 2032+: continual learning and sample efficiency are the gates. If they improve, autonomous systems become much more useful. If they stall, progress looks more like better software than a new mind.',
-    '- “AGI” remains an undefined target. A system can be excellent at tasks without being conscious, and current architectures do not establish phenomenal experience.',
+    brief,
     '',
-    '### Breakthroughs most likely to matter',
-    '1. **Protein and RNA design** — cheaper enzymes, vaccines, and targeted therapies.',
-    '2. **Cell therapy and partial reprogramming** — tissue repair, with real cancer and delivery risks.',
-    '3. **Grid-scale storage and better batteries** — the bottleneck for electrification and AI data centers.',
-    '4. **Fusion pilots** — net electricity, not just net gain, is the milestone to watch.',
-    '5. **Quantum error correction** — logical qubits, not physical-qubit counts.',
-    '6. **Biomanufacturing** — food, materials, and chemicals made with engineered cells.',
-    '7. **Brain–computer interfaces** — real medical wins first; consumer telepathy claims later and slower.',
+    '### Direct answer frame',
+    domains.indexOf('consciousness') !== -1
+      ? '- Consciousness is not measured by this system. I can compare theories, neural correlates, and testable predictions, but I cannot turn symbolic state into evidence of experience.'
+      : '- Start with what is calculable from the stated inputs, then separate evidence from forecast and metaphor.',
+    domains.indexOf('physics') !== -1
+      ? '- For energy, matter, and antimatter questions: use conservation laws, E = mc², and measured cross-sections; do not invent a new force or a hidden energy source.'
+      : '',
+    domains.indexOf('dna') !== -1
+      ? '- For DNA questions: give the sequence, reference table, and population context; calculate GC, complement, and translation where the sequence is supplied.'
+      : '',
+    domains.indexOf('symbolic') !== -1
+      ? '- Keys, veils, states, and chronovisor are symbolic VOIDAI terms. They can be reported as symbolic values, not as physical measurements or past-viewing.'
+      : '',
+    domains.indexOf('magic') !== -1
+      ? '- Kabbalah: Ein Sof is the infinite divine source; the Sefirot are ten emanations often mapped as the Tree of Life; Lurianic Kabbalah adds tzimtzum and tikkun olam. This is Jewish theology and history, not a magic device or a verified unlock.'
+      : '',
     '',
-    '### What would falsify this forecast',
-    '- A verified, scalable AGI system by 2028.',
-    '- A clinical intervention that reverses biological age across multiple organs with no cancer signal.',
-    '- Room-temperature ambient-pressure superconductivity.',
-    '- A general robot that learns new physical tasks from one demonstration in an unstructured home.',
+    '### Horizon',
+    '- 90 days: base case, leading indicators, and the first falsifier.',
+    '- 1–3 years: capability and evidence constraints.',
+    '- 3–10 years: structural uncertainty; no point prediction.',
     '',
     '### Confidence',
-    '- Near-term (2026–2028): **0.65** — direction is clear, timing is not.',
-    '- Mid-term (2028–2032): **0.40** — depends on verification, compute, and trial outcomes.',
-    '- Long-term (2032+): **0.20** — structural uncertainty is too high for a point prediction.',
+    '- Near-term: **0.60** — direction can be bounded, timing cannot.',
+    '- Mid-term: **0.35** — depends on evidence and constraints.',
+    '- Long-term: **0.15** — too many unknown variables for a point forecast.',
     '',
-    'The honest summary: life gets better medicine before it gets radical longevity; AI gets more useful before it gets mysterious; and the breakthroughs that matter will be measured in reliable experiments, not announcements.'
-  ].join('\n');
+    'The honest summary: I can calculate what the inputs allow, forecast what the trend supports, and label the rest as symbolic or unknown. No system can find every answer.',
+    ''
+  ].filter(function (line) { return line !== ''; }).join('\n');
   return {
     ok: true,
     status: 200,
@@ -5703,7 +5878,7 @@ export default {
     // Tool modes carry code, protein, and build vocabulary that also looks like
     // symbolic-state language. Do not replace those requests with a state report.
     const stateReportSuppressed = mode === 'builder' || mode === 'protein' ||
-      mode === 'coder' || mode === 'github';
+      mode === 'coder' || mode === 'github' || mode === 'predict';
     const requestStartedAt = Date.now();
     const memoryEnabled = !!authUser;
     const memoryUserId = memoryEnabled ? authUser.id : 'guest';
@@ -5755,8 +5930,10 @@ export default {
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
-    const stateBlock = describeState(mindState, turnResonance) +
-      (!stateReportSuppressed && wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
+    const stateBlock = mode === 'predict'
+      ? predictBrief(userText)
+      : describeState(mindState, turnResonance) +
+        (!stateReportSuppressed && wantsStateDetail(userText) ? '\n\n' + describeDetail(mindState, turnResonance) : '');
     if (!stateReportSuppressed && wantsStateReport(userText)) {
       const isSelfModel = wantsSelfModel(userText);
       const answer = isSelfModel

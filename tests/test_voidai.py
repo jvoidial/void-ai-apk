@@ -932,7 +932,8 @@ class ConversationHistorySyncTests(unittest.TestCase):
                       encoding="utf-8").read()
         self.assertNotIn("llama-3.3-70b-versatile", worker)
         self.assertIn("localForecastResult", worker)
-        self.assertIn("VOIDAI baseline forecast", worker)
+        self.assertIn("predictBrief", worker)
+        self.assertIn("VOIDAI structured forecast", worker)
         self.assertIn("Math.min(deadline, Date.now() + 12000)", worker)
 
     def test_worker_has_local_chat_fallback_and_provider_probe(self):
