@@ -160,8 +160,7 @@ jobs:
             "VOID-AI-Odyssey-${version}-terminal.apk" \
             "VOID-ASI-BOT-${version}-terminal.apk" \
             "VOID-AI-BOT-${version}-terminal.apk" \
-            "VOIDASI.${version}-terminal.apk" \
-            "VOIDASI-GPT.${version}.apk"; do
+            "VOIDASI.${version}-terminal.apk"; do
             gh release delete-asset "$TAG" "$name" --yes || true
             gh release delete-asset "$TAG" "${name}.sha256" --yes || true
           done
