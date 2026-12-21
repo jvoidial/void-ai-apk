@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -55,16 +56,36 @@ def load_model(path: str):
     TOKENIZER = tokenizer
 
 
+def strip_thinking(text: str) -> str:
+    text = re.sub(r"<think\b[^>]*>.*?</think>", "", text, flags=re.IGNORECASE | re.DOTALL).strip()
+    if re.search(r"<think\b", text, flags=re.IGNORECASE):
+        return ""
+    return text
+
+
+def render_prompt(messages: list[dict]) -> str:
+    try:
+        return TOKENIZER.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+    except Exception as error:
+        if "enable_thinking" not in str(error):
+            raise
+        return TOKENIZER.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+
+
 def completion(payload: dict) -> dict:
     messages = payload.get("messages") or []
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages must be a non-empty list")
-    text = TOKENIZER.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
-    )
+    text = render_prompt(messages)
     if len(text) > ARGS.max_input_chars:
         raise ValueError("input too large")
     encoded = TOKENIZER(text, return_tensors="pt").to(ARGS.device)
@@ -81,7 +102,7 @@ def completion(payload: dict) -> dict:
             pad_token_id=TOKENIZER.pad_token_id,
         )
     generated = output[0][encoded["input_ids"].shape[-1] :]
-    content = TOKENIZER.decode(generated, skip_special_tokens=True).strip()
+    content = strip_thinking(TOKENIZER.decode(generated, skip_special_tokens=True))
     return {
         "id": "voidasi-local",
         "object": "chat.completion",

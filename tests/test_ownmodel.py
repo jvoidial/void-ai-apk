@@ -262,6 +262,11 @@ class OwnModelServingTests(unittest.TestCase):
             text = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn("enable_thinking=False", text, relative)
 
+    def test_server_strips_thinking_output(self):
+        text = (ROOT / "scripts" / "serve_hf_model.py").read_text(encoding="utf-8")
+        self.assertIn("def strip_thinking", text)
+        self.assertIn("strip_thinking(TOKENIZER.decode", text)
+
     def test_server_has_a_real_answer_budget(self):
         text = (ROOT / "scripts/serve_hf_model.py").read_text(encoding="utf-8")
         self.assertIn("default=512", text)
