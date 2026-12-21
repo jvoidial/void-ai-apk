@@ -215,12 +215,21 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertLessEqual(headings.index(listed), 1, "index lags by more than one release")
         self.assertEqual(data["latest"], "v" + listed)
         names = [asset["name"] for asset in latest["bot_assets"]]
+        asset_names = {asset["name"] for asset in latest["assets"]}
         self.assertIn("VOID-AI-BOT-%s-release.apk" % listed, names)
+        self.assertIn("VOID-AI-BOT-%s-terminal.apk" % listed, asset_names)
+        self.assertIn("VOID-AI-BOT-%s-terminal.ipa" % listed, asset_names)
         for asset in latest["bot_assets"]:
+            self.assertIn(asset["name"], asset_names)
             self.assertIn("/releases/download/v%s/" % listed, asset["url"])
         index = read("hf-spaces/voidasi-bot/index.html")
         self.assertNotIn("production-gpt.yml", index)
         self.assertIn("build-astra.yml", index)
+
+    def test_release_index_refresh_keeps_new_assets(self):
+        script = read("scripts/sync_release_index.py")
+        self.assertIn("--refresh", script)
+        self.assertIn("def extras", script)
 
     def test_hf_history_index_covers_every_published_release(self):
         index = json.loads(read("hf-spaces/voidasi-bot/releases.json"))

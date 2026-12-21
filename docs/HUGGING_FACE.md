@@ -136,9 +136,11 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
 ## Release synchronization
 
 `hf-spaces/voidasi-bot/releases-history.json` is the complete published-tag
-index (currently 80 releases). The signed `releases.json` remains the current
-release with full asset metadata. `scripts/sync_release_history.py` refreshes
-the history index after every release.
+index. The signed `releases.json` remains the current release with full asset
+metadata. `scripts/sync_release_history.py` refreshes the history index after
+every release. `scripts/sync_release_index.py --refresh` rebuilds the current
+tag in place. The index always includes every release asset, including terminal
+APK and IPA files that were added after the first release template.
 
 The 0.6B preview is copied from Hugging Face into every GitHub release by
 `scripts/fetch_own_model_release_assets.py`. Verify both hosts after a release:
