@@ -47,6 +47,12 @@ class ApkCheckTests(unittest.TestCase):
     def test_missing_file_is_a_clean_error(self):
         self.assertEqual(check_apk.main(["/nonexistent.apk"]), 1)
 
+    def test_terminal_edition_keeps_the_base_version(self):
+        self.assertTrue(check_apk.version_matches("1.8.62", "1.8.62"))
+        self.assertTrue(check_apk.version_matches("1.8.62-terminal", "1.8.62"))
+        self.assertFalse(check_apk.version_matches("1.8.61", "1.8.62"))
+        self.assertFalse(check_apk.version_matches("1.8.62-other", "1.8.62"))
+
 
 class ModelCheckTests(unittest.TestCase):
     def test_token_prefers_the_environment(self):

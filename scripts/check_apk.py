@@ -35,6 +35,13 @@ def _download(tag: str, name: str, out: Path) -> Path:
     return out
 
 
+def version_matches(actual: str, expected: str) -> bool:
+    """Accept the terminal edition suffix while keeping the base version strict."""
+    if not expected:
+        return True
+    return actual in (expected, expected + "-terminal", expected + "-bot-terminal")
+
+
 def check(path: Path, expect_version: str = "", expect_code: str = "") -> list[tuple[str, bool, str]]:
     results: list[tuple[str, bool, str]] = []
 
@@ -72,7 +79,7 @@ def check(path: Path, expect_version: str = "", expect_code: str = "") -> list[t
         return results
 
     record("package", package == "com.voidai.app", package)
-    record("version", not expect_version or version == expect_version,
+    record("version", version_matches(version, expect_version),
            "%s (tree %s)" % (version, expect_version or "?"))
     record("version code", not expect_code or str(code) == str(expect_code),
            "%s (tree %s)" % (code, expect_code or "?"))
