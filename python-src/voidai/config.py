@@ -22,6 +22,10 @@ OPENROUTER_US_BASE_URL = "https://us.openrouter.ai/api/v1"
 OPENROUTER_HOSTS = ("openrouter.ai", "eu.openrouter.ai", "us.openrouter.ai")
 DEFAULT_ASTRA_URL = "https://voidai-gpt.jacoboliverrevellangel.workers.dev"
 DEFAULT_ASTRA_MODEL = "voidai-gpt"
+# Public Supabase project settings. The publishable key is a client key, not a
+# service credential; the service-role key stays in the Worker.
+DEFAULT_SUPABASE_URL = "https://wtyksmoqeehmbcqwedkc.supabase.co"
+DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P"
 
 _SAFE_USER = re.compile(r"[^A-Za-z0-9._-]+")
 _SAFE_KIND = re.compile(r"[^a-z0-9_-]+")
@@ -110,6 +114,63 @@ def worker_key() -> str:
 
 def supabase_token() -> str:
     return config_value("supabase_token", "VOIDAI_SUPABASE_TOKEN")
+
+
+def supabase_refresh_token() -> str:
+    return config_value("supabase_refresh_token", "VOIDAI_SUPABASE_REFRESH_TOKEN")
+
+
+def supabase_expires_at() -> int:
+    raw = config_value("supabase_expires_at", "VOIDAI_SUPABASE_EXPIRES_AT")
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return 0
+
+
+def supabase_account() -> str:
+    return config_value("supabase_account", "VOIDAI_SUPABASE_ACCOUNT")
+
+
+def supabase_url() -> str:
+    return config_value(
+        "supabase_url", "SUPABASE_URL", "VOIDAI_SUPABASE_URL",
+        default=DEFAULT_SUPABASE_URL,
+    ).rstrip("/")
+
+
+def supabase_anon_key() -> str:
+    return config_value(
+        "supabase_anon_key", "SUPABASE_ANON_KEY", "VOIDAI_SUPABASE_ANON_KEY",
+        default=DEFAULT_SUPABASE_ANON_KEY,
+    )
+
+
+def save_supabase_session(access_token="", refresh_token="", expires_at=0, account=""):
+    """Persist a signed-in Supabase session in the 0600 user config."""
+    data = load_config()
+    data["supabase_token"] = access_token or ""
+    data["supabase_refresh_token"] = refresh_token or ""
+    data["supabase_expires_at"] = int(expires_at or 0)
+    data["supabase_account"] = account or ""
+    save_config(data)
+    return session()
+
+
+def clear_supabase_session():
+    data = load_config()
+    for key in ("supabase_token", "supabase_refresh_token", "supabase_expires_at", "supabase_account"):
+        data.pop(key, None)
+    save_config(data)
+
+
+def session() -> dict:
+    return {
+        "access_token": supabase_token(),
+        "refresh_token": supabase_refresh_token(),
+        "expires_at": supabase_expires_at(),
+        "account": supabase_account(),
+    }
 
 
 def astra_url() -> str:

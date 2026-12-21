@@ -4,7 +4,7 @@ from __future__ import annotations
 
 FEATURES = (
     ("Chat and 12 PHB modes", "fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric"),
-    ("GitHub identity and service links", "GitHub OAuth is the primary sign-in; the OMP console shows Hugging Face, All Hands, Cloudflare, Supabase, and own-model links without exposing tokens"),
+    ("GitHub identity and service links", "GitHub OAuth is the primary sign-in on mobile, desktop, and CLI; the OMP console shows Hugging Face, All Hands, Cloudflare, Supabase, and own-model links without exposing tokens"),
     ("Terms and privacy acceptance", "first-run clickwrap with server-side version, timestamp, IP, and user-agent evidence"),
     ("Live research", "research-mode turns with cited web sources"),
     ("Image generation", "Image Maker prompt, model, size, seed, preview, and download"),

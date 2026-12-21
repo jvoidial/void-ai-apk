@@ -93,3 +93,6 @@ build/
 
 # Pinned by scripts/glp_derive.py --install
 third_party/weightless/
+
+# Agent workspace notes (local only)
+.openhands/

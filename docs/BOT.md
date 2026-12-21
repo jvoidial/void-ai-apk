@@ -182,6 +182,8 @@ Run `voidai-bot` with no prompt and type `/help`.
 
 | Command | What it does |
 |---|---|
+| `/signin` | GitHub sign-in in the browser; saves the Supabase session for this and later sessions |
+| `/signout` | Forget the saved Supabase session; local sessions stay on disk |
 | `/mode [name]` | Show or set one of the 12 PHB modes |
 | `/models` | Show chat modes, image models, and Worker routing |
 | `/model [name]` | Show or set the chat model |

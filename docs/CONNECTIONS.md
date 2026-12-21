@@ -17,6 +17,9 @@ Hugging Face and All Hands are service links, not second app logins.
 ## In the app
 
 The top-right button is **Sign in with GitHub**. It is the only identity path.
+Android and iOS use the Supabase PKCE flow through the native bridge; the
+desktop client and the CLI use the same Supabase flow with a loopback callback
+(`voidai auth signin`, or **SIGN IN** in the desktop header and Settings).
 The terminal console adds:
 
 ```text

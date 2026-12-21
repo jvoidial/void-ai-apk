@@ -64,6 +64,7 @@ voidai auth login --astra-url https://YOUR-ENDPOINT.endpoints.huggingface.cloud 
 voidai auth status --json
 voidai auth logout
 
+voidai auth signin            # GitHub sign-in in the browser; saves the session
 voidai auth github --status
 voidai auth github --logout
 
@@ -81,6 +82,11 @@ keys can also stay in environment variables (`VOIDAI_WORKER_KEY`,
 `auth status` and `config show` never print gate keys or Supabase tokens. They
 report `set` or `unset` instead. Use `auth` for secrets and `config` for
 non-secret defaults such as model, mode, and user.
+
+`auth signin` opens GitHub in the browser, receives the Supabase session on a
+loopback callback, and writes the access and refresh tokens to the `0600`
+config. Use it when you want per-user memory and links without pasting a token.
+`--no-browser` prints the URL instead of opening it.
 
 GitHub device-flow login stores its token at
 `~/.config/voidai/github_token` with `0600` permissions. The token is never
