@@ -1614,3 +1614,21 @@ voidai release audit --all --limit 10     # sweep recent releases
 
 Exit code is 0 only when every checked release matches. A missing asset, a
 digest mismatch, an asset without a digest, or a missing signature all fail.
+
+## Terminal-first APK/IPA editions
+
+- `android-app` and `android-app/bot-app` have a `terminal` build type:
+  `TERMINAL_APP=true`, `versionNameSuffix "-terminal"`, same application id,
+  and the release keystore when configured. `MainActivity` appends
+  `?terminal=1`.
+- `ios-app/project.yml` has `VOIDAITERMINAL` and `VOIDAIBOTTERMINAL` targets.
+  They share the Android `index.html`, use the same bundle ids, and inject an
+  at-document-end `window.voidaiOpenTerminal()` call under `TERMINAL_APP`.
+- The shared UI reads `?terminal=1` or `#terminal` outside the terminal console
+  block. Do not store a persistent terminal flag; the editions share app data.
+- `release.yml` requires the four `-terminal` APK/IPA assets from `1.8.62`;
+  `verify_release_packages.TERMINAL_EDITION_RELEASE` is the gate. CI debug
+  artifacts come from `build.yml` and `ios-unsigned.yml`.
+- `.github/workflows/deploy-hf-space.yml` deploys
+  `VOIDASI/voidasi-gpt-0.6b-space`; `workflow_dispatch` only works after the
+  workflow exists on the default branch.
