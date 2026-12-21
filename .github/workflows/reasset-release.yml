@@ -65,7 +65,11 @@ jobs:
               if source.is_file():
                   source.rename(target)
               elif not target.is_file():
-                  raise SystemExit("missing terminal asset: %s" % old)
+                  continue
+          for name in ("VOIDASI.%s.apk" % version,
+                       "VOID-ASI-BOT-%s-terminal.apk" % version):
+              if not (root / name).is_file():
+                  raise SystemExit("missing terminal asset: %s" % name)
 
           for name in ("VOIDASI.%s.apk" % version,
                        "VOID-ASI-BOT-%s-terminal.apk" % version):
