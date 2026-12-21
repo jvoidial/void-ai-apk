@@ -790,6 +790,10 @@ does not prove persistence.
   `<auth-user>:connections` in `voidai_reflections`; it requires a Supabase
   session. Do not store provider tokens there. Worker-owned service keys still
   perform the action.
+- `Deploy Worker` syncs `HF_TOKEN`, `OPENHANDS_CLOUD_API_KEY`, and
+  `VOIDAI_GITHUB_DISPATCH_TOKEN` from repository secrets. GitHub rejects secret
+  names that start with `GITHUB_`; the Worker binding stays
+  `GITHUB_DISPATCH_TOKEN`.
 - Hugging Face uses `HF_TOKEN` in Worker and GitHub Actions secrets. All Hands
   uses `OPENHANDS_CLOUD_API_KEY` (legacy alias `OPENHANDS_API_KEY`) and checks
   `GET /api/v1/users/me` on `OPENHANDS_BASE_URL`. Never return or print a token.
