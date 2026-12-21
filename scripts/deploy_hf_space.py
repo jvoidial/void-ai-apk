@@ -17,7 +17,12 @@ REQUIRED = ("README.md", "Dockerfile", "requirements.txt", "app.py")
 
 
 def files() -> list[Path]:
-    return sorted(item for item in SPACE_DIR.rglob("*") if item.is_file())
+    return sorted(
+        item for item in SPACE_DIR.rglob("*")
+        if item.is_file()
+        and "__pycache__" not in item.parts
+        and item.suffix not in (".pyc", ".pyo")
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

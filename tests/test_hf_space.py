@@ -36,6 +36,16 @@ class SpaceFilesTests(unittest.TestCase):
             if line.strip() and not line.startswith("#"):
                 self.assertRegex(line, r"[<>=].*[<>=]", line)
 
+    def test_space_upload_excludes_bytecode(self):
+        spec = importlib.util.spec_from_file_location(
+            "deploy_hf_space", ROOT / "scripts" / "deploy_hf_space.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        names = [path.name for path in module.files()]
+        self.assertNotIn("__pycache__", names)
+        self.assertFalse(any(name.endswith(".pyc") for name in names))
+
     def test_space_files_do_not_carry_credentials(self):
         for name in ("README.md", "Dockerfile", "requirements.txt", "app.py"):
             text = (SPACE / name).read_text(encoding="utf-8")
