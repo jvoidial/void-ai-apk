@@ -19,8 +19,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _expected() -> tuple[str, str]:
-    text = (ROOT / "android-app" / "app" / "build.gradle").read_text(encoding="utf-8")
+PACKAGE_MODULES = {
+    "com.voidai.app": "app",
+    "com.voidai.bot": "bot-app",
+    "com.voidasi.gpt": "voidasi-app",
+}
+
+
+def _expected(package: str = "com.voidai.app") -> tuple[str, str]:
+    module = PACKAGE_MODULES.get(package, "app")
+    text = (ROOT / "android-app" / module / "build.gradle").read_text(encoding="utf-8")
     version = re.search(r'versionName\s+"([^"]+)"', text)
     code = re.search(r"versionCode\s+(\d+)", text)
     return (version.group(1) if version else "", code.group(1) if code else "")
@@ -42,7 +50,7 @@ def version_matches(actual: str, expected: str) -> bool:
     return actual in (expected, expected + "-terminal", expected + "-bot-terminal")
 
 
-def check(path: Path, expect_version: str = "", expect_code: str = "", expect_package: str = "com.voidai.app") -> list[tuple[str, bool, str]]:
+def check(path: Path, expect_version: str = "", expect_code: str = "", expect_package: str = "") -> list[tuple[str, bool, str]]:
     results: list[tuple[str, bool, str]] = []
 
     def record(name: str, ok: bool, detail: str = "") -> None:
@@ -78,6 +86,12 @@ def check(path: Path, expect_version: str = "", expect_code: str = "", expect_pa
         record("manifest", False, "unreadable: %s" % type(exc).__name__)
         return results
 
+    if not expect_package:
+        expect_package = package
+    tree_version, tree_code = _expected(expect_package)
+    expect_version = expect_version or tree_version
+    expect_code = expect_code or tree_code
+
     record("package", package == expect_package, package)
     record("version", version_matches(version, expect_version),
            "%s (tree %s)" % (version, expect_version or "?"))
@@ -108,21 +122,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", default="", help="release asset name; defaults to the naming for the version")
     parser.add_argument("--expect-version", default="")
     parser.add_argument("--expect-code", default="")
-    parser.add_argument("--expect-package", default="com.voidai.app")
+    parser.add_argument("--expect-package", default="", help="package id; defaults to the APK's own package")
     args = parser.parse_args(argv)
 
-    tree_version, tree_code = _expected()
-    expect_version = args.expect_version or tree_version
-    expect_code = args.expect_code or tree_code
+    expect_version = args.expect_version
+    expect_code = args.expect_code
 
     path = Path(args.apk) if args.apk else None
     if path is None and args.tag:
         # A smoke check of the latest published release may run while the next
         # release is in flight; check the published version, not the tree version.
         tag_version = str(args.tag).lstrip("v")
-        if not args.expect_version:
+        if not expect_version:
             expect_version = tag_version
-        if not args.expect_code and tag_version != tree_version:
+        if not expect_code:
             expect_code = ""
         name = args.name or _asset_name(expect_version)
         target = Path("/tmp") / name.format(version=expect_version)

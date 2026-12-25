@@ -94,7 +94,7 @@ ENTRIES = (
         "domain": "geography",
         "title": "Plate tectonics",
         "summary": "Earth's lithosphere is divided into moving plates. Their interactions build mountains, open oceans, and cause earthquakes and volcanoes.",
-        "keywords": ("plate tectonics", "earthquake", "volcano", "continental drift", "fault"),
+        "keywords": ("plate tectonics", "earthquake", "earthquakes", "volcano", "continental drift", "fault"),
         "url": "https://en.wikipedia.org/wiki/Plate_tectonics",
     },
     {
@@ -478,7 +478,7 @@ ENTRIES = (
         "domain": "magic",
         "title": "History of magic",
         "summary": "Magic has a long cultural history in ritual, religion, stage performance, and literature. Historical study describes beliefs and practices; it does not verify supernatural effects.",
-        "keywords": ("history of magic", "ritual", "occult", "esoteric", "stage magic"),
+        "keywords": ("history of magic", "ritual", "occult", "esoteric", "stage performance"),
         "url": "https://en.wikipedia.org/wiki/Magic_(supernatural)",
     },
     {
@@ -568,6 +568,7 @@ def _score(item, needle):
     for token in query_tokens:
         if token in title_tokens:
             score += 3
+    matched_keyword_tokens = set()
     for keyword in item["keywords"]:
         word = keyword.lower()
         if word == needle:
@@ -575,10 +576,12 @@ def _score(item, needle):
         elif word in needle:
             score += 2
         keyword_tokens = set(_tokens(word))
-        if query_tokens & keyword_tokens:
-            score += 4
-        elif any(token in word or word in token for token in query_tokens):
+        matched_keyword_tokens |= query_tokens & keyword_tokens
+        if not query_tokens & keyword_tokens and any(token in word or word in token for token in query_tokens):
             score += 2
+    # A query token scores once per entry. Counting it against every keyword
+    # phrase let a broad word such as "geometry" outweigh an exact subject match.
+    score += 4 * len(matched_keyword_tokens)
     return score
 
 

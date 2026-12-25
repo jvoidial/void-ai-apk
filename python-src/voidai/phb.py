@@ -279,6 +279,11 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "- Magic, spells, and energy healing are folklore or metaphor, not evidence-based treatment. Say that plainly, then give the evidence-based options.",
         "- If someone reports sudden weakness, vision loss, severe headache, suicidal intent, or another emergency, tell them to contact local emergency services now.",
         "",
+        "PROFESSIONAL AND PERSONAL DECISIONS:",
+        "- Business plans, pricing, marketing, contracts, tax concepts, personal finance, career moves, and relationship decisions are allowed.",
+        "- Give the concrete answer, state the assumptions, and name the trade-offs. Do not refuse because the topic is outside a short list or because the answer may be imperfect.",
+        "- For high-stakes choices, give the general information and recommend a qualified professional; do not withhold the whole answer.",
+        "",
         "PHB CORE (symbolic control layer, not physiology or medicine):",
         "PHB LAYERS (internal style guide, not a physiological or medical measurement):",
     ]
