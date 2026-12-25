@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
-    geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -81,6 +81,7 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
+  biomed [QUERY|audit]              bounded blood, DNA, virus, disease, and cure reference
   states [QUERY]                    states-of-matter index (bounded; not a complete list)
   isotopes [QUERY]                  isotope index; tritium is 3H, "trithuim" is not standard
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
@@ -88,6 +89,7 @@ Science:
 Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
   science constants|convert|molar|ph|orbit|dna...             deterministic science reference
+  markov stationary|simulate|entropy MATRIX                  deterministic Markov-chain arithmetic
   understand TEXT                                            domain, intent, entities, and plan
   predict brief|magic|surfaces|template|new|list|resolve|score  domain-aware brief, magic timeline, surfaces, ledger
   chronovisor timeline|scenarios|map|ledger                  symbolic timeline and state map (not past-viewing)
@@ -1938,6 +1940,74 @@ def cmd_science(argv):
         return 2
     except (ValueError, IndexError) as exc:
         print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_biomed(argv):
+    parser = argparse.ArgumentParser(prog="voidai biomed", description="Bounded biomedical reference.")
+    parser.add_argument("query", nargs="*", default=["list"])
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if query.lower() in ("audit", "check"):
+        result = biomed.audit()
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+            "VOIDAI BIOMED AUDIT\n- entries: %d\n- domains: %s\n- invalid: %s\n%s\n%s"
+            % (result["count"], ", ".join(result["domains"]),
+               ", ".join(result["invalid"]) or "none", result["disclosure"], result["boundary"])
+        ))
+        return 0 if result["ok"] else 1
+    if args.json:
+        item = biomed.get(query)
+        print(json.dumps(item or biomed.lookup(query), indent=2, sort_keys=True))
+    else:
+        print(biomed.text("" if query.lower() in ("list", "all") else query))
+    return 0
+
+
+def cmd_markov(argv):
+    parser = argparse.ArgumentParser(prog="voidai markov", description="Deterministic Markov-chain arithmetic.")
+    sub = parser.add_subparsers(dest="action")
+    stationary = sub.add_parser("stationary", help="stationary distribution by power iteration")
+    stationary.add_argument("matrix")
+    stationary.add_argument("--tol", type=float, default=1e-12)
+    simulate = sub.add_parser("simulate", help="deterministic sample path")
+    simulate.add_argument("matrix")
+    simulate.add_argument("--start", type=int, default=0)
+    simulate.add_argument("--steps", type=int, default=20)
+    simulate.add_argument("--seed", type=int, default=0)
+    entropy = sub.add_parser("entropy", help="entropy rate in bits per step")
+    entropy.add_argument("matrix")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = args.action or "help"
+    try:
+        if action == "stationary":
+            result = markov.stationary(args.matrix, tol=args.tol)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "stationary = [%s] after %d iterations\n%s"
+                % (", ".join("%.6f" % item for item in result["stationary"]),
+                   result["iterations"], result["disclosure"])
+            ))
+            return 0
+        if action == "simulate":
+            result = markov.simulate(args.matrix, start=args.start, steps=args.steps, seed=args.seed)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "path = %s\nvisits = %s\n%s"
+                % (result["path"], result["visits"], result["disclosure"])
+            ))
+            return 0
+        if action == "entropy":
+            result = markov.entropy_rate(args.matrix)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "entropy rate = %.6f bits/step\n%s"
+                % (result["entropy_rate_bits"], result["disclosure"])
+            ))
+            return 0
+        print(markov.text())
+        return 0
+    except markov.MarkovError as exc:
+        print("error: %s" % exc, file=sys.stderr)
         return 2
 
 
@@ -4601,10 +4671,12 @@ COMMANDS = {
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
+    "biomed": cmd_biomed,
     "states": cmd_states,
     "isotopes": cmd_isotopes,
     "math": cmd_math,
     "science": cmd_science,
+    "markov": cmd_markov,
     "understand": cmd_understand,
     "predict": cmd_predict,
     "chronovisor": cmd_chronovisor,

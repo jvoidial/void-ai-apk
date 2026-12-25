@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref, audit as audit_mod
+from . import atlas, biomed, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref, audit as audit_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -346,6 +346,9 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     earth_context = earth.context(text)
     if earth_context:
         messages.append({"role": "system", "content": earth_context})
+    biomed_context = biomed.context(text)
+    if biomed_context:
+        messages.append({"role": "system", "content": biomed_context})
     metrics_context = metrics.context(text)
     if metrics_context:
         messages.append({"role": "system", "content": metrics_context})

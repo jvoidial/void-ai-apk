@@ -187,11 +187,22 @@ python3 scripts/serve_hf_model.py \
   --host 127.0.0.1 --port 8080
 ```
 
+Publish the complete repository (merged weights, adapter, card, training
+report) with one command. It refuses host-path leaks before upload:
+
+```bash
+export HF_TOKEN=...   # token with write access to the VOIDASI account
+python3 scripts/publish_own_model.py \
+  --model-dir dist/voidasi-gpt-0.6b \
+  --repo-id VOIDASI/voidasi-gpt-0.6b --public
+```
+
 The public preview is `VOIDASI/voidasi-gpt-0.6b` on Hugging Face. Point
 `OWN_MODEL_URL` at the local server to test routing. The GitHub release also
 attaches the merged weights, adapter, model card, training report, and license
 with SHA-256 sidecars. The 0.6B model is suitable for identity, mode, boundary,
-and short-answer checks; use Qwen3-8B/14B for production quality.
+and short-answer checks; use Qwen3-8B/14B for production quality. It is not an
+ASI, a superintelligence, or a sentient system.
 
 ## Track C: fully local on-device mode
 

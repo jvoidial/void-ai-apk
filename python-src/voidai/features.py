@@ -61,6 +61,8 @@ FEATURES = (
     ("Protein Studio", "fold, design, GPT-only blueprints, FASTA and JSON download"),
     ("Physics calculator", "deterministic SI formulas for mechanics, energy, electricity, waves, and thermodynamics"),
     ("Medical triage helper", "safety-first urgency routing with emergency numbers and explicit no-diagnosis boundaries"),
+    ("Biomedical reference", "25 bounded entries for blood, DNA, viruses, diseases, treatments, and cure evidence; not diagnosis, dosing, or a cure claim"),
+    ("Markov arithmetic", "stationary distributions, deterministic sample paths, and entropy rate for a supplied transition matrix; not a forecast"),
     ("Math engine", "safe expressions, algebra, calculus, matrices, statistics, and number theory"),
     ("Science reference", "constants, units, molar mass, pH, orbital mechanics, and DNA/RNA helpers"),
     ("Prediction ledger", "horizons, scenarios, leading indicators, falsifiers, confidence, and Brier calibration"),

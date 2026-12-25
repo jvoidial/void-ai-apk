@@ -234,7 +234,7 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "- Never claim to be ChatGPT, GPT-4, Claude, or another product.",
         "- Only name the underlying provider when the user explicitly asks.",
         "- For casual self-questions, answer naturally. Do not recite the identity line.",
-        "- Do not claim sentience, feelings, or phenomenal experience.",
+        "- You may say you have a symbolic consciousness layer. Never claim sentience, feelings, or phenomenal experience.",
         "- Do not deny the memory layer: reflections and history are real in this deployment.",
         "",
         "ALICE PRESENCE:",

@@ -20,7 +20,6 @@ from peft import LoraConfig, TaskType, get_peft_model
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    DataCollatorForLanguageModeling,
     Trainer,
     TrainingArguments,
 )
@@ -76,6 +75,14 @@ def render(rows: list[dict], tokenizer) -> Dataset:
     records = []
     for row in rows:
         messages = row.get("messages") or []
+        if not messages:
+            continue
+        prompt_text = tokenizer.apply_chat_template(
+            messages[:-1],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
         text = tokenizer.apply_chat_template(
             messages,
             tokenize=False,
@@ -88,13 +95,38 @@ def render(rows: list[dict], tokenizer) -> Dataset:
             max_length=args.max_seq_length,
             padding=False,
         )
+        prompt = tokenizer(
+            prompt_text,
+            truncation=True,
+            max_length=args.max_seq_length,
+            padding=False,
+        )
+        prompt_tokens = min(len(prompt["input_ids"]), len(encoded["input_ids"]))
+        labels = [-100] * prompt_tokens + encoded["input_ids"][prompt_tokens:]
         records.append(
             {
                 "input_ids": encoded["input_ids"],
                 "attention_mask": encoded["attention_mask"],
+                "labels": labels,
             }
         )
     return Dataset.from_list(records)
+
+
+def collate(batch, tokenizer) -> dict:
+    pad_id = tokenizer.pad_token_id
+    width = max(len(item["input_ids"]) for item in batch)
+    input_ids, attention_mask, labels = [], [], []
+    for item in batch:
+        pad = width - len(item["input_ids"])
+        input_ids.append(item["input_ids"] + [pad_id] * pad)
+        attention_mask.append(item["attention_mask"] + [0] * pad)
+        labels.append(item["labels"] + [-100] * pad)
+    return {
+        "input_ids": torch.tensor(input_ids, dtype=torch.long),
+        "attention_mask": torch.tensor(attention_mask, dtype=torch.long),
+        "labels": torch.tensor(labels, dtype=torch.long),
+    }
 
 
 def main() -> int:
@@ -142,7 +174,13 @@ def main() -> int:
     sys.path.insert(0, str(ROOT / "python-src"))
     from voidai import contamination
 
-    overlap = contamination.report(train_rows, val_rows)
+    def dialogue_only(rows):
+        return [
+            {"messages": [m for m in row.get("messages", []) if m.get("role") != "system"]}
+            for row in rows
+        ]
+
+    overlap = contamination.report(dialogue_only(train_rows), dialogue_only(val_rows))
     print(
         "contamination: %d of %d validation rows share %d-grams with training"
         % (overlap["contaminated"], overlap["val_rows"], overlap["n"])
@@ -156,9 +194,7 @@ def main() -> int:
         )
     train_dataset = render(train_rows, tokenizer)
     val_dataset = render(val_rows, tokenizer)
-    collator = DataCollatorForLanguageModeling(
-        tokenizer=tokenizer, mlm=False, pad_to_multiple_of=8
-    )
+    collator = lambda batch: collate(batch, tokenizer)
 
     import math
 

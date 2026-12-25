@@ -680,6 +680,21 @@ does not prove persistence.
 - App: `/physics` and `/medical` call the Worker routes; they do not add a mode or change the persona.
 - Keep the no-diagnosis boundary and the emergency-number routing intact.
 
+## Markov and biomedical reference
+
+- `python-src/voidai/markov.py` is deterministic transition-matrix arithmetic:
+  stationary distribution, seeded sample path, and entropy rate. It is not a
+  forecast or a causal model. CLI `voidai markov`; SDK `client.markov`.
+- `python-src/voidai/biomed.py` is a 25-entry bounded reference for blood, DNA,
+  viruses, diseases, treatment classes, and cure evidence. It is not diagnosis,
+  prescription, dosing, or a cure claim, and it contains no pathogen, toxin,
+  virulence, or weaponisation instructions. CLI `voidai biomed`; SDK
+  `client.biomed`. Strong catalog matches add a bounded `[BIOMED]` block to
+  local chat and BOT prompts.
+- Publish the complete 0.6B repository with `scripts/publish_own_model.py`; it
+  stages merged weights, adapter, card, and report and refuses host-path leaks.
+  `voidai train publish` uploads card files only.
+
 ## Mind Lab (math, science, prediction, chronovisor, telemetry, code)
 
 - `python-src/voidai/mathlab.py` is a safe AST-based math engine. No `eval()`, attribute access, imports, network, or file writes.

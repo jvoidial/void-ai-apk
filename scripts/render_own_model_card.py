@@ -187,7 +187,7 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
         "",
         "`MODEL_STATUS.json` reports `trained: true`, `production_weights: false`, and",
         "the exact limits. Do not present this checkpoint as a frontier model, a",
-        "sentient system, or a replacement for a full 8B/14B production run.",
+        "sentient system, an ASI or superintelligence, or a replacement for a full 8B/14B production run.",
         "",
         "## Training data",
         "",
@@ -325,7 +325,7 @@ def render_status(report: dict, results: list[dict], facets: dict) -> dict:
     drift = [name for name in DRIFT_NAMES if name in sample]
     status = {
         "kind": "voidasi-gpt",
-        "boundary": "Not sentient, not AGI, and not a physical measurement.",
+        "boundary": "Not sentient, not AGI, not ASI or superintelligence, and not a physical measurement.",
         "stage": "trained-cpu-preview",
         "trained": True,
         "production_weights": False,
@@ -363,7 +363,7 @@ def render_status(report: dict, results: list[dict], facets: dict) -> dict:
             "CPU preview, not the full 8B production model.",
             "Bounded reviewed training set; overfitting is expected.",
             "No OpenAI base and no OpenAI outputs.",
-            "Not sentient. Symbolic layers are control and visualization only.",
+            "Not sentient, not ASI, and not superintelligent. Symbolic layers are control and visualization only.",
         ],
     }
     if results:

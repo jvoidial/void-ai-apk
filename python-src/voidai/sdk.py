@@ -566,6 +566,46 @@ class ScienceResource(_Resource):
         return science.gc_content(sequence)
 
 
+class BiomedResource(_Resource):
+    """Local bounded biomedical reference. This resource never uses the network."""
+
+    def text(self, query=""):
+        from . import biomed
+        return biomed.text(query)
+
+    def lookup(self, query, limit=5):
+        from . import biomed
+        return biomed.lookup(query, limit=limit)
+
+    def get(self, identifier):
+        from . import biomed
+        return biomed.get(identifier)
+
+    def audit(self):
+        from . import biomed
+        return biomed.audit()
+
+
+class MarkovResource(_Resource):
+    """Local Markov-chain arithmetic. This resource never uses the network."""
+
+    def stationary(self, matrix, tol=1e-12):
+        from . import markov
+        return markov.stationary(matrix, tol=tol)
+
+    def simulate(self, matrix, start=0, steps=20, seed=0):
+        from . import markov
+        return markov.simulate(matrix, start=start, steps=steps, seed=seed)
+
+    def entropy_rate(self, matrix, distribution=None):
+        from . import markov
+        return markov.entropy_rate(matrix, distribution=distribution)
+
+    def text(self):
+        from . import markov
+        return markov.text()
+
+
 class AtlasResource(_Resource):
     """Local atlas reader. It includes custom entries and the derived expansion."""
 
@@ -1088,6 +1128,8 @@ class VoidAIClient:
         self.isotopes = IsotopesResource(self)
         self.math = MathResource(self)
         self.science = ScienceResource(self)
+        self.markov = MarkovResource(self)
+        self.biomed = BiomedResource(self)
         self.predict = PredictResource(self)
         self.magic = MagicResource(self)
         self.atlas = AtlasResource(self)

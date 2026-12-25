@@ -23,6 +23,8 @@ with BOT mode enabled.
 | Share/export Markdown | Yes | Yes | Sidebar export, CLI `/export`, desktop `/export` |
 | Retry last turn | Yes | Yes | Message RETRY, CLI `/retry`, desktop `/retry` |
 | PHB memory | Yes | Yes | Memory, sync, recap |
+| Biomedical reference | Yes | Yes | `voidai biomed`, `client.biomed`; 25 bounded blood/DNA/virus/disease/cure entries, not diagnosis or a cure claim |
+| Markov arithmetic | Yes | Yes | `voidai markov`, `client.markov`; stationary distribution, sample path, entropy rate; not a forecast |
 | Symbolic consciousness | Yes | Yes | `/consciousness`, functional continuity workspace, self-model |
 | Symbolic resonance 0.1 | Yes | Yes | `voidai resonance`, `--resonance`, SDK; bounded coherence diagnostic with a symbolic band/frequency, not Hz |
 | Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
