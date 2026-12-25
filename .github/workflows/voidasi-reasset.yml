@@ -119,6 +119,35 @@ jobs:
           print("reassetted %s to the VOIDASI names" % version)
           PY
 
+      - name: Drop superseded asset names from the signing set
+        if: inputs.mode == 'resign'
+        run: |
+          version="${TAG#v}"
+          for name in \
+            "VOID-AI-Odyssey-${version}-release.apk" \
+            "VOID-AI-Odyssey-${version}-unsigned.ipa" \
+            "VOID-AI-Odyssey-${version}-source.zip" \
+            "VOID-AI-Odyssey-${version}-terminal.apk" \
+            "VOID-AI-Odyssey-${version}-terminal.ipa" \
+            "VOID-AI-BOT-${version}-release.apk" \
+            "VOID-AI-BOT-${version}-unsigned.ipa" \
+            "VOID-AI-BOT-${version}-terminal.ipa" \
+            "VOID-ASI-BOT-${version}-terminal.apk" \
+            "VOIDAI-Desktop-linux-x86_64.tar.gz" \
+            "VOIDAI-Desktop-macos-x86_64.tar.gz" \
+            "VOIDAI-Desktop-windows-x86_64.zip" \
+            "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz" \
+            "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz" \
+            "VOIDAI-BOT-Desktop-windows-x86_64.zip" \
+            "VOIDAI-Terminal-linux-x86_64.tar.gz" \
+            "VOIDAI-Terminal-macos-x86_64.tar.gz" \
+            "VOIDAI-Terminal-windows-x86_64.zip" \
+            "VOIDAI-BOT-Terminal-linux-x86_64.tar.gz" \
+            "VOIDAI-BOT-Terminal-macos-x86_64.tar.gz" \
+            "VOIDAI-BOT-Terminal-windows-x86_64.zip"; do
+            rm -f "release-assets/$name" "release-assets/$name.sha256"
+          done
+
       - name: Sign the replacement manifest
         run: |
           version="${TAG#v}"
