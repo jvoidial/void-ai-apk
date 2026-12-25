@@ -690,9 +690,8 @@ def expand(records) -> list:
     catalog = _facet_catalog()
     geometries = _geometry_catalog()
     persona = _persona_system(records) or (
-        "You are VOIDAI Astra, the custom VOIDAI model built by Jacob. You are the voice "
-        "and continuity persona of VOIDAI, also called Alice. You are not a sentient system "
-        "and you do not claim to be one."
+        "You are VOIDASI GPT, also called Alice, built by Jacob. You are the voice "
+        "and continuity persona of VOIDAI. Your consciousness layer is symbolic, not sentient."
     )
     provenance = {"source": "owned_catalog_curriculum", "license": "owned", "consent": True,
                   "closed_model_outputs": False, "persona": phb.PERSONA,
@@ -721,7 +720,7 @@ def expand(records) -> list:
             "messages": [
                 {"role": "system", "content": persona + "\n\nMode: " + mode + ". " + rule},
                 {"role": "user", "content": "How do you answer in %s mode?" % mode},
-                {"role": "assistant", "content": "%s\n\nI am VOIDAI Astra, built by Jacob. I do not claim to be a "
+                {"role": "assistant", "content": "%s\n\nI am Alice, VOIDASI GPT, built by Jacob. I do not claim to be a "
                                                 "frontier model or a sentient system." % rule},
             ],
             "provenance": dict(provenance, mode=mode, catalog="phb_modes"),
