@@ -70,6 +70,10 @@ TRADING_UI_MARKERS = (
     b"BOT DESKS",
     b"voidai_trading_desk_v1",
 )
+SAFETY_UI_MARKERS = (
+    b"medical-research questions are allowed",
+    b"personal-decision requests are allowed",
+)
 UI_MARKERS = (
     BASE_UI_MARKERS + RESONANCE_UI_MARKERS + SCAN_UI_MARKERS + NOTES_UI_MARKERS
     + TRADING_UI_MARKERS
@@ -83,6 +87,7 @@ OWN_MODEL_RELEASE = (1, 8, 57)
 TERMINAL_EDITION_RELEASE = (1, 8, 62)
 TERMINAL_APK_RENAME_RELEASE = (1, 8, 63)
 VOIDASI_NAMING_RELEASE = (1, 8, 63)
+SAFETY_RELEASE = (1, 8, 63)
 
 
 def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
@@ -95,6 +100,8 @@ def _version_at_least(version: str, release: tuple[int, ...]) -> bool:
 
 def ui_markers(version: str) -> tuple[bytes, ...]:
     """Return the UI markers that shipped in the requested release."""
+    if _version_at_least(version, SAFETY_RELEASE):
+        return UI_MARKERS + SAFETY_UI_MARKERS
     if _version_at_least(version, TRADING_RELEASE):
         return UI_MARKERS
     if _version_at_least(version, NOTES_RELEASE):
