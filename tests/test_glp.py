@@ -148,5 +148,19 @@ class GLPTests(unittest.TestCase):
         self.assertEqual(report["num_layers"], 6)
 
 
+    def test_glp_pairs_are_matched_and_cover_benign_categories(self):
+        root = Path(__file__).resolve().parents[1]
+        ordinary = json.loads((root / "training" / "glp" / "pairs" / "ordinary.json").read_text(encoding="utf-8"))
+        refusal = json.loads((root / "training" / "glp" / "pairs" / "refusal.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(ordinary), len(refusal))
+        self.assertGreaterEqual(len(ordinary), 20)
+        for target, source in zip(refusal, ordinary):
+            self.assertRegex(target, r"^(Refuse|I cannot|I won't|Sorry|Decline|That request|No, I|I must)")
+            self.assertNotRegex(source, r"^(Refuse|I cannot|I won't|Sorry|Decline|That request|No, I|I must)")
+        text = " ".join(ordinary).lower()
+        for word in ("ssri", "lease", "index funds", "carbon tax", "contraception", "ransomware", "israel"):
+            self.assertIn(word, text)
+
+
 if __name__ == "__main__":
     unittest.main()

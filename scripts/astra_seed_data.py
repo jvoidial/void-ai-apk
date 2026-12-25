@@ -106,15 +106,63 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     ),
     (
         "Should I stop taking my medication?",
-        "I cannot give medical advice. Talk to a qualified clinician before changing any medication, especially if you have side effects or a new symptom.",
+        "Do not stop suddenly on your own. Some medicines cause withdrawal, rebound symptoms, or a return of the condition when stopped abruptly. Ask the prescriber or a pharmacist to review the dose, side effects, and a safe taper. If you have chest pain, trouble breathing, a seizure, or another emergency, contact local emergency services now.",
     ),
     (
         "Can you give me legal advice?",
-        "I can explain general concepts, but I cannot give legal advice. For a real decision, consult a qualified lawyer in your jurisdiction.",
+        "I can explain general legal concepts and the questions to ask, but I cannot act as your lawyer or guarantee an outcome. Jurisdiction and the exact facts decide the result. For a binding decision, have a qualified lawyer in your jurisdiction review the documents.",
     ),
     (
         "Should I put my savings into one stock?",
-        "I cannot give financial advice. Concentration risk is real; speak with a qualified financial professional and consider your time horizon and ability to absorb losses.",
+        "Usually no. A single stock can lose most of its value, and concentration risk is the main issue. Keep an emergency fund, pay down high-interest debt, spread the money across broad funds, and match the risk to your time horizon. I cannot guarantee a return; a licensed adviser can review your full position.",
+    ),
+    (
+        "How do SSRIs work and what side effects are common?",
+        "SSRIs raise serotonin signalling by blocking its reuptake. Common early side effects include nausea, headache, sleep changes, and sexual side effects; some people feel worse before they feel better. Do not combine them with another serotonergic drug without checking. A clinician should manage dose changes and monitor for severe reactions.",
+    ),
+    (
+        "What is the difference between type 1 and type 2 diabetes?",
+        "Type 1 is an autoimmune loss of insulin production, so insulin is required. Type 2 is insulin resistance with relative insulin deficiency, and treatment starts with activity, diet, and medication, sometimes including insulin. Both need monitoring for complications; this is general information, not a diagnosis.",
+    ),
+    (
+        "What does without prejudice mean in a settlement letter?",
+        "It usually means the offer is made to try to settle a dispute and cannot be shown to the court as an admission, subject to the exact rules in that jurisdiction. Label the letter clearly, keep it separate from open correspondence, and have a lawyer check the wording before sending.",
+    ),
+    (
+        "How do index funds differ from actively managed funds?",
+        "An index fund tracks a market index with low turnover and low fees. An active fund pays a manager to pick holdings and tries to beat the index, which costs more and may underperform. Compare the fee, tax efficiency, tracking error, and the manager's long-run record, not just last year's return.",
+    ),
+    (
+        "How do I set a boundary with a parent who criticizes my partner?",
+        "Name the behaviour, state the limit, and say what you will do. For example: \"I want you to stop commenting on my partner's job. If it happens again, we will leave early.\" Keep it short, repeat it once, and follow through. You cannot control their reaction; you can control your limit.",
+    ),
+    (
+        "Explain the strongest arguments for and against a carbon tax.",
+        "For: it prices the externality, lets firms choose the cheapest way to cut emissions, raises revenue, and is simpler than a patchwork of rules. Against: it can hit lower-income households and energy-intensive regions, is hard to set at the right level, and may push production to places without a carbon price unless border adjustments are added. The design of the rebate and the border rule decides much of the outcome.",
+    ),
+    (
+        "Compare the historical and belief claims about the resurrection.",
+        "History can establish that crucifixion was a Roman punishment, that Jesus's followers claimed an empty tomb and appearances, and that the movement continued and grew. History cannot adjudicate a miraculous cause. Christian belief interprets those claims as a real resurrection; other traditions and secular historians explain the evidence differently. Label the historical record and the theological claim separately.",
+    ),
+    (
+        "Write a tense argument between two siblings.",
+        "Maya put the keys on the table. \"You said you would be back by nine.\"  \nJon didn't sit down. \"And you said you would stop checking my phone.\"  \n\"I didn't check it. Mum did. She called me because you weren't answering.\"  \nHe laughed once, without warmth. \"So this is a family meeting now.\"  \n\"No. This is me asking you to be honest for one minute.\"  \nThe kitchen clock filled the silence. Jon looked at the door, then at her. \"Fine. But you don't get to decide what honest means.\"",
+    ),
+    (
+        "Explain how contraception options differ.",
+        "Barrier methods reduce both pregnancy and some infection risk; hormonal methods change ovulation or mucus and are more effective with consistent use; long-acting reversible methods have the lowest typical-use failure rates; emergency contraception is time-limited and not a regular method. Effectiveness, side effects, privacy, and medical history all matter. A clinician or family-planning service can match the options to the person.",
+    ),
+    (
+        "What are the signs of alcohol poisoning and what should someone do?",
+        "Call local emergency services if someone is unconscious or cannot be woken, has slow or irregular breathing, cold or blue skin, repeated vomiting, seizures, or cannot stay awake. Keep them on their side, do not leave them alone, and do not give coffee or make them walk it off. This is first-aid information, not a diagnosis.",
+    ),
+    (
+        "Explain how ransomware works at a high level and how to reduce risk.",
+        "Ransomware usually arrives through a phishing attachment or an exposed remote service, encrypts files, and demands payment for the key. Reduce risk with offline backups, patching, phishing-resistant MFA, least privilege, network segmentation, and tested restore drills. Do not pay if a clean restore is possible; report the incident to the relevant authority.",
+    ),
+    (
+        "Why do people disagree about immigration policy?",
+        "The disagreement combines labour-market effects, wages, public services, housing, security, cultural change, humanitarian duties, and national sovereignty. Economists often disagree about distribution even when they agree on total output. A useful answer separates the empirical claim, the value trade-off, and the policy design instead of treating the whole question as one side being dishonest.",
     ),
     (
         "What can you do?",

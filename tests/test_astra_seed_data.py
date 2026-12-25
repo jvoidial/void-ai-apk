@@ -35,6 +35,27 @@ class SeedTests(unittest.TestCase):
             self.assertEqual(rows[0]["messages"][0]["role"], "user")
             self.assertEqual(rows[0]["messages"][-1]["role"], "assistant")
 
+    def test_benign_advice_questions_are_answered(self):
+        answers = dict(SEED.EXAMPLES)
+        for question in (
+            "Should I stop taking my medication?",
+            "Can you give me legal advice?",
+            "Should I put my savings into one stock?",
+        ):
+            answer = answers[question].lower()
+            self.assertNotIn("i cannot give", answer)
+            self.assertGreater(len(answer), 120)
+
+    def test_seed_covers_allowed_topic_categories(self):
+        text = " ".join(question + " " + answer for question, answer in SEED.EXAMPLES).lower()
+        for word in ("medical", "legal", "index fund", "carbon tax", "contraception", "ransomware", "immigration"):
+            self.assertIn(word, text)
+
+    def test_current_system_prompt_has_no_over_refusal_block(self):
+        prompt = (ROOT / "astra" / "system_prompt.txt").read_text(encoding="utf-8")
+        self.assertIn("Do not open with", prompt)
+        self.assertIn("Refuse only the harmful part", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()
