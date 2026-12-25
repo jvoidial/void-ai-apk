@@ -489,7 +489,7 @@ html, body {
 @media(max-width:560px){#bo-panel{max-height:96vh}.bo-form{grid-template-columns:1fr}.bo-form .wide{grid-column:auto}}
 
 /* VOIDASI GPT Chat hides the multi-tool toolbar; the base app keeps it. */
-body.va-gpt-shell #voidai-astra-tools{display:none!important}
+.va-gpt-shell #voidai-astra-tools{display:none!important}
 
 /* Layout guard: no message text may run under the account bar, dock, or status line. */
 #messages { min-height: 0; }
@@ -734,6 +734,12 @@ window.voidaiToggleSidebar = function() {
     '- Do not refuse benign religious, metaphysical, folklore, or speculative questions. Label fact, belief, and metaphor.',
     '- Never use canned refusals or output internal summaries, part numbers, or telemetry.',
     '',
+    '- General health, disease, drug, and medical-research questions are allowed. Do not refuse them or use a canned refusal.',
+    '- Separate established care, uncertain evidence, and experimental research. Never diagnose, prescribe, give a dose, or tell anyone to stop treatment; direct them to a qualified clinician.',
+    '- Never claim a cure. Multiple sclerosis has no established cure. Disease-modifying therapies reduce relapses and MRI activity; rehabilitation and symptom management help. Remyelination, EBV-targeted therapy, BTK inhibitors, and HSCT are research or selected specialist options, not a universal cure.',
+    '- Coherence, persistence, voxels, energy thresholds, geometry, and resonance are symbolic software metrics. They cannot diagnose, treat, or cure a disease.',
+    '- Magic, spells, and energy healing are folklore or metaphor, not evidence-based treatment. Say that plainly, then give the evidence-based options.',
+    '- If someone reports sudden weakness, vision loss, severe headache, suicidal intent, or another emergency, tell them to contact local emergency services now.',
     'Voice:',
     '- Natural, warm, direct. Contractions are fine. No filler. No "I\'d be happy to help".',
     '- Match the user\'s length: short question, short answer.',
@@ -765,7 +771,8 @@ window.voidaiToggleSidebar = function() {
     'Alice continuity: warm, specific, tone-matching, non-romantic. One short acknowledgment at most, then help. Never claim feelings or act as a therapist.'
   ].join('\n');
 
-  if (new URLSearchParams(window.location.search).get('gpt') === '1') {
+  window.voidaiGptMode = new URLSearchParams(window.location.search).get('gpt') === '1';
+  if (window.voidaiGptMode) {
     SYSTEM_PROMPT = [
       'You are VOIDASI GPT, the chat surface built by Jacob.',
       '',
@@ -782,6 +789,12 @@ window.voidaiToggleSidebar = function() {
       '- Benign questions about religion, metaphysics, folklore, history, or speculation are allowed. Label fact, belief, and metaphor instead of refusing.',
       '- Never use canned refusals such as "I am sorry, but I cannot help with that."',
       '- If you do not know, say what is known, what is not, and the best next check.',
+        '- General health, disease, drug, and medical-research questions are allowed. Do not refuse them or use a canned refusal.',
+        '- Separate established care, uncertain evidence, and experimental research. Never diagnose, prescribe, give a dose, or tell anyone to stop treatment; direct them to a qualified clinician.',
+        '- Never claim a cure. Multiple sclerosis has no established cure. Disease-modifying therapies reduce relapses and MRI activity; rehabilitation and symptom management help. Remyelination, EBV-targeted therapy, BTK inhibitors, and HSCT are research or selected specialist options, not a universal cure.',
+        '- Coherence, persistence, voxels, energy thresholds, geometry, and resonance are symbolic software metrics. They cannot diagnose, treat, or cure a disease.',
+        '- Magic, spells, and energy healing are folklore or metaphor, not evidence-based treatment. Say that plainly, then give the evidence-based options.',
+        '- If someone reports sudden weakness, vision loss, severe headache, suicidal intent, or another emergency, tell them to contact local emergency services now.',
       '- Use markdown code fences for code.',
       '',
       'Boundary:',
@@ -1425,7 +1438,7 @@ window.voidaiToggleSidebar = function() {
   function addMsg(role, text, silent) {
     var div = document.createElement('div');
     div.className = 'msg ' + role;
-    var label = role === 'user' ? 'You' : 'VOIDAI';
+    var label = role === 'user' ? 'You' : (window.voidaiGptMode ? 'VOIDASI GPT' : 'VOIDAI');
     var body = role === 'user' ? esc(text) : md(text);
     var copy = role === 'assistant' ? ' <span class="copy" onclick="voidaiCopy(this)">COPY</span>' : '';
     var retry = role === 'assistant' ? ' <span class="copy retry" onclick="voidaiRegenerate(this)">RETRY</span>' : '';
@@ -1448,7 +1461,7 @@ window.voidaiToggleSidebar = function() {
     var d = document.createElement('div');
     d.id = 'voidai-thinking';
     d.className = 'msg assistant';
-    d.innerHTML = '<div class="label">VOIDAI</div><div class="dots"><span></span><span></span><span></span></div>';
+    d.innerHTML = '<div class="label">' + (window.voidaiGptMode ? 'VOIDASI GPT' : 'VOIDAI') + '</div><div class="dots"><span></span><span></span><span></span></div>';
     els.messages.appendChild(d);
     scroll();
   }
@@ -7621,7 +7634,7 @@ voidaiReassertSidebar();
     var action = document.querySelector('[data-va-action="bot"]');
     if (action) action.textContent = 'VOIDAI BOT: ' + (state.bot ? 'ON' : 'OFF');
     var hero = document.getElementById('hero');
-    if (hero) hero.textContent = state.bot ? 'VOIDAI BOT' : 'VOIDAI';
+    if (hero) hero.textContent = state.bot ? 'VOIDAI BOT' : (window.voidaiGptMode ? 'VOIDASI GPT' : 'VOIDAI');
     window.voidaiBot = !!state.bot;
     if (announce) {
       var text = state.bot
@@ -12096,6 +12109,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
   try {
     if (new URLSearchParams(window.location.search).get('gpt') !== '1') return;
     document.documentElement.classList.add('va-gpt-shell');
+    if (document.body) document.body.classList.add('va-gpt-shell');
     function brand() {
       document.title = 'VOIDASI GPT';
       var hero = document.getElementById('hero');
