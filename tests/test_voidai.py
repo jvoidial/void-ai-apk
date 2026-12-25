@@ -1099,6 +1099,9 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS", worker)
         self.assertIn("Do not answer these topics with a canned refusal.", worker)
         self.assertIn("no empirical method can locate him", worker)
+        self.assertIn("MEDICAL, DISEASE, AND TREATMENT QUESTIONS", worker)
+        self.assertIn("Multiple sclerosis has no established cure", worker)
+        self.assertIn("symbolic software metrics", worker)
 
     def test_worker_compacts_groq_requests_to_tpm_budget(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),

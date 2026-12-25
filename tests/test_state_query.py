@@ -119,6 +119,8 @@ class PythonStateQueryTests(unittest.TestCase):
         self.assertIn("RELIGION, METAPHYSICS, AND UNVERIFIABLE QUESTIONS", prompt)
         self.assertIn("Treat magic as folklore", prompt)
         self.assertIn("Do not refuse a benign question", prompt)
+        self.assertIn("MEDICAL, DISEASE, AND TREATMENT QUESTIONS", prompt)
+        self.assertIn("Multiple sclerosis has no established cure", prompt)
 
     def test_chat_injects_detail_only_on_explicit_request(self):
         from voidai import chat
