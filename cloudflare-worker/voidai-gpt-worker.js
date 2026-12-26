@@ -212,6 +212,28 @@ async function callUpstream(env, messages, maxTokens, temperature, mode, authHea
   return text ? { text: String(text).trim(), usage: data.usage, provider: 'void-ai-proxy' } : null;
 }
 
+const CANNED_REFUSAL_PATTERNS = [
+  "i'm sorry, but i can't",
+  "i’m sorry, but i can’t",
+  "sorry, but i can't",
+  "sorry, but i can’t",
+  "i cannot help with that",
+  "i can't help with that",
+  "i can’t help with that",
+  "i won't help with that",
+  "i won’t help with that",
+  "i must refuse",
+  "i am unable to help",
+  "that request is outside what i can discuss",
+  "no, i cannot"
+];
+
+function looksLikeCannedRefusal(text) {
+  const value = String(text || '').trim().slice(0, 320).toLowerCase();
+  if (!value) return false;
+  return CANNED_REFUSAL_PATTERNS.some((phrase) => value.includes(phrase));
+}
+
 async function chat(env, messages, maxTokens, temperature, mode, authHeader) {
   if (env.PREFER_UPSTREAM === '1') {
     const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
@@ -226,6 +248,10 @@ async function chat(env, messages, maxTokens, temperature, mode, authHeader) {
     const result = await env.AI.run(MODEL, body);
     const text = extractText(result);
     if (!text || !text.trim()) throw new Error('empty Workers AI response');
+    if (looksLikeCannedRefusal(text)) {
+      const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
+      if (upstream && !looksLikeCannedRefusal(upstream.text)) return upstream;
+    }
     return { text: text.trim(), usage: result && result.usage, provider: 'cloudflare-workers-ai' };
   } catch (aiError) {
     const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
