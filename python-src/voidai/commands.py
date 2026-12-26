@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
-    geometry, magic, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -81,6 +81,7 @@ Worker:
 Science:
   physics list|show|solve           deterministic SI physics calculator
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
+  biomed [QUERY|audit]              bounded blood, DNA, virus, disease, and cure reference
   states [QUERY]                    states-of-matter index (bounded; not a complete list)
   isotopes [QUERY]                  isotope index; tritium is 3H, "trithuim" is not standard
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
@@ -88,6 +89,7 @@ Science:
 Mind Lab:
   math evaluate|solve_linear|solve_quadratic|stats|matrix...  safe deterministic math
   science constants|convert|molar|ph|orbit|dna...             deterministic science reference
+  markov stationary|simulate|entropy MATRIX                  deterministic Markov-chain arithmetic
   understand TEXT                                            domain, intent, entities, and plan
   predict brief|magic|surfaces|template|new|list|resolve|score  domain-aware brief, magic timeline, surfaces, ledger
   chronovisor timeline|scenarios|map|ledger                  symbolic timeline and state map (not past-viewing)
@@ -98,6 +100,7 @@ Mind Lab:
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
   coherence [--json]                                       cross-surface engine, atlas, geometry, mode, and persona audit
+  readiness [--json] [--tests]                             full-system wiring, preview, data, and production readiness audit
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
@@ -1782,6 +1785,101 @@ def cmd_math(argv):
             result = mathlab.gcd_lcm(int(values[0]), int(values[1]))
             emit(result, lambda data: "gcd=%s lcm=%s" % (data["gcd"], data["lcm"]))
             return 0
+        if action in ("ncr", "combinations"):
+            _need(values, 2, "voidai math ncr N R")
+            result = mathlab.combinations(int(values[0]), int(values[1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action in ("npr", "permutations"):
+            _need(values, 2, "voidai math npr N R")
+            result = mathlab.permutations(int(values[0]), int(values[1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "is_prime":
+            _need(values, 1, "voidai math is_prime N")
+            result = mathlab.is_prime(int(values[0]))
+            emit({"ok": True, "prime": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "prime" if data["prime"] else "not prime")
+            return 0
+        if action == "divisors":
+            _need(values, 1, "voidai math divisors N")
+            result = mathlab.divisors(int(values[0]))
+            emit({"ok": True, "divisors": result, "disclosure": mathlab.DISCLOSURE}, lambda data: ", ".join(str(value) for value in data["divisors"]))
+            return 0
+        if action == "totient":
+            _need(values, 1, "voidai math totient N")
+            result = mathlab.totient(int(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "fibonacci":
+            _need(values, 1, "voidai math fibonacci N")
+            result = mathlab.fibonacci(int(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action in ("binomial", "binomial_pmf"):
+            _need(values, 3, "voidai math binomial N K P")
+            result = mathlab.binomial_pmf(int(values[0]), int(values[1]), float(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%.10g" % data["result"])
+            return 0
+        if action in ("normal", "normal_cdf"):
+            _need(values, 1, "voidai math normal X [MU SIGMA]")
+            mu = float(values[1]) if len(values) > 1 else 0.0
+            sigma = float(values[2]) if len(values) > 2 else 1.0
+            result = mathlab.normal_cdf(float(values[0]), mu, sigma)
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%.10g" % data["result"])
+            return 0
+        if action == "bayes":
+            _need(values, 3, "voidai math bayes PRIOR SENSITIVITY FALSE_POSITIVE")
+            result = mathlab.bayes(float(values[0]), float(values[1]), float(values[2]))
+            emit({"ok": True, **result, "disclosure": mathlab.DISCLOSURE}, lambda data: "posterior=%.6g evidence=%.6g" % (data["posterior"], data["evidence"]))
+            return 0
+        if action in ("circle", "circle_area"):
+            _need(values, 1, "voidai math circle RADIUS")
+            result = mathlab.circle_area(float(values[0]))
+            emit({"ok": True, "area": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "area=%.10g" % data["area"])
+            return 0
+        if action in ("triangle", "triangle_area"):
+            _need(values, 3, "voidai math triangle A B C")
+            result = mathlab.triangle_area(float(values[0]), float(values[1]), float(values[2]))
+            emit({"ok": True, "area": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "area=%.10g" % data["area"])
+            return 0
+        if action == "distance":
+            _need(values, 4, "voidai math distance X1 Y1 X2 Y2")
+            result = mathlab.distance(float(values[0]), float(values[1]), float(values[2]), float(values[3]))
+            emit({"ok": True, "distance": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "distance=%.10g" % data["distance"])
+            return 0
+        if action in ("compound", "compound_interest"):
+            _need(values, 3, "voidai math compound PRINCIPAL RATE YEARS [PERIODS]")
+            periods = int(values[3]) if len(values) > 3 else 1
+            result = mathlab.compound_interest(float(values[0]), float(values[1]), float(values[2]), periods)
+            emit({"ok": True, **result, "disclosure": mathlab.DISCLOSURE}, lambda data: "amount=%.10g interest=%.10g" % (data["amount"], data["interest"]))
+            return 0
+        if action == "percentile":
+            _need(values, 2, "voidai math percentile P V1 V2 ...")
+            result = mathlab.percentile([float(value) for value in values[1:]], float(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "correlation":
+            _need(values, 2, "voidai math correlation X1,Y1 X2,Y2 ...")
+            xs, ys = [], []
+            for item in values:
+                x, _, y = item.partition(",")
+                if not x or not y:
+                    raise ValueError("expected X,Y pairs")
+                xs.append(float(x))
+                ys.append(float(y))
+            result = mathlab.correlation(xs, ys)
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "r=%.10g" % data["result"])
+            return 0
+        if action == "arithmetic_sum":
+            _need(values, 3, "voidai math arithmetic_sum FIRST DIFFERENCE COUNT")
+            result = mathlab.arithmetic_sum(float(values[0]), float(values[1]), int(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "geometric_sum":
+            _need(values, 3, "voidai math geometric_sum FIRST RATIO COUNT")
+            result = mathlab.geometric_sum(float(values[0]), float(values[1]), int(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
         print("error: unknown math action: %s" % action, file=sys.stderr)
         return 2
     except (ValueError, IndexError, json.JSONDecodeError) as exc:
@@ -1938,6 +2036,74 @@ def cmd_science(argv):
         return 2
     except (ValueError, IndexError) as exc:
         print("error: " + str(exc), file=sys.stderr)
+        return 2
+
+
+def cmd_biomed(argv):
+    parser = argparse.ArgumentParser(prog="voidai biomed", description="Bounded biomedical reference.")
+    parser.add_argument("query", nargs="*", default=["list"])
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    query = " ".join(args.query).strip()
+    if query.lower() in ("audit", "check"):
+        result = biomed.audit()
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+            "VOIDAI BIOMED AUDIT\n- entries: %d\n- domains: %s\n- invalid: %s\n%s\n%s"
+            % (result["count"], ", ".join(result["domains"]),
+               ", ".join(result["invalid"]) or "none", result["disclosure"], result["boundary"])
+        ))
+        return 0 if result["ok"] else 1
+    if args.json:
+        item = biomed.get(query)
+        print(json.dumps(item or biomed.lookup(query), indent=2, sort_keys=True))
+    else:
+        print(biomed.text("" if query.lower() in ("list", "all") else query))
+    return 0
+
+
+def cmd_markov(argv):
+    parser = argparse.ArgumentParser(prog="voidai markov", description="Deterministic Markov-chain arithmetic.")
+    sub = parser.add_subparsers(dest="action")
+    stationary = sub.add_parser("stationary", help="stationary distribution by power iteration")
+    stationary.add_argument("matrix")
+    stationary.add_argument("--tol", type=float, default=1e-12)
+    simulate = sub.add_parser("simulate", help="deterministic sample path")
+    simulate.add_argument("matrix")
+    simulate.add_argument("--start", type=int, default=0)
+    simulate.add_argument("--steps", type=int, default=20)
+    simulate.add_argument("--seed", type=int, default=0)
+    entropy = sub.add_parser("entropy", help="entropy rate in bits per step")
+    entropy.add_argument("matrix")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    action = args.action or "help"
+    try:
+        if action == "stationary":
+            result = markov.stationary(args.matrix, tol=args.tol)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "stationary = [%s] after %d iterations\n%s"
+                % (", ".join("%.6f" % item for item in result["stationary"]),
+                   result["iterations"], result["disclosure"])
+            ))
+            return 0
+        if action == "simulate":
+            result = markov.simulate(args.matrix, start=args.start, steps=args.steps, seed=args.seed)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "path = %s\nvisits = %s\n%s"
+                % (result["path"], result["visits"], result["disclosure"])
+            ))
+            return 0
+        if action == "entropy":
+            result = markov.entropy_rate(args.matrix)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "entropy rate = %.6f bits/step\n%s"
+                % (result["entropy_rate_bits"], result["disclosure"])
+            ))
+            return 0
+        print(markov.text())
+        return 0
+    except markov.MarkovError as exc:
+        print("error: %s" % exc, file=sys.stderr)
         return 2
 
 
@@ -2310,6 +2476,19 @@ def cmd_layers(argv):
     return 0
 
 
+def cmd_readiness(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai readiness",
+        description="Whole-system wiring, preview-artifact, data, and production readiness audit.",
+    )
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--tests", action="store_true", help="run the full unit-test suite too")
+    args = parser.parse_args(argv)
+    report = readiness.audit(run_tests=args.tests)
+    print(readiness.json_text(report) if args.json else readiness.text(report))
+    return 0 if report["ok"] else 1
+
+
 def cmd_code(argv):
     parser = argparse.ArgumentParser(prog="voidai code", description="Static code helper. No execution.")
     parser.add_argument("action", nargs="?", default="help")
@@ -2388,6 +2567,10 @@ def cmd_code(argv):
                     ))
                 return 1
             emit(result, lambda data: data["json"])
+            return 0
+        if action == "review":
+            result = codehelp.review(source(), args.language)
+            emit(result, codehelp.review_text)
             return 0
         if action == "regex":
             if len(args.args) < 2:
@@ -4553,6 +4736,7 @@ COMMANDS = {
     "analogs": cmd_analogs,
     "continuity": cmd_continuity,
     "coherence": cmd_coherence,
+    "readiness": cmd_readiness,
     "resonance": cmd_resonance,
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,
@@ -4601,10 +4785,12 @@ COMMANDS = {
     "asi": cmd_asi,
     "physics": cmd_physics,
     "medical": cmd_medical,
+    "biomed": cmd_biomed,
     "states": cmd_states,
     "isotopes": cmd_isotopes,
     "math": cmd_math,
     "science": cmd_science,
+    "markov": cmd_markov,
     "understand": cmd_understand,
     "predict": cmd_predict,
     "chronovisor": cmd_chronovisor,

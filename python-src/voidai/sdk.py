@@ -513,6 +513,74 @@ class MathResource(_Resource):
         from . import mathlab
         return mathlab.gcd_lcm(a, b)
 
+    def combinations(self, n, r):
+        from . import mathlab
+        return mathlab.combinations(n, r)
+
+    def permutations(self, n, r):
+        from . import mathlab
+        return mathlab.permutations(n, r)
+
+    def is_prime(self, n):
+        from . import mathlab
+        return mathlab.is_prime(n)
+
+    def divisors(self, n):
+        from . import mathlab
+        return mathlab.divisors(n)
+
+    def totient(self, n):
+        from . import mathlab
+        return mathlab.totient(n)
+
+    def fibonacci(self, n):
+        from . import mathlab
+        return mathlab.fibonacci(n)
+
+    def binomial_pmf(self, n, k, p):
+        from . import mathlab
+        return mathlab.binomial_pmf(n, k, p)
+
+    def normal_cdf(self, x, mu=0.0, sigma=1.0):
+        from . import mathlab
+        return mathlab.normal_cdf(x, mu, sigma)
+
+    def bayes(self, prior, sensitivity, false_positive):
+        from . import mathlab
+        return mathlab.bayes(prior, sensitivity, false_positive)
+
+    def circle_area(self, radius):
+        from . import mathlab
+        return mathlab.circle_area(radius)
+
+    def triangle_area(self, a, b, c):
+        from . import mathlab
+        return mathlab.triangle_area(a, b, c)
+
+    def distance(self, x1, y1, x2, y2):
+        from . import mathlab
+        return mathlab.distance(x1, y1, x2, y2)
+
+    def compound_interest(self, principal, rate, years, periods=1):
+        from . import mathlab
+        return mathlab.compound_interest(principal, rate, years, periods)
+
+    def percentile(self, values, p):
+        from . import mathlab
+        return mathlab.percentile(values, p)
+
+    def correlation(self, xs, ys):
+        from . import mathlab
+        return mathlab.correlation(xs, ys)
+
+    def arithmetic_sum(self, first, difference, count):
+        from . import mathlab
+        return mathlab.arithmetic_sum(first, difference, count)
+
+    def geometric_sum(self, first, ratio, count):
+        from . import mathlab
+        return mathlab.geometric_sum(first, ratio, count)
+
 
 class ScienceResource(_Resource):
     """Local deterministic science reference. This resource never uses the network."""
@@ -564,6 +632,46 @@ class ScienceResource(_Resource):
     def gc_content(self, sequence):
         from . import science
         return science.gc_content(sequence)
+
+
+class BiomedResource(_Resource):
+    """Local bounded biomedical reference. This resource never uses the network."""
+
+    def text(self, query=""):
+        from . import biomed
+        return biomed.text(query)
+
+    def lookup(self, query, limit=5):
+        from . import biomed
+        return biomed.lookup(query, limit=limit)
+
+    def get(self, identifier):
+        from . import biomed
+        return biomed.get(identifier)
+
+    def audit(self):
+        from . import biomed
+        return biomed.audit()
+
+
+class MarkovResource(_Resource):
+    """Local Markov-chain arithmetic. This resource never uses the network."""
+
+    def stationary(self, matrix, tol=1e-12):
+        from . import markov
+        return markov.stationary(matrix, tol=tol)
+
+    def simulate(self, matrix, start=0, steps=20, seed=0):
+        from . import markov
+        return markov.simulate(matrix, start=start, steps=steps, seed=seed)
+
+    def entropy_rate(self, matrix, distribution=None):
+        from . import markov
+        return markov.entropy_rate(matrix, distribution=distribution)
+
+    def text(self):
+        from . import markov
+        return markov.text()
 
 
 class AtlasResource(_Resource):
@@ -947,6 +1055,10 @@ class CodeResource(_Resource):
         from . import codehelp
         return codehelp.regex_test(pattern, text, flags)
 
+    def review(self, code, language="python"):
+        from . import codehelp
+        return codehelp.review(code, language)
+
 
 class CurriculumResource(_Resource):
     """Local A-level and beyond reference. Never uses the network."""
@@ -1088,6 +1200,8 @@ class VoidAIClient:
         self.isotopes = IsotopesResource(self)
         self.math = MathResource(self)
         self.science = ScienceResource(self)
+        self.markov = MarkovResource(self)
+        self.biomed = BiomedResource(self)
         self.predict = PredictResource(self)
         self.magic = MagicResource(self)
         self.atlas = AtlasResource(self)

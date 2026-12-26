@@ -680,16 +680,43 @@ does not prove persistence.
 - App: `/physics` and `/medical` call the Worker routes; they do not add a mode or change the persona.
 - Keep the no-diagnosis boundary and the emergency-number routing intact.
 
+## Identity and served-model guards
+
+- `python-src/voidai/persona.py` returns canonical identity answers, the
+  sentience denial, the symbolic-consciousness allowance, and UTC clock
+  answers. `scripts/serve_hf_model.py` applies those guards before generation,
+  plus an operational pathogen/toxin refusal, so a small checkpoint cannot
+  drift on identity or safety prompts. The guard is a product surface, not a
+  claim that the raw 0.6B model answers these perfectly.
+- `scripts/publish_own_model.py` stages merged weights, adapter, card, and
+  report, refuses host-path leaks, and uploads the full HF repository. The
+  rendered card labels guarded eval prompts as guarded.
+
+## Markov and biomedical reference
+
+- `python-src/voidai/markov.py` is deterministic transition-matrix arithmetic:
+  stationary distribution, seeded sample path, and entropy rate. It is not a
+  forecast or a causal model. CLI `voidai markov`; SDK `client.markov`.
+- `python-src/voidai/biomed.py` is a 25-entry bounded reference for blood, DNA,
+  viruses, diseases, treatment classes, and cure evidence. It is not diagnosis,
+  prescription, dosing, or a cure claim, and it contains no pathogen, toxin,
+  virulence, or weaponisation instructions. CLI `voidai biomed`; SDK
+  `client.biomed`. Strong catalog matches add a bounded `[BIOMED]` block to
+  local chat and BOT prompts.
+- Publish the complete 0.6B repository with `scripts/publish_own_model.py`; it
+  stages merged weights, adapter, card, and report and refuses host-path leaks.
+  `voidai train publish` uploads card files only.
+
 ## Mind Lab (math, science, prediction, chronovisor, telemetry, code)
 
-- `python-src/voidai/mathlab.py` is a safe AST-based math engine. No `eval()`, attribute access, imports, network, or file writes.
+- `python-src/voidai/mathlab.py` is a safe AST-based math engine. No `eval()`, attribute access, imports, network, or file writes. It covers numeric algebra, calculus by numeric methods, matrices, statistics, number theory, combinatorics, probability, geometry, and compound interest; it is not a symbolic proof assistant.
 - `python-src/voidai/science.py` is a reference calculator (constants, units, molar mass, pH, orbital mechanics, DNA/RNA). It is not a lab instrument or medical device.
 - `python-src/voidai/predict.py` stores structured forecasts with horizons, scenarios, indicators, falsifiers, and Brier calibration under `VOIDAI_HOME/users/<id>/predictions.json` (0600).
 - `python-src/voidai/chronovisor.py` is a symbolic timeline of stored forecasts and outcomes. Never describe it as past-viewing, a chronovisor device, or precognition.
 - `python-src/voidai/telemetry.py` stores bounded local event names and small fields. It rejects message content, prompts, credentials, and keys.
 - `python-src/voidai/understanding.py` is a deterministic decomposition into domain, intent, entities, assumptions, and a plan. It is not comprehension.
 - `python-src/voidai/layers.py` is a read-only hidden-layer inspector. It shows PHB layers, workspace, tools, prediction score, and telemetry; it does not add a layer.
-- `python-src/voidai/codehelp.py` is static only. It never executes code, writes files, installs packages, or uses the network.
+- `python-src/voidai/codehelp.py` is static only. It never executes code, writes files, installs packages, or uses the network. `review()` reports high/medium/low static findings and redacts credential excerpts.
 - CLI: `voidai math|science|understand|predict|chronovisor|telemetry|layers|code`. SDK: `client.math|science|predict|chronovisor|telemetry|understanding|layers|code`.
 - `python-src/voidai/curriculum.py` is a static A-level and beyond topic/formula reference. It is not an exam board specification.
 - `python-src/voidai/pseudoscience.py` classifies alchemy, magic, astrology, and similar claims as non-science. Do not implement or endorse them.
@@ -1265,6 +1292,13 @@ does not prove persistence.
 - `training/requirements.txt` pins `datasets`, `transformers`, `protobuf`, and
   `fsspec` at patched versions; re-run `pip-audit -r training/requirements.txt`
   after changing the training stack.
+- Unsloth requires `datasets<5.0`, and `datasets 4.8.5` requires
+  `fsspec<=2026.2.0`. Keep those bounds aligned or Colab/Kaggle installs fail
+  during dependency resolution.
+- Colab can ship a CPU-only `torch` wheel even when a T4 is attached. Install
+  `torch==2.14.1 torchvision==0.29.1` from the PyTorch `cu130` index before
+  training, verify `torch.cuda.is_available()`, and keep
+  `UNSLOTH_DISABLE_CPU_FALLBACK=1` so a silent CPU run cannot start.
 
 ## Desktop & Bot 0.6.0 security gates
 
@@ -1601,6 +1635,33 @@ does not prove persistence.
   reviewed `gpt_data` and `astra_data`, and uploads weights to Hugging Face
   while attaching metadata and hashes to the GitHub release. See
   `docs/FULL_RELEASE.md`.
+
+## Production corpus and HF Jobs
+
+- `scripts/build_production_corpus.py` builds a provenance-tracked corpus from
+  GSM8K, MBPP, SQuAD, MMLU, ARC-Challenge, and the local preview rows. It
+  decontaminates val/test and writes `manifest.json` with licences and SHA-256
+  digests. The combined corpus is CC-BY-SA-4.0 because of the share-alike
+  sources. It is public dataset material, not human-reviewed VOIDASI chat.
+- `VOIDASI/voidai-production-corpus` is the private Hub mirror. Do not make it
+  public without preserving attribution and the share-alike notice.
+- `scripts/hf_jobs_build.sh` submits the 8B QLoRA build to HF Jobs. It requires
+  `CONFIRM=yes` and `job.write`/`repo.write`. A `402` means the account has no
+  pre-paid Jobs credit; do not work around it by committing a provider key.
+- An L40S run over 5,687 rows, 2 epochs, 2,048 tokens is about 3.6 GPU-hours.
+  Treat the cost as an estimate, not a quote.
+- `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
+  adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
+  Secrets and must never hard-code it.
+
+## Whole-system readiness
+
+- `python-src/voidai/readiness.py` and `voidai readiness [--json] [--tests]`
+  aggregate the version, cross-reference, and coherence audits with source
+  surfaces, canonical identity text, preview artifacts, reviewed training rows,
+  and 8B artifacts. `production model: NOT READY` is the correct output until
+  the dataset reaches 5,000 rows and `dist/voidasi-gpt-8b` holds a merged
+  checkpoint. Do not turn that gate into a claim of superintelligence.
 
 ## Own-model run: post-training runbook
 

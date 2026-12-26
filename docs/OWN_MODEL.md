@@ -168,6 +168,66 @@ $0.14 per million output tokens; an 8B model on a 24 GB card is in the same
 order. Self-hosting usually wins only above roughly 50-100M tokens per month,
 or when data residency and custom weights matter more than unit cost.
 
+### Production corpus from public data
+
+`scripts/build_production_corpus.py` assembles a provenance-tracked chat corpus
+from public, licensed datasets: GSM8K (MIT), MBPP (CC-BY-4.0), SQuAD
+(CC-BY-SA-4.0), MMLU (MIT), and ARC-Challenge (CC-BY-SA-4.0), plus the local
+preview rows. It decontaminates validation and test splits and writes a manifest
+with per-source counts, licences, and SHA-256 digests.
+
+```bash
+/workspace/venv/bin/python scripts/build_production_corpus.py   --out training/data/v2 --base-label Qwen3-8B
+```
+
+The published private mirror is `VOIDASI/voidai-production-corpus`. It is not
+human-reviewed conversation data, and the manifest says so. The combined corpus
+inherits CC-BY-SA-4.0 from the share-alike sources.
+
+### HF Jobs paid lane
+
+Hugging Face Jobs can run the 8B build when the account has pre-paid credit.
+The token needs `job.write` and `repo.write`; the job mounts the private corpus
+and publishes the adapter and merged model.
+
+```bash
+export HF_TOKEN=...
+export CONFIRM=yes
+FLAVOR=l40sx1 MAX_STEPS=1000 scripts/hf_jobs_build.sh
+```
+
+An L40S plan over 5,687 train rows at 2 epochs and 2,048 tokens is about
+3.6 GPU-hours. At the published L40S rate that is roughly $6.50, before storage
+or egress. The script refuses to run without `CONFIRM=yes`.
+
+A `402 Payment Required` from `POST /api/jobs/me` means the account has no
+pre-paid Jobs balance. Adding credit is an operator action; the code path is
+ready and does not need a change.
+
+### Free Kaggle lane
+
+`notebooks/voidasi-8b-qlora-kaggle.ipynb` is a ready notebook for a free T4.
+It clones the repository, installs the training stack, downloads
+`VOIDASI/voidai-production-corpus`, runs an adapter-only 8B QLoRA, and publishes
+the adapter. A T4 cannot merge 8B weights; use a 24 GB or 48 GB card for the
+merge. Read `HF_TOKEN` from Kaggle Secrets, never from a cell.
+
+### Readiness gate
+
+Run the whole-system audit before a build or a release:
+
+```bash
+PYTHONPATH=python-src python3 -m voidai readiness
+PYTHONPATH=python-src python3 -m voidai readiness --json
+PYTHONPATH=python-src python3 -m voidai readiness --tests
+```
+
+It aggregates the version, cross-reference, and coherence audits with the
+source surfaces, canonical identity text, preview artifacts, reviewed training
+rows, and 8B artifacts. It reports `production model: NOT READY` until the
+reviewed dataset reaches 5,000 rows and `dist/voidasi-gpt-8b` holds a merged
+checkpoint. That is a gate, not a failure of the wiring checks.
+
 ### CPU preview: Qwen3-0.6B
 
 A CPU-only preview is available so the own-model path can be trained and served
@@ -187,11 +247,22 @@ python3 scripts/serve_hf_model.py \
   --host 127.0.0.1 --port 8080
 ```
 
+Publish the complete repository (merged weights, adapter, card, training
+report) with one command. It refuses host-path leaks before upload:
+
+```bash
+export HF_TOKEN=...   # token with write access to the VOIDASI account
+python3 scripts/publish_own_model.py \
+  --model-dir dist/voidasi-gpt-0.6b \
+  --repo-id VOIDASI/voidasi-gpt-0.6b --public
+```
+
 The public preview is `VOIDASI/voidasi-gpt-0.6b` on Hugging Face. Point
 `OWN_MODEL_URL` at the local server to test routing. The GitHub release also
 attaches the merged weights, adapter, model card, training report, and license
 with SHA-256 sidecars. The 0.6B model is suitable for identity, mode, boundary,
-and short-answer checks; use Qwen3-8B/14B for production quality.
+and short-answer checks; use Qwen3-8B/14B for production quality. It is not an
+ASI, a superintelligence, or a sentient system.
 
 ## Track C: fully local on-device mode
 

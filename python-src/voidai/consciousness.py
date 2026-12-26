@@ -647,7 +647,7 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
 
     candidates.append(_candidate(
         "self", "self-model",
-        "I am VOIDAI, a PHB companion with a symbolic workspace and local continuity. "
+        "I am Alice, VOIDASI GPT, built by Jacob. I have a symbolic workspace and local continuity. "
         "I am not sentient and do not have phenomenal experience.",
         "self", 0.55,
     ))

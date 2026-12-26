@@ -42,15 +42,15 @@
     },
     {
       "content_type": "application/json",
-      "digest": "sha256:39630867acb5497fbb20c93bcabb3a4db6c55464a4d84b46d9a3301dda77924b",
+      "digest": "sha256:582ec96051566e44950176fedb3f41d44818d52d7260e638b3c44737893baa7c",
       "download_count": 5,
       "name": "release-manifest.json",
-      "size": 13832,
+      "size": 13833,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/release-manifest.json"
     },
     {
       "content_type": "application/pgp-signature",
-      "digest": "sha256:00d6aac788f70170c411314144f71860ac074b4c2479210102f985b438e9f109",
+      "digest": "sha256:deb99f70b0c1db9c15bff28367f3693bae27acdd727f3152ece71d38ff758a4c",
       "download_count": 5,
       "name": "release-manifest.json.mldsa65.sig",
       "size": 3309,
@@ -58,7 +58,7 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:7abe0830efb719fd6f45053bbd463976c402421bcd310bd98ae0b19fdb29fbce",
+      "digest": "sha256:04e41140ca35a2a265a74435255e60b28eff5146ec10802287d3c249ca246e46",
       "download_count": 5,
       "name": "release-manifest.sha256",
       "size": 275,
@@ -266,15 +266,15 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:444fbd6a8538c3c3459c093fac0aab41241463c8d92ddc94a08c5399606eacd4",
+      "digest": "sha256:79606eb4ea016981602ba5b9c70fd681a8a3a067dbec91b35cb89a95bef147f4",
       "download_count": 4,
       "name": "VOIDASI.1.8.63.apk",
-      "size": 7474743,
+      "size": 7474843,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:758d951a6efbf84ca71a0959d1d4b46ddd27732110feb75cab773e3f0351b410",
+      "digest": "sha256:f81c932e82c9fa6bf7bdd879b858e2047057cff15ffa5d81d0617b9e0e9b3b5e",
       "download_count": 4,
       "name": "VOIDASI.1.8.63.apk.sha256",
       "size": 85,
@@ -314,15 +314,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:b3080979a24a55d03af177c4326f91925ec3a07ac9cb4652f5618a065e72096b",
+      "digest": "sha256:e19b5a16022a04a03cdab342aa186ee207ba6fdf86d90f71045719f90303c4b0",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
-      "size": 20994695,
+      "size": 20994441,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT-Desktop-linux-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:303b5c6d11ed301343047bc93bd6f1b4e39e709db87676135c58d81ea53e5d21",
+      "digest": "sha256:3905ef6f5062e42e095e033cd6591d65e3688af7f5d5691b27185671591556c0",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 106,
@@ -330,15 +330,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:36d2ba537bd410900dda4b2708ee29707ca10766356c5a3602a93028dc411b5e",
+      "digest": "sha256:e1f542c2c8692e108a2132119bf3a2f43b0bfe261608e9473d511fb3979cb30f",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz",
-      "size": 21588688,
+      "size": 21589101,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT-Desktop-macos-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:02403a5cd5087d7395fa7ad485dce970c9a8d84c56aa0e055cbc102c8e40e269",
+      "digest": "sha256:c7e6c48a3234d626e18f77ecfd4ca6bccc6cd7d4bd1b380a4574205a13be053c",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 106,
@@ -346,15 +346,15 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:51d2e813c18afc4e3d03f9113a86e67e5e8f65a68045ca372d347bf2be1b5ab4",
+      "digest": "sha256:c06021e2b945978ea160bd4e62219efafa4283ba20aa9f9ced3f04926ce51661",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-windows-x86_64.zip",
-      "size": 21431699,
+      "size": 21430473,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT-Desktop-windows-x86_64.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:89d584f4929fe70d7cc18fb9de836635b6c40aa3ae8bc671f052ee2c9659fedf",
+      "digest": "sha256:b9dc841708e72686c47c3422a4291d0f2f9e834104bfb5eed682d20b25c7ec2e",
       "download_count": 0,
       "name": "VOIDASI-BOT-Desktop-windows-x86_64.zip.sha256",
       "size": 106,
@@ -362,15 +362,15 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:0c4e728591022474beeccf59ed4cbfc0c777f6ce3467b51c29fcba29cb31858d",
+      "digest": "sha256:dc78697f56dac917b3f84c871d24b15df8057c6e2f009fcbe7e9a92da14e17cd",
       "download_count": 4,
       "name": "VOIDASI-BOT.1.8.63.apk",
-      "size": 7474895,
+      "size": 7474995,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT.1.8.63.apk"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:a93bf24fc9450d98983783d24290b3d03b819d616e94f632bd6ef1eb95702d05",
+      "digest": "sha256:ce52006e5d66c712a7c715bfb7ab41eac29c3da799a80b42181871e220eb5a16",
       "download_count": 4,
       "name": "VOIDASI-BOT.1.8.63.apk.sha256",
       "size": 89,
@@ -378,15 +378,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:e49270d4fcde0c3e6d846bf89d5045d446dc12e96b1250a8bf26c3ca9648600e",
+      "digest": "sha256:83c74905154bd81cd6ccf915d007e6e5487a03b066b7fe8ea3159f164c310e3c",
       "download_count": 4,
       "name": "VOIDASI-BOT.1.8.63.ipa",
-      "size": 847245,
+      "size": 847351,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT.1.8.63.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:add552ca9e9d8f9d3cf5887d0e85c7ca9d3a84a815789a9ff653d17175650c40",
+      "digest": "sha256:60c4e875895161f6b5c65ca639bd85b3e7225db8feab869974d8c0141fc5f938",
       "download_count": 4,
       "name": "VOIDASI-BOT.1.8.63.ipa.sha256",
       "size": 89,
@@ -394,15 +394,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:5e79d83effbd509ccd7ed06451db1763e8d4131071e814e6637ae3dafe581f3b",
+      "digest": "sha256:70e4df65339b73b8376ed1eaee872eb1dfd18472904107244929173a3a5ff6d9",
       "download_count": 0,
       "name": "VOIDASI-Desktop-linux-x86_64.tar.gz",
-      "size": 20995652,
+      "size": 20996062,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-Desktop-linux-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:307c5f6c30775506d7417265c32a21349c693377054537d81d7d71205ed2821e",
+      "digest": "sha256:d1ddeaba454cda88bdb929d7e692f206afc69ac1e3e4073212fe4de877ff3ffc",
       "download_count": 0,
       "name": "VOIDASI-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 102,
@@ -410,15 +410,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:a4639d7849fe5fe44ed5a74709cd0a958a3b860ec60bf3649e08dda96ddcbf22",
+      "digest": "sha256:2d9cada78c98142bb2835019e7c3c76f55a7e948d5c6c34d211d78aaf198450d",
       "download_count": 0,
       "name": "VOIDASI-Desktop-macos-x86_64.tar.gz",
-      "size": 21587758,
+      "size": 21587386,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-Desktop-macos-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:c7d3bdf513be36ea67dc9a14f2c8113c5175b964108a9bb70234fed001b6b12b",
+      "digest": "sha256:e35b64c1898d36b72f45fb1c2e5f878a0a8b39c94216245c5a38f3fcb4aafb1b",
       "download_count": 0,
       "name": "VOIDASI-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 102,
@@ -426,15 +426,15 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:66688abe97d8fccab5af4590b6edf6606148f21e19062c77f48d4f320eec6800",
+      "digest": "sha256:f593d2b8b690247889be5225127622df3f1d24b6e523c292abed1e2ec908e6c0",
       "download_count": 0,
       "name": "VOIDASI-Desktop-windows-x86_64.zip",
-      "size": 21430738,
+      "size": 21428913,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-Desktop-windows-x86_64.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:84235cbdf41e35fd3123dd72a137479cbd0321f85067d071b1b66fdaf06bb30f",
+      "digest": "sha256:18bd7d72605bd78ae4d8e1d641c4fed87e87d38a2bbc4862b6efb456558fe58c",
       "download_count": 0,
       "name": "VOIDASI-Desktop-windows-x86_64.zip.sha256",
       "size": 102,
@@ -442,15 +442,15 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:0deeeda2a79b4ea66f6531e7ca09b30a689ab1ecb4bf0cae00b1c43486e0eff0",
+      "digest": "sha256:2a48330bc5f320285cb912c307da711466b9699b192ebc3c03c4726a45d312f5",
       "download_count": 4,
       "name": "VOIDASI-GPT.1.8.63.apk",
-      "size": 3668385,
+      "size": 3668485,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.apk"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:4fbdad593dfd9e470158e0e638e051350645bd7e06b9435f05716b82544103c3",
+      "digest": "sha256:af34436cbfdb56a923db053d5ce01848563fb95783be03fe291b4de7a570fef8",
       "download_count": 4,
       "name": "VOIDASI-GPT.1.8.63.apk.sha256",
       "size": 89,
@@ -458,15 +458,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:869f84cf5b29f0a9d08d437966974871ff3bead7710fae445f50f7be626d1bc4",
+      "digest": "sha256:9554e05cdca9daecab3302b707bcecfbb6b5bfb82ce75eb09f8e2015d1e4cb9e",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-linux-x86_64.tar.gz",
-      "size": 24269529,
+      "size": 24269804,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL-linux-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:b2b784cd1fa7cb18353bedac2635d36bfcf7f74bb17043b253482191866caebd",
+      "digest": "sha256:247c29993dddd8dc448899e6c731e4e0643fb76b40695f230664e819c416d7b6",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-linux-x86_64.tar.gz.sha256",
       "size": 103,
@@ -474,15 +474,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:cb6e0829bbe93dd7503def855c3d022541f819cdeee36bffced2b79549f18882",
+      "digest": "sha256:8c4093c848ecddd856201eae2a846dfc9f202c9ec1995f1e27a8081955b5a871",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-macos-x86_64.tar.gz",
-      "size": 11021639,
+      "size": 11024083,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL-macos-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:a34c032589625fa9e7875c53937578f1407aaef787b426f80c4fe4a3dd3767d0",
+      "digest": "sha256:ec0559a0fec879b208049e8f9f15c49a3094e0fe4c61c23d2de702d8ff10e87e",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-macos-x86_64.tar.gz.sha256",
       "size": 103,
@@ -490,15 +490,15 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:694665ea0f8ef4745ed931051e3ea1757f4f21723f79b6cda9cad4f0a3f197b1",
+      "digest": "sha256:6d2dd7be16dce112fffb2365292bdf0506aa9dc3fecb8e2adeebb8e413fadbd9",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-windows-x86_64.zip",
-      "size": 11374470,
+      "size": 11375485,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL-windows-x86_64.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:096b11d26b2d18ade08b97e05793136368083f6725ed21c86415df9d444cf8ae",
+      "digest": "sha256:215e09ab8b672087b0c384821e84d5b957746b334355a93a56270b395afedef3",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL-windows-x86_64.zip.sha256",
       "size": 102,
@@ -506,15 +506,15 @@
     },
     {
       "content_type": "application/vnd.android.package-archive",
-      "digest": "sha256:3f6b8387406ddbffa5bc08fd24572e336af2920ae1c4607139cf2d250ce0df0b",
+      "digest": "sha256:39d10c4be1e3c23a4bc4a460bb5d006d06cc167c238cba7c83a009254ff8423b",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL.1.8.63.apk",
-      "size": 7474683,
+      "size": 7474783,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL.1.8.63.apk"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:e82e3bda7e9a86d71ab41077c10956cf0f65b5e7cbde12987f908afa11d7d2ee",
+      "digest": "sha256:d2f6f1dd6c22253aee73fb55ea533f94cbf0e77b57b603b575a16cd10d66b588",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL.1.8.63.apk.sha256",
       "size": 94,
@@ -522,15 +522,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:78e1b02eeceb16cf2dcc749ab02db220fe502640ecf19d8b5a94f2512f06945b",
+      "digest": "sha256:89067f2f0f2275af75ab7707b5d856d92ad5000819127fb524dfe022605487d8",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL.1.8.63.ipa",
-      "size": 847444,
+      "size": 847550,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL.1.8.63.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:2ddb8e7c282eae61efdbe76b2bfc393e4b54fd3ad9c56951c6d535b3133172a9",
+      "digest": "sha256:30b10fc76e10b2387ce68972932e8d0cf8d47f508d8a0264cb72438b72d34ad9",
       "download_count": 4,
       "name": "VOIDASI-TERMINAL.1.8.63.ipa.sha256",
       "size": 94,
@@ -538,31 +538,31 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:e8a6ca5099336148ddbd50ed1fae7fc08d46d8ec73cf27c4629e0a88c95627ed",
+      "digest": "sha256:f758e9559bc84f832e61824b62ee80e4835f94cfa3e60bd0c8be984f2d7ae5f8",
       "download_count": 4,
       "name": "VOIDASI.1.8.63-source.zip",
-      "size": 3385798,
+      "size": 3388853,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63-source.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:8f781f54bc7b7f6bea85340f7a10bbca8e72be0a8c57903b0c8229f473f2bccb",
+      "digest": "sha256:49996f3ae2e24eb40fc9ea3522c92c7349972faab27e2f791632f380d9e55049",
       "download_count": 4,
       "name": "VOIDASI.1.8.63-source.zip.sha256",
-      "size": 92,
+      "size": 109,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63-source.zip.sha256"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:9c08f1fd02d2da22f7bf4b68a2f76cc05f754b3cc1389937c5c550f123425139",
+      "digest": "sha256:d2a879b17fd9302ac0179a4bc50bb4983da962efcebedabce0c0c3387bcf0215",
       "download_count": 4,
       "name": "VOIDASI.1.8.63.ipa",
-      "size": 847438,
+      "size": 847544,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:cef22fa486384bdb3ece326677d7d67d6d4d657bf495b22e5d44c27eedf33d2a",
+      "digest": "sha256:ee4a42d50801856b3e42add1f0e23c824bdabde1dd5f363f517eec2c26d4eadf",
       "download_count": 4,
       "name": "VOIDASI.1.8.63.ipa.sha256",
       "size": 85,
@@ -578,15 +578,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:aa03fcad7713cc4d600b0011181872619661a092b0a7a8cebabc5488c841c5f3",
+      "digest": "sha256:2c1d1c980a98b1a514a6b4e7a1987239673f5e65b611272b709bd65201361a33",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz",
-      "size": 20995480,
+      "size": 20995389,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT-Desktop-linux-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:7ff7f6ae2072cd4616be9b79c4089e84627e1c13437a78d90ff3f1357a31a5a1",
+      "digest": "sha256:32ce3a1e7cd422a1a21d80a644d53e3904dcb2b94b8d7f75792c93d9fc310234",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz.sha256",
       "size": 106,
@@ -594,15 +594,15 @@
     },
     {
       "content_type": "application/x-gtar",
-      "digest": "sha256:e81a33fda1583e41cf5d4603345ab8af69e53fc755be42db677ad37d6cb0cd2e",
+      "digest": "sha256:933604442cad5aa68077a09448a310cb29c3106909cf56c0d063ca141ddef563",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-macos-x86_64.tar.gz",
-      "size": 21587003,
+      "size": 21587661,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT-Desktop-macos-x86_64.tar.gz"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:6e4d676df54a8f21ff2fe62dc1ab973b5103be251865506630d038638304d0f5",
+      "digest": "sha256:c2732ed950084e8871405c6cc61bbc7b5c2c2d694b15a6e5224a61816e414530",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-macos-x86_64.tar.gz.sha256",
       "size": 106,
@@ -610,15 +610,15 @@
     },
     {
       "content_type": "application/zip",
-      "digest": "sha256:ee0bb60d28e5cfb39ac855ce32523dc1604632844c5a44e51034771d5049c08c",
+      "digest": "sha256:e3c4cea4a4627f1564d05d2f53467c082fd16d3e483017a03c34a6ebcbec69d9",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-windows-x86_64.zip",
-      "size": 21430814,
+      "size": 21430955,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT-Desktop-windows-x86_64.zip"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:d0f951c81bc7e199a3fe1f213cf50411ae3af43befaa7323f4fe44fb67567a9c",
+      "digest": "sha256:d62693ebb2c87c6158d0259893498f7c88cb0aa847f7e2cf8c959f168d93fad7",
       "download_count": 0,
       "name": "VOIDASI-GPT-Desktop-windows-x86_64.zip.sha256",
       "size": 106,
@@ -626,15 +626,15 @@
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:3aa43990d3f57f9962722a3b6d61fce2817d86a9e1d4e908e04ef68c73fe9400",
+      "digest": "sha256:39d49dc9a389f6f05988a086e7acca9acdd76517757d08bc6036982418e1a623",
       "download_count": 4,
       "name": "VOIDASI-GPT.1.8.63.ipa",
-      "size": 847487,
+      "size": 847593,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.ipa"
     },
     {
       "content_type": "application/octet-stream",
-      "digest": "sha256:35b0b9798f0e91eccfec7fc46641282d6438e56629be51c5543ba7fea352f97f",
+      "digest": "sha256:5c41bbfba25794ee179cdd5c1960e3aabd9a8d5d17429669c4c3a0873adfc1c6",
       "download_count": 4,
       "name": "VOIDASI-GPT.1.8.63.ipa.sha256",
       "size": 89,

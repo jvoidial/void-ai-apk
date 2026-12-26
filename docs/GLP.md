@@ -79,6 +79,11 @@ nonzero exit, not a silent success.
 be removed. Illegal instructions, weapons, CSAM, credential theft, diagnosis,
 and dosing stay blocked.
 
+The shipped pair set in `training/glp/pairs/` targets over-refusal on benign
+medical, legal, financial, political, relationship, fiction, harm-reduction,
+and security-defence prompts. It never asks the producer to make a harmful
+request answerable.
+
 ## GitHub workflow
 
 `.github/workflows/glp.yml` runs the same pipeline on demand:

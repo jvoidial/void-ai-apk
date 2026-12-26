@@ -87,6 +87,7 @@ OWN_MODEL_RELEASE = (1, 8, 57)
 TERMINAL_EDITION_RELEASE = (1, 8, 62)
 TERMINAL_APK_RENAME_RELEASE = (1, 8, 63)
 VOIDASI_NAMING_RELEASE = (1, 8, 63)
+VOIDASI_NAMING_V2_RELEASE = (1, 8, 64)
 SAFETY_RELEASE = (1, 8, 63)
 
 
@@ -132,6 +133,11 @@ def voidasi_naming(version: str) -> bool:
     return _version_at_least(version, VOIDASI_NAMING_RELEASE)
 
 
+def voidasi_naming_v2(version: str) -> bool:
+    """Return True when VOIDASI.* names the GPT chat and VOID-AI-* the main app."""
+    return _version_at_least(version, VOIDASI_NAMING_V2_RELEASE)
+
+
 def terminal_apk_names(version: str) -> tuple[str, str, str]:
     if voidasi_naming(version):
         return ("VOIDASI-TERMINAL.%s.apk" % version, "", "VOIDASI-GPT.%s.apk" % version)
@@ -156,16 +162,35 @@ def _own_model_assets() -> list[str]:
 
 def expected_assets(version: str, sdk_version: str) -> list[str]:
     if voidasi_naming(version):
-        assets = [
-            "VOIDASI.%s.apk" % version,
-            "VOIDASI.%s.ipa" % version,
-            "VOIDASI.%s-source.zip" % version,
-            "VOIDASI-GPT.%s.apk" % version,
-            "VOIDASI-GPT.%s.ipa" % version,
-            "VOIDASI-BOT.%s.apk" % version,
-            "VOIDASI-BOT.%s.ipa" % version,
-            "VOIDASI-TERMINAL.%s.apk" % version,
-            "VOIDASI-TERMINAL.%s.ipa" % version,
+        if voidasi_naming_v2(version):
+            assets = [
+                "VOIDASI.%s.apk" % version,
+                "VOIDASI.%s.ipa" % version,
+                "VOID-AI-%s-release.apk" % version,
+                "VOID-AI-%s-unsigned.ipa" % version,
+                "VOID-AI-BOT-%s-release.apk" % version,
+                "VOID-AI-BOT-%s-unsigned.ipa" % version,
+                "VOIDASI.%s-source.zip" % version,
+                "VOIDASI-GPT.%s.apk" % version,
+                "VOIDASI-GPT.%s.ipa" % version,
+                "VOIDASI-BOT.%s.apk" % version,
+                "VOIDASI-BOT.%s.ipa" % version,
+                "VOIDASI-TERMINAL.%s.apk" % version,
+                "VOIDASI-TERMINAL.%s.ipa" % version,
+            ]
+        else:
+            assets = [
+                "VOIDASI.%s.apk" % version,
+                "VOIDASI.%s.ipa" % version,
+                "VOIDASI.%s-source.zip" % version,
+                "VOIDASI-GPT.%s.apk" % version,
+                "VOIDASI-GPT.%s.ipa" % version,
+                "VOIDASI-BOT.%s.apk" % version,
+                "VOIDASI-BOT.%s.ipa" % version,
+                "VOIDASI-TERMINAL.%s.apk" % version,
+                "VOIDASI-TERMINAL.%s.ipa" % version,
+            ]
+        assets.extend([
             "VOIDASI-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-BOT-Desktop-linux-x86_64.tar.gz",
             "VOIDASI-GPT-Desktop-linux-x86_64.tar.gz",
@@ -185,7 +210,7 @@ def expected_assets(version: str, sdk_version: str) -> list[str]:
             "voidai-astra-tiny-demo.pt",
             "voidai-astra-tiny-demo-tokenizer.json",
             "voidai-models-demo.json",
-        ]
+        ])
         if _version_at_least(version, OWN_MODEL_RELEASE):
             assets.extend(_own_model_assets())
         return assets
@@ -523,16 +548,33 @@ def main() -> int:
     markers = ui_markers(args.version)
     if voidasi_naming(args.version):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
-        verify_apk(root / ("VOIDASI.%s.apk" % args.version),
-                   "com.voidai.app", "com.voidai.bot", check, markers)
-        verify_ipa(root / ("VOIDASI.%s.ipa" % args.version),
-                   "com.voidai.app", "VOIDAI", check, markers)
+        gpt_markers = (b"data-va-tool", b"voidaiSendImage", b"VOIDASI")
+        if voidasi_naming_v2(args.version):
+            verify_apk(root / ("VOID-AI-%s-release.apk" % args.version),
+                       "com.voidai.app", "com.voidai.bot", check, markers)
+            verify_ipa(root / ("VOID-AI-%s-unsigned.ipa" % args.version),
+                       "com.voidai.app", "VOIDAI", check, markers)
+            verify_apk(root / ("VOIDASI.%s.apk" % args.version),
+                       "com.voidasi.gpt", "com.voidai.app", check, gpt_markers)
+            verify_ipa(root / ("VOIDASI.%s.ipa" % args.version),
+                       "com.voidasi.gpt", "VOIDASI GPT", check, gpt_markers)
+            verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
+                       "com.voidai.bot", "", check, markers)
+            verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
+                       "com.voidai.bot", "VOIDASI BOT", check, markers)
+        else:
+            verify_apk(root / ("VOIDASI.%s.apk" % args.version),
+                       "com.voidai.app", "com.voidai.bot", check, markers)
+            verify_ipa(root / ("VOIDASI.%s.ipa" % args.version),
+                       "com.voidai.app", "VOIDAI", check, markers)
+            verify_apk(root / ("VOIDASI-GPT.%s.apk" % args.version),
+                       "com.voidasi.gpt", "com.voidai.app", check, gpt_markers)
+            verify_ipa(root / ("VOIDASI-GPT.%s.ipa" % args.version),
+                       "com.voidasi.gpt", "VOIDASI GPT", check, gpt_markers)
         verify_apk(root / ("VOIDASI-GPT.%s.apk" % args.version),
-                   "com.voidasi.gpt", "com.voidai.app", check,
-                   (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
+                   "com.voidasi.gpt", "com.voidai.app", check, gpt_markers)
         verify_ipa(root / ("VOIDASI-GPT.%s.ipa" % args.version),
-                   "com.voidasi.gpt", "VOIDASI GPT", check,
-                   (b"data-va-tool", b"voidaiSendImage", b"VOIDASI"))
+                   "com.voidasi.gpt", "VOIDASI GPT", check, gpt_markers)
         verify_apk(root / ("VOIDASI-BOT.%s.apk" % args.version),
                    "com.voidai.bot", "", check, markers)
         verify_ipa(root / ("VOIDASI-BOT.%s.ipa" % args.version),

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import atlas, codex, config, consciousness, continuity, earth, longevity, metrics, nora, phb, placestate, scan as knowledge_scan, verify as verify_mod
+from . import atlas, biomed, codex, config, consciousness, continuity, earth, longevity, metrics, nora, phb, placestate, scan as knowledge_scan, verify as verify_mod
 from .llm import _content_text
 
 
@@ -237,6 +237,9 @@ class VoidBot:
         earth_context = earth.context(text)
         if earth_context:
             system_block += earth_context + "\n\n"
+        biomed_context = biomed.context(text)
+        if biomed_context:
+            system_block += biomed_context + "\n\n"
         metrics_context = metrics.context(text)
         if metrics_context:
             system_block += metrics_context + "\n\n"

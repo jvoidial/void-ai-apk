@@ -72,7 +72,9 @@ jobs:
           sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           apksigner="$(find "$sdk_root/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          if [ -f "release-assets/VOIDASI.${version}.apk" ]; then
+          if [ -f "release-assets/VOID-AI-${version}-release.apk" ]; then
+            apks="release-assets/VOID-AI-${version}-release.apk release-assets/VOID-AI-BOT-${version}-release.apk release-assets/VOIDASI.${version}.apk release-assets/VOIDASI-TERMINAL.${version}.apk"
+          elif [ -f "release-assets/VOIDASI.${version}.apk" ]; then
             apks="release-assets/VOIDASI.${version}.apk release-assets/VOIDASI-BOT.${version}.apk"
           else
             apks="release-assets/VOID-AI-Odyssey-${version}-release.apk release-assets/VOID-AI-BOT-${version}-release.apk"

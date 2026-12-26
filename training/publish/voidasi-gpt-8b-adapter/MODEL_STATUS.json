@@ -1,0 +1,35 @@
+{
+  "repo": "VOIDASI/voidasi-gpt-8b-adapter",
+  "stage": "adapter-preview",
+  "production_weights": false,
+  "boundary": "Fine-tune adapter only. Not sentient, not conscious, not superintelligence. Symbolic layers are control and diagnostic code.",
+  "base_model": "Qwen/Qwen3-8B",
+  "adapter_type": "lora",
+  "rank": 16,
+  "alpha": 32,
+  "parameter_count": 43646976,
+  "training": {
+    "method": "4-bit QLoRA",
+    "framework": "unsloth + trl",
+    "gpu": "Tesla T4",
+    "steps": 300,
+    "max_steps": 300,
+    "epochs": 0.9046,
+    "train_rows": 5675,
+    "val_rows": 233,
+    "max_seq_length": 512,
+    "final_loss": 0.3186,
+    "trained_at": "2026-12-26"
+  },
+  "artifacts": {
+    "adapter_model.safetensors": {
+      "bytes": 174655536,
+      "sha256": "bd9f34001ff3eba9c985bbe6129192a7928f79458fdd1d82d7cfa64a81de3aaa"
+    },
+    "checkpoint-300": "matches top-level adapter"
+  },
+  "evaluation": {
+    "status": "pending",
+    "note": "Compare base Qwen/Qwen3-8B and this adapter on fixed prompts before treating it as production."
+  }
+}

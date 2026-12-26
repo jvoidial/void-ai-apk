@@ -1276,10 +1276,10 @@ class SecurityHardeningTests(unittest.TestCase):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
         modes = ["fast", "deep", "research", "companion", "ultra", "coder",
-                 "mini", "github", "predict", "protein", "builder"]
+                 "mini", "github", "predict", "protein", "builder", "geometric"]
         for mode in modes:
             self.assertIn("'%s'" % mode, worker)
-        self.assertIn("Modes (11)", worker)
+        self.assertIn("Modes (12)", worker)
         self.assertIn("MODE: Builder", worker)
         self.assertIn("X-Image-Fallback", worker)
         self.assertIn("useWorkersFlux", worker)

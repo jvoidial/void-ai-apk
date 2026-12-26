@@ -143,23 +143,22 @@ jobs:
       - name: Name APK assets
         run: |
           version="${RELEASE_TAG#v}"
-          cp android-app/app/build/outputs/apk/release/app-release.apk "VOIDASI.${version}.apk"
-          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOIDASI-BOT.${version}.apk"
+          cp android-app/app/build/outputs/apk/release/app-release.apk "VOID-AI-${version}-release.apk"
+          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOID-AI-BOT-${version}-release.apk"
           cp android-app/app/build/outputs/apk/terminal/app-terminal.apk "VOIDASI-TERMINAL.${version}.apk"
+          cp android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk "VOIDASI.${version}.apk"
           cp android-app/voidasi-app/build/outputs/apk/release/voidasi-app-release.apk "VOIDASI-GPT.${version}.apk"
-          test -s "VOIDASI.${version}.apk"
-          test -s "VOIDASI-TERMINAL.${version}.apk"
-          test -s "VOIDASI-GPT.${version}.apk"
-          sha256sum "VOIDASI.${version}.apk" > "VOIDASI.${version}.apk.sha256"
-          sha256sum "VOIDASI-BOT.${version}.apk" > "VOIDASI-BOT.${version}.apk.sha256"
-          sha256sum "VOIDASI-TERMINAL.${version}.apk" > "VOIDASI-TERMINAL.${version}.apk.sha256"
-          sha256sum "VOIDASI-GPT.${version}.apk" > "VOIDASI-GPT.${version}.apk.sha256"
+          cp android-app/bot-app/build/outputs/apk/release/bot-app-release.apk "VOIDASI-BOT.${version}.apk"
+          for apk in "VOID-AI-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk" "VOIDASI.${version}.apk" "VOIDASI-GPT.${version}.apk" "VOIDASI-BOT.${version}.apk" "VOIDASI-TERMINAL.${version}.apk"; do
+            test -s "$apk"
+            sha256sum "$apk" > "$apk.sha256"
+          done
       - name: Verify APK signatures
         run: |
           version="${RELEASE_TAG#v}"
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           test -n "$apksigner"
-          for apk in "VOIDASI.${version}.apk" "VOIDASI-BOT.${version}.apk" "VOIDASI-TERMINAL.${version}.apk" "VOIDASI-GPT.${version}.apk"; do
+          for apk in "VOID-AI-${version}-release.apk" "VOID-AI-BOT-${version}-release.apk" "VOIDASI.${version}.apk" "VOIDASI-GPT.${version}.apk" "VOIDASI-BOT.${version}.apk" "VOIDASI-TERMINAL.${version}.apk"; do
             "$apksigner" verify --verbose "$apk"
             "$apksigner" verify --print-certs "$apk" | grep -Fq "SHA-256 digest: ${ANDROID_SIGNING_CERT_SHA256}"
           done
@@ -185,20 +184,22 @@ jobs:
       - name: Name IPA assets
         run: |
           version="${RELEASE_TAG#v}"
-          cp ios-app/build/VOIDAI-unsigned.ipa "VOIDASI.${version}.ipa"
+          cp ios-app/build/VOIDAI-unsigned.ipa "VOID-AI-${version}-unsigned.ipa"
+          cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOID-AI-BOT-${version}-unsigned.ipa"
           cp ios-app/build/VOIDAI-BOT-unsigned.ipa "VOIDASI-BOT.${version}.ipa"
           cp ios-app/build/VOIDAI-Terminal-unsigned.ipa "VOIDASI-TERMINAL.${version}.ipa"
+          cp ios-app/build/VOIDASI-GPT-unsigned.ipa "VOIDASI.${version}.ipa"
           cp ios-app/build/VOIDASI-GPT-unsigned.ipa "VOIDASI-GPT.${version}.ipa"
-          test -s "VOIDASI-TERMINAL.${version}.ipa"
-          test -s "VOIDASI-GPT.${version}.ipa"
-          shasum -a 256 "VOIDASI.${version}.ipa" > "VOIDASI.${version}.ipa.sha256"
-          shasum -a 256 "VOIDASI-BOT.${version}.ipa" > "VOIDASI-BOT.${version}.ipa.sha256"
-          shasum -a 256 "VOIDASI-TERMINAL.${version}.ipa" > "VOIDASI-TERMINAL.${version}.ipa.sha256"
-          shasum -a 256 "VOIDASI-GPT.${version}.ipa" > "VOIDASI-GPT.${version}.ipa.sha256"
+          for ipa in "VOID-AI-${version}-unsigned.ipa" "VOID-AI-BOT-${version}-unsigned.ipa" "VOIDASI.${version}.ipa" "VOIDASI-GPT.${version}.ipa" "VOIDASI-BOT.${version}.ipa" "VOIDASI-TERMINAL.${version}.ipa"; do
+            test -s "$ipa"
+            shasum -a 256 "$ipa" > "$ipa.sha256"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: release-ios
-          path: VOIDASI*.ipa*
+          path: |
+            VOID-AI*.ipa*
+            VOIDASI*.ipa*
           if-no-files-found: error
 
   desktop:
@@ -625,9 +626,9 @@ jobs:
           PY
             fi
             echo
-            echo "Assets include the VOIDASI, VOIDASI BOT, VOIDASI TERMINAL, and VOIDASI GPT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
+            echo "Artifact map: VOIDASI.${version}.apk and VOIDASI.${version}.ipa are VOIDASI GPT Chat (com.voidasi.gpt); VOID-AI-${version}-release.apk and VOID-AI-${version}-unsigned.ipa are the main VOIDAI app (com.voidai.app); VOID-AI-BOT-${version}-release.apk and VOID-AI-BOT-${version}-unsigned.ipa are VOIDASI BOT (com.voidai.bot); VOIDASI-TERMINAL.${version}.apk and VOIDASI-TERMINAL.${version}.ipa are the terminal edition (com.voidai.app). VOIDASI-GPT.* and VOIDASI-BOT.* remain as compatibility aliases."
             echo
-            echo "Android package IDs: com.voidai.app (VOIDASI and VOIDASI TERMINAL), com.voidai.bot (VOIDASI BOT), and com.voidasi.gpt (VOIDASI GPT). iOS bundle IDs: com.voidai.app, com.voidai.bot, and com.voidasi.gpt."
+            echo "Assets also include Linux/Windows/macOS desktop archives, Linux/Windows/macOS terminal archives, Python wheel/sdist, source zip, demo model files, the VOIDASI GPT 0.6B own-model preview, SHA-256 sidecars, and the signed ML-DSA-65 manifest. The desktop client reports ${version}; the terminal binaries report the Python SDK version. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key stays in the signing environment."
             if [ -f release-assets/MODEL_NOTES.md ]; then
               echo
               cat release-assets/MODEL_NOTES.md

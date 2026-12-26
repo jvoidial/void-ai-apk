@@ -19,6 +19,30 @@ anything beyond a smoke test.
   corpus. It can prepare data, run CPU smoke tests, and build packages. It
   cannot start a paid GPU job or upload weights without credentials.
 
+## Parity target
+
+VOIDASI GPT is not DeepSeek-class today and the repository should not claim it
+is. The 0.6B preview validates the dataset, QLoRA loop, merge, serve, and
+evaluation path. It is too small and the reviewed set is too narrow to match a
+frontier assistant.
+
+Use three honest tiers:
+
+| Tier | Base | Data | What it can realistically do |
+| --- | --- | --- | --- |
+| Preview | Qwen3-0.6B | 50-500 examples | persona, mode routing, pipeline proof |
+| Product | Qwen3-8B / 14B | 5k-50k reviewed examples | strong chat, coding, research, tool use |
+| Research | 32B+ or MoE | 500k+ examples plus preference tuning | closer reasoning, still not frontier parity |
+
+DeepSeek-V3 is a 671B-parameter MoE with about 37B active parameters, trained
+on trillions of tokens. Matching that needs a frontier training budget, a large
+reviewed corpus, and a head-to-head evaluation. A single 24 GB GPU and a small
+conversation set cannot close that gap.
+
+The practical next target is the product tier: Qwen3-8B QLoRA on a reviewed set,
+then DPO/GRPO on preference pairs, then live mode and refusal evals. Report the
+result as "VOIDASI 8B", not as DeepSeek parity.
+
 ## Path A: fastest product model (recommended first)
 
 Use QLoRA on an open-weight 8B-20B base. This is cheaper and better than a 1B

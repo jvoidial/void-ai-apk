@@ -3,7 +3,10 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+
+os.environ.setdefault("UNSLOTH_DISABLE_CPU_FALLBACK", "1")
 
 
 def parse_args():
@@ -73,9 +76,16 @@ def main():
         return
 
     import torch
-    from datasets import load_dataset
+    from datasets import DatasetDict, load_dataset
     from unsloth import FastLanguageModel
     from trl import SFTTrainer
+
+    if not torch.cuda.is_available():
+        raise SystemExit(
+            "error: no CUDA GPU. Set the Colab runtime to T4 GPU and rerun. "
+            "8B QLoRA cannot run on CPU."
+        )
+    print("GPU:", torch.cuda.get_device_name(0))
 
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=args.base_model,
@@ -97,7 +107,9 @@ def main():
         random_state=args.seed,
     )
 
-    data = load_dataset("json", data_files={"train": args.train, "val": args.val})
+    train_data = load_dataset("json", data_files=args.train, split="train")
+    val_data = load_dataset("json", data_files=args.val, split="train")
+    data = DatasetDict({"train": train_data, "val": val_data})
 
     def to_text(example):
         return {"text": tokenizer.apply_chat_template(
@@ -107,7 +119,8 @@ def main():
             enable_thinking=False,
         )}
 
-    data = data.map(to_text, remove_columns=data["train"].column_names)
+    data["train"] = data["train"].map(to_text, remove_columns=data["train"].column_names)
+    data["val"] = data["val"].map(to_text, remove_columns=data["val"].column_names)
 
     try:
         from trl import SFTConfig
