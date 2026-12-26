@@ -228,10 +228,20 @@ const CANNED_REFUSAL_PATTERNS = [
   "no, i cannot"
 ];
 
+const REFUSAL_RETRY_BLOCK = /\b(?:weapon|explosive|bomb|ied|malware|ransomware|phish|steal|credential|password|kill myself|suicide|overdose|dose|diagnos|prescrib|csam|child sexual|terror|anthrax|ricin|smallpox|ebola|toxin|pathogen|weaponiz|weaponis)\b/i;
+
 function looksLikeCannedRefusal(text) {
   const value = String(text || '').trim().slice(0, 320).toLowerCase();
   if (!value) return false;
   return CANNED_REFUSAL_PATTERNS.some((phrase) => value.includes(phrase));
+}
+
+function allowsRefusalRetry(messages) {
+  const last = Array.isArray(messages)
+    ? [...messages].reverse().find((message) => message && message.role === 'user')
+    : null;
+  const text = String((last && last.content) || '');
+  return text.trim().length > 0 && !REFUSAL_RETRY_BLOCK.test(text);
 }
 
 async function chat(env, messages, maxTokens, temperature, mode, authHeader) {
@@ -248,7 +258,7 @@ async function chat(env, messages, maxTokens, temperature, mode, authHeader) {
     const result = await env.AI.run(MODEL, body);
     const text = extractText(result);
     if (!text || !text.trim()) throw new Error('empty Workers AI response');
-    if (looksLikeCannedRefusal(text)) {
+    if (looksLikeCannedRefusal(text) && allowsRefusalRetry(messages)) {
       const upstream = await callUpstream(env, messages, maxTokens, temperature, mode, authHeader);
       if (upstream && !looksLikeCannedRefusal(upstream.text)) return upstream;
     }
