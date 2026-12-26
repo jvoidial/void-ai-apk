@@ -1784,6 +1784,101 @@ def cmd_math(argv):
             result = mathlab.gcd_lcm(int(values[0]), int(values[1]))
             emit(result, lambda data: "gcd=%s lcm=%s" % (data["gcd"], data["lcm"]))
             return 0
+        if action in ("ncr", "combinations"):
+            _need(values, 2, "voidai math ncr N R")
+            result = mathlab.combinations(int(values[0]), int(values[1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action in ("npr", "permutations"):
+            _need(values, 2, "voidai math npr N R")
+            result = mathlab.permutations(int(values[0]), int(values[1]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "is_prime":
+            _need(values, 1, "voidai math is_prime N")
+            result = mathlab.is_prime(int(values[0]))
+            emit({"ok": True, "prime": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "prime" if data["prime"] else "not prime")
+            return 0
+        if action == "divisors":
+            _need(values, 1, "voidai math divisors N")
+            result = mathlab.divisors(int(values[0]))
+            emit({"ok": True, "divisors": result, "disclosure": mathlab.DISCLOSURE}, lambda data: ", ".join(str(value) for value in data["divisors"]))
+            return 0
+        if action == "totient":
+            _need(values, 1, "voidai math totient N")
+            result = mathlab.totient(int(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "fibonacci":
+            _need(values, 1, "voidai math fibonacci N")
+            result = mathlab.fibonacci(int(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action in ("binomial", "binomial_pmf"):
+            _need(values, 3, "voidai math binomial N K P")
+            result = mathlab.binomial_pmf(int(values[0]), int(values[1]), float(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%.10g" % data["result"])
+            return 0
+        if action in ("normal", "normal_cdf"):
+            _need(values, 1, "voidai math normal X [MU SIGMA]")
+            mu = float(values[1]) if len(values) > 1 else 0.0
+            sigma = float(values[2]) if len(values) > 2 else 1.0
+            result = mathlab.normal_cdf(float(values[0]), mu, sigma)
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%.10g" % data["result"])
+            return 0
+        if action == "bayes":
+            _need(values, 3, "voidai math bayes PRIOR SENSITIVITY FALSE_POSITIVE")
+            result = mathlab.bayes(float(values[0]), float(values[1]), float(values[2]))
+            emit({"ok": True, **result, "disclosure": mathlab.DISCLOSURE}, lambda data: "posterior=%.6g evidence=%.6g" % (data["posterior"], data["evidence"]))
+            return 0
+        if action in ("circle", "circle_area"):
+            _need(values, 1, "voidai math circle RADIUS")
+            result = mathlab.circle_area(float(values[0]))
+            emit({"ok": True, "area": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "area=%.10g" % data["area"])
+            return 0
+        if action in ("triangle", "triangle_area"):
+            _need(values, 3, "voidai math triangle A B C")
+            result = mathlab.triangle_area(float(values[0]), float(values[1]), float(values[2]))
+            emit({"ok": True, "area": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "area=%.10g" % data["area"])
+            return 0
+        if action == "distance":
+            _need(values, 4, "voidai math distance X1 Y1 X2 Y2")
+            result = mathlab.distance(float(values[0]), float(values[1]), float(values[2]), float(values[3]))
+            emit({"ok": True, "distance": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "distance=%.10g" % data["distance"])
+            return 0
+        if action in ("compound", "compound_interest"):
+            _need(values, 3, "voidai math compound PRINCIPAL RATE YEARS [PERIODS]")
+            periods = int(values[3]) if len(values) > 3 else 1
+            result = mathlab.compound_interest(float(values[0]), float(values[1]), float(values[2]), periods)
+            emit({"ok": True, **result, "disclosure": mathlab.DISCLOSURE}, lambda data: "amount=%.10g interest=%.10g" % (data["amount"], data["interest"]))
+            return 0
+        if action == "percentile":
+            _need(values, 2, "voidai math percentile P V1 V2 ...")
+            result = mathlab.percentile([float(value) for value in values[1:]], float(values[0]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "correlation":
+            _need(values, 2, "voidai math correlation X1,Y1 X2,Y2 ...")
+            xs, ys = [], []
+            for item in values:
+                x, _, y = item.partition(",")
+                if not x or not y:
+                    raise ValueError("expected X,Y pairs")
+                xs.append(float(x))
+                ys.append(float(y))
+            result = mathlab.correlation(xs, ys)
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "r=%.10g" % data["result"])
+            return 0
+        if action == "arithmetic_sum":
+            _need(values, 3, "voidai math arithmetic_sum FIRST DIFFERENCE COUNT")
+            result = mathlab.arithmetic_sum(float(values[0]), float(values[1]), int(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
+        if action == "geometric_sum":
+            _need(values, 3, "voidai math geometric_sum FIRST RATIO COUNT")
+            result = mathlab.geometric_sum(float(values[0]), float(values[1]), int(values[2]))
+            emit({"ok": True, "result": result, "disclosure": mathlab.DISCLOSURE}, lambda data: "%s" % data["result"])
+            return 0
         print("error: unknown math action: %s" % action, file=sys.stderr)
         return 2
     except (ValueError, IndexError, json.JSONDecodeError) as exc:
@@ -2458,6 +2553,10 @@ def cmd_code(argv):
                     ))
                 return 1
             emit(result, lambda data: data["json"])
+            return 0
+        if action == "review":
+            result = codehelp.review(source(), args.language)
+            emit(result, codehelp.review_text)
             return 0
         if action == "regex":
             if len(args.args) < 2:

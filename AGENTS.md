@@ -709,14 +709,14 @@ does not prove persistence.
 
 ## Mind Lab (math, science, prediction, chronovisor, telemetry, code)
 
-- `python-src/voidai/mathlab.py` is a safe AST-based math engine. No `eval()`, attribute access, imports, network, or file writes.
+- `python-src/voidai/mathlab.py` is a safe AST-based math engine. No `eval()`, attribute access, imports, network, or file writes. It covers numeric algebra, calculus by numeric methods, matrices, statistics, number theory, combinatorics, probability, geometry, and compound interest; it is not a symbolic proof assistant.
 - `python-src/voidai/science.py` is a reference calculator (constants, units, molar mass, pH, orbital mechanics, DNA/RNA). It is not a lab instrument or medical device.
 - `python-src/voidai/predict.py` stores structured forecasts with horizons, scenarios, indicators, falsifiers, and Brier calibration under `VOIDAI_HOME/users/<id>/predictions.json` (0600).
 - `python-src/voidai/chronovisor.py` is a symbolic timeline of stored forecasts and outcomes. Never describe it as past-viewing, a chronovisor device, or precognition.
 - `python-src/voidai/telemetry.py` stores bounded local event names and small fields. It rejects message content, prompts, credentials, and keys.
 - `python-src/voidai/understanding.py` is a deterministic decomposition into domain, intent, entities, assumptions, and a plan. It is not comprehension.
 - `python-src/voidai/layers.py` is a read-only hidden-layer inspector. It shows PHB layers, workspace, tools, prediction score, and telemetry; it does not add a layer.
-- `python-src/voidai/codehelp.py` is static only. It never executes code, writes files, installs packages, or uses the network.
+- `python-src/voidai/codehelp.py` is static only. It never executes code, writes files, installs packages, or uses the network. `review()` reports high/medium/low static findings and redacts credential excerpts.
 - CLI: `voidai math|science|understand|predict|chronovisor|telemetry|layers|code`. SDK: `client.math|science|predict|chronovisor|telemetry|understanding|layers|code`.
 - `python-src/voidai/curriculum.py` is a static A-level and beyond topic/formula reference. It is not an exam board specification.
 - `python-src/voidai/pseudoscience.py` classifies alchemy, magic, astrology, and similar claims as non-science. Do not implement or endorse them.

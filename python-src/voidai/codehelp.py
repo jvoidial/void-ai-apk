@@ -233,6 +233,83 @@ def holyc_text(data=None) -> str:
     return "\n".join(lines)
 
 
+_REVIEW_RULES = (
+    ("high", r"\b(?:eval|exec)\s*\(", "dynamic code execution"),
+    ("high", r"\bshell\s*=\s*True\b", "subprocess shell=True"),
+    ("high", r"\bpickle\.loads?\s*\(", "untrusted pickle deserialisation"),
+    ("medium", r"\byaml\.load\s*\(", "yaml.load without SafeLoader"),
+    ("medium", r"^\s*except\s*:\s*$", "bare except"),
+    ("medium", r"^\s*except\s+Exception\s*:\s*pass\s*$", "silent exception"),
+    ("high", r"(?i)\b(?:api[_-]?key|secret|password|token)\b\s*=\s*['\"][^'\"]{8,}['\"]", "possible hardcoded credential"),
+    ("low", r"\b(?:TODO|FIXME|XXX)\b", "unfinished marker"),
+)
+
+
+def review(code, language="python") -> dict[str, Any]:
+    """Static review only. It never runs the code and never prints a secret value."""
+    text = _code(code)
+    if not text.strip():
+        raise CodeError("code is empty")
+    lines = text.splitlines()
+    findings = []
+    severity_weight = {"high": 25, "medium": 10, "low": 3}
+    for severity, pattern, message in _REVIEW_RULES:
+        for match in re.finditer(pattern, text, re.MULTILINE):
+            line = text[:match.start()].count("\n") + 1
+            excerpt = ""
+            if "credential" not in message and line - 1 < len(lines):
+                excerpt = lines[line - 1].strip()[:120]
+            findings.append({
+                "severity": severity,
+                "line": line,
+                "issue": message,
+                "excerpt": excerpt,
+            })
+    functions = classes = 0
+    if str(language or "python").lower() in ("python", "py"):
+        try:
+            tree = ast.parse(text)
+            functions = sum(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) for node in ast.walk(tree))
+            classes = sum(isinstance(node, ast.ClassDef) for node in ast.walk(tree))
+        except SyntaxError:
+            pass
+    findings.sort(key=lambda item: (item["line"], item["issue"]))
+    long_lines = [index + 1 for index, line in enumerate(lines) if len(line) > 120]
+    score = max(0, 100 - sum(severity_weight[item["severity"]] for item in findings))
+    return {
+        "ok": True,
+        "language": language,
+        "metrics": {
+            "lines": len(lines),
+            "nonblank": sum(1 for line in lines if line.strip()),
+            "functions": functions,
+            "classes": classes,
+            "long_lines": len(long_lines),
+            "max_line": max((len(line) for line in lines), default=0),
+        },
+        "findings": findings,
+        "count": len(findings),
+        "score": score,
+        "disclosure": DISCLOSURE,
+    }
+
+
+def review_text(data) -> str:
+    metrics = data["metrics"]
+    lines = [
+        "STATIC CODE REVIEW",
+        "- lines=%d nonblank=%d functions=%d classes=%d long_lines=%d max_line=%d"
+        % (metrics["lines"], metrics["nonblank"], metrics["functions"], metrics["classes"], metrics["long_lines"], metrics["max_line"]),
+        "- score=%d/100 findings=%d" % (data["score"], data["count"]),
+    ]
+    for item in data["findings"]:
+        lines.append("  [%s] line %d: %s" % (item["severity"], item["line"], item["issue"]))
+    if not data["findings"]:
+        lines.append("  no static findings")
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
 def text() -> str:
     lines = [
         "VOIDAI code (static, no execution):",
@@ -242,6 +319,7 @@ def text() -> str:
         "- error --file TRACEBACK",
         "- json --file DATA.json",
         "- regex PATTERN TEXT [--flags i]",
+        "- review --file PATH [--language python] — static findings, never executes",
         "- holyc — bounded HolyC/TempleOS reference (no execution)",
         "",
         DISCLOSURE,

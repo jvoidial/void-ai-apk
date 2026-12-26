@@ -353,6 +353,175 @@ def gcd_lcm(a, b) -> dict[str, Any]:
     return {"ok": True, "gcd": divisor, "lcm": abs(first * second) // divisor if divisor else 0}
 
 
+def permutations(n, r) -> int:
+    n, r = int(n), int(r)
+    if n < 0 or r < 0 or r > n:
+        raise MathError("need 0 <= r <= n")
+    return math.perm(n, r)
+
+
+def combinations(n, r) -> int:
+    n, r = int(n), int(r)
+    if n < 0 or r < 0 or r > n:
+        raise MathError("need 0 <= r <= n")
+    return math.comb(n, r)
+
+
+def is_prime(n) -> bool:
+    value = int(n)
+    if value < 2:
+        return False
+    if value in (2, 3):
+        return True
+    if value % 2 == 0:
+        return False
+    limit = int(value ** 0.5) + 1
+    return all(value % divisor for divisor in range(3, limit, 2))
+
+
+def divisors(n) -> list[int]:
+    value = int(n)
+    if value < 1:
+        raise MathError("n must be positive")
+    if value > 10 ** 12:
+        raise MathError("n is too large")
+    small, large = [], []
+    divisor = 1
+    while divisor * divisor <= value:
+        if value % divisor == 0:
+            small.append(divisor)
+            if divisor * divisor != value:
+                large.append(value // divisor)
+        divisor += 1
+    return small + large[::-1]
+
+
+def totient(n) -> int:
+    value = int(n)
+    if value < 1:
+        raise MathError("n must be positive")
+    result = value
+    factor = 2
+    remaining = value
+    while factor * factor <= remaining:
+        if remaining % factor == 0:
+            while remaining % factor == 0:
+                remaining //= factor
+            result -= result // factor
+        factor += 1 if factor == 2 else 2
+    if remaining > 1:
+        result -= result // remaining
+    return result
+
+
+def fibonacci(n) -> int:
+    count = int(n)
+    if count < 0 or count > 10000:
+        raise MathError("n must be between 0 and 10000")
+    a, b = 0, 1
+    for _ in range(count):
+        a, b = b, a + b
+    return a
+
+
+def binomial_pmf(n, k, p) -> float:
+    n, k = int(n), int(k)
+    probability = float(p)
+    if n < 0 or k < 0 or k > n or not 0 <= probability <= 1:
+        raise MathError("need n >= k >= 0 and 0 <= p <= 1")
+    return math.comb(n, k) * (probability ** k) * ((1 - probability) ** (n - k))
+
+
+def normal_cdf(x, mu=0.0, sigma=1.0) -> float:
+    x, mu, sigma = float(x), float(mu), float(sigma)
+    if sigma <= 0:
+        raise MathError("sigma must be positive")
+    return 0.5 * (1.0 + math.erf((x - mu) / (sigma * math.sqrt(2.0))))
+
+
+def bayes(prior, sensitivity, false_positive) -> dict[str, float]:
+    prior, sensitivity, false_positive = float(prior), float(sensitivity), float(false_positive)
+    if not all(0 <= value <= 1 for value in (prior, sensitivity, false_positive)):
+        raise MathError("prior, sensitivity, and false_positive must be in [0, 1]")
+    numerator = sensitivity * prior
+    denominator = numerator + false_positive * (1 - prior)
+    if denominator == 0:
+        raise MathError("evidence probability is zero")
+    return {"posterior": numerator / denominator, "evidence": denominator}
+
+
+def circle_area(radius) -> float:
+    radius = float(radius)
+    if radius < 0:
+        raise MathError("radius must be non-negative")
+    return math.pi * radius * radius
+
+
+def triangle_area(a, b, c) -> float:
+    a, b, c = float(a), float(b), float(c)
+    if min(a, b, c) <= 0 or a + b <= c or a + c <= b or b + c <= a:
+        raise MathError("sides must form a non-degenerate triangle")
+    semi = (a + b + c) / 2
+    return math.sqrt(semi * (semi - a) * (semi - b) * (semi - c))
+
+
+def distance(x1, y1, x2, y2) -> float:
+    return math.hypot(float(x2) - float(x1), float(y2) - float(y1))
+
+
+def compound_interest(principal, rate, years, periods=1) -> dict[str, float]:
+    principal, rate, years = float(principal), float(rate), float(years)
+    periods = int(periods)
+    if principal < 0 or years < 0 or periods < 1:
+        raise MathError("principal and years must be non-negative; periods must be positive")
+    amount = principal * (1 + rate / periods) ** (periods * years)
+    return {"amount": amount, "interest": amount - principal}
+
+
+def percentile(values, p) -> float:
+    data = sorted(float(value) for value in values)
+    if not data:
+        raise MathError("values are empty")
+    rank = float(p)
+    if not 0 <= rank <= 100:
+        raise MathError("p must be between 0 and 100")
+    position = (len(data) - 1) * rank / 100
+    lower = int(math.floor(position))
+    upper = int(math.ceil(position))
+    if lower == upper:
+        return data[lower]
+    return data[lower] + (data[upper] - data[lower]) * (position - lower)
+
+
+def correlation(xs, ys) -> float:
+    x = [float(value) for value in xs]
+    y = [float(value) for value in ys]
+    if len(x) != len(y) or len(x) < 2:
+        raise MathError("xs and ys must have the same length of at least 2")
+    mean_x, mean_y = statistics.fmean(x), statistics.fmean(y)
+    numerator = sum((a - mean_x) * (b - mean_y) for a, b in zip(x, y))
+    denominator = math.sqrt(sum((a - mean_x) ** 2 for a in x) * sum((b - mean_y) ** 2 for b in y))
+    if denominator == 0:
+        raise MathError("a series is constant")
+    return numerator / denominator
+
+
+def arithmetic_sum(first, difference, count) -> float:
+    first, difference, count = float(first), float(difference), int(count)
+    if count < 0:
+        raise MathError("count must be non-negative")
+    return count * (2 * first + (count - 1) * difference) / 2
+
+
+def geometric_sum(first, ratio, count) -> float:
+    first, ratio, count = float(first), float(ratio), int(count)
+    if count < 0:
+        raise MathError("count must be non-negative")
+    if ratio == 1:
+        return first * count
+    return first * (1 - ratio ** count) / (1 - ratio)
+
+
 def text() -> str:
     lines = [
         "VOIDAI math (safe deterministic engine):",
@@ -364,7 +533,13 @@ def text() -> str:
         "- stats V1 V2 ...",
         "- regression X1,Y1 X2,Y2 ...",
         "- matrix_det ROWS_JSON | matrix_inverse ROWS_JSON",
-        "- primes LIMIT | factor N | gcd_lcm A B",
+        "- primes LIMIT | factor N | gcd_lcm A B | is_prime N | divisors N | totient N",
+        "- fibonacci N | ncr N R | npr N R",
+        "- binomial_pmf N K P | normal_cdf X [MU SIGMA] | bayes PRIOR SENS FPR",
+        "- circle_area R | triangle_area A B C | distance X1 Y1 X2 Y2",
+        "- compound_interest PRINCIPAL RATE YEARS [PERIODS]",
+        "- percentile P V1 V2 ... | correlation X1,Y1 X2,Y2 ...",
+        "- arithmetic_sum A D N | geometric_sum A R N",
         "",
         DISCLOSURE,
     ]
