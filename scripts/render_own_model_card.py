@@ -272,6 +272,10 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
         [
             "## Usage",
             "",
+            "The identity, safety-refusal, and UTC-clock guards live in",
+            "`scripts/serve_hf_model.py`. Raw `model.generate` calls bypass them, so",
+            "use the server when you need the canonical persona answers.",
+            "",
             "```python",
             "import torch",
             "from transformers import AutoModelForCausalLM, AutoTokenizer",
