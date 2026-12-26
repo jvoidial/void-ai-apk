@@ -14,8 +14,9 @@ class ProductionCorpusTests(unittest.TestCase):
         self.assertIn(corpus.split_for("example"), ("train", "val", "test"))
 
     def test_rows_scrub_secrets(self):
-        item = corpus.row("system", "my key is sk-abcdefghijklmnopqrstuvwx", "ok")
-        self.assertNotIn("sk-abcdefghijklmnopqrstuvwx", item["messages"][1]["content"])
+        token = "sk-" + ("a" * 24)
+        item = corpus.row("system", "my key is " + token, "ok")
+        self.assertNotIn(token, item["messages"][1]["content"])
 
     def test_fingerprint_is_stable(self):
         item = corpus.row("system", "question", "answer")
