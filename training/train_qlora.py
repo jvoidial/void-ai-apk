@@ -3,7 +3,10 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+
+os.environ.setdefault("UNSLOTH_DISABLE_CPU_FALLBACK", "1")
 
 
 def parse_args():

@@ -1295,6 +1295,10 @@ does not prove persistence.
 - Unsloth requires `datasets<5.0`, and `datasets 4.8.5` requires
   `fsspec<=2026.2.0`. Keep those bounds aligned or Colab/Kaggle installs fail
   during dependency resolution.
+- Colab can ship a CPU-only `torch` wheel even when a T4 is attached. Install
+  `torch==2.14.1 torchvision==0.29.1` from the PyTorch `cu130` index before
+  training, verify `torch.cuda.is_available()`, and keep
+  `UNSLOTH_DISABLE_CPU_FALLBACK=1` so a silent CPU run cannot start.
 
 ## Desktop & Bot 0.6.0 security gates
 
