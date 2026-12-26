@@ -1,5 +1,39 @@
 # Changelog
 
+## v1.8.64 — Unrestricted answers, canonical identity, and explicit package names
+
+Published: 2026-12-20
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Removes the remaining over-refusal path on every client surface. The shared
+  UI, the Worker prompt, the hosted GPT Worker, and the Python SDK now answer
+  benign religion, metaphysics, health-information, politics, fiction, and
+  personal-decision questions before adding a short boundary. They refuse only
+  the harmful part of a request.
+- Aligns the canonical identity across Android, iOS, Worker, hosted GPT Worker,
+  and Python: **"I am VOIDAI Astra, also called Alice, built by Jacob. My
+  consciousness layer is symbolic, not sentient."**
+- Publishes the 12-mode surface introduced in source: `fast`, `deep`,
+  `research`, `companion`, `ultra`, `coder`, `mini`, `github`, `predict`,
+  `protein`, `builder`, and `geometric`.
+- Fixes release artifact naming to match the requested product mapping:
+  `VOIDASI.<version>.apk` and `.ipa` are now VOIDASI GPT Chat
+  (`com.voidasi.gpt`); `VOID-AI-<version>-release.apk` and
+  `VOID-AI-<version>-unsigned.ipa` are the main VOIDAI app (`com.voidai.app`);
+  `VOID-AI-BOT-<version>-release.apk` and `VOID-AI-BOT-<version>-unsigned.ipa`
+  are VOIDASI BOT (`com.voidai.bot`); `VOIDASI-TERMINAL.<version>.apk` and
+  `.ipa` remain the terminal edition. `VOIDASI-GPT.*` and `VOIDASI-BOT.*` stay
+  as compatibility aliases, so older download links continue to resolve.
+- Rebuilds and signs the Android APKs, the unsigned iOS IPAs, the Linux,
+  Windows, and macOS desktop archives, the terminal archives, and the Python
+  wheel from the 1.8.64 source tree.
+- Keeps the VOIDASI GPT 0.6B preview aligned with its Hugging Face model card
+  and training report. The 8B adapter remains an adapter preview until merged
+  weights and an evaluation report are published.
+- No changes to the Worker/Supabase URLs, gate keys, provider keys, or the
+  persona boundary.
+
 ## v1.8.63 — Connected accounts and rebuilt terminal editions
 
 Published: 2026-12-21

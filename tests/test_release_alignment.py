@@ -135,6 +135,9 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertIn("VOIDASI.${version}.apk", workflow)
         self.assertIn("VOIDASI-GPT.${version}.apk", workflow)
         self.assertIn("VOIDASI-GPT.${version}.ipa", workflow)
+        self.assertIn("VOID-AI-${version}-release.apk", workflow)
+        self.assertIn("VOID-AI-BOT-${version}-release.apk", workflow)
+        self.assertIn("VOID-AI-${version}-unsigned.ipa", workflow)
         self.assertIn("scripts/build_desktop.py --archive --gpt", workflow)
 
     def test_terminal_workflow_builds_and_smoke_tests(self):
@@ -188,6 +191,22 @@ class ReleaseAlignmentTests(unittest.TestCase):
             self.assertIn(name, renamed)
         self.assertNotIn("VOID-ASI-BOT-1.8.63-terminal.apk", renamed)
         self.assertNotIn("VOID-AI-BOT-1.8.63-terminal.ipa", renamed)
+        v2 = verifier.expected_assets("1.8.64", "0.7.13")
+        for name in (
+            "VOIDASI.1.8.64.apk",
+            "VOIDASI.1.8.64.ipa",
+            "VOID-AI-1.8.64-release.apk",
+            "VOID-AI-1.8.64-unsigned.ipa",
+            "VOID-AI-BOT-1.8.64-release.apk",
+            "VOID-AI-BOT-1.8.64-unsigned.ipa",
+            "VOIDASI-GPT.1.8.64.apk",
+            "VOIDASI-GPT.1.8.64.ipa",
+            "VOIDASI-BOT.1.8.64.apk",
+            "VOIDASI-BOT.1.8.64.ipa",
+        ):
+            self.assertIn(name, v2)
+        self.assertTrue(verifier.voidasi_naming_v2("1.8.64"))
+        self.assertFalse(verifier.voidasi_naming_v2("1.8.63"))
         older = verifier.expected_assets("1.8.61", "0.7.13")
         self.assertNotIn("VOID-AI-Odyssey-1.8.61-terminal.apk", older)
 
@@ -212,7 +231,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
                       read("android-app/voidasi-app/src/main/java/com/voidasi/gpt/MainActivity.kt"))
         ui = read("android-app/app/src/main/assets/index.html")
         self.assertIn("va-gpt-shell", ui)
-        self.assertIn("You are VOIDASI GPT", ui)
+        self.assertIn("You are VOIDAI Astra, also called Alice", ui)
 
     def test_voidasi_gpt_has_ios_and_desktop_editions(self):
         project = read("ios-app/project.yml")

@@ -68,7 +68,7 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
     for name, relative in COMMUNICATION_SURFACES:
         path = ROOT / relative
         text = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-        ok = "I am Alice" in text
+        ok = "I am VOIDAI Astra, also called Alice" in text
         checks.append({"name": "identity: %s" % name, "ok": ok, "detail": relative})
         if not ok:
             blockers.append("canonical identity is missing from %s" % relative)
