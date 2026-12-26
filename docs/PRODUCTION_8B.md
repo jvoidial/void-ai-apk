@@ -58,6 +58,24 @@ file default without rebuilding or re-uploading weights.
 Those are planning floors, not benchmark guarantees. Context length, batch
 size, KV cache, and quantization change the real requirement.
 
+## Published 0.6B over-refusal vector
+
+`VOIDASI/glp-qwen3-0.6b` is the first public vector from the CPU lane. It is
+derived from `training/glp/pairs/` against `Qwen/Qwen3-0.6B`, passes
+`voidai glp match`, and ships with `glp-manifest.json` and a SHA-256. It is a
+behaviour probe for the pipeline, not the 8B production model.
+
+```sh
+curl -L -o glp-qwen3-0.6b.gguf \
+  https://huggingface.co/VOIDASI/glp-qwen3-0.6b/resolve/main/glp-qwen3-0.6b.gguf
+voidai glp validate glp-qwen3-0.6b.gguf
+MODEL=VOIDASI/voidasi-gpt-0.6b WEIGHTLESS_STEER_PATH=glp-qwen3-0.6b.gguf \
+  deploy/glp-universal/serve.sh
+```
+
+The universal server disables Qwen thinking and strips any `<think>` block,
+so a preview reply does not look like an empty refusal.
+
 ## Build an 8B production model
 
 The existing GPU workflow is `build-astra.yml`. It runs QLoRA on a self-hosted
