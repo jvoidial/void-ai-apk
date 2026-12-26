@@ -51,7 +51,8 @@ TARGET_TRAIN_EXAMPLES = 5000
 def _count_rows(path: Path) -> int:
     if not path.exists():
         return 0
-    return sum(1 for line in path.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip())
+    with path.open(encoding="utf-8", errors="replace") as handle:
+        return sum(1 for line in handle if line.strip())
 
 
 def audit(run_tests: bool = False) -> dict[str, Any]:
@@ -107,15 +108,18 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
     if not cuda:
         blockers.append("no CUDA GPU; production QLoRA cannot run on this host")
 
-    train_rows = _count_rows(ROOT / "training/data/cpu-preview/train.jsonl")
+    data_dir = ROOT / "training/data/v2"
+    if not (data_dir / "train.jsonl").is_file():
+        data_dir = ROOT / "training/data/cpu-preview"
+    train_rows = _count_rows(data_dir / "train.jsonl")
     data_ok = train_rows >= TARGET_TRAIN_EXAMPLES
     checks.append({
         "name": "production data",
         "ok": data_ok,
-        "detail": "%d reviewed train rows; target >= %d" % (train_rows, TARGET_TRAIN_EXAMPLES),
+        "detail": "%d train rows from %s; target >= %d" % (train_rows, data_dir.relative_to(ROOT), TARGET_TRAIN_EXAMPLES),
     })
     if not data_ok:
-        blockers.append("reviewed production data is %d rows; need at least %d" % (train_rows, TARGET_TRAIN_EXAMPLES))
+        blockers.append("production data is %d rows; need at least %d" % (train_rows, TARGET_TRAIN_EXAMPLES))
 
     production_missing = [item for item in PRODUCTION_FILES if not (ROOT / PRODUCTION_DIR / item).exists()]
     checks.append({
@@ -156,7 +160,7 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
         "checks": checks,
         "blockers": blockers,
         "counts": {
-            "preview_train_rows": train_rows,
+            "train_rows": train_rows,
             "target_train_rows": TARGET_TRAIN_EXAMPLES,
             "surfaces": len(SURFACES),
         },

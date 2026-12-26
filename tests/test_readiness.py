@@ -20,7 +20,9 @@ class ReadinessTests(unittest.TestCase):
     def test_text_reports_not_ready(self):
         rendered = readiness.text(readiness.audit())
         self.assertIn("production model: NOT READY", rendered)
-        self.assertIn("reviewed production data", " ".join(readiness.audit()["blockers"]))
+        blockers = " ".join(readiness.audit()["blockers"])
+        self.assertIn("CUDA GPU", blockers)
+        self.assertIn("production artifacts", blockers)
 
 
 if __name__ == "__main__":

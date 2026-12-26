@@ -1629,6 +1629,24 @@ does not prove persistence.
   while attaching metadata and hashes to the GitHub release. See
   `docs/FULL_RELEASE.md`.
 
+## Production corpus and HF Jobs
+
+- `scripts/build_production_corpus.py` builds a provenance-tracked corpus from
+  GSM8K, MBPP, SQuAD, MMLU, ARC-Challenge, and the local preview rows. It
+  decontaminates val/test and writes `manifest.json` with licences and SHA-256
+  digests. The combined corpus is CC-BY-SA-4.0 because of the share-alike
+  sources. It is public dataset material, not human-reviewed VOIDASI chat.
+- `VOIDASI/voidai-production-corpus` is the private Hub mirror. Do not make it
+  public without preserving attribution and the share-alike notice.
+- `scripts/hf_jobs_build.sh` submits the 8B QLoRA build to HF Jobs. It requires
+  `CONFIRM=yes` and `job.write`/`repo.write`. A `402` means the account has no
+  pre-paid Jobs credit; do not work around it by committing a provider key.
+- An L40S run over 5,687 rows, 2 epochs, 2,048 tokens is about 3.6 GPU-hours.
+  Treat the cost as an estimate, not a quote.
+- `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
+  adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
+  Secrets and must never hard-code it.
+
 ## Whole-system readiness
 
 - `python-src/voidai/readiness.py` and `voidai readiness [--json] [--tests]`

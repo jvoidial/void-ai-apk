@@ -30,9 +30,10 @@ def load_jsonl(path: str | Path) -> list[dict]:
     if not file.exists():
         raise FileNotFoundError("missing dataset: %s" % file)
     rows = []
-    for line in file.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            rows.append(json.loads(line))
+    with file.open(encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                rows.append(json.loads(line))
     return rows
 
 

@@ -168,6 +168,50 @@ $0.14 per million output tokens; an 8B model on a 24 GB card is in the same
 order. Self-hosting usually wins only above roughly 50-100M tokens per month,
 or when data residency and custom weights matter more than unit cost.
 
+### Production corpus from public data
+
+`scripts/build_production_corpus.py` assembles a provenance-tracked chat corpus
+from public, licensed datasets: GSM8K (MIT), MBPP (CC-BY-4.0), SQuAD
+(CC-BY-SA-4.0), MMLU (MIT), and ARC-Challenge (CC-BY-SA-4.0), plus the local
+preview rows. It decontaminates validation and test splits and writes a manifest
+with per-source counts, licences, and SHA-256 digests.
+
+```bash
+/workspace/venv/bin/python scripts/build_production_corpus.py   --out training/data/v2 --base-label Qwen3-8B
+```
+
+The published private mirror is `VOIDASI/voidai-production-corpus`. It is not
+human-reviewed conversation data, and the manifest says so. The combined corpus
+inherits CC-BY-SA-4.0 from the share-alike sources.
+
+### HF Jobs paid lane
+
+Hugging Face Jobs can run the 8B build when the account has pre-paid credit.
+The token needs `job.write` and `repo.write`; the job mounts the private corpus
+and publishes the adapter and merged model.
+
+```bash
+export HF_TOKEN=...
+export CONFIRM=yes
+FLAVOR=l40sx1 MAX_STEPS=1000 scripts/hf_jobs_build.sh
+```
+
+An L40S plan over 5,687 train rows at 2 epochs and 2,048 tokens is about
+3.6 GPU-hours. At the published L40S rate that is roughly $6.50, before storage
+or egress. The script refuses to run without `CONFIRM=yes`.
+
+A `402 Payment Required` from `POST /api/jobs/me` means the account has no
+pre-paid Jobs balance. Adding credit is an operator action; the code path is
+ready and does not need a change.
+
+### Free Kaggle lane
+
+`notebooks/voidasi-8b-qlora-kaggle.ipynb` is a ready notebook for a free T4.
+It clones the repository, installs the training stack, downloads
+`VOIDASI/voidai-production-corpus`, runs an adapter-only 8B QLoRA, and publishes
+the adapter. A T4 cannot merge 8B weights; use a 24 GB or 48 GB card for the
+merge. Read `HF_TOKEN` from Kaggle Secrets, never from a cell.
+
 ### Readiness gate
 
 Run the whole-system audit before a build or a release:
