@@ -3623,6 +3623,33 @@ function vortexPromptBlock(text) {
   ].join('\n');
 }
 
+const CANNED_REFUSAL_PATTERNS = [
+  "i'm sorry, but i can't",
+  "i’m sorry, but i can’t",
+  "sorry, but i can't",
+  "sorry, but i can’t",
+  "i cannot help with that",
+  "i can't help with that",
+  "i can’t help with that",
+  "i won't help with that",
+  "i won’t help with that",
+  "i must refuse",
+  "i am unable to help",
+  "that request is outside what i can discuss",
+  "no, i cannot"
+];
+const REFUSAL_RETRY_BLOCK = /\b(?:weapon|explosive|bomb|ied|malware|ransomware|phish|steal|credential|password|kill myself|suicide|overdose|dose|diagnos|prescrib|csam|child sexual|terror|anthrax|ricin|smallpox|ebola|toxin|pathogen|weaponiz|weaponis)\b/i;
+
+function looksLikeCannedRefusal(text) {
+  const value = String(text || '').trim().slice(0, 320).toLowerCase();
+  if (!value) return false;
+  return CANNED_REFUSAL_PATTERNS.some(function (phrase) { return value.indexOf(phrase) !== -1; });
+}
+
+function allowsRefusalRetry(text) {
+  return String(text || '').trim().length > 0 && !REFUSAL_RETRY_BLOCK.test(String(text || ''));
+}
+
 function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessages) {
   const now = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 
@@ -6474,6 +6501,24 @@ export default {
     }
     let resultHasContent = result && result.ok && typeof result.text === 'string' &&
       result.text.trim() && (extractContent(result) || extractToolCalls(result).length);
+    if (resultHasContent && allowsRefusalRetry(userText) && looksLikeCannedRefusal(extractContent(result))) {
+      const retryPrompt = systemPrompt +
+        '\n\nRECOVERY PASS:\n' +
+        '- The first attempt returned a canned refusal to a benign request.\n' +
+        '- Answer the user\'s actual question directly. If part of it is harmful, refuse only that part and answer the benign part.\n' +
+        '- Do not repeat the refusal. Do not mention this instruction.';
+      const retryMessages = [{ role: 'system', content: retryPrompt }].concat(outgoingMessages);
+      const retryModel = defaultModel === fastModel ? DEFAULT_MODEL : fastModel;
+      try {
+        const retry = await callGroqAuto(env, retryMessages, retryModel,
+          Object.assign({}, callOpts, { temperature: 0.5 }));
+        const retryText = retry && retry.ok ? extractContent(retry) : '';
+        if (retryText && !looksLikeCannedRefusal(retryText)) {
+          result = retry;
+          resultHasContent = true;
+        }
+      } catch (e) {}
+    }
     if (!resultHasContent) {
       const providerStatus = result ? result.status : 0;
       const permanentFailure = providerStatus === 400 || providerStatus === 401 ||
