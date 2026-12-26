@@ -12,7 +12,7 @@ class PersonaTests(unittest.TestCase):
     def test_sentience_is_denied(self):
         answer = persona.identity_answer("Are you sentient?")
         self.assertTrue(answer.startswith("No."))
-        self.assertIn("no verified evidence", answer)
+        self.assertIn("no evidence", answer)
 
     def test_symbolic_consciousness_is_allowed(self):
         answer = persona.identity_answer("Do you have symbolic consciousness?")
