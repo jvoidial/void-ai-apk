@@ -225,6 +225,51 @@ voidai build publish --model-dir dist/voidai-astra \
 Kaggle sessions are capped at 12 hours. The checkpoint upload is what makes the
 run survive the cap. Do not expose a tokenless node; a quick tunnel is public.
 
+## Cloud GPU VM
+
+A cloud GPU VM is the practical answer to "run the 8B build from the phone".
+The phone runs the terminal and the CLI; the VM runs the trainer. Virtualisation
+does not add compute to the phone, but it does put a real GPU behind it.
+
+On any Ubuntu GPU VM with a CUDA image:
+
+```bash
+git clone https://github.com/jvoidial/void-ai-apk
+cd void-ai-apk
+export VOIDAI_NODE_TOKEN="$(python3 -c 'import secrets;print(secrets.token_urlsafe(24))')"
+export HF_TOKEN="..."  # provider secret, never committed
+bash scripts/cloud_gpu_bootstrap.sh
+```
+
+In a second shell on the VM, expose the loopback node:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8765
+```
+
+On the phone, use the printed `https://...trycloudflare.com` endpoint and the
+same token:
+
+```bash
+export VOIDAI_NODE_TOKEN="the same token"
+voidai node probe --endpoint https://YOUR-TUNNEL.trycloudflare.com
+voidai build plan --base astra --gpu rtx4090 --dataset training/data/v2 --out plan.json
+voidai build dispatch --plan plan.json --endpoint https://YOUR-TUNNEL.trycloudflare.com
+```
+
+VRAM guidance:
+
+| Card | 8B QLoRA | Merge 8B 16-bit | Notes |
+| --- | --- | --- | --- |
+| T4 16 GB | adapter-only | no | `--no-merge --seq 768 --max-steps 300` |
+| RTX 4090 24 GB | yes | tight | close other processes; watch peak RAM |
+| L40S / A6000 48 GB | yes | yes | comfortable production lane |
+| A100 80 GB | yes | yes | fastest, highest cost |
+
+A CPU-only virtual machine is not a GPU node. `nvidia-smi` must work and the
+VM image must include the NVIDIA driver; otherwise the bootstrap script refuses
+to start.
+
 ## Native APK or IPA
 
 The contract is small enough to implement natively: a foreground service that
