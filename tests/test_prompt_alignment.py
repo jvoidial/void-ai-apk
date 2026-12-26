@@ -31,6 +31,7 @@ class PromptAlignmentTests(unittest.TestCase):
             self.assertIn("looksLikeCannedRefusal", text, relative)
         self.assertIn("allowsRefusalRetry", worker)
         self.assertIn("RECOVERY PASS", worker)
+        self.assertIn("allowsRefusalRetry(messages)", gpt)
         self.assertIn("if (upstream && !looksLikeCannedRefusal(upstream.text))", gpt)
 
     def test_no_surface_keeps_the_blanket_certainty_refusal(self):
