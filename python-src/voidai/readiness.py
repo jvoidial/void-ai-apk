@@ -152,7 +152,7 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
     local_ok = all(
         item["ok"]
         for item in checks
-        if item["name"] not in ("production data", "production artifacts", "compute")
+        if item["name"] not in ("preview artifacts", "production data", "production artifacts", "compute")
     )
     return {
         "ok": local_ok,
