@@ -13,6 +13,7 @@ MODEL_REPO="${MODEL_REPO:-VOIDASI/voidasi-gpt-8b}"
 MAX_STEPS="${MAX_STEPS:-1000}"
 EPOCHS="${EPOCHS:-2}"
 SEQ="${SEQ:-2048}"
+REPO_REF="${REPO_REF:-openhands/unrestrict-benign-prompts}"
 
 if ! command -v hf >/dev/null 2>&1; then
   echo "error: hf CLI not found; install huggingface_hub with the hf entry point" >&2
@@ -21,7 +22,7 @@ fi
 
 COMMAND=$(cat <<EOF
 set -euo pipefail
-git clone --depth 1 https://github.com/jvoidial/void-ai-apk /repo
+git clone --depth 1 --branch ${REPO_REF} https://github.com/jvoidial/void-ai-apk /repo
 cd /repo
 python -m pip install --upgrade pip
 python -m pip install -r training/requirements.txt
