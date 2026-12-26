@@ -1292,6 +1292,9 @@ does not prove persistence.
 - `training/requirements.txt` pins `datasets`, `transformers`, `protobuf`, and
   `fsspec` at patched versions; re-run `pip-audit -r training/requirements.txt`
   after changing the training stack.
+- Unsloth requires `datasets<5.0`, and `datasets 4.8.5` requires
+  `fsspec<=2026.2.0`. Keep those bounds aligned or Colab/Kaggle installs fail
+  during dependency resolution.
 
 ## Desktop & Bot 0.6.0 security gates
 
