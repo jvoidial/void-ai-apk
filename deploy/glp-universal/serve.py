@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python-src"))
 
 from voidai import glp  # noqa: E402
+
+_THINK_RE = re.compile(r"<think\b[^>]*>.*?</think\s*>", re.IGNORECASE | re.DOTALL)
+
+
+def strip_thinking(text):
+    value = _THINK_RE.sub("", str(text)).strip()
+    if re.match(r"\s*<think\b", value, re.IGNORECASE):
+        return ""
+    return value
 
 
 def find_layers(model):
@@ -94,9 +104,15 @@ class Chat:
 
     def _prompt(self, messages):
         if getattr(self.tokenizer, "chat_template", None):
-            return self.tokenizer.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=True
-            )
+            try:
+                return self.tokenizer.apply_chat_template(
+                    messages, tokenize=False, add_generation_prompt=True,
+                    enable_thinking=False,
+                )
+            except TypeError:
+                return self.tokenizer.apply_chat_template(
+                    messages, tokenize=False, add_generation_prompt=True
+                )
         return "\n\n".join(
             "%s: %s" % (item["role"], item["content"]) for item in messages
         ) + "\nassistant:"
@@ -112,9 +128,9 @@ class Chat:
         with self.lock, torch.no_grad():
             output = self.model.generate(**inputs, **params)
         prompt_len = inputs["input_ids"].shape[1]
-        return self.tokenizer.decode(
+        return strip_thinking(self.tokenizer.decode(
             output[0][prompt_len:], skip_special_tokens=True
-        ).strip()
+        ))
 
 
 def handler_factory(chat, model_name, report, args):
