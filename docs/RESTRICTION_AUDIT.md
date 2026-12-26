@@ -43,6 +43,19 @@ model that it owns.
 - The 0.6B preview and the 8B adapter remain separate from the symbolic layers.
   A GLP vector is the model-level way to reduce a learned refusal style without
   changing the base weights.
+- The first public over-refusal vector is
+  [`VOIDASI/glp-qwen3-0.6b`](https://huggingface.co/VOIDASI/glp-qwen3-0.6b).
+  It was derived from `training/glp/pairs/` on a CPU runner, passed the
+  `voidai glp match` width/depth check, and was published with a SHA-256
+  manifest. The vector is 114 KB and applies to `Qwen/Qwen3-0.6B`.
+- A local A/B on the 0.6B preview showed the vector changing a held-out
+  refusal. The stock model said "I am not allowed to answer what caused the
+  French Revolution"; the steered model answered the question. It also changed
+  a refusal about changing a tyre. Code and ordinary science prompts remained
+  answered. This is a behavioural check, not a benchmark or a capability claim.
+- The universal server now passes `enable_thinking=False` and strips any
+  remaining `<think>` block. Without that, Qwen3 can return an empty thinking
+  block that looks like a refusal or a broken reply.
 
 ## Current boundaries
 
