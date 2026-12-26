@@ -168,6 +168,22 @@ $0.14 per million output tokens; an 8B model on a 24 GB card is in the same
 order. Self-hosting usually wins only above roughly 50-100M tokens per month,
 or when data residency and custom weights matter more than unit cost.
 
+### Readiness gate
+
+Run the whole-system audit before a build or a release:
+
+```bash
+PYTHONPATH=python-src python3 -m voidai readiness
+PYTHONPATH=python-src python3 -m voidai readiness --json
+PYTHONPATH=python-src python3 -m voidai readiness --tests
+```
+
+It aggregates the version, cross-reference, and coherence audits with the
+source surfaces, canonical identity text, preview artifacts, reviewed training
+rows, and 8B artifacts. It reports `production model: NOT READY` until the
+reviewed dataset reaches 5,000 rows and `dist/voidasi-gpt-8b` holds a merged
+checkpoint. That is a gate, not a failure of the wiring checks.
+
 ### CPU preview: Qwen3-0.6B
 
 A CPU-only preview is available so the own-model path can be trained and served

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import (
-    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, spectrum, versions, virtualize, xref,
+    __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
     geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter,
@@ -100,6 +100,7 @@ Mind Lab:
   curriculum list|show|search                                A-level and beyond topic reference
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
   coherence [--json]                                       cross-surface engine, atlas, geometry, mode, and persona audit
+  readiness [--json] [--tests]                             full-system wiring, preview, data, and production readiness audit
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
@@ -2475,6 +2476,19 @@ def cmd_layers(argv):
     return 0
 
 
+def cmd_readiness(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai readiness",
+        description="Whole-system wiring, preview-artifact, data, and production readiness audit.",
+    )
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--tests", action="store_true", help="run the full unit-test suite too")
+    args = parser.parse_args(argv)
+    report = readiness.audit(run_tests=args.tests)
+    print(readiness.json_text(report) if args.json else readiness.text(report))
+    return 0 if report["ok"] else 1
+
+
 def cmd_code(argv):
     parser = argparse.ArgumentParser(prog="voidai code", description="Static code helper. No execution.")
     parser.add_argument("action", nargs="?", default="help")
@@ -4722,6 +4736,7 @@ COMMANDS = {
     "analogs": cmd_analogs,
     "continuity": cmd_continuity,
     "coherence": cmd_coherence,
+    "readiness": cmd_readiness,
     "resonance": cmd_resonance,
     "verify": cmd_verify,
     "calibrate": cmd_calibrate,

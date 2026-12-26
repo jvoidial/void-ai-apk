@@ -1629,6 +1629,15 @@ does not prove persistence.
   while attaching metadata and hashes to the GitHub release. See
   `docs/FULL_RELEASE.md`.
 
+## Whole-system readiness
+
+- `python-src/voidai/readiness.py` and `voidai readiness [--json] [--tests]`
+  aggregate the version, cross-reference, and coherence audits with source
+  surfaces, canonical identity text, preview artifacts, reviewed training rows,
+  and 8B artifacts. `production model: NOT READY` is the correct output until
+  the dataset reaches 5,000 rows and `dist/voidasi-gpt-8b` holds a merged
+  checkpoint. Do not turn that gate into a claim of superintelligence.
+
 ## Own-model run: post-training runbook
 
 Training is a command, not a ritual. The whole cycle after the run finishes:

@@ -1,0 +1,27 @@
+import unittest
+
+from voidai import readiness
+
+
+class ReadinessTests(unittest.TestCase):
+    def test_report_has_checks_and_boundary(self):
+        report = readiness.audit()
+        self.assertTrue(report["ok"])
+        self.assertIn("checks", report)
+        self.assertIn("blockers", report)
+        self.assertFalse(report["production_ready"])
+        self.assertIn("does not claim superintelligence", report["disclosure"])
+
+    def test_preview_is_complete(self):
+        report = readiness.audit()
+        preview = [item for item in report["checks"] if item["name"] == "preview artifacts"][0]
+        self.assertTrue(preview["ok"])
+
+    def test_text_reports_not_ready(self):
+        rendered = readiness.text(readiness.audit())
+        self.assertIn("production model: NOT READY", rendered)
+        self.assertIn("reviewed production data", " ".join(readiness.audit()["blockers"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
