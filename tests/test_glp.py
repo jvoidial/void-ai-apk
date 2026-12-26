@@ -148,6 +148,15 @@ class GLPTests(unittest.TestCase):
         self.assertEqual(report["num_layers"], 6)
 
 
+
+    def test_universal_server_disables_qwen_thinking(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "deploy" / "glp-universal" / "serve.py").read_text(encoding="utf-8")
+        self.assertIn("enable_thinking=False", text)
+        self.assertIn("strip_thinking", text)
+        derive = (root / "scripts" / "glp_derive.py").read_text(encoding="utf-8")
+        self.assertIn("parent.mkdir(parents=True, exist_ok=True)", derive)
+
     def test_glp_pairs_are_matched_and_cover_benign_categories(self):
         root = Path(__file__).resolve().parents[1]
         ordinary = json.loads((root / "training" / "glp" / "pairs" / "ordinary.json").read_text(encoding="utf-8"))

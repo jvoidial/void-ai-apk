@@ -23,6 +23,14 @@ on:
         description: Default steering strength
         required: true
         default: "1.0"
+      mask:
+        description: Zero the top fraction of activation dimensions; 0.005 is recommended when the producer reports massive activations
+        required: true
+        default: "0.005"
+      winsorize:
+        description: Clamp activation outliers at this quantile; 0.95 is the soft alternative to masking
+        required: true
+        default: "0.0"
       private:
         description: Create a private Hugging Face repo
         required: true
@@ -46,6 +54,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install torch transformers accelerate safetensors gguf huggingface_hub
       - name: Derive the vector
+        shell: bash
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HUGGING_FACE_HUB_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -56,7 +65,8 @@ jobs:
           args=(--install --model "${{ inputs.model }}"
             --harmful training/glp/pairs/refusal.json
             --harmless training/glp/pairs/ordinary.json
-            --out "vectors/${name}.gguf" --alpha "${{ inputs.alpha }}")
+            --out "vectors/${name}.gguf" --alpha "${{ inputs.alpha }}"
+            --mask "${{ inputs.mask }}" --winsorize "${{ inputs.winsorize }}")
           if [ -n "$BASE_REVISION" ]; then args+=(--revision "$BASE_REVISION"); fi
           python scripts/glp_derive.py "${args[@]}"
       - name: Check the vector against the model config

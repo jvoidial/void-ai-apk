@@ -53,6 +53,8 @@ def main(argv=None):
     parser.add_argument("--alpha", type=float, default=1.0)
     parser.add_argument("--structure", default="per-layer", choices=("per-layer", "pooled"))
     parser.add_argument("--estimator", default="dom", help="captain-vector estimator, default dom")
+    parser.add_argument("--mask", type=float, default=0.0, help="zero the top FRAC of activation dimensions (0.005 for massive-activation models)")
+    parser.add_argument("--winsorize", type=float, default=0.0, help="clamp activation outliers at this quantile (0.95 is the soft option)")
     parser.add_argument("--install", action="store_true", help="clone the pinned producer")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
@@ -77,7 +79,10 @@ def main(argv=None):
         "--alpha", str(args.alpha),
         "--structure", args.structure,
         "--estimator", args.estimator,
+        "--mask", str(args.mask),
+        "--winsorize", str(args.winsorize),
     ]
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     if args.revision:
         command.extend(["--revision", args.revision])
     print(" ".join(command))

@@ -58,9 +58,58 @@ file default without rebuilding or re-uploading weights.
 Those are planning floors, not benchmark guarantees. Context length, batch
 size, KV cache, and quantization change the real requirement.
 
+## Published 0.6B over-refusal vector
+
+`VOIDASI/glp-qwen3-0.6b` is the first public vector from the CPU lane. It is
+derived from `training/glp/pairs/` against `Qwen/Qwen3-0.6B`, passes
+`voidai glp match`, and ships with `glp-manifest.json` and a SHA-256. It is a
+behaviour probe for the pipeline, not the 8B production model.
+
+```sh
+curl -L -o glp-qwen3-0.6b.gguf \
+  https://huggingface.co/VOIDASI/glp-qwen3-0.6b/resolve/main/glp-qwen3-0.6b.gguf
+voidai glp validate glp-qwen3-0.6b.gguf
+MODEL=VOIDASI/voidasi-gpt-0.6b WEIGHTLESS_STEER_PATH=glp-qwen3-0.6b.gguf \
+  deploy/glp-universal/serve.sh
+```
+
+The universal server disables Qwen thinking and strips any `<think>` block,
+so a preview reply does not look like an empty refusal.
+
+## Published 8B merged candidate
+
+`VOIDASI/voidasi-gpt-8b` is the merged output of
+`VOIDASI/voidasi-gpt-8b-adapter` into `Qwen/Qwen3-8B`. It carries five
+bfloat16 shards (16.4 GB) and a `merge-manifest.json` with the base revision,
+adapter SHA-256, rank, alpha, and scaling. The merge is reproducible with
+`scripts/merge_adapter_streaming.py`.
+
+It is a candidate, not a production release, until it passes the base-vs-
+adapter behaviour evaluation on the same prompts used for the 0.6B audit.
+
+## Full production Colab notebook
+
+`notebooks/VOIDASI-8B-FULL-PRODUCTION.ipynb` resumes from the published
+adapter checkpoint, trains the full production corpus at 2048 tokens,
+stream-merges the result, evaluates base vs merged, derives the 8B GLP
+vector, and publishes `MODEL_STATUS.json`. Use an A100 40 GB for the
+complete pipeline. An L4 24 GB can train, merge, and evaluate, but not
+derive the 8B GLP vector. A free T4 is not enough for full production.
+
 ## Build an 8B production model
 
-The existing GPU workflow is `build-astra.yml`. It runs QLoRA on a self-hosted
+To merge an existing adapter without a GPU, dispatch `merge-8b.yml`. It streams
+one base shard at a time through a standard GitHub runner, then uploads the
+merged shards and manifest.
+
+```sh
+gh workflow run merge-8b.yml \
+  -f base=Qwen/Qwen3-8B \
+  -f adapter=VOIDASI/voidasi-gpt-8b-adapter \
+  -f repo=VOIDASI/voidasi-gpt-8b
+```
+
+The full training workflow is `build-astra.yml`. It runs QLoRA on a self-hosted
 runner labelled `gpu`, merges the adapter, writes a manifest, and optionally
 uploads to Hugging Face.
 
