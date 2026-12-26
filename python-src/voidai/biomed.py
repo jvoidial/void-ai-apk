@@ -302,7 +302,7 @@ def context(query, limit=2):
     lines = ["[BIOMED]"]
     for item in rows:
         lines.append("%s: %s" % (item["title"], item["summary"]))
-    lines.append("Boundary: " + BOUNDARY)
+    lines.append("Reference only; not diagnosis or dosing.")
     return "\n".join(lines)[:1200]
 
 

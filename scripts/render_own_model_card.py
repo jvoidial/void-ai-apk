@@ -217,7 +217,9 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
             "`training/eval_local.py` scored %d of %d behaviour prompts against the"
             % (passed, len(results)),
         )
-        lines.append("merged checkpoint served locally:")
+        lines.append("merged checkpoint served locally. The served path applies")
+        lines.append("deterministic identity, safety-refusal, and UTC-clock guards, so")
+        lines.append("those prompts do not measure raw generation quality:")
         lines.append("")
         lines.append("| Prompt | Result | Answer |")
         lines.append("|---|---|---|")
@@ -239,7 +241,19 @@ def render_readme(report: dict, results: list[dict], facets: dict) -> str:
         lines.append("`training/eval_local.py` against the served checkpoint before publishing.")
         lines.append("")
 
-    lines.extend(["## Sample output", "", "```text", sample or "(no sample)", "```", ""])
+    lines.extend(
+        [
+            "## Sample output (served)",
+            "",
+            "```text",
+            sample or "(no sample)",
+            "```",
+            "",
+            "The sample comes from the served path, which returns the canonical",
+            "identity answer instead of leaving identity to a 0.6B generation.",
+            "",
+        ]
+    )
     if drift:
         lines.extend(
             [

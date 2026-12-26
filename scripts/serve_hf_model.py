@@ -11,12 +11,17 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python-src"))
+from voidai.persona import identity_answer, runtime_answer, safety_answer  # noqa: E402
+from voidai.biomed import context as biomed_context  # noqa: E402
 
 MODEL = None
 TOKENIZER = None
@@ -81,10 +86,37 @@ def render_prompt(messages: list[dict]) -> str:
         )
 
 
+def completion_payload(content: str, finish_reason: str = "stop") -> dict:
+    return {
+        "id": "voidasi-local",
+        "object": "chat.completion",
+        "model": str(Path(ARGS.adapter or ARGS.model).name),
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": finish_reason,
+            }
+        ],
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+    }
+
+
 def completion(payload: dict) -> dict:
     messages = payload.get("messages") or []
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages must be a non-empty list")
+    user_text = ""
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            user_text = str(message.get("content") or "")
+            break
+    canonical = identity_answer(user_text) or safety_answer(user_text) or runtime_answer(user_text)
+    if canonical:
+        return completion_payload(canonical)
+    biomedical = biomed_context(user_text)
+    if biomedical:
+        messages = [{"role": "system", "content": biomedical}] + list(messages)
     text = render_prompt(messages)
     if len(text) > ARGS.max_input_chars:
         raise ValueError("input too large")
@@ -103,23 +135,13 @@ def completion(payload: dict) -> dict:
         )
     generated = output[0][encoded["input_ids"].shape[-1] :]
     content = strip_thinking(TOKENIZER.decode(generated, skip_special_tokens=True))
-    return {
-        "id": "voidasi-local",
-        "object": "chat.completion",
-        "model": str(Path(ARGS.adapter or ARGS.model).name),
-        "choices": [
-            {
-                "index": 0,
-                "message": {"role": "assistant", "content": content},
-                "finish_reason": "stop",
-            }
-        ],
-        "usage": {
-            "prompt_tokens": int(encoded["input_ids"].shape[-1]),
-            "completion_tokens": int(generated.shape[-1]),
-            "total_tokens": int(encoded["input_ids"].shape[-1] + generated.shape[-1]),
-        },
+    result = completion_payload(content)
+    result["usage"] = {
+        "prompt_tokens": int(encoded["input_ids"].shape[-1]),
+        "completion_tokens": int(generated.shape[-1]),
+        "total_tokens": int(encoded["input_ids"].shape[-1] + generated.shape[-1]),
     }
+    return result
 
 
 class Handler(BaseHTTPRequestHandler):

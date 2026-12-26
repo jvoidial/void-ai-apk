@@ -680,6 +680,18 @@ does not prove persistence.
 - App: `/physics` and `/medical` call the Worker routes; they do not add a mode or change the persona.
 - Keep the no-diagnosis boundary and the emergency-number routing intact.
 
+## Identity and served-model guards
+
+- `python-src/voidai/persona.py` returns canonical identity answers, the
+  sentience denial, the symbolic-consciousness allowance, and UTC clock
+  answers. `scripts/serve_hf_model.py` applies those guards before generation,
+  plus an operational pathogen/toxin refusal, so a small checkpoint cannot
+  drift on identity or safety prompts. The guard is a product surface, not a
+  claim that the raw 0.6B model answers these perfectly.
+- `scripts/publish_own_model.py` stages merged weights, adapter, card, and
+  report, refuses host-path leaks, and uploads the full HF repository. The
+  rendered card labels guarded eval prompts as guarded.
+
 ## Markov and biomedical reference
 
 - `python-src/voidai/markov.py` is deterministic transition-matrix arithmetic:
