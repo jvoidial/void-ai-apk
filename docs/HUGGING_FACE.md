@@ -64,6 +64,11 @@ a 0.9M-parameter CPU training check, not full production weights.
 - [VOIDASI/voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) —
   CPU LoRA preview of Qwen3-0.6B with merged bfloat16 weights, adapter,
   training report, and model card.
+- [VOIDASI/voidasi-gpt-8b-adapter](https://huggingface.co/VOIDASI/voidasi-gpt-8b-adapter) —
+  the Qwen3-8B QLoRA adapter preview. It is not merged production weights.
+- [VOIDASI/glp-qwen3-0.6b](https://huggingface.co/VOIDASI/glp-qwen3-0.6b) —
+  a 114 KB GLP over-refusal vector for `Qwen/Qwen3-0.6B`, published with a
+  SHA-256 manifest. It is runtime steering, not a checkpoint.
 - [VOIDASI/voidasi-astra](https://huggingface.co/VOIDASI/voidasi-astra) — the
   production QLoRA target. It currently carries the recipe and training gates,
   not full weights. `MODEL_STATUS.json` reports `trained: false`.
