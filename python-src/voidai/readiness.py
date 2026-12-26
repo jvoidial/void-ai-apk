@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from . import coherence, versions, xref
+from . import coherence, hardware, versions, xref
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -97,6 +97,16 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
     if preview_missing:
         blockers.append("preview artifacts incomplete: " + ", ".join(preview_missing))
 
+    hw = hardware.summary()
+    cuda = bool(hw["accelerators"].get("cuda"))
+    checks.append({
+        "name": "compute",
+        "ok": cuda,
+        "detail": "CUDA available" if cuda else "CPU only; production QLoRA needs a CUDA GPU",
+    })
+    if not cuda:
+        blockers.append("no CUDA GPU; production QLoRA cannot run on this host")
+
     train_rows = _count_rows(ROOT / "training/data/cpu-preview/train.jsonl")
     data_ok = train_rows >= TARGET_TRAIN_EXAMPLES
     checks.append({
@@ -135,10 +145,14 @@ def audit(run_tests: bool = False) -> dict[str, Any]:
         if completed.returncode != 0:
             blockers.append("unit tests failed")
 
-    local_ok = all(item["ok"] for item in checks if item["name"] not in ("production data", "production artifacts"))
+    local_ok = all(
+        item["ok"]
+        for item in checks
+        if item["name"] not in ("production data", "production artifacts", "compute")
+    )
     return {
         "ok": local_ok,
-        "production_ready": data_ok and not production_missing,
+        "production_ready": data_ok and not production_missing and cuda,
         "checks": checks,
         "blockers": blockers,
         "counts": {

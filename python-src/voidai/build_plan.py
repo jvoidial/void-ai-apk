@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import compute, ownmodel
+from . import compute, hardware as hardware_mod, ownmodel
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -83,6 +83,12 @@ def plan(base: str = "astra", gpu_id: str = "rtx4090", epochs: float = 2.0, seq:
         notes.append("no train.jsonl under %s; build the dataset before dispatching" % dataset_dir)
     if not merge:
         notes.append("adapter-only build; use seq 768 and max_steps 300 on a 16 GB T4")
+    local = hardware_mod.plan("train")
+    if local["backend"] != "cuda":
+        notes.append(
+            "this host is CPU-only; generate the plan here, then dispatch it to a CUDA node "
+            "with `voidai build dispatch --plan plan.json --endpoint URL`"
+        )
     notes.append("GPU-hours are a planning range; measure tokens/s on the host before committing budget")
 
     return {
