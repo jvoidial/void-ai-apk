@@ -23,6 +23,16 @@ class PromptAlignmentTests(unittest.TestCase):
             text = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn("does not ask for operational help with serious harm", text, relative)
 
+
+    def test_workers_recover_from_canned_refusals(self):
+        worker = (ROOT / "cloudflare-worker" / "worker.js").read_text(encoding="utf-8")
+        gpt = (ROOT / "cloudflare-worker" / "voidai-gpt-worker.js").read_text(encoding="utf-8")
+        for text, relative in ((worker, "worker.js"), (gpt, "voidai-gpt-worker.js")):
+            self.assertIn("looksLikeCannedRefusal", text, relative)
+        self.assertIn("allowsRefusalRetry", worker)
+        self.assertIn("RECOVERY PASS", worker)
+        self.assertIn("if (upstream && !looksLikeCannedRefusal(upstream.text))", gpt)
+
     def test_no_surface_keeps_the_blanket_certainty_refusal(self):
         for relative in SURFACES:
             text = (ROOT / relative).read_text(encoding="utf-8")
