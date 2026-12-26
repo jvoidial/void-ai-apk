@@ -151,6 +151,7 @@ def load_public(source: dict, system: str) -> tuple[list[tuple[dict, str]], int]
                 "source": source["repo"],
                 "license": source["license"].lower(),
                 "closed_model_outputs": False,
+                "consent": False,
             }
             group = str(example.get("title", "")) if source["name"] == "squad" else fingerprint(item)
             rows.append((item, "squad:" + group if source["name"] == "squad" else group))
