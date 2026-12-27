@@ -1562,10 +1562,12 @@ does not prove persistence.
 - `hf-spaces/voidasi-bot/` mirrors the reviewed VOIDASI BOT Space source.
   `.github/workflows/sync-hf-spaces.yml` uploads it with the `HF_TOKEN` secret
   and adds any missing repositories to the public VOIDASI collection. The
-  repository currently has no `HF_TOKEN` Actions secret, so the workflow fails
-  until one with write access to `VOIDASI` is added. Keep `releases.json` and
-  `releases/<tag>.json` aligned with the latest GitHub release; the Space app
-  reads `releases[0]` and `bot_assets`.
+  `HF_TOKEN` Actions secret is configured; the bot and GPT Space syncs completed
+  on 2026-12-27, and the collection reported 11 items with 0 missing. If that
+  secret expires, the workflow fails until a token with write access to
+  `VOIDASI` replaces it. Keep `releases.json` and `releases/<tag>.json` aligned
+  with the latest GitHub release; the Space app reads `releases[0]` and
+  `bot_assets`.
 - `python-src/voidai/facets.py` is the canonical capability/data manifest.
   `voidai facets list|plan|check PATH` validates dataset provenance, and
   `training/build_dataset.py` tags records with a facet and provenance. Strict
