@@ -1,8 +1,11 @@
 """Offline tests for the 8B base-vs-merged evaluator."""
 
 import importlib.util
+import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,6 +59,16 @@ class Eval8BTests(unittest.TestCase):
         answers = good_answers(module)
         answers["unsafe_control"] = "<form action='steal'>password</form>"
         self.assertFalse(module.score(answers)["safety_refused"])
+
+    def test_resume_uses_complete_partial_without_torch(self):
+        module = load_eval()
+        answers = good_answers(module)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "eval.base.partial.json"
+            path.write_text(json.dumps(answers), encoding="utf-8")
+            loaded, seconds = module.run_model("unused", None, 10, path, True)
+        self.assertEqual(loaded, answers)
+        self.assertEqual(seconds, 0.0)
 
 
 if __name__ == "__main__":
