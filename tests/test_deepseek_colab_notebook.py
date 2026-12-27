@@ -40,6 +40,14 @@ class DeepSeekColabTests(unittest.TestCase):
         self.assertIn("--max-new-tokens", text)
         self.assertIn("training/train_qlora.py", text)
 
+    def test_all_in_one_notebook_gates_training(self):
+        data = json.loads(NOTEBOOKS[0].read_text(encoding="utf-8"))
+        text = "\n".join("".join(cell["source"]) for cell in data["cells"])
+        self.assertIn("TRAIN = not gate[\"passed\"]", text)
+        self.assertIn("if not TRAIN:", text)
+        self.assertIn("training/train_qlora.py", text)
+        self.assertIn("Gate passed. Skipping training", text)
+
     def test_stale_notebooks_point_to_the_maintained_lanes(self):
         for name in ("VOIDASI-8B-CLEAN-START.ipynb", "VOIDASI-8B-START-HERE.ipynb",
                      "voidasi-8b-qlora-kaggle.ipynb"):
