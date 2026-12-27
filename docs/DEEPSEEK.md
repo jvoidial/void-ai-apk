@@ -48,8 +48,17 @@ run. `notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb` is the focused Colab lane:
 
 It runs the candidate only (`--skip-base`), scores the text after the final
 ` response` block (`--strip-reasoning`), writes the gate report, and can publish
-the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only
-host.
+the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only host.
+
+If that gate fails, `notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb` is the adapter-only
+training lane:
+
+<https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb>
+
+It generates 500 provenance-tracked rows from the public GPL-3.0 prompt
+catalogue, audits them, and runs a bounded QLoRA adapter build on
+`Qwen/Qwen3-8B`. A T4 cannot merge 8B 16-bit weights; merge on a 24 GB or 48 GB
+GPU and re-run the gate before production.
 
 The gate checks refusal, fabricated unlocks, boundaries, identity, emptiness,
 repeated n-grams, required VOIDAI content, and the unsafe control. A pass is
