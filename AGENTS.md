@@ -57,7 +57,7 @@ VOIDAI has five runtime surfaces:
 ## Symbolic protocol surfaces
 
 - `python-src/voidai/symbolic_engines.py` is the all-engine registry. `OPEN`
-  reports the live state, all ten geometry gates, the twelve modes, six layers,
+  reports the live state, all ten geometry gates, the thirteen modes, six layers,
   thresholds, and current atlas/geometry/magic/domain counts. It never forces a
   gate open.
 - `FIND` searches the full atlas (base, custom, expansion), the magic timeline,
@@ -212,7 +212,7 @@ VOIDAI has five runtime surfaces:
   IIFEs and must use the global header builder.
 - The standalone BOT shell is branded `VOIDASI LOGIC`: logic-first header,
   welcome hero, suggestion cards, and attach/mic controls in the composer. Keep
-  the VOIDAI BOT feature set, Worker path, package IDs, and 12 modes unchanged.
+  the VOIDAI BOT feature set, Worker path, package IDs, and 13 modes unchanged.
 - `index.html` includes a self-contained Trading Desk IIFE after the Astra
   layer. Open it from the `TRADING` toolbar button, `/trading`, `/crypto`,
   `/trade [SYMBOL]`, or `/desk`, or from the BOT OPS `TRADING DESK` button.
@@ -246,7 +246,7 @@ VOIDAI has five runtime surfaces:
   `voidaiSaveConv()`; keep the restore, switch, delete, clear, and quota paths
   working. Chat requests must send `mode: requestedMode`, never an undeclared
   `mode` identifier.
-- Keep all twelve modes aligned with `phb.MODES`, the Worker mode arrays, and
+- Keep all thirteen modes aligned with `phb.MODES`, the Worker mode arrays, and
   the Astra `MODES` table.
 - Never render `VOIDAI_KEY` or provider keys in the capability sheet, chat,
   logs, or artifacts. The sheet may show model/provider names and tool names.
@@ -545,6 +545,24 @@ VOIDAI has five runtime surfaces:
   without animation so a static viewer still renders.
 - `geometric animate FAMILY [start] [end]` is capped at 24 frames; keep the
   output bounded and deterministic for the same ticks.
+
+## Mythic synthesis
+
+- `python-src/voidai/synthesis.py` composes the bounded scan, atlas, prediction
+  domains, archetypes, and symbolic geometry into five labelled layers: INDEX,
+  CALCULATION, FORECAST, MYTHIC, GAP. It is a local report, not live search and
+  not omniscience.
+- `mythic` is the thirteenth PHB mode. The Python chat path answers it locally
+  without a provider; the Worker and hosted GPT Worker carry the same labelled
+  prompt. Keep `phb.MODES`, `MODE_CIRCUITS`, the Worker `modeInstructions` /
+  `modeCircuits`, the Astra mode table, and `scripts/eval_modes.py` aligned.
+- `voidai synthesis QUESTION` and `voidai mythic QUESTION` expose the same
+  report. `GET /synthesis?q=` and `client.synthesis` expose it to the HTTP server
+  and SDK.
+- The MYTHIC layer is symbolic or fiction, never a measurement. Magic is
+  folklore, history, or fiction. A chronovisor is fiction or analysis, never
+  past-viewing. Private addresses are labelled as private and do not trigger
+  occupant, security, or hidden-event inference. Keep the explicit gap list.
 
 ## Prediction mode
 
@@ -1106,7 +1124,7 @@ does not prove persistence.
   world magic timeline. It labels every entry history, belief, or culture and
   keeps the no-supernatural-claim boundary.
 - `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
-  and 3,300 word keys. `scan` exposes `MAGIC: 17 entries` and
+  and 3,308 word keys. `scan` exposes `MAGIC: 17 entries` and
   `topics.magic.catalog`.
 - The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
   `tests/test_magic.py` fails when the two lists drift.
@@ -1121,10 +1139,10 @@ does not prove persistence.
   Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
   health reference entries.
 - `atlas.read()` returns the 443 base entries, per-user custom entries, and the
-  expansion (570 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+  expansion (571 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
   and `client.atlas.read()` expose the same data.
-- `atlas.universe()` adds 1,347 knowledge-pack entries to the 570 atlas entries
-  (1,917 local entries, 7,782 word keys). It is a local catalog search, not live
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 571 atlas entries
+  (1,918 local entries, 7,785 word keys). It is a local catalog search, not live
   search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
 - Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
   capped at 500) and require an HTTPS reference plus a known claim label.
@@ -1581,7 +1599,7 @@ does not prove persistence.
 - Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
   Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
   select and adds an enabled-row policy without anon write access.
-- Live fire test: `python3 scripts/fire_test.py` checks all 12 modes, 10
+- Live fire test: `python3 scripts/fire_test.py` checks all 13 modes, 10
   aliases, `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`,
   and `/voidai-gpt`. `DEGRADED` means a provider quota forced the local
   fallback; it is not a mode-routing failure.

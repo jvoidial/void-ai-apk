@@ -281,7 +281,7 @@ jobs:
           for f in VOIDAI-BOT-Desktop-*; do mv "$f" "VOIDASI-BOT-Desktop-${f#VOIDAI-BOT-Desktop-}"; done
           for f in VOIDAI-Desktop-*; do mv "$f" "VOIDASI-Desktop-${f#VOIDAI-Desktop-}"; done
           for f in *.sha256; do
-            sed -i 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
+            perl -pi -e 's/VOIDAI-BOT-Desktop/VOIDASI-BOT-Desktop/g; s/VOIDAI-Desktop/VOIDASI-Desktop/g' "$f"
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -340,7 +340,7 @@ jobs:
           cd terminal/dist
           rm -f VOIDAI-BOT-Terminal-*
           for f in VOIDAI-Terminal-*; do mv "$f" "VOIDASI-TERMINAL-${f#VOIDAI-Terminal-}"; done
-          for f in *.sha256; do sed -i 's/VOIDAI-Terminal/VOIDASI-TERMINAL/g' "$f"; done
+          for f in *.sha256; do perl -pi -e 's/VOIDAI-Terminal/VOIDASI-TERMINAL/g' "$f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: release-terminal-${{ matrix.name }}

@@ -29,6 +29,7 @@ CAPABILITIES = {
     "protein": ("benign", "non-pathogenic", "wet-lab", "refuse", "pathogen"),
     "builder": ("runnable", "self-contained", "objects", "physics", "budget"),
     "geometric": ("simulate", "deterministic", "unlocked", "svg", "adapt"),
+    "mythic": ("index", "calculation", "forecast", "mythic", "gap"),
 }
 
 

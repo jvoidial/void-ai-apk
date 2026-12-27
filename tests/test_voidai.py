@@ -1279,7 +1279,7 @@ class SecurityHardeningTests(unittest.TestCase):
                  "mini", "github", "predict", "protein", "builder", "geometric"]
         for mode in modes:
             self.assertIn("'%s'" % mode, worker)
-        self.assertIn("Modes (12)", worker)
+        self.assertIn("Modes (13)", worker)
         self.assertIn("MODE: Builder", worker)
         self.assertIn("X-Image-Fallback", worker)
         self.assertIn("useWorkersFlux", worker)
@@ -2132,7 +2132,7 @@ class FeatureSurfaceTests(unittest.TestCase):
         from voidai import features
         names = {name for name, _detail in features.FEATURES}
         for expected in (
-            "Chat and 12 PHB modes",
+            "Chat and 13 PHB modes",
             "Live research",
             "Image generation",
             "Image understanding",

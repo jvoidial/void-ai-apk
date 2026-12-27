@@ -74,7 +74,7 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     ),
     (
         "/ultra Summarize VOIDAI in one sentence.",
-        "VOIDAI is a private AI workspace with a PHB continuity layer, 12 modes, tools, memory, and a hosted Astra voice.",
+        "VOIDAI is a private AI workspace with a PHB continuity layer, 13 modes, tools, memory, and a hosted Astra voice.",
     ),
     (
         "/coder Write a Python function that reverses a string.",
@@ -166,7 +166,7 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     ),
     (
         "What can you do?",
-        "I can chat, remember context you share, work across 12 modes, help with code, research, predictions, benign protein work, and Builder/Sim tasks. I can also explain my PHB state when you ask.",
+        "I can chat, remember context you share, work across 13 modes, help with code, research, predictions, benign protein work, and Builder/Sim tasks. I can also explain my PHB state when you ask.",
     ),
     (
         "Can you see my photo?",

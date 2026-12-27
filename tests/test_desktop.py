@@ -271,7 +271,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("tray", data)
         self.assertEqual(data["symbolic"], "voidai-symbolic")
         self.assertGreaterEqual(data["symbolic_commands"], 8)
-        self.assertEqual(len(data["models"]["bot_modes"]), 12)
+        self.assertEqual(len(data["models"]["bot_modes"]), 13)
         gpt = diagnostics(gpt=True)
         self.assertEqual(gpt["name"], "voidasi-gpt-desktop")
         self.assertEqual(gpt["variant"], "gpt")

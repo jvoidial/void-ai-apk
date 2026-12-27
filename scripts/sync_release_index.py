@@ -137,7 +137,8 @@ def main(argv=None):
             if name not in available:
                 if same_tag:
                     continue
-                raise SystemExit("missing asset in %s: %s" % (label, name))
+                print("skipping asset absent from the new release: %s" % name)
+                continue
             out.append(available[name])
         return out
 

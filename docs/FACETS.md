@@ -23,7 +23,7 @@ voidai facets build --source training/data/v2 --out training/data/v3
 `closed_model_outputs: false` attestation on every record.
 
 `coverage` reports four dimensions against the catalogs in the code: the 29
-facets, the 12 PHB modes, the 24 atlas geometries, and how many rows carry the
+facets, the 13 PHB modes, the 24 atlas geometries, and how many rows carry the
 `phb-human-agent-v2` persona. It exits non-zero when a facet, mode, or geometry
 has no rows. `build` writes the missing rows from those same catalogs, so a
 dataset cannot silently train on half a facet map:
@@ -43,7 +43,7 @@ without a system prompt, so the model still answers "who are you" cold.
 
 | Facet | Covers | Main gate |
 | --- | --- | --- |
-| `core_chat` | Direct answers, 12 modes, Alice voice, PHB boundary | No mode regression, no sentience or medical claim |
+| `core_chat` | Direct answers, 13 modes, Alice voice, PHB boundary | No mode regression, no sentience or medical claim |
 | `research` | Search, compare, visible sources | No invented citations |
 | `coding` | Code, debug, review, builder edits | No untrusted execution, no secret leakage |
 | `vision` | Image description, OCR, camera flow | No face identification, no measurement claim |

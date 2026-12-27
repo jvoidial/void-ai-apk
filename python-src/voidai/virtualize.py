@@ -45,6 +45,7 @@ MODE_PROFILE = {
     "protein": {"coherence": 1.05, "stability": 1.10, "signal": 0.90, "energy": 0.95},
     "builder": {"coherence": 1.10, "stability": 1.15, "signal": 1.00, "energy": 1.15},
     "geometric": {"coherence": 1.00, "stability": 1.00, "signal": 1.05, "energy": 1.05},
+    "mythic": {"coherence": 1.00, "stability": 0.95, "signal": 1.10, "energy": 1.05},
 }
 
 PROFILE_DISCLOSURE = (
@@ -59,6 +60,7 @@ ROUTES = (
                    "plasma", "vortex", "helix", "dna", "tesseract", "symmetry")),
     ("companion", ("feel", "tired", "sad", "lonely", "calm", "anxious", "rest")),
     ("deep", ("why", "explain", "philosophy", "argument", "reason")),
+    ("mythic", ("magic", "folklore", "archetype", "myth", "symbol", "ritual", "chronovisor")),
 )
 
 BLOCKED = (

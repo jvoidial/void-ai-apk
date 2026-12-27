@@ -18,7 +18,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
     geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    isotopes, states_of_matter,
+    isotopes, states_of_matter, synthesis,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -57,6 +57,8 @@ Project:
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
   glp inspect|validate|plan [VECTOR]    audit a GLP runtime steering vector
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
+  synthesis QUESTION [--json]        five-layer INDEX/CALCULATION/FORECAST/MYTHIC/GAP report across scan, atlas, predict, and geometry
+  mythic QUESTION [--json]           alias for synthesis
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
@@ -4715,6 +4717,23 @@ def cmd_isotopes(argv):
     return 0
 
 
+def cmd_synthesis(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai synthesis",
+        description="Bounded five-layer synthesis across scan, atlas, prediction, archetypes, and symbolic geometry.",
+    )
+    parser.add_argument("query", nargs="*", help="question or topic")
+    parser.add_argument("--user", default="", help="user id for local state and atlas entries")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    question = " ".join(args.query).strip()
+    data = synthesis.report(question, user=args.user or None)
+    if not data.get("ok"):
+        parser.error(data.get("error") or "a question is required")
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else synthesis.text(data))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -4726,6 +4745,8 @@ COMMANDS = {
     "compute": cmd_compute,
     "weightless": cmd_weightless,
     "archetype": cmd_archetype,
+    "synthesis": cmd_synthesis,
+    "mythic": cmd_synthesis,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,
