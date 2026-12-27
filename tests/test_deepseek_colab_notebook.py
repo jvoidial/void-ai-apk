@@ -4,34 +4,48 @@ import json
 import unittest
 from pathlib import Path
 
-NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks" / "VOIDASI-DEEPSEEK-PRODUCTION.ipynb"
+ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOKS = (
+    ROOT / "notebooks" / "VOIDASI-DEEPSEEK-PRODUCTION.ipynb",
+    ROOT / "notebooks" / "VOIDASI-DEEPSEEK-TRAIN.ipynb",
+)
 
 
 class DeepSeekColabTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+        cls.data = [json.loads(path.read_text(encoding="utf-8")) for path in NOTEBOOKS]
 
     def test_code_cells_compile_after_removing_magics(self):
-        for index, cell in enumerate(self.data["cells"]):
-            if cell["cell_type"] != "code":
-                continue
-            source = "".join(cell["source"])
-            clean = "\n".join(
-                line for line in source.splitlines()
-                if not line.lstrip().startswith(("!", "%"))
-            )
-            compile(clean, "cell%d" % index, "exec")
+        for notebook in self.data:
+            for index, cell in enumerate(notebook["cells"]):
+                if cell["cell_type"] != "code":
+                    continue
+                source = "".join(cell["source"])
+                clean = "\n".join(
+                    line for line in source.splitlines()
+                    if not line.lstrip().startswith(("!", "%"))
+                )
+                compile(clean, "cell%d" % index, "exec")
 
     def test_targets_deepseek_and_skips_base(self):
-        text = "\n".join("".join(cell["source"]) for cell in self.data["cells"])
+        text = "\n".join(
+            "".join(cell["source"])
+            for notebook in self.data
+            for cell in notebook["cells"]
+        )
         self.assertIn("deepseek-ai/DeepSeek-R1-0528-Qwen3-8B", text)
         self.assertIn("--skip-base", text)
         self.assertIn("--strip-reasoning", text)
         self.assertIn("--max-new-tokens", text)
+        self.assertIn("training/train_qlora.py", text)
 
     def test_has_no_hardcoded_hf_token(self):
-        text = "\n".join("".join(cell["source"]) for cell in self.data["cells"])
+        text = "\n".join(
+            "".join(cell["source"])
+            for notebook in self.data
+            for cell in notebook["cells"]
+        )
         self.assertNotRegex(text, r"hf_[A-Za-z0-9]{20,}")
 
 
