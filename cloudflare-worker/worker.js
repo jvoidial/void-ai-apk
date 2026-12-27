@@ -3925,6 +3925,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
   const withState = stateBlock ? base + '\n\n' + stateBlock : base;
   const withVortex = vortexBlock ? withState + '\n\n' + vortexBlock : withState;
   const withSearch = searchContext ? withVortex + '\n\n' + searchContext : withVortex;
+  if (/REAL WEATHER DATA/.test(searchContext)) {
+    return withSearch + '\n\nLIVE WEATHER INSTRUCTION:\n' +
+      '- The REAL WEATHER DATA above is a current observation from Open-Meteo, not a forecast or a guess.\n' +
+      '- State the location, temperature, condition, humidity, dew point, pressure, and wind directly from that block.\n' +
+      '- Do not say you lack live data, cannot access weather, or tell the user to check another site when the block is present.\n' +
+      '- If a field is missing, say only that field is missing; do not discard the observation.';
+  }
   return withSearch;
 }
 
