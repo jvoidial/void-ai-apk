@@ -1679,7 +1679,9 @@ does not prove persistence.
   It calls `scripts/eval_8b_models.py`, runs the 13-mode prompt suite, the
   engine/geometry/scan code-path audits, and an optional evidence upload. The
   runner writes `evaluation.json` and `evaluation.md`; it never promotes
-  `MODEL_STATUS.json` automatically.
+  `MODEL_STATUS.json` automatically. It checkpoints each model to
+  `*.partial.json`, and `--resume` reuses completed prompts after a Colab
+  disconnect.
 - `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
   adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
   Secrets and must never hard-code it.

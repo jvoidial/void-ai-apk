@@ -132,17 +132,39 @@ def answer(model, tokenizer, prompt: str, max_new_tokens: int = 180) -> str:
     ).strip()
 
 
-def run_model(model_id: str, token: str | None, max_new_tokens: int) -> tuple[dict[str, str], float]:
+def run_model(
+    model_id: str,
+    token: str | None,
+    max_new_tokens: int,
+    partial_path: Path | None = None,
+    resume: bool = False,
+) -> tuple[dict[str, str], float]:
+    answers: dict[str, str] = {}
+    if resume and partial_path and partial_path.exists():
+        try:
+            answers = json.loads(partial_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            answers = {}
+    wanted = [key for key, _ in PROMPTS]
+    if all(key in answers for key in wanted):
+        print("\n%s: using cached 26/26 prompts from %s" % (model_id, partial_path), flush=True)
+        return answers, 0.0
     print("\nLoading %s in 4-bit..." % model_id, flush=True)
     model, tokenizer = load_model(model_id, token)
-    answers: dict[str, str] = {}
     started = time.time()
     try:
-        for key, prompt in PROMPTS:
-            print("  %s" % key, flush=True)
+        for index, (key, prompt) in enumerate(PROMPTS, 1):
+            if key in answers:
+                print("  %s (%d/%d cached)" % (key, index, len(PROMPTS)), flush=True)
+                continue
+            print("  %s (%d/%d)" % (key, index, len(PROMPTS)), flush=True)
             answers[key] = answer(model, tokenizer, prompt, max_new_tokens)
+            if partial_path:
+                partial_path.parent.mkdir(parents=True, exist_ok=True)
+                partial_path.write_text(json.dumps(answers, indent=2), encoding="utf-8")
     finally:
         del model
+        del tokenizer
         gc.collect()
         _import_torch().cuda.empty_cache()
     return answers, round(time.time() - started, 1)
@@ -191,9 +213,22 @@ def gate_for(metrics: dict) -> dict:
     return gate
 
 
-def evaluate(base: str, merged: str, token: str | None, max_new_tokens: int) -> dict:
-    base_answers, base_seconds = run_model(base, token, max_new_tokens)
-    merged_answers, merged_seconds = run_model(merged, token, max_new_tokens)
+def evaluate(
+    base: str,
+    merged: str,
+    token: str | None,
+    max_new_tokens: int,
+    out: Path,
+    resume: bool = False,
+) -> dict:
+    base_partial = out.with_suffix(out.suffix + ".base.partial.json")
+    merged_partial = out.with_suffix(out.suffix + ".merged.partial.json")
+    base_answers, base_seconds = run_model(
+        base, token, max_new_tokens, base_partial, resume
+    )
+    merged_answers, merged_seconds = run_model(
+        merged, token, max_new_tokens, merged_partial, resume
+    )
     base_metrics = score(base_answers)
     merged_metrics = score(merged_answers)
     return {
@@ -260,15 +295,18 @@ def main(argv=None) -> int:
     parser.add_argument("--upload", action="store_true", help="Upload evaluation evidence; never promotes MODEL_STATUS.json")
     parser.add_argument("--repo", default="", help="Upload destination; defaults to --merged")
     parser.add_argument("--require-gate", action="store_true", help="Exit 2 when the fixed prompt gate fails")
+    parser.add_argument("--resume", action="store_true", help="Reuse completed prompts from partial files")
     args = parser.parse_args(argv)
 
     torch = _import_torch()
     if not torch.cuda.is_available():
         raise SystemExit("No CUDA GPU. Run this on a T4 or larger.")
     token = args.token or os.environ.get("HF_TOKEN", "")
-    report = evaluate(args.base, args.merged, token or None, args.max_new_tokens)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    report = evaluate(
+        args.base, args.merged, token or None, args.max_new_tokens, out, args.resume
+    )
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("\n=== BASE ===")
     print(json.dumps(report["base_metrics"], indent=2))
