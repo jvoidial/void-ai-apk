@@ -1,0 +1,46 @@
+{
+  "kind": "voidasi-gpt",
+  "repo": "VOIDASI/voidasi-gpt-8b",
+  "boundary": "Merged fine-tune of a public base model. Not sentient, not conscious, not AGI, and not superintelligence. Symbolic layers are control and diagnostic code.",
+  "stage": "merged-preview",
+  "trained": true,
+  "production_weights": false,
+  "base_model": "Qwen/Qwen3-8B",
+  "base_license": "Apache-2.0",
+  "parameters": "8B dense (merged LoRA)",
+  "adapter": "VOIDASI/voidasi-gpt-8b-adapter",
+  "adapter_sha256": "bd9f34001ff3eba9c985bbe6129192a7928f79458fdd1d82d7cfa64a81de3aaa",
+  "training": {
+    "method": "4-bit QLoRA merge",
+    "framework": "unsloth + trl",
+    "steps": 300,
+    "train_rows": 5675,
+    "val_rows": 233,
+    "max_seq_length": 512,
+    "rank": 16,
+    "alpha": 32,
+    "final_loss": 0.3186,
+    "trained_at": "2026-12-26"
+  },
+  "files": {
+    "merge_manifest": "merge-manifest.json",
+    "weights": [
+      "model-00001-of-00005.safetensors",
+      "model-00002-of-00005.safetensors",
+      "model-00003-of-00005.safetensors",
+      "model-00004-of-00005.safetensors",
+      "model-00005-of-00005.safetensors"
+    ],
+    "index": "model.safetensors.index.json"
+  },
+  "evaluation": {
+    "status": "pending",
+    "note": "Compare base Qwen/Qwen3-8B and this merge on fixed prompts before treating it as a production model."
+  },
+  "limits": [
+    "Merged preview, not an evaluated production model.",
+    "Base-model licence and NOTICE files must stay with the weights.",
+    "Not sentient, not conscious, not AGI, and not superintelligence."
+  ],
+  "alignment": "merged-preview-not-evaluated"
+}
