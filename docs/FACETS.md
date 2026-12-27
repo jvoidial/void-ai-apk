@@ -109,6 +109,17 @@ python3 training/build_dataset.py conversations.json \
   --attest-no-closed-model-outputs
 ```
 
+Audit the mix before training:
+
+```bash
+python3 scripts/audit_training_data.py training/data/v3/train.jsonl --strict
+```
+
+It reports source and licence counts, answer-length percentiles, short-answer
+share, repeated 4-grams, and system-identity drift. The 8B mix failed this audit:
+36.8% of answers were under 80 characters and 5.5% repeated a 4-gram, with
+3,137 GSM8K rows and only 49 owned conversations.
+
 Then validate:
 
 ```bash
