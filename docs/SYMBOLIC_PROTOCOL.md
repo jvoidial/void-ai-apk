@@ -7,7 +7,7 @@ VOIDAI GPT and VOIDAI BOT share one bounded symbolic command surface.
 The working layer is deterministic software built on the modules already in
 `python-src/voidai/`:
 
-- `godcode_vortex.py` — vortex coherence, stability, portal, veil, energy, voxels
+- `godcode_vortex.py` — vortex coherence, stability, portal, veil, energy, voxels, persistence, thresholds, decay, quantum trace, symbolic consciousness, and the explicit non-ASI boundary
 - `geometry.py` — bounded shape catalog
 - `pseudoscience.py` — boundary classifier for magic, alchemy, astrology, and
   pseudoscience claims
@@ -82,6 +82,13 @@ same `/symbolic` command:
 count, so the desktop build verifies the module on every platform. The desktop
 and BOT command surface is the same module as the CLI.
 
+The `VORTEX` packet also carries `layers` for resonance, coherence
+persistence, voxels, energy, thresholds, temporal decay, a deterministic
+three-qubit GHZ trace, symbolic consciousness, Vitruvian state, and an explicit
+`superintelligence` block with `claim: false`. The quantum trace is arithmetic,
+not hardware. The consciousness block is a control model with `sentient: false`,
+not a sentience claim.
+
 `OPEN` reports the live engine state and the ten family gates. It never forces a
 gate open; a closed gate stays closed until the state itself passes it. `FIND`
 returns bounded matches, `ATLAS` returns the full local read, and `PREDICT`
@@ -102,6 +109,9 @@ from voidai import symbolic
 
 packet = symbolic.execute("VORTEX", {"seed": "phone"})
 print(packet["anchor"]["coherence"])
+print(packet["layers"]["coherence_persistence"])
+print(packet["thresholds"])
+print(packet["superintelligence"]["claim"])  # always False
 print(symbolic.command("classify quantum healing"))
 ```
 

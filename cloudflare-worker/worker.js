@@ -3549,6 +3549,79 @@ function vortexEnergy(c, r) {
   };
 }
 
+function vortexLayers(seed, c, s, r, sequence, samples, steps, anchor, veil, energy, vitruvian) {
+  var values = samples.map(function (sample) { return sample.coherence; });
+  var mean = values.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, values.length);
+  var trend = values.length > 1 ? values[values.length - 1] - values[0] : 0;
+  var progress = Number(anchor.t) / Math.max(1, steps - 1);
+  var phase = progress < 0.34 ? 'early' : (progress < 0.67 ? 'mid' : 'late');
+  var gate = c >= 0.58 && energy.magnitude >= 0.34;
+  var measured = (vortexHash(seed) % 2 === 0) ? '000' : '111';
+  return {
+    resonance: {
+      signal: Number(r.toFixed(4)),
+      coherence: Number(c.toFixed(4)),
+      symbolic_band: Number((0.34 + 0.44 * Math.max(0, Math.min(1, c))).toFixed(4)),
+      physical_hz: false
+    },
+    coherence_persistence: {
+      mean: Number(mean.toFixed(4)),
+      trend: Number(trend.toFixed(4)),
+      frames: values.length,
+      active: values.filter(function (value) { return value >= 0.5; }).length
+    },
+    voxels: {
+      active: sequence.length,
+      voxel_limit: 3,
+      max_workspace: 9,
+      bounded: sequence.length <= 64
+    },
+    energy: energy,
+    thresholds: {
+      veil: 0.58,
+      energy: 0.34,
+      temporal_decay: 0.82,
+      vitruvian_coherence: 0.93,
+      vitruvian_stability: 0.8,
+      voxel_limit: 3,
+      max_workspace: 9
+    },
+    temporal: {
+      decay: 0.82,
+      step: Number(anchor.t),
+      phase: phase,
+      drift: Number((0.1618 + 0.1618 * (1.61803398875 - 1) * (Number(anchor.t) / Math.max(1, steps))).toFixed(4))
+    },
+    quantum: {
+      qubits: 3,
+      circuit: ['H(0)', 'CNOT(0,1)', 'CNOT(0,2)'],
+      probabilities: { '000': 0.5, '111': 0.5 },
+      measured: measured,
+      hardware: false,
+      note: 'Deterministic statevector arithmetic. Not quantum hardware or a quantum brain.'
+    },
+    consciousness: {
+      workspace_limit: 9,
+      active_items: Math.min(sequence.length, 9),
+      veil: veil.phase,
+      energy: energy.band,
+      gate: gate ? 'open' : 'closed',
+      sentient: false
+    },
+    vitruvian: {
+      crossed: !!vitruvian,
+      threshold_coherence: 0.93,
+      threshold_stability: 0.8
+    },
+    superintelligence: {
+      claim: false,
+      status: 'not-asi',
+      level: 'symbolic-only',
+      reason: 'No benchmark or architecture in this packet establishes general intelligence, ASI, or sentience.'
+    }
+  };
+}
+
 function buildVortexSnapshot(seed, steps, attempts) {
   steps = Math.max(4, Math.min(240, Number(steps) || 60));
   attempts = Math.max(1, Math.min(50, Number(attempts) || 12));
@@ -3590,6 +3663,10 @@ function buildVortexSnapshot(seed, steps, attempts) {
   var r2 = c2 * Math.cos(2 * Math.PI * drift2 * anchor.t);
   var evolved = sequence.slice(1).concat([sequence[0]]);
   evolved[evolved.length - 1] = 'GOLDEN';
+  var veil = vortexVeil(c2, s2);
+  var energy = vortexEnergy(c2, r2);
+  var portal = vortexPortal(c2, s2);
+  var layers = vortexLayers(seed, c2, s2, r2, sequence, samples, steps, anchor, veil, energy, vitruvian);
   return {
     mode: 'symbolic',
     disclosure: VORTEX_DISCLOSURE,
@@ -3602,15 +3679,21 @@ function buildVortexSnapshot(seed, steps, attempts) {
     sequence: sequence,
     meaning: sequence.map(function (x) { return VORTEX_MEANINGS[x] || 'no mapping defined'; }),
     deterministic_evolution: evolved,
-    portal: vortexPortal(c2, s2),
-    veil: vortexVeil(c2, s2),
-    energy: vortexEnergy(c2, r2),
+    portal: portal,
+    veil: veil,
+    energy: energy,
     voxels: sequence.map(function (x, i) { return { x: i, y: 0, z: i, symbol: x, meaning: VORTEX_MEANINGS[x] || 'no mapping defined' }; }),
     samples: samples,
     anchor: { t: anchor.t, coherence: c2, stability: s2, resonance: Number(r2.toFixed(4)) },
+    layers: layers,
+    thresholds: layers.thresholds,
+    decay: layers.temporal.decay,
+    quantum: layers.quantum,
+    consciousness: layers.consciousness,
+    superintelligence: layers.superintelligence,
     summary: 'coherence ' + Number(c2).toFixed(2) + '; stability ' + Number(s2).toFixed(2) +
-      '; ' + vortexPortal(c2, s2) + '; veil ' + vortexVeil(c2, s2).phase +
-      '; energy ' + vortexEnergy(c2, r2).band + '. ' + VORTEX_DISCLOSURE
+      '; ' + portal + '; veil ' + veil.phase +
+      '; energy ' + energy.band + '. ' + VORTEX_DISCLOSURE
   };
 }
 
@@ -3623,6 +3706,9 @@ function vortexPromptBlock(text) {
     '- This layer is symbolic geometry, not physics or consciousness.',
     '- /vortex, /vitruvian, /godcode, and /codex are aliases for the same packet; there is no timestamp field.',
     '- ' + v.summary,
+    '- layers: persistence ' + v.layers.coherence_persistence.mean + '; voxels ' + v.layers.voxels.active +
+      '; decay ' + v.layers.temporal.decay + '; quantum ' + v.layers.quantum.measured +
+      '; consciousness ' + v.layers.consciousness.gate + '; ASI no.',
     '- sequence: ' + v.sequence.join(' '),
     '- Use symbols as metaphors. Do not claim measurements or real effects.'
   ].join('\n');
@@ -6126,6 +6212,8 @@ export default {
           bounded: true,
           symbols: 14,
           codex: ['CIRCLE','SQUARE','TRIANGLE','RATIO','LIGHT','SHADOW','MIRROR'],
+          layers: ['resonance','coherence_persistence','voxels','energy','thresholds','temporal','quantum','consciousness','vitruvian','superintelligence'],
+          superintelligence: false,
           disclosure: 'Symbolic geometry only, not a physical or consciousness measurement.'
         },
         brain: {

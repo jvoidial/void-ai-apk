@@ -50,7 +50,7 @@ Project:
   auth github [--client-id ID]      GitHub OAuth device-flow login (code in browser)
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
-  facets list|check PATH|plan       capability facets, dataset provenance, and training plan
+  facets list|check PATH|coverage|build|plan  capability facets, dataset provenance, and training plan
   train doctor|plan|check-data|run|publish  training readiness, cost plan, and dataset gate
   release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
@@ -293,7 +293,9 @@ def cmd_facets(argv):
         source, out = Path(args.source), Path(args.out)
         train = facets.load_dataset(source / "train.jsonl")
         val = facets.load_dataset(source / "val.jsonl")
-        generated = facets.expand(train)
+        persona = facets.current_persona()
+        restamped = facets.restamp_system(train + val, persona=persona)
+        generated = facets.expand(train, persona=persona)
         stamped = facets.relabel_persona(train + val)
         rows = train + generated
         errors = [problem for row in rows for problem in facets.validate_record(row, strict=True)[0]]
@@ -308,6 +310,7 @@ def cmd_facets(argv):
         report = facets.coverage(rows)
         report["generated"] = len(generated)
         report["persona_relabelled"] = stamped
+        report["system_prompt_restamped"] = restamped
         report["source"] = str(source)
         (out / "coverage.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         _emit(args, report, facets.text_coverage(report))

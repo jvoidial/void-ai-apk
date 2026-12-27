@@ -246,6 +246,24 @@ class FacetCoverageTests(unittest.TestCase):
         self.assertEqual(with_persona["provenance"]["persona"], phb.PERSONA)
         self.assertNotIn("persona", without["provenance"])
 
+    def test_relabel_persona_accepts_the_voidasi_spelling(self):
+        from voidai import phb
+
+        row = record(facet="math")
+        row["messages"].insert(0, {"role": "system", "content": "You are VOIDASI GPT, built by Jacob."})
+        self.assertEqual(facets.relabel_persona([row]), 1)
+        self.assertEqual(row["provenance"]["persona"], phb.PERSONA)
+
+    def test_restamp_system_replaces_only_model_prompts(self):
+        current = facets.current_persona()
+        row = record(facet="math")
+        row["messages"].insert(0, {"role": "system", "content": "You are VOIDASI GPT. Twelve modes."})
+        custom = record(facet="math")
+        custom["messages"].insert(0, {"role": "system", "content": "Return JSON only."})
+        self.assertEqual(facets.restamp_system([row, custom], persona=current), 1)
+        self.assertEqual(row["messages"][0]["content"], current)
+        self.assertEqual(custom["messages"][0]["content"], "Return JSON only.")
+
 
 class FacetBuildCommandTests(unittest.TestCase):
     def test_build_writes_a_covered_dataset(self):

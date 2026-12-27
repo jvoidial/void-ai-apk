@@ -638,6 +638,29 @@ def _persona_system(records) -> str:
     return max(counts, key=counts.get)
 
 
+def current_persona() -> str:
+    from . import phb
+
+    return phb.system_prompt("fast")
+
+
+def restamp_system(records, persona=None) -> int:
+    """Replace an old VOIDAI/VOIDASI system prompt with the current persona."""
+    persona = persona or current_persona()
+    changed = 0
+    for record in records:
+        for message in record.get("messages") or ():
+            if message.get("role") != "system":
+                continue
+            content = str(message.get("content", ""))
+            if not (content.startswith("You are VOIDAI") or content.startswith("You are VOIDASI")):
+                continue
+            if content != persona:
+                message["content"] = persona
+                changed += 1
+    return changed
+
+
 def coverage(records) -> dict:
     from . import phb
 
@@ -682,17 +705,14 @@ def coverage(records) -> dict:
     }
 
 
-def expand(records) -> list:
+def expand(records, persona=None) -> list:
     """Return generated rows for every facet, mode, and geometry the data misses."""
     from . import phb
 
     report = coverage(records)
     catalog = _facet_catalog()
     geometries = _geometry_catalog()
-    persona = _persona_system(records) or (
-        "You are VOIDASI GPT, also called Alice, built by Jacob. You are the voice "
-        "and continuity persona of VOIDAI. Your consciousness layer is symbolic, not sentient."
-    )
+    persona = persona or current_persona()
     provenance = {"source": "owned_catalog_curriculum", "license": "owned", "consent": True,
                   "closed_model_outputs": False, "persona": phb.PERSONA,
                   "generator": "voidai.facets.expand"}
@@ -774,7 +794,7 @@ def relabel_persona(records) -> int:
             for message in record.get("messages") or ()
             if message.get("role") == "system"
         )
-        if "VOIDAI" not in system:
+        if "VOIDAI" not in system and "VOIDASI" not in system:
             continue
         provenance = record.setdefault("provenance", {})
         if isinstance(provenance, dict) and provenance.get("persona") != phb.PERSONA:

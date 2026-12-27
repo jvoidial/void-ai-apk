@@ -29,15 +29,18 @@ has no rows. `build` writes the missing rows from those same catalogs, so a
 dataset cannot silently train on half a facet map:
 
 ```
-FACET COVERAGE (323 rows)
+FACET COVERAGE (5735 rows)
 - facets   29/29 (100.0%)
-- modes    11/11 (100.0%)
+- modes    13/13 (100.0%)
 - geometry 24/24 (100.0%)
-- persona  phb-human-agent-v2 on 288 rows (89.2%)
+- persona  phb-human-agent-v2 on 5735 rows (100.0%)
 ```
 
-The 35 rows without the persona are identity drills that deliberately ship
-without a system prompt, so the model still answers "who are you" cold.
+`build` replaces old VOIDAI/VOIDASI system prompts with the current
+`phb.system_prompt("fast")` and records `system_prompt_restamped` in
+`coverage.json`. Rows that deliberately have no system prompt, such as identity
+drills, are left alone. Facet coverage is a labelling check, not a quality
+benchmark.
 
 ## Facets
 

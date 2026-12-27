@@ -13,7 +13,7 @@ appear in this file, so add a row when you add a route.
 | GET | `/capabilities` | feature and mode inventory |
 | GET | `/brain` | PHB circuit levels for the current user |
 | GET | `/state` | current symbolic state |
-| GET | `/vortex` | vortex label for the current state |
+| GET | `/vortex` | symbolic vortex packet with persistence, voxels, thresholds, decay, quantum trace, consciousness, and non-ASI boundary |
 | GET | `/physics` | physics block for the current state |
 | POST | `/physics` | physics block for a supplied state |
 | GET | `/voidai-gpt` | own-model status and card |
@@ -50,7 +50,10 @@ appear in this file, so add a row when you add a route.
 - `/voidai-gpt` serves the own-model path. The public 0.6B checkpoint is a CPU
   LoRA preview, not the production 8B model.
 - Symbolic routes (`/brain`, `/state`, `/vortex`, `/physics`) return descriptors
-  of a symbolic state, not measurements.
+  of a symbolic state, not measurements. `/vortex` includes `layers` and an
+  explicit `superintelligence.claim = false`. The quantum field is a
+  deterministic GHZ trace, not quantum hardware, and the consciousness field is
+  a control model with `sentient = false`.
 
 ## Local Python server
 
