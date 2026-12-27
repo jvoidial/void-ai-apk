@@ -54,8 +54,10 @@ facet prompts. `DeepSeek-R1-0528-Qwen3-8B` can act as an MIT-licensed teacher:
 - generate answers at temperature 0.6 and top-p 0.95;
 - remove the reasoning block and keep the final answer, or store reasoning in a
   separate field;
-- record `provenance.source = open-weight-synthetic`, `license = mit`,
-  `closed_model_outputs = false`, and the teacher model id;
+- record `provenance.source = open-weight-synthetic`, the combined
+  `license = gpl-3.0-or-later` (the prompt catalog is GPL-3.0; the MIT teacher
+  output is compatible), `closed_model_outputs = false`, and the teacher model
+  id;
 - scrub secrets and PII, dedupe, and reject repeated 4-grams and short answers;
 - run `scripts/audit_training_data.py ... --strict`;
 - train Qwen3-8B or the DeepSeek 8B model on the reviewed mix.
@@ -72,7 +74,8 @@ python3 scripts/generate_deepseek_curriculum.py \
 
 It maps catalog facets that are not in `voidai.facets.FACET_IDS` to the mode's
 canonical facet, strips the `...` block, rejects answers under 80 characters
-and repeated 4-grams, and writes `open-weight-synthetic` / `mit` provenance.
+and repeated 4-grams, and writes `open-weight-synthetic` / `gpl-3.0-or-later` provenance. The prompt
+catalog is GPL-3.0; the generated rows keep that licence.
 
 Do not use GPT-6.3 Astra, OpenAI API outputs, or other closed-model traces.
 `voidai.facets` blocks those sources.

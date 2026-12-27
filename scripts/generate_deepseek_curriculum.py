@@ -89,7 +89,7 @@ def row_for(prompt: dict, answer: str, model: str) -> dict:
         "facet": facet_for(prompt),
         "provenance": {
             "source": "open-weight-synthetic",
-            "license": "mit",
+            "license": "gpl-3.0-or-later",
             "consent": False,
             "closed_model_outputs": False,
             "teacher": model,

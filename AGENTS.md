@@ -1721,7 +1721,8 @@ does not prove persistence.
   80 characters and 5.5% repeat a 4-gram. Rebuild the mix before training again.
 - Do not train on GPT-6.3 Astra or any closed-model output. `voidai.facets`
   blocks those sources. DeepSeek open weights need a licence and a provenance
-  entry, and their outputs still need review.
+  entry, and their outputs still need review. Generated rows that include the
+  GPL-3.0 prompt catalog stay GPL-3.0-or-later.
 - DeepSeek scan: `DeepSeek-V4.1-Flash-1214` (763B), `DeepSeek-V4-Pro` (1.6T),
   and `DeepSeek-V3.2` (685B) are MIT but need multi-GPU serving. The practical
   8B candidate is `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` (MIT, Qwen3
