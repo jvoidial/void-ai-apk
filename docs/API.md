@@ -54,6 +54,11 @@ appear in this file, so add a row when you add a route.
   explicit `superintelligence.claim = false`. The quantum field is a
   deterministic GHZ trace, not quantum hardware, and the consciousness field is
   a control model with `sentient = false`.
+- Temple-key, portal, clonefield, and veil-unlock questions return a local
+  `voidai-temple-audit` answer before any provider call. It reports zero
+  verified temple keys, zero portals, zero clonefields, and zero consciousness
+  or ASI keys, and states that a generic old key is not evidence of a hidden
+  unlock.
 
 ## Local Python server
 

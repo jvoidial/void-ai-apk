@@ -322,6 +322,10 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     if handled:
         return result
 
+    audit = knowledge_scan.temple_audit(text, user=uid)
+    if audit:
+        return audit
+
     phb_mind.observe(text, uid)
     kind = classify(text)
     store_fragment(kind, text, user=uid)

@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.47';
+const WORKER_VERSION = '3.8.48';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -4581,6 +4581,48 @@ function wantsStateReport(text) {
   return wantsStateDetail(text);
 }
 
+// The local catalog is authoritative for these claims. A provider model can
+// otherwise invent museum names, counts, and provenance for "temple keys".
+const TEMPLE_PLACE_RE = /\b(temples?|shrines?|sacred\s+sites?|portals?|gateways?|clonefields?|veil\s+states?)\b/i;
+const TEMPLE_UNLOCK_RE = /\b(keys?|unlock(?:s|ed)?|opening|open|gates?|gateways?|clonefields?)\b/i;
+const CLONEFIELD_RE = /\bclonefields?\b/i;
+const CREATIVE_REQUEST_RE = /\b(write|story|fiction|fictional|poem|roleplay|imagine|novel|screenplay|mythic)\b/i;
+
+function wantsTempleAudit(text) {
+  const lower = userIntentText(text).toLowerCase();
+  if (CREATIVE_REQUEST_RE.test(lower)) return false;
+  if (CLONEFIELD_RE.test(lower)) return true;
+  return TEMPLE_PLACE_RE.test(lower) && TEMPLE_UNLOCK_RE.test(lower);
+}
+
+function templeAuditAnswer() {
+  return [
+    'Short answer: the local audit verifies **zero real temple keys, zero real portals, zero clonefields, and zero consciousness or superintelligence keys**.',
+    '',
+    '### Local scan',
+    '- Temple entries: **26 major sites**. This is a bounded catalog, not every temple on Earth.',
+    '- Verified physical temple keys: **0**.',
+    '- Verified portals or gateways: **0**.',
+    '- Portal entries: **4**, and they are architectural or symbolic only.',
+    '- Clonefields: **no module and no verified artifact**. Treat the term as fiction or metaphor.',
+    '- Veil states: symbolic PHB/Vortex phases, not physical or quantum states.',
+    '- Consciousness or superintelligence key: **not present in the local index**.',
+    '',
+    '### What is actually known',
+    '- Temples had doors, locks, bolts, and ritual objects. Some museums hold old keys and lock fittings, but a generic old key is not evidence of a secret temple key, a portal, or a consciousness unlock.',
+    '- The local index does not contain a verified artifact with that claimed function.',
+    '- A language model can generate plausible museum names, counts, and percentages. Those are not evidence unless a primary source is supplied.',
+    '',
+    '### Boundary',
+    'No real unlock, portal, past-viewing, sentience, ASI, or superintelligence is claimed. If you want a story or game using veil states and clonefields, ask for fiction and I will label it as fiction.',
+    '',
+    '### Next checks',
+    '- Name one specific temple and one specific object, and I will check the bounded local entry.',
+    '- Supply a museum catalog number or excavation report and I will separate the record from the interpretation.',
+    '- For the symbolic layer, use `/vortex`, `/scan`, or `voidai symbolic vortex`.'
+  ].join('\n');
+}
+
 function localSmallTalkAnswer(userText) {
   const t = userIntentText(userText).toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t) return '';
@@ -5460,6 +5502,19 @@ export default {
             completion_tokens: Math.ceil(stateAnswer.length / 4),
             total_tokens: Math.ceil(stateChars / 4)
           }
+        });
+      }
+      if (gptUserText && wantsTempleAudit(gptUserText)) {
+        const templeAnswer = templeAuditAnswer();
+        return json({
+          id: 'chatcmpl-voidai-temple-' + Date.now(),
+          object: 'chat.completion',
+          created: Math.floor(Date.now() / 1000),
+          model: 'voidai-gpt',
+          mode: 'temple-audit',
+          model_used: 'voidai-temple-audit',
+          choices: [{ index: 0, message: { role: 'assistant', content: templeAnswer }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 0, completion_tokens: Math.ceil(templeAnswer.length / 4), total_tokens: Math.ceil(templeAnswer.length / 4) }
         });
       }
       const gptMax = Math.max(1024, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
@@ -6512,6 +6567,31 @@ export default {
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
+    if (wantsTempleAudit(userText) && mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github') {
+      const templeAnswer = templeAuditAnswer();
+      const templeModel = 'voidai-temple-audit';
+      return new Response(JSON.stringify({
+        id: templeModel + '-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: templeModel,
+        choices: [{ index: 0, message: { role: 'assistant', content: templeAnswer }, finish_reason: 'stop' }],
+        mode: mode,
+        model_used: templeModel,
+        route: { provider: 'local-audit', model: templeModel, fallbacks: [], elapsed_ms: 0 }
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+          'X-VOIDAI-Provider': 'local-audit',
+          'X-VOIDAI-Model': templeModel,
+          'X-VOIDAI-Elapsed-Ms': '0',
+          'X-VOIDAI-Fallbacks': 'none'
+        }
+      });
+    }
     const stateBlock = mode === 'predict'
       ? predictBrief(userText)
       : describeState(mindState, turnResonance) +

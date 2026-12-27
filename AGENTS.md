@@ -1788,6 +1788,11 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
   `msuiche/weightless` plugin. `setup.sh` pins commit
   `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
   before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.48 answers temple-key, portal, clonefield, and veil-unlock
+  questions from the local audit before any provider call. It reports zero
+  verified temple keys, portals, clonefields, and consciousness/ASI keys, so a
+  provider cannot invent museum provenance for them. Python `chat.answer()` and
+  `scan.temple_audit()` use the same answer.
 - Worker 3.8.47 adds the `layers` block to `/vortex`: persistence,
   thresholds, temporal decay, a deterministic GHZ trace, symbolic
   consciousness, and `superintelligence.claim = false`.

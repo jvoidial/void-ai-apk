@@ -1029,7 +1029,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.46'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.48'", worker)
         self.assertIn('/cloud/status', worker)
         self.assertIn('/cloud/build', worker)
         self.assertIn('/connections/status', worker)
@@ -1584,6 +1584,18 @@ process.stdout.write(JSON.stringify(out));
                     attrs.add(node.func.attr)
         self.assertFalse(calls & banned_calls)
         self.assertFalse(attrs & banned_attrs)
+
+    def test_temple_key_claims_are_answered_from_the_local_audit(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("function wantsTempleAudit", worker)
+        self.assertIn("function templeAuditAnswer", worker)
+        self.assertIn("voidai-temple-audit", worker)
+        self.assertIn("Verified physical temple keys: **0**", worker)
+        self.assertIn("zero real temple keys", worker)
+        self.assertIn("wantsTempleAudit(userText)", worker)
+        self.assertIn("wantsTempleAudit(gptUserText)", worker)
+        self.assertIn("CREATIVE_REQUEST_RE", worker)
 
     def test_godcode_vortex_is_wired_into_worker_and_app(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),

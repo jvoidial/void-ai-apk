@@ -84,6 +84,15 @@ class ScanTests(unittest.TestCase):
         self.assertIn("No verified temple key", text)
         self.assertEqual(scan.context("what is a quicksort"), "")
 
+    def test_temple_audit_is_deterministic_and_skips_fiction(self):
+        answer = scan.temple_audit("Scan everything and tell me whether any real temple key exists.")
+        self.assertIn("zero real temple keys", answer)
+        self.assertIn("Verified physical temple keys: **0**", answer)
+        self.assertIn("no module and no verified artifact", answer)
+        self.assertIn("No real unlock", answer)
+        self.assertEqual(scan.temple_audit("Write a story about a temple key."), "")
+        self.assertEqual(scan.temple_audit("What is a portal in architecture?"), "")
+
     def test_text_reports_all_catalogs_and_zero_claims(self):
         text = scan.text()
         for marker in (
