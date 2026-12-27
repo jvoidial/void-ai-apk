@@ -22,13 +22,16 @@ class EvalNotebookTests(unittest.TestCase):
 
     def test_targets_merged_model_and_all_modes(self):
         text = "\n".join("".join(cell["source"]) for cell in self.notebook["cells"])
-        self.assertIn("VOIDASI/voidasi-gpt-8b", text)
+        self.assertIn("scripts/eval_8b_models.py", text)
         self.assertNotIn("voidasi-gpt-8b-adapter", text)
+        with open(os.path.join(ROOT, "scripts", "eval_8b_models.py"), encoding="utf-8") as handle:
+            script = handle.read()
+        self.assertIn("VOIDASI/voidasi-gpt-8b", script)
         for mode in (
             "fast", "deep", "research", "companion", "ultra", "coder", "mini",
             "github", "predict", "protein", "builder", "geometric", "mythic",
         ):
-            self.assertIn('("%s"' % mode, text)
+            self.assertIn('("%s"' % mode, script)
 
     def test_runs_code_path_audits(self):
         text = "\n".join("".join(cell["source"]) for cell in self.notebook["cells"])
