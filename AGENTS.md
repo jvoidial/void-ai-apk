@@ -22,6 +22,9 @@ VOIDAI has five runtime surfaces:
     python3 scripts/calibrate_kpi.py --quick
     python3 scripts/eval_resonance.py
 
+    # Training data audit
+    python3 scripts/audit_training_data.py training/data/v3/train.jsonl --strict
+
     # Compute and corpus planning
     PYTHONPATH=python-src python3 -m voidai compute plan
     PYTHONPATH=python-src python3 -m voidai compute estimate --params-b 1 --tokens-b 20
@@ -1688,6 +1691,12 @@ does not prove persistence.
   `completed-quality-failed`; `production_weights` stays false. The gate now
   checks repeated n-grams and required content. See
   `training/publish/voidasi-gpt-8b/EVALUATION.md`.
+- The 2026-12-27 8B run passed the old gate but failed manual quality review:
+  repetition loops in `clonefield`, `companion`, and `protein`, a wrong `veil`
+  definition, and no real geometry family. `MODEL_STATUS.json` is
+  `completed-quality-failed`; `production_weights` stays false. The gate now
+  checks repeated n-grams and required content. See
+  `training/publish/voidasi-gpt-8b/EVALUATION.md`.
 - `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
   adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
   Secrets and must never hard-code it.
@@ -1700,6 +1709,18 @@ does not prove persistence.
   and 8B artifacts. `production model: NOT READY` is the correct output until
   the dataset reaches 5,000 rows and `dist/voidasi-gpt-8b` holds a merged
   checkpoint. Do not turn that gate into a claim of superintelligence.
+
+### Training data audit
+
+- Run `python3 scripts/audit_training_data.py training/data/v3/train.jsonl --strict`
+  before a retrain. It fails on blocked provenance, closed-model outputs,
+  repeated 4-grams, and too many short answers.
+- The 8B mix is benchmark-heavy: 3,137 GSM8K, 902 MMLU, 799 SQuAD, 449 ARC, and
+  339 MBPP rows, with only 49 owned conversations. 36.8% of answers are under
+  80 characters and 5.5% repeat a 4-gram. Rebuild the mix before training again.
+- Do not train on GPT-6.3 Astra or any closed-model output. `voidai.facets`
+  blocks those sources. DeepSeek open weights need a licence and a provenance
+  entry, and their outputs still need review.
 
 ## Own-model run: post-training runbook
 
