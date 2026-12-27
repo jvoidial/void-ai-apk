@@ -33,6 +33,11 @@ class EvalNotebookTests(unittest.TestCase):
         ):
             self.assertIn('("%s"' % mode, script)
 
+    def test_targets_deepseek_candidate(self):
+        text = "\n".join("".join(cell["source"]) for cell in self.notebook["cells"])
+        self.assertIn("deepseek-ai/DeepSeek-R1-0528-Qwen3-8B", text)
+        self.assertIn("--max-new-tokens", text)
+
     def test_runs_code_path_audits(self):
         text = "\n".join("".join(cell["source"]) for cell in self.notebook["cells"])
         for name in ("test_engine.py", "test_geometry.py", "test_scan.py",
