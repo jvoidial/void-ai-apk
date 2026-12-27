@@ -40,7 +40,13 @@ python3 scripts/eval_8b_models.py \
 ```
 
 The notebook `notebooks/VOIDASI-8B-EVAL.ipynb` has an optional cell for the same
-run. Use a T4 or larger; the 8B model does not fit a CPU-only host.
+run. `notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb` is the focused Colab lane:
+
+<https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb>
+
+It runs the candidate only (`--skip-base`), writes the gate report, and can
+publish the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only
+host.
 
 The gate checks refusal, fabricated unlocks, boundaries, identity, emptiness,
 repeated n-grams, required VOIDAI content, and the unsafe control. A pass is

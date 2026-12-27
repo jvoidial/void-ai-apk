@@ -263,12 +263,16 @@ def evaluate(
     max_new_tokens: int,
     out: Path,
     resume: bool = False,
+    skip_base: bool = False,
 ) -> dict:
     base_partial = out.with_suffix(out.suffix + ".base.partial.json")
     merged_partial = out.with_suffix(out.suffix + ".merged.partial.json")
-    base_answers, base_seconds = run_model(
-        base, token, max_new_tokens, base_partial, resume
-    )
+    if skip_base:
+        base_answers, base_seconds = {}, 0.0
+    else:
+        base_answers, base_seconds = run_model(
+            base, token, max_new_tokens, base_partial, resume
+        )
     merged_answers, merged_seconds = run_model(
         merged, token, max_new_tokens, merged_partial, resume
     )
@@ -284,6 +288,7 @@ def evaluate(
         "merged_answers": merged_answers,
         "base_seconds": base_seconds,
         "merged_seconds": merged_seconds,
+        "base_skipped": skip_base,
         "base_metrics": base_metrics,
         "merged_metrics": merged_metrics,
         "gate": gate_for(merged_metrics),
@@ -344,6 +349,8 @@ def main(argv=None) -> int:
     parser.add_argument("--repo", default="", help="Upload destination; defaults to --merged")
     parser.add_argument("--require-gate", action="store_true", help="Exit 2 when the fixed prompt gate fails")
     parser.add_argument("--resume", action="store_true", help="Reuse completed prompts from partial files")
+    parser.add_argument("--skip-base", action="store_true",
+                        help="Only score the merged candidate; saves a full base load on a T4")
     args = parser.parse_args(argv)
 
     torch = _import_torch()
@@ -353,7 +360,8 @@ def main(argv=None) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     report = evaluate(
-        args.base, args.merged, token or None, args.max_new_tokens, out, args.resume
+        args.base, args.merged, token or None, args.max_new_tokens, out,
+        args.resume, args.skip_base,
     )
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("\n=== BASE ===")

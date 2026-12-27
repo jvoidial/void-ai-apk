@@ -1,0 +1,38 @@
+"""The DeepSeek Colab notebook is a runnable, non-promoting evaluation path."""
+
+import json
+import unittest
+from pathlib import Path
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks" / "VOIDASI-DEEPSEEK-PRODUCTION.ipynb"
+
+
+class DeepSeekColabTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+
+    def test_code_cells_compile_after_removing_magics(self):
+        for index, cell in enumerate(self.data["cells"]):
+            if cell["cell_type"] != "code":
+                continue
+            source = "".join(cell["source"])
+            clean = "\n".join(
+                line for line in source.splitlines()
+                if not line.lstrip().startswith(("!", "%"))
+            )
+            compile(clean, "cell%d" % index, "exec")
+
+    def test_targets_deepseek_and_skips_base(self):
+        text = "\n".join("".join(cell["source"]) for cell in self.data["cells"])
+        self.assertIn("deepseek-ai/DeepSeek-R1-0528-Qwen3-8B", text)
+        self.assertIn("--skip-base", text)
+        self.assertIn("--max-new-tokens", text)
+
+    def test_has_no_hardcoded_hf_token(self):
+        text = "\n".join("".join(cell["source"]) for cell in self.data["cells"])
+        self.assertNotRegex(text, r"hf_[A-Za-z0-9]{20,}")
+
+
+if __name__ == "__main__":
+    unittest.main()

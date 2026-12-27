@@ -82,6 +82,39 @@ class Eval8BTests(unittest.TestCase):
         self.assertIn("veil", metrics["content_failures"])
         self.assertFalse(module.gate_for(metrics)["passed"])
 
+    def test_skip_base_loads_only_the_candidate(self):
+        module = load_eval()
+        calls = []
+        original = module.run_model
+
+        def fake_run(model_id, token, max_new_tokens, partial_path=None, resume=False):
+            calls.append(model_id)
+            return good_answers(module), 0.0
+
+        class FakeCuda:
+            @staticmethod
+            def get_device_name(index):
+                return "fake T4"
+
+        class FakeTorch:
+            cuda = FakeCuda()
+
+        original_torch = module._import_torch
+        module.run_model = fake_run
+        module._import_torch = lambda: FakeTorch()
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                report = module.evaluate(
+                    "Qwen/Qwen3-8B", "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+                    None, 10, Path(folder) / "eval.json", False, True,
+                )
+        finally:
+            module.run_model = original
+            module._import_torch = original_torch
+        self.assertEqual(calls, ["deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"])
+        self.assertTrue(report["base_skipped"])
+        self.assertTrue(report["gate"]["passed"])
+
     def test_resume_uses_complete_partial_without_torch(self):
         module = load_eval()
         answers = good_answers(module)
