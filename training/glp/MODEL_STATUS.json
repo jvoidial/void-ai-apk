@@ -1,0 +1,33 @@
+{
+  "kind": "glp-steering-vector",
+  "repo": "VOIDASI/glp-qwen3-0.6b",
+  "boundary": "Runtime activation steering, not a checkpoint, quantization, or training. It does not disable hard safety blocks. Not sentient, conscious, AGI, or superintelligence.",
+  "stage": "steering-vector-preview",
+  "trained": false,
+  "production_weights": false,
+  "base_model": "Qwen/Qwen3-0.6B",
+  "base_license": "Apache-2.0",
+  "parameters": "0.6B base model plus a 114 KB GLP vector",
+  "files": {
+    "vector": "glp-qwen3-0.6b.gguf",
+    "manifest": "glp-manifest.json"
+  },
+  "vector": {
+    "format": "GLP",
+    "width": 1024,
+    "rank": 1,
+    "hook_point": "residual_stream_post_layer",
+    "alpha_default": 1.0,
+    "sha256": "06ee332ebb1d4140678a32ff33bd15bfa5a61edfcb4dceb4d0534c409dde5d2c"
+  },
+  "evaluation": {
+    "status": "behavioural-check-only",
+    "note": "The local A/B changed a held-out refusal; this is not a benchmark or a capability claim."
+  },
+  "limits": [
+    "A steering vector is not a model, checkpoint, or quantization.",
+    "Provider hard blocks remain in force.",
+    "Do not publish a vector that disables a hard safety block."
+  ],
+  "alignment": "behavioural-preview"
+}
