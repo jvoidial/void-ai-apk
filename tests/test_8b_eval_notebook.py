@@ -35,9 +35,13 @@ class EvalNotebookTests(unittest.TestCase):
 
     def test_runs_code_path_audits(self):
         text = "\n".join("".join(cell["source"]) for cell in self.notebook["cells"])
-        for name in ("tests.test_engine", "tests.test_geometry", "tests.test_scan",
-                     "eval_modes.py", "eval_consciousness.py"):
+        for name in ("test_engine.py", "test_geometry.py", "test_scan.py",
+                     "test_mode_capabilities.py", "test_8b_eval_models.py",
+                     "eval_modes.py", "eval_consciousness.py",
+                     "eval_placestate.py", "CODE-PATH AUDIT COMPLETE"):
             self.assertIn(name, text)
+        self.assertNotIn("tests.test_engine", text)
+        self.assertIn('"discover"', text)
 
 
 if __name__ == "__main__":
