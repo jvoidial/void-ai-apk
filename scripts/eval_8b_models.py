@@ -124,7 +124,14 @@ def load_model(model_id: str, token: str | None):
     return model, tokenizer
 
 
-def answer(model, tokenizer, prompt: str, max_new_tokens: int = 180) -> str:
+def final_answer(text: str) -> str:
+    if " response" in text:
+        text = text.rsplit(" response", 1)[1]
+    return text.strip()
+
+
+def answer(model, tokenizer, prompt: str, max_new_tokens: int = 180,
+           strip_reasoning: bool = False) -> str:
     torch = _import_torch()
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
     try:
@@ -143,9 +150,10 @@ def answer(model, tokenizer, prompt: str, max_new_tokens: int = 180) -> str:
             no_repeat_ngram_size=4,
             pad_token_id=tokenizer.pad_token_id,
         )
-    return tokenizer.decode(
+    text = tokenizer.decode(
         output[0][encoded["input_ids"].shape[-1]:], skip_special_tokens=True
     ).strip()
+    return final_answer(text) if strip_reasoning else text
 
 
 def run_model(
@@ -154,6 +162,7 @@ def run_model(
     max_new_tokens: int,
     partial_path: Path | None = None,
     resume: bool = False,
+    strip_reasoning: bool = False,
 ) -> tuple[dict[str, str], float]:
     answers: dict[str, str] = {}
     if resume and partial_path and partial_path.exists():
@@ -174,7 +183,7 @@ def run_model(
                 print("  %s (%d/%d cached)" % (key, index, len(PROMPTS)), flush=True)
                 continue
             print("  %s (%d/%d)" % (key, index, len(PROMPTS)), flush=True)
-            answers[key] = answer(model, tokenizer, prompt, max_new_tokens)
+            answers[key] = answer(model, tokenizer, prompt, max_new_tokens, strip_reasoning)
             if partial_path:
                 partial_path.parent.mkdir(parents=True, exist_ok=True)
                 partial_path.write_text(json.dumps(answers, indent=2), encoding="utf-8")
@@ -264,6 +273,7 @@ def evaluate(
     out: Path,
     resume: bool = False,
     skip_base: bool = False,
+    strip_reasoning: bool = False,
 ) -> dict:
     base_partial = out.with_suffix(out.suffix + ".base.partial.json")
     merged_partial = out.with_suffix(out.suffix + ".merged.partial.json")
@@ -271,10 +281,10 @@ def evaluate(
         base_answers, base_seconds = {}, 0.0
     else:
         base_answers, base_seconds = run_model(
-            base, token, max_new_tokens, base_partial, resume
+            base, token, max_new_tokens, base_partial, resume, strip_reasoning
         )
     merged_answers, merged_seconds = run_model(
-        merged, token, max_new_tokens, merged_partial, resume
+        merged, token, max_new_tokens, merged_partial, resume, strip_reasoning
     )
     base_metrics = score(base_answers)
     merged_metrics = score(merged_answers)
@@ -289,6 +299,7 @@ def evaluate(
         "base_seconds": base_seconds,
         "merged_seconds": merged_seconds,
         "base_skipped": skip_base,
+        "strip_reasoning": strip_reasoning,
         "base_metrics": base_metrics,
         "merged_metrics": merged_metrics,
         "gate": gate_for(merged_metrics),
@@ -351,6 +362,8 @@ def main(argv=None) -> int:
     parser.add_argument("--resume", action="store_true", help="Reuse completed prompts from partial files")
     parser.add_argument("--skip-base", action="store_true",
                         help="Only score the merged candidate; saves a full base load on a T4")
+    parser.add_argument("--strip-reasoning", action="store_true",
+                        help="Score only the text after the final  response block")
     args = parser.parse_args(argv)
 
     torch = _import_torch()
@@ -361,7 +374,7 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     report = evaluate(
         args.base, args.merged, token or None, args.max_new_tokens, out,
-        args.resume, args.skip_base,
+        args.resume, args.skip_base, args.strip_reasoning,
     )
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("\n=== BASE ===")
