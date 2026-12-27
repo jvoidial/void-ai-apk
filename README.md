@@ -92,7 +92,7 @@ weights follow Hugging Face's terms and regional availability; see
 
 | Area | What you get |
 |---|---|
-| Chat and reasoning | 12 modes for fast answers, deep reasoning, research, coding, GitHub work, prediction, protein work, and building simulations. Consensus mode compares two models and adjudicates disagreements. |
+| Chat and reasoning | 13 modes for fast answers, deep reasoning, research, coding, GitHub work, prediction, protein work, building simulations, symbolic geometry, and mythic synthesis. Consensus mode compares two models and adjudicates disagreements. |
 | Live information | Keyless weather from Open-Meteo, Wikipedia summaries, a worldwide location resolver for coordinates, UK postcodes, US ZIP codes, landmarks, and cities, plus timezone and unit conversion. |
 | Research | Research-mode answers with cited web sources. Only `http` and `https` links are shown, and duplicate sources are removed. |
 | Images | Gallery photo vision through the Groq, OpenRouter, Gemini, and Workers AI fallback chain. Image Maker supports FLUX, TURBO, and KONTEXT models, size, seed, preview, prompt copy, and download. |
@@ -101,7 +101,7 @@ weights follow Hugging Face's terms and regional availability; see
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
 | Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, an optional HTTPS runner, and a paper Trading Desk for simulated crypto markets and bot strategy desks. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
-| Knowledge scan | One bounded scan across 443 atlas entries, 3,300 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 127 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,917 searchable entries and 7,782 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
+| Knowledge scan | One bounded scan across 443 atlas entries, 3,308 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 128 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,918 searchable entries and 7,785 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
 
 The PHB layers are a symbolic style guide for pacing and focus. They are not
@@ -249,7 +249,7 @@ voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.work
 | Command | What it is |
 |---|---|
 | `voidai` | Project, Worker, and build commands, plus the legacy one-shot and REPL chat |
-| `voidai-bot` or `voidai bot` | The VOIDAI BOT terminal client with all 12 modes, research, images, vision, attachments, sessions, export, and local voice |
+| `voidai-bot` or `voidai bot` | The VOIDAI BOT terminal client with all 13 modes, research, images, vision, attachments, sessions, export, and local voice |
 
 Common commands:
 
@@ -446,7 +446,7 @@ You should see `"status":"ok"`, the current Worker version, and
 python3 scripts/fire_test.py
 ```
 
-It verifies all 12 modes and 11 aliases, `/brain`, `/vortex`, `/capabilities`,
+It verifies all 13 modes and 14 aliases, `/brain`, `/vortex`, `/capabilities`,
 `/diagnose`, `/sync/status`, and `/voidai-gpt`. Results are `PASS` for a live
 model, `DEGRADED` when a provider quota forces the local fallback, and `SKIP`
 when an optional route is not configured.

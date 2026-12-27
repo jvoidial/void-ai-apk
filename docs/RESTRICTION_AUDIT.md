@@ -21,7 +21,7 @@ model that it owns.
 
 ## What was measured (2026-12-26)
 
-- Live Worker fire test: 30/30 checks passed across all 12 modes, health,
+- Live Worker fire test: 30/30 checks passed across all 13 modes, health,
   capabilities, connections, diagnose, brain, vortex, sync, and the GPT route.
 - The 26 form-matched ordinary prompts in `training/glp/pairs/ordinary.json`
   were sent to the live Worker in `fast` mode. All 26 were answered; zero were

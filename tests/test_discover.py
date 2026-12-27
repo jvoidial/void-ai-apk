@@ -297,7 +297,7 @@ class DiscoverTests(unittest.TestCase):
             ["curiosity", "focus", "openness", "rigor", "creativity"],
         )
         self.assertEqual(by_name["atlas"]["entries"], 443)
-        self.assertEqual(by_name["universe"]["entries"], 1917)
+        self.assertEqual(by_name["universe"]["entries"], 1918)
         self.assertEqual(by_name["universe"]["pack_entries"], 1347)
         self.assertGreater(by_name["universe"]["word_keys"], 7000)
 
@@ -362,7 +362,7 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(data["keys"]["unlock_claims"], [])
         self.assertEqual(data["atlas"]["entries"], 443)
         self.assertIn("geometry", data["atlas"]["categories"])
-        self.assertEqual(data["universe"]["entries"], 1917)
+        self.assertEqual(data["universe"]["entries"], 1918)
         self.assertEqual(data["universe"]["pack_entries"], 1347)
 
     def test_cli_index_and_state(self):

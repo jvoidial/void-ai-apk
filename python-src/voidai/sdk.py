@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from . import __version__, astra, config, netsec, premium
+from . import __version__, astra, config, netsec, premium, synthesis
 from .llm import (
     RETRYABLE_STATUS, _chat_payload, _content_text, _retry_after_seconds,
     _retry_delay, fit_messages,
@@ -1149,6 +1149,22 @@ class WorkerResource(_Resource):
         )
 
 
+class SynthesisResource(_Resource):
+    def __init__(self, client, user=None):
+        super().__init__(client)
+        self._user = user
+
+    def _user_id(self, user=None):
+        value = user if user is not None else self._user
+        return str(value).strip() if value else None
+
+    def report(self, question, user=None):
+        return synthesis.report(question, user=self._user_id(user))
+
+    def text(self, question, user=None):
+        return synthesis.text(synthesis.report(question, user=self._user_id(user)))
+
+
 class VoidAIClient:
     """Small client for VOIDAI's Worker protocol or any OpenAI-compatible API.
 
@@ -1205,6 +1221,7 @@ class VoidAIClient:
         self.predict = PredictResource(self)
         self.magic = MagicResource(self)
         self.atlas = AtlasResource(self)
+        self.synthesis = SynthesisResource(self)
         self.coherence = CoherenceResource(self)
         self.chronovisor = ChronovisorResource(self)
         self.knowledge = KnowledgeResource(self)

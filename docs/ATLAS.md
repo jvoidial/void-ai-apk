@@ -36,8 +36,8 @@ symbolic modules:
   antibiotics, mathematics, Schumann modes, KPI, chaos theory, radio frequency,
   frequency, decoding, the evidence boundary, and the health-index boundary
 
-That is 127 derived entries. `atlas.read()` returns the base atlas, custom
-entries, and the expansion; a fresh install therefore reads 570 entries.
+That is 128 derived entries. `atlas.read()` returns the base atlas, custom
+entries, and the expansion; a fresh install therefore reads 571 entries.
 
 ```bash
 PYTHONPATH=python-src python3 -m voidai atlas read
@@ -52,8 +52,8 @@ PYTHONPATH=python-src python3 -m voidai atlas read --limit 0 --json
 does not add a new factual claim; it makes the existing packs searchable from
 the same dictionary surface.
 
-- 1,917 local entries: 570 atlas entries plus 1,347 pack entries
-- 7,782 indexed word keys across the combined catalog
+- 1,918 local entries: 571 atlas entries plus 1,347 pack entries
+- 7,785 indexed word keys across the combined catalog
 - `atlas.pack_rows()` keeps the pack provenance in `source_id`
 - `atlas.universe_lookup()` searches all local entries
 - `atlas.universe_stats()` reports sources and counts

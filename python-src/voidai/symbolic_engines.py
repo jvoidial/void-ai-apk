@@ -1,7 +1,7 @@
 """Open every bounded symbolic engine and search their combined indexes.
 
 The registry is descriptive. It reports the live state, the ten geometry gates,
-the full local atlas, the twelve modes, and the bounded timelines. It does not
+the full local atlas, the thirteen modes, and the bounded timelines. It does not
 force a gate open, measure the world, or claim consciousness.
 """
 

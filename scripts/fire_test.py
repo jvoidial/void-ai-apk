@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live VOIDAI fire test: all 12 modes, PHB brain, vortex, and registry."""
+"""Live VOIDAI fire test: all 13 modes, PHB brain, vortex, and registry."""
 
 import argparse
 import json
@@ -30,6 +30,7 @@ MODES = [
     ("protein", "In one sentence, what makes a protein target benign for computational design?"),
     ("builder", "Give a one-sentence spec for a bouncing-ball simulation."),
     ("geometric", "Name one deterministic symbolic geometry family and its gate."),
+    ("mythic", "Give one INDEX and one GAP line for a question about folklore."),
 ]
 
 
@@ -231,10 +232,10 @@ class FireTest:
 def local_mode_check():
     sys.path.insert(0, str(ROOT / "python-src"))
     from voidai import phb
-    assert len(phb.MODES) == 12, len(phb.MODES)
+    assert len(phb.MODES) == 13, len(phb.MODES)
     for alias, target in phb.MODE_ALIASES.items():
         assert phb.normalize_mode(alias) == target, (alias, target)
-    print(f"PASS      local modes            0.00s  12 modes + {len(phb.MODE_ALIASES)} aliases")
+    print(f"PASS      local modes            0.00s  13 modes + {len(phb.MODE_ALIASES)} aliases")
 
 
 def main():
