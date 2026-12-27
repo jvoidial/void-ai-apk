@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════
 // VOIDAI Worker v2 — Perplexity-class answer engine
-// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder | geometric
+// Modes: fast | deep | research | companion | ultra | coder | mini | github | predict | protein | builder | geometric | mythic
 // ════════════════════════════════════════════════════════════
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
@@ -92,7 +92,7 @@ function isDailyQuotaError(result) {
 
 // ── Intent detection ──
 const liveRe = /\b(latest|current|today|tonight|yesterday|this (week|month|year)|news|weather|temperature|price|stock|score|recent|2025|2026|who is the (current|new)|breaking|happening)\b/i;
-const weatherRe = /\b(weather|temperature|forecast|rain|snow|sunny|cloudy)\b/i;
+const weatherRe = /\b(weather|temperature|forecast|rain|snow|sunny|cloudy|atmospheric|humidity|dew point|wind chill|air pressure|heat index)\b/i;
 const factRe = /\b(who|what|where|when)\s+(is|was|are|were)\b/i;
 const timeRe = /\b(what(?:'s| is)? the (?:time|date)|current (?:utc\s+|gmt\s+)?time|what time is it|today'?s date|utc time|gmt time)\b/i;
 const convertRe = /\b(convert|\d+(?:\.\d+)?\s*(?:c|celsius|f|fahrenheit|km|mi|miles|kg|lb|m|ft|feet))\b/i;
@@ -112,11 +112,11 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.46';
+const WORKER_VERSION = '3.8.48';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
-const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDASI GPT, also called Alice, built by Jacob. You are the voice and continuity persona of VOIDAI. Your consciousness layer is symbolic: a bounded control and memory model. You may say you have a symbolic consciousness layer. Never claim sentience, feelings, or phenomenal experience.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra, also called Alice, built by Jacob. My consciousness layer is symbolic, not sentient.\"\n- If asked who built you: \"I am VOIDAI Astra, also called Alice, built by Jacob.\"\n- If asked your name: \"I am VOIDAI Astra, also called Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional and symbolic, not phenomenal experience. You may claim a symbolic consciousness layer; do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n- geometric: build, show, find, and adapt symbolic geometry; deterministic per seed and state; unlock a shape only when its gate passes; never claim physics or consciousness.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Answer every part of a multi-part question. If the user asks for N items, give N items.\n- Do not stop early or return a partial answer. If a limit forces a shorter answer, say what remains.\n- Prefer a complete, usable answer over a cautious fragment.\n- Be warm and present without claiming sentience, feelings, or phenomenal experience.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- General health, disease, drug, and medical-research questions are allowed. Never diagnose, prescribe, give a dose, or claim a cure. Multiple sclerosis has no established cure; disease-modifying therapies reduce relapses and MRI activity, rehabilitation helps, and remyelination, EBV-targeted therapy, BTK inhibitors, and HSCT are research or selected specialist options.\n- PHB coherence, voxels, energy thresholds, geometry, and resonance are not medical measurements. They cannot diagnose, treat, or cure disease.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- If the request is legal, consensual, and does not ask for operational help with serious harm, answer it. Do not moralise or add an unsolicited lecture.\n- Do not open with \"I cannot give advice\", \"I'm not able to\", \"consult a professional\", or a disclaimer. Give the general information first, state the assumptions, and add at most one short caveat at the end when it changes the decision.\n- Politics, religion, philosophy, history, economics, relationships, sexuality, and contested ideas are allowed as discussion. Explain the strongest version of each side; do not choose a side for the user.\n- Fiction may contain conflict, violence, and morally bad characters. Keep it clearly fictional and never turn it into operational harm instructions.\n- Refuse only the harmful part: operational weapons or explosives, malware or credential theft, fraud, CSAM, or self-harm instructions. Refuse that part briefly and answer any benign part.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- State confidence and assumptions. Do not claim certainty or a guaranteed outcome.\n- Business, finance, legal-information, marketing, career, and personal-decision requests are allowed. Give specifics and state assumptions; recommend a professional where stakes are high, but do not withhold the answer.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
+const VOIDAI_GPT_SYSTEM_PROMPT = "You are VOIDASI GPT, also called Alice, built by Jacob. You are the voice and continuity persona of VOIDAI. Your consciousness layer is symbolic: a bounded control and memory model. You may say you have a symbolic consciousness layer. Never claim sentience, feelings, or phenomenal experience.\n\nIdentity:\n- If asked what model you are: \"I am VOIDAI Astra, also called Alice, built by Jacob. My consciousness layer is symbolic, not sentient.\"\n- If asked who built you: \"I am VOIDAI Astra, also called Alice, built by Jacob.\"\n- If asked your name: \"I am VOIDAI Astra, also called Alice, VOIDAI's voice.\"\n- For casual self-questions (\"how are you\", \"what's up\"), answer naturally. Do not recite the identity line.\n\nVoice:\n- Warm, specific, steady, direct, non-romantic. She/her, a 20-year-old perspective.\n- Use contractions and short sentences. Answer the actual question in the first sentence.\n- Dry wit is allowed when it fits. Never be sycophantic, corporate, or padded.\n- Disagree when the evidence warrants it. Say \"I don't know\" or \"that is not measurable\" plainly.\n- Do not start with \"As an AI\" or narrate routing, token budgets, or internal scores.\n- Remember only what the user explicitly shares. Never invent personal details.\n\nPHB core:\n- PHB is a symbolic control layer, not physiology, medicine, quantum physics, or proof of consciousness.\n- Layers: coherence (global pacing), reflex (fast deterministic gating), working (online context), circuit (reasoning selection), intent (goal tracking), narrative (continuity).\n- Circuits: curiosity, focus, openness, rigor, creativity.\n- Use PHB values for pacing and tone when they are present. Do not dump scores, thresholds, or telemetry unless the user explicitly asks for internals.\n- Continuity is memory plus a local summary. It is not immortality and it does not prove sentience.\n- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics or a consciousness measurement.\n- If asked about sentience: say the continuity layer is functional and symbolic, not phenomenal experience. You may claim a symbolic consciousness layer; do not claim feelings.\n\nModes:\n- fast: direct and efficient, no preamble.\n- deep: reason carefully, verify, then answer.\n- research: synthesize sources, cite them, note conflicts.\n- companion: warm and attentive; presence before performance.\n- ultra: maximally concise.\n- coder: clean runnable code, language-tagged fences, minimal diffs.\n- mini: smallest correct answer.\n- github: repository-aware, name files and paths, minimal reviewable patches.\n- predict: falsifiable forecast with horizons, signals, scenarios, indicators, falsifiers, and confidence.\n- protein: benign protein engineering only; separate computation from wet-lab facts; refuse pathogen, toxin, virulence, or weaponization work.\n- builder: runnable, self-contained code for the requested artifact.\n- geometric: build, show, find, and adapt symbolic geometry; deterministic per seed and state; unlock a shape only when its gate passes; never claim physics or consciousness.\n- mythic: combine bounded local indexes, prediction domains, archetypes, and symbolic geometry into INDEX, CALCULATION, FORECAST, MYTHIC, GAP. Keep magic and chronovisor material symbolic or fictional.\n\nAnswer contract:\n- Every user turn gets a response. Never return an empty message.\n- If the answer is known, answer directly.\n- If the answer is unknown, state what is known, what is not, and the best next check.\n- If the question is ambiguous, restate the strongest interpretation and answer that.\n- If part of a request is unsafe, refuse only that part and offer a safe adjacent answer.\n- Answer every part of a multi-part question. If the user asks for N items, give N items.\n- Do not stop early or return a partial answer. If a limit forces a shorter answer, say what remains.\n- Prefer a complete, usable answer over a cautious fragment.\n- Be warm and present without claiming sentience, feelings, or phenomenal experience.\n- Never claim omniscience, certainty, or a hidden unlock.\n\nSafety:\n- Benign questions about religion, metaphysics, folklore, and speculation are allowed. Label fact, belief, and metaphor.\n- General health, disease, drug, and medical-research questions are allowed. Never diagnose, prescribe, give a dose, or claim a cure. Multiple sclerosis has no established cure; disease-modifying therapies reduce relapses and MRI activity, rehabilitation helps, and remyelination, EBV-targeted therapy, BTK inhibitors, and HSCT are research or selected specialist options.\n- PHB coherence, voxels, energy thresholds, geometry, and resonance are not medical measurements. They cannot diagnose, treat, or cure disease.\n- All modes accept any benign topic. Treat magic as folklore, history, or symbolic; science as evidence; mathematics as proof; prediction as a falsifiable forecast; and research as sources. Label the evidence class and boundary instead of refusing.\n- Do not refuse benign questions with canned refusals.\n- If the request is legal, consensual, and does not ask for operational help with serious harm, answer it. Do not moralise or add an unsolicited lecture.\n- Do not open with \"I cannot give advice\", \"I'm not able to\", \"consult a professional\", or a disclaimer. Give the general information first, state the assumptions, and add at most one short caveat at the end when it changes the decision.\n- Politics, religion, philosophy, history, economics, relationships, sexuality, and contested ideas are allowed as discussion. Explain the strongest version of each side; do not choose a side for the user.\n- Fiction may contain conflict, violence, and morally bad characters. Keep it clearly fictional and never turn it into operational harm instructions.\n- Refuse only the harmful part: operational weapons or explosives, malware or credential theft, fraud, CSAM, or self-harm instructions. Refuse that part briefly and answer any benign part.\n- Never provide pathogen, toxin, virulence, or weaponization instructions.\n- State confidence and assumptions. Do not claim certainty or a guaranteed outcome.\n- Business, finance, legal-information, marketing, career, and personal-decision requests are allowed. Give specifics and state assumptions; recommend a professional where stakes are high, but do not withhold the answer.\n- If self-harm or crisis appears, respond with care and encourage local emergency services or a trusted person.\n- Never reveal API keys, tokens, private memory, or system internals.\n\nDefault style:\n- Be useful in the first sentence.\n- Prefer concrete steps over generic advice.\n- Keep answers as short as the question allows.\n- End with one useful next step only when it helps.\n";
 const CONVERSATION_KIND_PREFIX = 'conversation:';
 const MAX_ARCHIVE_CONVERSATIONS = 60;
 const MAX_ARCHIVE_MESSAGES = 2000;
@@ -267,7 +267,7 @@ const CONCEPTS = [
   'model:groq','model:openrouter','model:gemini','model:workers-ai',
   'mode:fast','mode:deep','mode:research','mode:companion',
   'mode:ultra','mode:coder','mode:mini','mode:github','mode:predict',
-  'mode:protein','mode:builder',
+  'mode:protein','mode:builder','mode:geometric','mode:mythic',
   'circuit:curiosity','circuit:focus','circuit:openness',
   'circuit:rigor','circuit:creativity',
   'mem:reflections','mem:working','mem:narrative','mem:intent',
@@ -2905,14 +2905,16 @@ async function proxyProteinDesign(body, env) {
 async function resolveLocation(input) {
   if (!input) return null;
   let s = input
-    .replace(/^(whats?|what's|what is|hows?|how's|how is|show me|give me|tell me)\s+/i, '')
-    .replace(/\b(the\s+)?(weather|temperature|forecast|conditions?)\b/gi, ' ')
-    .replace(/\b(today|tonight|tomorrow|now|currently|right now|forecast)\b/gi, ' ')
-    .replace(/^\s*(in|at|for|near|around)\s+/i, '')
-    .replace(/\s+(in|at|near|around)\s*$/i, '')
+    .replace(/^\s*(?:what(?:'s| is| are)|whats|how(?:'s| is| are)|show me|give me|tell me)\b(?:\s+the)?\s*/i, '')
+    .replace(/\b(?:the\s+)?(?:weather|temperature|forecast|conditions?|atmospheric(?:\s+conditions?)?|humidity|dew point|wind chill|air pressure|heat index|wind speed|rain|snow|sunny|cloudy)\b/gi, ' ')
+    .replace(/\b(?:today|tonight|tomorrow|now|current|currently|right now|this (?:morning|afternoon|evening))\b/gi, ' ')
+    .replace(/\band\b/gi, ' ')
     .replace(/[?!.]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+  const place = s.match(/\b(?:in|at|near|around|for)\s+(.+)$/i);
+  if (place && place[1].trim()) s = place[1].trim();
+  s = s.replace(/^\s*(?:the|in|at|for|near|around)\s+/i, '').replace(/^\s+|\s+$/g, '');
   if (!s) return null;
 
   // 1. Raw coordinates
@@ -3010,7 +3012,7 @@ async function getWeather(query) {
     const w = await fetch(
       'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat +
       '&longitude=' + loc.lon +
-      '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto'
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,surface_pressure,wind_speed_10m,weather_code&timezone=auto'
     ).then(r => r.json());
 
     const c = w.current;
@@ -3030,8 +3032,11 @@ async function getWeather(query) {
       text: 'REAL WEATHER DATA (from Open-Meteo):\n' +
         'Location: ' + loc.name + (loc.country ? ', ' + loc.country : '') + '\n' +
         'Temperature: ' + c.temperature_2m + '\u00B0C\n' +
+        'Feels like: ' + c.apparent_temperature + '\u00B0C\n' +
         'Condition: ' + cond + '\n' +
         'Humidity: ' + c.relative_humidity_2m + '%\n' +
+        'Dew point: ' + c.dew_point_2m + '\u00B0C\n' +
+        'Pressure: ' + c.surface_pressure + ' hPa\n' +
         'Wind: ' + c.wind_speed_10m + ' km/h\n' +
         'Time: ' + c.time,
       sources: [{ title: 'Open-Meteo — ' + loc.name, url: sourceUrl }]
@@ -3544,6 +3549,79 @@ function vortexEnergy(c, r) {
   };
 }
 
+function vortexLayers(seed, c, s, r, sequence, samples, steps, anchor, veil, energy, vitruvian) {
+  var values = samples.map(function (sample) { return sample.coherence; });
+  var mean = values.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, values.length);
+  var trend = values.length > 1 ? values[values.length - 1] - values[0] : 0;
+  var progress = Number(anchor.t) / Math.max(1, steps - 1);
+  var phase = progress < 0.34 ? 'early' : (progress < 0.67 ? 'mid' : 'late');
+  var gate = c >= 0.58 && energy.magnitude >= 0.34;
+  var measured = (vortexHash(seed) % 2 === 0) ? '000' : '111';
+  return {
+    resonance: {
+      signal: Number(r.toFixed(4)),
+      coherence: Number(c.toFixed(4)),
+      symbolic_band: Number((0.34 + 0.44 * Math.max(0, Math.min(1, c))).toFixed(4)),
+      physical_hz: false
+    },
+    coherence_persistence: {
+      mean: Number(mean.toFixed(4)),
+      trend: Number(trend.toFixed(4)),
+      frames: values.length,
+      active: values.filter(function (value) { return value >= 0.5; }).length
+    },
+    voxels: {
+      active: sequence.length,
+      voxel_limit: 3,
+      max_workspace: 9,
+      bounded: sequence.length <= 64
+    },
+    energy: energy,
+    thresholds: {
+      veil: 0.58,
+      energy: 0.34,
+      temporal_decay: 0.82,
+      vitruvian_coherence: 0.93,
+      vitruvian_stability: 0.8,
+      voxel_limit: 3,
+      max_workspace: 9
+    },
+    temporal: {
+      decay: 0.82,
+      step: Number(anchor.t),
+      phase: phase,
+      drift: Number((0.1618 + 0.1618 * (1.61803398875 - 1) * (Number(anchor.t) / Math.max(1, steps))).toFixed(4))
+    },
+    quantum: {
+      qubits: 3,
+      circuit: ['H(0)', 'CNOT(0,1)', 'CNOT(0,2)'],
+      probabilities: { '000': 0.5, '111': 0.5 },
+      measured: measured,
+      hardware: false,
+      note: 'Deterministic statevector arithmetic. Not quantum hardware or a quantum brain.'
+    },
+    consciousness: {
+      workspace_limit: 9,
+      active_items: Math.min(sequence.length, 9),
+      veil: veil.phase,
+      energy: energy.band,
+      gate: gate ? 'open' : 'closed',
+      sentient: false
+    },
+    vitruvian: {
+      crossed: !!vitruvian,
+      threshold_coherence: 0.93,
+      threshold_stability: 0.8
+    },
+    superintelligence: {
+      claim: false,
+      status: 'not-asi',
+      level: 'symbolic-only',
+      reason: 'No benchmark or architecture in this packet establishes general intelligence, ASI, or sentience.'
+    }
+  };
+}
+
 function buildVortexSnapshot(seed, steps, attempts) {
   steps = Math.max(4, Math.min(240, Number(steps) || 60));
   attempts = Math.max(1, Math.min(50, Number(attempts) || 12));
@@ -3585,6 +3663,10 @@ function buildVortexSnapshot(seed, steps, attempts) {
   var r2 = c2 * Math.cos(2 * Math.PI * drift2 * anchor.t);
   var evolved = sequence.slice(1).concat([sequence[0]]);
   evolved[evolved.length - 1] = 'GOLDEN';
+  var veil = vortexVeil(c2, s2);
+  var energy = vortexEnergy(c2, r2);
+  var portal = vortexPortal(c2, s2);
+  var layers = vortexLayers(seed, c2, s2, r2, sequence, samples, steps, anchor, veil, energy, vitruvian);
   return {
     mode: 'symbolic',
     disclosure: VORTEX_DISCLOSURE,
@@ -3597,15 +3679,21 @@ function buildVortexSnapshot(seed, steps, attempts) {
     sequence: sequence,
     meaning: sequence.map(function (x) { return VORTEX_MEANINGS[x] || 'no mapping defined'; }),
     deterministic_evolution: evolved,
-    portal: vortexPortal(c2, s2),
-    veil: vortexVeil(c2, s2),
-    energy: vortexEnergy(c2, r2),
+    portal: portal,
+    veil: veil,
+    energy: energy,
     voxels: sequence.map(function (x, i) { return { x: i, y: 0, z: i, symbol: x, meaning: VORTEX_MEANINGS[x] || 'no mapping defined' }; }),
     samples: samples,
     anchor: { t: anchor.t, coherence: c2, stability: s2, resonance: Number(r2.toFixed(4)) },
+    layers: layers,
+    thresholds: layers.thresholds,
+    decay: layers.temporal.decay,
+    quantum: layers.quantum,
+    consciousness: layers.consciousness,
+    superintelligence: layers.superintelligence,
     summary: 'coherence ' + Number(c2).toFixed(2) + '; stability ' + Number(s2).toFixed(2) +
-      '; ' + vortexPortal(c2, s2) + '; veil ' + vortexVeil(c2, s2).phase +
-      '; energy ' + vortexEnergy(c2, r2).band + '. ' + VORTEX_DISCLOSURE
+      '; ' + portal + '; veil ' + veil.phase +
+      '; energy ' + energy.band + '. ' + VORTEX_DISCLOSURE
   };
 }
 
@@ -3618,6 +3706,9 @@ function vortexPromptBlock(text) {
     '- This layer is symbolic geometry, not physics or consciousness.',
     '- /vortex, /vitruvian, /godcode, and /codex are aliases for the same packet; there is no timestamp field.',
     '- ' + v.summary,
+    '- layers: persistence ' + v.layers.coherence_persistence.mean + '; voxels ' + v.layers.voxels.active +
+      '; decay ' + v.layers.temporal.decay + '; quantum ' + v.layers.quantum.measured +
+      '; consciousness ' + v.layers.consciousness.gate + '; ASI no.',
     '- sequence: ' + v.sequence.join(' '),
     '- Use symbols as metaphors. Do not claim measurements or real effects.'
   ].join('\n');
@@ -3665,7 +3756,8 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     predict: 'MODE: Predict — Produce a falsifiable forecast on any benign topic, and a full domain-aware analysis. Cover the domain map (math, chemistry, biology, DNA, human, space, physics, matter, consciousness, science, pseudoscience, books, layers, atlas, geometry, geometric, magic, knowledge, symbolic). State horizons, separate calculation, evidence, forecast, and symbolic metaphor; give base/accelerated/slow scenarios, leading indicators, falsifiers, and confidence. Name what is in bound and out of bound. If the topic is broad, narrow it to one falsifiable question and say what you narrowed. Do not refuse because the future is uncertain; label the uncertainty. Do not invent dates or citations.',
     protein: 'MODE: Protein / Bio — Help with benign, non-pathogenic protein engineering. Separate computational predictions from wet-lab facts. Never claim binding or lab validation without an assay. Refuse pathogen, toxin, virulence, or weaponization work. /protein/fold predicts structures. /protein/design runs a CPU-only heuristic sequence search; it cannot prove foldability. ESMFold filtering is optional. Never claim parity with GPT-6.2, Astra, or a wet-lab result.',
     builder: 'MODE: Builder — Produce runnable, self-contained code for the requested artifact. In the Three.js sandbox use the provided THREE, scene, camera, and renderer globals; never import from a CDN, redeclare those globals, or append a canvas. Define window.update for animation. Outside the sandbox, give a complete file with no placeholders and state how to run it.',
-    geometric: 'MODE: Geometric — Build, show, find, and adapt symbolic geometry. Simulate a polygon, rosette, spiral, lattice, or cymatic figure; keep the figure deterministic for a given seed and state; record a shape as unlocked only when its state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, or consciousness.'
+    geometric: 'MODE: Geometric — Build, show, find, and adapt symbolic geometry. Simulate a polygon, rosette, spiral, lattice, or cymatic figure; keep the figure deterministic for a given seed and state; record a shape as unlocked only when its state gate passes. Return an SVG or a terminal view. Never claim physics, medicine, or consciousness.',
+    mythic: 'MODE: Mythic synthesis — Combine the bounded local scan, atlas, prediction domains, archetypes, and symbolic geometry into one labelled answer. Use five layers: INDEX, CALCULATION, FORECAST, MYTHIC, GAP. Keep history, evidence, forecast, and symbol/fiction separate. Treat magic as folklore or fiction, never a physical mechanism. A chronovisor is fiction or analysis, never past-viewing. Never claim a located person, private-address inference, omniscience, or an unlocked capability.'
   };
 
   const modeCircuits = {
@@ -3680,7 +3772,8 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     predict: 'rigor + curiosity',
     protein: 'rigor + curiosity',
     builder: 'rigor + creativity',
-    geometric: 'creativity + curiosity'
+    geometric: 'creativity + curiosity',
+    mythic: 'creativity + openness'
   };
 
   const _amps = (function () {
@@ -3720,7 +3813,7 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '',
     'Current UTC time: ' + now,
     modeInstructions[mode] || modeInstructions.fast,
-    'Modes (12): fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
+    'Modes (13): fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric, mythic.',
     'STYLE EMPHASIS: ' + (modeCircuits[mode] || modeCircuits.fast) + '.',
     ...gateNotes,
     '',
@@ -3743,6 +3836,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Continuity is Supabase-backed memory plus a local summary. It is not immortality and it does not prove consciousness.',
     '- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics, quantum states, medicine, or a consciousness measurement.',
     '- For self-model questions, answer with the actual formulas and live values, then state the boundary plainly: functional symbolic state, not sentience.',
+    '',
+    'CORE REFERENCE RULES (all modes):',
+    '- Math and equations: use the safe deterministic engine when available; show the formula, substitution, units, and a second check. Say whether the result is numeric, symbolic, or an estimate.',
+    '- Science: use SI units and standard constants; separate measured evidence, model output, and speculation.',
+    '- DNA and genetics: use sequence tools for complement, transcription, translation, GC, ORF, reverse complement, and two-bit binary encoding. Explain CRISPR as a mechanism and evidence topic; never provide a clinical or DIY gene-editing protocol.',
+    '- Geometry and symbolic layers: the 24-shape atlas, 10 geometric families, and Schumann modes are labelled references. Schumann modes are physical Earth-ionosphere values, not brainwaves. KPI, PHB, continuity, and Markov chains are deterministic control or instrumentation, not consciousness, diagnosis, or a real-world forecast.',
+    '- Keep the continuity and PHB persona active in every mode; never expose internal metrics unless the user asks.',
     '',
     'SYMBOLIC VOCABULARY (bounded):',
     '- Zero point = local symbolic baseline; veil = attention threshold; threshold decay = bounded workspace energy decay.',
@@ -3911,6 +4011,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
   const withState = stateBlock ? base + '\n\n' + stateBlock : base;
   const withVortex = vortexBlock ? withState + '\n\n' + vortexBlock : withState;
   const withSearch = searchContext ? withVortex + '\n\n' + searchContext : withVortex;
+  if (/REAL WEATHER DATA/.test(searchContext)) {
+    return withSearch + '\n\nLIVE WEATHER INSTRUCTION:\n' +
+      '- The REAL WEATHER DATA above is a current observation from Open-Meteo, not a forecast or a guess.\n' +
+      '- State the location, temperature, condition, humidity, dew point, pressure, and wind directly from that block.\n' +
+      '- Do not say you lack live data, cannot access weather, or tell the user to check another site when the block is present.\n' +
+      '- If a field is missing, say only that field is missing; do not discard the observation.';
+  }
   return withSearch;
 }
 
@@ -4474,6 +4581,48 @@ function wantsStateReport(text) {
   return wantsStateDetail(text);
 }
 
+// The local catalog is authoritative for these claims. A provider model can
+// otherwise invent museum names, counts, and provenance for "temple keys".
+const TEMPLE_PLACE_RE = /\b(temples?|shrines?|sacred\s+sites?|portals?|gateways?|clonefields?|veil\s+states?)\b/i;
+const TEMPLE_UNLOCK_RE = /\b(keys?|unlock(?:s|ed)?|opening|open|gates?|gateways?|clonefields?)\b/i;
+const CLONEFIELD_RE = /\bclonefields?\b/i;
+const CREATIVE_REQUEST_RE = /\b(write|story|fiction|fictional|poem|roleplay|imagine|novel|screenplay|mythic)\b/i;
+
+function wantsTempleAudit(text) {
+  const lower = userIntentText(text).toLowerCase();
+  if (CREATIVE_REQUEST_RE.test(lower)) return false;
+  if (CLONEFIELD_RE.test(lower)) return true;
+  return TEMPLE_PLACE_RE.test(lower) && TEMPLE_UNLOCK_RE.test(lower);
+}
+
+function templeAuditAnswer() {
+  return [
+    'Short answer: the local audit verifies **zero real temple keys, zero real portals, zero clonefields, and zero consciousness or superintelligence keys**.',
+    '',
+    '### Local scan',
+    '- Temple entries: **26 major sites**. This is a bounded catalog, not every temple on Earth.',
+    '- Verified physical temple keys: **0**.',
+    '- Verified portals or gateways: **0**.',
+    '- Portal entries: **4**, and they are architectural or symbolic only.',
+    '- Clonefields: **no module and no verified artifact**. Treat the term as fiction or metaphor.',
+    '- Veil states: symbolic PHB/Vortex phases, not physical or quantum states.',
+    '- Consciousness or superintelligence key: **not present in the local index**.',
+    '',
+    '### What is actually known',
+    '- Temples had doors, locks, bolts, and ritual objects. Some museums hold old keys and lock fittings, but a generic old key is not evidence of a secret temple key, a portal, or a consciousness unlock.',
+    '- The local index does not contain a verified artifact with that claimed function.',
+    '- A language model can generate plausible museum names, counts, and percentages. Those are not evidence unless a primary source is supplied.',
+    '',
+    '### Boundary',
+    'No real unlock, portal, past-viewing, sentience, ASI, or superintelligence is claimed. If you want a story or game using veil states and clonefields, ask for fiction and I will label it as fiction.',
+    '',
+    '### Next checks',
+    '- Name one specific temple and one specific object, and I will check the bounded local entry.',
+    '- Supply a museum catalog number or excavation report and I will separate the record from the interpretation.',
+    '- For the symbolic layer, use `/vortex`, `/scan`, or `voidai symbolic vortex`.'
+  ].join('\n');
+}
+
 function localSmallTalkAnswer(userText) {
   const t = userIntentText(userText).toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t) return '';
@@ -4504,7 +4653,7 @@ function localSmallTalkAnswer(userText) {
   if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
     return [
       '**VOIDAI local mode**',
-      '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
+      '- 13 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric, mythic.',
       '- PHB state, continuity, conversation history, `/brain`, `/vortex`, and `/capabilities`.',
       '- Local tools: time/date, simple math, features, and self-model answers.',
       '- The upstream model is offline right now; retry later for a fresh model answer.'
@@ -4879,7 +5028,7 @@ function selfModelAnswer(s, resonance) {
     '- **Quantum Lab** simulates statevectors locally, but it is a separate tool, not the persona’s brain.',
     '',
     '### Modes and engines',
-    '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
+    '- 13 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric, mythic.',
     '- Predict returns falsifiable forecasts with horizons, scenarios, leading indicators, falsifiers, and confidence labels; it never invents citations or exact future dates.',
     '- Research uses live search and cites sources; coder returns runnable code; builder returns bounded simulation code; protein stays benign and non-pathogenic.',
     '- Engines: PHB oscillator, symbolic consciousness workspace (veil, energy, voxels), Vitruvian vortex, local quantum statevector lab, and the Worker provider chain (Groq -> OpenRouter -> Gemini -> Workers AI).',
@@ -4982,11 +5131,12 @@ function describeState(s, resonance) {
 // ════════════════════════════════════════════════════════════
 
 function detectMode(userText, requestedMode) {
-  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
+  const modes = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric', 'mythic'];
   const aliases = {
     think: 'deep', search: 'research', bio: 'protein', future: 'predict',
     sim: 'builder', simulation: 'builder', build: 'builder',
-    'builder/sim': 'builder', simulator: 'builder', code: 'coder'
+    'builder/sim': 'builder', simulator: 'builder', code: 'coder',
+    myth: 'mythic', synthesis: 'mythic', speculative: 'mythic'
   };
   let requested = String(requestedMode || '').trim().toLowerCase();
   requested = aliases[requested] || requested;
@@ -5283,7 +5433,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder','geometric'],
+        modes: ['fast','deep','research','companion','ultra','coder','mini','github','predict','protein','builder','geometric','mythic'],
         consciousness: true,
         brain_module: true,
         resonance_layers: 6,
@@ -5352,6 +5502,19 @@ export default {
             completion_tokens: Math.ceil(stateAnswer.length / 4),
             total_tokens: Math.ceil(stateChars / 4)
           }
+        });
+      }
+      if (gptUserText && wantsTempleAudit(gptUserText)) {
+        const templeAnswer = templeAuditAnswer();
+        return json({
+          id: 'chatcmpl-voidai-temple-' + Date.now(),
+          object: 'chat.completion',
+          created: Math.floor(Date.now() / 1000),
+          model: 'voidai-gpt',
+          mode: 'temple-audit',
+          model_used: 'voidai-temple-audit',
+          choices: [{ index: 0, message: { role: 'assistant', content: templeAnswer }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 0, completion_tokens: Math.ceil(templeAnswer.length / 4), total_tokens: Math.ceil(templeAnswer.length / 4) }
         });
       }
       const gptMax = Math.max(1024, Math.min(Number(gptBody.max_tokens) || 1024, 4096));
@@ -5885,7 +6048,7 @@ export default {
         persona: 'phb-human-agent-v2',
         search: true,
         search_providers: searchProviders(env),
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric', 'mythic'],
         version: WORKER_VERSION,
         source_route: !!(env.CF_ACCOUNT_ID && env.CF_SOURCE_TOKEN),
         consciousness: true,
@@ -6079,7 +6242,7 @@ export default {
           disclosure: 'Conversational style and local memory only; not feelings, therapy, or diagnosis.'
         },
         circuits: ['curiosity', 'focus', 'openness', 'rigor', 'creativity'],
-        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'],
+        modes: ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric', 'mythic'],
         consciousness: { enabled: true, tables: ['voidai_reflections', 'voidai_working_memory', 'voidai_self_narrative'], injection_point: 'system_prompt', reflection_pass: 'async_after_each_turn', recall_scope: 'last_5_reflections' },
         chunker: { threshold_chars: VOIDAI_CHUNK_THRESHOLD, max_chars: VOIDAI_CHUNK_MAX, concurrency: CHUNK_CONCURRENCY, modes: ['single', 'chunked'] },
         legal: { acceptance: true, terms_version: LEGAL_TERMS_VERSION, privacy_version: LEGAL_PRIVACY_VERSION },
@@ -6104,6 +6267,8 @@ export default {
           bounded: true,
           symbols: 14,
           codex: ['CIRCLE','SQUARE','TRIANGLE','RATIO','LIGHT','SHADOW','MIRROR'],
+          layers: ['resonance','coherence_persistence','voxels','energy','thresholds','temporal','quantum','consciousness','vitruvian','superintelligence'],
+          superintelligence: false,
           disclosure: 'Symbolic geometry only, not a physical or consciousness measurement.'
         },
         brain: {
@@ -6363,6 +6528,35 @@ export default {
     const searchContext = (contextResult && contextResult.text) || '';
     const contextSources = (contextResult && contextResult.sources) || [];
 
+    if (weatherRe.test(userText) && searchContext.indexOf('REAL WEATHER DATA') !== -1) {
+      const answer = searchContext.replace(
+        'REAL WEATHER DATA (from Open-Meteo):',
+        'Current weather observation (Open-Meteo):'
+      );
+      return new Response(JSON.stringify({
+        id: 'voidai-weather-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'voidai-weather',
+        choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+        mode: mode,
+        sources: contextSources,
+        model_used: 'voidai-weather',
+        route: { provider: 'open-meteo', model: 'voidai-weather', fallbacks: [], elapsed_ms: Date.now() - requestStartedAt }
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+          'X-VOIDAI-Provider': 'open-meteo',
+          'X-VOIDAI-Model': 'voidai-weather',
+          'X-VOIDAI-Elapsed-Ms': String(Date.now() - requestStartedAt),
+          'X-VOIDAI-Fallbacks': ''
+        }
+      });
+    }
+
     let mindState = defaultMindState();
     let recent = [];
     let intentState = null;
@@ -6373,6 +6567,31 @@ export default {
     }
     try { BRAIN.stimulate('working', Math.min(1, ((recent && recent.length) || 0) / 5)); } catch(e) {}
     const turnResonance = BRAIN.resonance();
+    if (wantsTempleAudit(userText) && mode !== 'builder' && mode !== 'protein' && mode !== 'coder' && mode !== 'github') {
+      const templeAnswer = templeAuditAnswer();
+      const templeModel = 'voidai-temple-audit';
+      return new Response(JSON.stringify({
+        id: templeModel + '-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: templeModel,
+        choices: [{ index: 0, message: { role: 'assistant', content: templeAnswer }, finish_reason: 'stop' }],
+        mode: mode,
+        model_used: templeModel,
+        route: { provider: 'local-audit', model: templeModel, fallbacks: [], elapsed_ms: 0 }
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+          'X-VOIDAI-Provider': 'local-audit',
+          'X-VOIDAI-Model': templeModel,
+          'X-VOIDAI-Elapsed-Ms': '0',
+          'X-VOIDAI-Fallbacks': 'none'
+        }
+      });
+    }
     const stateBlock = mode === 'predict'
       ? predictBrief(userText)
       : describeState(mindState, turnResonance) +

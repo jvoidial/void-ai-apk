@@ -71,6 +71,15 @@ DISCLOSURE = (
     "consciousness measurement."
 )
 
+# Mirrors consciousness.py so the vortex report cannot drift from the workspace.
+VEIL_THRESHOLD = 0.58
+ENERGY_THRESHOLD = 0.34
+TEMPORAL_DECAY = 0.82
+VITRUVIAN_COHERENCE = 0.93
+VITRUVIAN_STABILITY = 0.80
+VOXEL_LIMIT = 3
+WORKSPACE_LIMIT = 9
+
 
 def _seed(value):
     raw = str(value if value is not None else "voidai").encode("utf-8")[:256]
@@ -224,6 +233,84 @@ def _evolve(sequence):
     return deterministic
 
 
+def _quantum(seed):
+    """A deterministic three-qubit GHZ trace. Arithmetic, not hardware."""
+    measured = "000" if _seed(seed) % 2 == 0 else "111"
+    return {
+        "qubits": 3,
+        "circuit": ["H(0)", "CNOT(0,1)", "CNOT(0,2)"],
+        "probabilities": {"000": 0.5, "111": 0.5},
+        "measured": measured,
+        "hardware": False,
+        "note": "Deterministic statevector arithmetic. Not quantum hardware or a quantum brain.",
+    }
+
+
+def _layers(seed, c, s, r, sequence, samples, steps, anchor, veil_block, energy_block, vitruvian):
+    values = [sample["coherence"] for sample in samples]
+    mean = sum(values) / max(1, len(values))
+    trend = values[-1] - values[0] if len(values) > 1 else 0.0
+    progress = float(anchor["t"]) / max(1.0, float(steps - 1))
+    phase = "early" if progress < 0.34 else ("mid" if progress < 0.67 else "late")
+    gate = c >= VEIL_THRESHOLD and energy_block["magnitude"] >= ENERGY_THRESHOLD
+    return {
+        "resonance": {
+            "signal": round(r, 4),
+            "coherence": round(c, 4),
+            "symbolic_band": round(0.34 + 0.44 * _unit(c), 4),
+            "physical_hz": False,
+        },
+        "coherence_persistence": {
+            "mean": round(mean, 4),
+            "trend": round(trend, 4),
+            "frames": len(values),
+            "active": sum(1 for value in values if value >= 0.5),
+        },
+        "voxels": {
+            "active": len(sequence),
+            "voxel_limit": VOXEL_LIMIT,
+            "max_workspace": WORKSPACE_LIMIT,
+            "bounded": len(sequence) <= 64,
+        },
+        "energy": dict(energy_block),
+        "thresholds": {
+            "veil": VEIL_THRESHOLD,
+            "energy": ENERGY_THRESHOLD,
+            "temporal_decay": TEMPORAL_DECAY,
+            "vitruvian_coherence": VITRUVIAN_COHERENCE,
+            "vitruvian_stability": VITRUVIAN_STABILITY,
+            "voxel_limit": VOXEL_LIMIT,
+            "max_workspace": WORKSPACE_LIMIT,
+        },
+        "temporal": {
+            "decay": TEMPORAL_DECAY,
+            "step": int(anchor["t"]),
+            "phase": phase,
+            "drift": round(golden_drift(anchor["t"], max(1.0, float(steps))), 4),
+        },
+        "quantum": _quantum(seed),
+        "consciousness": {
+            "workspace_limit": WORKSPACE_LIMIT,
+            "active_items": min(len(sequence), WORKSPACE_LIMIT),
+            "veil": veil_block["phase"],
+            "energy": energy_block["band"],
+            "gate": "open" if gate else "closed",
+            "sentient": False,
+        },
+        "vitruvian": {
+            "crossed": bool(vitruvian),
+            "threshold_coherence": VITRUVIAN_COHERENCE,
+            "threshold_stability": VITRUVIAN_STABILITY,
+        },
+        "superintelligence": {
+            "claim": False,
+            "status": "not-asi",
+            "level": "symbolic-only",
+            "reason": "No benchmark or architecture in this packet establishes general intelligence, ASI, or sentience.",
+        },
+    }
+
+
 def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS, state=None):
     """Return one bounded symbolic evolution packet.
 
@@ -286,6 +373,10 @@ def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS, state=No
         else resonance(anchor["t"], c)
     sequence = unlock or list(DA_VINCI_CODEX)
     evolved = _evolve(sequence)
+    veil_block = _veil(c, s)
+    energy_block = _energy(c, r)
+    layers = _layers(seed, c, s, r, sequence, samples, steps, anchor,
+                     veil_block, energy_block, vitruvian)
     return {
         "mode": "symbolic",
         "disclosure": DISCLOSURE,
@@ -300,12 +391,18 @@ def snapshot(seed=None, steps=DEFAULT_STEPS, attempts=DEFAULT_ATTEMPTS, state=No
         "deterministic_evolution": evolved,
         "evolved_meaning": [SYMBOL_MEANINGS.get(sym, "no mapping defined") for sym in evolved],
         "portal": _portal(c, s),
-        "veil": _veil(c, s),
-        "energy": _energy(c, r),
+        "veil": veil_block,
+        "energy": energy_block,
         "voxels": _voxels(sequence),
         "samples": samples,
         "anchor": anchor,
         "anchored_on": "live-state" if live else "time-curve",
+        "layers": layers,
+        "thresholds": layers["thresholds"],
+        "decay": layers["temporal"]["decay"],
+        "quantum": layers["quantum"],
+        "consciousness": layers["consciousness"],
+        "superintelligence": layers["superintelligence"],
     }
 
 
@@ -346,6 +443,15 @@ def format_report(packet):
         "- portal: " + packet["portal"],
         "- veil: %s (%.2f)" % (packet["veil"]["phase"], packet["veil"]["thickness"]),
         "- energy: %s (%.3f)" % (packet["energy"]["band"], packet["energy"]["magnitude"]),
+        "- layers: persistence=%.3f (%d frames); voxels=%d; decay=%.2f; quantum=GHZ/%s; consciousness=%s; ASI=%s" % (
+            packet["layers"]["coherence_persistence"]["mean"],
+            packet["layers"]["coherence_persistence"]["frames"],
+            packet["layers"]["voxels"]["active"],
+            packet["layers"]["temporal"]["decay"],
+            packet["layers"]["quantum"]["measured"],
+            "open" if packet["layers"]["consciousness"]["gate"] == "open" else "closed",
+            "no",
+        ),
         "",
         "Evolution: " + " ".join(packet["deterministic_evolution"]),
         "",

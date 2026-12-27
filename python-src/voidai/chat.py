@@ -8,7 +8,7 @@ HTTP servers call :func:`answer`, so behaviour stays identical everywhere.
 import os
 import re
 
-from . import atlas, biomed, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref, audit as audit_mod
+from . import atlas, biomed, codex, config, consciousness, continuity, earth, engine, functional_analogs, geometric, godcode_vortex, longevity, metrics, nora, phb, phb_mind, placestate, quantum, scan as knowledge_scan, synthesis, verify as verify_mod, virtualize, clock, spectrum, planet, persistence, xref, audit as audit_mod
 from .code_brain import best_code_context
 from .code_reasoner import (
     convert_code,
@@ -42,7 +42,7 @@ General:
 - @state                : show PHB circuit levels
 - @memory               : show what VOIDAI remembers about you
 - @history              : show the last few saved messages
-- @mode fast|deep|companion|research|coder|ultra|mini|github|predict|protein|builder
+- @mode fast|deep|companion|research|coder|ultra|mini|github|predict|protein|builder|geometric|mythic
                          : set the answer mode (builder is builder/simulator)
 - @user USER            : switch to another local profile
 - @clear                : clear this session's history
@@ -63,6 +63,8 @@ Knowledge / continuity:
 - @engine [status|step|explain]: one state for the PHB layers, resonance, and the Vitruvian geometry
 - @geometry [status|show F|svg F|animate F|find T|adapt F|timeline|at T|scrub F|window F|predict F|replay K|unlocks]: geometric mode
 - @virtualize [map|grid|find T|answer Q|explain]: map every state and mode (truth value: none)
+- @synthesis QUESTION   : five-layer index, calculation, forecast, mythic, and gap report
+- @mythic QUESTION      : alias for @synthesis
 - @clock [status|on S|off|advance|explain]: opt-in cycle clock (off by default)
 - @spectrum [strip|svg|recur|explain] [SPAN]: state to colour, and recurring states
 - @planet [voxel N|layers|resonance|veil|keys SPAN|unlock KEY]: voxel shells and veil keys
@@ -133,6 +135,11 @@ def _command(uid, text):
     if text in ("@vortex", "@godcode", "@codex") or text.startswith(("@vortex ", "@godcode ", "@codex ")):
         arg = text.split(" ", 1)[1].strip() if " " in text else ""
         reply = godcode_vortex.command(arg, user=uid)
+        _last_answer[uid] = reply
+        return True, reply
+    if text in ("@synthesis", "@mythic") or text.startswith(("@synthesis ", "@mythic ")):
+        arg = text.split(" ", 1)[1].strip() if " " in text else ""
+        reply = synthesis.command(arg, user=uid)
         _last_answer[uid] = reply
         return True, reply
     if text == "@geometry" or text.startswith("@geometry "):
@@ -315,6 +322,10 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
     if handled:
         return result
 
+    audit = knowledge_scan.temple_audit(text, user=uid)
+    if audit:
+        return audit
+
     phb_mind.observe(text, uid)
     kind = classify(text)
     store_fragment(kind, text, user=uid)
@@ -372,14 +383,18 @@ def answer(session_id=None, user_text="", user_id=None, history=None, mode=None,
                 messages.append({"role": item["role"], "content": str(item["content"])})
     messages.append({"role": "user", "content": text})
 
-    temperature = 0.4 if selected_mode == "predict" else 0.6
-    llm = client or LLMClient()
-    reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
-    if _verify_enabled(verify):
-        report = verify_mod.check(reply, prompt=text, mode=selected_mode)
-        if not report["ok"]:
-            messages.append({"role": "system", "content": verify_mod.revision_block(report)})
-            reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
+    if selected_mode == "mythic":
+        # Mythic is the deterministic five-layer report. It never needs a provider.
+        reply = synthesis.text(synthesis.report(text, user=uid))
+    else:
+        temperature = 0.4 if selected_mode == "predict" else 0.6
+        llm = client or LLMClient()
+        reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
+        if _verify_enabled(verify):
+            report = verify_mod.check(reply, prompt=text, mode=selected_mode)
+            if not report["ok"]:
+                messages.append({"role": "system", "content": verify_mod.revision_block(report)})
+                reply = llm.chat(messages, max_tokens=4096, temperature=temperature)
     _last_answer[uid] = reply
     nora.observe(text, reply, uid)
     consciousness.reflect(reply, user=uid)

@@ -45,7 +45,7 @@ class SymbolicTests(unittest.TestCase):
             sorted(result["open_families"] + result["closed_families"]),
             sorted(row["family"] for row in result["gates"]),
         )
-        self.assertEqual(result["counts"]["modes"], 12)
+        self.assertEqual(result["counts"]["modes"], 13)
         self.assertEqual(result["counts"]["geometry_entries"], 24)
         self.assertGreaterEqual(result["counts"]["atlas_entries"], 570)
         self.assertIn("not omniscience", result["disclosure"])
@@ -65,7 +65,7 @@ class SymbolicTests(unittest.TestCase):
         self.assertEqual(len(result["magic"]), 17)
         self.assertEqual(len(result["geometry"]), 24)
         self.assertEqual(len(result["families"]), 10)
-        self.assertEqual(len(result["modes"]), 12)
+        self.assertEqual(len(result["modes"]), 13)
         self.assertEqual(len(result["layers"]), 6)
 
     def test_predict_routes_to_forecast_domains(self):
@@ -111,7 +111,7 @@ class SymbolicTests(unittest.TestCase):
         result = symbolic.execute("ATLAS", {"text": "kabbalah", "user": "test"})
         self.assertTrue(result["ok"])
         self.assertEqual(result["command"], "ATLAS")
-        self.assertEqual(result["total"], 570)
+        self.assertEqual(result["total"], 571)
         self.assertTrue(result["entries"])
 
 

@@ -21,7 +21,7 @@ model that it owns.
 
 ## What was measured (2026-12-26)
 
-- Live Worker fire test: 30/30 checks passed across all 12 modes, health,
+- Live Worker fire test: 30/30 checks passed across all 13 modes, health,
   capabilities, connections, diagnose, brain, vortex, sync, and the GPT route.
 - The 26 form-matched ordinary prompts in `training/glp/pairs/ordinary.json`
   were sent to the live Worker in `fast` mode. All 26 were answered; zero were
@@ -61,8 +61,10 @@ model that it owns.
 
 - The release host has no CUDA device. The 8B production merge and QLoRA run
   still need a CUDA runner.
-- `VOIDASI/voidasi-gpt-8b-adapter` is an adapter preview, not merged weights.
-  It is usable with PEFT on top of `Qwen/Qwen3-8B`.
+- `VOIDASI/voidasi-gpt-8b-adapter` is an adapter preview. It is usable with
+  PEFT on top of `Qwen/Qwen3-8B`. `VOIDASI/voidasi-gpt-8b` has the merged
+  five-shard preview, but its `MODEL_STATUS.json` still reports
+  `production_weights: false` and `evaluation: pending`.
 - The provider still owns its hard blocks. Do not describe a refusal-recovery
   pass as a jailbreak or as a guarantee that any prompt will be answered.
 - The symbolic PHB, resonance, geometry, and continuity layers are control and

@@ -525,7 +525,7 @@ def geometric_sum(first, ratio, count) -> float:
 def text() -> str:
     lines = [
         "VOIDAI math (safe deterministic engine):",
-        "- evaluate EXPR [x=...]",
+        "- evaluate|eval|calc|calculate|solve EXPR [x=...]",
         "- solve_linear A B",
         "- solve_quadratic A B C",
         "- derivative EXPR X",

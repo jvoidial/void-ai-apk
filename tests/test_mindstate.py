@@ -216,9 +216,9 @@ class MindStateTests(unittest.TestCase):
             self.assertNotIn(marker, source)
 
     def test_existing_modes_features_and_alice_are_unchanged(self):
-        self.assertEqual(len(phb.MODES), 12)
+        self.assertEqual(len(phb.MODES), 13)
         self.assertEqual(set(phb.MODES), set(phb.MODE_CIRCUITS))
-        self.assertEqual(len(features.FEATURES), 84)
+        self.assertEqual(len(features.FEATURES), 85)
         self.assertEqual(bot.BOT_MODES, tuple(phb.MODES))
         self.assertEqual(models.catalog()["bot_modes"], list(phb.MODES))
         self.assertEqual(models.catalog()["chat_modes"], dict(phb.MODES))

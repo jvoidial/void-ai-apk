@@ -12,6 +12,7 @@ Endpoints:
     GET  /api/astra/status
     GET  /v1/models
     GET  /scan?topic=<text>  aggregate bounded knowledge scan
+    GET  /synthesis?q=<text>  five-layer index, calculation, forecast, mythic, and gap report
     GET  /atlas?q=<text>&limit=<n>&full=1  full local atlas, custom entries, and derived expansion
     GET  /atlas/universe?q=<text>&limit=<n>  universal local index over atlas and knowledge packs
     GET  /coherence       cross-surface engine, atlas, geometry, mode, and persona audit
@@ -41,7 +42,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import atlas, astra, chat, coherence, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship
+from . import atlas, astra, chat, coherence, config, knowledge_packs, phb, scan as knowledge_scan, scan_notes, scholarship, synthesis
 from .llm import LLMClient, LLMError
 from .memory_mesh import summary as memory_summary
 from .sdk import VoidAIClient, VoidAIError
@@ -314,6 +315,10 @@ class VoidAIHandler(BaseHTTPRequestHandler):
             })
         if parsed.path == "/v1/models":
             return self._send(200, _models_payload())
+        if parsed.path in ("/synthesis", "/api/synthesis"):
+            query = parse_qs(parsed.query)
+            question = (query.get("q") or query.get("query") or [""])[0].strip()
+            return self._send(200, synthesis.report(question, user=self._user()))
         if parsed.path in ("/scan", "/api/scan"):
             query = parse_qs(parsed.query)
             topic = (query.get("topic") or query.get("q") or [""])[0]

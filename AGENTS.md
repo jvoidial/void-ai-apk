@@ -57,7 +57,7 @@ VOIDAI has five runtime surfaces:
 ## Symbolic protocol surfaces
 
 - `python-src/voidai/symbolic_engines.py` is the all-engine registry. `OPEN`
-  reports the live state, all ten geometry gates, the twelve modes, six layers,
+  reports the live state, all ten geometry gates, the thirteen modes, six layers,
   thresholds, and current atlas/geometry/magic/domain counts. It never forces a
   gate open.
 - `FIND` searches the full atlas (base, custom, expansion), the magic timeline,
@@ -212,7 +212,7 @@ VOIDAI has five runtime surfaces:
   IIFEs and must use the global header builder.
 - The standalone BOT shell is branded `VOIDASI LOGIC`: logic-first header,
   welcome hero, suggestion cards, and attach/mic controls in the composer. Keep
-  the VOIDAI BOT feature set, Worker path, package IDs, and 12 modes unchanged.
+  the VOIDAI BOT feature set, Worker path, package IDs, and 13 modes unchanged.
 - `index.html` includes a self-contained Trading Desk IIFE after the Astra
   layer. Open it from the `TRADING` toolbar button, `/trading`, `/crypto`,
   `/trade [SYMBOL]`, or `/desk`, or from the BOT OPS `TRADING DESK` button.
@@ -246,7 +246,7 @@ VOIDAI has five runtime surfaces:
   `voidaiSaveConv()`; keep the restore, switch, delete, clear, and quota paths
   working. Chat requests must send `mode: requestedMode`, never an undeclared
   `mode` identifier.
-- Keep all twelve modes aligned with `phb.MODES`, the Worker mode arrays, and
+- Keep all thirteen modes aligned with `phb.MODES`, the Worker mode arrays, and
   the Astra `MODES` table.
 - Never render `VOIDAI_KEY` or provider keys in the capability sheet, chat,
   logs, or artifacts. The sheet may show model/provider names and tool names.
@@ -545,6 +545,24 @@ VOIDAI has five runtime surfaces:
   without animation so a static viewer still renders.
 - `geometric animate FAMILY [start] [end]` is capped at 24 frames; keep the
   output bounded and deterministic for the same ticks.
+
+## Mythic synthesis
+
+- `python-src/voidai/synthesis.py` composes the bounded scan, atlas, prediction
+  domains, archetypes, and symbolic geometry into five labelled layers: INDEX,
+  CALCULATION, FORECAST, MYTHIC, GAP. It is a local report, not live search and
+  not omniscience.
+- `mythic` is the thirteenth PHB mode. The Python chat path answers it locally
+  without a provider; the Worker and hosted GPT Worker carry the same labelled
+  prompt. Keep `phb.MODES`, `MODE_CIRCUITS`, the Worker `modeInstructions` /
+  `modeCircuits`, the Astra mode table, and `scripts/eval_modes.py` aligned.
+- `voidai synthesis QUESTION` and `voidai mythic QUESTION` expose the same
+  report. `GET /synthesis?q=` and `client.synthesis` expose it to the HTTP server
+  and SDK.
+- The MYTHIC layer is symbolic or fiction, never a measurement. Magic is
+  folklore, history, or fiction. A chronovisor is fiction or analysis, never
+  past-viewing. Private addresses are labelled as private and do not trigger
+  occupant, security, or hidden-event inference. Keep the explicit gap list.
 
 ## Prediction mode
 
@@ -1106,7 +1124,7 @@ does not prove persistence.
   world magic timeline. It labels every entry history, belief, or culture and
   keeps the no-supernatural-claim boundary.
 - `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
-  and 3,300 word keys. `scan` exposes `MAGIC: 17 entries` and
+  and 3,308 word keys. `scan` exposes `MAGIC: 17 entries` and
   `topics.magic.catalog`.
 - The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
   `tests/test_magic.py` fails when the two lists drift.
@@ -1121,10 +1139,10 @@ does not prove persistence.
   Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
   health reference entries.
 - `atlas.read()` returns the 443 base entries, per-user custom entries, and the
-  expansion (570 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+  expansion (571 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
   and `client.atlas.read()` expose the same data.
-- `atlas.universe()` adds 1,347 knowledge-pack entries to the 570 atlas entries
-  (1,917 local entries, 7,782 word keys). It is a local catalog search, not live
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 571 atlas entries
+  (1,918 local entries, 7,785 word keys). It is a local catalog search, not live
   search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
 - Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
   capped at 500) and require an HTTPS reference plus a known claim label.
@@ -1316,7 +1334,8 @@ does not prove persistence.
 - `scripts/eval_domains.py` runs 24 live checks across geometry, science,
   maths, and coding. Keep the checks deterministic and the pass threshold
   honest; a perfect score on this fixed suite is not a general capability or
-  superintelligence claim.
+  superintelligence claim. It normalises LaTeX (`3x^{2}`, `6\sqrt{3}`) before
+  matching, so a correct formatted answer is not scored as a failure.
 - `scripts/eval_gpt.py` evaluates any `voidai-gpt` checkpoint: parameters,
   perplexity, deterministic generation, tokens per second, and a Monte Carlo
   seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny
@@ -1533,6 +1552,10 @@ does not prove persistence.
   inference. `scripts/fetch_own_model_release_assets.py` attaches the 0.6B
   weights, adapter, model card, training report, and license to every release
   from `v1.8.57` onward. It is a preview, not the full 8B production model.
+  `VOIDASI/voidasi-gpt-8b` is the merged five-shard 8B preview built from
+  `VOIDASI/voidasi-gpt-8b-adapter`; its `MODEL_STATUS.json` keeps
+  `production_weights: false` and `evaluation: pending` until a fixed-prompt
+  evaluation is published.
 - The free 8B QLoRA route is `scripts/free_8b_qlora.sh` plus
   `docs/FREE_8B_ROUTE.md`. It is an adapter run on a 16 GB T4, not a from-scratch
   8B pretrain. Keep checkpoint and resume support, and do not describe a free
@@ -1540,10 +1563,12 @@ does not prove persistence.
 - `hf-spaces/voidasi-bot/` mirrors the reviewed VOIDASI BOT Space source.
   `.github/workflows/sync-hf-spaces.yml` uploads it with the `HF_TOKEN` secret
   and adds any missing repositories to the public VOIDASI collection. The
-  repository currently has no `HF_TOKEN` Actions secret, so the workflow fails
-  until one with write access to `VOIDASI` is added. Keep `releases.json` and
-  `releases/<tag>.json` aligned with the latest GitHub release; the Space app
-  reads `releases[0]` and `bot_assets`.
+  `HF_TOKEN` Actions secret is configured; the bot and GPT Space syncs completed
+  on 2026-12-27, and the collection reported 11 items with 0 missing. If that
+  secret expires, the workflow fails until a token with write access to
+  `VOIDASI` replaces it. Keep `releases.json` and `releases/<tag>.json` aligned
+  with the latest GitHub release; the Space app reads `releases[0]` and
+  `bot_assets`.
 - `python-src/voidai/facets.py` is the canonical capability/data manifest.
   `voidai facets list|plan|check PATH` validates dataset provenance, and
   `training/build_dataset.py` tags records with a facet and provenance. Strict
@@ -1581,7 +1606,7 @@ does not prove persistence.
 - Supabase registry RLS: the Worker reads `voidai_models` with the anon key.
   Apply `supabase/registry_rls.sql` after `supabase/schema.sql`; it grants
   select and adds an enabled-row policy without anon write access.
-- Live fire test: `python3 scripts/fire_test.py` checks all 12 modes, 10
+- Live fire test: `python3 scripts/fire_test.py` checks all 13 modes, 10
   aliases, `/brain`, `/vortex`, `/capabilities`, `/diagnose`, `/sync/status`,
   and `/voidai-gpt`. `DEGRADED` means a provider quota forced the local
   fallback; it is not a mode-routing failure.
@@ -1650,6 +1675,9 @@ does not prove persistence.
   pre-paid Jobs credit; do not work around it by committing a provider key.
 - An L40S run over 5,687 rows, 2 epochs, 2,048 tokens is about 3.6 GPU-hours.
   Treat the cost as an estimate, not a quote.
+- `notebooks/VOIDASI-8B-EVAL.ipynb` is the base-vs-merged 8B evaluation lane.
+  It runs the 13-mode prompt suite, the engine/geometry/scan code-path audits,
+  and an optional evidence upload. It does not promote `MODEL_STATUS.json`.
 - `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
   adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
   Secrets and must never hard-code it.
@@ -1770,6 +1798,14 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
   `msuiche/weightless` plugin. `setup.sh` pins commit
   `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
   before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.48 answers temple-key, portal, clonefield, and veil-unlock
+  questions from the local audit before any provider call. It reports zero
+  verified temple keys, portals, clonefields, and consciousness/ASI keys, so a
+  provider cannot invent museum provenance for them. Python `chat.answer()` and
+  `scan.temple_audit()` use the same answer.
+- Worker 3.8.47 adds the `layers` block to `/vortex`: persistence,
+  thresholds, temporal decay, a deterministic GHZ trace, symbolic
+  consciousness, and `superintelligence.claim = false`.
 - Worker 3.8.46 adds the authenticated `/connections/status` and
   `/connections/probe` matrix for GitHub, Hugging Face, All Hands, Cloudflare,
   Supabase, and the own model. It returns link state and account names, never a

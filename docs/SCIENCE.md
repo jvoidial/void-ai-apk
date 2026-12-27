@@ -94,7 +94,21 @@ The shared mobile/iOS UI exposes both helpers:
 ```
 
 The commands call the Worker routes and render the result in chat. They do not
-change the 12 modes, the PHB persona, or the existing UI.
+change the 13 modes, the PHB persona, or the existing UI.
+
+## DNA and binary representation
+
+`voidai science` can convert a DNA sequence to a deterministic two-bit
+representation and back. This is a compact encoding for display and testing,
+not a genome file format or a compression claim.
+
+```bash
+voidai science binary ACGT
+voidai science unbinary 00011011
+```
+
+The mapping is `A=00`, `C=01`, `G=10`, `T=11`. The SDK exposes
+`client.science.dna_binary()` and `client.science.binary_dna()`.
 
 ## RF and UV
 
@@ -146,7 +160,7 @@ diagnosis, treatment, or safety-critical microbiology, use a qualified lab.
 chemistry, and biology plus beyond-syllabus topics such as RF, UV, and
 microbiology. `voidai boundary` classifies alchemy, magic, astrology,
 perpetual motion, and similar claims as non-science. Neither command changes
-the 12 modes or the PHB persona.
+the 13 modes or the PHB persona.
 
 ## Boundaries
 

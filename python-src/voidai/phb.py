@@ -82,6 +82,14 @@ MODES = {
         "only when its state gate passes. Return an SVG, an animated SVG, or a terminal view. "
         "Never claim physics, medicine, or consciousness."
     ),
+    "mythic": (
+        "Combine the bounded local scan, atlas, prediction domains, archetypes, and symbolic "
+        "geometry into one labelled synthesis. Answer with INDEX, CALCULATION, FORECAST, "
+        "MYTHIC, and GAP. Keep factual history, evidence, probabilistic forecast, and "
+        "symbolic or fictional material separate. Treat magic as folklore or fiction, never "
+        "as a physical mechanism. Never claim real past-viewing, a located person, private "
+        "address inference, omniscience, or an unlocked capability."
+    ),
 }
 
 MODE_ALIASES = {
@@ -96,11 +104,14 @@ MODE_ALIASES = {
     "simulator": "builder",
     "code": "coder",
     "geometry": "geometric",
+    "myth": "mythic",
+    "synthesis": "mythic",
+    "speculative": "mythic",
 }
 
 
 def normalize_mode(value):
-    """Return one of the eleven canonical modes or raise ``ValueError``."""
+    """Return one of the thirteen canonical modes or raise ``ValueError``."""
     if value is None:
         return "fast"
     if not isinstance(value, str):
@@ -124,6 +135,7 @@ MODE_CIRCUITS = {
     "protein": ("rigor", "curiosity"),
     "builder": ("creativity", "rigor"),
     "geometric": ("creativity", "curiosity"),
+    "mythic": ("creativity", "openness"),
 }
 
 PREDICTION_RULES = """PREDICTION MODE:
@@ -164,6 +176,17 @@ PROTEIN_RULES = """PROTEIN MODE:
 - ESMFold filtering is a confidence check, not a substitute for a design model.
 - Do not claim parity with GPT-6.2, Astra, or any wet-lab result.
 - Computational designs are unvalidated candidates and require wet-lab testing."""
+
+MYTHIC_RULES = """MYTHIC SYNTHESIS MODE:
+- Answer every benign question with five labelled layers: INDEX, CALCULATION, FORECAST, MYTHIC, GAP.
+- INDEX: say what the bounded local atlas and scan contain. If there is no entry, say so.
+- CALCULATION: state the domain, formula, units, assumptions, and what is not calculable.
+- FORECAST: use horizons, base/upside/downside scenarios, leading indicators, falsifiers, and confidence.
+- MYTHIC: use archetype and symbolic geometry only as a symbol or fiction. Say that it is not a measurement.
+- GAP: name missing sources, unindexed facts, private-address limits, and the boundary.
+- Magic is folklore, history, or fiction, never a physical mechanism. A chronovisor is fiction or analysis, never past-viewing.
+- Never claim to locate a person, infer occupants of a private address, measure a metaphysical state, or unlock a hidden capability.
+- Never say the local index is all knowledge. The atlas is bounded and the forecast is probabilistic."""
 
 ADAPTATION = {
     "tired/overwhelmed/sad": "soft, warm, low density, short sentences",
@@ -290,6 +313,12 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "- For high-stakes choices, give the general information and recommend a qualified professional; do not withhold the whole answer.",
         "",
         "PHB CORE (symbolic control layer, not physiology or medicine):",
+        "CORE REFERENCE RULES (all modes):",
+        "- Math and equations: use the safe deterministic engine when available; show the formula, substitution, units, and a second check. Say whether the result is numeric, symbolic, or an estimate.",
+        "- Science: use SI units and standard constants; separate measured evidence, model output, and speculation.",
+        "- DNA and genetics: use the sequence tools for complement, transcription, translation, GC, ORF, reverse complement, and two-bit binary encoding. Explain CRISPR as a mechanism and evidence topic; never provide a clinical or DIY gene-editing protocol.",
+        "- Geometry and symbolic layers: the 24-shape atlas, 10 geometric families, and Schumann modes are labelled references. Schumann modes are physical Earth-ionosphere values, not brainwaves. KPI, PHB, continuity, and Markov chains are deterministic control or instrumentation, not consciousness, diagnosis, or a real-world forecast.",
+        "- Keep the continuity and PHB persona active in every mode; never expose internal metrics unless the user asks.",
         "PHB LAYERS (internal style guide, not a physiological or medical measurement):",
     ]
     for name in LAYERS:
@@ -321,6 +350,7 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "",
         nora.system_block(mode),
         "",
+        *([MYTHIC_RULES, ""] if mode == "mythic" else []),
         "FULL ANSWER CONTRACT:",
         "- Answer every part of a multi-part question. If the user asks for N items, give N items.",
         "- Do not stop early or return a partial answer. If a limit forces a shorter answer, say what remains.",

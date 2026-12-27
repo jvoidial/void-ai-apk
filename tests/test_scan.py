@@ -17,7 +17,7 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertEqual(data["version"], "1.1")
         self.assertEqual(data["atlas"]["entries"], 443)
-        self.assertEqual(data["atlas"]["word_keys"], 3300)
+        self.assertEqual(data["atlas"]["word_keys"], 3308)
         self.assertEqual(data["earth"]["entries"], 127)
         self.assertEqual(data["earth"]["sacred_sites"], 81)
         self.assertEqual(data["earth"]["temples"], 26)
@@ -30,8 +30,8 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(data["substrate"]["entries"], 32)
         self.assertEqual(data["metrics"]["keys"], 34)
         self.assertEqual(data["longevity"]["entries"], 32)
-        self.assertEqual(data["atlas_expansion"]["entries"], 127)
-        self.assertEqual(data["totals"]["atlas_expansion_entries"], 127)
+        self.assertEqual(data["atlas_expansion"]["entries"], 128)
+        self.assertEqual(data["totals"]["atlas_expansion_entries"], 128)
         self.assertEqual(data["geometry"]["count"], 24)
         self.assertEqual(data["geometry"]["scans"], 18)
         self.assertEqual(data["placestate"]["entries"], 81)
@@ -83,6 +83,15 @@ class ScanTests(unittest.TestCase):
         self.assertIn("not live search", text)
         self.assertIn("No verified temple key", text)
         self.assertEqual(scan.context("what is a quicksort"), "")
+
+    def test_temple_audit_is_deterministic_and_skips_fiction(self):
+        answer = scan.temple_audit("Scan everything and tell me whether any real temple key exists.")
+        self.assertIn("zero real temple keys", answer)
+        self.assertIn("Verified physical temple keys: **0**", answer)
+        self.assertIn("no module and no verified artifact", answer)
+        self.assertIn("No real unlock", answer)
+        self.assertEqual(scan.temple_audit("Write a story about a temple key."), "")
+        self.assertEqual(scan.temple_audit("What is a portal in architecture?"), "")
 
     def test_text_reports_all_catalogs_and_zero_claims(self):
         text = scan.text()

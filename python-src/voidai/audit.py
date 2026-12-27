@@ -335,9 +335,9 @@ def mode_checks():
     checks = []
     modes = list(phb.MODES)
     checks.append(_check(
-        "twelve modes with unique names and non-empty prompts",
-        len(modes) == 12
-        and len(set(modes)) == 12
+        "%d modes with unique names and non-empty prompts" % len(modes),
+        len(modes) > 0
+        and len(set(modes)) == len(modes)
         and all(str(phb.MODES[name]).strip() for name in modes),
         ", ".join(modes),
     ))
@@ -349,7 +349,7 @@ def mode_checks():
     checks.append(_check(
         "selecting a mode never changes the engine state",
         before == after,
-        "snapshot identical after 12 mode reads",
+        "snapshot identical after %d mode reads" % len(modes),
     ))
     return checks
 

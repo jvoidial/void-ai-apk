@@ -16,8 +16,8 @@ class AtlasExpansionTests(unittest.TestCase):
     def test_expansion_is_bounded_and_labelled(self):
         report = atlas_expand.scan()
         self.assertTrue(report["ok"])
-        self.assertEqual(report["count"], 127)
-        self.assertEqual(len(atlas_expand.EXPANSION_ENTRIES), 127)
+        self.assertEqual(report["count"], 128)
+        self.assertEqual(len(atlas_expand.EXPANSION_ENTRIES), 128)
         ids = [item["id"] for item in atlas_expand.EXPANSION_ENTRIES]
         self.assertEqual(len(ids), len(set(ids)))
         for item in atlas_expand.EXPANSION_ENTRIES:
@@ -33,8 +33,8 @@ class AtlasExpansionTests(unittest.TestCase):
             os.environ["VOIDAI_HOME"] = tmp
             try:
                 base = atlas.read()
-                self.assertEqual(base["total"], 570)
-                self.assertEqual(base["sources"]["expansion"], 127)
+                self.assertEqual(base["total"], 571)
+                self.assertEqual(base["sources"]["expansion"], 128)
                 self.assertEqual(base["sources"]["magic"], 17)
 
                 record = atlas.add_entry({
@@ -48,7 +48,7 @@ class AtlasExpansionTests(unittest.TestCase):
                 }, user="alice")
                 self.assertEqual(record["source"], "custom")
                 custom = atlas.read(user="alice")
-                self.assertEqual(custom["total"], 571)
+                self.assertEqual(custom["total"], 572)
                 self.assertEqual(custom["custom"], 1)
                 self.assertEqual(custom["sources"]["custom"], 1)
                 self.assertEqual(atlas.scan(user="alice")["count"], 444)

@@ -18,7 +18,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
     geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    isotopes, states_of_matter,
+    isotopes, states_of_matter, synthesis,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -50,13 +50,15 @@ Project:
   auth github [--client-id ID]      GitHub OAuth device-flow login (code in browser)
   gen mode|client                   list modes or generate a client file
   models [--json]                   list modes, image models, and routing
-  facets list|check PATH|plan       capability facets, dataset provenance, and training plan
+  facets list|check PATH|coverage|build|plan  capability facets, dataset provenance, and training plan
   train doctor|plan|check-data|run|publish  training readiness, cost plan, and dataset gate
   release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
   glp inspect|validate|plan [VECTOR]    audit a GLP runtime steering vector
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
+  synthesis QUESTION [--json]        five-layer INDEX/CALCULATION/FORECAST/MYTHIC/GAP report across scan, atlas, predict, and geometry
+  mythic QUESTION [--json]           alias for synthesis
 
 Worker:
   chat [prompt]                     chat through the Worker or OpenAI-compatible API
@@ -291,7 +293,9 @@ def cmd_facets(argv):
         source, out = Path(args.source), Path(args.out)
         train = facets.load_dataset(source / "train.jsonl")
         val = facets.load_dataset(source / "val.jsonl")
-        generated = facets.expand(train)
+        persona = facets.current_persona()
+        restamped = facets.restamp_system(train + val, persona=persona)
+        generated = facets.expand(train, persona=persona)
         stamped = facets.relabel_persona(train + val)
         rows = train + generated
         errors = [problem for row in rows for problem in facets.validate_record(row, strict=True)[0]]
@@ -306,6 +310,7 @@ def cmd_facets(argv):
         report = facets.coverage(rows)
         report["generated"] = len(generated)
         report["persona_relabelled"] = stamped
+        report["system_prompt_restamped"] = restamped
         report["source"] = str(source)
         (out / "coverage.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         _emit(args, report, facets.text_coverage(report))
@@ -1705,7 +1710,7 @@ def cmd_math(argv):
         if action in ("help", "list"):
             print(mathlab.text())
             return 0
-        if action == "evaluate":
+        if action in ("evaluate", "eval", "calc", "calculate", "solve"):
             _need(values, 1, "voidai math evaluate EXPR [--var x=1]")
             variables = {}
             for item in args.var:
@@ -1950,6 +1955,16 @@ def cmd_science(argv):
             _need(values, 1, "voidai science dna SEQUENCE")
             result = science.dna_complement(values[0])
             emit(result, lambda data: "complement = %s" % data["complement"])
+            return 0
+        if action in ("binary", "dna_binary"):
+            _need(values, 1, "voidai science binary DNA")
+            result = science.dna_binary(values[0])
+            emit(result, lambda data: "binary = %s (%d bits, %d bytes)" % (data["binary"], data["bits"], data["bytes"]))
+            return 0
+        if action in ("unbinary", "binary_dna"):
+            _need(values, 1, "voidai science unbinary BITS")
+            result = science.binary_dna(values[0])
+            emit(result, lambda data: "dna = %s (%d bases)" % (data["dna"], data["bases"]))
             return 0
         if action == "transcribe":
             _need(values, 1, "voidai science transcribe DNA")
@@ -3216,7 +3231,7 @@ def cmd_geometry(argv):
             print(json.dumps(data, indent=2, sort_keys=True))
         else:
             print("SCHUMANN")
-            print("- range: %.1f-%.1f Hz" % (data["range_hz"][0], data["range_hz"][1]))
+            print("- range: %s Hz" % data["range_hz"])
             for mode in data["modes"]:
                 print("- mode %s: %.2f Hz" % (mode.get("mode"), mode.get("hz", 0.0)))
             print(data["disclosure"])
@@ -4715,6 +4730,23 @@ def cmd_isotopes(argv):
     return 0
 
 
+def cmd_synthesis(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai synthesis",
+        description="Bounded five-layer synthesis across scan, atlas, prediction, archetypes, and symbolic geometry.",
+    )
+    parser.add_argument("query", nargs="*", help="question or topic")
+    parser.add_argument("--user", default="", help="user id for local state and atlas entries")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    question = " ".join(args.query).strip()
+    data = synthesis.report(question, user=args.user or None)
+    if not data.get("ok"):
+        parser.error(data.get("error") or "a question is required")
+    print(json.dumps(data, indent=2, sort_keys=True) if args.json else synthesis.text(data))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -4726,6 +4758,8 @@ COMMANDS = {
     "compute": cmd_compute,
     "weightless": cmd_weightless,
     "archetype": cmd_archetype,
+    "synthesis": cmd_synthesis,
+    "mythic": cmd_synthesis,
     "health": cmd_health,
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,

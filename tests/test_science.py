@@ -64,8 +64,15 @@ class ScienceTests(unittest.TestCase):
         self.assertEqual(science.translate("AUGUUU")["protein"], "MF")
         self.assertEqual(science.translate("AUGUAA")["protein"], "M")
         self.assertEqual(science.gc_content("GGCCAT")["gc"], 4)
+        binary = science.dna_binary("ACGT")
+        self.assertEqual(binary["binary"], "00011011")
+        self.assertEqual(binary["bits"], 8)
+        self.assertEqual(binary["bytes"], 1)
+        self.assertEqual(science.binary_dna(binary["binary"])["dna"], "ACGT")
         with self.assertRaises(science.ScienceError):
             science.dna_complement("ACGU")
+        with self.assertRaises(science.ScienceError):
+            science.binary_dna("000")
 
     def test_rf_and_uv(self):
         self.assertAlmostEqual(science.rf_wavelength(3.5e9)["wavelength_m"], 0.0857, places=3)
@@ -105,6 +112,12 @@ class ScienceTests(unittest.TestCase):
             code = cmd_science(["molar", "H2O"])
         self.assertEqual(code, 0)
         self.assertIn("18.015", stream.getvalue())
+
+        redirect, stream = capture_stdout()
+        with redirect:
+            code = cmd_science(["binary", "ACGT"])
+        self.assertEqual(code, 0)
+        self.assertIn("00011011", stream.getvalue())
 
 
 if __name__ == "__main__":

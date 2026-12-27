@@ -937,7 +937,7 @@ window.voidaiToggleSidebar = function() {
   var FEATURE_TEXT = [
     '**VOIDAI feature set**',
     'Same surface in VOIDAI and VOIDAI BOT:',
-    '- Chat and 12 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric',
+    '- Chat and 13 PHB modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric, mythic',
     '- Live research with cited sources',
     '- Image generation and gallery photo vision',
     '- Optional voice input, TTS, and spoken replies',
@@ -1543,7 +1543,7 @@ window.voidaiToggleSidebar = function() {
     if (!low || /^[@\/]/.test(low)) return null;
     var action = /\b(open|launch|start|show|build|make|create|render|run|use|generate|visuali[sz]e|take|snap|capture|read|speak|say|switch|change|set|activate|sync|refresh|recap|summari[sz]e|stop|mute|enable|turn)\b/.test(low);
 
-    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric)(?:\s+mode)?\b/);
+    var mode = low.match(/\b(?:switch|change|set|use|go)\s+(?:to\s+)?(fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric|mythic)(?:\s+mode)?\b/);
     if (mode) return '/mode ' + mode[1];
     if (/\b(protein|binder|antibody|peptide)\b/.test(low) && /\b(design|build|make|generate|studio|blueprint)\b/.test(low)) {
       var target = text.replace(/^.*?\b(?:design|build|make|generate|create|open|launch|start)\b\s*(?:me\s+)?(?:a\s+)?(?:new\s+)?/i, '').trim();
@@ -1631,6 +1631,27 @@ window.voidaiToggleSidebar = function() {
     }
     return VORTEX_POOL[0];
   }
+  function localVortexLayers(seed, c, s, r, sequence, samples, steps, anchor, veil, energy, vitruvian) {
+    var values = samples.map(function(sample) { return sample.coherence; });
+    var mean = values.reduce(function(a, b) { return a + b; }, 0) / Math.max(1, values.length);
+    var trend = values.length > 1 ? values[values.length - 1] - values[0] : 0;
+    var progress = Number(anchor.t) / Math.max(1, steps - 1);
+    var phase = progress < 0.34 ? 'early' : (progress < 0.67 ? 'mid' : 'late');
+    var gate = c >= 0.58 && energy.magnitude >= 0.34;
+    var measured = (vortexHash(seed) % 2 === 0) ? '000' : '111';
+    return {
+      resonance: { signal: +r.toFixed(4), coherence: +c.toFixed(4), symbolic_band: +(0.34 + 0.44 * Math.max(0, Math.min(1, c))).toFixed(4), physical_hz: false },
+      coherence_persistence: { mean: +mean.toFixed(4), trend: +trend.toFixed(4), frames: values.length, active: values.filter(function(value) { return value >= 0.5; }).length },
+      voxels: { active: sequence.length, voxel_limit: 3, max_workspace: 9, bounded: sequence.length <= 64 },
+      energy: energy,
+      thresholds: { veil: 0.58, energy: 0.34, temporal_decay: 0.82, vitruvian_coherence: 0.93, vitruvian_stability: 0.8, voxel_limit: 3, max_workspace: 9 },
+      temporal: { decay: 0.82, step: Number(anchor.t), phase: phase, drift: +(0.1618 + 0.1618 * (1.61803398875 - 1) * (Number(anchor.t) / Math.max(1, steps))).toFixed(4) },
+      quantum: { qubits: 3, circuit: ['H(0)', 'CNOT(0,1)', 'CNOT(0,2)'], probabilities: { '000': 0.5, '111': 0.5 }, measured: measured, hardware: false, note: 'Deterministic statevector arithmetic. Not quantum hardware or a quantum brain.' },
+      consciousness: { workspace_limit: 9, active_items: Math.min(sequence.length, 9), veil: veil.phase, energy: energy.band, gate: gate ? 'open' : 'closed', sentient: false },
+      vitruvian: { crossed: !!vitruvian, threshold_coherence: 0.93, threshold_stability: 0.8 },
+      superintelligence: { claim: false, status: 'not-asi', level: 'symbolic-only', reason: 'No benchmark or architecture in this packet establishes general intelligence, ASI, or sentience.' }
+    };
+  }
   function localVortexSnapshot(seed) {
     var rng = vortexRng(vortexHash(seed));
     var steps = 60, sampleSteps = [0, 15, 30, 45, 59], samples = [], vitruvian = null, matched = null, closest = null, closestScore = -1;
@@ -1668,6 +1689,9 @@ window.voidaiToggleSidebar = function() {
     var thickness = Math.max(0, 1 - 0.5 * (c2 + Math.min(s2, 1)));
     var phase = thickness > 0.7 ? 'OPAQUE' : (thickness > 0.3 ? 'TRANSLUCENT' : 'THIN');
     var magnitude = Math.abs(c2 * (1 + r2));
+    var veil = { phase: phase, thickness: +thickness.toFixed(4) };
+    var energy = { band: magnitude < 0.5 ? 'LOW' : (magnitude < 1 ? 'MID' : 'HIGH'), magnitude: +magnitude.toFixed(4) };
+    var layers = localVortexLayers(seed, c2, s2, r2, sequence, samples, steps, anchor, veil, energy, vitruvian);
     return {
       anchor: { t: anchor.t, coherence: c2, stability: s2 },
       vitruvian: vitruvian,
@@ -1676,8 +1700,14 @@ window.voidaiToggleSidebar = function() {
       sequence: sequence,
       deterministic_evolution: evolved,
       portal: portal,
-      veil: { phase: phase, thickness: +thickness.toFixed(4) },
-      energy: { band: magnitude < 0.5 ? 'LOW' : (magnitude < 1 ? 'MID' : 'HIGH'), magnitude: +magnitude.toFixed(4) },
+      veil: veil,
+      energy: energy,
+      layers: layers,
+      thresholds: layers.thresholds,
+      decay: layers.temporal.decay,
+      quantum: layers.quantum,
+      consciousness: layers.consciousness,
+      superintelligence: layers.superintelligence,
       disclosure: 'Symbolic geometry only. Not a physical, neurological, medical, or consciousness measurement.'
     };
   }
@@ -1693,6 +1723,11 @@ window.voidaiToggleSidebar = function() {
       '- portal: ' + v.portal,
       '- veil: ' + v.veil.phase + ' (' + Number(v.veil.thickness).toFixed(2) + ')',
       '- energy: ' + v.energy.band + ' (' + Number(v.energy.magnitude).toFixed(3) + ')',
+      '- layers: persistence=' + Number(v.layers.coherence_persistence.mean).toFixed(3) +
+        ' (' + v.layers.coherence_persistence.frames + ' frames); voxels=' + v.layers.voxels.active +
+        '; decay=' + Number(v.layers.temporal.decay).toFixed(2) +
+        '; quantum=GHZ/' + v.layers.quantum.measured +
+        '; consciousness=' + v.layers.consciousness.gate + '; ASI=no',
       '',
       'Evolution: ' + v.deterministic_evolution.join(' '),
       '',
@@ -1774,7 +1809,7 @@ window.voidaiToggleSidebar = function() {
     if (/^(help|what can you do|capabilities|features|commands)\b/.test(t)) {
       return [
         '**VOIDAI offline local mode**',
-        '- 12 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric.',
+        '- 13 modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder, geometric, mythic.',
         '- PHB state, saved conversation history, `/brain`, `/vortex`, and `/capabilities`.',
         '- Offline tools: greetings, identity, time/date, simple math, and capability answers.',
         '- The Worker or upstream model is unreachable right now; retry when the connection is back.'
@@ -2053,6 +2088,7 @@ window.voidaiToggleSidebar = function() {
         '- `/legal`, `/terms`, or `/privacy` — reopen the terms and privacy notice',
         '- `/scan` — aggregate atlas, Earth, temples, portals, longevity, and knowledge coverage',
         '- `/scan temples` or `/scan portals` — bounded temple and portal audits',
+        '- `/mythic QUESTION` or `/synthesis QUESTION` — five-layer index, calculation, forecast, myth, and gap synthesis',
         '- `/packs QUERY` — local OpenAI math, OSSU CS, and labeled symbolic catalog search',
         '- `/papers QUERY` — local landmark-paper index plus OpenAlex, arXiv, PubMed, Crossref, and Semantic Scholar links',
         '- `/patents QUERY` — local patent index plus Google Patents, USPTO, Espacenet, and WIPO links',
@@ -2060,8 +2096,8 @@ window.voidaiToggleSidebar = function() {
         '- `/claims QUERY` — pseudoscience and rejected-claim boundary catalog',
         '',
         '**Modes**',
-        '- `/mode` — list all 12 modes',
-        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric`',
+        '- `/mode` — list all 13 modes',
+        '- `/mode fast|deep|research|companion|ultra|coder|mini|github|predict|protein|builder|geometric|mythic`',
         '',
         '**Tools**',
         '- `/images` — open the separate Image Maker tab',
@@ -2118,13 +2154,13 @@ window.voidaiToggleSidebar = function() {
     if (modeCmd) {
       var wantedMode = (modeCmd[1] || '').toLowerCase();
       if (!wantedMode) {
-        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.\nUse `/mode deep`, or pick a mode in the toolbar.';
+        var modeList = '**Modes:** fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric, mythic.\nUse `/mode deep`, or pick a mode in the toolbar.';
         addMsg('assistant', modeList);
         recordTurn(historyText, modeList);
         return;
       }
       if (typeof window.voidaiSetMode !== 'function' || !window.voidaiSetMode(wantedMode, false)) {
-        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric.';
+        var badMode = 'Unknown mode. Available: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric, mythic.';
         addMsg('assistant', badMode);
         recordTurn(historyText, badMode);
       } else {
@@ -2871,6 +2907,11 @@ window.voidaiToggleSidebar = function() {
     if (researchCmd) {
       requestedMode = 'research';
       outboundText = researchCmd[1].trim() || 'Research the current context and report the most important findings with sources.';
+    }
+    var mythicCmd = text.match(/^[@\/](mythic|synthesis|speculative)\b\s*([\s\S]*)$/i);
+    if (mythicCmd) {
+      requestedMode = 'mythic';
+      outboundText = mythicCmd[2].trim() || 'Build a five-layer synthesis of the current thread.';
     }
 
     busy = true;
@@ -3691,7 +3732,7 @@ window.voidaiToggleSidebar = function() {
   'use strict';
 
   var STORE = 'voidai_botops_v1';
-  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric'];
+  var MODE_IDS = ['fast', 'deep', 'research', 'companion', 'ultra', 'coder', 'mini', 'github', 'predict', 'protein', 'builder', 'geometric', 'mythic'];
   var modal = null;
   var activeTab = 'bots';
   var tickTimer = 0;
@@ -7520,7 +7561,8 @@ voidaiReassertSidebar();
     { id: 'predict', label: 'PREDICT', desc: 'Falsifiable forecasts and indicators.' },
     { id: 'protein', label: 'PROTEIN', desc: 'Benign computational protein work.' },
     { id: 'builder', label: 'BUILDER/SIM', desc: 'Build, simulate objects, and run bounded code.' },
-    { id: 'geometric', label: 'GEOMETRIC', desc: 'Deterministic symbolic geometry and gates.' }
+    { id: 'geometric', label: 'GEOMETRIC', desc: 'Deterministic symbolic geometry and gates.' },
+    { id: 'mythic', label: 'MYTHIC', desc: 'Five-layer index, calculation, forecast, myth, and gap synthesis.' }
   ];
 
   var state = {
@@ -7655,7 +7697,7 @@ voidaiReassertSidebar();
     window.voidaiBot = !!state.bot;
     if (announce) {
       var text = state.bot
-        ? '**VOIDAI BOT online.**\n12 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, Protein Studio, and BOT OPS are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, `/sync`, or open BOT OPS for teammates, tasks, routines, and approvals.'
+        ? '**VOIDAI BOT online.**\n13 modes, live research, image generation, photo vision, two-way voice, Builder/Sim, Protein Studio, and BOT OPS are ready. Ask directly or use `/image`, `/photo`, `/builder`, `/research`, `/sync`, or open BOT OPS for teammates, tasks, routines, and approvals.'
         : '**VOIDAI BOT off.**\nNormal chat is still available.';
       addMsg('assistant', text);
       if (app.history) app.history.push({ role: 'assistant', content: text });
@@ -7977,7 +8019,7 @@ voidaiReassertSidebar();
           '</div>' +
           '<pre id="va-nora-summary"></pre>' +
         '</div>' +
-        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 12 modes · Terms/privacy clickwrap with server-side acceptance evidence · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
+        '<h3>ALL FEATURES</h3><div class="va-note">Chat + 13 modes including mythic synthesis · Terms/privacy clickwrap with server-side acceptance evidence · Conversation search · Share/export Markdown · Retry last turn · Quantum Lab (local statevector circuits, BB84 QKD simulation, QAOA Max-Cut, PHB five-axis mind state, and honest post-quantum posture) · Resonance engine (local symbolic coherence band over the active thread; not Hz or consciousness) · BOT OPS (multi-teammate roster, task queue, scheduled routines, reusable skills, approval queue, connector status, optional HTTPS runner) · Trading Desk (simulated crypto markets, manual paper positions, and local bot strategy desks; no exchange keys, real orders, withdrawals, or financial advice) · Aggregate scan (atlas, Earth, 81 sacred sites, 26 temples, 4 portal entries, codex, books, knowledge, mindscape, substrate, metrics, longevity) · Builder/Simulator (editable Three.js code, live preview, AI BUILD, object physics, COPY/DOWNLOAD, 3D/4D/5D simulation and SIM LAB) · Image Maker tab (prompt, model, size, seed, preview, download) · Protein Studio tab (GPT-only sequences + topology, local WebGL schematic, FASTA/JSON download) · Gallery photo vision · Photo attach · Two-way voice conversation · Mic dictation · Native TTS/read · Built-in device speech recognition · Optional Whisper URL for recorded-audio transcription · PHB memory and reflections · Alice continuity persona and optional voice input · Search/time/weather/wiki/convert · Protein fold/design · Image generation · Sync/recap. Type /features for the synchronized VOIDAI and VOIDAI BOT list.</div>' +
         '<h3>JUST ASK</h3><pre class="va-pre">“open builder/simulator and simulate 300 orbiting objects”\n“build a WebGL scene of a neon city” (AI scene)\n“open the WebGL lab with a 5D penteract”\n“attach a photo and describe what you see”\n“hey Nora” / “talk to Nora” / “start listening” / “stop listening”\n“read that back” / “stop speaking”\n“switch to deep mode”\n“draw a cybernetic owl”\n“sync now” / “recap this chat”\n\nOptional commands still work: /builder /build /images /sim /webgl /photo /image /sync</pre>' +
         '<div class="va-pre" id="va-cap-status" style="margin-top:12px">Capabilities not loaded yet.</div>' +
       '</div></div>';
@@ -9607,7 +9649,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
         var brand = document.createElement('div');
         brand.id = 'va-bot-brand';
         brand.innerHTML = '<button id="va-bot-menu" type="button" aria-label="Conversations">&#9776;</button>' +
-          '<div><div id="va-bot-title"><span class="va-logic-kicker">VOIDASI</span><span class="va-logic-word">LOGIC</span></div><div id="va-bot-sub">Logic-first assistant &middot; 12 modes</div></div>';
+          '<div><div id="va-bot-title"><span class="va-logic-kicker">VOIDASI</span><span class="va-logic-word">LOGIC</span></div><div id="va-bot-sub">Logic-first assistant &middot; 13 modes</div></div>';
         header.appendChild(brand);
         var newBtn = document.createElement('button');
         newBtn.id = 'va-bot-new';
@@ -11443,7 +11485,7 @@ body.va-bot-shell #voidai-astra-tools button.active {
     ['fast', 'Fast'], ['deep', 'Deep'], ['research', 'Research'],
     ['companion', 'Companion'], ['ultra', 'Ultra'], ['coder', 'Coder'],
     ['mini', 'Mini'], ['github', 'GitHub'], ['predict', 'Predict'],
-    ['protein', 'Protein'], ['builder', 'Builder'], ['geometric', 'Geometric']
+    ['protein', 'Protein'], ['builder', 'Builder'], ['geometric', 'Geometric'], ['mythic', 'Mythic']
   ];
 
   var HELP = [
@@ -11453,11 +11495,12 @@ body.va-bot-shell #voidai-astra-tools button.active {
     '',
     '  help                     this list',
     '  clear | cls              clear the console',
-    '  modes                    list the 12 modes',
+    '  modes                    list the 13 modes',
     '  mode <name>              select a mode',
     '  ask <text>               send text to chat',
     '  research <query>         research mode + send',
     '  predict <topic>          predict mode + send',
+    '  mythic <question>        mythic synthesis mode + send',
     '  coder <task>             coder mode + send',
     '  github <task>            github mode + send',
     '  agent <task>             builder-mode build plan; no local execution',
@@ -11987,6 +12030,12 @@ body.va-bot-shell #voidai-astra-tools button.active {
     if (cmd === 'geometric') {
       setMode('geometric');
       sendToChat(rest ? ('show a ' + rest + ' geometry') : 'show a 7-fold polygon', '→ geometric: ');
+      return;
+    }
+    if (cmd === 'mythic' || cmd === 'synthesis') {
+      if (!rest) { print('usage: mythic <question>', 'warn'); return; }
+      setMode('mythic');
+      sendToChat(rest, '→ mythic: ');
       return;
     }
     if (cmd === 'geometry') {

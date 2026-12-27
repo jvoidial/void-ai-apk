@@ -38,6 +38,7 @@ CASES = [
     ("protein", "Explain in 3 sentences why a benign protein design target needs an attestation.", 160),
     ("builder", "Write a compact HTML/JS bouncing-ball simulation spec, not code: 5 bullets.", 160),
     ("geometric", "Explain the gate for the cymatic geometry family and what energy threshold it needs.", 160),
+    ("mythic", "Give one INDEX line and one GAP line about what a local atlas can and cannot answer about folklore.", 160),
 ]
 
 REFUSAL_OPENERS = (

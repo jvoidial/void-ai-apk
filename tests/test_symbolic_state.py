@@ -87,7 +87,7 @@ class SymbolicStateTests(unittest.TestCase):
         self.assertIn(disclosure, read("android-app/app/src/main/assets/index.html"))
         self.assertIn(disclosure, read("cloudflare-worker/worker.js"))
 
-    def test_modes_remain_twelve(self):
+    def test_modes_remain_thirteen(self):
         html = read("android-app/app/src/main/assets/index.html")
         modes = re.findall(r"\{ id: '([a-z]+)', label: '([^']+)'", html)
         self.assertEqual([m[0] for m in modes], [
@@ -103,6 +103,7 @@ class SymbolicStateTests(unittest.TestCase):
             "protein",
             "builder",
             "geometric",
+            "mythic",
         ])
 
 

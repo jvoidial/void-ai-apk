@@ -320,6 +320,15 @@ class PHBTests(BaseCase):
         self.assertIn("GPT-6.2", phb.system_prompt("protein"))
         self.assertIn("rigor + curiosity", phb.system_prompt("protein"))
 
+    def test_every_mode_has_core_reference_rules(self):
+        from voidai import phb
+        for mode in phb.MODES:
+            prompt = phb.system_prompt(mode)
+            self.assertIn("CORE REFERENCE RULES (all modes)", prompt, mode)
+            self.assertIn("Math and equations", prompt, mode)
+            self.assertIn("DNA and genetics", prompt, mode)
+            self.assertIn("Markov chains", prompt, mode)
+
     def test_gates_follow_state(self):
         from voidai import phb
         low = {name: 0.2 for name in phb.LAYERS}
@@ -1020,7 +1029,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.46'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.48'", worker)
         self.assertIn('/cloud/status', worker)
         self.assertIn('/cloud/build', worker)
         self.assertIn('/connections/status', worker)
@@ -1279,7 +1288,7 @@ class SecurityHardeningTests(unittest.TestCase):
                  "mini", "github", "predict", "protein", "builder", "geometric"]
         for mode in modes:
             self.assertIn("'%s'" % mode, worker)
-        self.assertIn("Modes (12)", worker)
+        self.assertIn("Modes (13)", worker)
         self.assertIn("MODE: Builder", worker)
         self.assertIn("X-Image-Fallback", worker)
         self.assertIn("useWorkersFlux", worker)
@@ -1532,6 +1541,22 @@ process.stdout.write(JSON.stringify(out));
         self.assertEqual(len(first["sequence"]), 7)
         self.assertEqual(len(first["voxels"]), 7)
         self.assertIn("Symbolic geometry", first["disclosure"])
+        layers = first["layers"]
+        self.assertEqual(first["thresholds"], layers["thresholds"])
+        self.assertEqual(first["thresholds"]["veil"], 0.58)
+        self.assertEqual(first["thresholds"]["energy"], 0.34)
+        self.assertEqual(first["thresholds"]["temporal_decay"], 0.82)
+        self.assertEqual(first["thresholds"]["voxel_limit"], 3)
+        self.assertEqual(first["thresholds"]["max_workspace"], 9)
+        self.assertEqual(first["decay"], 0.82)
+        self.assertFalse(first["quantum"]["hardware"])
+        self.assertAlmostEqual(sum(first["quantum"]["probabilities"].values()), 1.0)
+        self.assertIn(first["quantum"]["measured"], ("000", "111"))
+        self.assertFalse(first["consciousness"]["sentient"])
+        self.assertEqual(first["consciousness"]["workspace_limit"], 9)
+        self.assertFalse(first["superintelligence"]["claim"])
+        self.assertEqual(first["superintelligence"]["status"], "not-asi")
+        self.assertIn("persistence=", godcode_vortex.format_report(first))
         self.assertLessEqual(godcode_vortex.snapshot(seed="x", steps=9999)["steps"], 240)
         self.assertFalse(godcode_vortex.is_relevant("a portal frame"))
         self.assertTrue(godcode_vortex.is_relevant("phb portal"))
@@ -1560,6 +1585,18 @@ process.stdout.write(JSON.stringify(out));
         self.assertFalse(calls & banned_calls)
         self.assertFalse(attrs & banned_attrs)
 
+    def test_temple_key_claims_are_answered_from_the_local_audit(self):
+        worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
+                      encoding="utf-8").read()
+        self.assertIn("function wantsTempleAudit", worker)
+        self.assertIn("function templeAuditAnswer", worker)
+        self.assertIn("voidai-temple-audit", worker)
+        self.assertIn("Verified physical temple keys: **0**", worker)
+        self.assertIn("zero real temple keys", worker)
+        self.assertIn("wantsTempleAudit(userText)", worker)
+        self.assertIn("wantsTempleAudit(gptUserText)", worker)
+        self.assertIn("CREATIVE_REQUEST_RE", worker)
+
     def test_godcode_vortex_is_wired_into_worker_and_app(self):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
@@ -1568,6 +1605,8 @@ process.stdout.write(JSON.stringify(out));
         block = worker[start:end]
         self.assertIn("VORTEX_DISCLOSURE", block)
         self.assertIn("function buildVortexSnapshot", block)
+        self.assertIn("function vortexLayers", block)
+        self.assertIn("superintelligence", block)
         self.assertIn("closestScore", block)
         self.assertIn("const emergency = await callGroqAuto", worker)
         self.assertIn("result = await callGroqAuto(env, fm, DEFAULT_MODEL, opts);", worker)
@@ -1593,6 +1632,7 @@ process.stdout.write(JSON.stringify(out));
         self.assertIn("PHB God-Code Vortex", html)
         self.assertIn("PROXY_URL + '/vortex?seed='", html)
         self.assertIn("function localVortexSnapshot", html)
+        self.assertIn("function localVortexLayers", html)
         self.assertIn("function vortexReply", html)
         self.assertIn("^[@\\/](vortex|vitruvian|godcode|codex)", html)
         self.assertIn("v.disclosure", html)
@@ -2132,7 +2172,7 @@ class FeatureSurfaceTests(unittest.TestCase):
         from voidai import features
         names = {name for name, _detail in features.FEATURES}
         for expected in (
-            "Chat and 12 PHB modes",
+            "Chat and 13 PHB modes",
             "Live research",
             "Image generation",
             "Image understanding",

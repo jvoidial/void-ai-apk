@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 FEATURES = (
-    ("Chat and 12 PHB modes", "fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric"),
+    ("Chat and 13 PHB modes", "fast, deep, research, companion, ultra, coder, mini, github, predict, protein, builder/sim, geometric, mythic"),
     ("GitHub identity and service links", "GitHub OAuth is the primary sign-in on mobile, desktop, and CLI; the OMP console shows Hugging Face, All Hands, Cloudflare, Supabase, and own-model links without exposing tokens"),
     ("Terms and privacy acceptance", "first-run clickwrap with server-side version, timestamp, IP, and user-agent evidence"),
     ("Live research", "research-mode turns with cited web sources"),
@@ -28,6 +28,7 @@ FEATURES = (
     ("All-mode place context", "bounded symbolic place-state block in every local chat and BOT mode when a catalog place is named"),
     ("Place dossier", "per-entry symbolic keys, coherence persistence, voxels, thresholds, temporal decay, shadow triangle, light, veil state, and non-sentient workspace label"),
     ("Codex and scroll scan", "bounded Houdini, Da Vinci, historical Jesus, DNA, Dead Sea Scrolls, Nag Hammadi, Voynich, and related book layer scan with zero verified unlock claims"),
+    ("Mythic synthesis mode", "five labelled layers (INDEX, CALCULATION, FORECAST, MYTHIC, GAP) across the bounded scan, atlas, prediction domains, archetypes, and symbolic geometry; magic and chronovisor material is folklore, symbol, or fiction, not real magic or past-viewing"),
     ("Symbolic engine registry", "OPEN reports every symbolic engine, all ten geometry gates, modes, layers, thresholds, and counts; FIND searches the atlas, magic timeline, geometry, families, modes, and layers; ATLAS reads the full local atlas; PREDICT routes a question to bounded forecast domains; DEFINE performs a dictionary lookup; not omniscience or a forced unlock"),
     ("Atlas and word keys", "bounded books, records, manuscripts, paintings, scrolls, temples, portals, consciousness layers, Vitruvian entries, Kabbalah and world magic timeline, full atlas read, per-user custom entries, derived geometry/layer/threshold/mode expansion, and deterministic retrieval keys for every indexed word"),
     ("Universal local index", "atlas.universe and symbolic UNIVERSE search 1,917 local entries and 7,782 word keys across the atlas, derived expansion, and 1,347 knowledge-pack entries; local catalog search, not live search or omniscience"),

@@ -23,8 +23,8 @@ class ModeCapabilityTests(unittest.TestCase):
     def test_all_modes_cover_their_required_capabilities(self):
         data = load_audit().evaluate()
         self.assertTrue(data["passed"])
-        self.assertEqual(data["complete"], 12)
-        self.assertEqual(data["total"], 12)
+        self.assertEqual(data["complete"], 13)
+        self.assertEqual(data["total"], 13)
 
     def test_mode_circuits_and_aliases_stay_aligned(self):
         data = load_audit().evaluate()

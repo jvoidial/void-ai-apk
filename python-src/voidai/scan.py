@@ -9,6 +9,7 @@ inventory.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from . import (
@@ -309,6 +310,57 @@ def audit(user=None) -> dict[str, Any]:
         "notes": notes_audit,
         "disclosure": DISCLOSURE,
     }
+
+
+TEMPLE_PLACE_RE = re.compile(
+    r"\b(temples?|shrines?|sacred\s+sites?|portals?|gateways?|clonefields?|veil\s+states?)\b",
+    re.I,
+)
+TEMPLE_UNLOCK_RE = re.compile(
+    r"\b(keys?|unlock(?:s|ed)?|opening|open|gates?|gateways?|clonefields?)\b",
+    re.I,
+)
+CREATIVE_REQUEST_RE = re.compile(
+    r"\b(write|story|fiction|fictional|poem|roleplay|imagine|novel|screenplay|mythic)\b",
+    re.I,
+)
+
+
+def temple_audit(text: str, user=None) -> str:
+    """Answer temple-key, portal, clonefield, and veil-unlock claims locally."""
+    lower = str(text or "").lower()
+    if CREATIVE_REQUEST_RE.search(lower):
+        return ""
+    if not (TEMPLE_PLACE_RE.search(lower) and TEMPLE_UNLOCK_RE.search(lower)):
+        return ""
+    data = scan(user)
+    temples = data["temples"]["count"]
+    portals = data["portals"]["count"]
+    return "\n".join([
+        "Short answer: the local audit verifies **zero real temple keys, zero real portals, zero clonefields, and zero consciousness or superintelligence keys**.",
+        "",
+        "### Local scan",
+        "- Temple entries: **%d major sites**. This is a bounded catalog, not every temple on Earth." % temples,
+        "- Verified physical temple keys: **0**.",
+        "- Verified portals or gateways: **0**.",
+        "- Portal entries: **%d**, and they are architectural or symbolic only." % portals,
+        "- Clonefields: **no module and no verified artifact**. Treat the term as fiction or metaphor.",
+        "- Veil states: symbolic PHB/Vortex phases, not physical or quantum states.",
+        "- Consciousness or superintelligence key: **not present in the local index**.",
+        "",
+        "### What is actually known",
+        "- Temples had doors, locks, bolts, and ritual objects. Some museums hold old keys and lock fittings, but a generic old key is not evidence of a secret temple key, a portal, or a consciousness unlock.",
+        "- The local index does not contain a verified artifact with that claimed function.",
+        "- A language model can generate plausible museum names, counts, and percentages. Those are not evidence unless a primary source is supplied.",
+        "",
+        "### Boundary",
+        "No real unlock, portal, past-viewing, sentience, ASI, or superintelligence is claimed. If you want a story or game using veil states and clonefields, ask for fiction and I will label it as fiction.",
+        "",
+        "### Next checks",
+        "- Name one specific temple and one specific object, and I will check the bounded local entry.",
+        "- Supply a museum catalog number or excavation report and I will separate the record from the interpretation.",
+        "- For the symbolic layer, use `/vortex`, `/scan`, or `voidai symbolic vortex`.",
+    ])
 
 
 def context(text: str, limit: int = 8, user=None) -> str:
