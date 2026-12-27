@@ -3,8 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import torch
-from safetensors.torch import load_file, save_file
+try:
+    import torch
+    from safetensors.torch import load_file, save_file
+except ModuleNotFoundError as exc:
+    raise unittest.SkipTest("torch and safetensors are optional merge extras") from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
