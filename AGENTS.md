@@ -24,6 +24,7 @@ VOIDAI has five runtime surfaces:
 
     # Training data audit
     python3 scripts/audit_training_data.py training/data/v3/train.jsonl --strict
+    python3 scripts/generate_deepseek_curriculum.py --prompts prompts.jsonl --out training/data/deepseek/train.jsonl --limit 5000 --resume
 
     # Compute and corpus planning
     PYTHONPATH=python-src python3 -m voidai compute plan
@@ -1721,6 +1722,11 @@ does not prove persistence.
 - Do not train on GPT-6.3 Astra or any closed-model output. `voidai.facets`
   blocks those sources. DeepSeek open weights need a licence and a provenance
   entry, and their outputs still need review.
+- DeepSeek scan: `DeepSeek-V4.1-Flash-1214` (763B), `DeepSeek-V4-Pro` (1.6T),
+  and `DeepSeek-V3.2` (685B) are MIT but need multi-GPU serving. The practical
+  8B candidate is `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` (MIT, Qwen3
+  architecture, T4 4-bit). See `docs/DEEPSEEK.md`. Its 26-prompt evaluation is
+  optional in `notebooks/VOIDASI-8B-EVAL.ipynb` and does not promote a model.
 
 ## Own-model run: post-training runbook
 
