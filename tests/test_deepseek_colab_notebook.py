@@ -27,6 +27,7 @@ class DeepSeekColabTests(unittest.TestCase):
         text = "\n".join("".join(cell["source"]) for cell in self.data["cells"])
         self.assertIn("deepseek-ai/DeepSeek-R1-0528-Qwen3-8B", text)
         self.assertIn("--skip-base", text)
+        self.assertIn("--strip-reasoning", text)
         self.assertIn("--max-new-tokens", text)
 
     def test_has_no_hardcoded_hf_token(self):

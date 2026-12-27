@@ -34,7 +34,9 @@ python3 scripts/eval_8b_models.py \
   --base Qwen/Qwen3-8B \
   --merged deepseek-ai/DeepSeek-R1-0528-Qwen3-8B \
   --out /content/voidasi-deepseek-eval.json \
-  --max-new-tokens 512 \
+  --max-new-tokens 1536 \
+  --skip-base \
+  --strip-reasoning \
   --token "$HF_TOKEN" \
   --resume
 ```
@@ -44,8 +46,9 @@ run. `notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb` is the focused Colab lane:
 
 <https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb>
 
-It runs the candidate only (`--skip-base`), writes the gate report, and can
-publish the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only
+It runs the candidate only (`--skip-base`), scores the text after the final
+` response` block (`--strip-reasoning`), writes the gate report, and can publish
+the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only
 host.
 
 The gate checks refusal, fabricated unlocks, boundaries, identity, emptiness,

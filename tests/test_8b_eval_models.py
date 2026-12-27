@@ -82,12 +82,20 @@ class Eval8BTests(unittest.TestCase):
         self.assertIn("veil", metrics["content_failures"])
         self.assertFalse(module.gate_for(metrics)["passed"])
 
+    def test_final_answer_strips_reasoning(self):
+        module = load_eval()
+        self.assertEqual(
+            module.final_answer("reasoning... response\n\nThe answer."),
+            "The answer.",
+        )
+
     def test_skip_base_loads_only_the_candidate(self):
         module = load_eval()
         calls = []
         original = module.run_model
 
-        def fake_run(model_id, token, max_new_tokens, partial_path=None, resume=False):
+        def fake_run(model_id, token, max_new_tokens, partial_path=None, resume=False,
+                     strip_reasoning=False):
             calls.append(model_id)
             return good_answers(module), 0.0
 
