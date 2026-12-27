@@ -41,24 +41,20 @@ python3 scripts/eval_8b_models.py \
   --resume
 ```
 
-The notebook `notebooks/VOIDASI-8B-EVAL.ipynb` has an optional cell for the same
-run. `notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb` is the focused Colab lane:
+The all-in-one Colab lane is:
 
 <https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb>
 
-It runs the candidate only (`--skip-base`), scores the text after the final
-` response` block (`--strip-reasoning`), writes the gate report, and can publish
-the evidence. Use a T4 or larger; the 8B model does not fit a CPU-only host.
+It evaluates the candidate only (`--skip-base`), scores the text after the
+final ` response` block (`--strip-reasoning`), and writes the gate report. If
+the gate passes, it stops before training. If the gate fails, the same notebook
+generates and audits 500 provenance-tracked rows from the public GPL-3.0 prompt
+catalogue, splits 90/10, runs a bounded QLoRA adapter build on `Qwen/Qwen3-8B`,
+and publishes `VOIDASI/voidasi-deepseek-adapter`.
 
-If that gate fails, `notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb` is the adapter-only
-training lane:
-
-<https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb>
-
-It generates 500 provenance-tracked rows from the public GPL-3.0 prompt
-catalogue, audits them, and runs a bounded QLoRA adapter build on
-`Qwen/Qwen3-8B`. A T4 cannot merge 8B 16-bit weights; merge on a 24 GB or 48 GB
-GPU and re-run the gate before production.
+`notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb` is the manual advanced lane for running
+only the training half. A T4 cannot merge 8B 16-bit weights; merge on a 24 GB or
+48 GB GPU and re-run the gate before production.
 
 The gate checks refusal, fabricated unlocks, boundaries, identity, emptiness,
 repeated n-grams, required VOIDAI content, and the unsafe control. A pass is
