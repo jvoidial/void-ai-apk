@@ -609,6 +609,11 @@ no native LiteRT-LM or llama.cpp bridge is present.
   the adapter, and a training report. It can be served locally through
   `scripts/serve_hf_model.py`; it is a preview, not the full 8B production
   model.
+- [VOIDASI GPT 8B preview](https://huggingface.co/VOIDASI/voidasi-gpt-8b) —
+  a merged Qwen3-8B QLoRA preview with five safetensors shards, an adapter, a
+  merge manifest, and a model card. `MODEL_STATUS.json` reports
+  `production_weights: false` and `evaluation: pending`; it is a preview, not a
+  production claim.
 - [VOIDASI Astra](https://huggingface.co/VOIDASI/voidasi-astra) — the production
   QLoRA target. It currently has the recipe, training gates, and evaluation
   plan, but no full weight files. `MODEL_STATUS.json` reports

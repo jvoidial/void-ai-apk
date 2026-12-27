@@ -1551,6 +1551,10 @@ does not prove persistence.
   inference. `scripts/fetch_own_model_release_assets.py` attaches the 0.6B
   weights, adapter, model card, training report, and license to every release
   from `v1.8.57` onward. It is a preview, not the full 8B production model.
+  `VOIDASI/voidasi-gpt-8b` is the merged five-shard 8B preview built from
+  `VOIDASI/voidasi-gpt-8b-adapter`; its `MODEL_STATUS.json` keeps
+  `production_weights: false` and `evaluation: pending` until a fixed-prompt
+  evaluation is published.
 - The free 8B QLoRA route is `scripts/free_8b_qlora.sh` plus
   `docs/FREE_8B_ROUTE.md`. It is an adapter run on a 16 GB T4, not a from-scratch
   8B pretrain. Keep checkpoint and resume support, and do not describe a free
