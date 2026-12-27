@@ -24,6 +24,20 @@ class PromptAlignmentTests(unittest.TestCase):
             self.assertIn("does not ask for operational help with serious harm", text, relative)
 
 
+    def test_prompt_surfaces_keep_core_reference_rules(self):
+        for relative in (
+            "cloudflare-worker/worker.js",
+            "cloudflare-worker/voidai-gpt-worker.js",
+            "python-src/voidai/phb.py",
+            "astra/system_prompt.txt",
+            "astra/Modelfile",
+            "hf-spaces/voidasi-gpt/index.html",
+        ):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn("Math and equations", text, relative)
+            self.assertIn("Markov chains", text, relative)
+            self.assertIn("CRISPR", text, relative)
+
     def test_workers_recover_from_canned_refusals(self):
         worker = (ROOT / "cloudflare-worker" / "worker.js").read_text(encoding="utf-8")
         gpt = (ROOT / "cloudflare-worker" / "voidai-gpt-worker.js").read_text(encoding="utf-8")

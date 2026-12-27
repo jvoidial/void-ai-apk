@@ -1707,7 +1707,7 @@ def cmd_math(argv):
         if action in ("help", "list"):
             print(mathlab.text())
             return 0
-        if action == "evaluate":
+        if action in ("evaluate", "eval", "calc", "calculate", "solve"):
             _need(values, 1, "voidai math evaluate EXPR [--var x=1]")
             variables = {}
             for item in args.var:
@@ -1952,6 +1952,16 @@ def cmd_science(argv):
             _need(values, 1, "voidai science dna SEQUENCE")
             result = science.dna_complement(values[0])
             emit(result, lambda data: "complement = %s" % data["complement"])
+            return 0
+        if action in ("binary", "dna_binary"):
+            _need(values, 1, "voidai science binary DNA")
+            result = science.dna_binary(values[0])
+            emit(result, lambda data: "binary = %s (%d bits, %d bytes)" % (data["binary"], data["bits"], data["bytes"]))
+            return 0
+        if action in ("unbinary", "binary_dna"):
+            _need(values, 1, "voidai science unbinary BITS")
+            result = science.binary_dna(values[0])
+            emit(result, lambda data: "dna = %s (%d bases)" % (data["dna"], data["bases"]))
             return 0
         if action == "transcribe":
             _need(values, 1, "voidai science transcribe DNA")
@@ -3218,7 +3228,7 @@ def cmd_geometry(argv):
             print(json.dumps(data, indent=2, sort_keys=True))
         else:
             print("SCHUMANN")
-            print("- range: %.1f-%.1f Hz" % (data["range_hz"][0], data["range_hz"][1]))
+            print("- range: %s Hz" % data["range_hz"])
             for mode in data["modes"]:
                 print("- mode %s: %.2f Hz" % (mode.get("mode"), mode.get("hz", 0.0)))
             print(data["disclosure"])

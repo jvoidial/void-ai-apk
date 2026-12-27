@@ -94,6 +94,13 @@ class MathLabTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("roots", stream.getvalue())
 
+        for alias in ("solve", "calc", "calculate"):
+            redirect, stream = capture_stdout()
+            with redirect:
+                code = cmd_math([alias, "2+2*3"])
+            self.assertEqual(code, 0)
+            self.assertIn("8.0", stream.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

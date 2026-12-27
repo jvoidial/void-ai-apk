@@ -320,6 +320,15 @@ class PHBTests(BaseCase):
         self.assertIn("GPT-6.2", phb.system_prompt("protein"))
         self.assertIn("rigor + curiosity", phb.system_prompt("protein"))
 
+    def test_every_mode_has_core_reference_rules(self):
+        from voidai import phb
+        for mode in phb.MODES:
+            prompt = phb.system_prompt(mode)
+            self.assertIn("CORE REFERENCE RULES (all modes)", prompt, mode)
+            self.assertIn("Math and equations", prompt, mode)
+            self.assertIn("DNA and genetics", prompt, mode)
+            self.assertIn("Markov chains", prompt, mode)
+
     def test_gates_follow_state(self):
         from voidai import phb
         low = {name: 0.2 for name in phb.LAYERS}

@@ -312,6 +312,43 @@ def dna_complement(sequence) -> dict[str, Any]:
     return {"ok": True, "dna": text, "complement": text.translate(str.maketrans("ACGT", "TGCA")), "disclosure": DISCLOSURE}
 
 
+DNA_BINARY = {"A": "00", "C": "01", "G": "10", "T": "11"}
+BINARY_DNA = {value: key for key, value in DNA_BINARY.items()}
+
+
+def dna_binary(sequence) -> dict[str, Any]:
+    text = str(sequence or "").strip().upper()
+    if not text or any(char not in "ACGT" for char in text):
+        raise ScienceError("DNA must contain only A, C, G, T")
+    binary = "".join(DNA_BINARY[char] for char in text)
+    return {
+        "ok": True,
+        "dna": text,
+        "binary": binary,
+        "bases": len(text),
+        "bits": len(binary),
+        "bytes": len(binary) // 8,
+        "disclosure": DISCLOSURE + " Two bits per base; this is a representation, not a genome file format.",
+    }
+
+
+def binary_dna(binary) -> dict[str, Any]:
+    text = "".join(str(binary or "").split())
+    if not text or any(char not in "01" for char in text):
+        raise ScienceError("binary DNA must contain only 0 and 1")
+    if len(text) % 2:
+        raise ScienceError("binary DNA length must be even")
+    dna = "".join(BINARY_DNA[text[index:index + 2]] for index in range(0, len(text), 2))
+    return {
+        "ok": True,
+        "binary": text,
+        "dna": dna,
+        "bases": len(dna),
+        "bits": len(text),
+        "disclosure": DISCLOSURE,
+    }
+
+
 def transcribe(dna) -> dict[str, Any]:
     text = str(dna or "").strip().upper()
     if not text or any(char not in "ACGT" for char in text):
@@ -522,7 +559,7 @@ def text() -> str:
         "- escape MASS_KG RADIUS_M",
         "- schwarzschild MASS_KG",
         "- dna SEQUENCE | transcribe DNA | translate MRNA | gc SEQUENCE",
-        "- revcomp DNA | orf DNA",
+        "- revcomp DNA | orf DNA | binary DNA | unbinary BITS",
         "- rf_wavelength FREQ_HZ | rf_frequency WAVELENGTH_M",
         "- photon WAVELENGTH_NM | uv WAVELENGTH_NM | uv_index INDEX",
         "- friis FREQ_HZ DISTANCE_M",

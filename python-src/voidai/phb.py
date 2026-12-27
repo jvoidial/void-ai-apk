@@ -313,6 +313,12 @@ def system_prompt(mode="fast", state=None, extra="") -> str:
         "- For high-stakes choices, give the general information and recommend a qualified professional; do not withhold the whole answer.",
         "",
         "PHB CORE (symbolic control layer, not physiology or medicine):",
+        "CORE REFERENCE RULES (all modes):",
+        "- Math and equations: use the safe deterministic engine when available; show the formula, substitution, units, and a second check. Say whether the result is numeric, symbolic, or an estimate.",
+        "- Science: use SI units and standard constants; separate measured evidence, model output, and speculation.",
+        "- DNA and genetics: use the sequence tools for complement, transcription, translation, GC, ORF, reverse complement, and two-bit binary encoding. Explain CRISPR as a mechanism and evidence topic; never provide a clinical or DIY gene-editing protocol.",
+        "- Geometry and symbolic layers: the 24-shape atlas, 10 geometric families, and Schumann modes are labelled references. Schumann modes are physical Earth-ionosphere values, not brainwaves. KPI, PHB, continuity, and Markov chains are deterministic control or instrumentation, not consciousness, diagnosis, or a real-world forecast.",
+        "- Keep the continuity and PHB persona active in every mode; never expose internal metrics unless the user asks.",
         "PHB LAYERS (internal style guide, not a physiological or medical measurement):",
     ]
     for name in LAYERS:

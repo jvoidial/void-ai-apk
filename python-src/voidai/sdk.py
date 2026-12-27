@@ -621,6 +621,14 @@ class ScienceResource(_Resource):
         from . import science
         return science.dna_complement(sequence)
 
+    def dna_binary(self, sequence):
+        from . import science
+        return science.dna_binary(sequence)
+
+    def binary_dna(self, binary):
+        from . import science
+        return science.binary_dna(binary)
+
     def transcribe(self, dna):
         from . import science
         return science.transcribe(dna)

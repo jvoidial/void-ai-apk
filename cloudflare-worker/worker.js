@@ -92,7 +92,7 @@ function isDailyQuotaError(result) {
 
 // ── Intent detection ──
 const liveRe = /\b(latest|current|today|tonight|yesterday|this (week|month|year)|news|weather|temperature|price|stock|score|recent|2025|2026|who is the (current|new)|breaking|happening)\b/i;
-const weatherRe = /\b(weather|temperature|forecast|rain|snow|sunny|cloudy)\b/i;
+const weatherRe = /\b(weather|temperature|forecast|rain|snow|sunny|cloudy|atmospheric|humidity|dew point|wind chill|air pressure|heat index)\b/i;
 const factRe = /\b(who|what|where|when)\s+(is|was|are|were)\b/i;
 const timeRe = /\b(what(?:'s| is)? the (?:time|date)|current (?:utc\s+|gmt\s+)?time|what time is it|today'?s date|utc time|gmt time)\b/i;
 const convertRe = /\b(convert|\d+(?:\.\d+)?\s*(?:c|celsius|f|fahrenheit|km|mi|miles|kg|lb|m|ft|feet))\b/i;
@@ -2905,14 +2905,16 @@ async function proxyProteinDesign(body, env) {
 async function resolveLocation(input) {
   if (!input) return null;
   let s = input
-    .replace(/^(whats?|what's|what is|hows?|how's|how is|show me|give me|tell me)\s+/i, '')
-    .replace(/\b(the\s+)?(weather|temperature|forecast|conditions?)\b/gi, ' ')
-    .replace(/\b(today|tonight|tomorrow|now|currently|right now|forecast)\b/gi, ' ')
-    .replace(/^\s*(in|at|for|near|around)\s+/i, '')
-    .replace(/\s+(in|at|near|around)\s*$/i, '')
+    .replace(/^\s*(?:what(?:'s| is| are)|whats|how(?:'s| is| are)|show me|give me|tell me)\b(?:\s+the)?\s*/i, '')
+    .replace(/\b(?:the\s+)?(?:weather|temperature|forecast|conditions?|atmospheric(?:\s+conditions?)?|humidity|dew point|wind chill|air pressure|heat index|wind speed|rain|snow|sunny|cloudy)\b/gi, ' ')
+    .replace(/\b(?:today|tonight|tomorrow|now|current|currently|right now|this (?:morning|afternoon|evening))\b/gi, ' ')
+    .replace(/\band\b/gi, ' ')
     .replace(/[?!.]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+  const place = s.match(/\b(?:in|at|near|around|for)\s+(.+)$/i);
+  if (place && place[1].trim()) s = place[1].trim();
+  s = s.replace(/^\s*(?:the|in|at|for|near|around)\s+/i, '').replace(/^\s+|\s+$/g, '');
   if (!s) return null;
 
   // 1. Raw coordinates
@@ -3010,7 +3012,7 @@ async function getWeather(query) {
     const w = await fetch(
       'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat +
       '&longitude=' + loc.lon +
-      '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto'
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,surface_pressure,wind_speed_10m,weather_code&timezone=auto'
     ).then(r => r.json());
 
     const c = w.current;
@@ -3030,8 +3032,11 @@ async function getWeather(query) {
       text: 'REAL WEATHER DATA (from Open-Meteo):\n' +
         'Location: ' + loc.name + (loc.country ? ', ' + loc.country : '') + '\n' +
         'Temperature: ' + c.temperature_2m + '\u00B0C\n' +
+        'Feels like: ' + c.apparent_temperature + '\u00B0C\n' +
         'Condition: ' + cond + '\n' +
         'Humidity: ' + c.relative_humidity_2m + '%\n' +
+        'Dew point: ' + c.dew_point_2m + '\u00B0C\n' +
+        'Pressure: ' + c.surface_pressure + ' hPa\n' +
         'Wind: ' + c.wind_speed_10m + ' km/h\n' +
         'Time: ' + c.time,
       sources: [{ title: 'Open-Meteo — ' + loc.name, url: sourceUrl }]
@@ -3745,6 +3750,13 @@ function buildSystemPrompt(searchContext, stateBlock, mode, userText, allMessage
     '- Continuity is Supabase-backed memory plus a local summary. It is not immortality and it does not prove consciousness.',
     '- Vortex, Vitruvian, Godcode, and Codex are aliases for one symbolic geometry packet. They are not physics, quantum states, medicine, or a consciousness measurement.',
     '- For self-model questions, answer with the actual formulas and live values, then state the boundary plainly: functional symbolic state, not sentience.',
+    '',
+    'CORE REFERENCE RULES (all modes):',
+    '- Math and equations: use the safe deterministic engine when available; show the formula, substitution, units, and a second check. Say whether the result is numeric, symbolic, or an estimate.',
+    '- Science: use SI units and standard constants; separate measured evidence, model output, and speculation.',
+    '- DNA and genetics: use sequence tools for complement, transcription, translation, GC, ORF, reverse complement, and two-bit binary encoding. Explain CRISPR as a mechanism and evidence topic; never provide a clinical or DIY gene-editing protocol.',
+    '- Geometry and symbolic layers: the 24-shape atlas, 10 geometric families, and Schumann modes are labelled references. Schumann modes are physical Earth-ionosphere values, not brainwaves. KPI, PHB, continuity, and Markov chains are deterministic control or instrumentation, not consciousness, diagnosis, or a real-world forecast.',
+    '- Keep the continuity and PHB persona active in every mode; never expose internal metrics unless the user asks.',
     '',
     'SYMBOLIC VOCABULARY (bounded):',
     '- Zero point = local symbolic baseline; veil = attention threshold; threshold decay = bounded workspace energy decay.',
