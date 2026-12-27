@@ -32,7 +32,7 @@ class DeepSeekCurriculumTests(unittest.TestCase):
             "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
         )
         self.assertEqual(item["provenance"]["source"], "open-weight-synthetic")
-        self.assertEqual(item["provenance"]["license"], "mit")
+        self.assertEqual(item["provenance"]["license"], "gpl-3.0-or-later")
         self.assertFalse(item["provenance"]["closed_model_outputs"])
         self.assertIn("DeepSeek-R1", item["provenance"]["teacher"])
         self.assertEqual(item["mode"], "fast")

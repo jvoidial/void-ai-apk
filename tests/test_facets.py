@@ -72,6 +72,12 @@ class FacetRecordTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(warnings, [])
 
+    def test_gpl_data_license_is_allowed(self):
+        data = record()
+        data["provenance"]["license"] = "gpl-3.0-or-later"
+        errors, _ = facets.validate_record(data, strict=True)
+        self.assertEqual(errors, [])
+
     def test_closed_model_outputs_are_rejected(self):
         data = record()
         data["provenance"]["closed_model_outputs"] = True
