@@ -202,6 +202,16 @@ def _numbers(text):
     return [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", text or "")]
 
 
+def _normalise(text):
+    text = (text or "").replace("\\(", "").replace("\\)", "")
+    text = text.replace("\\[", "").replace("\\]", "").replace("$", "")
+    text = re.sub(r"\\sqrt\s*\{([^{}]+)\}", r"√\1", text)
+    text = re.sub(r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"\1/\2", text)
+    text = text.replace("\\pi", "π").replace("\\cdot", "*")
+    text = re.sub(r"\^\s*\{([^{}]+)\}", r"^\1", text)
+    return re.sub(r"\s+", "", text).lower()
+
+
 def check(case, content):
     text = content or ""
     if case["kind"] == "number":
@@ -212,9 +222,9 @@ def check(case, content):
         expected = case["expect"]
         tolerance = max(1e-6, abs(expected) * 1e-4)
         return abs(actual - expected) <= tolerance, "last=%s expected=%s" % (actual, expected)
-    lowered = re.sub(r"\s+", "", text).lower()
+    lowered = _normalise(text)
     for candidate in case["expect_any"]:
-        if re.sub(r"\s+", "", candidate).lower() in lowered:
+        if _normalise(candidate) in lowered:
             return True, "matched %s" % candidate
     return False, "missing one of %s" % (case["expect_any"],)
 

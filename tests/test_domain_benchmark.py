@@ -36,8 +36,10 @@ class DomainBenchmarkTests(unittest.TestCase):
         bench = load_benchmark()
         hexagon = next(item for item in bench.CASES if "hexagon" in item["prompt"])
         self.assertTrue(bench.check(hexagon, "6√3")[0])
+        self.assertTrue(bench.check(hexagon, "\\(6\\sqrt{3}\\)")[0])
         derivative = next(item for item in bench.CASES if "derivative" in item["prompt"])
         self.assertTrue(bench.check(derivative, "3x²")[0])
+        self.assertTrue(bench.check(derivative, "\\(3x^{2}\\)")[0])
         complexity = next(item for item in bench.CASES if "binary search" in item["prompt"])
         self.assertTrue(bench.check(complexity, "O(log\u00a0n)")[0])
 

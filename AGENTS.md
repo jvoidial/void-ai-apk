@@ -1334,7 +1334,8 @@ does not prove persistence.
 - `scripts/eval_domains.py` runs 24 live checks across geometry, science,
   maths, and coding. Keep the checks deterministic and the pass threshold
   honest; a perfect score on this fixed suite is not a general capability or
-  superintelligence claim.
+  superintelligence claim. It normalises LaTeX (`3x^{2}`, `6\sqrt{3}`) before
+  matching, so a correct formatted answer is not scored as a failure.
 - `scripts/eval_gpt.py` evaluates any `voidai-gpt` checkpoint: parameters,
   perplexity, deterministic generation, tokens per second, and a Monte Carlo
   seed/temperature sweep. It accepts `tiny` through `1b` checkpoints. A tiny
@@ -1674,6 +1675,9 @@ does not prove persistence.
   pre-paid Jobs credit; do not work around it by committing a provider key.
 - An L40S run over 5,687 rows, 2 epochs, 2,048 tokens is about 3.6 GPU-hours.
   Treat the cost as an estimate, not a quote.
+- `notebooks/VOIDASI-8B-EVAL.ipynb` is the base-vs-merged 8B evaluation lane.
+  It runs the 13-mode prompt suite, the engine/geometry/scan code-path audits,
+  and an optional evidence upload. It does not promote `MODEL_STATUS.json`.
 - `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
   adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
   Secrets and must never hard-code it.
