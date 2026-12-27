@@ -32,7 +32,13 @@ OpenAI-compatible hosts.
 
 VOIDAI Astra is a custom VOIDAI persona model built on the Apache-2.0
 Qwen3-8B base. It is intended to provide the VOIDAI/Alice voice, PHB boundary, and
-11-mode behaviour in a self-hosted or local deployment.
+13-mode behaviour in a self-hosted or local deployment.
+
+The model is a language model. Deterministic calculators live in the runtime:
+the Worker, CLI, SDK, and desktop client. Math, science, DNA sequence tools,
+geometry, Schumann reference modes, KPI calibration, and Markov-chain arithmetic
+are deterministic code paths. The model explains and routes their output; it is
+not itself a calculator, omniscient index, or forecasting engine.
 
 ## What this is not
 
@@ -45,14 +51,52 @@ Qwen3-8B base. It is intended to provide the VOIDAI/Alice voice, PHB boundary, a
 
 - Self-hosted VOIDAI chat and VOIDAI BOT.
 - PHB companion behaviour with the symbolic-state boundary.
-- 11 modes: fast, deep, research, companion, ultra, coder, mini, github,
-  predict, protein, builder.
+- 13 modes: fast, deep, research, companion, ultra, coder, mini, github,
+  predict, protein, builder, geometric, mythic.
 - Local/offline experiments where a 20B MoE fits.
+
+## Core reference rules
+
+Every mode carries the same reference rules:
+
+- Math and equations: show the formula, substitution, units, and a check.
+- Science: use SI units and standard constants; separate evidence, model output,
+  and speculation.
+- DNA and genetics: support complement, transcription, translation, GC, ORF,
+  reverse complement, and two-bit binary encoding. Explain CRISPR as a mechanism
+  and evidence topic; do not provide a clinical or DIY gene-editing protocol.
+- Geometry: the 24-shape atlas and 10 geometric families are symbolic
+  references. Schumann modes are physical Earth-ionosphere reference values, not
+  brainwaves. KPI, PHB, continuity, and Markov chains are control or
+  instrumentation, not consciousness or diagnosis.
+- Continuity and the PHB persona stay active in every mode.
+
+## Symbolic brainstem map
+
+This is an engineering map inspired by brainstem function, not a biological
+model or a claim of consciousness. The runtime has no brainstem, no arousal
+system, and no phenomenal experience.
+
+| Runtime control | Symbolic analogue | What it actually does |
+|---|---|---|
+| PHB reflex gate | brainstem | Deterministic routing and state gates |
+| PHB coherence / veil | thalamic broadcast | Selects one bounded workspace item |
+| Continuity, memory mesh | hippocampal recall | Recalls stored turns and summaries |
+| PHB working / circuits | cortical workspace | Styles and budgets one reply |
+| Clock and resonance | cerebellar timing | Advances ticks and reports phase |
+| Alice / Nora layer | expressive output | Delivery, not feeling or sentience |
+
+The map is a communication device. It does not add a new capability, a hidden
+organ, or a route to superintelligence.
 
 ## Out of scope
 
 - Medical, legal, or financial advice.
 - Claims of consciousness, sentience, or physical PHB energy.
+- Claims of omniscience, "all answers", or a universal life answer.
+- Cures, cures-by-prediction, or any claim that a language model can replace a
+  laboratory, clinical trial, regulator, or clinician.
+- Exact future events, guaranteed outcomes, or past-viewing.
 - Pathogen, toxin, virulence, or weaponization work.
 - Impersonating OpenAI GPT-6 Astra or claiming OpenAI affiliation.
 - High-stakes decisions without human review.
@@ -67,7 +111,7 @@ Qwen3-8B base. It is intended to provide the VOIDAI/Alice voice, PHB boundary, a
 ## Evaluation
 
 - `training/eval_prompts.jsonl` smoke suite (15 prompts).
-- Expand to 200-300 prompts covering identity, PHB boundary, 11 modes, refusal,
+- Expand to 200-300 prompts covering identity, PHB boundary, 13 modes, refusal,
   tool use, and secret handling.
 - Human review is required before production.
 

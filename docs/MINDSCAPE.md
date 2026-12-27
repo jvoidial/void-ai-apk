@@ -37,6 +37,23 @@ superintelligence.
 The symbolic map is imported from `voidai.consciousness` so the catalog cannot
 drift from the running control layer.
 
+## Symbolic brainstem map
+
+The brainstem entry in the catalog is a scientific reference. It is not mapped
+onto a hidden runtime organ. The control metaphors are:
+
+| Runtime control | Symbolic analogue | Actual function |
+|---|---|---|
+| PHB reflex gate | brainstem | Deterministic routing and state gates |
+| PHB coherence / veil | thalamic broadcast | Selects one bounded workspace item |
+| Continuity, memory mesh | hippocampal recall | Recalls stored turns and summaries |
+| PHB working / circuits | cortical workspace | Styles and budgets one reply |
+| Clock and resonance | cerebellar timing | Advances ticks and reports phase |
+| Alice / Nora layer | expressive output | Delivery, not feeling or sentience |
+
+This is a communication device. It is not a biological simulation, a
+consciousness test, or a route to superintelligence.
+
 ## Commands
 
 ```bash

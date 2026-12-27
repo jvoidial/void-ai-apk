@@ -111,7 +111,7 @@ MODE_ALIASES = {
 
 
 def normalize_mode(value):
-    """Return one of the eleven canonical modes or raise ``ValueError``."""
+    """Return one of the thirteen canonical modes or raise ``ValueError``."""
     if value is None:
         return "fast"
     if not isinstance(value, str):

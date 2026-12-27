@@ -35,7 +35,7 @@ ollama run voidai-astra
 ```
 
 The Modelfile carries the VOIDAI Astra system prompt: PHB boundary, Alice voice,
-the 11 modes, safety rules, and the identity line.
+the 13 modes, safety rules, core reference rules, and the identity line.
 
 Ollama exposes an OpenAI-compatible endpoint at:
 
