@@ -6385,6 +6385,35 @@ export default {
     const searchContext = (contextResult && contextResult.text) || '';
     const contextSources = (contextResult && contextResult.sources) || [];
 
+    if (weatherRe.test(userText) && searchContext.indexOf('REAL WEATHER DATA') !== -1) {
+      const answer = searchContext.replace(
+        'REAL WEATHER DATA (from Open-Meteo):',
+        'Current weather observation (Open-Meteo):'
+      );
+      return new Response(JSON.stringify({
+        id: 'voidai-weather-' + Date.now(),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: 'voidai-weather',
+        choices: [{ index: 0, message: { role: 'assistant', content: answer }, finish_reason: 'stop' }],
+        mode: mode,
+        sources: contextSources,
+        model_used: 'voidai-weather',
+        route: { provider: 'open-meteo', model: 'voidai-weather', fallbacks: [], elapsed_ms: Date.now() - requestStartedAt }
+      }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers': 'X-VOIDAI-Provider, X-VOIDAI-Model, X-VOIDAI-Elapsed-Ms, X-VOIDAI-Fallbacks',
+          'X-VOIDAI-Provider': 'open-meteo',
+          'X-VOIDAI-Model': 'voidai-weather',
+          'X-VOIDAI-Elapsed-Ms': String(Date.now() - requestStartedAt),
+          'X-VOIDAI-Fallbacks': ''
+        }
+      });
+    }
+
     let mindState = defaultMindState();
     let recent = [];
     let intentState = null;
