@@ -1682,6 +1682,12 @@ does not prove persistence.
   `MODEL_STATUS.json` automatically. It checkpoints each model to
   `*.partial.json`, and `--resume` reuses completed prompts after a Colab
   disconnect.
+- The 2026-12-27 8B run passed the old gate but failed manual quality review:
+  repetition loops in `clonefield`, `companion`, and `protein`, a wrong `veil`
+  definition, and no real geometry family. `MODEL_STATUS.json` is
+  `completed-quality-failed`; `production_weights` stays false. The gate now
+  checks repeated n-grams and required content. See
+  `training/publish/voidasi-gpt-8b/EVALUATION.md`.
 - `notebooks/voidasi-8b-qlora-kaggle.ipynb` is the free T4 lane. It produces an
   adapter only; 8B merging needs 24 GB or more. It reads `HF_TOKEN` from Kaggle
   Secrets and must never hard-code it.
