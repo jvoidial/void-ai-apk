@@ -1788,6 +1788,9 @@ digest mismatch, an asset without a digest, or a missing signature all fail.
   `msuiche/weightless` plugin. `setup.sh` pins commit
   `0a86fcf9b29484c726f3b4eea37422cce65ca645`; `serve.sh` validates the vector
   before loading the model. Do not copy model weights into the repo.
+- Worker 3.8.47 adds the `layers` block to `/vortex`: persistence,
+  thresholds, temporal decay, a deterministic GHZ trace, symbolic
+  consciousness, and `superintelligence.claim = false`.
 - Worker 3.8.46 adds the authenticated `/connections/status` and
   `/connections/probe` matrix for GitHub, Hugging Face, All Hands, Cloudflare,
   Supabase, and the own model. It returns link state and account names, never a
