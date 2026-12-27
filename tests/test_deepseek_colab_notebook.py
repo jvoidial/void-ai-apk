@@ -40,6 +40,13 @@ class DeepSeekColabTests(unittest.TestCase):
         self.assertIn("--max-new-tokens", text)
         self.assertIn("training/train_qlora.py", text)
 
+    def test_stale_notebooks_point_to_the_maintained_lanes(self):
+        for name in ("VOIDASI-8B-CLEAN-START.ipynb", "VOIDASI-8B-START-HERE.ipynb",
+                     "voidasi-8b-qlora-kaggle.ipynb"):
+            text = (ROOT / "notebooks" / name).read_text(encoding="utf-8")
+            self.assertIn("Deprecated", text)
+            self.assertIn("VOIDASI-DEEPSEEK-PRODUCTION.ipynb", text)
+
     def test_has_no_hardcoded_hf_token(self):
         text = "\n".join(
             "".join(cell["source"])
