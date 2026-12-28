@@ -29,6 +29,11 @@ class Qwen4ColabTests(unittest.TestCase):
         self.assertIn("CMAKE_CUDA_ARCHITECTURES=75", self.text)
         self.assertIn("run-agent-desktop.sh", self.text)
 
+    def test_asks_for_the_hugging_face_token(self):
+        self.assertIn('getpass("HF token', self.text)
+        self.assertIn('os.environ["HF_TOKEN"] = token', self.text)
+        self.assertIn('userdata.get("HF_TOKEN")', self.text)
+
     def test_downloads_the_validated_quant(self):
         self.assertIn("unsloth/Qwen4-35B-A3B-GGUF", self.text)
         self.assertIn("UD-IQ4_XS", self.text)
