@@ -38,6 +38,8 @@ def _content(payload: dict) -> str:
         return ""
     message = choices[0].get("message") or {}
     content = message.get("content", "")
+    if not content:
+        content = message.get("reasoning_content", "")
     if isinstance(content, list):
         parts = []
         for part in content:
