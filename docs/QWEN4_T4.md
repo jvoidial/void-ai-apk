@@ -59,7 +59,9 @@ must stay `production_weights: false` until a manual review passes.
 
 ## Fallbacks
 
-- Build fails on the Colab CUDA version: use the 8B DeepSeek production lane.
+- Build fails on the Colab CUDA version: the notebook prints the full CMake output.
+  If `nvcc` is missing it installs CUDA 13.3 from NVIDIA's repository. If the
+  driver cannot run CUDA 13, use the 8B DeepSeek production lane.
 - Out of memory: lower `MOE_CACHE_MIB` to 2048 or `CTX` to 4096, or use a
   high-RAM runtime.
 - Too slow: the 8B 4-bit T4 lane is the faster production path.
