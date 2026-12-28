@@ -26,6 +26,11 @@ The notebook then:
 - This is not an always-on endpoint. For persistence, deploy a dedicated
   Inference Endpoint or a GPU host and point the same gate at it.
 
+## No billing at all
+
+If adding a card to Hugging Face is not an option, use the free Groq/OpenRouter
+lane in `docs/FREE_HOSTED.md`.
+
 ## Local alternative
 
 The T4 lane is `notebooks/VOIDASI-QWEN4-35B-T4.ipynb`. It needs a T4 and about
