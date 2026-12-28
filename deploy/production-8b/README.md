@@ -24,7 +24,7 @@ plugin. It does not download model weights or a steering vector.
 ## Serve
 
 ```sh
-export MODEL=VOIDASI/voidasi-astra-8b
+export MODEL=VOIDASI/voidasi-gpt-8b
 export WEIGHTLESS_STEER_PATH=/srv/vectors/voidasi-8b.gguf
 export WEIGHTLESS_STEER_ALPHA=1.0   # optional; the file's alpha_default otherwise
 deploy/production-8b/serve.sh
@@ -40,7 +40,7 @@ closed.
 curl -s http://127.0.0.1:8000/v1/models
 curl -s http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"VOIDASI/voidasi-astra-8b","messages":[{"role":"user","content":"Say hello in one sentence."}]}'
+  -d '{"model":"VOIDASI/voidasi-gpt-8b","messages":[{"role":"user","content":"Say hello in one sentence."}]}'
 ```
 
 A/B the vector with `WEIGHTLESS_STEER_ALPHA=0` for the stock arm. Check the

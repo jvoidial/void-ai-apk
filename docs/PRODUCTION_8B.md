@@ -89,7 +89,7 @@ gh workflow run build-astra.yml \
   -f data=training/data/train.jsonl \
   -f epochs=1 \
   -f upload_hf=true \
-  -f hf_repo=VOIDASI/voidasi-astra-8b
+  -f hf_repo=VOIDASI/voidasi-gpt-8b
 ```
 
 Requirements:
@@ -107,7 +107,7 @@ dispatch token only on an owner-controlled Worker.
 
 ```sh
 deploy/production-8b/setup.sh
-export MODEL=VOIDASI/voidasi-astra-8b
+export MODEL=VOIDASI/voidasi-gpt-8b
 export WEIGHTLESS_STEER_PATH=/srv/vectors/voidasi-8b.gguf
 export WEIGHTLESS_STEER_ALPHA=1.0
 deploy/production-8b/serve.sh
@@ -139,7 +139,7 @@ with a provenance card.
 voidai glp probe Qwen/Qwen3-8B
 voidai glp derive --install   --model Qwen/Qwen3-8B   --harmful pairs/target.json   --harmless pairs/ordinary.json   --out vectors/voidasi-qwen3-8b.gguf
 voidai glp match vectors/voidasi-qwen3-8b.gguf --model Qwen/Qwen3-8B
-voidai glp publish vectors/voidasi-qwen3-8b.gguf   --repo VOIDASI/glp-voidasi-astra-8b --base Qwen/Qwen3-8B
+voidai glp publish vectors/voidasi-qwen3-8b.gguf   --repo VOIDASI/glp-qwen3-8b --base Qwen/Qwen3-8B
 ```
 
 For an architecture without a vLLM adapter:

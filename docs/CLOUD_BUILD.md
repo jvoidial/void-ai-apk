@@ -64,7 +64,7 @@ Model builds are off by default. On an owner-controlled deployment, add:
 ```toml
 [vars]
 CLOUD_MODEL_BUILD = "1"
-CLOUD_MODEL_HF_REPO = "VOIDASI/voidasi-astra-8b"
+CLOUD_MODEL_HF_REPO = "VOIDASI/voidasi-gpt-8b"
 CLOUD_MODEL_RUNNER = "gpu"
 CLOUD_MODEL_BASE = "Qwen/Qwen3-8B"
 ```

@@ -125,7 +125,7 @@ no provider key, and no Supabase service token:
   "schema": "voidai.client/1",
   "worker_url": "https://void-ai-proxy.jacoboliverrevellangel.workers.dev",
   "supabase_url": "https://wtyksmoqeehmbcqwedkc.supabase.co",
-  "model": "VOIDASI/voidasi-astra-8b",
+  "model": "VOIDASI/voidasi-gpt-8b",
   "base_model": "Qwen/Qwen3-8B",
   "adapter": "adapter",
   "modes": 11,
