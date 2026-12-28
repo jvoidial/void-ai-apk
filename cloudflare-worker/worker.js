@@ -1906,6 +1906,13 @@ function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
+// The app key ships inside every APK/IPA, so it must never reach an owner
+// route. Owner actions require VOIDAI_ADMIN, which is never built into a client.
+function isAdminKey(request, env) {
+  const key = request.headers.get('X-VOID-KEY') || '';
+  return !!env.VOIDAI_ADMIN && timingSafeEqual(key, env.VOIDAI_ADMIN);
+}
+
 function safeUserId(value) {
   // Memory rows are keyed by a stable client identity. Keep the key portable
   // across Supabase/PostgREST and reject control characters or query syntax.
@@ -5431,6 +5438,14 @@ export default {
     const openRouterBase = openRouterBaseUrl(env, request);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    // The in-memory bucket below is per-isolate, so it cannot bound a
+    // distributed caller. The platform limiter is the authoritative one.
+    if (env.CHAT_LIMITER) {
+      try {
+        const rl = await env.CHAT_LIMITER.limit({ key: ip });
+        if (!rl.success) return json({ error: { message: 'rate limit' } }, 429);
+      } catch (e) {}
+    }
     const now = Date.now();
     const b = rateBuckets.get(ip) || { count: 0, reset: now + RATE_WINDOW };
     if (now > b.reset) { b.count = 0; b.reset = now + RATE_WINDOW; }
@@ -5572,6 +5587,10 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/sync/status' && request.method === 'GET') {
+      const syncKey = request.headers.get('X-VOID-KEY') || '';
+      if (!timingSafeEqual(syncKey, env.VOIDAI) && !(await authenticateUser(request, env))) {
+        return json({ error: { message: 'unauthorized' } }, 401);
+      }
       const models = await loadModelRegistry(env);
       const astra = models.find(function (r) {
         return r && (r.id === 'voidai-astra' || r.name === 'VOIDAI Astra');
@@ -5636,7 +5655,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/cloud/status' && request.method === 'GET') {
-      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       var cloudTargets = Object.keys(CLOUD_WORKFLOWS);
       var cloudRuns = [];
       for (var ci = 0; ci < cloudTargets.length; ci++) {
@@ -5667,7 +5686,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/cloud/build' && request.method === 'POST') {
-      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       var cloudBody;
       try { cloudBody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5998,8 +6017,7 @@ export default {
       if (request.method !== 'GET') {
         return new Response(null, { status: 405, headers: { 'Allow': 'GET', 'Access-Control-Allow-Origin': '*' } });
       }
-      const srcKey = request.headers.get('X-VOID-KEY') || '';
-      if (!keyConfigured(env.VOIDAI) || !timingSafeEqual(srcKey, env.VOIDAI)) {
+      if (!isAdminKey(request, env)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const cacheKey = new Request(new URL(request.url).origin + '/__voidai_source_cache', { method: 'GET' });
@@ -6034,7 +6052,9 @@ export default {
         const respHeaders = {
           'Content-Type': 'text/plain; charset=utf-8',
           'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'public, max-age=60',
+          // The source dump is owner-only. A public directive let the edge
+          // serve it to anyone for 60s without ever invoking the gate.
+          'Cache-Control': 'no-store',
           'X-Cache': 'MISS'
         };
         if (workerVersion) respHeaders['X-Worker-Version'] = workerVersion;
@@ -6048,7 +6068,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/init-consciousness' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       try {
         var init = await initConsciousnessTables(env);
         return json({ ok: init.ok, message: init.ok ? 'consciousness tables initialized' : 'some statements failed', results: init.results || [] });

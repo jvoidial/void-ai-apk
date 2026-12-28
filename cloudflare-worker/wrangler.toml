@@ -15,7 +15,15 @@ CLOUD_MODEL_HF_REPO = ""
 [ai]
 binding = "AI"
 
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 40, period = 60 }
+
 [observability]
+enabled = true
+
+[observability.traces]
 enabled = true
 
 [observability.logs]
