@@ -105,6 +105,13 @@ attached, LoRA on `Qwen/Qwen3-0.6B` when it is not. Both lanes audit the corpus,
 train, write a report, upload the adapter to `VOIDASI/voidasi-gpt-8b-adapter`, and
 open a `train/colab-*` branch with the report.
 
+Set `TECHNIQUE` in cell 1 to pick the adapter method: `qlora` is plain 4-bit
+LoRA, `dora` adds a weight-decomposition magnitude vector, and `rslora`
+rescales alpha by the square root of the rank. Packing is always on for the GPU
+lane, because the corpus median answer is 151 characters and packing short
+examples into full sequences is where most of the speedup comes from. Both
+techniques are skipped with a warning on an Unsloth build that predates them.
+
 The same recipe by hand:
 
 ```bash

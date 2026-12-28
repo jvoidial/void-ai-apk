@@ -63,8 +63,23 @@ class ColabQloraTests(unittest.TestCase):
     def test_has_no_hardcoded_token(self):
         self.assertNotRegex(self.text, r"hf_[A-Za-z0-9]{20,}")
         self.assertNotRegex(self.text, r"gh[pousr]_[A-Za-z0-9]{20,}")
-        self.assertIn('secret("HF_TOKEN")', self.text)
-        self.assertIn('secret("GITHUB_TOKEN")', self.text)
+        self.assertIn('secret("HF_TOKEN", ask=True)', self.text)
+        self.assertIn('secret("GITHUB_TOKEN", ask=True)', self.text)
+
+    def test_asks_for_the_key_when_no_secret_is_set(self):
+        self.assertIn("getpass.getpass", self.text)
+        self.assertIn('secret("HF_TOKEN", ask=True)', self.text)
+        self.assertIn("input hidden", self.text)
+        # The typed value must not be echoed back.
+        self.assertIn('len(HF_TOKEN)', self.text)
+        self.assertNotIn("print(HF_TOKEN", self.text)
+
+    def test_exposes_the_adapter_techniques(self):
+        self.assertIn('TECHNIQUE = "dora"', self.text)
+        self.assertIn("--use-dora", self.text)
+        self.assertIn("--use-rslora", self.text)
+        self.assertIn("--packing", self.text)
+        self.assertIn('"technique": TECHNIQUE', self.text)
 
     def test_does_not_promise_merging_on_a_t4(self):
         self.assertIn("cannot be merged on a 16 GB card", self.text)

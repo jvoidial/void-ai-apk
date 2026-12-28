@@ -42,6 +42,12 @@ def parse_args():
     parser.add_argument("--hub-public", action="store_true")
     parser.add_argument("--hub-strategy", default="checkpoint")
     parser.add_argument("--merge", action="store_true")
+    parser.add_argument("--use-rslora", action="store_true",
+                        help="rank-stabilised LoRA scaling (alpha/sqrt(r))")
+    parser.add_argument("--use-dora", action="store_true",
+                        help="weight-decomposed LoRA")
+    parser.add_argument("--packing", action="store_true",
+                        help="pack short examples into full-length sequences")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -93,6 +99,24 @@ def main():
         dtype=None,
         load_in_4bit=True,
     )
+    # rslora and dora exist in newer Unsloth builds only. Detect support so an
+    # older install ignores the flag instead of failing a long Colab run.
+    import inspect
+    supported = inspect.signature(FastLanguageModel.get_peft_model).parameters
+    extra = {}
+    applied = []
+    if args.use_rslora and "use_rslora" in supported:
+        extra["use_rslora"] = True
+        applied.append("rslora")
+    if args.use_dora and "use_dora" in supported:
+        extra["use_dora"] = True
+        applied.append("dora")
+    for requested, name in ((args.use_rslora, "rslora"), (args.use_dora, "dora")):
+        if requested and name not in applied:
+            print("warning: this Unsloth build does not support %s; continuing without it" % name)
+    if applied:
+        print("adapter techniques:", ", ".join(applied))
+
     model = FastLanguageModel.get_peft_model(
         model,
         r=args.rank,
@@ -105,6 +129,7 @@ def main():
         ],
         use_gradient_checkpointing="unsloth",
         random_state=args.seed,
+        **extra,
     )
 
     train_data = load_dataset("json", data_files=args.train, split="train")
@@ -188,12 +213,24 @@ def main():
         found = latest_checkpoint(args.output)
         resume = str(found) if found else None
 
+    trainer_kwargs = {}
+    if args.packing:
+        # packing moved from SFTTrainer to the config in newer trl. Try the
+        # trainer first, then the config, then continue unpacked.
+        if "packing" in inspect.signature(SFTTrainer.__init__).parameters:
+            trainer_kwargs["packing"] = True
+        elif hasattr(training_args, "packing"):
+            training_args.packing = True
+        else:
+            print("warning: this trl build has no packing support; continuing unpacked")
+
     trainer = SFTTrainer(
         model=model,
         tokenizer=tokenizer,
         train_dataset=data["train"],
         eval_dataset=data["val"],
         args=training_args,
+        **trainer_kwargs,
     )
 
     try:
