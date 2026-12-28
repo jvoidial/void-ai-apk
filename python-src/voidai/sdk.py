@@ -390,6 +390,30 @@ class VerifyResource(_Resource):
         return verify.revision_block(report)
 
 
+class AccelerateResource(_Resource):
+    """Local inference roofline planner. This resource never uses the network."""
+
+    def plan(self):
+        from . import accelerate
+        return accelerate.plan()
+
+    def roofline(self, model, quant, hardware, **kwargs):
+        from . import accelerate
+        return accelerate.roofline(model, quant, hardware, **kwargs)
+
+    def fit(self, model, quant, hardware, **kwargs):
+        from . import accelerate
+        return accelerate.fit(model, quant, hardware, **kwargs)
+
+    def hardware(self):
+        from . import accelerate
+        return [dict(item) for item in accelerate.HARDWARE]
+
+    def models(self):
+        from . import accelerate
+        return [dict(item) for item in accelerate.MODELS]
+
+
 class PhysicsResource(_Resource):
     """Local deterministic physics calculator. This resource never uses the network."""
 
@@ -1219,6 +1243,7 @@ class VoidAIClient:
         self.resonance = ResonanceResource(self)
         self.verify = VerifyResource(self)
         self.physics = PhysicsResource(self)
+        self.accelerate = AccelerateResource(self)
         self.medical = MedicalResource(self)
         self.states = StatesResource(self)
         self.isotopes = IsotopesResource(self)
