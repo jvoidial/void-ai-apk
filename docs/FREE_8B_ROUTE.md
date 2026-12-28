@@ -99,6 +99,12 @@ serves the quantized models on CPU, measures real throughput, and records the
 numbers in `docs/CPU_BENCHMARK.json`. On four threads a 0.6B answers at 45.8 t/s
 and an 8B at 6.4 t/s, and speculative decoding made it slower, not faster.
 
+[notebooks/VOIDASI-COLAB-QLORA.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-COLAB-QLORA.ipynb)
+detects the runtime and picks a lane: 4-bit QLoRA on `Qwen/Qwen3-8B` when a T4 is
+attached, LoRA on `Qwen/Qwen3-0.6B` when it is not. Both lanes audit the corpus,
+train, write a report, upload the adapter to `VOIDASI/voidasi-gpt-8b-adapter`, and
+open a `train/colab-*` branch with the report.
+
 The same recipe by hand:
 
 ```bash
