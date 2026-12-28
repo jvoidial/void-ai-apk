@@ -84,14 +84,29 @@ def chat(
         headers=headers,
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:1200]
-        raise RuntimeError("HTTP %s from %s: %s" % (exc.code, _endpoint(base_url), detail)) from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError("cannot reach %s: %s" % (_endpoint(base_url), exc.reason)) from exc
+    last_error = None
+    body = ""
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                body = response.read().decode("utf-8", "replace")
+            break
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:1200]
+            last_error = RuntimeError("HTTP %s from %s: %s" % (exc.code, _endpoint(base_url), detail))
+            if exc.code == 429 or 500 <= exc.code < 600:
+                header = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    wait = int(float(header)) if header else min(5 * (attempt + 1), 30)
+                except Exception:
+                    wait = min(5 * (attempt + 1), 30)
+                time.sleep(max(2, min(wait, 60)))
+                continue
+            raise last_error from exc
+        except urllib.error.URLError as exc:
+            raise RuntimeError("cannot reach %s: %s" % (_endpoint(base_url), exc.reason)) from exc
+    else:
+        raise last_error
     try:
         parsed = json.loads(body)
     except json.JSONDecodeError as exc:
