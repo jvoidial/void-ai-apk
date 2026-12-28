@@ -60,6 +60,29 @@ appear in this file, so add a row when you add a route.
   or ASI keys, and states that a generic old key is not evidence of a hidden
   unlock.
 
+## Authentication and bring-your-own-key
+
+Two keys are in play, and they are not interchangeable.
+
+| key | who holds it | unlocks |
+|---|---|---|
+| `X-VOID-KEY` = `VOIDAI` | every installed app | chat, read-only state, images, medical, protein |
+| `X-VOID-KEY` = `VOIDAI_ADMIN` | the operator only | `/source`, `/cloud/*`, `/init-consciousness` |
+
+The app key is compiled into every APK and IPA, so it is public by
+construction. It therefore cannot reach an owner route: those return `403`
+without the admin key, which is never built into a client.
+
+`POST /` accepts an optional `provider_key` in the JSON body. A caller who
+supplies `gsk_…` (Groq) or `sk-or-…` (OpenRouter) has that request billed to
+their own provider account. The key applies to that request only and is never
+stored. It is read from the body rather than a header because invocation logs
+capture request headers.
+
+When a caller supplies a key, the operator's other credentials are removed for
+that request. If the caller's key is rejected the request returns the local
+fallback instead of silently spending the operator's quota.
+
 ## Local Python server
 
 These routes are served by `python -m voidai.server` and are local-only unless

@@ -1913,6 +1913,26 @@ function isAdminKey(request, env) {
   return !!env.VOIDAI_ADMIN && timingSafeEqual(key, env.VOIDAI_ADMIN);
 }
 
+// Bring-your-own-key: a caller may supply their own provider key so the usage
+// bills to them instead of the operator. Read from the request body, never a
+// header, because invocation logs capture request headers.
+function envWithUserProviderKey(env, body) {
+  const raw = body && (body.provider_key || body.providerKey);
+  if (typeof raw !== 'string') return env;
+  const key = raw.trim();
+  if (key.length < 20 || key.length > 300 || /\s/.test(key)) return env;
+  let patch = null;
+  if (key.startsWith('gsk_')) patch = { GROQ_API_KEY: key };
+  else if (key.startsWith('sk-or-')) patch = { OPENROUTER_API_KEY: key };
+  if (!patch) return env;
+  // A caller who brings a key must not fall through to the operator's
+  // credentials when theirs is rejected. Blanking them makes the request fail
+  // with the caller's own provider error instead of spending the owner's quota.
+  return Object.assign({}, env, {
+    OPENROUTER_API_KEY: '', GEMINI_API_KEY: '', OWN_MODEL_URL: '', OWN_MODEL_KEY: '', AI: undefined
+  }, patch);
+}
+
 function safeUserId(value) {
   // Memory rows are keyed by a stable client identity. Keep the key portable
   // across Supabase/PostgREST and reject control characters or query syntax.
@@ -6499,6 +6519,9 @@ export default {
     let body;
     try { body = await request.json(); }
     catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+
+    // A caller-supplied provider key takes over for this request only.
+    env = envWithUserProviderKey(env, body);
 
     let messages = (Array.isArray(body.messages) ? body.messages : [])
       .filter(function (m) { return m && m.role !== 'system' && m.content != null; })
