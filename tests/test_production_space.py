@@ -1,0 +1,60 @@
+"""The production Space bundle is deployable and contains no keys."""
+
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPACE = ROOT / "hf-spaces" / "voidasi-production"
+WORKFLOW = ROOT / ".github" / "workflows" / "deploy-production-space.yml"
+
+
+class ProductionSpaceTests(unittest.TestCase):
+    def test_required_files_exist(self):
+        for name in ("README.md", "requirements.txt", "app.py"):
+            self.assertTrue((SPACE / name).is_file(), name)
+
+    def test_readme_is_a_gradio_space(self):
+        text = (SPACE / "README.md").read_text(encoding="utf-8")
+        self.assertIn("sdk: gradio", text)
+        self.assertIn("app_file: app.py", text)
+        self.assertIn("VOIDASI Production", text)
+
+    def test_app_has_providers_and_no_hardcoded_keys(self):
+        text = (SPACE / "app.py").read_text(encoding="utf-8")
+        compile(text, "app.py", "exec")
+        self.assertIn("api.groq.com/openai/v1", text)
+        self.assertIn("openrouter.ai/api/v1", text)
+        self.assertIn("google/gemma-4-31b-it:free", text)
+        self.assertIn("GROQ_API_KEY", text)
+        self.assertIn("OPENROUTER_API_KEY", text)
+        self.assertNotRegex(text, r"gsk_[A-Za-z0-9]{20,}")
+        self.assertNotRegex(text, r"sk-or-v1-[A-Za-z0-9]{20,}")
+        self.assertNotRegex(text, r"hf_[A-Za-z0-9]{20,}")
+
+    def test_workflow_sets_space_secrets(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch", text)
+        self.assertIn("HF_TOKEN", text)
+        self.assertIn("GROQ_API_KEY", text)
+        self.assertIn("OPENROUTER_API_KEY", text)
+        self.assertIn("deploy_production_space.py", text)
+
+    def test_deploy_dry_run_is_key_free(self):
+        import subprocess
+        import sys
+
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "deploy_production_space.py"), "--dry-run"],
+            cwd=ROOT, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan["repo_id"], "VOIDASI/voidasi-production")
+        self.assertIn("app.py", plan["files"])
+        self.assertNotIn("gsk_", proc.stdout)
+        self.assertNotIn("sk-or-", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
