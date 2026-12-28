@@ -24,6 +24,12 @@ class Qwen4ColabTests(unittest.TestCase):
             )
             compile(clean, "cell%d" % index, "exec")
 
+    def test_diagnoses_and_installs_a_missing_cuda_toolkit(self):
+        self.assertIn("find_nvcc", self.text)
+        self.assertIn("cuda-toolkit-13-3", self.text)
+        self.assertIn("CMAKE_CUDA_COMPILER", self.text)
+        self.assertIn("cmake configure failed; see the output", self.text)
+
     def test_uses_the_sm75_turing_engine(self):
         self.assertIn("ishan-parihar/turing-moe", self.text)
         self.assertIn("CMAKE_CUDA_ARCHITECTURES=75", self.text)
