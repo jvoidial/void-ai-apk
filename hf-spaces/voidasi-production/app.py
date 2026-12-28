@@ -1,0 +1,138 @@
+"""VOIDASI production chat client for a CPU Hugging Face Space."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+
+USER_AGENT = "VOIDASI/1.0 (+https://github.com/jvoidial/void-ai-apk)"
+
+PROVIDERS = (
+    {
+        "name": "groq",
+        "base": "https://api.groq.com/openai/v1",
+        "env": "GROQ_API_KEY",
+        "models": ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"),
+    },
+    {
+        "name": "openrouter",
+        "base": "https://openrouter.ai/api/v1",
+        "env": "OPENROUTER_API_KEY",
+        "models": (
+            "google/gemma-4-31b-it:free",
+            "google/gemma-4-26b-a4b-it:free",
+            "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "z-ai/glm-5.3:free",
+        ),
+    },
+)
+
+
+def _post(url: str, key: str, payload: dict, timeout: int = 180) -> dict:
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+            "HTTP-Referer": "https://github.com/jvoidial/void-ai-apk",
+            "X-Title": "VOIDASI",
+            "Authorization": "Bearer " + key,
+        },
+        method="POST",
+    )
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")[:500]
+            last = RuntimeError("HTTP %s: %s" % (exc.code, body))
+            if exc.code == 429 or 500 <= exc.code < 600:
+                time.sleep(min(5 * (attempt + 1), 20))
+                continue
+            raise last from exc
+    raise last
+
+
+def _reply(payload: dict) -> str:
+    message = (payload.get("choices", [{}])[0].get("message", {}) or {})
+    content = message.get("content")
+    if isinstance(content, list):
+        content = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
+    return str(content or message.get("reasoning") or message.get("reasoning_content") or "").strip()
+
+
+def _messages(history, message: str) -> list[dict]:
+    system = {
+        "role": "system",
+        "content": (
+            "You are VOIDASI GPT. Answer directly, specifically, and completely. "
+            "Do not use canned refusals. State uncertainty when it is real."
+        ),
+    }
+    output = [system]
+    for item in history or []:
+        if isinstance(item, dict):
+            role = item.get("role")
+            content = item.get("content")
+            if role in {"user", "assistant"} and content:
+                output.append({"role": role, "content": str(content)})
+        elif isinstance(item, (list, tuple)) and len(item) == 2 and item[0]:
+            output.append({"role": "user", "content": str(item[0])})
+            if item[1]:
+                output.append({"role": "assistant", "content": str(item[1])})
+    output.append({"role": "user", "content": message})
+    return output
+
+
+def chat(message: str, history) -> str:
+    if not str(message or "").strip():
+        return "Type a prompt."
+    errors = []
+    for provider in PROVIDERS:
+        key = os.environ.get(provider["env"], "").strip()
+        if not key:
+            continue
+        for model in provider["models"]:
+            payload = {
+                "model": model,
+                "messages": _messages(history, message),
+                "temperature": 0,
+                "max_tokens": 1024,
+                "stream": False,
+            }
+            try:
+                answer = _reply(_post(provider["base"] + "/chat/completions", key, payload))
+            except Exception as exc:
+                errors.append("%s/%s: %s" % (provider["name"], model, exc))
+                continue
+            if answer:
+                return answer
+            errors.append("%s/%s: empty reply" % (provider["name"], model))
+    if errors:
+        return "No provider answered. Check the Space secrets and rate limits.\n\n" + "\n".join(errors[-3:])
+    return "No provider key is configured. Add GROQ_API_KEY or OPENROUTER_API_KEY as a Space secret."
+
+
+def build_demo():
+    import gradio as gr
+
+    return gr.ChatInterface(
+        fn=chat,
+        title="VOIDASI Production",
+        description=(
+            "Hosted VOIDASI client. It uses a free Groq or OpenRouter model. "
+            "This is not the VOIDASI fine-tune and not local inference."
+        ),
+        examples=["Explain quicksort plainly.", "Write a Python retry decorator."],
+    )
+
+
+if __name__ == "__main__":
+    build_demo().launch(server_name="0.0.0.0", server_port=7860)
