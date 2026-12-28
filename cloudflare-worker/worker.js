@@ -5416,6 +5416,12 @@ export default {
       }});
     }
 
+    // Supabase renamed the anon key to "publishable"; both must resolve to the
+    // same binding or every sbFetch/authenticateUser call silently degrades.
+    if (!env.SUPABASE_ANON_KEY && env.SUPABASE_PUBLISHABLE_KEY) {
+      env = Object.assign({}, env, { SUPABASE_ANON_KEY: env.SUPABASE_PUBLISHABLE_KEY });
+    }
+
     const key = request.headers.get('X-VOID-KEY') || '';
     const authed = keyConfigured(env.VOIDAI) && timingSafeEqual(key, env.VOIDAI);
     const authUser = await authenticateUser(request, env);
