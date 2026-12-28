@@ -108,3 +108,10 @@ Do not use GPT-6.3 Astra, OpenAI API outputs, or other closed-model traces.
 The model is not sentient, conscious, AGI, or superintelligence. It does not
 remove hard safety limits. A production decision still needs a successful gate,
 a manual review, a serving path, and a rollback.
+
+## T4 35B candidate
+
+The 35B lane is separate from the 8B production lane. It runs Qwen4-35B-A3B
+through the MIT `sm_75` TuringMoE engine on a T4. It is an inference candidate,
+not a 35B fine-tune and not a 60k tok/s claim. See `docs/QWEN4_T4.md` and
+`notebooks/VOIDASI-QWEN4-35B-T4.ipynb`.
