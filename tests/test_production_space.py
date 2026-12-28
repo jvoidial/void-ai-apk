@@ -35,6 +35,9 @@ class ProductionSpaceTests(unittest.TestCase):
     def test_workflow_sets_space_secrets(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch", text)
+        self.assertIn("push:", text)
+        self.assertIn("hf-spaces/voidasi-production/**", text)
+        self.assertIn("REPO_ID", text)
         self.assertIn("HF_TOKEN", text)
         self.assertIn("GROQ_API_KEY", text)
         self.assertIn("OPENROUTER_API_KEY", text)
