@@ -50,6 +50,9 @@ class ColabQloraTests(unittest.TestCase):
 
     def test_publishes_adapter_and_report(self):
         self.assertIn("upload_folder", self.text)
+        self.assertIn("ADAPTER_REPO_GPU", self.text)
+        self.assertIn("ADAPTER_REPO_CPU", self.text)
+        self.assertIn("voidasi-gpt-0.6b", self.text)
         self.assertIn("training_report.json", self.text)
         self.assertIn('"production_weights": False', self.text)
 
