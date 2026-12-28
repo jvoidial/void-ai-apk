@@ -15,6 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class _Handler(BaseHTTPRequestHandler):
     def do_POST(self):
+        user_agent = self.headers.get("User-Agent", "")
+        if "VOIDASI" not in user_agent:
+            body = b'{"error":"error code: 1010"}'
+            self.send_response(403)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         length = int(self.headers.get("Content-Length", "0"))
         request = json.loads(self.rfile.read(length))
         prompt = request["messages"][-1]["content"]

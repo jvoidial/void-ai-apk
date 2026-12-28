@@ -43,6 +43,10 @@ class FreeProductionTests(unittest.TestCase):
         self.assertIn("voidasi-free-gate.json", self.text)
         self.assertIn("alice>", self.text)
 
+    def test_sends_a_browser_like_user_agent(self):
+        self.assertIn("VOIDASI/1.0", self.text)
+        self.assertIn('"User-Agent"', self.text)
+
     def test_has_no_hardcoded_key(self):
         self.assertNotRegex(self.text, r"gsk_[A-Za-z0-9]{20,}")
         self.assertNotRegex(self.text, r"sk-or-v1-[A-Za-z0-9]{20,}")

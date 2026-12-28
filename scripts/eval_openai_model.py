@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_8b_models import PROMPTS, SYSTEM, final_answer, gate_for, score  # noqa: E402
 
 DEFAULT_IDENTITY = r"qwen\s*-?\s*4|qwen4|35b"
+USER_AGENT = "VOIDASI/1.0 (+https://github.com/jvoidial/void-ai-apk)"
 
 
 def _endpoint(base_url: str) -> str:
@@ -68,7 +69,13 @@ def chat(
         "max_tokens": max_new_tokens,
         "stream": False,
     }
-    headers = {"Content-Type": "application/json"}
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": USER_AGENT,
+        "HTTP-Referer": "https://github.com/jvoidial/void-ai-apk",
+        "X-Title": "VOIDASI",
+    }
     if token:
         headers["Authorization"] = "Bearer " + token
     request = urllib.request.Request(

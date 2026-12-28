@@ -45,6 +45,10 @@ class HostedProductionTests(unittest.TestCase):
     def test_does_not_claim_sixty_thousand_tokens(self):
         self.assertNotRegex(self.text, r"60,?000\s*(tok|tokens)/s")
 
+    def test_sends_a_browser_like_user_agent(self):
+        self.assertIn("VOIDASI/1.0", self.text)
+        self.assertIn('"User-Agent"', self.text)
+
     def test_has_no_hardcoded_hf_token(self):
         self.assertNotRegex(self.text, r"hf_[A-Za-z0-9]{20,}")
 
