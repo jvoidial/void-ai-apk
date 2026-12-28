@@ -43,6 +43,8 @@ class Qwen4ColabTests(unittest.TestCase):
         cells = ["".join(cell["source"]) for cell in self.data["cells"]]
         token_cell = next(i for i, text in enumerate(cells) if "getpass(" in text)
         build_cell = next(i for i, text in enumerate(cells) if "configure = [" in text)
+        preflight_cell = next(i for i, text in enumerate(cells) if "run_check" in text)
+        self.assertLess(token_cell, preflight_cell)
         self.assertLess(token_cell, build_cell)
 
     def test_downloads_the_validated_quant(self):
