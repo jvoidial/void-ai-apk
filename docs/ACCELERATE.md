@@ -69,3 +69,27 @@ expert caching, and measure it.
   report tens of thousands of tokens per second. That result does not transfer
   to a model whose weights are a hundred times larger than the on-chip memory.
 - It is not a claim of a faster model, a better model, or a new capability.
+
+## Compression percentages
+
+`voidai compress` reports what each shrink path costs, for a given parameter
+count:
+
+    voidai compress plan --params-b 8
+    voidai compress quant --params-b 8
+    voidai compress rank --dim 4096 --rank 256
+
+Quantisation is predictable: `q4_k_m` keeps 30.3% of the fp16 size, `iq3_xxs`
+keeps 19.1%. Low-rank factorisation of a d x d matrix at rank r keeps 2r/d, so
+rank 256 on a 4096 matrix keeps 12.5%, and anything above d/2 is larger than the
+matrix it replaces. Pruning at 50% sparsity stores half the weights, but only in
+a sparse format; dense kernels do not get faster.
+
+### What does not exist
+
+There is no frequency decompiler for a neural network. A weight matrix is
+already a dense array of numbers, so there is no compressed stream inside it to
+decompile. Spectral analysis of weights is a research diagnostic; it does not
+reconstruct a model, recover a training run, or restore a deleted capability.
+Any tool claiming otherwise is either quantising (which this page already
+describes) or misdescribing what it does.

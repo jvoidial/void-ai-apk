@@ -390,6 +390,26 @@ class VerifyResource(_Resource):
         return verify.revision_block(report)
 
 
+class CompressResource(_Resource):
+    """Local compression arithmetic. This resource never uses the network."""
+
+    def plan(self, params_b, **kwargs):
+        from . import compress
+        return compress.plan(params_b, **kwargs)
+
+    def quant_table(self, params_b):
+        from . import compress
+        return compress.quant_table(params_b)
+
+    def low_rank(self, dim, rank):
+        from . import compress
+        return compress.low_rank(dim, rank)
+
+    def prune(self, params_b, sparsity, **kwargs):
+        from . import compress
+        return compress.prune(params_b, sparsity, **kwargs)
+
+
 class AccelerateResource(_Resource):
     """Local inference roofline planner. This resource never uses the network."""
 
@@ -1244,6 +1264,7 @@ class VoidAIClient:
         self.verify = VerifyResource(self)
         self.physics = PhysicsResource(self)
         self.accelerate = AccelerateResource(self)
+        self.compress = CompressResource(self)
         self.medical = MedicalResource(self)
         self.states = StatesResource(self)
         self.isotopes = IsotopesResource(self)

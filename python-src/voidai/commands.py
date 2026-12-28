@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
-    accelerate, compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
+    accelerate, compress, compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
     geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter, synthesis, nuclear, geomagnetic, chemistry, poly, virology,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
@@ -56,6 +56,7 @@ Project:
   release audit [--tag T]          verify a release against its signed manifest
   compute plan|estimate|corpora|grants  training budget, open corpora, and credit programs
   accelerate plan|roofline|fit         inference roofline, quantisation fit, and speculative ceiling
+  compress plan|quant|rank            size at every quant level, low-rank, and pruning
   weightless plan|check|train|replay|quantum  no-weight symbolic calibration and replay
   glp inspect|validate|plan [VECTOR]    audit a GLP runtime steering vector
   archetype list|show|QUERY            bounded symbolic archetypes, including Jesus Christ 0.1
@@ -346,6 +347,49 @@ def cmd_facets(argv):
         return 0
     data = facets.manifest()
     _emit(args, data, facets.text_manifest())
+    return 0
+
+
+def cmd_compress(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai compress",
+        description="Size at every quantisation level, plus low-rank and pruning.",
+    )
+    sub = parser.add_subparsers(dest="action")
+    plan_parser = sub.add_parser("plan", help="full compression table")
+    plan_parser.add_argument("--params-b", type=float, required=True)
+    plan_parser.add_argument("--dim", type=int, default=4096)
+    plan_parser.add_argument("--rank", type=int, default=256)
+    plan_parser.add_argument("--sparsity", type=float, default=0.5)
+    plan_parser.add_argument("--json", action="store_true")
+    quant_parser = sub.add_parser("quant", help="quantisation table only")
+    quant_parser.add_argument("--params-b", type=float, required=True)
+    quant_parser.add_argument("--json", action="store_true")
+    rank_parser = sub.add_parser("rank", help="low-rank factorisation ratio")
+    rank_parser.add_argument("--dim", type=int, required=True)
+    rank_parser.add_argument("--rank", type=int, required=True)
+    rank_parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    action = args.action or "plan"
+    if action == "quant":
+        rows = compress.quant_table(args.params_b)
+        if args.json:
+            print(json.dumps(rows, indent=2))
+        else:
+            for row in rows:
+                print("%-9s %6.2f GB %9.1f%% %8.1f%%"
+                      % (row["quant"], row["gb"], row["pct_of_baseline"], row["saved_pct"]))
+            print("- " + compress.DISCLOSURE)
+        return 0
+    if action == "rank":
+        result = compress.low_rank(args.dim, args.rank)
+        print(json.dumps(result, indent=2) if args.json else
+              "%dx%d at rank %d -> %.1f%% of the original"
+              % (result["dim"], result["dim"], result["rank"], result["pct_of_original"]))
+        return 0
+    result = compress.plan(args.params_b, args.dim, args.rank, args.sparsity)
+    print(json.dumps(result, indent=2) if args.json else compress.text_plan(result))
     return 0
 
 
@@ -5301,6 +5345,7 @@ COMMANDS = {
     "train": cmd_train,
     "compute": cmd_compute,
     "accelerate": cmd_accelerate,
+    "compress": cmd_compress,
     "weightless": cmd_weightless,
     "archetype": cmd_archetype,
     "synthesis": cmd_synthesis,
