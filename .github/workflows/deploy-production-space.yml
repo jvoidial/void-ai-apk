@@ -1,6 +1,11 @@
 name: Deploy VOIDASI Production Space
 
 on:
+  push:
+    paths:
+      - "hf-spaces/voidasi-production/**"
+      - ".github/workflows/deploy-production-space.yml"
+      - "scripts/deploy_production_space.py"
   workflow_dispatch:
     inputs:
       repo_id:
@@ -19,6 +24,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      REPO_ID: ${{ inputs.repo_id || 'VOIDASI/voidasi-production' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,7 +35,7 @@ jobs:
         run: python -m pip install "huggingface_hub>=0.30,<2"
       - name: Validate bundle
         run: |
-          python3 scripts/deploy_production_space.py --dry-run --repo-id "${{ inputs.repo_id }}"
+          python3 scripts/deploy_production_space.py --dry-run --repo-id "$REPO_ID"
           PYTHONPATH=python-src python3 -m unittest tests.test_production_space -q
       - name: Deploy Space
         env:
@@ -38,4 +45,4 @@ jobs:
         run: |
           test -n "$HF_TOKEN" || { echo "::error::HF_TOKEN is not configured."; exit 1; }
           test -n "$GROQ_API_KEY$OPENROUTER_API_KEY" || { echo "::error::Add GROQ_API_KEY or OPENROUTER_API_KEY."; exit 1; }
-          python3 scripts/deploy_production_space.py --repo-id "${{ inputs.repo_id }}"
+          python3 scripts/deploy_production_space.py --repo-id "$REPO_ID"
