@@ -81,6 +81,17 @@ class ColabQloraTests(unittest.TestCase):
         self.assertIn("--packing", self.text)
         self.assertIn('"technique": TECHNIQUE', self.text)
 
+    def test_promotes_a_merged_model_when_one_exists(self):
+        self.assertIn("def free_ram_gb", self.text)
+        self.assertIn('MERGED = OUT / "merged"', self.text)
+        self.assertIn("voidasi-gpt-0.6b", self.text)
+        self.assertIn("adapter only on this lane", self.text)
+
+    def test_prints_the_wiring_commands(self):
+        self.assertIn("wrangler secret put OWN_MODEL_URL", self.text)
+        self.assertIn("deploy/glp-universal/serve.py", self.text)
+        self.assertIn("voidai accelerate fit", self.text)
+
     def test_does_not_promise_merging_on_a_t4(self):
         self.assertIn("cannot be merged on a 16 GB card", self.text)
 
