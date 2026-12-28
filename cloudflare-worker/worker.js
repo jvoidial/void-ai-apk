@@ -1682,11 +1682,8 @@ async function callGroqAuto(env, messages, model, opts) {
 async function probeWorkersModels(env) {
   const models = [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
     '@cf/meta/llama-4-scout-17b-16e-instruct',
     '@cf/qwen/qwen2.5-coder-32b-instruct',
-    '@cf/qwen/qwq-32b',
-    '@cf/google/gemma-3-12b-it',
     '@cf/mistralai/mistral-small-3.1-24b-instruct'
   ];
   const messages = [{ role: 'user', content: 'Reply with exactly AI_OK' }];
@@ -1788,11 +1785,13 @@ async function leanGroqResult(messages, env, opts) {
 
 async function callWorkersText(messages, env, opts) {
   opts = opts || {};
+  // llama-3.2-3b, qwq-32b and gemma-3-12b-it were retired on the Workers AI
+  // catalog; keep this list to models the probe confirms live.
   var models = [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
     '@cf/meta/llama-4-scout-17b-16e-instruct',
-    '@cf/qwen/qwen2.5-coder-32b-instruct'
+    '@cf/qwen/qwen2.5-coder-32b-instruct',
+    '@cf/mistralai/mistral-small-3.1-24b-instruct'
   ];
   var errors = [];
   for (var i = 0; i < models.length; i++) {
