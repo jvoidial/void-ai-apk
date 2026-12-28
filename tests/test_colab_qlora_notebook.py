@@ -85,7 +85,8 @@ class ColabQloraTests(unittest.TestCase):
         self.assertIn("def free_ram_gb", self.text)
         self.assertIn('MERGED = OUT / "merged"', self.text)
         self.assertIn("voidasi-gpt-0.6b", self.text)
-        self.assertIn("adapter only on this lane", self.text)
+        self.assertIn("adapter only on this run", self.text)
+        self.assertIn("scripts/build_production_model.py", self.text)
 
     def test_prints_the_wiring_commands(self):
         self.assertIn("wrangler secret put OWN_MODEL_URL", self.text)

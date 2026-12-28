@@ -112,7 +112,17 @@ lane, because the corpus median answer is 151 characters and packing short
 examples into full sequences is where most of the speedup comes from. Both
 techniques are skipped with a warning on an Unsloth build that predates them.
 
+Step 9 calls `scripts/build_production_model.py`, which merges the adapter into
+its base and can export a GGUF. It refuses to start when the host cannot hold
+the merge, and it refuses to merge an adapter into a base the adapter was not
+trained on, because that produces a model that loads and does not work. Check
+the plan without loading any weights:
+
+    python3 scripts/build_production_model.py --base-model Qwen/Qwen3-8B \
+        --adapter dist/adapter --out dist/merged --gguf dist/gguf --dry-run
+
 The same recipe by hand:
+
 
 ```bash
 git clone https://github.com/jvoidial/void-ai-apk.git
