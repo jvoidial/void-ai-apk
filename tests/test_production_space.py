@@ -28,6 +28,9 @@ class ProductionSpaceTests(unittest.TestCase):
         self.assertIn("google/gemma-4-31b-it:free", text)
         self.assertIn("GROQ_API_KEY", text)
         self.assertIn("OPENROUTER_API_KEY", text)
+        self.assertIn("GROQ_MODEL", text)
+        self.assertIn("OPENROUTER_MODEL", text)
+        self.assertIn("gr.Dropdown", text)
         self.assertNotRegex(text, r"gsk_[A-Za-z0-9]{20,}")
         self.assertNotRegex(text, r"sk-or-v1-[A-Za-z0-9]{20,}")
         self.assertNotRegex(text, r"hf_[A-Za-z0-9]{20,}")
@@ -41,6 +44,8 @@ class ProductionSpaceTests(unittest.TestCase):
         self.assertIn("HF_TOKEN", text)
         self.assertIn("GROQ_API_KEY", text)
         self.assertIn("OPENROUTER_API_KEY", text)
+        self.assertIn("GROQ_MODEL", text)
+        self.assertIn("OPENROUTER_MODEL", text)
         self.assertIn("deploy_production_space.py", text)
 
     def test_create_repo_401_prints_guidance_instead_of_a_traceback(self):

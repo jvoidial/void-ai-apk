@@ -1559,7 +1559,7 @@ async function callGroqChunked(env, messages, model, options) {
 
 async function callGroqWithRetry(env, messages, model, opts) {
   opts = opts || {};
-  var requested = model || DEFAULT_MODEL;
+  var requested = model || env.GROQ_MODEL || DEFAULT_MODEL;
   var models = [];
   [requested, env.FAST_MODEL || FAST_MODEL, 'openai/gpt-oss-120b'].forEach(function (name) {
     if (name && models.indexOf(name) === -1) models.push(name);
