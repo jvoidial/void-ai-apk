@@ -74,6 +74,15 @@ Verify it before pointing traffic at it:
     answer: Say hello! How are you?
     wall clock: 0.31s | 11 tokens | 36.1 tok/s on the server
 
+## Prove it still works
+
+    python3 scripts/production_check.py --url http://127.0.0.1:8080 --full
+
+Seven checks: the artifact against its manifest, the Hugging Face mirror, the
+GitHub release, a real prompt against the running server, the roofline, the
+Space console, and the test suites. `docs/PRODUCTION_GATE.md` has the table and
+the last full run.
+
 ## The same checks on the release
 
     curl -L -O https://github.com/jvoidial/void-ai-apk/releases/download/gguf-0.6b-v1/voidasi-gpt-0.6b-Q4_K_M.gguf
