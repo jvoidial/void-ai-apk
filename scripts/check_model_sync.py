@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Check that the public HF model files match the latest GitHub release assets.
+"""Check that the public HF model files match the GitHub release that mirrors them.
 
-The 0.6B preview is copied from Hugging Face into the GitHub release by
-``scripts/fetch_own_model_release_assets.py``. The HF tree API exposes the LFS
-SHA-256 as ``lfs.oid``; GitHub exposes the same value as ``sha256:<hex>``.
-Small non-LFS files are checked by size and, when fetched, by SHA-256.
+The 0.6B preview is copied from Hugging Face into a GitHub release by
+``scripts/fetch_own_model_release_assets.py``. Model lanes also publish their
+own releases, so the mirror is looked up in the newest release that carries it
+instead of assuming it is always the newest tag.
+
+The HF tree API exposes the LFS SHA-256 as ``lfs.oid``; GitHub exposes the same
+value as ``sha256:<hex>``. Small non-LFS files are checked by size and, when
+fetched, by SHA-256.
 
 No token is required for the public model repository. Use GITHUB_TOKEN for API
 rate limits.
@@ -61,10 +65,26 @@ def normalise_digest(value):
     return text.split(":", 1)[1] if text.startswith("sha256:") else text
 
 
-def latest_release():
+def pick_mirrored_release(releases, wanted=MODEL_MAP.values()):
+    """The newest published release that carries any of the mirror assets."""
+    for release in releases:
+        if release.get("draft"):
+            continue
+        assets = {asset["name"]: asset for asset in release.get("assets") or []}
+        if set(wanted) & set(assets):
+            return release, assets
+    return None, {}
+
+
+def mirrored_release():
     token = os.environ.get("GITHUB_TOKEN", "")
-    release = _json("https://api.github.com/repos/%s/releases/latest" % REPO, token)
-    return release, {asset["name"]: asset for asset in release.get("assets", [])}
+    releases = _json(
+        "https://api.github.com/repos/%s/releases?per_page=40" % REPO, token
+    )
+    release, assets = pick_mirrored_release(releases)
+    if release is None:
+        raise ValueError("no published release carries the %s mirror" % HF_REPO)
+    return release, assets
 
 
 def hf_tree(repo=HF_REPO):
@@ -123,7 +143,7 @@ def main(argv=None):
     parser.add_argument("--no-download", action="store_true")
     args = parser.parse_args(argv)
     try:
-        release, assets = latest_release()
+        release, assets = mirrored_release()
         tree = hf_tree(args.repo)
         rows = compare(release, assets, tree, repo=args.repo,
                        download_small=not args.no_download)
@@ -135,6 +155,7 @@ def main(argv=None):
         "ok": ok,
         "repo": args.repo,
         "release": release.get("tag_name"),
+        "release_created_at": release.get("created_at"),
         "files": rows,
     }
     if args.json:

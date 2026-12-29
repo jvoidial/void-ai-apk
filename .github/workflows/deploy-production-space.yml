@@ -40,9 +40,14 @@ jobs:
       - name: Deploy Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          test -n "$HF_TOKEN" || { echo "::error::HF_TOKEN is not configured."; exit 1; }
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Add an HF_TOKEN or HUGGING_FACE_HUB_TOKEN Actions secret with write access to VOIDASI."
+            exit 1
+          fi
           test -n "$GROQ_API_KEY$OPENROUTER_API_KEY" || { echo "::error::Add GROQ_API_KEY or OPENROUTER_API_KEY."; exit 1; }
           python3 scripts/deploy_production_space.py --repo-id "$REPO_ID"

@@ -58,7 +58,23 @@ jobs:
       - name: Check checksums and provider credentials
         run: python3 scripts/check_release_assets.py release-assets
 
+      # Model lanes publish their own tags (gguf-0.6b-v1, ...) with a narrower
+      # asset set, so the app package matrix only applies to v* releases.
+      - name: Identify the release kind
+        run: |
+          if printf '%s' "${RELEASE_TAG}" | grep -Eq '^v[0-9]'; then
+            echo "RELEASE_IS_APP=true" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_IS_APP=false" >> "$GITHUB_ENV"
+          fi
+          echo "${RELEASE_TAG}: app release = ${RELEASE_IS_APP:-false}"
+
+      - name: Note a model-lane release
+        if: env.RELEASE_IS_APP != 'true'
+        run: echo "::notice::${RELEASE_TAG} is a model-lane release; the app package matrix runs on v* releases."
+
       - name: Verify separate VOIDAI and VOIDAI BOT packages
+        if: env.RELEASE_IS_APP == 'true'
         run: |
           version="${RELEASE_TAG}"
           version="${version#v}"
@@ -66,6 +82,7 @@ jobs:
           python3 scripts/verify_release_packages.py release-assets --version "$version" --sdk-version "$sdk_version"
 
       - name: Verify APK signatures
+        if: env.RELEASE_IS_APP == 'true'
         run: |
           version="${RELEASE_TAG}"
           version="${version#v}"
@@ -85,6 +102,7 @@ jobs:
           done
 
       - name: Verify ML-DSA-65 release manifest
+        if: env.RELEASE_IS_APP == 'true'
         run: |
           python3 -m pip install "cryptography>=51.0.1"
           if python3 scripts/verify_pq_release.py \
