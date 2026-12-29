@@ -19,12 +19,14 @@ import urllib.error
 import urllib.request
 
 DEFAULT_URL = "https://wtyksmoqeehmbcqwedkc.supabase.co"
-DEFAULT_KEY = "sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P"
+DEFAULT_KEY = "sb_publishable_uoHfzcpXc3alhci5OpyuZQ_0_uP1G1J"
 
 
 def probe(url: str, key: str, timeout: float = 15.0) -> tuple[int, str]:
+    # /auth/v1/settings is what sign-in itself hits, and unlike the REST root it
+    # accepts a publishable key: the REST root wants a secret key on this project.
     request = urllib.request.Request(
-        url.rstrip("/") + "/rest/v1/",
+        url.rstrip("/") + "/auth/v1/settings",
         headers={"apikey": key, "Authorization": "Bearer " + key},
     )
     try:
@@ -39,12 +41,14 @@ def probe(url: str, key: str, timeout: float = 15.0) -> tuple[int, str]:
 def verdict(status: int, body: str) -> tuple[bool, str]:
     if status == 0:
         return False, "the project did not answer: %s" % body
-    if status == 401 and "Unregistered API key" in body:
+    if "Unregistered API key" in body:
         return False, "the project does not know this key (Unregistered API key)"
+    if "Secret API key required" in body:
+        return True, "the project knows this key; that endpoint wants a secret one"
+    if status == 200:
+        return True, "the project accepted the key (HTTP 200)"
     if status == 401:
         return False, "the project rejected the key: %s" % body.strip()[:120]
-    if status in (200, 404):
-        return True, "the project accepted the key (HTTP %d)" % status
     return False, "unexpected answer: HTTP %d %s" % (status, body.strip()[:120])
 
 

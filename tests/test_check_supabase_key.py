@@ -31,9 +31,14 @@ class VerdictTests(unittest.TestCase):
         ok, _ = check.verdict(200, "")
         self.assertTrue(ok)
 
-    def test_a_reachable_project_with_no_route_still_means_the_key_worked(self):
-        ok, _ = check.verdict(404, "not found")
+    def test_a_key_the_project_knows_is_not_blamed_for_a_secret_only_route(self):
+        ok, message = check.verdict(401, '{"message":"Secret API key required"}')
         self.assertTrue(ok)
+        self.assertIn("knows this key", message)
+
+    def test_an_unrelated_error_is_still_a_failure(self):
+        ok, _ = check.verdict(404, "not found")
+        self.assertFalse(ok)
 
     def test_silence_is_not_approval(self):
         ok, message = check.verdict(0, "timed out")

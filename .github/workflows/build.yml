@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 scripts/check_supabase_key.py \
             --url "${SUPABASE_URL:-https://wtyksmoqeehmbcqwedkc.supabase.co}" \
-            --key "${SUPABASE_ANON_KEY:-sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P}" \
+            --key "${SUPABASE_ANON_KEY:-sb_publishable_uoHfzcpXc3alhci5OpyuZQ_0_uP1G1J}" \
             || echo "::warning::The client key is not registered for the project; APKs from this run cannot sign anyone in."
 
       - name: Build debug APK
