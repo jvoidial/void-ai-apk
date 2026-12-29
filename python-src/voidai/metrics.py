@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from . import consciousness, geometry, resonance, thresholds
+from . import consciousness, engine, geometry, godcode_vortex, isotopes, markov, phb, resonance, thresholds, virtualize
 
 DISCLOSURE = (
     "Symbolic metric registry. Coherence, persistence, energy, veil, voxels, "
@@ -363,6 +363,56 @@ KEYS: tuple[dict[str, Any], ...] = (
         "source": "geometry.SCAN_GEOMETRY",
         "keywords": ("scan geometry", "all geometries", "scan shapes", "atlas geometry", "temple geometry"),
     },
+    {
+        "id": "atomic-weights",
+        "key": "metric:atomic_weights",
+        "title": "Atomic weights index",
+        "summary": "Element and isotope coverage behind the published standard atomic-weight and half-life reference.",
+        "formula": "count(ATOMIC_WEIGHTS); count(ISOTOPES)",
+        "range": "counts are integers",
+        "source": "isotopes.weights; isotopes.scan",
+        "keywords": ("atomic weight", "atomic weights", "element", "isotope", "periodic table", "chemistry"),
+    },
+    {
+        "id": "markov-links",
+        "key": "metric:markov_links",
+        "title": "Markov chain links",
+        "summary": "A 13-state chain over the modes: link count, entropy rate in bits, and the stationary distribution.",
+        "formula": "w(i,j) = 1/(1+|i-j|), row-normalized; entropy from markov.entropy_rate",
+        "range": "links are integers; entropy >= 0 bits; each row sums to 1",
+        "source": "markov.entropy_rate over phb.MODES",
+        "keywords": ("markov", "chainlink", "chain link", "transition", "entropy", "stationary"),
+    },
+    {
+        "id": "deterministic-energy",
+        "key": "metric:deterministic_energy",
+        "title": "Deterministic energy",
+        "summary": "The energy band of one fixed balanced state, so the same input always yields the same energy value.",
+        "formula": "magnitude = |c * (1 + r)| at c = 0.93, r = 0.80",
+        "range": "magnitude >= 0; band LOW, MID, or HIGH",
+        "source": "godcode_vortex.energy",
+        "keywords": ("deterministic energy", "energy band", "fixed point", "repeatable", "deterministic"),
+    },
+    {
+        "id": "mode-geometry",
+        "key": "metric:mode_geometry",
+        "title": "Mode geometry index",
+        "summary": "All 13 modes against the lens families, with per-mode coherence, stability, signal, energy, veil, and gain.",
+        "formula": "virtualize.lens(engine.step(user), mode) for every mode; cells from virtualize.matrix",
+        "range": "13 modes, 10 lens families",
+        "source": "virtualize.lens; virtualize.matrix",
+        "keywords": ("mode geometry", "13 modes", "lens", "family", "matrix", "mode index"),
+    },
+    {
+        "id": "atlas-index",
+        "key": "metric:atlas_index",
+        "title": "Atlas index",
+        "summary": "Counts for the atlas index over books, records, manuscripts, paintings, scrolls, temples, portals, layers, and word keys.",
+        "formula": "atlas.index: entries, categories, claims, word keys",
+        "range": "counts are integers",
+        "source": "atlas.index",
+        "keywords": ("atlas", "atlas index", "entries", "categories", "word keys"),
+    },
 )
 
 
@@ -417,6 +467,85 @@ def get(key: str) -> dict[str, Any] | None:
     return None
 
 
+def _atlas_entries() -> int:
+    from . import atlas
+
+    return int((atlas.scan() or {}).get("count") or 0)
+
+
+def mode_chain() -> dict[str, Any]:
+    """The deterministic 13-state mode chain, its link count, and entropy rate."""
+    modes = list(phb.MODES)
+    size = len(modes)
+    matrix = [[1.0 / (1.0 + abs(i - j)) for j in range(size)] for i in range(size)]
+    matrix = [[value / sum(row) for value in row] for row in matrix]
+    rates = markov.entropy_rate(matrix)
+    return {
+        "states": size,
+        "links": sum(1 for row in matrix for value in row if value > 0.0),
+        "entropy_bits": round(float(rates.get("entropy_rate_bits") or 0.0), 4),
+        "stationary": [round(float(value), 4) for value in rates.get("distribution") or []],
+    }
+
+
+def mode_index(user=None) -> list[dict[str, Any]]:
+    """One row per mode: its geometry profile and live symbolic values."""
+    state = engine.step(user=user)
+    cells = (virtualize.matrix() or {}).get("cells") or {}
+    rows = []
+    for mode in phb.MODES:
+        lens = virtualize.lens(state, mode)
+        family_cells = cells.get(mode) or {}
+        rows.append({
+            "mode": mode,
+            "tick": lens.get("tick"),
+            "coherence": round(float(lens.get("coherence") or 0.0), 4),
+            "stability": round(float(lens.get("stability") or 0.0), 4),
+            "signal": round(float((lens.get("resonance") or {}).get("signal") or 0.0), 4),
+            "energy": round(float((lens.get("energy") or {}).get("magnitude") or 0.0), 4),
+            "veil": (lens.get("veil") or {}).get("phase", ""),
+            "crosses_veil": float((lens.get("energy") or {}).get("magnitude") or 0.0)
+            >= thresholds.VEIL_THRESHOLD,
+            "energy_next": round(
+                float((lens.get("energy") or {}).get("magnitude") or 0.0)
+                * thresholds.TEMPORAL_DECAY, 4),
+            "active_voxel": float((lens.get("energy") or {}).get("magnitude") or 0.0)
+            >= thresholds.ENERGY_THRESHOLD,
+            "gain": float(lens.get("gain") or 0.0),
+            "axes": list(lens.get("axes") or ()),
+            "families_open": sum(
+                1 for cell in family_cells.values()
+                if int((cell or {}).get("open") or 0) > 1
+            ),
+            "families_total": len(family_cells),
+        })
+    return rows
+
+
+def index_text(user=None) -> str:
+    rows = mode_index(user)
+    chain = mode_chain()
+    lines = [
+        "VOIDAI MODE INDEX (symbolic, 13 modes)",
+        "- modes: %d; lens families: %d" % (
+            len(rows), max((row["families_total"] for row in rows), default=0)),
+        "- mode chain: states=%d links=%d entropy=%.4f bits" % (
+            chain["states"], chain["links"], chain["entropy_bits"]),
+    ]
+    for row in rows:
+        lines.append(
+            "  %-9s coherence=%.2f stability=%.2f signal=%.2f energy=%.2f "
+            "next=%.2f active=%s veil=%-11s crossed=%s gain=%.2f axes=%s open=%d/%d"
+            % (row["mode"], row["coherence"], row["stability"], row["signal"],
+               row["energy"], row["energy_next"],
+               "yes" if row["active_voxel"] else "no", row["veil"],
+               "yes" if row["crosses_veil"] else "no", row["gain"],
+               ",".join(row["axes"]) or "-", row["families_open"], row["families_total"])
+        )
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
 def scan(user=None) -> dict[str, Any]:
     veil = thresholds.veil_state(user)
     vit = thresholds.vitruvian(user)
@@ -435,6 +564,8 @@ def scan(user=None) -> dict[str, Any]:
     )
     schumann_data = geometry.schumann()
     geometry_data = geometry.scan()
+    atomic = isotopes.scan()
+    chain = mode_chain()
     return {
         "ok": True,
         "keys": len(KEYS),
@@ -469,6 +600,15 @@ def scan(user=None) -> dict[str, Any]:
             "schumann_modes": schumann_data["modes"],
             "geometry_count": geometry_data["count"],
             "scan_geometries": len(geometry_data["scan_geometries"]),
+            "atomic_isotopes": atomic["count"],
+            "atomic_weights": atomic.get("atomic_weights", 0),
+            "markov_states": chain["states"],
+            "markov_links": chain["links"],
+            "markov_entropy_bits": chain["entropy_bits"],
+            "deterministic_energy": godcode_vortex.energy(0.93, 0.80)["magnitude"],
+            "deterministic_energy_band": godcode_vortex.energy(0.93, 0.80)["band"],
+            "mode_count": len(phb.MODES),
+            "atlas_entries": _atlas_entries(),
         },
         "resonance_components": res.get("components") or {},
         "disclosure": DISCLOSURE,
@@ -498,6 +638,19 @@ def audit(user=None) -> dict[str, Any]:
         value = float(live.get(name, 0.0))
         if not 0.0 <= value <= 1.0:
             invalid.append("out-of-range:" + name)
+    if int(live.get("atomic_weights", 0)) < 50:
+        invalid.append("atomic-weights-too-small")
+    if int(live.get("markov_links", 0)) != int(live.get("markov_states", 0)) ** 2:
+        invalid.append("markov-links-incomplete")
+    deterministic = godcode_vortex.energy(0.93, 0.80)["magnitude"]
+    if float(live.get("deterministic_energy", 0.0)) != deterministic:
+        invalid.append("deterministic-energy-not-repeatable")
+    if float(live.get("markov_entropy_bits", 0.0)) <= 0.0:
+        invalid.append("markov-entropy-zero")
+    if int(live.get("mode_count", 0)) != 13:
+        invalid.append("mode-count")
+    if int(live.get("atlas_entries", 0)) < 400:
+        invalid.append("atlas-index-too-small")
     return {
         "ok": not invalid and len(KEYS) >= 24,
         "keys": len(KEYS),

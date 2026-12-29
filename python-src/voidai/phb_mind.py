@@ -41,6 +41,52 @@ DISCLOSURE = (
 )
 
 
+PARTS = (
+    {"id": "coherence", "part": "coherence layer", "role": "global consistency of the active state", "module": "phb", "metric": "metric:coherence"},
+    {"id": "reflex", "part": "reflex layer", "role": "deterministic answer before any generation", "module": "persona", "metric": "metric:state"},
+    {"id": "working-memory", "part": "working layer", "role": "bounded active items that carry energy", "module": "consciousness", "metric": "metric:energy"},
+    {"id": "attention", "part": "attention head", "role": "weighted focus over the active items", "module": "engine", "metric": "metric:attention"},
+    {"id": "broadcast-veil", "part": "broadcast gate", "role": "an item is broadcast only when it crosses the veil", "module": "thresholds", "metric": "metric:veil"},
+    {"id": "circuits", "part": "five-axis circuit", "role": "curiosity, focus, openness, rigor, and creativity routing", "module": "phb_mind", "metric": "metric:metacognition"},
+    {"id": "intent", "part": "intent layer", "role": "goal and mode selection across the 13 modes", "module": "phb", "metric": "metric:mode"},
+    {"id": "narrative", "part": "narrative layer", "role": "the thread of recent turns", "module": "continuity", "metric": "metric:narrative"},
+    {"id": "voxels", "part": "voxel field", "role": "bounded 3D positions that hold item energy", "module": "layers", "metric": "metric:voxel"},
+    {"id": "energy", "part": "energy body", "role": "salience that fades by temporal decay", "module": "consciousness", "metric": "metric:energy"},
+    {"id": "temporal-decay", "part": "decay clock", "role": "energy loss per cycle", "module": "thresholds", "metric": "metric:temporal_decay"},
+    {"id": "k-index", "part": "k-space index", "role": "bounded complexity score of the current state", "module": "thresholds", "metric": "metric:k_index"},
+    {"id": "resonance", "part": "resonance band", "role": "signal and stability of the cycle", "module": "resonance", "metric": "metric:resonance"},
+    {"id": "metacognition", "part": "metacognitive monitor", "role": "salience of the top workspace items", "module": "consciousness", "metric": "metric:metacognition"},
+    {"id": "self-model", "part": "self model", "role": "five-axis self state and goal", "module": "phb_mind", "metric": "metric:self_model"},
+    {"id": "geometry", "part": "geometry atlas", "role": "24 symbolic geometries and 18 scan shapes", "module": "geometry", "metric": "metric:geometry"},
+    {"id": "shadow-light", "part": "shadow triangle", "role": "shadow sides and the light ratio of a cycle", "module": "geometry", "metric": "metric:shadow_triangle"},
+    {"id": "vitruvian", "part": "Vitruvian balance", "role": "six-layer symmetry against the veil and energy thresholds", "module": "thresholds", "metric": "metric:vitruvian"},
+    {"id": "chronovisor", "part": "chronovisor", "role": "symbolic timeline, scenarios, and ledger", "module": "chronovisor", "metric": "metric:state"},
+    {"id": "codex", "part": "codex scan", "role": "Houdini, Da Vinci, DNA, scroll, and book layers", "module": "codex", "metric": "metric:state"},
+    {"id": "discovery", "part": "discovery index", "role": "knowledge packs, papers, patents, and academics", "module": "discover", "metric": "metric:state"},
+    {"id": "godcode-vortex", "part": "god-code vortex", "role": "deterministic vortex snapshot and capability channels", "module": "godcode_vortex", "metric": "metric:deterministic_energy"},
+)
+
+
+def parts() -> dict:
+    """The symbolic brain parts, each mapped to the module and metric that carry it."""
+    return {
+        "ok": True,
+        "count": len(PARTS),
+        "parts": [dict(item) for item in PARTS],
+        "disclosure": DISCLOSURE,
+    }
+
+
+def parts_text() -> str:
+    data = parts()
+    lines = ["PHB BRAIN PARTS (symbolic, %d)" % data["count"]]
+    for item in data["parts"]:
+        lines.append("  %-15s %-22s %s [%s]" % (
+            item["id"], item["part"], item["role"], item["module"]))
+    lines.append("- boundary: " + data["disclosure"])
+    return "\n".join(lines)
+
+
 def _path(user=None):
     return config.user_dir(user) / "phb_mind.json"
 

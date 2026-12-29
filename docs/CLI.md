@@ -165,6 +165,17 @@ voidai models --json
 It lists all chat/bot modes, the `flux`, `turbo`, and `kontext` image models,
 and the Worker routing/fallback/vision model names. It never prints keys.
 
+## Indexes
+
+Each index is bounded, deterministic, and answers offline.
+
+| Command | What it returns |
+| --- | --- |
+| `voidai atlas index` | every atlas entry with source, category, claim, keywords; 448 entries, 3,324 word keys |
+| `voidai metrics index` | all 13 modes with coherence, stability, signal, energy, veil, gain, and open lens families |
+| `voidai brain parts` | the 22 symbolic brain parts, each mapped to its module and metric |
+| `voidai isotopes weights` | 66 standard atomic weights, and 12 isotopes with half-lives |
+
 ## Worker resources
 
 ```sh
@@ -172,11 +183,14 @@ voidai health
 voidai capabilities
 voidai diagnose
 voidai brain
+voidai brain parts
 voidai vortex --seed smoke-phb
 voidai api /capabilities
 voidai api /conversations/list --method POST --data '{}'
 voidai conversations list --json
 voidai protein status
+voidai isotopes
+voidai isotopes weights
 voidai image "a quiet orbital station" --out station.jpg
 voidai vision photo.jpg --prompt "Describe the scene"
 ```

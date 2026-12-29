@@ -781,6 +781,66 @@ def scan(user=None, include_expansion: bool = False) -> dict[str, Any]:
     }
 
 
+def index(user=None, include_expansion: bool = False, limit: int = 0) -> dict[str, Any]:
+    """The atlas index: every entry with its source, category, claim, and word keys."""
+    rows = _all_rows(user, include_expansion=include_expansion)
+    word_counts = {}
+    for item in rows:
+        for word in item.get("keywords") or ():
+            word_counts[word] = word_counts.get(word, 0) + 1
+    data = scan(user, include_expansion=include_expansion)
+    entries = [
+        {
+            "id": item["id"],
+            "source": item["source"],
+            "category": item["category"],
+            "claim": item["claim"],
+            "title": item["title"],
+            "keywords": list(item.get("keywords") or ()),
+        }
+        for item in rows
+    ]
+    if limit:
+        entries = entries[:limit]
+    return {
+        "ok": True,
+        "count": len(rows),
+        "shown": len(entries),
+        "sources": data["sources"],
+        "categories": data["categories"],
+        "claims": data["claims"],
+        "word_keys": data["word_keys"],
+        "keyword_links": sum(word_counts.values()),
+        "entries": entries,
+        "disclosure": DISCLOSURE,
+    }
+
+
+def index_text(user=None, include_expansion: bool = False, limit: int = 25) -> str:
+    data = index(user, include_expansion=include_expansion)
+    lines = [
+        "VOIDAI ATLAS INDEX",
+        "- entries: %d" % data["count"],
+        "- sources: " + ", ".join(
+            "%s=%d" % (name, count) for name, count in sorted(data["sources"].items())),
+        "- word keys: %d; keyword links: %d" % (
+            data["word_keys"], data["keyword_links"]),
+        "- categories: " + ", ".join(
+            "%s=%d" % (name, count)
+            for name, count in sorted(data["categories"].items(), key=lambda pair: -pair[1])[:12]),
+        "- claims: " + ", ".join(
+            "%s=%d" % (name, count) for name, count in sorted(data["claims"].items())),
+        "Entries:",
+    ]
+    for item in data["entries"][:limit] if limit else data["entries"]:
+        lines.append("  %-38s %-14s %-9s %s" % (
+            item["id"], item["category"], item["claim"], item["title"]))
+    if limit and limit < data["count"]:
+        lines.append("  ... %d more entries; pass --limit 0 for all" % (data["count"] - limit))
+    lines.append(DISCLOSURE)
+    return "\n".join(lines)
+
+
 def audit(user=None, include_expansion: bool = False) -> dict[str, Any]:
     data = scan(user, include_expansion=include_expansion)
     rows = _all_rows(user, include_expansion=include_expansion)

@@ -175,8 +175,7 @@ def data_checks():
     check(
         "data: metric registry is unique and audited",
         metrics_audit["ok"]
-        and len(metrics.KEYS) == 34
-        and len(metric_keys) == 34
+        and len(metric_keys) == len(metrics.KEYS)
         and scan_data["metrics"]["keys"] == len(metrics.KEYS),
         "%d keys" % len(metrics.KEYS),
     )

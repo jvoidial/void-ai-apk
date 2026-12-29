@@ -1127,7 +1127,7 @@ does not prove persistence.
 - `python-src/voidai/magic.py` is the canonical 17-entry, bounded Kabbalah and
   world magic timeline. It labels every entry history, belief, or culture and
   keeps the no-supernatural-claim boundary.
-- `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
+- `atlas._aggregate()` includes the `magic` source, so the atlas is 448 entries
   and 3,308 word keys. `scan` exposes `MAGIC: 17 entries` and
   `topics.magic.catalog`.
 - The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
@@ -1142,11 +1142,11 @@ does not prove persistence.
   geometry, PHB layers/circuits, veil/energy/decay/voxel thresholds, modes,
   Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
   health reference entries.
-- `atlas.read()` returns the 443 base entries, per-user custom entries, and the
-  expansion (571 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+- `atlas.read()` returns the 448 base entries, per-user custom entries, and the
+  expansion (576 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
   and `client.atlas.read()` expose the same data.
-- `atlas.universe()` adds 1,347 knowledge-pack entries to the 571 atlas entries
-  (1,918 local entries, 7,785 word keys). It is a local catalog search, not live
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 576 atlas entries
+  (1,933 local entries, 7,833 word keys). It is a local catalog search, not live
   search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
 - Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
   capped at 500) and require an HTTPS reference plus a known claim label.

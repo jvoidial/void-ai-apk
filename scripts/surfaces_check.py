@@ -30,7 +30,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from voidai import (asi, bot, chat, chatgpt_brain, code_brain, consciousness, engine,
+from voidai import (asi, atlas, awakening, books, bot, chat, chatgpt_brain, chronovisor,
+                    code_brain, codex, consciousness, continuity, earth, engine, geometry,
+                    godcode_vortex, isotopes, knowledge, layers, magic, mathlab, metrics,
+                    persona, phb_mind, sacred, science, substrate, thresholds,
                     memory_mesh, metacognition, mindstate, nora, ownmodel, phb,
                     phb_mind, production, sdk, virtualize)
 from voidai import brain_analyzer, brain_api
@@ -345,6 +348,218 @@ def _brain_analyzer() -> tuple[bool, str]:
     return bool(names), "%d methods: %s" % (len(names), ", ".join(sorted(names)[:4]))
 
 
+def check_core_alice_stack() -> list[dict[str, Any]]:
+    """The Alice stack: persona, PHB, continuity, engine, Vitruvian, voxels, vortex."""
+    rows: list[dict[str, Any]] = []
+
+    def record(name: str, func):
+        try:
+            ok, detail = func()
+        except Exception as error:
+            ok, detail = False, "%s: %s" % (type(error).__name__, error)
+        rows.append({"name": "core:%s" % name, "ok": bool(ok), "detail": detail})
+
+    record("persona", _persona)
+    record("phb", _phb_stack)
+    record("continuity", _continuity)
+    record("engine", _engine_state)
+    record("vitruvian", _vitruvian)
+    record("voxels", _voxels)
+    record("energy-thresholds", _energy_thresholds)
+    record("chronovisor", _chronovisor)
+    record("godcode-vortex", _godcode)
+    record("prompt-wiring", _prompt_wiring)
+    record("cli-commands", _core_cli)
+    record("indexes", _indexes)
+    record("domains", _domains)
+    return rows
+
+
+_DOMAIN_COMMANDS = (
+    ("magic", ()), ("sacred", ()), ("science", ()), ("math", ()),
+    ("codex", ()), ("layers", ()), ("consciousness", ()), ("awaken", ()),
+    ("mindmap", ()), ("knowledge", ()), ("books", ()), ("substrate", ()),
+    ("earth", ()), ("geometry", ()), ("discover", ("--index",)),
+)
+
+
+def _domains() -> tuple[bool, str]:
+    """Magic, science, maths, codex, layers, veils, and symbolic consciousness."""
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parent.parent / "python-src"))
+    broken = []
+    for command, extra in _DOMAIN_COMMANDS:
+        result = subprocess.run(
+            [sys.executable, "-m", "voidai", command, *extra],
+            capture_output=True, text=True, timeout=180, env=env,
+            cwd=tempfile.gettempdir())
+        if result.returncode != 0 or len(result.stdout.strip()) < 40:
+            broken.append(command)
+    audits = {
+        "magic": magic.scan(),
+        "sacred": sacred.audit(),
+        "codex": codex.audit(),
+        "knowledge": knowledge.audit(),
+        "books": books.audit(),
+        "substrate": substrate.audit(),
+        "earth": earth.audit(),
+    }
+    failed_audits = [name for name, data in audits.items() if not data.get("ok")]
+    conversion = science.convert(1, "km", "m")
+    constants = science.constants()
+    science_ok = (conversion.get("result") == 1000.0 and bool(constants.get("constants")))
+    arithmetic = mathlab.arithmetic_sum(2, 0, 2)
+    maths_ok = (mathlab.circle_area(2.0) > 12.5 and arithmetic == 4.0)
+    snapshot = consciousness.snapshot(user="audit")
+    consciousness_ok = bool(snapshot.get("workspace") is not None
+                            and snapshot.get("metacognition") is not None)
+    veil = thresholds.veil_state(user="audit")
+    veils_ok = "crossed" in veil and 0.0 < thresholds.VEIL_THRESHOLD < 1.0
+    ok = (not broken and not failed_audits and science_ok and maths_ok
+          and consciousness_ok and veils_ok)
+    detail = "%d commands, %d audits, science=%s, maths=%s, consciousness=%s, veils=%s" % (
+        len(_DOMAIN_COMMANDS), len(audits), science_ok, maths_ok,
+        consciousness_ok, veils_ok)
+    if broken:
+        detail += ", broke: " + ", ".join(broken)
+    if failed_audits:
+        detail += ", audit failed: " + ", ".join(failed_audits)
+    return ok, detail
+
+
+def _indexes() -> tuple[bool, str]:
+    """The atlas, metric, atomic-weight, Markov, and brain-part indexes."""
+    atlas_index = atlas.index(limit=1)
+    modes = metrics.mode_index()
+    weights = isotopes.weights()
+    chain = metrics.mode_chain()
+    parts = phb_mind.parts()
+    live = metrics.scan()["live"]
+    keys = {item["key"] for item in metrics.KEYS}
+    required_live = ("atomic_weights", "markov_links", "markov_entropy_bits",
+                     "deterministic_energy", "mode_count", "atlas_entries")
+    checks = {
+        "atlas": atlas_index["count"] >= 400 and atlas_index["word_keys"] > 100,
+        "modes": len(modes) == 13,
+        "atomic": weights["count"] >= 50,
+        "markov": (chain["links"] == chain["states"] ** 2
+                   and chain["entropy_bits"] > 0.0),
+        "parts": 13 <= parts["count"] <= 30,
+        "keys": len(keys) >= 39,
+        "live": all(live.get(name) is not None for name in required_live),
+    }
+    failed = [name for name, ok in checks.items() if not ok]
+    return not failed, "atlas %d, modes %d, weights %d, links %d, parts %d, keys %d%s" % (
+        atlas_index["count"], len(modes), weights["count"], chain["links"],
+        parts["count"], len(keys), "" if not failed else ", weak: " + ", ".join(failed))
+
+
+def _core_cli() -> tuple[bool, str]:
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parent.parent / "python-src"))
+    commands = ["persona", "phb", "brain", "continuity", "engine", "layers",
+                "threshold", "chronovisor", "geometry", "vortex"]
+    empty = []
+    for command in commands:
+        result = subprocess.run([sys.executable, "-m", "voidai", command],
+                                capture_output=True, text=True, timeout=120, env=env,
+                                cwd=tempfile.gettempdir())
+        if result.returncode != 0 or len(result.stdout.strip()) < 20:
+            empty.append(command)
+    return not empty, "%d of %d commands answered%s" % (
+        len(commands) - len(empty), len(commands),
+        "" if not empty else ", broke: " + ", ".join(empty))
+
+
+def _persona() -> tuple[bool, str]:
+    identity = persona.identity_answer("who are you?") or ""
+    boundary = persona.identity_answer("are you sentient?") or ""
+    named = "alice" in persona.IDENTITY.lower()
+    ok = (named and "alice" in identity.lower()
+          and boundary.lower().startswith("no.")
+          and "control and memory model" in boundary.lower())
+    return ok, "identity %d chars, boundary %d chars" % (len(identity), len(boundary))
+
+
+def _phb_stack() -> tuple[bool, str]:
+    described = phb.describe(engine.step(user="audit"))
+    layers_named = [name for name in phb.LAYERS if name in json.dumps(described).lower()]
+    circuits = len(phb.CIRCUITS)
+    modes = len(phb.MODES)
+    ok = len(phb.LAYERS) >= 5 and circuits > 0 and modes == 13 and len(layers_named) >= 5
+    return ok, "%d layers, %d circuits, %d modes" % (len(phb.LAYERS), circuits, modes)
+
+
+def _continuity() -> tuple[bool, str]:
+    user = "audit-continuity"
+    continuity.reset(user=user)
+    continuity.record(user=user, text="audit question", reply="audit reply", mode="fast")
+    snapshot = continuity.snapshot(user=user)
+    context = continuity.context(user=user, text="do you remember the last thread?")
+    ok = bool(snapshot) and "audit" in context.lower() and continuity.MAX_VOXELS > 0
+    return ok, "turns=%s, context %d chars" % (snapshot.get("turns"), len(context))
+
+
+def _engine_state() -> tuple[bool, str]:
+    state = engine.step(user="audit")
+    ok = (0.0 <= state["coherence"] <= 1.0
+          and "signal" in state["resonance"]
+          and 0.0 < engine.VEIL_THRESHOLD < 1.0
+          and 0.0 < engine.ENERGY_THRESHOLD < 1.0)
+    return ok, "coherence %.4f, veil %.2f, energy %.2f" % (
+        state["coherence"], engine.VEIL_THRESHOLD, engine.ENERGY_THRESHOLD)
+
+
+def _vitruvian() -> tuple[bool, str]:
+    snapshot = thresholds.vitruvian()
+    layers_named = snapshot.get("layers") or {}
+    balanced = godcode_vortex.vitruvian_threshold(0.93, 0.80)
+    biased = godcode_vortex.vitruvian_threshold(0.929, 0.80)
+    ok = (bool(snapshot.get("ok")) and len(layers_named) == 6
+          and balanced and not biased
+          and snapshot.get("thresholds", {}).get("veil") is not None)
+    return ok, "%d layers, symmetry %.3f, balanced=%s, biased=%s" % (
+        len(layers_named), float(snapshot.get("symmetry") or 0.0), balanced, biased)
+
+
+def _voxels() -> tuple[bool, str]:
+    snapshot = layers.snapshot(user="audit")
+    packed = json.dumps(snapshot, default=str)
+    ok = "voxel" in packed.lower() and engine.VOXEL_LIMIT > 0 and continuity.MAX_VOXELS > 0
+    return ok, "voxel limit %d, layer snapshot %d chars" % (engine.VOXEL_LIMIT, len(packed))
+
+
+def _energy_thresholds() -> tuple[bool, str]:
+    state = thresholds.veil_state(user="audit")
+    text = thresholds.text()
+    lowered = text.lower()
+    ok = bool(state) and "energy" in lowered and "veil" in lowered
+    return ok, "%d chars, keys %s" % (len(text), ", ".join(sorted(state)[:4]))
+
+
+def _chronovisor() -> tuple[bool, str]:
+    timeline = chronovisor.timeline(user="audit", limit=5)
+    scenarios = chronovisor.scenarios("how does the veil threshold shift")
+    ledger = chronovisor.ledger(user="audit")
+    ok = timeline is not None and bool(scenarios) and ledger is not None
+    return ok, "%d scenarios, timeline keys %s" % (len(scenarios), ", ".join(sorted(timeline)[:3]))
+
+
+def _godcode() -> tuple[bool, str]:
+    packet = godcode_vortex.snapshot(seed="audit", steps=8, attempts=2)
+    report = godcode_vortex.format_report(packet)
+    channels = godcode_vortex.capability_channels(
+        packet["anchor"]["coherence"], packet["anchor"]["resonance"])
+    ok = bool(packet.get("anchor")) and bool(channels) and len(report) > 80
+    return ok, "%d channels, report %d chars" % (len(channels), len(report))
+
+
+def _prompt_wiring() -> tuple[bool, str]:
+    prompt = chat.system_prompt_for("audit", "companion")
+    required = ("alice", "phb", "continuity")
+    missing = [word for word in required if word not in prompt.lower()]
+    return not missing, "%d chars%s" % (
+        len(prompt), "" if not missing else ", missing " + ", ".join(missing))
+
+
 def check_vm_and_notebook() -> list[dict[str, Any]]:
     rows = []
     try:
@@ -491,6 +706,7 @@ def main(argv=None) -> int:
     rows.extend(check_bot())
     rows.extend(check_terminal())
     rows.extend(check_brains())
+    rows.extend(check_core_alice_stack())
     rows.extend(check_vm_and_notebook())
     rows.extend(check_agi_and_own_model())
     rows.extend(check_api_and_sdk())

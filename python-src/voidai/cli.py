@@ -182,7 +182,8 @@ def _build_parser():
         epilog="Command groups: init, info, doctor, config, auth, gen, chat, bot, "
                "astra, models, facets, compute, weightless, archetype, health, "
                "capabilities, diagnose, api, conversations, protein, quantum, pqc, "
-               "image, vision, deploy, serve. Run `voidai help` for details.",
+               "image, vision, deploy, serve, persona, phb, brain, vortex, "
+               "continuity, engine, chronovisor. Run `voidai help` for details.",
     )
     parser.add_argument("prompt", nargs="*", help="prompt for a one-shot answer")
     parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")

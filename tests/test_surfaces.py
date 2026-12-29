@@ -8,10 +8,15 @@ stub upstream, so they cover the request path without a model or a network.
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from unittest import TestCase
 
-from voidai import phb
+from voidai import metrics, phb
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("surfaces_check", ROOT / "scripts" / "surfaces_check.py")
@@ -46,6 +51,46 @@ class SurfaceTests(TestCase):
         rows = surfaces.check_brains()
         self.assertEqual([], _failed(rows))
         self.assertGreaterEqual(len(rows), 11)
+
+    def test_the_alice_stack_is_present_and_wired(self):
+        rows = surfaces.check_core_alice_stack()
+        self.assertEqual([], _failed(rows))
+        self.assertEqual(
+            {"core:persona", "core:phb", "core:continuity", "core:engine",
+             "core:vitruvian", "core:voxels", "core:energy-thresholds",
+             "core:chronovisor", "core:godcode-vortex", "core:prompt-wiring",
+             "core:cli-commands", "core:indexes",
+             "core:domains"},
+            {row["name"] for row in rows})
+
+    def test_every_new_index_answers_from_the_cli(self):
+        for command in (("atlas", "index"), ("metrics", "index"),
+                        ("brain", "parts"), ("isotopes", "weights")):
+            result = subprocess.run(
+                [sys.executable, "-m", "voidai", *command],
+                capture_output=True, text=True, timeout=180,
+                env=dict(os.environ, PYTHONPATH=str(ROOT / "python-src")),
+                cwd=tempfile.gettempdir())
+            self.assertEqual(0, result.returncode, result.stderr[-400:])
+            self.assertGreater(len(result.stdout.strip()), 100, command)
+
+    def test_metric_keys_cover_the_indexed_systems(self):
+        keys = {item["key"] for item in metrics.KEYS}
+        for key in ("metric:atomic_weights", "metric:markov_links",
+                    "metric:deterministic_energy", "metric:mode_geometry",
+                    "metric:atlas_index", "metric:shadow_triangle",
+                    "metric:light_ratio", "metric:temporal_decay",
+                    "metric:coherence_persistence", "metric:voxel"):
+            self.assertIn(key, keys)
+
+    def test_worker_commands_fall_back_to_local_engines(self):
+        for command in ("brain", "vortex"):
+            result = subprocess.run([sys.executable, "-m", "voidai", command, "--json"],
+                                    capture_output=True, text=True, timeout=120,
+                                    env=dict(os.environ, PYTHONPATH=str(ROOT / "python-src")),
+                                    cwd=tempfile.gettempdir())
+            self.assertEqual(0, result.returncode, result.stderr[-400:])
+            self.assertTrue(json.loads(result.stdout), command)
 
     def test_virtual_machine_lenses_and_routes(self):
         rows = {row["name"]: row for row in surfaces.check_vm_and_notebook()}

@@ -17,7 +17,7 @@ catalogs:
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 | `magic` | 17 | Kabbalah and world magic timeline, labelled history, belief, or culture |
 
-Total: 443 base entries. The base and derived catalog expose 3,300 indexed
+Total: 448 base entries. The base and derived catalog expose 3,300 indexed
 word keys, and every key resolves to entries across the full read.
 
 ## Full read and expansion
@@ -37,7 +37,7 @@ symbolic modules:
   frequency, decoding, the evidence boundary, and the health-index boundary
 
 That is 128 derived entries. `atlas.read()` returns the base atlas, custom
-entries, and the expansion; a fresh install therefore reads 571 entries.
+entries, and the expansion; a fresh install therefore reads 576 entries.
 
 ```bash
 PYTHONPATH=python-src python3 -m voidai atlas read
@@ -46,14 +46,32 @@ PYTHONPATH=python-src python3 -m voidai atlas expansion vortex
 PYTHONPATH=python-src python3 -m voidai atlas read --limit 0 --json
 ```
 
+## Atlas index
+
+`atlas.index()` is the explicit index of the atlas: one row per entry with its
+source, category, claim, title, and keywords, plus the counts behind it.
+
+- 448 entries across 11 sources (sacred 81, knowledge 59, books 57, mindscape
+  49, earth 46, metrics 39, longevity 32, substrate 32, atlas 20, magic 17,
+  codex 16)
+- 3,324 word keys and 1,951 keyword links
+- claims stay bounded: science, history, culture, symbolic, belief, legend,
+  philosophy, boundary, art, record, fiction, hypothesis, speculation,
+  medicine
+
+```bash
+PYTHONPATH=python-src python3 -m voidai atlas index
+PYTHONPATH=python-src python3 -m voidai atlas index all --json --limit 0
+```
+
 ## Universal local index
 
 `atlas.universe()` adds every local knowledge-pack entry to the atlas view. It
 does not add a new factual claim; it makes the existing packs searchable from
 the same dictionary surface.
 
-- 1,918 local entries: 571 atlas entries plus 1,347 pack entries
-- 7,785 indexed word keys across the combined catalog
+- 1,918 local entries: 576 atlas entries plus 1,347 pack entries
+- 7,833 indexed word keys across the combined catalog
 - `atlas.pack_rows()` keeps the pack provenance in `source_id`
 - `atlas.universe_lookup()` searches all local entries
 - `atlas.universe_stats()` reports sources and counts

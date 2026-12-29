@@ -13,7 +13,7 @@ from voidai import atlas, metrics
 class MetricTests(unittest.TestCase):
     def test_registry_covers_requested_keys(self):
         keys = {item["key"] for item in metrics.KEYS}
-        self.assertEqual(len(metrics.KEYS), 34)
+        self.assertEqual(len(metrics.KEYS), 39)
         for expected in (
             "metric:coherence", "metric:coherence_persistence", "metric:energy",
             "metric:energy_threshold", "metric:veil", "metric:veil_state",
@@ -35,7 +35,7 @@ class MetricTests(unittest.TestCase):
         report = metrics.audit()
         self.assertTrue(report["ok"], report)
         self.assertEqual(report["invalid"], [])
-        self.assertEqual(report["keys"], 34)
+        self.assertEqual(report["keys"], 39)
 
     def test_live_values_are_bounded(self):
         live = metrics.scan()["live"]
