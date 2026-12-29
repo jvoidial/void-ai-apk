@@ -39,7 +39,21 @@ def fetch_page(dataset: str, split: str, offset: int, length: int) -> dict:
         return json.loads(response.read())
 
 
-def collect(dataset: str, split: str, limit: int):
+def to_messages(row: dict, layout: str):
+    """Return a messages list for the dataset's layout, or None."""
+    if layout == "instruction":
+        instruction = (row.get("instruction") or "").strip()
+        context = (row.get("input") or "").strip()
+        answer = (row.get("output") or "").strip()
+        if not instruction or not answer:
+            return None
+        prompt = instruction + ("\n\n" + context if context else "")
+        return [{"role": "user", "content": prompt},
+                {"role": "assistant", "content": answer}]
+    return row.get("messages")
+
+
+def collect(dataset: str, split: str, limit: int, layout: str = "messages"):
     records, offset = [], 0
     while len(records) < limit:
         page = fetch_page(dataset, split, offset, min(PAGE, limit - len(records)))
@@ -48,7 +62,7 @@ def collect(dataset: str, split: str, limit: int):
             break
         for entry in rows:
             row = entry.get("row", {})
-            messages = row.get("messages")
+            messages = to_messages(row, layout)
             if not messages or not isinstance(messages, list):
                 continue
             record = {"messages": messages}
@@ -67,9 +81,11 @@ def main(argv=None) -> int:
     parser.add_argument("--split", default="train")
     parser.add_argument("--out", required=True)
     parser.add_argument("--limit", type=int, default=500)
+    parser.add_argument("--layout", default="messages", choices=("messages", "instruction"),
+                        help="messages, or instruction/input/output columns")
     args = parser.parse_args(argv)
 
-    records = collect(args.dataset, args.split, args.limit)
+    records = collect(args.dataset, args.split, args.limit, args.layout)
     if not records:
         raise SystemExit("no rows came back for %s/%s" % (args.dataset, args.split))
 
@@ -90,6 +106,7 @@ def main(argv=None) -> int:
         "license": provenance.get("license"),
         "consent": provenance.get("consent"),
         "closed_model_outputs": provenance.get("closed_model_outputs"),
+        "layout": args.layout,
         "fetched_via": ROWS,
     }
     out.with_suffix(out.suffix + ".manifest.json").write_text(

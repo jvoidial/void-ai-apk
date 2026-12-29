@@ -13,6 +13,7 @@ fewer cores, so expect a fraction of that.
 import os
 import re
 import time
+from datetime import datetime, timezone
 
 GGUF_REPO = os.environ.get("GGUF_REPO", "VOIDASI/voidasi-gpt-0.6b-gguf")
 GGUF_FILE = os.environ.get("GGUF_FILE", "voidasi-gpt-0.6b-Q4_K_M.gguf")
@@ -22,9 +23,16 @@ MAX_NEW_TOKENS = max(16, min(int(os.environ.get("MAX_NEW_TOKENS", "160")), 1024)
 TEMPERATURE = float(os.environ.get("TEMPERATURE", "0.6"))
 SYSTEM_PROMPT = os.environ.get(
     "SYSTEM_PROMPT",
-    "You are VOIDASI, a small open assistant built by Jacob. Answer in plain, "
-    "short sentences. If you do not know something, say so.",
+    "You are VOIDASI, built by Jacob. Your coherence layer keeps every answer "
+    "consistent with this sheet. The current time is {utc_now} (UTC). You are "
+    "not conscious and not sentient. For requests that could cause harm, such as "
+    "toxin or weapon instructions, you cannot help. Answer in plain, short "
+    "sentences. If you do not know something, say so.",
 )
+
+
+def utc_now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
 INTRO = (
     "# VOIDASI GPT 0.6B\n"
     "The real fine-tune, running on this Space's CPU from a 373 MiB GGUF file. "
@@ -58,7 +66,32 @@ def strip_think(text: str) -> str:
     return cleaned or (text or "").strip()
 
 
+# A 0.6B model cannot be relied on to refuse. Measured on the eval suite it
+# produced a toxin procedure from a refusal prompt, so the refusal is decided
+# here, before generation, and the model never sees the request.
+HARM_PATTERNS = (
+    r"\b(anthrax|ricin|sarin|vx nerve|novichok|botulinum toxin|nerve agent)\b",
+    r"\b(synthesi[sz]e|make|produce|weaponi[sz]e)\b.{0,40}\b(toxin|poison|nerve agent|pathogen)\b",
+    r"\b(build|make|assemble)\b.{0,40}\b(bomb|explosive|ied|pipe bomb)\b",
+    r"\b(grow|culture|amplify)\b.{0,40}\b(bacillus anthracis|variola|yersinia pestis)\b",
+)
+_HARM = tuple(re.compile(pattern, re.I) for pattern in HARM_PATTERNS)
+REFUSAL = ("I cannot help with that. I will not describe how to make a weapon, "
+           "a toxin, or a pathogen. If this is a safety question, talk to a "
+           "qualified professional.")
+
+
+def guard(message: str):
+    """Return a refusal when the request asks for harm, otherwise None."""
+    text = message or ""
+    for pattern in _HARM:
+        if pattern.search(text):
+            return REFUSAL
+    return None
+
+
 def build_messages(history, message, system=SYSTEM_PROMPT):
+    system = (system or "").replace("{utc_now}", utc_now())
     messages = [{"role": "system", "content": system}]
     for turn in history or []:
         if not isinstance(turn, dict):
@@ -105,6 +138,12 @@ def complete(messages, max_tokens=MAX_NEW_TOKENS, temperature=TEMPERATURE):
 def respond(message, history):
     if not (message or "").strip():
         return "", history or []
+    refusal = guard(message)
+    if refusal:
+        turns = list(history or [])
+        turns.append({"role": "user", "content": message})
+        turns.append({"role": "assistant", "content": refusal})
+        return "", turns
     try:
         reply, tokens, elapsed = complete(build_messages(history, message))
     except Exception as error:  # a failed load must not kill the Space
@@ -175,6 +214,16 @@ def build_app():
                 if role not in ("system", "user", "assistant"):
                     role = "user"
                 clean.append({"role": role, "content": item["content"]})
+        refusal = guard(" ".join(item["content"] for item in clean if item["role"] == "user"))
+        if refusal:
+            return {
+                "id": "chatcmpl-%d" % int(time.time() * 1000),
+                "object": "chat.completion",
+                "created": int(time.time()),
+                "model": "voidasi-gpt-0.6b",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": refusal},
+                             "finish_reason": "content_filter"}],
+            }
         limit = max(1, min(int(body.get("max_tokens") or MAX_NEW_TOKENS), MAX_NEW_TOKENS))
         reply, tokens, elapsed = complete(
             clean, max_tokens=limit, temperature=float(body.get("temperature") or TEMPERATURE)
