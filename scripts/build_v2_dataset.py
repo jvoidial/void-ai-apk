@@ -99,6 +99,11 @@ def main(argv: list[str] | None = None) -> int:
     paths = args.source or DEFAULT_SOURCES
     rows = load(paths, required=bool(args.source))
     print("loaded: %d rows from %d sources" % (len(rows), len(paths)))
+    if not rows:
+        raise SystemExit(
+            "error: no rows loaded. Pass --source for each input, or generate the "
+            "default sources first with scripts/rebuild_curriculum.sh"
+        )
 
     rows, dropped_dupes = dedupe(rows)
     print("after dedupe: %d rows (%d duplicates removed)" % (len(rows), dropped_dupes))

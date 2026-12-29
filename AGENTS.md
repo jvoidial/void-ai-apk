@@ -1784,6 +1784,19 @@ does not prove persistence.
   decontaminates val/test and writes `manifest.json` with licences and SHA-256
   digests. The combined corpus is CC-BY-SA-4.0 because of the share-alike
   sources. It is public dataset material, not human-reviewed VOIDASI chat.
+- `scripts/rebuild_curriculum.sh` is the only supported way to produce the
+  published splits. It generates the curriculum facets, assembles them with the
+  committed reviewed corpus at `training/data/reviewed/corpus.jsonl`, dedupes,
+  splits three ways, and then either publishes (`--publish`) or reports drift
+  against the Hub (`--check`).
+- The reviewed corpus is a committed input, not a build artifact. The published
+  dataset was once unmatchable because it had been assembled from scratch
+  directories in earlier sessions: a fresh clone rebuilt 0 rows and the Hub held
+  586, so the manifest check could never pass. Folding the published rows back
+  into the repository fixed that, and `--check` now reports matching hashes.
+- `scripts/build_v2_dataset.py` exits with an error when it loads no rows. It
+  used to print `0 rows` and write empty splits, which reads like a successful
+  build.
 - `VOIDASI/voidai-production-corpus` is the private Hub mirror. Do not make it
   public without preserving attribution and the share-alike notice.
 - `scripts/hf_jobs_build.sh` submits the 8B QLoRA build to HF Jobs. It requires
