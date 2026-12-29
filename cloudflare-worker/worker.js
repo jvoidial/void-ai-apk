@@ -5157,6 +5157,11 @@ function detectMode(userText, requestedMode) {
   return 'fast';
 }
 
+function paidOpenRouterAllowed(env) {
+  const value = String((env && env.OPENROUTER_ALLOW_PAID) || '').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes' || value === 'on';
+}
+
 function premiumEnabled(env) {
   const value = String((env && env.PREMIUM_ENABLED) || '').toLowerCase();
   return value === '1' || value === 'true' || value === 'yes' || value === 'on';
@@ -5189,6 +5194,12 @@ async function callOpenRouter(messages, env, model, opts) {
   if (!env.OPENROUTER_API_KEY) {
     return { ok: false, status: 401, provider: 'openrouter', model: model,
       text: '{"error":{"message":"no openrouter key"}}' };
+  }
+  // Free models end in `:free`; anything else draws on prepaid credit, so it
+  // stays off until the operator asks for it.
+  if (!String(model || '').endsWith(':free') && !opts.allowPaid && !paidOpenRouterAllowed(env)) {
+    return { ok: false, status: 0, provider: 'openrouter', model: model,
+      text: '{"error":{"message":"paid model skipped; set OPENROUTER_ALLOW_PAID=1 to allow it"}}' };
   }
   const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   const baseUrl = String(opts.openRouterBaseUrl || (env && env.OPENROUTER_BASE_URL) ||
@@ -6693,7 +6704,10 @@ export default {
     const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
     if (premiumRequest && ['deep', 'coder', 'github', 'builder'].indexOf(mode) !== -1) {
-      result = await callOpenRouter(finalMessages, env, premiumModel(env), callOpts);
+      // premiumRequest already requires PREMIUM_ENABLED, which is the operator's
+      // opt-in to spending, so the premium model may run once that switch is on.
+      result = await callOpenRouter(finalMessages, env, premiumModel(env),
+        Object.assign({}, callOpts, { allowPaid: true }));
     } else if (mode === 'research') {
       result = await researchReply(userText, outgoingMessages, env, contextBlock, callOpts, contextResult);
     } else if (mode === 'deep') {

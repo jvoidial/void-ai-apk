@@ -162,6 +162,25 @@ function json(obj, status, extraHeaders) {
   });
 }
 
+const RATE_WINDOW_MS = 60000;
+const RATE_MAX = 40;
+const rateBuckets = new Map();
+
+function rateLimited(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const now = Date.now();
+  if (rateBuckets.size > 5000) {
+    for (const [key, bucket] of rateBuckets) {
+      if (now > bucket.reset) rateBuckets.delete(key);
+    }
+  }
+  const bucket = rateBuckets.get(ip) || { count: 0, reset: now + RATE_WINDOW_MS };
+  if (now > bucket.reset) { bucket.count = 0; bucket.reset = now + RATE_WINDOW_MS; }
+  bucket.count++;
+  rateBuckets.set(ip, bucket);
+  return bucket.count > RATE_MAX;
+}
+
 function sameKey(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let diff = 0;
@@ -334,6 +353,9 @@ export default {
     }
     if (!sameKey(key, env.VOIDAI)) {
       return json({ error: { message: 'unauthorized' } }, 401);
+    }
+    if (rateLimited(request)) {
+      return json({ error: { message: 'rate limit' } }, 429);
     }
     let body;
     try { body = await request.json(); }

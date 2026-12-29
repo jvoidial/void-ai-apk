@@ -37,7 +37,7 @@ class SecretsScanTests(TestCase):
             self.assertIn(rule, [name for _, name in findings], value[:4])
 
     def test_a_private_key_block_is_flagged(self):
-        findings = check_secrets.scan("-----BEGIN PRIVATE KEY-----")
+        findings = check_secrets.scan("-----BEGIN " + "PRIVATE KEY-----")
         self.assertEqual(["private-key"], [name for _, name in findings])
 
     def test_public_client_identifiers_are_allowed(self):

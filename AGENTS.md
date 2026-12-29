@@ -448,6 +448,41 @@ all of them at once. Rotate every copy in the same sitting:
   Give each client its own key (or put Cloudflare Access in front) before
   handing the endpoint to people you do not control.
 
+## Credits and spend
+
+A leaked key is only half the risk. The other half is a path in the code that
+spends credits on a request nobody pays for. Every such path and the cap that
+already applies:
+
+| Path | Provider | Cap in the code |
+|---|---|---|
+| `/v1/chat/completions` | Groq, OpenRouter, Workers AI | model chosen by the server, never by the client; `MAX_MAX_TOKENS` 8192, `MAX_TOTAL_CHARS` 60000, 40 requests per minute per IP |
+| `body.premium` | OpenRouter premium model | needs `PREMIUM_ENABLED` in the Worker env; off by default, so no request can select it |
+| coder mode | OpenRouter `qwen/qwen3-coder-next` | `callOpenRouter` skips any model that does not end in `:free` unless `OPENROUTER_ALLOW_PAID=1`; Groq answers instead |
+| image route | Workers AI | `model` limited to `flux`, `turbo`, `kontext`; `MAX_IMAGE_CHARS` 12 MB |
+| live search | Tavily | runs only when `TAVILY_API_KEY` is set; remove the secret to remove the spend |
+| `/voidai-gpt` | Workers AI | `max_tokens` capped at 4096, 40 requests per minute per IP |
+| Spaces | Hugging Face | Space hardware and Inference Providers billing |
+
+- The rate limits live in the Worker isolate, so they bound one client, not the
+  account. The account-level bound is the provider budget below.
+- `scripts/check_spend.py` reads OpenRouter credits and the key limit, and
+  `--min-credits N` makes it a gate. Groq, Cloudflare, Hugging Face, Supabase,
+  and GitHub expose no equivalent API here; the script prints where each cap
+  lives.
+- Set a limit on the OpenRouter key the Worker uses, a Workers AI usage alert in
+  Cloudflare, and keep Spaces on CPU basic. A provider with no budget set can
+  bill without warning, and the code cannot prevent that.
+- `scripts/check_free_tier.py` runs in `security.yml` and fails when a workflow
+  names a larger runner (`ubuntu-latest-8-core`, `macos-15-xlarge`) or a Space
+  declares paid hardware (`a10g-small`, `l40sx1`, `cpu-upgrade`). Standard
+  runners, the self-hosted `gpu` label, and `cpu-basic` Spaces pass.
+- The free tiers stop serving instead of billing: GitHub Actions is free on a
+  public repository, Cloudflare's Free plan has no overage charge, Supabase
+  pauses a free project, Groq answers 429, and OpenRouter only spends prepaid
+  credits. The one balance that can drain is OpenRouter's, so that key carries
+  the limit.
+
 ## PQC notes
 
 - The `pqc` extra is `cryptography>=51`, which provides `mldsa` and `mlkem`. The
