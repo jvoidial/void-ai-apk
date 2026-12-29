@@ -698,6 +698,7 @@ check both with `./scripts/verify_sync.sh`.
 | [docs/PHONE_CONNECT.md](docs/PHONE_CONNECT.md) | Install the APK/IPA and connect the phone to the live Worker and Supabase project |
 | [docs/CLOUD_BUILD.md](docs/CLOUD_BUILD.md) | Terminal cloud console, GitHub Actions dispatch, zero local CPU/GPU |
 | [docs/WEIGHT_PHREAKING.md](docs/WEIGHT_PHREAKING.md) | Audit of the NemoChonk sound-byte abliteration claim |
+| [docs/GGUF_LANE.md](docs/GGUF_LANE.md) | Quantize a merged checkpoint to GGUF, benchmark it on CPU, and serve it with llama.cpp |
 | [docs/PRODUCTION_8B.md](docs/PRODUCTION_8B.md) | 8B-and-beyond lanes, GLP runtime steering, GPU build and serve |
 | [deploy/glp-universal/README.md](deploy/glp-universal/README.md) | GLP probe, derive, serve, and publish for any Hugging Face decoder |
 | [docs/GLP.md](docs/GLP.md) | What GLP is, how to derive and publish a vector, and its limits |
