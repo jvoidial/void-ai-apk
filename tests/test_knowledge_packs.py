@@ -37,12 +37,12 @@ class KnowledgePackTests(unittest.TestCase):
         self.assertEqual(packs["openai-math"]["counts"]["results"], 379)
         self.assertEqual(packs["openai-math"]["counts"]["manuscripts"], 748)
         self.assertGreaterEqual(packs["ossu-cs"]["counts"]["courses"], 50)
-        self.assertEqual(packs["science"]["counts"]["entries"], 55)
+        self.assertEqual(packs["science"]["counts"]["entries"], 64)
         self.assertEqual(packs["papers"]["counts"]["entries"], 40)
         self.assertEqual(packs["patents"]["counts"]["entries"], 14)
-        self.assertEqual(packs["pseudoscience"]["counts"]["entries"], 25)
+        self.assertEqual(packs["pseudoscience"]["counts"]["entries"], 26)
         self.assertEqual(packs["symbolic-research"]["counts"]["entries"], 6)
-        self.assertEqual(coverage["entries"], 1347)
+        self.assertEqual(coverage["entries"], 1357)
 
     def test_math_search_has_source_and_license(self):
         result = knowledge_packs.search("matrix multiplication exponent", limit=3)
@@ -76,7 +76,7 @@ class KnowledgePackTests(unittest.TestCase):
     def test_audit_passes(self):
         report = knowledge_packs.audit()
         self.assertTrue(report["ok"], report["issues"])
-        self.assertEqual(report["entries"], 1347)
+        self.assertEqual(report["entries"], 1357)
 
     def test_pseudoscience_classifies_bio_resonator(self):
         report = pseudoscience.classify("bio-resonator zero boundary work and newman's law")
@@ -105,7 +105,7 @@ class KnowledgePackTests(unittest.TestCase):
         )
         self.assertIsNotNone(match)
         rows = json.loads(match.group(1).replace("<\\/", "</"))
-        self.assertEqual(len(rows), 1347)
+        self.assertEqual(len(rows), 1357)
         self.assertIn("voidaiPackSearch", text)
         for command in ("/packs QUERY", "/papers QUERY", "/patents QUERY", "/science QUERY", "/claims QUERY"):
             self.assertIn(command, text)

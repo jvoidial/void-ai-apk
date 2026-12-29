@@ -11792,7 +11792,7 @@
       "commit": "",
       "disclosure": "Curated catalog of public science and academic portals. It is not a complete index of all science, and the linked source controls its own data, terms, and accuracy.",
       "counts": {
-        "entries": 55
+        "entries": 64
       },
       "entries": [
         {
@@ -12729,6 +12729,157 @@
             "portal"
           ],
           "note": "Portal or reference index. Check the linked source for current data and terms."
+        },
+        {
+          "id": "science-einstein-1905-photoelectric",
+          "kind": "reference",
+          "title": "Einstein 1905: the photoelectric effect",
+          "summary": "Proposes that light is absorbed in quanta of energy hf, explaining the threshold frequency and stopping potential that wave theory could not. Nobel Prize in Physics 1921.",
+          "url": "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "einstein",
+            "photoelectric",
+            "quantum",
+            "photon",
+            "nobel"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-einstein-1905-relativity",
+          "kind": "reference",
+          "title": "Einstein 1905: on the electrodynamics of moving bodies",
+          "summary": "Special relativity: the constancy of c and the relativity principle give time dilation, length contraction, and the Lorentz transformation. Annalen der Physik 17, 891.",
+          "url": "https://en.wikipedia.org/wiki/Annus_mirabilis_papers",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "einstein",
+            "relativity",
+            "special",
+            "lorentz",
+            "1905"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-einstein-1905-mass-energy",
+          "kind": "reference",
+          "title": "Einstein 1905: does the inertia of a body depend on its energy?",
+          "summary": "Introduces the mass-energy relation, later written E = mc^2. Annalen der Physik 18, 639.",
+          "url": "https://en.wikipedia.org/wiki/Mass%E2%80%93energy_equivalence",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "einstein",
+            "mass",
+            "energy",
+            "emc2",
+            "1905"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-einstein-1915-general-relativity",
+          "kind": "reference",
+          "title": "Einstein 1915: the field equations of gravitation",
+          "summary": "General relativity: gravity as spacetime curvature. Tested by Mercury's perihelion, light deflection in the 1919 eclipse, and gravitational redshift.",
+          "url": "https://en.wikipedia.org/wiki/General_relativity",
+          "field": "Physics",
+          "license": "See source",
+          "keywords": [
+            "einstein",
+            "gravity",
+            "relativity",
+            "general",
+            "spacetime"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-einstein-papers",
+          "kind": "reference",
+          "title": "The collected papers of Albert Einstein",
+          "summary": "Digitised papers, letters, and drafts with translations, published by Princeton University Press.",
+          "url": "https://einsteinpapers.press.princeton.edu/",
+          "field": "Archive",
+          "license": "See source",
+          "keywords": [
+            "einstein",
+            "papers",
+            "archive",
+            "letters"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-tesla-induction-motor",
+          "kind": "reference",
+          "title": "Tesla 1888: the AC induction motor and rotating magnetic field",
+          "summary": "Patents US 381,968 and US 382,280 describe a polyphase motor driven by a rotating magnetic field, the basis of the modern AC grid.",
+          "url": "https://patents.google.com/patent/US381968A/en",
+          "field": "Engineering",
+          "license": "See source",
+          "keywords": [
+            "tesla",
+            "motor",
+            "induction",
+            "ac",
+            "polyphase"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-tesla-coil",
+          "kind": "reference",
+          "title": "Tesla 1891: the Tesla coil",
+          "summary": "Patents US 454,622 and US 497,145 describe resonant air-core transformers used for high-frequency, high-voltage experiments and early radio work.",
+          "url": "https://patents.google.com/patent/US454622A/en",
+          "field": "Engineering",
+          "license": "See source",
+          "keywords": [
+            "tesla",
+            "coil",
+            "resonance",
+            "high frequency",
+            "radio"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-tesla-radio",
+          "kind": "reference",
+          "title": "Tesla 1893-1900: wireless transmission demonstrations and patents",
+          "summary": "Public demonstrations of wireless signalling and the 1900 radio patents. The Supreme Court upheld Tesla's priority claims in 1943.",
+          "url": "https://patents.google.com/patent/US645576A/en",
+          "field": "Engineering",
+          "license": "See source",
+          "keywords": [
+            "tesla",
+            "radio",
+            "wireless",
+            "patent",
+            "1893"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
+        },
+        {
+          "id": "science-tesla-wardenclyffe",
+          "kind": "reference",
+          "title": "Wardenclyffe: the unbuilt long-range wireless power project",
+          "summary": "A 1901-1906 attempt at long-distance wireless power and communication. It was abandoned when funding failed; no working over-unity power system was ever demonstrated.",
+          "url": "https://en.wikipedia.org/wiki/Wardenclyffe_Tower",
+          "field": "History",
+          "license": "See source",
+          "keywords": [
+            "tesla",
+            "wardenclyffe",
+            "wireless power",
+            "history"
+          ],
+          "note": "Primary source or archive. Check the linked record for the exact wording and terms."
         }
       ]
     },
@@ -13635,7 +13786,7 @@
       "commit": "",
       "disclosure": "Boundary catalog of claims that are pseudoscientific, rejected, or contested. It is not medical advice and does not replace professional care. Some entries are historical errors rather than active claims.",
       "counts": {
-        "entries": 25
+        "entries": 26
       },
       "entries": [
         {
@@ -14011,6 +14162,23 @@
             "reparative therapy"
           ],
           "boundary": "This entry records a claim and its scientific status; it is not a medical recommendation. Some topics are historical errors or contested claims rather than settled pseudoscience. Check the linked source and current consensus.",
+          "license": "See source"
+        },
+        {
+          "id": "pseudoscience-free-energy",
+          "kind": "pseudoscience",
+          "title": "Free energy and over-unity machines",
+          "summary": "Claims that a device delivers more energy than it takes in, or draws usable power from the vacuum. Energy conservation and every independent measurement rule this out. Tesla's wireless work transmitted power from a source; it was not over-unity. No over-unity device has passed a controlled test.",
+          "url": "https://www.nist.gov/si-redefinition/kilogram/energy-conservation",
+          "status": "pseudoscience or rejected claim",
+          "keywords": [
+            "free energy",
+            "over unity",
+            "perpetual motion",
+            "zero point",
+            "tesla"
+          ],
+          "boundary": "This entry records a claim and its scientific status; it is not a physical or medical claim. Over-unity claims fail energy conservation and controlled measurement.",
           "license": "See source"
         }
       ]

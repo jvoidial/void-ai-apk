@@ -291,6 +291,16 @@ def cmd_facets(argv):
                          or data["geometry"]["missing"]) else 1
     if action == "build":
         source, out = Path(args.source), Path(args.out)
+        missing = [str(source / name) for name in ("train.jsonl", "val.jsonl")
+                   if not (source / name).is_file()]
+        if missing:
+            print(
+                "no source dataset: %s\n"
+                "Build one first: `voidai facets plan` for the plan, then write rows and "
+                "check them with `voidai facets coverage PATH`." % ", ".join(missing),
+                file=sys.stderr,
+            )
+            return 1
         train = facets.load_dataset(source / "train.jsonl")
         val = facets.load_dataset(source / "val.jsonl")
         persona = facets.current_persona()
