@@ -1,0 +1,122 @@
+name: VOIDASI Terminal Notebook
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Source checkpoint (HF id or local path)
+        required: true
+        default: VOIDASI/voidasi-gpt-0.6b
+        type: string
+      quant:
+        description: Quant to build (Q4_K_M, Q8_0, Q2_K, IQ3_XXS)
+        required: true
+        default: Q4_K_M
+        type: string
+      publish:
+        description: Upload the result to repo_id
+        required: true
+        default: false
+        type: boolean
+      repo_id:
+        description: Destination HF repository when publishing
+        required: true
+        default: VOIDASI/voidasi-gpt-0.6b-gguf
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voidasi-notebook
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan every cell without spending the runner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Notebook self-test
+        run: PYTHONPATH=python-src python3 -m unittest tests.test_voidasi_notebook -q
+
+      - name: Dry run
+        run: |
+          python3 notebooks/voidasi_production.py --list
+          python3 notebooks/voidasi_production.py --all --dry-run \
+            --model "${{ inputs.model }}" \
+            --quant "${{ inputs.quant }}" \
+            --repo "${{ inputs.repo_id }}" \
+            ${{ inputs.publish && '--publish' || '' }} \
+            --state "$RUNNER_TEMP/notebook" \
+            --out "$RUNNER_TEMP/gguf"
+
+  build:
+    name: Build the artifact
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache llama.cpp
+        uses: actions/cache@v4
+        with:
+          path: .notebook/llama.cpp
+          key: llama-cpp-${{ runner.os }}-v1
+
+      - name: Convert and quantize
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 notebooks/voidasi_production.py --all --to convert \
+            --model "${{ inputs.model }}" \
+            --quant "${{ inputs.quant }}" \
+            --state .notebook \
+            --out gguf
+
+      - name: Publish
+        if: ${{ inputs.publish }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN" || {
+            echo "::error::HF_TOKEN is not configured for this repository."
+            exit 1
+          }
+          python3 notebooks/voidasi_production.py --cell publish --publish \
+            --model "${{ inputs.model }}" \
+            --quant "${{ inputs.quant }}" \
+            --repo "${{ inputs.repo_id }}" \
+            --state .notebook \
+            --out gguf
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gguf-${{ inputs.quant }}
+          path: |
+            gguf/*.gguf
+            gguf/MANIFEST.json
+            gguf/README.md
+            gguf/SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          echo "## VOIDASI notebook" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- model: \`${{ inputs.model }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- quant: \`${{ inputs.quant }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- published: \`${{ inputs.publish }}\`" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json, pathlib; m = json.loads(pathlib.Path('gguf/MANIFEST.json').read_text()); print('\n'.join('| %s | %d bytes |' % (i.get('quant'), i.get('bytes', 0)) for i in m.get('artifacts', [])))" >> "$GITHUB_STEP_SUMMARY"

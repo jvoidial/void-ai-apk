@@ -1,0 +1,86 @@
+# Terminal notebook
+
+`notebooks/voidasi_production.py` is the Colab notebook turned into a program.
+One file, eight cells, no browser, no Google account, no GPU. It runs on a
+laptop over SSH, in a container, on a Hugging Face job, or on a GitHub runner.
+
+## Why a program instead of an `.ipynb`
+
+A notebook file needs Jupyter to read it, a kernel to run it, and a person to
+click. This one needs `python3`. The cells are functions, the results live in a
+state file, and the CLI runs one cell or all of them:
+
+    python3 notebooks/voidasi_production.py --list
+
+    1. env       What this machine is, before installing anything.
+    2. deps      Install the Python packages the conversion needs.
+    3. engine    Find llama.cpp, or build it once into the state directory.
+    4. convert   Merged checkpoint to GGUF, through the repository script.
+    5. evaluate  Perplexity of the quant against the BF16 file, when the tools exist.
+    6. publish   Push the artifacts and a model card, then verify the remote hashes.
+    7. serve     The command that turns the artifact into an OpenAI-compatible endpoint.
+    8. report    Write the run summary and print it.
+
+## The three ways to run it
+
+**Terminal, over SSH or on the machine in front of you**
+
+    python3 notebooks/voidasi_production.py --all --bench \
+      --model VOIDASI/voidasi-gpt-0.6b --quant Q4_K_M \
+      --state .notebook --out gguf
+
+    python3 notebooks/voidasi_production.py --cell serve --start-server
+
+**GitHub Actions, no local machine at all**
+
+The workflow **VOIDASI Terminal Notebook** takes `model`, `quant`, `publish` and
+`repo_id`. It first runs the dry run and the notebook's own tests, then builds on
+a fresh runner, publishes when asked, and uploads the artifact. Add `HF_TOKEN`
+as a repository secret to enable publishing.
+
+**Hugging Face**
+
+A Docker or Gradio Space on free `cpu-basic` now returns `402 Payment Required`
+unless the account has PRO; static Spaces stay free. Two options:
+
+- with PRO, `scripts/deploy_hf_space.py` ships `deploy/hf-space-gguf`, which
+  serves the published GGUF with llama.cpp on CPU;
+- without PRO, run the same bundle anywhere Docker runs:
+
+      docker build -t voidasi-gguf deploy/hf-space-gguf
+      docker run -p 7860:7860 voidasi-gguf
+
+  The image serves the chat page at `/` and `POST /v1/chat/completions` on the
+  same port, so the Worker can point at it.
+
+## Dry runs
+
+`--dry-run` prints every command and changes nothing, which is what CI uses to
+check the plan before spending a runner. It still writes the state file and, in
+the publish cell, the model card and checksums, so you can read what would go
+out.
+
+## State and resumption
+
+Each cell writes `.notebook/state.json` after it finishes. A later invocation
+picks the state up, so a dropped SSH session costs one cell, not the whole run.
+`--from` and `--to` bound the range:
+
+    python3 notebooks/voidasi_production.py --from convert --to report
+
+## Guards
+
+- The publish cell refuses a quant that the manifest lists under `rejected`.
+  Q2_K on the 0.6B checkpoint measured 1219 perplexity against 93.7 for
+  Q4_K_M; it is not shippable and the notebook will not ship it.
+- The publish cell verifies every uploaded file by comparing the local SHA-256
+  with the LFS hash the Hub reports.
+- The card it writes contains only measured numbers: file sizes, hashes,
+  perplexity, tokens per second, and the reasons a quant was rejected.
+
+## Tests
+
+`tests/test_voidasi_notebook.py` covers the cell registry and order, the
+`--list` output, the dry-run guarantees, the rejected-quant guard, the card
+renderer, state round-tripping, and the CLI error paths. Thirteen tests, no
+network.

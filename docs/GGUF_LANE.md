@@ -127,6 +127,25 @@ per token, which is why it wants a GPU or a high-bandwidth CPU.
 The model ignores KV cache traffic and compute limits, so treat its output as an
 upper bound, not a promise.
 
+## Running the lane without a laptop
+
+`notebooks/voidasi_production.py` runs this whole page as eight cells in a
+terminal: environment check, dependencies, engine build, convert, evaluate,
+publish, serve, report. It works over SSH, in Docker, on a Hugging Face job, or
+on a GitHub runner through the **VOIDASI Terminal Notebook** workflow. See
+`docs/TERMINAL_NOTEBOOK.md`.
+
+The published artifact lives at
+[huggingface.co/VOIDASI/voidasi-gpt-0.6b-gguf](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b-gguf):
+Q4_K_M (373 MiB, 93.73 perplexity against 88.41 for BF16) and Q8_0 as the
+reference. Q2_K and IQ3_XXS were built, measured and rejected; the card carries
+the numbers and the reasons.
+
+`deploy/hf-space-gguf` serves the same file from a CPU Space with llama.cpp, at
+`/` for the chat page and `/v1/chat/completions` for the Worker. Docker and
+Gradio Spaces need PRO on free `cpu-basic` hardware; the bundle also runs with
+`docker build && docker run` anywhere.
+
 ## Knobs this lane exposes, and when they pay
 
 | Knob | Flag | Pays off when |

@@ -54,3 +54,20 @@ GROQ_API_KEY=... python3 app.py
 - No 60k tok/s claim.
 - A Space can sleep when idle.
 - The gate remains the evidence for the fixed prompt suite.
+
+## The GGUF Space
+
+`deploy/hf-space-gguf` is the other path: it serves the published GGUF with
+llama.cpp instead of torch, so the image is small and the weights are 373 MiB.
+It answers on `/` with a Gradio chat page and on `/v1/chat/completions` with the
+OpenAI schema, in one process on port 7860.
+
+    python3 scripts/deploy_hf_space.py --dry-run \
+        --space-dir deploy/hf-space-gguf --repo-id VOIDASI/voidasi-gguf
+
+Hugging Face now answers `402 Payment Required` when a free account creates a
+Docker or Gradio Space on `cpu-basic`. Static Spaces remain free. Without PRO,
+run the bundle anywhere Docker runs:
+
+    docker build -t voidasi-gguf deploy/hf-space-gguf
+    docker run -p 7860:7860 voidasi-gguf
