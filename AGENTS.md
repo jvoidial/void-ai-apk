@@ -549,6 +549,12 @@ already applies:
 - `scripts/build_v2_dataset.py` splits train, val and test in one pass with a
   fixed seed, so no row lands in two splits. Rebuilding the corpus used to leave
   14 of 17 test rows inside train.
+- The CPU LoRA lane is a pipeline proof. `scripts/train_cpu_lora.py` needs torch,
+  transformers, peft and datasets, and costs about 25 seconds per step at
+  sequence length 512 on four vCPUs, so a 60-step preview is roughly 24 minutes.
+  Loss is not comparable between runs on different corpora. The production build
+  is `scripts/hf_jobs_build.sh`, which spends HF Jobs credit and refuses to run
+  without `CONFIRM=yes`.
 
 ## Symbols and search
 
