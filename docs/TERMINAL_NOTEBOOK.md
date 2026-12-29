@@ -135,6 +135,17 @@ per token and is fast, but it still needs 500 GB of memory at four bits. The
 pipeline is the same; the hardware is the constraint, and the script states it
 in numbers before anything is downloaded.
 
+## Shipping the weights without a subscription
+
+After the convert cell, the artifact directory holds the GGUF, the manifest, the
+card and the checksums. GitHub will host them for free as release assets:
+
+    python3 scripts/publish_release.py --dir gguf --tag gguf-0.6b-v1
+    python3 scripts/publish_release.py --dir gguf --tag gguf-0.6b-v1 --execute
+
+That is the path when a Hugging Face Space would need PRO. `docs/FREE_HOSTING.md`
+has the whole free stack and what it cannot do.
+
 ## Tests
 
 `tests/test_voidasi_notebook.py` covers the cell registry and order, the
