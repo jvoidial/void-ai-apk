@@ -71,13 +71,32 @@ def build_messages(history, message, system=SYSTEM_PROMPT):
     return messages
 
 
+IM_START = "<|im_start|>"
+IM_END = "<|im_end|>"
+ENDOFTEXT = "<|endoftext|>"
+
+
+def render_prompt(messages):
+    """Qwen3 chat template, written out because the GGUF carries no template."""
+    parts = []
+    for message in messages:
+        role = message.get("role", "user")
+        parts.append("%s%s\n%s%s\n" % (IM_START, role, message.get("content", ""), IM_END))
+    parts.append("%sassistant\n" % IM_START)
+    return "".join(parts)
+
+
 def complete(messages, max_tokens=MAX_NEW_TOKENS, temperature=TEMPERATURE):
     """Return the reply text, the token count and the elapsed seconds."""
     started = time.time()
-    result = model().create_chat_completion(
-        messages=messages, max_tokens=max_tokens, temperature=temperature
+    result = model().create_completion(
+        prompt=render_prompt(messages),
+        max_tokens=max_tokens,
+        temperature=temperature,
+        stop=[IM_END, ENDOFTEXT],
     )
-    reply = strip_think(result["choices"][0]["message"]["content"])
+    text = result["choices"][0].get("text", "")
+    reply = strip_think(text)
     elapsed = max(time.time() - started, 1e-6)
     tokens = int(result.get("usage", {}).get("completion_tokens", 0))
     return reply, tokens, elapsed
@@ -175,6 +194,8 @@ def build_app():
             "usage": {"prompt_tokens": 0, "completion_tokens": tokens, "total_tokens": tokens},
             "timings": {
                 "seconds": round(elapsed, 3),
+                "tokens": tokens,
+                "completion_tokens": tokens,
                 "tokens_per_second": round(tokens / elapsed, 2),
             },
         }

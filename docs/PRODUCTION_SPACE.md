@@ -71,3 +71,12 @@ run the bundle anywhere Docker runs:
 
     docker build -t voidasi-gguf deploy/hf-space-gguf
     docker run -p 7860:7860 voidasi-gguf
+
+The whole Space lifecycle has a terminal console:
+
+    python3 scripts/hf_space.py all --bundle deploy/hf-space-gguf \
+        --repo-id VOIDASI/voidasi-gguf --wait 900
+
+It builds, deploys, waits for `RUNNING`, then sends a prompt and prints the
+tokens per second. `plan`, `status`, `verify`, `vars`, `secrets`, `pause`,
+`restart` and `delete` are the other subcommands.

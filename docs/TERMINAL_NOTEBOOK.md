@@ -78,6 +78,36 @@ picks the state up, so a dropped SSH session costs one cell, not the whole run.
 - The card it writes contains only measured numbers: file sizes, hashes,
   perplexity, tokens per second, and the reasons a quant was rejected.
 
+## The Space console
+
+`scripts/hf_space.py` is the same idea for Hugging Face Spaces. One command per
+job, no browser, and the SDK comes from the bundle's card so it works for
+`docker`, `gradio`, and `static` bundles:
+
+    python3 scripts/hf_space.py plan    --bundle deploy/hf-space-gguf
+    python3 scripts/hf_space.py deploy  --bundle deploy/hf-space-gguf \
+        --repo-id VOIDASI/voidasi-gguf --wait 900
+    python3 scripts/hf_space.py status  --repo-id VOIDASI/voidasi-gguf
+    python3 scripts/hf_space.py verify  --repo-id VOIDASI/voidasi-gguf
+    python3 scripts/hf_space.py all     --bundle deploy/hf-space-gguf \
+        --repo-id VOIDASI/voidasi-gguf --wait 900
+
+`all` builds the artifact with the notebook, deploys, waits for `RUNNING`, then
+sends a real prompt and prints the tokens per second. `verify` also accepts
+`--url`, which is how you check a container:
+
+    docker run -d -p 7860:7860 voidasi-gguf
+    python3 scripts/hf_space.py verify --url http://127.0.0.1:7860
+
+    /health -> 200 {"ok":true,"loaded":true}
+    answer: Say hello! How are you?
+    wall clock: 0.31s | 11 tokens | 36.1 tok/s on the server
+
+`vars`, `secrets`, `pause`, `restart` and `delete` (which needs `--yes`) cover
+the rest of the lifecycle. When Hugging Face answers 402, the console prints the
+PRO explanation and the Docker alternative and exits with code 3, so a script
+can branch on it instead of parsing a traceback.
+
 ## Tests
 
 `tests/test_voidasi_notebook.py` covers the cell registry and order, the
