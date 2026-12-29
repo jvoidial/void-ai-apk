@@ -1,0 +1,65 @@
+{
+  "schema": "voidasi.cpu-benchmark/1",
+  "boundary": "Throughput on one machine. Not a quality measure, not a claim about other hardware.",
+  "measured_at": "2026-12-28",
+  "engine": {
+    "name": "llama.cpp",
+    "build": "333ab2e",
+    "flags": "Release, GGML_NATIVE=ON"
+  },
+  "host": {
+    "cpu_threads": 4,
+    "ram_gb": 15,
+    "gpu": "none",
+    "os": "Linux (Debian, gcc 14.2)"
+  },
+  "settings": {
+    "threads": 4,
+    "ctx": 2048,
+    "slots": 1,
+    "temperature": 0,
+    "tokens": 96,
+    "measured_through": "llama-server /completion timings"
+  },
+  "runs": [
+    {
+      "label": "0.6B Q4_K_M",
+      "model": "VOIDASI/voidasi-gpt-0.6b-gguf",
+      "prefill_t_s": 173.9,
+      "gen_t_s": 45.8
+    },
+    {
+      "label": "8B Q4_K_M",
+      "model": "Qwen/Qwen3-8B-GGUF",
+      "prefill_t_s": 12.8,
+      "gen_t_s": 6.4
+    },
+    {
+      "label": "8B + 0.6B draft",
+      "model": "Qwen/Qwen3-8B-GGUF",
+      "draft": "voidasi-gpt-0.6b-Q4_K_M",
+      "spec_type": "draft-simple",
+      "draft_max": 4,
+      "prefill_t_s": 11.8,
+      "gen_t_s": 3.3
+    }
+  ],
+  "speculative_speedup": 0.52,
+  "service": {
+    "model": "voidasi-gpt-0.6b-Q4_K_M",
+    "slots": 2,
+    "wall_seconds": 2.2,
+    "reply_tokens": "about 110"
+  },
+  "findings": [
+    "Speculative decoding halved throughput here: 6.4 t/s became 3.3 t/s (0.52x).",
+    "This build of llama.cpp runs no speculation at all unless --spec-type names an implementation; without it the draft model loads and does nothing, and the run looks identical to a plain one.",
+    "llama-cli in this build writes to the terminal instead of stdout, so piping its output captures nothing. Measure through llama-server and read the JSON timings.",
+    "A 0.6B model is the only size that is interactive on CPU: 45.8 t/s against 6.4 t/s for an 8B."
+  ],
+  "estimate_for_2_vcpu": {
+    "note": "Free Colab CPU has 2 vCPU, about half this host.",
+    "0.6B_gen_t_s": 23,
+    "8B_gen_t_s": 3.2
+  }
+}

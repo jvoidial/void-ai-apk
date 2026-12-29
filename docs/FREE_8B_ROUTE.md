@@ -94,6 +94,11 @@ The maintained Colab lane, with the runtime check, the corpus check and a held-o
 check built in:
 [notebooks/VOIDASI-8B-COLAB-FREE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-COLAB-FREE.ipynb)
 
+No GPU at all? [notebooks/VOIDASI-CPU-PRODUCTION.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-CPU-PRODUCTION.ipynb)
+serves the quantized models on CPU, measures real throughput, and records the
+numbers in `docs/CPU_BENCHMARK.json`. On four threads a 0.6B answers at 45.8 t/s
+and an 8B at 6.4 t/s, and speculative decoding made it slower, not faster.
+
 The same recipe by hand:
 
 ```bash
