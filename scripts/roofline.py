@@ -171,7 +171,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--table", action="store_true", help="matrix of hardware for the model")
     parser.add_argument("--list", action="store_true", help="print known models and hardware")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+    parser.add_argument("--params", type=float, help="total parameters in billions, any size")
+    parser.add_argument("--active", type=float, help="active parameters in billions for a MoE")
     args = parser.parse_args(argv)
+
+    if args.params:
+        key = "custom-%gB" % args.params
+        MODELS[key] = {"params_b": args.params,
+                       "active_b": args.active or args.params,
+                       "note": "supplied with --params."}
+        args.model = key
 
     if args.list:
         for name, spec in sorted(MODELS.items()):
@@ -274,8 +283,12 @@ def main(argv: list[str] | None = None) -> int:
             "bandwidth_gbs": board["bandwidth_gbs"],
             "memory_gb": board["memory_gb"],
             "weight_bytes": weight_bytes(spec["params_b"], bits),
+            "bytes_per_token": bytes_per_token(spec["active_b"], bits),
             "decode_ceiling_tok_s": round(ceiling, 2),
+            "fits": weight_bytes(spec["params_b"], bits) <= board["memory_gb"] * 1e9,
         }
+        if not result["fits"]:
+            result["verdict"] = "does not fit in %s GB of memory" % board["memory_gb"]
     else:
         result = assess(args.model, args.hardware, bits, args.efficiency)
 

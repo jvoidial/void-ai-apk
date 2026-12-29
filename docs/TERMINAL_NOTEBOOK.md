@@ -108,6 +108,33 @@ the rest of the lifecycle. When Hugging Face answers 402, the console prints the
 PRO explanation and the Docker alternative and exits with code 3, so a script
 can branch on it instead of parsing a traceback.
 
+## Any size, up to the datacenter
+
+The notebook and the console take `--model`, so they are not tied to the 0.6B
+preview. `scripts/roofline.py` answers the other half of the question, whether a
+given size can run on given hardware:
+
+    python3 scripts/roofline.py --params 1000 --bits 2 --hardware h100-sxm
+    custom-1000B on h100-sxm at 2.00 bits per weight
+      weights      250.00 GB
+      per token    250.00 GB
+      ceiling       11.26 tok/s
+      verdict      does not fit in 80.0 GB of memory
+
+    python3 scripts/roofline.py --params 1000 --active 40 --bits 4 \
+        --bandwidth 8000 --capacity 1024
+    custom-1000B on measured at 4.00 bits per weight
+      weights      500.00 GB
+      per token     20.00 GB
+      ceiling      336.00 tok/s
+
+A trillion dense parameters is 250 GB at two bits and reads all of it for every
+token, so it needs a multi-GPU box and still lands near 11 tok/s at H100
+bandwidth. A trillion-parameter mixture of experts with 40B active reads 20 GB
+per token and is fast, but it still needs 500 GB of memory at four bits. The
+pipeline is the same; the hardware is the constraint, and the script states it
+in numbers before anything is downloaded.
+
 ## Tests
 
 `tests/test_voidasi_notebook.py` covers the cell registry and order, the

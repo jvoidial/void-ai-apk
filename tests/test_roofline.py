@@ -131,5 +131,36 @@ class CliTests(unittest.TestCase):
         self.assertAlmostEqual(payload["decode_ceiling_tok_s"], 27.49, delta=0.5)
 
 
+class ArbitrarySizeTests(unittest.TestCase):
+    """--params lets any size be audited, up to the datacenter models."""
+
+    def run_json(self, *argv):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            roofline.main(list(argv) + ["--json"])
+        return json.loads(buffer.getvalue())
+
+    def test_a_trillion_parameters_at_two_bits_needs_250_gb(self):
+        result = self.run_json("--params", "1000", "--bits", "2", "--hardware", "h100-sxm")
+        self.assertAlmostEqual(result["weight_bytes"] / 1e9, 250.0, delta=1.0)
+        self.assertFalse(result["fits"])
+        self.assertIn("does not fit", result["verdict"])
+
+    def test_a_trillion_parameter_moe_reads_only_its_active_experts(self):
+        dense = self.run_json("--params", "1000", "--bits", "4",
+                              "--bandwidth", "8000", "--capacity", "1024")
+        sparse = self.run_json("--params", "1000", "--active", "40", "--bits", "4",
+                               "--bandwidth", "8000", "--capacity", "1024")
+        self.assertAlmostEqual(dense["bytes_per_token"] / 1e9, 500.0, delta=1.0)
+        self.assertAlmostEqual(sparse["bytes_per_token"] / 1e9, 20.0, delta=1.0)
+        self.assertGreater(sparse["decode_ceiling_tok_s"], dense["decode_ceiling_tok_s"] * 10)
+
+    def test_the_custom_size_is_printed_in_the_header(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            roofline.main(["--params", "1000", "--bits", "2", "--hardware", "h100-sxm"])
+        self.assertIn("custom-1000B", buffer.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
