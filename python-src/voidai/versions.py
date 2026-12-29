@@ -50,6 +50,14 @@ def _numbers(version):
     return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
 
 
+def _installed_version():
+    try:
+        from importlib.metadata import version as dist_version
+        return dist_version("voidai")
+    except Exception:
+        return "(unknown)"
+
+
 def _release_index():
     raw = _read("hf-spaces/voidasi-bot/releases.json")
     if raw is None:
@@ -101,6 +109,17 @@ def _one_ahead(app, index):
 def audit():
     """Compare the tracks and report each rule as pass or fail."""
     entries = scan()
+    if not any(entry["version"] for entry in entries):
+        return {
+            "ok": True,
+            "consistent": True,
+            "entries": [],
+            "checks": [],
+            "tracks": {},
+            "note": "no source tree at %s; installed voidai %s has nothing to compare" % (
+                ROOT, _installed_version()),
+            "disclosure": DISCLOSURE,
+        }
     values = _by_label(entries)
     checks = []
 
@@ -179,12 +198,17 @@ def text(data=None):
         lines.append("  %-10s %-8s %-14s %s" % (
             entry["label"], entry["track"], entry["version"] or "(missing)", entry["path"],
         ))
-    lines.append("- tracks:")
-    for name, values in data["tracks"].items():
-        lines.append("  %-8s %s" % (name, ", ".join(value or "(missing)" for value in values)))
-    lines.append("- checks:")
-    for item in data["checks"]:
-        lines.append("  %s %s (%s)" % ("PASS" if item["ok"] else "FAIL", item["name"], item["detail"]))
+    if data["tracks"]:
+        lines.append("- tracks:")
+        for name, values in data["tracks"].items():
+            lines.append("  %-8s %s" % (name, ", ".join(value or "(missing)" for value in values)))
+    if data["checks"]:
+        lines.append("- checks:")
+        for item in data["checks"]:
+            lines.append("  %s %s (%s)" % (
+                "PASS" if item["ok"] else "FAIL", item["name"], item["detail"]))
+    if data.get("note"):
+        lines.append("- " + data["note"])
     lines.append("- " + ("all checks pass" if data["consistent"] else "drift found"))
     lines.append("- boundary: " + DISCLOSURE)
     return "\n".join(lines)

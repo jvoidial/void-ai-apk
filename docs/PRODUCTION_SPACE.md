@@ -21,6 +21,25 @@ The workflow:
 5. waits for `RUNNING` or `SLEEPING`;
 6. prints the Space URL.
 
+### When the create call answers 401
+
+`VOIDASI/voidasi-production` does not exist yet: the account holds
+`voidasi-bot`, `voidasi-gpt`, and `voidasi-system`. Every run of the workflow so
+far stopped at `POST /api/repos/create` with `401 Unauthorized`, and the message
+`Invalid username or password` means the repository secret is a read-only or
+fine-grained token. A token that reads `whoami` can still be refused here.
+
+Fix, once:
+
+1. Create a token with write access at
+   <https://huggingface.co/settings/tokens>, then replace the `HF_TOKEN`
+   repository secret.
+2. Either rerun the workflow, which creates the Space, or create it by hand at
+   <https://huggingface.co/new-space> and rerun to upload the bundle.
+
+The script prints that guidance instead of a traceback when the create call
+answers 401 or 403.
+
 ## Run locally
 
 ```bash

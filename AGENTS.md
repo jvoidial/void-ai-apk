@@ -123,11 +123,10 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.62 is the current release: tag `v1.8.62`. It adds universal GLP model
-  probe, derive, match, publish, and serve commands plus
-  `deploy/glp-universal/`, and it puts both terminal APK and IPA editions in
-  every release from this tag onward. The desktop client reports 1.8.62; the
-  Python SDK is 0.7.15. No changes to the 11 modes, PHB persona copy,
+- v1.8.64 is the current release: tag `v1.8.64`. It renames the app assets from
+  `VOID-AI-Odyssey-<version>-*` to `VOID-AI-<version>-*` and the terminal editions
+  to `VOIDASI-TERMINAL.<version>.apk` / `.ipa`, publishes the signed release
+  manifest, and ships the Python SDK 0.7.16. No changes to the 13 modes, PHB persona copy,
   Worker/Supabase URLs, keys, bindings, app behavior, or the separate
   VOIDAI/VOIDAI BOT packaging. Releases before 1.8.62 carry the standalone
   Linux/Windows/macOS terminal archives but not the terminal APK/IPA editions.

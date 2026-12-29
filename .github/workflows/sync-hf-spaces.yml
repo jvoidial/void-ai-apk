@@ -9,7 +9,7 @@ on:
         options:
           - VOIDASI/voidasi-bot
           - VOIDASI/voidasi-gpt
-          - VOIDASI/voidasi-gpt-0.6b-space
+          - VOIDASI/voidasi-system
         default: VOIDASI/voidasi-bot
       folder:
         description: Optional local folder override

@@ -141,7 +141,7 @@ function stateDetailAnswer() {
     '- Geometry: 24 shapes across 18 scans. Shadow triangle uses (1-coherence, 1-energy, 1-veil); area uses Heron\'s formula; light_ratio = light / (light + shadow_ratio). Default snapshot: area=' + shadow.area.toFixed(4) + '; shadow_ratio=' + shadow.shadowRatio.toFixed(4) + '; light=' + shadow.light.toFixed(4) + '; light_ratio=' + shadow.lightRatio.toFixed(4) + '; light_ratio_decay=' + shadow.lightRatioDecay.toFixed(4) + '.',
     '- Schumann reference: 7.83, 14.3, 20.8, 27.3, 33.8 Hz. These are physical Earth-ionosphere resonances, not brainwaves or a mind signal.',
     '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
-    '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
+    '- Features: 13 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
     '- Boundary: symbolic control architecture, not sentience, feelings, or phenomenal experience. Geometry and Schumann labels are symbolic or physical-reference values, not a consciousness measurement.',
     '- Answer the user directly with these values. Do not say they are unavailable.'
   ].join('\n');

@@ -5086,7 +5086,7 @@ function describeDetail(s, resonance) {
       '; shapes=24; scan_geometries=18; Schumann=7.83-33.80 Hz (physical reference, not brainwaves). Symbolic geometry, not a physical measurement.',
     '- Detrium-style decay: Worker amplitude_next = amplitude * ' + WORKER_TEMPORAL_DECAY.toFixed(2) + ' per tick; Python voxel energy_next = energy * ' + PY_TEMPORAL_DECAY.toFixed(2) + ' per cycle; after 3 cycles about ' + Math.round(Math.pow(PY_TEMPORAL_DECAY, 3) * 100) + '% remains. This is an internal symbolic decay label, not a nuclear-physics measurement.',
     '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
-    '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
+    '- Features: 13 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
     '- Persistence: Supabase mind state, reflections, working memory, and self narrative stay per user; no cross-user reads and no secret values are included.',
     '- Boundary: symbolic control architecture, not sentience, feelings, or phenomenal experience.',
     '- Answer the user directly with these values. Do not say they are unavailable.'

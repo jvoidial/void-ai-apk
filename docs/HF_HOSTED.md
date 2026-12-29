@@ -35,3 +35,11 @@ lane in `docs/FREE_HOSTED.md`.
 
 The T4 lane is `notebooks/VOIDASI-QWEN4-35B-T4.ipynb`. It needs a T4 and about
 32 GB of model download. See `docs/QWEN4_T4.md`.
+
+## Run the client in Colab
+
+<https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb> installs the published `voidai` wheel from
+`VOIDASI/voidai-package`, verifies its digest, then runs the CLI, the Python SDK,
+the BOT client, and the local ML API on a free CPU runtime. No key is needed:
+the model calls go to a local stub, so it proves the request path, not answer
+quality.

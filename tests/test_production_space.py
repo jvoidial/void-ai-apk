@@ -43,6 +43,45 @@ class ProductionSpaceTests(unittest.TestCase):
         self.assertIn("OPENROUTER_API_KEY", text)
         self.assertIn("deploy_production_space.py", text)
 
+    def test_create_repo_401_prints_guidance_instead_of_a_traceback(self):
+        import os
+        import subprocess
+        import sys
+        import textwrap
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / "huggingface_hub"
+            stub.mkdir()
+            (stub / "__init__.py").write_text(textwrap.dedent("""
+                class _Response:
+                    status_code = 401
+
+                class _Denied(Exception):
+                    response = _Response()
+
+                class HfApi:
+                    def __init__(self, token=""):
+                        pass
+
+                    def whoami(self):
+                        return {"name": "VOIDASI", "orgs": []}
+
+                    def create_repo(self, *args, **kwargs):
+                        raise _Denied("Client error '401 Unauthorized'")
+                """), encoding="utf-8")
+            env = dict(os.environ, PYTHONPATH=tmp, HF_TOKEN="test-token",
+                       GROQ_API_KEY="test-key")
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "deploy_production_space.py")],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
+            )
+        output = proc.stdout + proc.stderr
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn("Traceback", output)
+        self.assertIn("write access", output)
+        self.assertIn("401", output)
+
     def test_deploy_dry_run_is_key_free(self):
         import subprocess
         import sys

@@ -9,6 +9,9 @@ on:
       - "scripts/check_apk.py"
       - "scripts/check_release_keys.py"
       - "scripts/check_model_sync.py"
+      - "scripts/build_system_space.py"
+      - "hf-spaces/voidasi-system/**"
+      - "tests/test_system_space.py"
       - "keys/**"
       - "hf-spaces/voidasi-bot/releases.json"
       - "hf-spaces/voidasi-bot/releases-history.json"
@@ -57,6 +60,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_model_sync.py
+
+      - name: The System Space renders the package modes
+        run: python scripts/build_system_space.py --check
 
       - name: The latest APK is a well-formed, signed package
         run: |

@@ -148,5 +148,41 @@ class VerdictTests(unittest.TestCase):
             release_audit.list_releases = original
 
 
+class DefaultTagTests(unittest.TestCase):
+    def test_text_audit_reports_an_unsigned_release_without_crashing(self):
+        text = release_audit.text_audit({
+            "repo": "o/r", "tag": "gguf-0.6b-v1", "assets": 33, "ok": False,
+            "verdict": "unsigned", "reason": "no release-manifest.json",
+        })
+        self.assertIn("UNSIGNED", text)
+        self.assertIn("gguf-0.6b-v1", text)
+
+    def test_latest_tag_skips_lane_releases(self):
+        original = release_audit.list_releases
+        release_audit.list_releases = lambda repo, token="", limit=10: [
+            {"tag": "gguf-0.6b-v1", "draft": False},
+            {"tag": "desktop-v0.1.2", "draft": False},
+            {"tag": "v1.8.64", "draft": False},
+            {"tag": "v1.8.63", "draft": False},
+        ]
+        try:
+            self.assertEqual(release_audit.latest_tag("o/r"), "v1.8.64")
+        finally:
+            release_audit.list_releases = original
+
+    def test_latest_tag_falls_back_to_the_newest_tag(self):
+        original_releases = release_audit.list_releases
+        original_newest = release_audit.newest_tag
+        release_audit.list_releases = lambda repo, token="", limit=10: [
+            {"tag": "gguf-0.6b-v1", "draft": False},
+        ]
+        release_audit.newest_tag = lambda repo, token="": "gguf-0.6b-v1"
+        try:
+            self.assertEqual(release_audit.latest_tag("o/r"), "gguf-0.6b-v1")
+        finally:
+            release_audit.list_releases = original_releases
+            release_audit.newest_tag = original_newest
+
+
 if __name__ == "__main__":
     unittest.main()

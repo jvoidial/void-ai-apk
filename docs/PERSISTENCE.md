@@ -76,10 +76,10 @@ The three veil shares sum to 1 by construction, and a test pins that.
 tracks:
 
 - **package**: `python-src/voidai/__init__.py` and `pyproject.toml` must match
-  exactly (currently 0.7.15).
+  exactly (currently 0.7.16).
 - **release**: the Android `versionName`, the release index, and the per-release
-  manifest must match exactly (currently 1.8.59); the changelog may name the next
-  unreleased version (1.8.60).
+  manifest must match exactly (currently 1.8.64); the changelog may name the next
+  unreleased version (1.8.65).
 - **other**: the Cloudflare worker version is reported, not enforced.
 
 The command exits non-zero on drift, so it can gate a release. It audits strings

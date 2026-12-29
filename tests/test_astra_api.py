@@ -142,6 +142,15 @@ class AstraAPITests(unittest.TestCase):
         self.assertEqual(payload["response"], "upstream reply")
         self.assertEqual(payload["mode"], "companion")
 
+    def test_bare_chat_route_matches_the_sdk_default(self):
+        # sdk.VoidAIClient posts to base_url + "/chat/completions".
+        status, payload = self.call("POST", "/chat/completions", {
+            "model": "gpt-test",
+            "messages": [{"role": "user", "content": "hello"}],
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["choices"][0]["message"]["content"], "upstream reply")
+
     def test_invalid_messages_are_rejected(self):
         status, payload = self.call("POST", "/v1/chat/completions", {"model": "voidai-astra"})
         self.assertEqual(status, 400)

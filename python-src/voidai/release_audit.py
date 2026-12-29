@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from urllib.request import Request, urlopen
 
 API = "https://api.github.com"
+APP_TAG = re.compile(r"^v\d+\.\d+\.\d+$")
+
 MANIFEST_NAME = "release-manifest.json"
 SIG_NAME = "release-manifest.json.mldsa65.sig"
 USER_AGENT = "voidai-cli"
@@ -112,10 +115,20 @@ def _get(url: str, token: str, binary: bool = False):
     return payload if binary else json.loads(payload)
 
 
-def latest_tag(repo: str, token: str = "") -> str:
+def newest_tag(repo: str, token: str = "") -> str:
+    """Newest published tag, whichever lane published it last."""
     token = token or resolve_token()
     release = _get("%s/repos/%s/releases/latest" % (API, repo), token)
     return release.get("tag_name", "")
+
+
+def latest_tag(repo: str, token: str = "", limit: int = 100) -> str:
+    """Newest published app release; lane tags such as gguf-0.6b-v1 are skipped."""
+    token = token or resolve_token()
+    for item in list_releases(repo, token, limit):
+        if not item["draft"] and APP_TAG.match(item["tag"]):
+            return item["tag"]
+    return newest_tag(repo, token)
 
 
 def list_releases(repo: str, token: str = "", limit: int = 10) -> list[dict]:
@@ -174,6 +187,10 @@ def text_audit(result: dict) -> str:
     ]
     if result.get("error"):
         lines.append("error:      %s" % result["error"])
+        return "\n".join(lines)
+    if "expected" not in result:
+        lines.append("verdict:    %s (%s)" % (
+            str(result.get("verdict") or "unsigned").upper(), result.get("reason", "")))
         return "\n".join(lines)
 
     lines += [

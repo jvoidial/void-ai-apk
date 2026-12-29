@@ -56,15 +56,10 @@ def main(argv: list[str] | None = None) -> int:
         from huggingface_hub import HfApi
     except ImportError:
         raise SystemExit("install huggingface_hub first: pip install huggingface_hub")
-    try:
-        from huggingface_hub.errors import HfHubHTTPError
-    except ImportError:  # huggingface_hub < 1.0
-        from huggingface_hub.utils import HfHubHTTPError
-
     api = HfApi(token=token)
     try:
         identity = api.whoami()
-    except HfHubHTTPError as exc:
+    except Exception as exc:
         raise SystemExit("%s is not a valid Hugging Face token: %s" % (args.token_env, exc))
     account = identity.get("name") or "unknown"
     orgs = sorted(item.get("name") or "" for item in identity.get("orgs") or [])
@@ -76,15 +71,17 @@ def main(argv: list[str] | None = None) -> int:
             private=args.private,
             exist_ok=True,
         )
-    except HfHubHTTPError as exc:
+    except Exception as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
         if status not in (401, 403):
             raise
         raise SystemExit(
-            "%s authenticates as %s (orgs: %s) but cannot create %s. Creating an "
-            "org Space needs write access to the VOIDASI org, or create the Space "
-            "once at https://huggingface.co/new-space?organization=VOIDASI and rerun."
-            % (args.token_env, account, ", ".join(orgs) or "none", args.repo_id)
+            "%s authenticates as %s (orgs: %s) but the repository create call "
+            "answered %s. A read-only or fine-grained token does that: it needs "
+            "write access to %s. Create the Space once at "
+            "https://huggingface.co/new-space and rerun."
+            % (args.token_env, account, ", ".join(orgs) or "none", status,
+               args.repo_id.split("/")[0])
         )
     for name in present:
         api.add_space_secret(args.repo_id, name, os.environ[name])

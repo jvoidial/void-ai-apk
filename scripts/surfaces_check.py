@@ -19,6 +19,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -615,6 +616,82 @@ def check_agi_and_own_model() -> list[dict[str, Any]]:
     return rows
 
 
+DOWNLOAD_LINK = re.compile(r"releases/download/(v[0-9][^/)\s]*)/([A-Za-z0-9._\-]+)")
+
+
+COLAB_LINK = re.compile(r"colab\.research\.google\.com/github/[^/]+/[^/]+/blob/[^/]+/(notebooks/[A-Za-z0-9._\-]+\.ipynb)")
+
+
+def check_notebooks() -> list[dict[str, Any]]:
+    """Every notebook parses, and every Colab link names one that exists."""
+    root = Path(__file__).resolve().parent.parent
+    folder = root / "notebooks"
+    readable, broken = [], []
+    for path in sorted(folder.glob("*.ipynb")):
+        try:
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            cells = notebook["cells"]
+            if notebook.get("nbformat") != 4 or not cells:
+                raise ValueError("not nbformat 4 or no cells")
+            readable.append(path.name)
+        except Exception as error:
+            broken.append("%s (%s)" % (path.name, error))
+
+    linked, dangling = set(), []
+    for doc in sorted(root.glob("*.md")) + sorted((root / "docs").glob("*.md")):
+        for target in COLAB_LINK.findall(doc.read_text(encoding="utf-8", errors="replace")):
+            linked.add(target)
+            if not (root / target).exists():
+                dangling.append("%s -> %s" % (doc.name, target))
+
+    rows = [
+        {"name": "notebook:parse", "ok": not broken,
+         "detail": "%d notebooks readable%s" % (
+             len(readable), ": " + ", ".join(broken[:3]) if broken else "")},
+        {"name": "notebook:colab-links", "ok": not dangling and bool(linked),
+         "detail": "%d Colab links, %d dangling%s" % (
+             len(linked), len(dangling), ": " + ", ".join(dangling[:3]) if dangling else "")},
+    ]
+    return rows
+
+
+def check_download_links() -> list[dict[str, Any]]:
+    """Every documented release download must name an asset the release carries."""
+    root = Path(__file__).resolve().parent.parent
+    index = json.loads((root / "hf-spaces/voidasi-bot/releases.json").read_text(encoding="utf-8"))
+    latest = index["latest"]
+    sidecars = {}
+    for path in sorted((root / "hf-spaces/voidasi-bot/releases").glob("*.json")):
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        sidecars[entry["tag"]] = {asset["name"] for asset in entry.get("assets") or []}
+
+    docs = sorted(root.glob("*.md")) + sorted((root / "docs").glob("*.md"))
+    missing, stale, checked = [], [], 0
+    for doc in docs:
+        text = doc.read_text(encoding="utf-8", errors="replace")
+        for tag, asset in DOWNLOAD_LINK.findall(text):
+            if "{" in asset or "<" in asset:
+                continue
+            names = sidecars.get(tag)
+            if names is None:
+                continue
+            checked += 1
+            if asset not in names:
+                missing.append("%s: %s/%s" % (doc.name, tag, asset))
+            if doc.name == "README.md" and tag != latest:
+                stale.append("%s: %s" % (doc.name, tag))
+
+    rows = [
+        {"name": "links:download", "ok": not missing,
+         "detail": "%d links checked, %d name a missing asset%s" % (
+             checked, len(missing), ": " + ", ".join(missing[:4]) if missing else "")},
+        {"name": "links:readme-current", "ok": not stale,
+         "detail": "README names %d older releases%s" % (
+             len(stale), ": " + ", ".join(sorted(set(stale))[:4]) if stale else "")},
+    ]
+    return rows
+
+
 def check_api_and_sdk() -> list[dict[str, Any]]:
     """Run `voidai serve` against a stub upstream, then drive it with the SDK."""
     rows: list[dict[str, Any]] = []
@@ -710,6 +787,8 @@ def main(argv=None) -> int:
     rows.extend(check_vm_and_notebook())
     rows.extend(check_agi_and_own_model())
     rows.extend(check_api_and_sdk())
+    rows.extend(check_download_links())
+    rows.extend(check_notebooks())
 
     failed = [row for row in rows if not row["ok"]]
     if args.json:
