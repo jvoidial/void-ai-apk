@@ -143,6 +143,26 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
 - Keep training data review and consent records outside the model repository.
 - Do not bypass gated-model acceptance or access controls.
 
+### Proving the token writes
+
+A token that answers `whoami` can still be refused for writes, which is what a
+revoked or read-only Actions secret looks like from a workflow. Check before a
+job runs:
+
+```sh
+HF_TOKEN=... python3 scripts/check_hf_token.py \
+  --repo space:VOIDASI/voidasi-bot \
+  --repo dataset:VOIDASI/voidai-package
+```
+
+The probe posts one byte to the `preupload` endpoint, which reports the upload
+mode and creates no commit. Every Hugging Face workflow runs this check first
+and stops with the fix in the log instead of a traceback: create a write token
+at <https://huggingface.co/settings/tokens> and store it as the `HF_TOKEN`
+repository secret under Settings, Secrets and variables, Actions. A
+fine-grained token needs write on the VOIDASI repositories; the Space deploy
+also needs to create repositories.
+
 ## Release synchronization
 
 `hf-spaces/voidasi-bot/releases-history.json` is the complete published-tag

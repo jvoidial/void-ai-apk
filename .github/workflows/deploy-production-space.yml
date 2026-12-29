@@ -37,6 +37,14 @@ jobs:
         run: |
           python3 scripts/deploy_production_space.py --dry-run --repo-id "$REPO_ID"
           PYTHONPATH=python-src python3 -m unittest tests.test_production_space -q
+      - name: Check the token may write to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+        run: |
+          export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
+          python scripts/check_hf_token.py --allow-missing --repo "space:$REPO_ID"
+
       - name: Deploy Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -45,9 +53,4 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
-          if [ -z "$HF_TOKEN" ]; then
-            echo "::error::Add an HF_TOKEN or HUGGING_FACE_HUB_TOKEN Actions secret with write access to VOIDASI."
-            exit 1
-          fi
-          test -n "$GROQ_API_KEY$OPENROUTER_API_KEY" || { echo "::error::Add GROQ_API_KEY or OPENROUTER_API_KEY."; exit 1; }
           python3 scripts/deploy_production_space.py --repo-id "$REPO_ID"

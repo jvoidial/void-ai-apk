@@ -8,9 +8,10 @@ Run it from the repository root:
     PYTHONPATH=python-src python3 scripts/systems_check.py --json
 
 A mode passes when its system prompt is non-empty and names the mode. An index
-passes when it returns at least one row. A release passes when every asset has a
-checksum sibling and the checksum file lists only assets that exist. Exit code is
-1 when anything fails, so CI can gate on it.
+passes when it returns at least one row. A release passes when every downloadable
+artifact is covered by a checksum, either a `.sha256` sibling or an entry in the
+release manifest, and no asset is empty. Exit code is 1 when anything fails, so
+CI can gate on it.
 """
 
 from __future__ import annotations
@@ -172,6 +173,41 @@ def _gh(args: list[str]) -> Any:
     return json.loads(result.stdout)
 
 
+MANIFESTS = ("release-manifest.json", "MANIFEST.json", "manifest.json")
+TEXT_EXTENSIONS = (".md", ".txt", ".pem", ".sig", ".sha256")
+
+
+def _needs_checksum(name: str) -> bool:
+    """Manifests, signatures, keys, checksum files, and prose carry no sidecar."""
+    if name == "SHA256SUMS" or name in MANIFESTS:
+        return False
+    if name.startswith(("LICENSE", "NOTICE", "COPYING", "THIRD_PARTY")):
+        return False
+    return not name.lower().endswith(TEXT_EXTENSIONS)
+
+
+def _manifest_names(assets: list[dict[str, Any]]) -> set[str]:
+    """File names a release manifest already hashes."""
+    hashed: set[str] = set()
+    for asset in assets:
+        if asset["name"] not in MANIFESTS:
+            continue
+        try:
+            data = _gh(["api", asset["url"], "-H", "Accept: application/octet-stream"])
+        except Exception:
+            continue
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except ValueError:
+                continue
+        for entry in data.get("files", []) + data.get("artifacts", []):
+            name = entry.get("name") or entry.get("file")
+            if name and entry.get("sha256"):
+                hashed.add(name)
+    return hashed
+
+
 def check_releases(limit: int = 3) -> list[dict[str, Any]]:
     rows = []
     try:
@@ -189,9 +225,10 @@ def check_releases(limit: int = 3) -> list[dict[str, Any]]:
         names = [asset["name"] for asset in assets]
         empty = [asset["name"] for asset in assets if not asset.get("size")]
         sums = [name for name in names if name.endswith(".sha256")]
+        covered = set(sums) | _manifest_names(assets)
         missing = [name for name in names
-                   if not name.endswith(".sha256") and name + ".sha256" not in names
-                   and name != "SHA256SUMS"]
+                   if _needs_checksum(name) and name + ".sha256" not in covered
+                   and name not in covered]
         ok = bool(names) and not empty and not missing
         detail = "%d assets, %d checksums" % (len(names), len(sums))
         if missing:

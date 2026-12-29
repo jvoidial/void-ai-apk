@@ -961,6 +961,10 @@ does not prove persistence.
   `python3 scripts/check_release_assets.py downloads/`.
   It verifies `.sha256` sidecars and scans APK/IPA ZIP entries for provider
   credential patterns. It never prints the matched value.
+- `scripts/check_package_sync.py --latest` compares the wheel attached to the
+  newest app release against `python-src/voidai` at that tag. The wheel is what
+  `pip install` and Colab run, so a wheel built from another commit installs
+  code no tag describes. It runs in the smoke sweep.
 - `release-check.yml` runs the same guard when a GitHub release is published,
   and requires the signed ML-DSA-65 manifest. A missing manifest is a failure.
 - `release.yml` builds the GitHub release notes from the tag's `CHANGELOG.md`
@@ -973,6 +977,11 @@ does not prove persistence.
   `tests/test_upgrade_scan.py` fails on them.
 - Never attach the keystore, password file, chat logs, or environment dumps to
   a release. APK/IPA checksums are public; signing credentials are not.
+- `scripts/check_hf_token.py --repo space:VOIDASI/...` proves a Hugging Face
+  token may write before a job uploads anything. `whoami` alone is not enough: a
+  revoked or read-only Actions secret still authenticates. Every Hugging Face
+  workflow runs the probe first, so a stale secret fails on the credential with
+  the fix in the log instead of midway through an upload.
 
 ## License and GrapheneOS
 
