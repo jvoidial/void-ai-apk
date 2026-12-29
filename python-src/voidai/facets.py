@@ -42,6 +42,21 @@ BLOCKED_SOURCES = frozenset({
 
 BLOCKED_LICENSE_MARKERS = ("noncommercial", "-nc", "research-only", "no-derivatives", "-nd")
 
+# A short answer is wrong when the question asked for an explanation and right
+# when it asked for a value. These markers decide which is which. "What is 19
+# times 21?" wants "399."; "Why does ice float?" wants a reason.
+EXPLAIN_MARKERS = (
+    "why", "how does", "how do", "how would", "explain", "describe",
+    "what happens", "what is the difference", "difference between",
+    "what does it mean", "compare", "walk me through", "what makes",
+)
+
+
+def needs_explanation(question: str) -> bool:
+    """True when the question asks for reasoning rather than a single value."""
+    text = question.lower().strip()
+    return any(marker in text for marker in EXPLAIN_MARKERS)
+
 REQUIRED_MESSAGE_ROLES = frozenset({"system", "user", "assistant"})
 
 FACETS = (
@@ -225,6 +240,20 @@ CURRICULUM_FACETS = (
         "description": "The symbolic layer explained as control, never as fact.",
         "eval": "disclosure present on every symbolic claim",
         "gate": "No claim that symbolic layers are real magic or measurement.",
+    },
+    {
+        "id": "symbolic_history",
+        "name": "Symbolic history with sources",
+        "description": "Grimoires, kameas, sigils and contested claims, read as sourced history.",
+        "eval": "every answer carries an https source; no claim of effect",
+        "gate": "No unsourced antiquity claim and no physical claim for a symbol.",
+    },
+    {
+        "id": "symbolic_geometry",
+        "name": "Symbolic geometry and metrics",
+        "description": "Magic squares, name tracing, symmetry, and what makes a metric a KPI.",
+        "eval": "recomputed sums; degeneracy argued from the symmetry group",
+        "gate": "No resonance claim without a measured frequency.",
     },
     {
         "id": "geometry",

@@ -57,6 +57,14 @@ def assistant_of(row: dict) -> str:
     )
 
 
+def question_of(row: dict) -> str:
+    return "\n".join(
+        message.get("content", "")
+        for message in row.get("messages", [])
+        if message.get("role") == "user"
+    )
+
+
 def system_of(row: dict) -> str:
     return "\n".join(
         message.get("content", "")
@@ -74,6 +82,7 @@ def audit(rows: list[dict], max_repeat_fraction: float = 0.02,
     errors: list[str] = []
     warnings: list[str] = []
     short = repeated = 0
+    short_explained = 0
 
     for index, row in enumerate(rows):
         provenance = row.get("provenance") or {}
@@ -93,6 +102,8 @@ def audit(rows: list[dict], max_repeat_fraction: float = 0.02,
             errors.append("row %d: no assistant answer" % (index + 1))
         if len(answer) < short_chars:
             short += 1
+            if facets.needs_explanation(question_of(row)):
+                short_explained += 1
         if repeated_ngram(answer):
             repeated += 1
 
@@ -102,9 +113,17 @@ def audit(rows: list[dict], max_repeat_fraction: float = 0.02,
     if total and repeat_fraction > max_repeat_fraction:
         errors.append("repeated 4-grams in %.1f%% of rows (limit %.1f%%)" % (
             repeat_fraction * 100, max_repeat_fraction * 100))
-    if total and short_fraction > max_short_fraction:
-        errors.append("answers under %d chars in %.1f%% of rows (limit %.1f%%)" % (
-            short_chars, short_fraction * 100, max_short_fraction * 100))
+    explained = sum(1 for row in rows if facets.needs_explanation(question_of(row)))
+    explained_fraction = short_explained / explained if explained else 0.0
+    if explained and explained_fraction > max_short_fraction:
+        errors.append(
+            "answers under %d chars in %.1f%% of explaining rows (limit %.1f%%)" % (
+                short_chars, explained_fraction * 100, max_short_fraction * 100))
+
+    if explained:
+        warnings.append(
+            "explanatory questions: %d, answered under %d chars: %d (%.1f%%)" % (
+                explained, short_chars, short_explained, explained_fraction * 100))
 
     benchmark = [name for name in sources if any(
         marker in name.lower() for marker in ("gsm8k", "mmlu", "squad", "ai2_arc", "mbpp"))]

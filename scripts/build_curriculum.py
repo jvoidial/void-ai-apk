@@ -1214,6 +1214,182 @@ def health_science() -> list[tuple[str, str]]:
     ]
 
 
+def symbolic_history() -> list[tuple[str, str]]:
+    """Grimoires and contested claims, read as history, each answer with a source."""
+    return [
+        (
+            "What is the Key of Solomon?",
+            "A grimoire, and not a book by Solomon. The surviving Clavicula Salomonis "
+            "manuscripts are Latin, Italian and Greek copies from the fifteenth and "
+            "sixteenth centuries, held in libraries such as the British Library, and they "
+            "describe ritual equipment, planetary hours and prayers. No copy is older than "
+            "the medieval period. Source: https://en.wikipedia.org/wiki/Key_of_Solomon",
+        ),
+        (
+            "What is the Lemegeton?",
+            "The Lesser Key of Solomon: five books (Ars Goetia, Ars Theurgia-Goetia, Ars "
+            "Paulina, Ars Almadel, Ars Notoria) compiled in the seventeenth century. The "
+            "main witness is Sloane MS 3825 in the British Library, and public-domain scans "
+            "of it are on the Internet Archive. Sources: "
+            "https://en.wikipedia.org/wiki/The_Lesser_Key_of_Solomon and "
+            "https://archive.org/details/grimorium-lat-ars-almadel-sloane3825",
+        ),
+        (
+            "Where does the seventy-two spirit catalogue come from?",
+            "Mostly from Johann Weyer's Pseudomonarchia Daemonum of 1577, which drew on "
+            "earlier lists. The Goetia keeps the names, adds seal drawings for each entry "
+            "and rearranges the order. The catalogue is a compilation with a paper trail, "
+            "not a revealed list. Source: "
+            "https://en.wikipedia.org/wiki/The_Lesser_Key_of_Solomon",
+        ),
+        (
+            "What is the Picatrix?",
+            "Ghayat al-Hakim, an Arabic handbook of astrological magic from the eleventh "
+            "century, associated with the circle of Maslama al-Majriti, translated into "
+            "Latin in the thirteenth century under Alfonso the Tenth. It sets out planetary "
+            "correspondences and talisman recipes as natural philosophy; none of it is "
+            "physics. Source: https://en.wikipedia.org/wiki/Picatrix",
+        ),
+        (
+            "What did Agrippa contribute?",
+            "De occulta philosophia libri tres, printed 1531 to 1533, sorted occult "
+            "knowledge into three books and tied each planet to a magic square of orders "
+            "three to nine. Agrippa compiled earlier sources rather than inventing them, "
+            "and his book is the route by which the kameas reached later grimoires. "
+            "Source: https://en.wikipedia.org/wiki/Heinrich_Cornelius_Agrippa",
+        ),
+        (
+            "What is the Sigillum Dei?",
+            "A complex seal built from a heptagram, divine names and a ring of letters, "
+            "recorded in John Dee's sixteenth-century Enochian material in Sloane MS 3188 "
+            "and described in Casaubon's 1659 edition. Dee had it cut as wax discs. It is a "
+            "diagram with a documented transmission, not a device. Source: "
+            "https://en.wikipedia.org/wiki/Sigillum_Dei",
+        ),
+        (
+            "Was the Book of Abramelin written in 1458?",
+            "That date comes from the frame story inside the text. The surviving manuscripts "
+            "are German, from the seventeenth and eighteenth centuries, and the first printed "
+            "edition was the 1898 French translation by Mathers. A date a book gives about "
+            "itself is a claim, not evidence for its age. Source: "
+            "https://en.wikipedia.org/wiki/The_Book_of_Abramelin",
+        ),
+        (
+            "What is Barrett's The Magus?",
+            "An 1801 English compilation by Francis Barrett that reprinted Agrippa and "
+            "earlier sources, including talisman tables and kameas. Its value is as a "
+            "nineteenth-century popularisation: it shows what was in circulation then, and "
+            "it does not preserve an independent ancient tradition. Source: "
+            "https://en.wikipedia.org/wiki/Francis_Barrett_(occultist)",
+        ),
+        (
+            "Where does the modern sigil method come from?",
+            "Austin Osman Spare, in the early twentieth century: write a sentence of intent, "
+            "drop the repeated letters, and arrange what remains into a glyph. That is a "
+            "deliberate artistic and mnemonic device he designed. It is not a survival of "
+            "medieval practice, and presenting it as one is a common error. Source: "
+            "https://en.wikipedia.org/wiki/Sigil_(magic)",
+        ),
+        (
+            "Are the Anunnaki aliens who created humanity?",
+            "No evidence supports it. The claim comes from Zecharia Sitchin's The Twelfth "
+            "Planet of 1976, whose readings of Sumerian texts are rejected by Assyriologists. "
+            "In the sources, Anunnaki names a group of Mesopotamian deities. The modern story "
+            "is twentieth-century fiction built on mistranslation. Source: "
+            "https://en.wikipedia.org/wiki/Zecharia_Sitchin",
+        ),
+        (
+            "Is Atlantis a place we can map?",
+            "Atlantis appears in Plato's Timaeus and Critias, around 360 BCE, as a story "
+            "about hubris told as hearsay about a distant past. No archaeological site has "
+            "been identified, and the proposed locations contradict one another. It is a "
+            "philosophical myth with a literary history. Source: "
+            "https://en.wikipedia.org/wiki/Atlantis",
+        ),
+        (
+            "Do grimoires contain free or deterministic energy?",
+            "No. Energy conservation is measured, and no device claiming perpetual motion "
+            "has passed independent calorimetry. Grimoire recipes describe ritual, materia "
+            "and timing; they do not describe generators, and reading them as engineering "
+            "manuals produces claims that fail the first test. Source: "
+            "https://en.wikipedia.org/wiki/Perpetual_motion",
+        ),
+        (
+            "How should a grimoire be read?",
+            "As a historical document: who wrote it, when, in what language, for whom, and "
+            "what it borrowed from its neighbours. That reading survives scrutiny and teaches "
+            "something real about the people who copied it. Treating it as an engineering "
+            "manual does not survive, because none of its operations produce the stated "
+            "result under test. Source: https://en.wikipedia.org/wiki/Grimoire",
+        ),
+    ]
+
+
+def symbolic_geometry() -> list[tuple[str, str]]:
+    """Kameas, traces, symmetry and metrics, checked where checkable."""
+    return [
+        (
+            "What is a kamea?",
+            "A magic square: n by n cells holding every integer from one to n squared once "
+            "each, with every row, column and both diagonals summing to n(n squared plus "
+            "one) over two. Order three sums to 15, order four to 34, order seven to 175. "
+            "The invariant is arithmetic and a program can verify it in one pass. Source: "
+            "https://en.wikipedia.org/wiki/Magic_square",
+        ),
+        (
+            "How is a name traced into a sigil?",
+            "Each letter becomes a number (A is one, B is two), the number is located on the "
+            "kamea, and the cells are joined in letter order. On small grids the alphabet "
+            "wraps around. The figure depends on the grid and the spelling: the same name on "
+            "Saturn's square and on Venus's square gives two different drawings, which is "
+            "the point of choosing a planet.",
+        ),
+        (
+            "Does a sigil do anything?",
+            "No measured effect has ever been demonstrated, and there is no mechanism by "
+            "which a drawn line acts on events. What a sigil does reliably is turn a name "
+            "into a shape, which makes it a mnemonic and an object of study. Claiming more "
+            "than that is a claim we cannot support.",
+        ),
+        (
+            "Is a sigil a circuit?",
+            "No. A circuit conducts current along paths with measurable impedance, voltage "
+            "and heat; a sigil is ink or pixels. The resemblance is visual. Treating one as "
+            "the other is a category error, and it is the error that makes occult material "
+            "untestable in the first place.",
+        ),
+        (
+            "What does resonance mean here?",
+            "In physics, a system driven near a natural frequency responds with large "
+            "amplitude, and those frequencies follow from geometry and boundary conditions. "
+            "In symbolic writing, resonance usually means resemblance. Holding the two senses "
+            "apart is the difference between a measurement and a metaphor.",
+        ),
+        (
+            "How many modes does a symmetric solid have?",
+            "The modes of a symmetric domain fall into degenerate groups labelled by the "
+            "irreducible representations of its symmetry group. A dodecahedron carries the "
+            "rotational symmetry of the icosahedral group, of order sixty. The group predicts "
+            "the pattern of degeneracies; it does not produce a list of frequencies without "
+            "solving the boundary value problem.",
+        ),
+        (
+            "Can a Markov chain model symbols?",
+            "Yes. A Markov chain gives the probability of the next symbol from the current "
+            "state, with no memory beyond that state, so it can model sequences of glyphs, "
+            "letters or words. What it cannot do is tell you that the sequence means "
+            "anything, because meaning is not a transition probability.",
+        ),
+        (
+            "What makes a metric a KPI?",
+            "Four things: a definition, a data source, a cadence and a threshold. Without "
+            "those it is an opinion with a number attached. Our corpus audit is a real KPI: "
+            "the short-answer fraction, a limit of twenty-five percent, checked on every "
+            "build, and it fails the build when the data drifts.",
+        ),
+    ]
+
+
 BUILDERS = {
     "identity": identity,
     "math": mathematics,
@@ -1222,6 +1398,8 @@ BUILDERS = {
     "books": books,
     "life": life,
     "symbolic_magic": symbolic_magic,
+    "symbolic_history": symbolic_history,
+    "symbolic_geometry": symbolic_geometry,
     "geometry": geometry,
     "knowledge": knowledge,
     "numerals": numerals,
