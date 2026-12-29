@@ -8,6 +8,15 @@ on:
         required: true
         default: VOIDASI/voidasi-gpt-0.6b-space
         type: string
+      space_sdk:
+        description: Space runtime. Docker and Gradio need a paid plan on a free account.
+        required: true
+        default: docker
+        type: choice
+        options:
+          - docker
+          - gradio
+          - static
 
 permissions:
   contents: read
@@ -39,9 +48,20 @@ jobs:
             echo "::error::HF_TOKEN is not configured for this repository."
             exit 1
           }
-          python3 scripts/deploy_hf_space.py --repo-id "${{ inputs.repo_id }}"
+          set +e
+          python3 scripts/deploy_hf_space.py --repo-id "${{ inputs.repo_id }}" \
+            --space-sdk "${{ inputs.space_sdk }}"
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::The Space was not created: this account is on a free plan and a ${{ inputs.space_sdk }} Space needs a paid one. The bundle and the token are both fine."
+            echo "SKIPPED_HOSTING=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          exit "$code"
 
       - name: Print Space endpoint
+        if: env.SKIPPED_HOSTING != '1'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           REPO_ID: ${{ inputs.repo_id }}
