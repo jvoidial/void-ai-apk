@@ -536,6 +536,20 @@ already applies:
   "aliase" + optional "s" and silently matches nothing.
 - `voidai xref` exits non-zero on a gap. Run it before cutting a release.
 
+## Publishing to the Hub
+
+- `scripts/publish_curriculum.py --from-dir <dir> --check` compares the published
+  manifest with a fresh composition; `--publish` uploads curriculum, train, val,
+  test and a manifest built from those exact bytes. It also gives every row the
+  same system prompt, because the corpus grew a mixed set.
+- `scripts/publish_model_status.py --check` reports drift or a missing
+  `MODEL_STATUS.json` in a model repo; `--publish` writes one composed from the
+  repository's own file listing, so it cannot name a file that is not there.
+  It never overwrites a status file with another schema.
+- `scripts/build_v2_dataset.py` splits train, val and test in one pass with a
+  fixed seed, so no row lands in two splits. Rebuilding the corpus used to leave
+  14 of 17 test rows inside train.
+
 ## Symbols and search
 
 - `voidai/sigils.py` traces a name through the seven planetary kameas (orders

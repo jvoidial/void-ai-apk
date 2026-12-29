@@ -398,6 +398,13 @@ def physics() -> list[tuple[str, str]]:
             "%s m/s." % fmt(150 / 25),
         ),
         (
+            "What is the difference between speed and velocity?",
+            "Speed is a scalar magnitude and velocity is a vector, so velocity carries a "
+            "direction and speed does not. A car going round a bend at a steady fifty "
+            "kilometres per hour keeps its speed while its velocity changes, because the "
+            "direction changes. That is why the two are separate quantities in physics.",
+        ),
+        (
             "What is the kinetic energy of a 2 kg mass moving at 3 m/s?",
             "%s J, from one half m v squared." % fmt(0.5 * 2 * 3 ** 2),
         ),
