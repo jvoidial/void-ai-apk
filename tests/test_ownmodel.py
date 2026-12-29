@@ -169,6 +169,14 @@ class OwnModelArtifactTests(unittest.TestCase):
         self.assertIn("training/data/train.jsonl", command)
         self.assertNotIn("astra/data", command)
 
+    def test_missing_splits_warn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = ownmodel.train(
+                base="deepseek-r1-7b", dry_run=True,
+                train_path=Path(tmp) / "absent-train.jsonl",
+                val_path=Path(tmp) / "absent-val.jsonl")
+        self.assertEqual(len(result["warnings"]), 2)
+
     def test_train_defaults_use_the_resolved_split_directory(self):
         # Whichever directory holds the splits is the one train() must name.
         # Splits are gitignored, so a clean checkout resolves to the per-base
