@@ -90,6 +90,12 @@ PYTHONPATH=python-src python3 -m voidai facets check astra/data/train.jsonl --st
 
 ### 2. Run on Kaggle or Colab
 
+The maintained Colab lane, with the runtime check, the corpus check and a held-out
+check built in:
+[notebooks/VOIDASI-8B-COLAB-FREE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-COLAB-FREE.ipynb)
+
+The same recipe by hand:
+
 ```bash
 git clone https://github.com/jvoidial/void-ai-apk.git
 cd void-ai-apk
