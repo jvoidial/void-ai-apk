@@ -28,14 +28,22 @@ jobs:
         working-directory: android-app
         run: chmod +x gradlew
 
+      - name: Check the client key the APK will carry
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 scripts/check_supabase_key.py \
+            --url "${SUPABASE_URL:-https://wtyksmoqeehmbcqwedkc.supabase.co}" \
+            --key "${SUPABASE_ANON_KEY:-sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P}" \
+            || echo "::warning::The client key is not registered for the project; APKs from this run cannot sign anyone in."
+
       - name: Build debug APK
         working-directory: android-app
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: ./gradlew assembleDebug
 
       - name: Build BOT debug APK
@@ -44,8 +52,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: ./gradlew :bot-app:assembleDebug
 
       - name: Upload APK

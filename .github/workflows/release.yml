@@ -129,6 +129,15 @@ jobs:
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/voidai-release.keystore"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/voidai-release.keystore" >> "$GITHUB_ENV"
+      - name: Check the client key the release will carry
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 scripts/check_supabase_key.py --strict \
+            --url "${SUPABASE_URL:-https://wtyksmoqeehmbcqwedkc.supabase.co}" \
+            --key "${SUPABASE_ANON_KEY:-sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P}"
+
       - name: Build release APKs
         working-directory: android-app
         env:
