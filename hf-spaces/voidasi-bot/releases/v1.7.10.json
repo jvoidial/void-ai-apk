@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:40e02b6cd745a221639946fa50452fc18a18fb6d21d466a682ed5dfcb16ed25f",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.10-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.10/VOID-AI-Odyssey-1.7.10-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:b3d2502d0dbce775efbdc8b04d7aac0ab168c7d23506aadc430a853852ba2881",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.10-release.apk.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.10/VOID-AI-Odyssey-1.7.10-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:324dd3f20c90adf850a9f15f6b3b0f5f86ab17b24c11b6fcf4d3d4fa677a8a0f",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.10-unsigned.ipa",
+      "size": 308870,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.10/VOID-AI-Odyssey-1.7.10-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:bed13dafc9ed21010d43a4dc84b9d22fba756d59124dfaa30aa6dff795971a3f",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.10-unsigned.ipa.sha256",
+      "size": 102,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.10/VOID-AI-Odyssey-1.7.10-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.10 \u2014 vortex fixes\n\nFollow-up fixes after the PHB God-Code Vortex integration.\n\n- `/vortex`, `/godcode`, and `/codex` now require an explicit slash or `@` prefix. A natural question about codex no longer gets hijacked into a symbolic packet.\n- Natural phrases such as \u201cshow the vortex state\u201d still map to `/vortex`.\n- Synthetic codex output now reports the real nearest score, not a false 7/7.\n- Automatic symbolic context is limited to vortex-specific terms. Generic uses of \u201cportal\u201d, \u201cveil\u201d, \u201ccoherence\u201d, or \u201cstability\u201d no longer trigger it.\n- App local fallback and Worker output now agree on nearest-score reporting.\n- Worker version 3.6.1.\n\n## Verification\n\n- 71 Python tests pass.\n- All inline JavaScript blocks pass `node --check`.\n- Worker `worker.js` passes `node --check`.\n- Secret guard reports no credential-shaped strings.\n- Android APK is versionCode 18 / versionName 1.7.10.\n- iOS unsigned IPA is build 18 / version 1.7.10.\n- Build APK, iOS IPA, and Security scan are green on commit 565a8af.\n\n## Deployment note\n\nThe live Worker remains 3.5.2 until `CLOUDFLARE_API_TOKEN` and\n`CLOUDFLARE_ACCOUNT_ID` are configured and the Deploy Worker workflow is run.\nThe app Vortex command works now through its local fallback.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.10-release.apk`\n- `VOID-AI-Odyssey-1.7.10-unsigned.ipa`\n- SHA-256 files for both\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.10",
+  "published_at": "2026-11-28T16:18:15Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.10",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.10",
+  "version": "1.7.10"
+}

@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:7189ece603629f3baa4e3071fc19f81e61f776f065a6ec474daff355968322e0",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.6-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.6/VOID-AI-Odyssey-1.7.6-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:9bf7df9c580af9c94efd27f916c588c1cd07e3b5cf421aa2ff8411e2e2041bc2",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.6-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.6/VOID-AI-Odyssey-1.7.6-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:a24bf71c8d8639ab5d69f000609b5e977c8e8b30d86a6bc6dff6d7ef18052f6a",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.6-unsigned.ipa",
+      "size": 299893,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.6/VOID-AI-Odyssey-1.7.6-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:25e57248ea031a18a755840a6d5bafba29247e497a59dcec8d74f0c2b6ca43f1",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.6-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.6/VOID-AI-Odyssey-1.7.6-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.6\n\nFixes the last permission gap in the optional Whisper listening mode.\n\n- iOS WKWebView now grants microphone capture for the local `index.html` page.\n  Without this, `getUserMedia` was denied even after the system microphone\n  permission prompt, so recorded audio never reached Whisper.\n- Camera capture is still denied; gallery photo selection is unchanged.\n- This is the same Whisper feature from 1.7.5: record a clip, auto-stop after\n  silence, POST it to `/listen`, and put the transcript in the composer or\n  send it in hands-free mode.\n\n## Setup reminder\n\n```\npip install -r local-media/requirements-stt.txt\nsudo apt install ffmpeg\npython local-media/stt_server.py\n```\n\nIn the app: **TOOLS -> AI VOICE -> Whisper URL**:\n`http://<computer-lan-ip>:8002/listen`, then **SAVE LISTEN URL**.\n\nFor a remote phone, use an HTTPS tunnel:\n```\ncloudflared tunnel --url http://localhost:8002\n```\nand paste `https://<tunnel-host>/listen`.\n\n## Verification\n\n- 68 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Android APK signed and verified as versionCode 14 / versionName 1.7.6.\n- iOS unsigned IPA verified as build 14 / version 1.7.6.\n- Security scan, Build APK, and iOS workflows are green on commit 9a93190.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.6-release.apk`\n- `VOID-AI-Odyssey-1.7.6-unsigned.ipa`\n- SHA-256 files for both\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.6",
+  "published_at": "2026-11-25T09:22:04Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.6",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.6",
+  "version": "1.7.6"
+}

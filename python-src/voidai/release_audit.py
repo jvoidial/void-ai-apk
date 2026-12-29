@@ -85,6 +85,7 @@ def compare(manifest: dict, assets: list[dict]) -> dict:
     )
 
     signed = SIG_NAME in published
+    ok = not missing and not mismatched and not unchecked and signed
     return {
         "expected": len(expected),
         "present": len(set(expected) & set(published)),
@@ -93,7 +94,8 @@ def compare(manifest: dict, assets: list[dict]) -> dict:
         "mismatched": mismatched,
         "unchecked": unchecked,
         "signed": signed,
-        "ok": not missing and not mismatched and not unchecked and signed,
+        "ok": ok,
+        "verdict": "ok" if ok else "mismatch",
     }
 
 
@@ -116,10 +118,24 @@ def latest_tag(repo: str, token: str = "") -> str:
     return release.get("tag_name", "")
 
 
-def list_tags(repo: str, token: str = "", limit: int = 10) -> list[str]:
-    token = token or resolve_token()
+def list_releases(repo: str, token: str = "", limit: int = 10) -> list[dict]:
+    """Every release with its draft flag, newest first."""
     data = _get("%s/repos/%s/releases?per_page=%d" % (API, repo, limit), token)
-    return [item.get("tag_name", "") for item in data if item.get("tag_name")]
+    return [
+        {
+            "tag": item.get("tag_name", ""),
+            "draft": bool(item.get("draft")),
+            "prerelease": bool(item.get("prerelease")),
+            "assets": len(item.get("assets") or []),
+        }
+        for item in data
+        if item.get("tag_name")
+    ]
+
+
+def list_tags(repo: str, token: str = "", limit: int = 10) -> list[str]:
+    """Published (non-draft) tags, newest first."""
+    return [item["tag"] for item in list_releases(repo, token, limit) if not item["draft"]]
 
 
 def audit(repo: str, tag: str, token: str = "") -> dict:
@@ -134,8 +150,8 @@ def audit(repo: str, tag: str, token: str = "") -> dict:
     entry = next((item for item in raw_assets if item.get("name") == MANIFEST_NAME), None)
     if entry is None:
         return {
-            "repo": repo, "tag": tag, "assets": len(assets),
-            "error": "release has no %s" % MANIFEST_NAME, "ok": False,
+            "repo": repo, "tag": tag, "assets": len(assets), "ok": False,
+            "verdict": "unsigned", "reason": "no %s" % MANIFEST_NAME,
         }
 
     manifest = json.loads(_get(entry["url"], token, binary=True))
@@ -178,11 +194,21 @@ def text_audit(result: dict) -> str:
 def audit_all(repo: str, token: str = "", limit: int = 10) -> list[dict]:
     token = token or resolve_token()
     results = []
-    for tag in list_tags(repo, token, limit):
+    for release in list_releases(repo, token, limit):
+        tag = release["tag"]
+        if release["draft"]:
+            results.append({
+                "repo": repo, "tag": tag, "ok": False, "verdict": "draft",
+                "reason": "draft release, not published",
+            })
+            continue
         try:
             results.append(audit(repo, tag, token))
         except Exception as exc:
-            results.append({"repo": repo, "tag": tag, "ok": False, "error": str(exc)})
+            results.append({
+                "repo": repo, "tag": tag, "ok": False,
+                "verdict": "error", "error": str(exc),
+            })
     return results
 
 
@@ -191,14 +217,28 @@ def text_audit_all(results: list[dict]) -> str:
         return "RELEASE AUDIT\nno releases found"
     lines = ["RELEASE AUDIT", "checked: %d releases" % len(results), ""]
     for result in results:
+        tag = result.get("tag", "")
         if result.get("error"):
-            lines.append("%-12s FAILED   %s" % (result.get("tag", ""), result["error"]))
+            lines.append("%-12s FAILED   %s" % (tag, result["error"]))
+            continue
+        if result.get("verdict") in ("unsigned", "draft"):
+            lines.append("%-12s %-8s %d assets, %s" % (
+                tag, result["verdict"].upper(), result.get("assets", 0),
+                result.get("reason", "")))
             continue
         status = "ok" if result.get("ok") else "FAILED"
         lines.append("%-12s %-8s %d/%d files, %d mismatched, %d missing" % (
-            result["tag"], status, result["present"], result["expected"],
+            tag, status, result["present"], result["expected"],
             len(result["mismatched"]), len(result["missing"])))
     clean = sum(1 for result in results if result.get("ok"))
     lines.append("")
     lines.append("verdict: %d of %d releases match their manifests" % (clean, len(results)))
+    counts = {}
+    for result in results:
+        if result.get("ok"):
+            continue
+        counts[result.get("verdict") or "error"] = counts.get(result.get("verdict") or "error", 0) + 1
+    if counts:
+        lines.append("not audited: %s" % ", ".join(
+            "%d %s" % (count, kind) for kind, count in sorted(counts.items())))
     return "\n".join(lines)

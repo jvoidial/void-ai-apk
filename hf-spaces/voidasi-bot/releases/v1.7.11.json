@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:f10cf450507e47efc436a2df1a9d8059762f5d535b5ada823fd139bcdde0f119",
+      "download_count": 8,
+      "name": "VOID-AI-Odyssey-1.7.11-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.11/VOID-AI-Odyssey-1.7.11-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:16077620ae7229a55d2034085a2f4f25e4b8624399cda8985725bc38fcb371d2",
+      "download_count": 7,
+      "name": "VOID-AI-Odyssey-1.7.11-release.apk.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.11/VOID-AI-Odyssey-1.7.11-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:12b8b8bc7bf526d4cd00999bf60a9c42878daf6a6b6cf6d015273d01b00080bf",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.11-unsigned.ipa",
+      "size": 311724,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.11/VOID-AI-Odyssey-1.7.11-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:6ebab295f9a0f0a4df6e900275a4f1a779bf918c69fc1f61f5d5a6cda2caaa44",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.7.11-unsigned.ipa.sha256",
+      "size": 102,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.11/VOID-AI-Odyssey-1.7.11-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.11 \u2014 502 and sign-in fixes\n\n### HTTP 502 / empty replies\n\n- The Worker retries an empty or 502 provider result through the full fallback chain: Groq, OpenRouter, Gemini, then Workers AI.\n- Research mode keeps its searched sources when it falls back to another provider.\n- The app retries the selected mode, then the stable fast route, then a compact 12-turn / 4096-token request.\n- The final error message now says what was tried and asks for a retry or a shorter message.\n\n### Sign-in\n\n- Android waits up to 1.8 seconds after the PKCE callback for the Supabase session, with a 15-second deeplink timeout.\n- iOS surfaces the provider's real error text, retries transient token-exchange failures once, and uses a 30-second timeout.\n- iOS can sign in with a stable user id when GitHub hides the email address.\n- Sign-in errors include actionable guidance for Supabase GitHub provider and redirect URL configuration.\n\n### Research mode\n\n- Research sources returned by the Worker are rendered under the answer as a Sources list.\n- Source links are restricted to http/https and deduplicated.\n\n### Vortex\n\n- `/vortex`, `/godcode`, and `/codex` are aliases for the same deterministic packet, with no timestamp or version field.\n- Synthetic nearest scores are reported accurately.\n\n## Worker 3.6.3\n\n- Cloudflare Worker `void-ai-proxy` is live on 3.6.3.\n- `/health` returns HTTP 200 with status `ok`.\n- Chat still works for signed-out users.\n- Authenticated Supabase requests now use the signed-in user's JWT instead of the anon key, so the current RLS policies work for memory and conversation archives.\n- No Supabase policy or key changes are needed.\n\n## Note on memory sync\n\nThe 1.7.11 APK and IPA assets in this release were built before the Supabase JWT memory-auth change. Chat works normally. Cross-device memory stays off for this build. A 1.7.12 build is on `main` with the native token bridge and CI-green artifacts; the signed release is pending the release signing key.\n\n## Verification\n\n- 72 Python tests pass.\n- Worker and inline JavaScript pass `node --check`.\n- Android debug APK: versionCode 20 / versionName 1.7.12.\n- Build APK, unsigned iOS IPA, and Security scan are green on commit `8fe3dbe`.\n- `app-debug.apk` contains the `voidaiWorkerHeaders` and `voidaiAccessToken` bridge paths.\n- Secret scan: no credential-shaped strings in tracked files.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.11-release.apk`\n- `VOID-AI-Odyssey-1.7.11-unsigned.ipa`\n- SHA-256 files for both\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.11",
+  "published_at": "2026-11-28T16:32:23Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.11",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.11",
+  "version": "1.7.11"
+}

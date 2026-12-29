@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
@@ -81,6 +82,110 @@ def write_sidecar(index_path, entry):
     return target
 
 
+APP_TAG = re.compile(r"^v\d+\.\d+\.\d+$")
+KEY_ASSET = "ml-dsa-65-public.pem"
+
+
+def entry_from_release(release, template):
+    """Build an index entry from a release's own assets, with no template renaming."""
+    tag = release["tag_name"]
+    version = tag.lstrip("v")
+    available = asset_map(release)
+    assets = [available[name] for name in sorted(available)]
+    return {
+        "assets": assets,
+        "body": release.get("body") or "",
+        "bot_assets": [a for a in assets if "BOT" in a["name"].upper()],
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "gpt_assets": [
+            a for a in assets if a["name"].startswith(
+                ("voidai-astra", "voidai-gpt", "voidai-models-demo", "voidasi-gpt"))
+        ],
+        "name": "VOIDAI %s" % version,
+        "published_at": release.get("published_at") or "",
+        "repositories": template["repositories"],
+        "schema": template.get("schema", 1),
+        "signing_key": signing_key(available, tag),
+        "tag": tag,
+        "url": "https://github.com/%s/releases/tag/%s" % (REPO, tag),
+        "version": version,
+    }
+
+
+def version_key(text):
+    return tuple(int(part) for part in re.findall(r"\d+", text))
+
+
+def backfill(index, token=""):
+    """Add one entry per signed app release the index does not list yet."""
+    listed = {entry["tag"] for entry in index["releases"]}
+    template = index["releases"][0]
+    added, skipped = [], {"listed": 0, "unsigned": 0, "lane": 0}
+    page = 1
+    while True:
+        rows = api("/releases?per_page=100&page=%d" % page)
+        if not rows:
+            break
+        for release in rows:
+            tag = release.get("tag_name", "")
+            if release.get("draft") or not APP_TAG.match(tag):
+                skipped["lane"] += 1
+                continue
+            if tag in listed:
+                skipped["listed"] += 1
+                continue
+            names = {asset["name"] for asset in release.get("assets") or []}
+            if KEY_ASSET not in names:
+                skipped["unsigned"] += 1
+            added.append(entry_from_release(release, template))
+        if len(rows) < 100:
+            break
+        page += 1
+    index["releases"] = sorted(
+        index["releases"] + added, key=lambda entry: entry["published_at"], reverse=True)
+    if index["releases"]:
+        index["latest"] = max(index["releases"], key=lambda entry: version_key(entry["version"]))["tag"]
+        index["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return added, skipped
+
+
+FULL_ENTRIES = 12
+
+
+def finish(index, index_path):
+    """Cap the inline entry list and list every sidecar version beside it."""
+    index["releases"] = sorted(
+        index["releases"], key=lambda entry: entry["published_at"], reverse=True)[:FULL_ENTRIES]
+    folder = os.path.join(os.path.dirname(index_path), "releases")
+    versions = []
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            entry = json.load(handle)
+        if not entry.get("tag"):
+            continue
+        key = entry.get("signing_key") or {}
+        versions.append({
+            "tag": entry["tag"],
+            "version": entry.get("version", ""),
+            "published_at": entry.get("published_at", ""),
+            "trust": key.get("trust", "none"),
+            "url": entry.get("url", ""),
+            "sidecar": "releases/%s" % name,
+        })
+    versions.sort(key=lambda item: (version_key(item["version"]), item["published_at"]),
+                  reverse=True)
+    index["versions"] = versions
+    if versions:
+        index["latest"] = max(versions, key=lambda item: version_key(item["version"]))["tag"]
+    index["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with open(index_path, "w", encoding="utf-8") as handle:
+        json.dump(index, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    return versions
+
+
 def rename(name, old_version, new_version, old_sdk, new_sdk):
     out = name.replace(old_version, new_version).replace(old_sdk, new_sdk)
     if new_version >= "1.8.63":
@@ -92,19 +197,41 @@ def rename(name, old_version, new_version, old_sdk, new_sdk):
 def main(argv=None):
     global REPO
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", required=True, help="Tag to publish into the index, e.g. v1.8.58")
+    parser.add_argument("--tag", help="Tag to publish into the index, e.g. v1.8.58")
     parser.add_argument("--refresh", action="store_true", help="Rebuild the current tag in place")
     parser.add_argument("--index", default=INDEX)
     parser.add_argument("--repo", default=REPO)
+    parser.add_argument("--backfill", action="store_true",
+                        help="Add an entry for every signed app release the index omits")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
+    if not args.backfill and not args.tag:
+        parser.error("pass --tag to publish a release, or --backfill to list every signed one")
+
     REPO = args.repo
-    new_tag = args.tag
-    new_version = new_tag.lstrip("v")
 
     with open(args.index, encoding="utf-8") as handle:
         index = json.load(handle)
+
+    if args.backfill:
+        added, skipped = backfill(index)
+        print("added:      %d" % len(added))
+        print("skipped:    %d already listed, %d lane or draft" % (
+            skipped["listed"], skipped["lane"]))
+        print("unsigned:   %d of the additions carry no ML-DSA-65 key" % skipped["unsigned"])
+        if args.dry_run:
+            print("dry run; %s not written" % args.index)
+            return 0
+        for item in added:
+            write_sidecar(args.index, item)
+        versions = finish(index, args.index)
+        print("wrote %s and %d sidecars (%d versions listed)" % (
+            args.index, len(added), len(versions)))
+        return 0
+
+    new_tag = args.tag
+    new_version = new_tag.lstrip("v")
 
     if index["releases"] and index["releases"][0]["tag"] == new_tag and not args.refresh:
         write_sidecar(args.index, index["releases"][0])
@@ -176,11 +303,10 @@ def main(argv=None):
     if args.dry_run:
         print("dry run; %s not written" % args.index)
         return 0
-    with open(args.index, "w", encoding="utf-8") as handle:
-        json.dump(index, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    index["latest"] = new_tag
+    write_sidecar(args.index, entry)
+    finish(index, args.index)
     print("wrote %s" % args.index)
-    print("wrote %s" % write_sidecar(args.index, entry))
     return 0
 
 

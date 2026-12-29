@@ -1,0 +1,392 @@
+{
+  "assets": [
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+      "download_count": 0,
+      "name": "LICENSE",
+      "size": 17984,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/LICENSE"
+    },
+    {
+      "content_type": "text/plain; charset=utf-8",
+      "digest": "sha256:3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "download_count": 1,
+      "name": "LICENSE-GPL-3.0.txt",
+      "size": 35149,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/LICENSE-GPL-3.0.txt"
+    },
+    {
+      "content_type": "text/markdown; charset=utf-8",
+      "digest": "sha256:c78b9e29299601174f1067dd7ff268233aeec099ada789f006156ef68536083b",
+      "download_count": 0,
+      "name": "LICENSING.md",
+      "size": 2100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/LICENSING.md"
+    },
+    {
+      "content_type": "text/markdown; charset=utf-8",
+      "digest": "sha256:9afc0a183c32c13abf3f30525f3cfc9d5f3c3a406e1286e4431d929e0644f9fe",
+      "download_count": 0,
+      "name": "THIRD_PARTY_NOTICES.md",
+      "size": 3680,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:0b361b54cb5b454998a9aa58007ea1ab129449b11fe487e1281d8ec2951523fb",
+      "download_count": 1,
+      "name": "VOID-AI-BOT-1.8.21-release.apk",
+      "size": 7264371,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:964c4c24436c151d20d8844e8928fc1f7d8b01a19ed94df46490218d01b1080d",
+      "download_count": 5,
+      "name": "VOID-AI-BOT-1.8.21-release.apk.sha256",
+      "size": 97,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5ce4b8370817bdc76fd373b8060f9183f887af8e259718d93023714d25a32c48",
+      "download_count": 1,
+      "name": "VOID-AI-BOT-1.8.21-unsigned.ipa",
+      "size": 366829,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:73b569987cdf9378c5d0c19bb7642ae881713e764390a7511a97d83e22a79097",
+      "download_count": 5,
+      "name": "VOID-AI-BOT-1.8.21-unsigned.ipa.sha256",
+      "size": 98,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-unsigned.ipa.sha256"
+    },
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:af5140a16f194ad3ffbcbdbb96727270255cb4510bd4a011bd8c126083b14f86",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.8.21-release.apk",
+      "size": 7264303,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:c48d6c9e56c0f5ccd5aa86005856b634bb28526c0e41383482be179cd015f72f",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.8.21-release.apk.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-release.apk.sha256"
+    },
+    {
+      "content_type": "application/zip",
+      "digest": "sha256:b3a1f780e9b282d164aaf7db2ca32363c9f1d7720d4c5fc4bd80dd302b230468",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.8.21-source.zip",
+      "size": 1152184,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-source.zip"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:1e6f68284afd29bce50e222574d084c1faccc72b198fcd6e46cdc9c3090406c9",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.8.21-source.zip.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-source.zip.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:ff41163dee6e7a52dd29979349af9bd4dd8edbcc0c705b63174db4c325fee3e0",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.8.21-unsigned.ipa",
+      "size": 366629,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:d172ea39578b9b0bd1f5c65138168959692427861414c5cb0f12208868ca936d",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.8.21-unsigned.ipa.sha256",
+      "size": 102,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-Odyssey-1.8.21-unsigned.ipa.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:701f456bedb7c835cfca50a0d2cca872403e1b55d6fb976fc4d1c0787f9b6ce1",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
+      "size": 20393336,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-linux-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:f71209f039055899c636fed0b38f3a870874a634901b1576434ad7d6042cfb24",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:61291f7ab8d4a95dd20e888d548cd994c10b468bd7f1efdb2da49889b22f3739",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
+      "size": 20718049,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-macos-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5e6e4c355789563bb6d9e25969e939cf533ef07629a8f6b3b30744cc1a569e81",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/zip",
+      "digest": "sha256:9850c2ab379a80cdec2b91bb285756970ca08f5e7108ffa4df3a04a548e7b31c",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+      "size": 20278688,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-windows-x86_64.zip"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:f412a45b5298a15f4e71e3a60d766a094dbcf5bddf603b7a81c323af0227a159",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:85e97f4bc0003655b0bd6de018c91073263b5f9e813dc5730aef0dcdeb68f3e8",
+      "download_count": 1,
+      "name": "VOIDAI-Desktop-linux-x86_64.tar.gz",
+      "size": 20392734,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-linux-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:64a5bd0d926be5942f5c64ef6d0df8fc8e5db1e38395b7c6c60c43bbaa5d004b",
+      "download_count": 5,
+      "name": "VOIDAI-Desktop-linux-x86_64.tar.gz.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-linux-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:2ff49e3801eca75f6ccb3a8bb1f6d959e196ec791f4d2415cdb33911c0bc9bf7",
+      "download_count": 1,
+      "name": "VOIDAI-Desktop-macos-x86_64.tar.gz",
+      "size": 20721536,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-macos-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:311937483d3c441f0f9553be34801deeb886df3e64f93eaeac3b3c3bcd077141",
+      "download_count": 5,
+      "name": "VOIDAI-Desktop-macos-x86_64.tar.gz.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-macos-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/zip",
+      "digest": "sha256:bcb73b00e0a2b0fe05faec406c4f66bf0d6cfe5dd2e17699195e19357de217b6",
+      "download_count": 1,
+      "name": "VOIDAI-Desktop-windows-x86_64.zip",
+      "size": 20279536,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-windows-x86_64.zip"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5b2a6f7de6fb9db993e1c7a5fd46c2383fddcebe5bcd9c57a0a289eb0208d0f1",
+      "download_count": 5,
+      "name": "VOIDAI-Desktop-windows-x86_64.zip.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-Desktop-windows-x86_64.zip.sha256"
+    },
+    {
+      "content_type": "application/x-x509-ca-cert",
+      "digest": "sha256:86de6ade32539ffc4341b7910935d3eded47dabdac3b6a57fc9a3f1933a1532d",
+      "download_count": 92,
+      "name": "ml-dsa-65-public.pem",
+      "size": 2726,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/ml-dsa-65-public.pem"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:c03fb54782af0a3f5045a662653d417e4c0a0922ad0384b71573699d297d98c2",
+      "download_count": 4,
+      "name": "release-licenses.sha256",
+      "size": 328,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/release-licenses.sha256"
+    },
+    {
+      "content_type": "application/json",
+      "digest": "sha256:e99afdc700a82f50246d458780360ce637ac64f0ad0489b6cf38e8cf69d8bc8d",
+      "download_count": 95,
+      "name": "release-manifest.json",
+      "size": 5680,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/release-manifest.json"
+    },
+    {
+      "content_type": "application/pgp-signature",
+      "digest": "sha256:8399816788a9823a2bda5dbc855df6ce3b90bca88d5efc150970bc6088f0f30b",
+      "download_count": 92,
+      "name": "release-manifest.json.mldsa65.sig",
+      "size": 3309,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/release-manifest.json.mldsa65.sig"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:b226a8fb9baeb3ee5994199ecd1dec5008f17024a14a4b70696aa7519d385730",
+      "download_count": 90,
+      "name": "release-manifest.sha256",
+      "size": 275,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/release-manifest.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:709c88305e2b04355eabb225097834bde34f50bbf486dd2d72a253bf38dc4a46",
+      "download_count": 3,
+      "name": "voidai-0.7.1-py3-none-any.whl",
+      "size": 135720,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/voidai-0.7.1-py3-none-any.whl"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:580832a860993348f7fd73715defb4881cc2ae6a9ce59bc89b0c686cc6c64604",
+      "download_count": 7,
+      "name": "voidai-0.7.1-py3-none-any.whl.sha256",
+      "size": 96,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/voidai-0.7.1-py3-none-any.whl.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:36351fc0f47373060ddbd3da3cb1fa123ba5ab66be71ac0b7037a1b75c5926bd",
+      "download_count": 2,
+      "name": "voidai-0.7.1.tar.gz",
+      "size": 158449,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/voidai-0.7.1.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:7a83384ed629f8ed3338783469a5908a6a775fb4fcbb582a0a9b043e1df1ec14",
+      "download_count": 5,
+      "name": "voidai-0.7.1.tar.gz.sha256",
+      "size": 86,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/voidai-0.7.1.tar.gz.sha256"
+    }
+  ],
+  "body": "This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.\n\nVOIDAI 1.8.21 release.\n\nAssets include the VOIDAI and standalone VOIDAI BOT Android APKs, unsigned iOS IPAs, Linux/Windows/macOS desktop archives, Python wheel/sdist, and source zip. Every asset has a SHA-256 sidecar. The ML-DSA-65 manifest is signed by the build job; the public key is published and the private key is discarded.\n\nPHB uplink across every mode and surface:\n\n- The Worker system prompt now carries `PHB CORE` in fast, deep, research, companion, ultra, coder, mini, github, predict, protein, and builder.\n- The client `SYSTEM_PROMPT` carries the same PHB CORE, Alice continuity, and symbolic-overlay rules.\n- `botSystem()` now gives every VOIDAI BOT teammate the PHB layers, circuits, continuity boundary, Vortex aliases, and self-model boundary.\n- The Python `phb.system_prompt()` now carries PHB CORE, symbolic overlays, and the self-model boundary for CLI, SDK, and server paths.\n- `vortexPromptBlock()` is now actually wired into `buildSystemPrompt()` when the turn mentions Vortex, Vitruvian, Godcode, Codex, golden ratio, or PHB geometry. It was previously defined but unused.\n- PHB CORE is explicit that these layers are a symbolic control model, not physiology, medicine, physics, quantum states, or proof of consciousness.\n\nVerified live:\n\n- All 11 modes returned `MODE_OK` through Worker 3.8.15.\n- All 11 modes returned the PHB self-model answer for a PHB/Vortex question.\n- `/brain` returned six layers, resonance, activation vector, and topology.\n- `/vortex` returned portal, veil, and energy.\n- VOIDAI BOT, CLI, and SDK returned content against the live Worker.\n- Tests: 241 passed, 1 skipped.\n\nUnchanged:\n\n- Supabase project, Worker URL, gate key, and provider keys are unchanged.\n- The 1.8.19 provider fallback chain remains: Groq -> OpenRouter -> Gemini -> Workers AI.\n- The prediction baseline fallback and deterministic self-model answer remain.\n- Worker 3.8.15.\n\nAndroid package IDs: com.voidai.app and com.voidai.bot. iOS bundle IDs: com.voidai.app and com.voidai.bot.\n",
+  "bot_assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:0b361b54cb5b454998a9aa58007ea1ab129449b11fe487e1281d8ec2951523fb",
+      "download_count": 1,
+      "name": "VOID-AI-BOT-1.8.21-release.apk",
+      "size": 7264371,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:964c4c24436c151d20d8844e8928fc1f7d8b01a19ed94df46490218d01b1080d",
+      "download_count": 5,
+      "name": "VOID-AI-BOT-1.8.21-release.apk.sha256",
+      "size": 97,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5ce4b8370817bdc76fd373b8060f9183f887af8e259718d93023714d25a32c48",
+      "download_count": 1,
+      "name": "VOID-AI-BOT-1.8.21-unsigned.ipa",
+      "size": 366829,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:73b569987cdf9378c5d0c19bb7642ae881713e764390a7511a97d83e22a79097",
+      "download_count": 5,
+      "name": "VOID-AI-BOT-1.8.21-unsigned.ipa.sha256",
+      "size": 98,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOID-AI-BOT-1.8.21-unsigned.ipa.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:701f456bedb7c835cfca50a0d2cca872403e1b55d6fb976fc4d1c0787f9b6ce1",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz",
+      "size": 20393336,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-linux-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:f71209f039055899c636fed0b38f3a870874a634901b1576434ad7d6042cfb24",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-linux-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/x-gtar",
+      "digest": "sha256:61291f7ab8d4a95dd20e888d548cd994c10b468bd7f1efdb2da49889b22f3739",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz",
+      "size": 20718049,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-macos-x86_64.tar.gz"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5e6e4c355789563bb6d9e25969e939cf533ef07629a8f6b3b30744cc1a569e81",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-macos-x86_64.tar.gz.sha256"
+    },
+    {
+      "content_type": "application/zip",
+      "digest": "sha256:9850c2ab379a80cdec2b91bb285756970ca08f5e7108ffa4df3a04a548e7b31c",
+      "download_count": 1,
+      "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip",
+      "size": 20278688,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-windows-x86_64.zip"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:f412a45b5298a15f4e71e3a60d766a094dbcf5bddf603b7a81c323af0227a159",
+      "download_count": 5,
+      "name": "VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256",
+      "size": 105,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256"
+    }
+  ],
+  "generated_at": "2026-12-29T10:56:35+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.8.21",
+  "published_at": "2026-12-05T23:09:57Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": {
+    "algorithm": "ML-DSA-65",
+    "fingerprint": "2a0bd4d9955544d6",
+    "sha256": "2a0bd4d9955544d603414efb5e19d5e1c990e1d2885ad41fba08fd92f1c6fbe3",
+    "trust": "self-signed",
+    "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.21/ml-dsa-65-public.pem"
+  },
+  "tag": "v1.8.21",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.21",
+  "version": "1.8.21"
+}

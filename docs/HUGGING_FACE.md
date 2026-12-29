@@ -146,11 +146,21 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
 ## Release synchronization
 
 `hf-spaces/voidasi-bot/releases-history.json` is the complete published-tag
-index. The signed `releases.json` remains the current release with full asset
-metadata. `scripts/sync_release_history.py` refreshes the history index after
-every release. `scripts/sync_release_index.py --refresh` rebuilds the current
-tag in place. The index always includes every release asset, including terminal
-APK and IPA files that were added after the first release template.
+index. Its `latest` field names the newest app release and `newest` the newest
+tag of any lane, so a desktop or GGUF publish does not displace the app
+version. `scripts/sync_release_history.py` refreshes it after every release.
+
+The signed `releases.json` carries the newest twelve entries with full asset
+metadata plus a `versions` list naming every app version and its sidecar under
+`releases/<tag>.json`. Each version is labelled with its own trust level:
+`pinned` when the build was signed with the key in `keys/`, `self-signed` when
+it carried a one-off key, and `none` when it was published before signing
+existed. `scripts/sync_release_index.py --tag <tag>` publishes one release;
+`--backfill` adds a sidecar for every app release the index is missing, so a
+version can never drop out of the Space. `scripts/sync_release_index.py
+--refresh` rebuilds the current tag in place. The index always includes every
+release asset, including terminal APK and IPA files that were added after the
+first release template.
 
 The 0.6B preview is copied from Hugging Face into every GitHub release by
 `scripts/fetch_own_model_release_assets.py`. Verify both hosts after a release:

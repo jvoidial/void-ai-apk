@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:16afd8a53d39a75285bec602bc328c6c74437aa3e5037b741479b1e4cb3e75ef",
+      "download_count": 7,
+      "name": "VOID-AI-Odyssey-1.7.4-release.apk",
+      "size": 7276086,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.4/VOID-AI-Odyssey-1.7.4-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:e26303d9a35149d31c190aae2cfe9a2eb2ed38f83ee8ed04d7fb6d6e6afc1c51",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.4-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.4/VOID-AI-Odyssey-1.7.4-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:bacea7b49ebbf817380c608d4390414ae83f87d345d68a33382c3bda621c9a86",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.4-unsigned.ipa",
+      "size": 289529,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.4/VOID-AI-Odyssey-1.7.4-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:7fa9bf84416d6c95fcc8fe0292f6325b72196165182801611b14c940cfa7212a",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.4-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.4/VOID-AI-Odyssey-1.7.4-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.4\n\nVoice replies are now on by default and prefer a young female English voice.\n\n- New installs auto-speak assistant replies. Existing users keep their saved AUTO-SPEAK setting.\n- Auto voice selection prefers young female English system voices, including Samantha, Aria, Jenny, Ava, Emma, Olivia, Karen, and Google US English.\n- Known male voice names are skipped when a female alternative exists.\n- Auto speech uses pitch 1.12 and rate 1.03 for a younger delivery. Choosing a specific voice keeps natural pitch.\n- The voice picker now shows `VOICE: AUTO (FEMALE)`.\n- Version 1.7.4, versionCode 12.\n\nThe voice is still the system WebView voice. \"20-year-old\" is approximated by voice choice, pitch, and speed; a real age-specific voice needs a hosted neural TTS model.\n\n## Verification\n\n- 66 Python tests pass.\n- 12/12 inline JavaScript blocks pass node --check.\n- Android release build signed with the existing release certificate.\n- iOS unsigned IPA built by the GitHub Actions macOS job.\n- Security scan, Build APK, and iOS IPA workflows are green on commit 21040b4.\n\n## Artifacts\n\n- VOID-AI-Odyssey-1.7.4-release.apk - signed Android APK\n- VOID-AI-Odyssey-1.7.4-unsigned.ipa - unsigned iOS IPA\n- SHA-256 files for both artifacts\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.4",
+  "published_at": "2026-11-25T08:52:28Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.4",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.4",
+  "version": "1.7.4"
+}
