@@ -53,6 +53,15 @@ def compose(blobs: dict[str, bytes]) -> dict:
     for name in ("curriculum.jsonl", "train.jsonl", "val.jsonl"):
         rows[name] = [json.loads(line) for line in blobs[name].decode("utf-8").splitlines() if line.strip()]
     facets = collections.Counter(row.get("facet") or "missing" for row in rows["curriculum.jsonl"])
+    split_total = sum(
+        len([line for line in blobs[name].decode("utf-8").splitlines() if line.strip()])
+        for name in ("train.jsonl", "val.jsonl", "test.jsonl")
+    )
+    if len(rows["curriculum.jsonl"]) != split_total:
+        raise SystemExit(
+            "error: curriculum.jsonl holds %d rows but the splits hold %d; the combined file "
+            "must contain every split" % (len(rows["curriculum.jsonl"]), split_total)
+        )
     return {
         "schema": SCHEMA,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -79,7 +88,7 @@ def build_blobs(from_dir: Path, system: str) -> dict[str, bytes]:
     val = normalise(read_rows(from_dir / "val.jsonl"), system)
     test = normalise(read_rows(from_dir / "test.jsonl"), system)
     return {
-        "curriculum.jsonl": to_jsonl(train + val),
+        "curriculum.jsonl": to_jsonl(train + val + test),
         "train.jsonl": to_jsonl(train),
         "val.jsonl": to_jsonl(val),
         "test.jsonl": to_jsonl(test),

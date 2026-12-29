@@ -78,14 +78,14 @@ class CurriculumPublishTests(TestCase):
 
     def test_the_manifest_describes_the_bytes_it_is_given(self):
         blobs = {
-            "curriculum.jsonl": curriculum.to_jsonl(self.rows(4)),
+            "curriculum.jsonl": curriculum.to_jsonl(self.rows(4) + self.rows(2, facet="math")),
             "train.jsonl": curriculum.to_jsonl(self.rows(3)),
             "val.jsonl": curriculum.to_jsonl(self.rows(1)),
             "test.jsonl": curriculum.to_jsonl(self.rows(2, facet="math")),
         }
         manifest = curriculum.compose(blobs)
-        self.assertEqual(4, manifest["examples"])
-        self.assertEqual({"physics": 4}, manifest["facets"])
+        self.assertEqual(6, manifest["examples"])
+        self.assertEqual({"physics": 4, "math": 2}, manifest["facets"])
         self.assertEqual({"train": 3, "val": 1, "test": 2}, manifest["splits"])
         self.assertEqual(len(blobs["train.jsonl"]), manifest["files"]["train.jsonl"]["bytes"])
         self.assertEqual(curriculum.digest(blobs["val.jsonl"]),
@@ -100,8 +100,28 @@ class CurriculumPublishTests(TestCase):
         self.assertEqual({"curriculum.jsonl", "train.jsonl", "val.jsonl", "test.jsonl"}, set(blobs))
         manifest = curriculum.compose(blobs)
         self.assertEqual({"train": 3, "val": 1, "test": 2}, manifest["splits"])
-        self.assertEqual(4, manifest["examples"])
+        self.assertEqual(6, manifest["examples"])
+        self.assertEqual(sum(manifest["splits"].values()), manifest["examples"])
         self.assertIn(b'"canonical"', blobs["test.jsonl"])
+
+    def test_an_incomplete_combined_file_is_rejected(self):
+        blobs = {
+            "curriculum.jsonl": curriculum.to_jsonl(self.rows(4)),
+            "train.jsonl": curriculum.to_jsonl(self.rows(3)),
+            "val.jsonl": curriculum.to_jsonl(self.rows(1)),
+            "test.jsonl": curriculum.to_jsonl(self.rows(2, facet="math")),
+        }
+        with self.assertRaises(SystemExit):
+            curriculum.compose(blobs)
+
+    def test_the_combined_file_holds_the_test_rows_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "train.jsonl").write_text(json.dumps({"messages": [{"role": "user", "content": "t"}]}) + "\n")
+            (root / "val.jsonl").write_text(json.dumps({"messages": [{"role": "user", "content": "v"}]}) + "\n")
+            (root / "test.jsonl").write_text(json.dumps({"messages": [{"role": "user", "content": "held-out"}]}) + "\n")
+            blobs = curriculum.build_blobs(root, "canonical")
+        self.assertIn(b"held-out", blobs["curriculum.jsonl"])
 
 
 class SplitTests(TestCase):
