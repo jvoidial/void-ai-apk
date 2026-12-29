@@ -76,6 +76,57 @@ within 2 per cent of the real files:
 Add KV cache on top: roughly 0.5 GB per 8k tokens at 8B with fp16 cache, halved
 with `--cache-type-k q8_0 --cache-type-v q8_0`.
 
+## The bandwidth law
+
+Decode is memory-bound. Every token requires reading the bytes of the parameters
+that are active for it, so the achievable speed is set by memory, not by logic:
+
+    tok/s <= bandwidth x efficiency / bytes_per_token
+
+`scripts/roofline.py` computes that ceiling and audits claims against it.
+
+    # the whole matrix for one model
+    python3 scripts/roofline.py --model qwen3-30b-a3b --table
+
+    # what would a claimed speed require?
+    python3 scripts/roofline.py --model qwen3-30b-a3b --claim-tok-s 18.5 --bits 4.0
+
+Ceilings for a 30B-A3B MoE (3.3B active per token) at Q4_K_M, 84 per cent
+bandwidth efficiency:
+
+| Hardware | GB/s | Memory | Fits | Decode ceiling |
+| --- | ---: | ---: | :---: | ---: |
+| $50-class FPGA board | 3.2 | 0.5 GB | no | 1.24 tok/s |
+| $150-class FPGA board | 4.3 | 1.0 GB | no | 1.67 tok/s |
+| Raspberry Pi 5 | 17.1 | 8 GB | no | 6.63 tok/s |
+| Kria KV260 | 19.2 | 4 GB | no | 7.45 tok/s |
+| Laptop, DDR4-2400 | 38.4 | 16 GB | no | 14.89 tok/s |
+| Flagship phone | 68.3 | 12 GB | no | 26.49 tok/s |
+| Laptop, DDR5-5600 | 89.6 | 32 GB | yes | 34.75 tok/s |
+| RTX 4090 | 1008 | 24 GB | yes | 390.98 tok/s |
+
+The claim of 18.5 tok/s for a 30B-A3B at 4-bit needs 36.3 GB/s and 15.2 GB of
+memory (47.7 GB/s and 20.0 GB at Q4_K_M's 5.25 bits per weight). In this table
+only the DDR5 laptop, the RTX 4090 and an H100 have both. A board that carries
+3-4 GB/s of DDR3 and half a gigabyte of RAM lands at about 1.2 tok/s and cannot
+hold the weights at all, whatever its LUT count.
+
+That is not an argument against accelerators. It is the reason a tuned datapath
+helps at all: it lifts efficiency from the 60-75 per cent a general-purpose CPU
+reaches to the 84 per cent an accelerator reaches, which is about a 15 per cent
+gain. The 3x-30x gains in those posts come from the model size, the quant, and
+the memory subsystem, not from the fabric.
+
+What the law says for this repository: our 0.6B preview at Q4_K_M needs 0.39 GB
+per token, so a device with 8-16 GB/s runs it at 17-37 tok/s. The 57-66 tok/s
+measured in the 4-vCPU container implies about 27-31 GB/s of real bandwidth,
+which is what a shared cloud vCPU gives you. A desktop with 89.6 GB/s of DDR5
+has a ceiling near 190 tok/s for the same file. An 8B at Q4_K_M needs 5.38 GB
+per token, which is why it wants a GPU or a high-bandwidth CPU.
+
+The model ignores KV cache traffic and compute limits, so treat its output as an
+upper bound, not a promise.
+
 ## Knobs this lane exposes, and when they pay
 
 | Knob | Flag | Pays off when |
