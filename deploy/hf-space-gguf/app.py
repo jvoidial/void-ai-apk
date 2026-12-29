@@ -10,8 +10,6 @@ on 4 vCPU with llama.cpp: 292 tok/s prompt, 59 tok/s generation. A Space gets
 fewer cores, so expect a fraction of that.
 """
 
-from __future__ import annotations
-
 import os
 import re
 import time
@@ -100,12 +98,23 @@ def respond(message, history):
     return "", turns
 
 
+def chatbot_kwargs():
+    """Gradio 5 wants type="messages"; Gradio 6 dropped the argument."""
+    import inspect
+
+    import gradio as gr
+
+    if "type" in inspect.signature(gr.Chatbot.__init__).parameters:
+        return {"type": "messages"}
+    return {}
+
+
 def build_ui():
     import gradio as gr
 
     with gr.Blocks(title="VOIDASI GPT 0.6B") as demo:
         gr.Markdown(INTRO)
-        chatbot = gr.Chatbot(type="messages", height=460, label="VOIDASI")
+        chatbot = gr.Chatbot(height=460, label="VOIDASI", **chatbot_kwargs())
         with gr.Row():
             box = gr.Textbox(placeholder="Ask VOIDASI something", scale=8, container=False)
             send = gr.Button("Send", scale=1, variant="primary")
@@ -120,12 +129,11 @@ def build_ui():
 
 def build_app():
     import gradio
-    from fastapi import FastAPI
+    from fastapi import FastAPI, Request
     from fastapi.responses import JSONResponse
 
     demo = build_ui()
     app = FastAPI()
-    app = gradio.mount_gradio_app(app, demo, path="/")
 
     @app.get("/health")
     def health():
@@ -136,7 +144,7 @@ def build_app():
         return {"object": "list", "data": [{"id": "voidasi-gpt-0.6b", "object": "model"}]}
 
     @app.post("/v1/chat/completions")
-    async def chat(request):
+    async def chat(request: Request):
         body = await request.json()
         messages = body.get("messages") or []
         if not isinstance(messages, list) or not messages:
@@ -171,7 +179,9 @@ def build_app():
             },
         }
 
-    return app
+    # Mount the UI last: Gradio registers a catch-all at "/", and FastAPI
+    # matches routes in registration order, so the API above must come first.
+    return gradio.mount_gradio_app(app, demo, path="/")
 
 
 def main() -> None:
