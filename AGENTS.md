@@ -536,6 +536,19 @@ already applies:
   "aliase" + optional "s" and silently matches nothing.
 - `voidai xref` exits non-zero on a gap. Run it before cutting a release.
 
+## Symbols and search
+
+- `voidai/sigils.py` traces a name through the seven planetary kameas (orders
+  3-9). The grids are checked with `is_magic`; tracing is a drawing procedure
+  and the module states that in `BOUNDARY`, the same way `symbolic_terms.py`
+  does. Never describe a sigil as doing anything.
+- `voidai/websearch.py` searches Wikipedia, the Internet Archive and DuckDuckGo
+  HTML. All three are keyless, so a query cannot spend credit; the Archive
+  search is where public-domain scans of the grimoires actually live.
+- Grimoire material enters the corpus as sourced history with a `source` field,
+  never as physics. A claim without a citation is an archetype, and belongs in
+  `archetypes.py`.
+
 ## Version audit
 
 - `voidai/versions.py` reads every version string and enforces two tracks:
