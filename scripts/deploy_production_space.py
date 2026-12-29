@@ -29,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--wait-seconds", type=int, default=600)
     parser.add_argument("--token-env", default="HF_TOKEN")
+    parser.add_argument(
+        "--space-sdk",
+        default="gradio",
+        choices=("gradio", "docker", "static"),
+        help="Space runtime. Gradio and Docker need a paid plan on a free account; static does not.",
+    )
     args = parser.parse_args(argv)
 
     missing = [name for name in REQUIRED if not (SPACE_DIR / name).is_file()]
@@ -39,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         "space_dir": str(SPACE_DIR),
         "repo_id": args.repo_id,
         "private": bool(args.private),
+        "space_sdk": args.space_sdk,
         "files": [str(item.relative_to(SPACE_DIR)) for item in files()],
         "secrets_present": present,
         "dry_run": bool(args.dry_run),
@@ -67,12 +74,19 @@ def main(argv: list[str] | None = None) -> int:
         api.create_repo(
             args.repo_id,
             repo_type="space",
-            space_sdk="gradio",
+            space_sdk=args.space_sdk,
             private=args.private,
             exist_ok=True,
         )
     except Exception as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status == 402:
+            print(
+                "cannot host %s here: a %s Space needs a paid plan on this account. "
+                "The bundle, the token and %s are all fine; only the plan is missing."
+                % (args.repo_id, args.space_sdk, ", ".join(present))
+            )
+            return 3
         if status not in (401, 403):
             raise
         raise SystemExit(
