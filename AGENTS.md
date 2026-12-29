@@ -473,6 +473,12 @@ already applies:
 - Set a limit on the OpenRouter key the Worker uses, a Workers AI usage alert in
   Cloudflare, and keep Spaces on CPU basic. A provider with no budget set can
   bill without warning, and the code cannot prevent that.
+- The Supabase publishable key lives in six files: the Python config, the app's
+  `index.html`, the three Android `build.gradle` flavours, and the iOS
+  `AuthManager.swift`. Rotate it with
+  `python3 scripts/sync_supabase_key.py --key sb_publishable_...`, which writes
+  all six; `--check` reports drift and `tests/test_supabase_key.py` fails if they
+  ever disagree.
 - `scripts/check_free_tier.py` runs in `security.yml` and fails when a workflow
   names a larger runner (`ubuntu-latest-8-core`, `macos-15-xlarge`) or a Space
   declares paid hardware (`a10g-small`, `l40sx1`, `cpu-upgrade`). Standard
