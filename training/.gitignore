@@ -2,3 +2,7 @@ data/
 out/
 *.gguf
 *.safetensors
+
+# The reviewed corpus is a committed input, not a build artifact.
+!data/reviewed/
+!data/reviewed/corpus.jsonl
