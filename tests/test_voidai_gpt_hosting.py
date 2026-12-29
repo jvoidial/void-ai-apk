@@ -22,6 +22,17 @@ class HostedVoidaiGptTests(unittest.TestCase):
         self.assertNotIn("/debug/", worker)
         self.assertNotIn("sk-", worker)
 
+    def test_the_gpt_worker_refuses_without_a_configured_key(self):
+        worker = (WORKER_DIR / "voidai-gpt-worker.js").read_text(encoding="utf-8")
+        self.assertIn("if (!env.VOIDAI) {", worker)
+        self.assertIn("worker key not configured", worker)
+        self.assertNotIn("env.VOIDAI && !sameKey", worker)
+
+    def test_the_main_worker_treats_an_empty_key_as_unconfigured(self):
+        worker = (WORKER_DIR / "worker.js").read_text(encoding="utf-8")
+        self.assertIn("function keyConfigured", worker)
+        self.assertIn("keyConfigured(env.VOIDAI) && timingSafeEqual", worker)
+
     def test_service_binding_config(self):
         config = (WORKER_DIR / "wrangler.gpt.toml").read_text(encoding="utf-8")
         self.assertIn('name = "voidai-gpt"', config)

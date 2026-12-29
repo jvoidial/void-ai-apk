@@ -20,6 +20,12 @@ RULES = {
     "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "slack-token": re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     "stripe-live-key": re.compile(r"\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b"),
+    "huggingface-token": re.compile(r"\bhf_[A-Za-z0-9]{30,}\b"),
+    "groq-token": re.compile(r"\bgsk_[A-Za-z0-9]{30,}\b"),
+    "openrouter-key": re.compile(r"\bsk-or-v1-[A-Za-z0-9]{32,}\b"),
+    "openhands-key": re.compile(r"\bsk-oh-[A-Za-z0-9]{20,}\b"),
+    "supabase-pat": re.compile(r"\bsbp_[A-Za-z0-9]{32,}\b"),
+    "cloudflare-token": re.compile(r"\bcf(?:at|k|ut)_[A-Za-z0-9]{20,}\b"),
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "jwt": re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
     "secret-assignment": re.compile(
@@ -31,6 +37,19 @@ RULES = {
 
 # These are intentionally public client identifiers, not provider credentials.
 ALLOWED_PREFIXES = ("voidai_", "sb_publishable_")
+
+
+def scan(text: str) -> list[tuple[int, str]]:
+    """Rule names that match a line, without the matched value."""
+    found = []
+    for line_number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if any(prefix in stripped for prefix in ALLOWED_PREFIXES):
+            continue
+        for name, pattern in RULES.items():
+            if pattern.search(line):
+                found.append((line_number, name))
+    return found
 
 
 def tracked_files() -> list[Path]:
@@ -47,14 +66,8 @@ def main() -> int:
             continue
         if b"\0" in data[:4096]:
             continue
-        text = data.decode("utf-8", "replace")
-        for line_number, line in enumerate(text.splitlines(), 1):
-            stripped = line.strip()
-            if any(prefix in stripped for prefix in ALLOWED_PREFIXES):
-                continue
-            for name, pattern in RULES.items():
-                if pattern.search(line):
-                    findings.append((str(path), line_number, name))
+        for line_number, name in scan(data.decode("utf-8", "replace")):
+            findings.append((str(path), line_number, name))
     if findings:
         print("Potential secrets found (values intentionally hidden):")
         for path, line, name in findings:

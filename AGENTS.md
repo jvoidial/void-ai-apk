@@ -115,7 +115,7 @@ VOIDAI has five runtime surfaces:
   frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
   `expected_ratio` visible so sampling coverage is not mistaken for quantum
   advantage.
-- `scripts/eval_modes.py` audits all 12 mode instructions, aliases, circuits,
+- `scripts/eval_modes.py` audits all 13 mode instructions, aliases, circuits,
   and Worker `modeInstructions` / `modeCircuits` keys. Keep the capability
   matrix aligned when mode behavior changes. The audit measures instruction
   coverage, not intelligence or superintelligence.
@@ -417,6 +417,36 @@ VOIDAI has five runtime surfaces:
 - This check is read-only. It does not upload to Hugging Face and does not need
   `HF_TOKEN`; a write sync still requires that secret and a human-approved
   release.
+
+## Credential rotation
+
+A token lives in more than one store, and rotating it revokes the old value in
+all of them at once. Rotate every copy in the same sitting:
+
+| Token | Stores |
+|---|---|
+| `HF_TOKEN` | Hugging Face account, the GitHub Actions secret `HF_TOKEN`, and the sandbox secret |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard, the GitHub Actions secret, and the Worker secret when a Worker reads it |
+| `VOIDAI` (Worker key) | `wrangler secret put VOIDAI` per Worker, and every client the operator gave it to |
+| Android signing | the keystore, `ANDROID_KEYSTORE_BASE64`, and the password secrets |
+
+- Verify a Hugging Face token before trusting it:
+  `HF_TOKEN=... python3 scripts/check_hf_token.py --repo space:VOIDASI/voidasi-bot`.
+  A `401 Invalid username or password` means the value is not a live token. A
+  valid token without write scope answers `403` instead.
+- Both Workers fail closed. With `VOIDAI` unset, `voidai-gpt-worker.js` answers
+  `503 worker key not configured`, and `worker.js` treats an empty configured
+  key as unconfigured. Do not restore an "if the secret is set, check it" guard:
+  that turns a deleted secret into an open endpoint that bills the operator.
+- `scripts/check_secrets.py` runs in `security.yml` and rejects the token
+  shapes this project actually holds: `hf_`, `gsk_`, `sk-or-v1-`, `sk-oh-`,
+  `github_pat_`/`ghp_`, `sbp_`, `cfat_`/`cfk_`/`cfut_`, `AIza`, `AKIA`, Slack,
+  Stripe, JWTs, and private-key blocks, in tracked files. `check_release_assets.py` runs the same shapes over APK and IPA
+  ZIP entries, so a key cannot ride out inside a build.
+- The Worker key is a single shared secret with no per-client revocation and no
+  rate limit on the dedicated GPT Worker. A leak means re-keying every client.
+  Give each client its own key (or put Cloudflare Access in front) before
+  handing the endpoint to people you do not control.
 
 ## PQC notes
 

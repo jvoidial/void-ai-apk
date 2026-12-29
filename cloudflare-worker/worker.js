@@ -1892,6 +1892,10 @@ function safeRemoteUrl(value) {
   }
 }
 
+function keyConfigured(configured) {
+  return typeof configured === 'string' && configured.length > 0;
+}
+
 function timingSafeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const left = new TextEncoder().encode(a);
@@ -5402,7 +5406,7 @@ export default {
     }
 
     const key = request.headers.get('X-VOID-KEY') || '';
-    const authed = timingSafeEqual(key, env.VOIDAI);
+    const authed = keyConfigured(env.VOIDAI) && timingSafeEqual(key, env.VOIDAI);
     const authUser = await authenticateUser(request, env);
     const requestEnv = authUser
       ? Object.assign({}, env, { SUPABASE_TOKEN: authUser.token })
@@ -5978,7 +5982,7 @@ export default {
         return new Response(null, { status: 405, headers: { 'Allow': 'GET', 'Access-Control-Allow-Origin': '*' } });
       }
       const srcKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(srcKey, env.VOIDAI)) {
+      if (!keyConfigured(env.VOIDAI) || !timingSafeEqual(srcKey, env.VOIDAI)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const cacheKey = new Request(new URL(request.url).origin + '/__voidai_source_cache', { method: 'GET' });

@@ -329,7 +329,10 @@ export default {
     const auth = request.headers.get('Authorization') || '';
     const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
     const key = request.headers.get('X-VOID-KEY') || bearer;
-    if (env.VOIDAI && !sameKey(key, env.VOIDAI)) {
+    if (!env.VOIDAI) {
+      return json({ error: { message: 'worker key not configured' } }, 503);
+    }
+    if (!sameKey(key, env.VOIDAI)) {
       return json({ error: { message: 'unauthorized' } }, 401);
     }
     let body;
