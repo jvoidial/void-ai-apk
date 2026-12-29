@@ -70,6 +70,120 @@ def count_lines(path):
     return sum(1 for line in target.open(encoding="utf-8") if line.strip())
 
 
+def run_cpu_lora(args):
+    """Plain LoRA through transformers and peft, for machines without CUDA.
+
+    The QLoRA lane above needs unsloth and bitsandbytes, both of which require a
+    GPU. This lane keeps the same dataset format, chat template, and output
+    layout so an adapter trained here loads the same way.
+    """
+    import torch
+    from datasets import load_dataset
+    from peft import LoraConfig, get_peft_model
+    from transformers import (
+        AutoModelForCausalLM,
+        AutoTokenizer,
+        DataCollatorForSeq2Seq,
+        Trainer,
+        TrainingArguments,
+    )
+
+    torch.manual_seed(args.seed)
+    print("device: cpu (LoRA in float32)")
+
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=torch.float32)
+    model.config.use_cache = False
+
+    config = LoraConfig(
+        r=args.rank,
+        lora_alpha=args.alpha,
+        lora_dropout=0.0,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                        "gate_proj", "up_proj", "down_proj"],
+    )
+    model = get_peft_model(model, config)
+    model.print_trainable_parameters()
+
+    def encode(example):
+        prompt = tokenizer.apply_chat_template(
+            example["messages"][:-1], tokenize=False, add_generation_prompt=True)
+        answer = example["messages"][-1]["content"] + tokenizer.eos_token
+        prompt_ids = tokenizer(prompt, add_special_tokens=False)["input_ids"]
+        answer_ids = tokenizer(answer, add_special_tokens=False)["input_ids"]
+        input_ids = (prompt_ids + answer_ids)[: args.max_seq_length]
+        labels = ([-100] * len(prompt_ids) + answer_ids)[: args.max_seq_length]
+        return {"input_ids": input_ids, "labels": labels,
+                "attention_mask": [1] * len(input_ids)}
+
+    train_data = load_dataset("json", data_files=args.train, split="train").map(encode)
+    eval_data = load_dataset("json", data_files=args.val, split="train").map(encode)
+    print("train rows: %d | val rows: %d" % (len(train_data), len(eval_data)))
+
+    training_args = TrainingArguments(
+        output_dir=args.output,
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.grad_accum,
+        num_train_epochs=args.epochs,
+        max_steps=args.max_steps,
+        learning_rate=args.learning_rate,
+        logging_steps=1,
+        save_strategy="no",
+        eval_strategy="no",
+        optim="adamw_torch",
+        lr_scheduler_type="linear",
+        warmup_steps=2,
+        report_to="none",
+        seed=args.seed,
+        data_seed=args.seed,
+        dataloader_num_workers=0,
+        use_cpu=True,
+    )
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_data,
+        eval_dataset=eval_data,
+        data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=-100),
+    )
+    result = trainer.train()
+    Path(args.output).mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(args.output)
+    tokenizer.save_pretrained(args.output)
+
+    merged = None
+    if args.merge:
+        merged_path = args.output + "-merged"
+        merged_model = model.merge_and_unload()
+        merged_model.save_pretrained(merged_path, safe_serialization=True)
+        tokenizer.save_pretrained(merged_path)
+        merged = merged_path
+        print("merged model at", merged_path)
+
+    summary = {
+        "lane": "cpu-lora",
+        "base_model": args.base_model,
+        "train_rows": len(train_data),
+        "val_rows": len(eval_data),
+        "max_steps": args.max_steps,
+        "max_seq_length": args.max_seq_length,
+        "rank": args.rank,
+        "alpha": args.alpha,
+        "learning_rate": args.learning_rate,
+        "train_loss": result.training_loss,
+        "train_runtime_s": round(result.metrics.get("train_runtime", 0.0), 1),
+        "steps_per_second": round(result.metrics.get("train_steps_per_second", 0.0), 4),
+        "merged": merged,
+        "adapter": args.output,
+    }
+    (Path(args.output) / "TRAINING.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2))
+
+
 def main():
     args = parse_args()
     config = vars(args).copy()
@@ -83,14 +197,13 @@ def main():
 
     import torch
     from datasets import DatasetDict, load_dataset
-    from unsloth import FastLanguageModel
-    from trl import SFTTrainer
 
     if not torch.cuda.is_available():
-        raise SystemExit(
-            "error: no CUDA GPU. Set the Colab runtime to T4 GPU and rerun. "
-            "8B QLoRA cannot run on CPU."
-        )
+        run_cpu_lora(args)
+        return
+
+    from unsloth import FastLanguageModel
+    from trl import SFTTrainer
     print("GPU:", torch.cuda.get_device_name(0))
 
     model, tokenizer = FastLanguageModel.from_pretrained(
