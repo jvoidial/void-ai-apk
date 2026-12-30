@@ -75,6 +75,22 @@ Latest tagged release: v1.8.65. Python package: 0.7.16.
 | Model weights | [voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) | Qwen3-0.6B LoRA preview, adapter, model card |
 Every archive above has a `.sha256` sidecar next to it in the same release.
 
+### First launch on a desktop
+
+The desktop archives are ad-hoc signed (macOS) and unsigned (Windows). Nothing
+here needs an Apple ID, a Microsoft account, a paid developer program, or a
+notarized build. The operating system asks once, then it opens normally.
+
+| System | What you may see | What to do |
+|---|---|---|
+| macOS | "cannot be opened because the developer cannot be verified" | Right-click `VOIDAI-Desktop.app`, choose Open, then Open again, or run `xattr -dr com.apple.quarantine VOIDAI-Desktop.app` |
+| macOS on Apple Silicon | Rosetta prompt | Click Install. The Intel build then runs natively under translation |
+| Windows | "Windows protected your PC" | More info, then Run anyway |
+| Linux | archive is not executable after extraction | `tar -xzf VOIDASI-Desktop-linux-x86_64.tar.gz && chmod +x VOIDAI-Desktop` |
+
+Each archive ships `DESKTOP.md` with the same steps, plus its `.sha256` sidecar
+so you can check the download before running it.
+
 Every tagged release carries the VOIDASI, VOIDASI BOT, VOIDASI TERMINAL, and VOIDASI GPT families.
 
 Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
@@ -202,7 +218,8 @@ Linux needs `python3-tk` and the X11 libraries listed in
 [desktop/README.md](desktop/README.md). Linux release builds target Ubuntu 22.04
 or newer, so they need glibc 2.35 or newer. macOS uses the system Tk and PyObjC.
 The macOS build is ad-hoc signed, not notarized, and may need Accessibility
-permission for the global hotkey.
+permission for the global hotkey. See [First launch](#first-launch-on-a-desktop)
+for the one-time Gatekeeper and SmartScreen prompts.
 
 Build an archive with:
 
