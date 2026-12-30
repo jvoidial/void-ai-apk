@@ -14,7 +14,7 @@ SCRIPT = ROOT / "scripts" / "build_system_space.py"
 
 sys.path.insert(0, str(ROOT / "python-src"))
 
-from voidai import phb  # noqa: E402
+from voidai import __version__, phb  # noqa: E402
 
 
 class SystemSpaceTests(unittest.TestCase):
@@ -28,6 +28,10 @@ class SystemSpaceTests(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True, timeout=120,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_version_matches_the_package(self):
+        data = json.loads((SPACE / "system.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["version"], __version__)
 
     def test_every_mode_is_listed(self):
         data = json.loads((SPACE / "system.json").read_text(encoding="utf-8"))
