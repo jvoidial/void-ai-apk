@@ -27,6 +27,11 @@
     return item;
   }
 
+  function matching(assets, pattern) {
+    if (!Array.isArray(assets)) return [];
+    return assets.filter(function (asset) { return pattern.test(text(asset.name)); });
+  }
+
   function group(title, assets) {
     if (!Array.isArray(assets) || !assets.length) return null;
     var box = document.createElement("article");
@@ -57,11 +62,36 @@
     var grid = document.getElementById("releaseGrid");
     if (!grid) return;
     grid.replaceChildren();
-    [
-      group("VOIDAI BOT", latest.bot_assets),
-      group("Models and tools", latest.gpt_assets),
-      group("Release assets", latest.assets)
-    ].forEach(function (node) { if (node) grid.appendChild(node); });
+    var all = Array.isArray(latest.assets) ? latest.assets : [];
+    var seen = new Set();
+    function take(assets) {
+      return (assets || []).filter(function (asset) {
+        var name = text(asset.name);
+        if (!name || seen.has(name)) return false;
+        seen.add(name);
+        return true;
+      });
+    }
+    function pick(pattern, keepChecksums) {
+      return all.filter(function (asset) {
+        var name = text(asset.name);
+        if (!keepChecksums && /\.sha256$/.test(name)) return false;
+        return pattern.test(name);
+      });
+    }
+    var sections = [
+      ["Android and iOS apps", pick(/\.(apk|ipa)$/)],
+      ["Desktop clients", pick(/-Desktop-/)],
+      ["Terminal and Python packages", pick(/VOIDASI-TERMINAL-.*\.(zip|tar\.gz)$|^voidai-[0-9].*\.(whl|tar\.gz)$/)],
+      ["Models and weights", pick(/\.(pt|safetensors)$|^voidasi-gpt-0\.6b-(README\.md|MODEL_STATUS\.json|TRAINING\.md|LICENSE)$/)],
+      ["Source snapshot", pick(/-source\.zip$/)],
+      ["Checksums, licences and metadata", pick(/\.(sha256|pem|sig|json|md|txt)$|^LICENSE$|^LICENSE-/, true)],
+      ["Everything else", all]
+    ];
+    sections.forEach(function (section) {
+      var node = group(section[0], take(section[1]));
+      if (node) grid.appendChild(node);
+    });
   }
 
   fetch("releases.json", { cache: "no-store" })

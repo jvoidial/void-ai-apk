@@ -460,6 +460,19 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertEqual(len(set(versions)), 1)
         self.assertEqual(len(set(codes)), 1)
 
+    def test_readme_download_links_match_the_published_release(self):
+        version = re.search(r'versionName "([^"]+)"', read("android-app/app/build.gradle")).group(1)
+        links = re.findall(r"releases/download/v([0-9][0-9.]*)/([^)\s]+)", read("README.md"))
+        self.assertTrue(links, "README lists no release downloads")
+        index = "hf-spaces/voidasi-bot/releases/v%s.json" % version
+        if not os.path.isfile(os.path.join(ROOT, index)):
+            self.skipTest("release %s is not published yet; its index does not exist" % version)
+        with open(os.path.join(ROOT, index), encoding="utf-8") as handle:
+            assets = {item["name"] for item in json.load(handle)["assets"]}
+        for tag_version, name in links:
+            self.assertEqual(tag_version, version, "README links v%s, the app is %s" % (tag_version, version))
+            self.assertIn(name, assets, "README links %s, which release %s does not carry" % (name, version))
+
     def test_ios_packages_share_the_android_version(self):
         project = read("ios-app/project.yml")
         marketing = re.findall(r'MARKETING_VERSION:\s+"([^"]+)"', project)
