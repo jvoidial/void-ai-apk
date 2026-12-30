@@ -55,7 +55,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode 93
-        versionName "1.8.64"
+        versionName "1.8.65"
     }
 
     buildFeatures {
