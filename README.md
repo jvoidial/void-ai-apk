@@ -14,6 +14,7 @@ Latest tagged release: v1.8.66. Python package: 0.7.16.
 ## Contents
 
 - [Download](#download)
+- [Notebooks](#notebooks)
 - [What you can do](#what-you-can-do)
 - [Modes](#modes)
 - [Apps](#apps)
@@ -111,6 +112,25 @@ VOIDAI does not country-lock the app. The default OpenRouter endpoint is
 `global`, and the Worker adds no country allowlist. Optional Hugging Face-hosted
 weights follow Hugging Face's terms and regional availability; see
 [docs/HUGGING_FACE.md](docs/HUGGING_FACE.md).
+
+## Notebooks
+
+Every notebook runs on a free runtime. Open one and press Run all.
+
+| Notebook | Runtime | What it does |
+|---|---|---|
+| [VOIDASI-SDK-CLI.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb) | free Colab, CPU | SDK, CLI, BOT, and the local ML API |
+| [VOIDASI-PRODUCTION-FREE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-PRODUCTION-FREE.ipynb) | free Colab, CPU | production on the free hosted lane |
+| [VOIDASI-CPU-PRODUCTION.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-CPU-PRODUCTION.ipynb) | free Colab, CPU | production with no GPU at all |
+| [VOIDASI-PRODUCTION-HF.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-PRODUCTION-HF.ipynb) | free Colab, CPU | hosted 35B, nothing downloaded |
+| [VOIDASI-8B-START-HERE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-START-HERE.ipynb) | Colab, T4 | start the 8B line |
+| [VOIDASI-8B-COLAB-FREE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-COLAB-FREE.ipynb) | free Colab, T4 | 8B on the free GPU lane |
+| [VOIDASI-8B-CLEAN-START.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-CLEAN-START.ipynb) | Colab, T4 | clean 8B run from zero |
+| [VOIDASI-8B-EVAL.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-EVAL.ipynb) | Colab, T4 | base against merged evaluation |
+| [VOIDASI-QWEN4-35B-T4.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-QWEN4-35B-T4.ipynb) | Colab, T4 | Qwen4-35B-A3B production candidate |
+| [VOIDASI-DEEPSEEK-PRODUCTION.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb) | Colab, GPU | DeepSeek in one run |
+| [VOIDASI-DEEPSEEK-TRAIN.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb) | Colab, T4 | DeepSeek training |
+| [voidasi-8b-qlora-kaggle.ipynb](https://github.com/jvoidial/void-ai-apk/blob/main/notebooks/voidasi-8b-qlora-kaggle.ipynb) | Kaggle, GPU | GPT 8B QLoRA on a free Kaggle GPU |
 
 ## What you can do
 

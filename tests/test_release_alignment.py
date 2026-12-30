@@ -460,6 +460,12 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertEqual(len(set(versions)), 1)
         self.assertEqual(len(set(codes)), 1)
 
+    def test_every_notebook_is_linked_from_the_readme(self):
+        readme = read("README.md")
+        missing = [name for name in sorted(os.listdir(os.path.join(ROOT, "notebooks")))
+                   if name.endswith(".ipynb") and name not in readme]
+        self.assertEqual(missing, [], "notebooks missing from the README: %s" % missing)
+
     def test_release_workflow_names_the_main_app_voidasi(self):
         workflow = read(".github/workflows/release.yml")
         android = re.search(r'cp (\S+) "VOIDASI\.\$\{version\}\.apk"', workflow)
