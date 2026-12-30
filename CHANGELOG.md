@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.8.65 — Working sign-in key, Cloudflare secrets, and honest error messages
+
+Published: 2026-12-30
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Ships the Supabase publishable key the project actually accepts. The previous
+  build carried a key the project had deleted, so sign-in answered
+  `401 Unregistered API key` on every device. The shipped APK now signs in and
+  the GitHub button redirects to GitHub.
+- Reports an unknown key as an unknown key. The SDK used to surface a bare 401;
+  it now names the cause and points at the key that needs replacing.
+- Pushes the Supabase URL, anon key and service-role key to the `void-ai-proxy`
+  Worker through a secrets-only workflow, which verifies the Cloudflare token
+  before writing anything and never redeploys code.
+- Repairs the Cloudflare CI credential so `Deploy Worker` and `Set Worker
+  secrets` run again.
+- Aligns the version across Android, iOS, the desktop package and the release
+  verifier at 1.8.65.
+
 ## v1.8.64 — Unrestricted answers, canonical identity, and explicit package names
 
 Published: 2026-12-20
