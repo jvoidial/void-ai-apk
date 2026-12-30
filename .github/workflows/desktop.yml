@@ -131,6 +131,46 @@ jobs:
           print("desktop window ok")
           PY
 
+      - name: Run the Windows executables
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $expected = (Select-String -Path python-src/voidai_desktop/__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          $pairs = @(
+            @("desktop\dist\VOIDAI-Desktop.exe", "voidai-desktop"),
+            @("desktop\dist\VOIDAI-BOT-Desktop.exe", "voidai-bot-desktop"),
+            @("desktop\dist\VOIDASI-GPT-Desktop.exe", "voidasi-gpt-desktop")
+          )
+          foreach ($pair in $pairs) {
+            $exe = $pair[0]
+            $label = $pair[1]
+            if (-not (Test-Path $exe)) { throw "missing $exe" }
+            $version = (& $exe --version | Out-String).Trim()
+            if ($version -ne "$label $expected") { throw "$exe printed '$version', expected '$label $expected'" }
+            $raw = (& $exe --check | Out-String)
+            if ($LASTEXITCODE -ne 0) { throw "$exe --check exited $LASTEXITCODE" }
+            $diagnostics = $raw | ConvertFrom-Json
+            if ($diagnostics.version -ne $expected) { throw "$exe --check reported $($diagnostics.version), expected $expected" }
+            Write-Host "$exe runs: $version, sdk $($diagnostics.sdk_version)"
+          }
+
+      - name: Run the macOS executables
+        if: runner.os == 'macOS'
+        run: |
+          expected=$(python -c "import re, pathlib; print(re.search(r'__version__ = \"([^\"]+)\"', pathlib.Path('python-src/voidai_desktop/__init__.py').read_text()).group(1))")
+          for pair in "VOIDAI-Desktop:voidai-desktop" "VOIDAI-BOT-Desktop:voidai-bot-desktop" "VOIDASI-GPT-Desktop:voidasi-gpt-desktop"; do
+            app="${pair%%:*}"
+            label="${pair##*:}"
+            binary="desktop/dist/${app}.app/Contents/MacOS/${app}"
+            test -x "$binary" || { echo "missing or not executable: $binary"; exit 1; }
+            version=$("$binary" --version)
+            if [ "$version" != "$label $expected" ]; then
+              echo "$binary printed '$version', expected '$label $expected'"
+              exit 1
+            fi
+            echo "$binary runs: $version"
+          done
+
       - name: Smoke-test BOT window startup
         if: runner.os == 'Linux'
         run: |

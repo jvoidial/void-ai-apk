@@ -75,3 +75,67 @@ jobs:
             shasum -a 256 "$asset" > "$asset.sha256"
           done
           gh release upload "$tag" "$main" "$main.sha256" "$bot" "$bot.sha256" "$term" "$term.sha256" "$gpt" "$gpt.sha256" --clobber
+
+  simulator:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build every app for the simulator
+        working-directory: ios-app
+        run: |
+          xcodegen generate --spec project.yml
+          for scheme in VOIDAI VOIDAIBOT VOIDAITERMINAL VOIDAIBOTTERMINAL VOIDASIGPT; do
+            xcodebuild \
+              -project VOIDAI.xcodeproj \
+              -scheme "$scheme" \
+              -configuration Debug \
+              -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              build
+          done
+
+      - name: Launch every app in the simulator
+        working-directory: ios-app
+        run: |
+          runtime=$(xcrun simctl list runtimes | grep -m1 -o 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*')
+          devicetype=$(xcrun simctl list devicetypes | grep -m1 -o 'com.apple.CoreSimulator.SimDeviceType.iPhone-1[5-9][^ ]*')
+          udid=$(xcrun simctl create voidai-smoke "$devicetype" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          failed=0
+          for pair in "VOIDAI:com.voidai.app" "VOIDAIBOT:com.voidai.bot" "VOIDAITERMINAL:com.voidai.app" "VOIDAIBOTTERMINAL:com.voidai.bot" "VOIDASIGPT:com.voidasi.gpt"; do
+            app="${pair%%:*}"
+            bundle="${pair##*:}"
+            path="build/Build/Products/Debug-iphonesimulator/${app}.app"
+            if [ ! -d "$path" ]; then
+              echo "$app: no app at $path"
+              failed=1
+              continue
+            fi
+            xcrun simctl install "$udid" "$path"
+            xcrun simctl launch "$udid" "$bundle" || { failed=1; continue; }
+            sleep 6
+            if xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle"; then
+              echo "$app: running as $bundle"
+            else
+              echo "$app: launched but is not running"
+              failed=1
+            fi
+            xcrun simctl terminate "$udid" "$bundle" || true
+          done
+          xcrun simctl io "$udid" screenshot /tmp/voidasi-simulator.png || true
+          exit $failed
+
+      - name: Upload the simulator screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshot
+          path: /tmp/voidasi-simulator.png
+          if-no-files-found: warn
