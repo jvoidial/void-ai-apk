@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python-src"))
 
-from voidai import geometry, metrics, phb  # noqa: E402
+from voidai import __version__, geometry, metrics, phb  # noqa: E402
 
 SPACE = ROOT / "hf-spaces" / "voidasi-system"
 DATA = SPACE / "system.json"
@@ -41,6 +41,7 @@ def derived() -> dict:
         for mode in phb.MODES
     ]
     return {
+        "version": __version__,
         "modes": modes,
         "counts": {
             "modes": len(phb.MODES),
@@ -55,6 +56,9 @@ def derived() -> dict:
 def apply(data: dict, fresh: dict) -> list[str]:
     """Copy the derived values in and report what changed."""
     changes = []
+    if data.get("version") != fresh["version"]:
+        changes.append("version %s -> %s" % (data.get("version"), fresh["version"]))
+        data["version"] = fresh["version"]
     if data.get("modes") != fresh["modes"]:
         data["modes"] = fresh["modes"]
         changes.append("modes")
@@ -93,7 +97,8 @@ def main(argv=None) -> int:
     if args.check:
         changes = apply(json.loads(json.dumps(data)), fresh)
         problems = []
-        if "modes" in changes or any(item.startswith("counts.") for item in changes):
+        if any(item == "modes" or item.startswith("counts.") or item.startswith("version ")
+               for item in changes):
             problems.append("system.json: " + ", ".join(changes))
         if stale_counts:
             problems.append("mode count in " + ", ".join(stale_counts))
