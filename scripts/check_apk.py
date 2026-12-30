@@ -26,6 +26,33 @@ PACKAGE_MODULES = {
 }
 
 
+ASSET_PACKAGES = {
+    "VOIDASI": "com.voidai.app",
+    "VOIDASI-TERMINAL": "com.voidai.app",
+    "VOIDASI-BOT": "com.voidai.bot",
+    "VOIDASI-GPT": "com.voidasi.gpt",
+    "VOID-AI": "com.voidai.app",
+    "VOID-AI-BOT": "com.voidai.bot",
+}
+VOIDASI_MAIN_APP_RELEASE = (1, 8, 66)
+
+
+def _version_tuple(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
+
+def package_for_asset(name: str, version: str = "") -> str:
+    """Return the package id a release asset name must carry, or "" when unknown."""
+    stem = name[:-4] if name.endswith(".apk") else name
+    for prefix in ("VOIDASI-TERMINAL", "VOIDASI-BOT", "VOIDASI-GPT", "VOID-AI-BOT", "VOID-AI", "VOIDASI"):
+        if stem.startswith(prefix + ".") or stem.startswith(prefix + "-"):
+            package = ASSET_PACKAGES[prefix]
+            if prefix == "VOIDASI" and _version_tuple(version) and _version_tuple(version) < VOIDASI_MAIN_APP_RELEASE:
+                return "com.voidasi.gpt"
+            return package
+    return ""
+
+
 def _expected(package: str = "com.voidai.app") -> tuple[str, str]:
     module = PACKAGE_MODULES.get(package, "app")
     text = (ROOT / "android-app" / module / "build.gradle").read_text(encoding="utf-8")
@@ -90,7 +117,8 @@ def check(path: Path, expect_version: str = "", expect_code: str = "", expect_pa
         expect_package = package
     tree_version, tree_code = _expected(expect_package)
     expect_version = expect_version or tree_version
-    expect_code = expect_code or tree_code
+    if not expect_code and version_matches(tree_version, expect_version):
+        expect_code = tree_code
 
     record("package", package == expect_package, package)
     record("version", version_matches(version, expect_version),
@@ -138,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
         if not expect_code:
             expect_code = ""
         name = args.name or _asset_name(expect_version)
+        if not args.expect_package:
+            args.expect_package = package_for_asset(name, expect_version)
         target = Path("/tmp") / name.format(version=expect_version)
         path = _download(args.tag, target.name, target)
     if path is None or not path.is_file():

@@ -53,6 +53,21 @@ class ApkCheckTests(unittest.TestCase):
         self.assertFalse(check_apk.version_matches("1.8.61", "1.8.62"))
         self.assertFalse(check_apk.version_matches("1.8.62-other", "1.8.62"))
 
+    def test_each_asset_name_maps_to_its_package(self):
+        cases = {
+            ("VOIDASI.1.8.66.apk", "1.8.66"): "com.voidai.app",
+            ("VOIDASI.1.8.66.ipa", "1.8.66"): "com.voidai.app",
+            ("VOIDASI-BOT.1.8.66.apk", "1.8.66"): "com.voidai.bot",
+            ("VOIDASI-GPT.1.8.66.apk", "1.8.66"): "com.voidasi.gpt",
+            ("VOIDASI-TERMINAL.1.8.66.apk", "1.8.66"): "com.voidai.app",
+            ("VOID-AI-1.8.66-release.apk", "1.8.66"): "com.voidai.app",
+            ("VOID-AI-BOT-1.8.66-release.apk", "1.8.66"): "com.voidai.bot",
+            ("VOIDASI.1.8.65.apk", "1.8.65"): "com.voidasi.gpt",
+        }
+        for (name, version), expected in cases.items():
+            self.assertEqual(check_apk.package_for_asset(name, version), expected, name)
+        self.assertEqual(check_apk.package_for_asset("release-manifest.json", "1.8.66"), "")
+
     def test_release_asset_name_follows_the_voidasi_rename(self):
         self.assertEqual(check_apk._asset_name("1.8.63"), "VOIDASI.1.8.63.apk")
         self.assertEqual(check_apk._asset_name("1.8.64"), "VOIDASI.1.8.64.apk")

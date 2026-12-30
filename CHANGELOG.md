@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.8.66 — VOIDASI is the main app again, and every archive is linked
+
+Published: 2026-12-30
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Ships `VOIDASI.<version>.apk` and `VOIDASI.<version>.ipa` from the main VOIDAI
+  app. In 1.8.64 and 1.8.65 those two names were copies of the GPT chat build,
+  so the flagship download installed `com.voidasi.gpt` beside the app a user
+  already had instead of updating `com.voidai.app`. `VOID-AI-*` stays as an
+  alias of the same main app.
+- Fails the release when a package name does not match its asset name. The
+  verifier now checks `VOIDASI.*` as `com.voidai.app` from 1.8.66 on, and a unit
+  test fails if the release workflow points those names at the GPT build again.
+- Links every desktop archive in the README, including BOT and GPT, and gives
+  the one-time Gatekeeper, SmartScreen and Rosetta steps. No Apple ID or
+  Microsoft account is involved.
+- Groups the Space asset list by platform so desktop builds are visible instead
+  of buried among checksums.
+- Aligns the version across Android, iOS, the desktop package and the release
+  verifier at 1.8.66.
+
 ## v1.8.65 — Working sign-in key, Cloudflare secrets, and honest error messages
 
 Published: 2026-12-30
