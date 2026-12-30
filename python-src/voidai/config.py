@@ -25,7 +25,7 @@ DEFAULT_ASTRA_MODEL = "voidai-gpt"
 # Public Supabase project settings. The publishable key is a client key, not a
 # service credential; the service-role key stays in the Worker.
 DEFAULT_SUPABASE_URL = "https://wtyksmoqeehmbcqwedkc.supabase.co"
-DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P"
+DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_uoHfzcpXc3alhci5OpyuZQ_0_uP1G1J"
 
 _SAFE_USER = re.compile(r"[^A-Za-z0-9._-]+")
 _SAFE_KIND = re.compile(r"[^a-z0-9_-]+")

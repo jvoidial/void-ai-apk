@@ -853,7 +853,8 @@ class MemoryIdentityTests(unittest.TestCase):
         worker = open(os.path.join(ROOT, "cloudflare-worker", "worker.js"),
                       encoding="utf-8").read()
         self.assertIn("function timingSafeEqual(a, b)", worker)
-        self.assertIn("const authed = timingSafeEqual(key, env.VOIDAI);", worker)
+        self.assertIn("function keyConfigured(configured)", worker)
+        self.assertIn("keyConfigured(env.VOIDAI) && timingSafeEqual(key, env.VOIDAI)", worker)
         self.assertNotIn("key === env.VOIDAI", worker)
         self.assertNotIn("!== env.VOIDAI", worker)
 
@@ -1029,7 +1030,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.48'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.49'", worker)
         self.assertIn('/cloud/status', worker)
         self.assertIn('/cloud/build', worker)
         self.assertIn('/connections/status', worker)

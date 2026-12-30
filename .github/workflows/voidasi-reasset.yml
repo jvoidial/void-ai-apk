@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Published tag to repair, for example v1.8.63
+        description: Published tag to repair, for example v1.8.64
         required: true
-        default: v1.8.63
+        default: v1.8.64
       mode:
         description: rename (rename assets) or resign (re-sign the current asset set)
         required: true

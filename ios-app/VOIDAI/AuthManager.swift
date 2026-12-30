@@ -8,7 +8,7 @@ final class AuthManager: NSObject {
 
     private let defaults = UserDefaults.standard
     private let supabaseURL = "https://wtyksmoqeehmbcqwedkc.supabase.co"
-    private let anonKey = "sb_publishable_xlfATZ6QU2ATxhWrdkfKpQ_l3a0gF4P"
+    private let anonKey = "sb_publishable_uoHfzcpXc3alhci5OpyuZQ_0_uP1G1J"
     private var session: ASWebAuthenticationSession?
     private var pendingVerifier: String?
     private var pendingState: String?

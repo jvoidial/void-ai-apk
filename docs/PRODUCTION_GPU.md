@@ -129,16 +129,19 @@ Colab: **Runtime → Change runtime type → T4 GPU**.
 Build the dataset from the repository's own curriculum (no external data needed):
 
 ```bash
-!python scripts/build_curriculum.py --out training/data/curriculum-extension.jsonl
+!bash scripts/rebuild_curriculum.sh
+```
+
+That script generates the curriculum facets, joins them with the committed
+reviewed corpus, dedupes, and splits three ways. Add `--check` to compare the
+result with the published dataset, or `--publish` to upload it. The older
+hand-written chain below is kept only to show what the reviewed corpus replaced;
+on its own it rebuilds a much smaller set than the one that is published.
+
+```bash
 !python training/build_dataset.py astra/data/seed_conversations.jsonl \
     --out-dir training/data/seed --facet identity --source owned_conversations \
     --license owned --consent --attest-no-closed-model-outputs
-!python scripts/build_v2_dataset.py \
-    --source training/data/curriculum-extension.jsonl \
-    --source training/data/seed/train.jsonl \
-    --source training/data/seed/val.jsonl \
-    --source training/data/seed/test.jsonl \
-    --out-dir training/data/v2
 ```
 
 Check what the card can hold, then train the largest base that fits:

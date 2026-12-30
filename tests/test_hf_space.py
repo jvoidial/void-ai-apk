@@ -117,3 +117,37 @@ class SpaceHealthTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpaceDeployTests(unittest.TestCase):
+    """The deploy lane must say why a free account cannot host the Space."""
+
+    def run_script(self, *args):
+        import subprocess
+        import sys
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "deploy_hf_space.py"), *args],
+            capture_output=True, text=True,
+        )
+
+    def test_the_dry_run_plan_names_the_space_sdk(self):
+        result = self.run_script("--dry-run", "--space-sdk", "static")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("static", json.loads(result.stdout)["space_sdk"])
+
+    def test_an_unknown_sdk_is_rejected(self):
+        result = self.run_script("--dry-run", "--space-sdk", "kubernetes")
+        self.assertNotEqual(0, result.returncode)
+
+    def test_the_script_reports_the_paid_plan_wall(self):
+        source = (ROOT / "scripts" / "deploy_hf_space.py").read_text(encoding="utf-8")
+        self.assertIn("status == 402", source)
+        self.assertIn("needs a paid plan", source)
+        self.assertIn("return 3", source)
+
+    def test_the_workflow_skips_instead_of_failing_on_the_wall(self):
+        workflow = (ROOT / ".github" / "workflows" / "deploy-hf-space.yml").read_text(encoding="utf-8")
+        self.assertIn('"$code" -eq 3', workflow)
+        self.assertIn("::warning::", workflow)
+        self.assertIn("SKIPPED_HOSTING", workflow)
+        self.assertIn("space_sdk", workflow)

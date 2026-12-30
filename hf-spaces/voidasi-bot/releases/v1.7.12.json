@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:592e432bc0746020ff6bd310962ea586b07ebd37f761fbd7c3f8f9bcf408e290",
+      "download_count": 10,
+      "name": "VOID-AI-Odyssey-1.7.12-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.12/VOID-AI-Odyssey-1.7.12-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:5aa48a2053d7e5a577d2514061ef9f3ede961ff2b95842a48a927f75e08afd02",
+      "download_count": 6,
+      "name": "VOID-AI-Odyssey-1.7.12-release.apk.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.12/VOID-AI-Odyssey-1.7.12-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:7e3109d91e9d5493276cc823c299077406c44915dfd4639d937b2295f5bba291",
+      "download_count": 3,
+      "name": "VOID-AI-Odyssey-1.7.12-unsigned.ipa",
+      "size": 315215,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.12/VOID-AI-Odyssey-1.7.12-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:648b222e7bd14edc0618d95f57d205ed66b65ee3fc7a04540e27f547373d594d",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.12-unsigned.ipa.sha256",
+      "size": 102,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.12/VOID-AI-Odyssey-1.7.12-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.12 \u2014 memory sync authentication fix\n\n### Root cause\n\nThe Worker sent the Supabase anon key on memory and conversation-archive requests. The current Row Level Security policies require an authenticated user, so those requests were rejected.\n\n### Fix\n\n- The Worker now validates `Authorization: Bearer <supabase access token>` with Supabase `/auth/v1/user`.\n- Validated requests use the signed-in user's token for PostgREST, so the existing RLS policies work without changes.\n- Conversation archives are stored under the user's own `user_id` with a reserved `conversation:` kind prefix.\n- Signed-out chat still works. Memory and cross-device archives stay off for guests.\n- Android exposes the session token to the WebView. iOS injects the token and refreshes it before expiry.\n- All app-to-Worker calls send the token. The existing `X-VOID-KEY`, Supabase keys, and Cloudflare configuration are unchanged.\n- Existing long-context limits and defensive 204/empty-body handling are preserved.\n\n### Supabase\n\nNo SQL, policy migration, or rollback is required. Apply nothing from the earlier archive-exception draft. The current RLS policy is correct for this build.\n\n### Worker\n\n- Cloudflare Worker `void-ai-proxy` is live on 3.6.3.\n- `/health` returns HTTP 200 with status `ok`.\n- Signed-out save returns 401. Signed-out conversation list returns an empty guest list.\n- Chat returns 200. CORS allows `Authorization`.\n- Existing Worker secrets and the AI binding were preserved.\n\n### Verification\n\n- 72 Python tests pass.\n- Worker and inline JavaScript pass `node --check`.\n- Build APK, unsigned iOS IPA, and Security scan are green on commit `199f531`.\n- Android APK: versionCode 20 / versionName 1.7.12.\n- iOS IPA: build 20 / version 1.7.12.\n- Signed APK certificate SHA-256 matches the 1.7.11 release certificate, so it updates in place: `47eb9172b0b4338dbd86ecd3b925ff421fbf0cd991edfc2f61aaabf12e249784`.\n- The bundled `index.html` in both artifacts contains the token-header and native-token bridge paths.\n\n### Artifacts\n\n- `VOID-AI-Odyssey-1.7.12-release.apk` \u2014 signed release APK\n- `VOID-AI-Odyssey-1.7.12-unsigned.ipa` \u2014 unsigned iOS IPA\n- SHA-256 sidecars for both\n\n### Upgrade note\n\nInstall the 1.7.12 APK over 1.7.11. Sign in again if the app asks. One archive row written under the old `:conversation_archive` namespace is not shown; all other existing user rows remain readable.\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.12",
+  "published_at": "2026-11-28T17:56:05Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.12",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.12",
+  "version": "1.7.12"
+}

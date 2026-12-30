@@ -8,13 +8,13 @@ local model, a terminal, or a separate server.
 Download the latest release APK and install it:
 
 ```text
-https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOID-AI-Odyssey-1.8.63-release.apk
+https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOID-AI-1.8.64-release.apk
 ```
 
 Or, with the phone connected over USB and USB debugging enabled:
 
 ```bash
-adb install -r VOID-AI-Odyssey-1.8.63-release.apk
+adb install -r VOID-AI-1.8.64-release.apk
 ```
 
 The app contains these endpoints at build time:
@@ -39,13 +39,12 @@ and Supabase project, so there is no second backend to configure.
 
 ## Terminal editions as APK/IPA
 
-From the next release, `release.yml` also builds terminal-first editions of both
-apps:
+`release.yml` also builds terminal-first editions of both apps. The asset names
+changed at 1.8.63, alongside the rename that dropped the Odyssey prefix:
 
-- `VOID-AI-Odyssey-<version>-terminal.apk`
-- `VOID-ASI-BOT-<version>-terminal.apk` from 1.8.63 onward
-- `VOID-AI-Odyssey-<version>-terminal.ipa`
-- `VOID-AI-BOT-<version>-terminal.ipa`
+- from 1.8.63: `VOIDASI-TERMINAL.<version>.apk` and `VOIDASI-TERMINAL.<version>.ipa`
+- 1.8.62 and earlier: `VOID-AI-Odyssey-<version>-terminal.apk` and
+  `VOID-AI-BOT-<version>-terminal.apk`
 
 The Android terminal editions keep the same package ids (`com.voidai.app`,
 `com.voidai.bot`) and the same release signing key. The only difference is the
@@ -77,7 +76,7 @@ wheel:
 
 ```bash
 pkg update && pkg install python
-python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/voidai-0.7.15-py3-none-any.whl"
+python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/voidai-0.7.16-py3-none-any.whl"
 voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev
 voidai "hello"
 ```

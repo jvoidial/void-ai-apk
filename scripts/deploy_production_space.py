@@ -29,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--wait-seconds", type=int, default=600)
     parser.add_argument("--token-env", default="HF_TOKEN")
+    parser.add_argument(
+        "--space-sdk",
+        default="gradio",
+        choices=("gradio", "docker", "static"),
+        help="Space runtime. Gradio and Docker need a paid plan on a free account; static does not.",
+    )
     args = parser.parse_args(argv)
 
     missing = [name for name in REQUIRED if not (SPACE_DIR / name).is_file()]
@@ -39,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         "space_dir": str(SPACE_DIR),
         "repo_id": args.repo_id,
         "private": bool(args.private),
+        "space_sdk": args.space_sdk,
         "files": [str(item.relative_to(SPACE_DIR)) for item in files()],
         "secrets_present": present,
         "dry_run": bool(args.dry_run),
@@ -56,15 +63,40 @@ def main(argv: list[str] | None = None) -> int:
         from huggingface_hub import HfApi
     except ImportError:
         raise SystemExit("install huggingface_hub first: pip install huggingface_hub")
-
     api = HfApi(token=token)
-    api.create_repo(
-        args.repo_id,
-        repo_type="space",
-        space_sdk="gradio",
-        private=args.private,
-        exist_ok=True,
-    )
+    try:
+        identity = api.whoami()
+    except Exception as exc:
+        raise SystemExit("%s is not a valid Hugging Face token: %s" % (args.token_env, exc))
+    account = identity.get("name") or "unknown"
+    orgs = sorted(item.get("name") or "" for item in identity.get("orgs") or [])
+    try:
+        api.create_repo(
+            args.repo_id,
+            repo_type="space",
+            space_sdk=args.space_sdk,
+            private=args.private,
+            exist_ok=True,
+        )
+    except Exception as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status == 402:
+            print(
+                "cannot host %s here: a %s Space needs a paid plan on this account. "
+                "The bundle, the token and %s are all fine; only the plan is missing."
+                % (args.repo_id, args.space_sdk, ", ".join(present))
+            )
+            return 3
+        if status not in (401, 403):
+            raise
+        raise SystemExit(
+            "%s authenticates as %s (orgs: %s) but the repository create call "
+            "answered %s. A read-only or fine-grained token does that: it needs "
+            "write access to %s. Create the Space once at "
+            "https://huggingface.co/new-space and rerun."
+            % (args.token_env, account, ", ".join(orgs) or "none", status,
+               args.repo_id.split("/")[0])
+        )
     for name in present:
         api.add_space_secret(args.repo_id, name, os.environ[name])
     api.upload_folder(

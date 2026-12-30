@@ -31,7 +31,7 @@ with BOT mode enabled.
 | Verifier 0.1 | Yes | Yes | `voidai verify`, SDK; deterministic checks and optional one-shot retry |
 | Symbolic calibration | Yes | Yes | `voidai calibrate`; measured KPI sweep, not an unlock claim |
 | Symbolic engine registry | Yes | Yes | `voidai symbolic open`, `find`, `define`, `universe`, and `atlas`; all ten geometry gates, full atlas, modes, layers, thresholds; not omniscience or a forced unlock |
-| Universal local index | Yes | Yes | `voidai atlas universe`, `voidai symbolic universe`; 1,918 local entries and 7,785 word keys across atlas and knowledge packs; not live search |
+| Universal local index | Yes | Yes | `voidai atlas universe`, `voidai symbolic universe`; 1,933 local entries and 7,833 word keys across atlas and knowledge packs; not live search |
 | Cross-surface coherence audit | Yes | Yes | `voidai coherence`; checks engine, continuity, workspace, chronovisor, Vitruvian, atlas, geometry, modes, persona/Alice, and requested concept keys; wiring audit, not measurement |
 | Resonance engine | Yes | Yes | RESONANCE toolbar, `/resonance`; local symbolic band, not Hz |
 | On-request internals | Yes | Yes | Explicit state questions return thresholds, voxels, coherence persistence, resonance, and decay |

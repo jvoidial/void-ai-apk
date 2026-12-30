@@ -115,7 +115,7 @@ VOIDAI has five runtime surfaces:
   frequent bitstring. Keep `most_likely_cut`, `expected_cut`, and
   `expected_ratio` visible so sampling coverage is not mistaken for quantum
   advantage.
-- `scripts/eval_modes.py` audits all 12 mode instructions, aliases, circuits,
+- `scripts/eval_modes.py` audits all 13 mode instructions, aliases, circuits,
   and Worker `modeInstructions` / `modeCircuits` keys. Keep the capability
   matrix aligned when mode behavior changes. The audit measures instruction
   coverage, not intelligence or superintelligence.
@@ -123,11 +123,10 @@ VOIDAI has five runtime surfaces:
   is empty. Do not export an empty `VOIDAI_WORKER_URL`; it overrides the
   script default. The fire step writes `fire-report.txt`, captures the Python
   exit code, and exits with it so a failed live test cannot be masked by `tee`.
-- v1.8.62 is the current release: tag `v1.8.62`. It adds universal GLP model
-  probe, derive, match, publish, and serve commands plus
-  `deploy/glp-universal/`, and it puts both terminal APK and IPA editions in
-  every release from this tag onward. The desktop client reports 1.8.62; the
-  Python SDK is 0.7.15. No changes to the 11 modes, PHB persona copy,
+- v1.8.64 is the current release: tag `v1.8.64`. It renames the app assets from
+  `VOID-AI-Odyssey-<version>-*` to `VOID-AI-<version>-*` and the terminal editions
+  to `VOIDASI-TERMINAL.<version>.apk` / `.ipa`, publishes the signed release
+  manifest, and ships the Python SDK 0.7.16. No changes to the 13 modes, PHB persona copy,
   Worker/Supabase URLs, keys, bindings, app behavior, or the separate
   VOIDAI/VOIDAI BOT packaging. Releases before 1.8.62 carry the standalone
   Linux/Windows/macOS terminal archives but not the terminal APK/IPA editions.
@@ -419,6 +418,77 @@ VOIDAI has five runtime surfaces:
   `HF_TOKEN`; a write sync still requires that secret and a human-approved
   release.
 
+## Credential rotation
+
+A token lives in more than one store, and rotating it revokes the old value in
+all of them at once. Rotate every copy in the same sitting:
+
+| Token | Stores |
+|---|---|
+| `HF_TOKEN` | Hugging Face account, the GitHub Actions secret `HF_TOKEN`, and the sandbox secret |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard, the GitHub Actions secret, and the Worker secret when a Worker reads it |
+| `VOIDAI` (Worker key) | `wrangler secret put VOIDAI` per Worker, and every client the operator gave it to |
+| Android signing | the keystore, `ANDROID_KEYSTORE_BASE64`, and the password secrets |
+
+- Verify a Hugging Face token before trusting it:
+  `HF_TOKEN=... python3 scripts/check_hf_token.py --repo space:VOIDASI/voidasi-bot`.
+  A `401 Invalid username or password` means the value is not a live token. A
+  valid token without write scope answers `403` instead.
+- Both Workers fail closed. With `VOIDAI` unset, `voidai-gpt-worker.js` answers
+  `503 worker key not configured`, and `worker.js` treats an empty configured
+  key as unconfigured. Do not restore an "if the secret is set, check it" guard:
+  that turns a deleted secret into an open endpoint that bills the operator.
+- `scripts/check_secrets.py` runs in `security.yml` and rejects the token
+  shapes this project actually holds: `hf_`, `gsk_`, `sk-or-v1-`, `sk-oh-`,
+  `github_pat_`/`ghp_`, `sbp_`, `cfat_`/`cfk_`/`cfut_`, `AIza`, `AKIA`, Slack,
+  Stripe, JWTs, and private-key blocks, in tracked files. `check_release_assets.py` runs the same shapes over APK and IPA
+  ZIP entries, so a key cannot ride out inside a build.
+- The Worker key is a single shared secret with no per-client revocation and no
+  rate limit on the dedicated GPT Worker. A leak means re-keying every client.
+  Give each client its own key (or put Cloudflare Access in front) before
+  handing the endpoint to people you do not control.
+
+## Credits and spend
+
+A leaked key is only half the risk. The other half is a path in the code that
+spends credits on a request nobody pays for. Every such path and the cap that
+already applies:
+
+| Path | Provider | Cap in the code |
+|---|---|---|
+| `/v1/chat/completions` | Groq, OpenRouter, Workers AI | model chosen by the server, never by the client; `MAX_MAX_TOKENS` 8192, `MAX_TOTAL_CHARS` 60000, 40 requests per minute per IP |
+| `body.premium` | OpenRouter premium model | needs `PREMIUM_ENABLED` in the Worker env; off by default, so no request can select it |
+| coder mode | OpenRouter `qwen/qwen3-coder-next` | `callOpenRouter` skips any model that does not end in `:free` unless `OPENROUTER_ALLOW_PAID=1`; Groq answers instead |
+| image route | Workers AI | `model` limited to `flux`, `turbo`, `kontext`; `MAX_IMAGE_CHARS` 12 MB |
+| live search | Tavily | runs only when `TAVILY_API_KEY` is set; remove the secret to remove the spend |
+| `/voidai-gpt` | Workers AI | `max_tokens` capped at 4096, 40 requests per minute per IP |
+| Spaces | Hugging Face | Space hardware and Inference Providers billing |
+
+- The rate limits live in the Worker isolate, so they bound one client, not the
+  account. The account-level bound is the provider budget below.
+- `scripts/check_spend.py` reads OpenRouter credits and the key limit, and
+  `--min-credits N` makes it a gate. Groq, Cloudflare, Hugging Face, Supabase,
+  and GitHub expose no equivalent API here; the script prints where each cap
+  lives.
+- Set a limit on the OpenRouter key the Worker uses, a Workers AI usage alert in
+  Cloudflare, and keep Spaces on CPU basic. A provider with no budget set can
+  bill without warning, and the code cannot prevent that.
+- The Supabase publishable key lives in six files: the Python config, the app's
+  `index.html`, the three Android `build.gradle` flavours, and the iOS
+  `AuthManager.swift`. Rotate it with
+  `python3 scripts/sync_supabase_key.py --key sb_publishable_...`, which writes
+  all six; `--check` reports drift and `tests/test_supabase_key.py` fails if they
+  ever disagree.
+- `scripts/check_free_tier.py` runs in `security.yml` and fails when a workflow
+  names a larger runner (`ubuntu-latest-8-core`, `macos-15-xlarge`) or a Space
+  declares paid hardware (`a10g-small`, `l40sx1`, `cpu-upgrade`). Standard
+  runners, the self-hosted `gpu` label, and `cpu-basic` Spaces pass.
+- The free tiers stop serving instead of billing: GitHub Actions is free on a
+  public repository, Cloudflare's Free plan has no overage charge, Supabase
+  pauses a free project, Groq answers 429, and OpenRouter only spends prepaid
+  credits. The one balance that can drain is OpenRouter's, so that key carries
+  the limit.
+
 ## PQC notes
 
 - The `pqc` extra is `cryptography>=51`, which provides `mldsa` and `mlkem`. The
@@ -465,6 +535,39 @@ VOIDAI has five runtime surfaces:
 - Alias annotations are parsed with `alias(?:es)?`; writing `aliases?` means
   "aliase" + optional "s" and silently matches nothing.
 - `voidai xref` exits non-zero on a gap. Run it before cutting a release.
+
+## Publishing to the Hub
+
+- `scripts/publish_curriculum.py --from-dir <dir> --check` compares the published
+  manifest with a fresh composition; `--publish` uploads curriculum, train, val,
+  test and a manifest built from those exact bytes. It also gives every row the
+  same system prompt, because the corpus grew a mixed set.
+- `scripts/publish_model_status.py --check` reports drift or a missing
+  `MODEL_STATUS.json` in a model repo; `--publish` writes one composed from the
+  repository's own file listing, so it cannot name a file that is not there.
+  It never overwrites a status file with another schema.
+- `scripts/build_v2_dataset.py` splits train, val and test in one pass with a
+  fixed seed, so no row lands in two splits. Rebuilding the corpus used to leave
+  14 of 17 test rows inside train.
+- The CPU LoRA lane is a pipeline proof. `scripts/train_cpu_lora.py` needs torch,
+  transformers, peft and datasets, and costs about 25 seconds per step at
+  sequence length 512 on four vCPUs, so a 60-step preview is roughly 24 minutes.
+  Loss is not comparable between runs on different corpora. The production build
+  is `scripts/hf_jobs_build.sh`, which spends HF Jobs credit and refuses to run
+  without `CONFIRM=yes`.
+
+## Symbols and search
+
+- `voidai/sigils.py` traces a name through the seven planetary kameas (orders
+  3-9). The grids are checked with `is_magic`; tracing is a drawing procedure
+  and the module states that in `BOUNDARY`, the same way `symbolic_terms.py`
+  does. Never describe a sigil as doing anything.
+- `voidai/websearch.py` searches Wikipedia, the Internet Archive and DuckDuckGo
+  HTML. All three are keyless, so a query cannot spend credit; the Archive
+  search is where public-domain scans of the grimoires actually live.
+- Grimoire material enters the corpus as sourced history with a `source` field,
+  never as physics. A claim without a citation is an archetype, and belongs in
+  `archetypes.py`.
 
 ## Version audit
 
@@ -962,6 +1065,10 @@ does not prove persistence.
   `python3 scripts/check_release_assets.py downloads/`.
   It verifies `.sha256` sidecars and scans APK/IPA ZIP entries for provider
   credential patterns. It never prints the matched value.
+- `scripts/check_package_sync.py --latest` compares the wheel attached to the
+  newest app release against `python-src/voidai` at that tag. The wheel is what
+  `pip install` and Colab run, so a wheel built from another commit installs
+  code no tag describes. It runs in the smoke sweep.
 - `release-check.yml` runs the same guard when a GitHub release is published,
   and requires the signed ML-DSA-65 manifest. A missing manifest is a failure.
 - `release.yml` builds the GitHub release notes from the tag's `CHANGELOG.md`
@@ -974,6 +1081,11 @@ does not prove persistence.
   `tests/test_upgrade_scan.py` fails on them.
 - Never attach the keystore, password file, chat logs, or environment dumps to
   a release. APK/IPA checksums are public; signing credentials are not.
+- `scripts/check_hf_token.py --repo space:VOIDASI/...` proves a Hugging Face
+  token may write before a job uploads anything. `whoami` alone is not enough: a
+  revoked or read-only Actions secret still authenticates. Every Hugging Face
+  workflow runs the probe first, so a stale secret fails on the credential with
+  the fix in the log instead of midway through an upload.
 
 ## License and GrapheneOS
 
@@ -1127,7 +1239,7 @@ does not prove persistence.
 - `python-src/voidai/magic.py` is the canonical 17-entry, bounded Kabbalah and
   world magic timeline. It labels every entry history, belief, or culture and
   keeps the no-supernatural-claim boundary.
-- `atlas._aggregate()` includes the `magic` source, so the atlas is 443 entries
+- `atlas._aggregate()` includes the `magic` source, so the atlas is 448 entries
   and 3,308 word keys. `scan` exposes `MAGIC: 17 entries` and
   `topics.magic.catalog`.
 - The Worker `MAGIC_TIMELINE` mirrors the Python ids for local Predict fallback.
@@ -1142,11 +1254,11 @@ does not prove persistence.
   geometry, PHB layers/circuits, veil/energy/decay/voxel thresholds, modes,
   Vitruvian/vortex/PHB/system surfaces, 23 forecast domains, and 18 science and
   health reference entries.
-- `atlas.read()` returns the 443 base entries, per-user custom entries, and the
-  expansion (571 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
+- `atlas.read()` returns the 448 base entries, per-user custom entries, and the
+  expansion (576 on a fresh user). `voidai atlas read`, `voidai atlas expansion`,
   and `client.atlas.read()` expose the same data.
-- `atlas.universe()` adds 1,347 knowledge-pack entries to the 571 atlas entries
-  (1,918 local entries, 7,785 word keys). It is a local catalog search, not live
+- `atlas.universe()` adds 1,347 knowledge-pack entries to the 576 atlas entries
+  (1,933 local entries, 7,833 word keys). It is a local catalog search, not live
   search or omniscience. `voidai atlas universe` and `symbolic UNIVERSE` expose it.
 - Custom entries live at `VOIDAI_HOME/users/<id>/atlas_entries.json` (0600,
   capped at 500) and require an HTTPS reference plus a known claim label.
@@ -1672,6 +1784,19 @@ does not prove persistence.
   decontaminates val/test and writes `manifest.json` with licences and SHA-256
   digests. The combined corpus is CC-BY-SA-4.0 because of the share-alike
   sources. It is public dataset material, not human-reviewed VOIDASI chat.
+- `scripts/rebuild_curriculum.sh` is the only supported way to produce the
+  published splits. It generates the curriculum facets, assembles them with the
+  committed reviewed corpus at `training/data/reviewed/corpus.jsonl`, dedupes,
+  splits three ways, and then either publishes (`--publish`) or reports drift
+  against the Hub (`--check`).
+- The reviewed corpus is a committed input, not a build artifact. The published
+  dataset was once unmatchable because it had been assembled from scratch
+  directories in earlier sessions: a fresh clone rebuilt 0 rows and the Hub held
+  586, so the manifest check could never pass. Folding the published rows back
+  into the repository fixed that, and `--check` now reports matching hashes.
+- `scripts/build_v2_dataset.py` exits with an error when it loads no rows. It
+  used to print `0 rows` and write empty splits, which reads like a successful
+  build.
 - `VOIDASI/voidai-production-corpus` is the private Hub mirror. Do not make it
   public without preserving attribution and the share-alike notice.
 - `scripts/hf_jobs_build.sh` submits the 8B QLoRA build to HF Jobs. It requires

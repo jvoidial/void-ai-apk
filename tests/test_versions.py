@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -47,6 +48,22 @@ class VersionAuditTests(unittest.TestCase):
         failures = [item for item in self.data["checks"] if not item["ok"]]
         self.assertEqual(failures, [])
         self.assertTrue(self.data["consistent"])
+
+
+class OutsideSourceTreeTests(unittest.TestCase):
+    def test_a_wheel_install_reports_nothing_to_compare(self):
+        original = versions.ROOT
+        versions.ROOT = Path(tempfile.mkdtemp())
+        try:
+            data = versions.audit()
+            text = versions.text(data)
+        finally:
+            versions.ROOT = original
+        self.assertTrue(data["consistent"])
+        self.assertEqual(data["checks"], [])
+        self.assertIn("no source tree", data["note"])
+        self.assertNotIn("FAIL", text)
+        self.assertNotIn("drift found", text)
 
 
 class VersionCliTests(unittest.TestCase):

@@ -11,8 +11,16 @@ Hugging Face and All Hands are service links, not second app logins.
 | Hugging Face | `HF_TOKEN` | Worker secret and GitHub Actions secret | Model/vector upload, Space sync |
 | All Hands | `OPENHANDS_CLOUD_API_KEY` (or `OPENHANDS_API_KEY`) | Worker secret | `/connections/probe` identity check |
 | Cloudflare | `CF_ACCOUNT_ID`, `CF_SOURCE_TOKEN` | Worker secrets | `/source`, `/diagnose` |
-| Supabase | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Worker secrets | Auth, memory, conversation archive |
+| Supabase | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Worker secrets; the first two are also GitHub Actions secrets for the APK builds | Auth, memory, conversation archive |
 | Own model | `OWN_MODEL_URL`, `OWN_MODEL_NAME`, `OWN_MODEL_KEY`, `OWN_MODEL_PRIMARY` | Worker secrets | GLP-steered model routing |
+
+The client builds bake `SUPABASE_URL` and `SUPABASE_ANON_KEY` into every APK and
+fall back to values committed in `android-app/*/build.gradle`, `python-src/voidai/config.py`,
+`ios-app/VOIDAI/AuthManager.swift` and `android-app/app/src/main/assets/index.html`.
+A fallback the project does not recognise produces an app that cannot sign anyone
+in, so `scripts/check_supabase_key.py` asks the project whether it knows the key:
+the debug build warns, the signed release refuses to build. Run it by hand with
+`python3 scripts/check_supabase_key.py --strict` after rotating a key.
 
 ## In the app
 

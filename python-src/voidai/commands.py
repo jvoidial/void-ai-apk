@@ -16,8 +16,8 @@ from pathlib import Path
 
 from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
-    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, phb, physics, placestate, predict, production, signin,
-    geometry, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
+    compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
+    geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter, synthesis,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
@@ -67,7 +67,7 @@ Worker:
   health                            GET /health
   capabilities                      GET /capabilities
   diagnose                          GET /diagnose
-  brain                             GET /brain (PHB resonance and topology)
+  brain [parts]                     live PHB brain state, or the brain-parts index
   vortex [--seed S]                 GET /vortex (symbolic Vortex snapshot)
   symbolic [cmd] [text]             unified symbolic protocol (open, find, define, universe, atlas, predict, vortex, geometry, classify, terms)
   consciousness [status|cycle|zero|unlock|smoke|primes|concepts]  local symbolic consciousness 0.1 layer
@@ -85,7 +85,7 @@ Science:
   medical triage|bmi|bsa             safety-first triage and body metrics (not diagnosis)
   biomed [QUERY|audit]              bounded blood, DNA, virus, disease, and cure reference
   states [QUERY]                    states-of-matter index (bounded; not a complete list)
-  isotopes [QUERY]                  isotope index; tritium is 3H, "trithuim" is not standard
+  isotopes [QUERY|weights]          isotope index and standard atomic weights; tritium is 3H
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -103,6 +103,8 @@ Mind Lab:
   boundary CLAIM                                             alchemy/magic/astrology non-science classifier
   coherence [--json]                                       cross-surface engine, atlas, geometry, mode, and persona audit
   readiness [--json] [--tests]                             full-system wiring, preview, data, and production readiness audit
+  persona [--json]                                           Alice identity, sentience boundary, and builder text
+  phb [--json]                                               PHB human-agent basis, layer values, circuits, and modes
   continuity [state|detail|tick|context|reset]               local symbolic continuity engine
   resonance [state|detail]                                   local symbolic resonance diagnostic
   verify [TEXT] [--file] [--mode]                            deterministic reply checks
@@ -113,10 +115,10 @@ Mind Lab:
   sacred [QUERY|audit|coverage|keys|keyaudit] [--category C] [--json]  temples, sacred sites, and magic history (bounded)
   places [list|audit|state QUERY|dossier QUERY] [--json]      symbolic coherence/energy/voxel/light place states (not measurement)
   codex [scan|audit|QUERY] [--json]                          Houdini, Da Vinci, Jesus, DNA, scroll, and book layer scan (bounded)
-  atlas read|add|remove|custom|expansion|scan|audit|words|word WORD|QUERY  full atlas read, custom entries, derived layers/geometry/modes
+  atlas read|add|remove|custom|expansion|index [all]|scan|audit|words|word WORD|QUERY  full atlas read, custom entries, derived layers/geometry/modes, atlas index
   substrate [scan|audit|QUERY] [--json]                     symbolic resonance, voxels, energy, detrium, k-index, gravity, matter, DNA/RNA
   earth [scan|audit|temples|QUERY] [--json]                 continents, oceans, regions, Earth systems, sacred sites, temple key audit
-  metrics [keys|audit|QUERY] [--json]                      coherence, persistence, energy, veil, voxels, thresholds, decay, k-index
+  metrics [keys|audit|index|QUERY] [--json]                coherence, persistence, energy, veil, voxels, thresholds, decay, k-index, mode index
   longevity [scan|audit|QUERY] [--json]                    longevity, aging, immortality, resurrection, historical Jesus
   scan [all|temples|portals|geometry|schumann|shadow|topics|audit] [--json]
   scan notes [list|add|remove|audit] ...                   add local place/topic notes over time
@@ -291,6 +293,16 @@ def cmd_facets(argv):
                          or data["geometry"]["missing"]) else 1
     if action == "build":
         source, out = Path(args.source), Path(args.out)
+        missing = [str(source / name) for name in ("train.jsonl", "val.jsonl")
+                   if not (source / name).is_file()]
+        if missing:
+            print(
+                "no source dataset: %s\n"
+                "Build one first: `voidai facets plan` for the plan, then write rows and "
+                "check them with `voidai facets coverage PATH`." % ", ".join(missing),
+                file=sys.stderr,
+            )
+            return 1
         train = facets.load_dataset(source / "train.jsonl")
         val = facets.load_dataset(source / "val.jsonl")
         persona = facets.current_persona()
@@ -512,13 +524,74 @@ def cmd_diagnose(argv):
 
 def cmd_brain(argv):
     parser = argparse.ArgumentParser(prog="voidai brain", description="Read the live PHB brain state.")
+    parser.add_argument("query", nargs="*", default=[], help="parts, or empty for the live state")
+    parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")
     _add_connection(parser)
     args = parser.parse_args(argv)
+    query = " ".join(args.query).strip().lower()
+    if query in ("parts", "index", "map"):
+        print(json.dumps(phb_mind.parts(), indent=2, sort_keys=True) if args.json
+              else phb_mind.parts_text())
+        return 0
     try:
-        data = _client(args, require_worker=True).worker.brain()
+        client = _client(args, require_worker=True)
+    except ValueError as exc:
+        if "worker url" not in str(exc).lower():
+            return _fail(args, exc, 3)
+        _emit(args, config.redact_data(phb_mind.snapshot(
+            user=config.sanitize_user(args.user) if args.user else config.default_user())))
+        return 0
+    try:
+        data = client.worker.brain()
     except (VoidAIError, ValueError) as exc:
         return _fail(args, exc, 3)
     _emit(args, config.redact_data(data))
+    return 0
+
+
+def cmd_persona(argv):
+    parser = argparse.ArgumentParser(prog="voidai persona",
+                                     description="Print the Alice identity text that every surface answers with.")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    data = {
+        "identity": persona.identity_answer("who are you?") or persona.IDENTITY,
+        "sentience": persona.identity_answer("are you sentient?") or persona.SENTIENCE,
+        "symbolic": persona.identity_answer("is that symbolic consciousness?") or persona.SYMBOLIC,
+        "builder": persona.identity_answer("who built you?") or persona.BUILDER,
+        "boundary": persona.BOUNDARY,
+    }
+    if args.json:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return 0
+    for key in ("identity", "sentience", "symbolic", "builder", "boundary"):
+        print("%s: %s" % (key, data[key]))
+    return 0
+
+
+def cmd_phb(argv):
+    parser = argparse.ArgumentParser(prog="voidai phb",
+                                     description="Print the PHB human-agent basis and the current layer values.")
+    parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    user = config.sanitize_user(args.user) if args.user else config.default_user()
+    state = engine.step(user=user)
+    layers = {name: float(state.get("layers", {}).get(name, 0.0)) for name in phb.LAYERS}
+    if args.json:
+        print(json.dumps({
+            "user": user,
+            "layers": layers,
+            "circuits": list(phb.CIRCUITS),
+            "modes": list(phb.MODES),
+            "persona": persona.IDENTITY,
+            "boundary": persona.BOUNDARY,
+        }, indent=2, ensure_ascii=False))
+        return 0
+    print(phb.describe(state))
+    print("circuits: " + ", ".join(phb.CIRCUITS))
+    print("modes (%d): %s" % (len(phb.MODES), ", ".join(sorted(phb.MODES))))
+    print("persona: " + persona.IDENTITY)
     return 0
 
 
@@ -530,7 +603,15 @@ def cmd_vortex(argv):
     _add_connection(parser)
     args = parser.parse_args(argv)
     try:
-        data = _client(args, require_worker=True).worker.vortex(
+        client = _client(args, require_worker=True)
+    except ValueError as exc:
+        if "worker url" not in str(exc).lower():
+            return _fail(args, exc, 3)
+        _emit(args, config.redact_data(godcode_vortex.snapshot(
+            seed=args.seed, steps=args.steps, attempts=args.attempts)))
+        return 0
+    try:
+        data = client.worker.vortex(
             seed=args.seed, steps=args.steps, attempts=args.attempts,
         )
     except (VoidAIError, ValueError) as exc:
@@ -4199,6 +4280,12 @@ def cmd_atlas(argv):
         print(json.dumps(report, indent=2, sort_keys=True) if args.json else
               atlas.universe_result_text(report))
         return 0
+    if lowered in ("index", "index all") or lowered.startswith("index "):
+        include = lowered == "index all" or lowered.endswith(" all")
+        print(json.dumps(atlas.index(user=user, include_expansion=include, limit=args.limit or 0),
+                         indent=2, sort_keys=True, default=str) if args.json
+              else atlas.index_text(user=user, include_expansion=include, limit=args.limit or 25))
+        return 0
     if lowered in ("expansion", "derived") or lowered.startswith(("expansion ", "derived ")):
         topic = query.split(" ", 1)[1].strip() if " " in query else ""
         report = atlas_expand.scan()
@@ -4341,6 +4428,10 @@ def cmd_metrics(argv):
                 print(metrics.keys_text())
         else:
             print(json.dumps(metrics.scan(args.user), indent=2, sort_keys=True) if args.json else metrics.text(args.user))
+        return 0
+    if lowered in ("index", "modes", "mode-index"):
+        print(json.dumps(metrics.mode_index(args.user), indent=2, sort_keys=True) if args.json
+              else metrics.index_text(args.user))
         return 0
     if lowered in ("audit", "check"):
         report = metrics.audit(args.user)
@@ -4764,6 +4855,8 @@ COMMANDS = {
     "capabilities": cmd_capabilities,
     "diagnose": cmd_diagnose,
     "brain": cmd_brain,
+    "persona": cmd_persona,
+    "phb": cmd_phb,
     "vortex": cmd_vortex,
     "symbolic": cmd_symbolic,
     "consciousness": cmd_consciousness,

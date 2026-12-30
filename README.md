@@ -31,19 +31,19 @@ Latest tagged release: v1.8.64. Python package: 0.7.16.
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.apk) | Signed APK, `com.voidai.app` |
-| Android terminal | [VOIDASI-TERMINAL.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL.1.8.63.apk) | Signed APK, `com.voidai.app`, app console |
-| iOS | [VOIDASI.1.8.63.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63.ipa) | Unsigned IPA, bundle `com.voidai.app` |
-| iOS terminal | [VOIDASI-TERMINAL.1.8.63.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-TERMINAL.1.8.63.ipa) | Unsigned IPA, bundle `com.voidai.app`, app console |
+| Android | [VOIDASI.1.8.64.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI.1.8.64.apk) | Signed APK, `com.voidai.app` |
+| Android terminal | [VOIDASI-TERMINAL.1.8.64.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-TERMINAL.1.8.64.apk) | Signed APK, `com.voidai.app`, app console |
+| iOS | [VOIDASI.1.8.64.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI.1.8.64.ipa) | Unsigned IPA, bundle `com.voidai.app` |
+| iOS terminal | [VOIDASI-TERMINAL.1.8.64.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-TERMINAL.1.8.64.ipa) | Unsigned IPA, bundle `com.voidai.app`, app console |
 | Desktop | `VOIDASI-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
-| Source | [VOIDASI.1.8.63-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI.1.8.63-source.zip) | Full source snapshot |
+| Source | [VOIDASI.1.8.64-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI.1.8.64-source.zip) | Full source snapshot |
 
 ### 2. VOIDASI BOT
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI-BOT.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT.1.8.63.apk) | Signed APK, `com.voidai.bot`, logic bot shell |
-| iOS | [VOIDASI-BOT.1.8.63.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-BOT.1.8.63.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
+| Android | [VOIDASI-BOT.1.8.64.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-BOT.1.8.64.apk) | Signed APK, `com.voidai.bot`, logic bot shell |
+| iOS | [VOIDASI-BOT.1.8.64.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-BOT.1.8.64.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
 | Desktop | `VOIDASI-BOT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS tray client |
 
 ### 3. VOIDASI TERMINAL
@@ -53,16 +53,17 @@ Latest tagged release: v1.8.64. Python package: 0.7.16.
 | Windows | `VOIDASI-TERMINAL-windows-x86_64.zip` | `voidai` executable |
 | Linux | `VOIDASI-TERMINAL-linux-x86_64.tar.gz` | `voidai` executable |
 | macOS | `VOIDASI-TERMINAL-macos-x86_64.tar.gz` | `voidai` executable |
-| Python SDK | [voidai-0.7.15-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/voidai-0.7.15-py3-none-any.whl) | Python package |
-| Source | `voidai-0.7.15.tar.gz` | Python source archive |
+| Python SDK | [voidai-0.7.16-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/voidai-0.7.16-py3-none-any.whl) | Python package |
+| Source | `voidai-0.7.16.tar.gz` | Python source archive |
 | LLM CLI | `voidai` | CLI, SDK client, and HTTP server |
+| Colab | [VOIDASI-SDK-CLI.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb) | SDK, CLI, BOT, and the local API on a free runtime |
 
 ### 4. VOIDASI GPT
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI-GPT.1.8.63.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
-| iOS | [VOIDASI-GPT.1.8.63.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.63/VOIDASI-GPT.1.8.63.ipa) | Unsigned IPA, bundle `com.voidasi.gpt` |
+| Android | [VOIDASI-GPT.1.8.64.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-GPT.1.8.64.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
+| iOS | [VOIDASI-GPT.1.8.64.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.64/VOIDASI-GPT.1.8.64.ipa) | Unsigned IPA, bundle `com.voidasi.gpt` |
 | Desktop | `VOIDASI-GPT-Desktop-{windows-x86_64.zip,linux-x86_64.tar.gz,macos-x86_64.tar.gz}` | Windows, Linux, macOS GPT chat client |
 | Desktop browser | [VOIDASI GPT Space](https://huggingface.co/spaces/VOIDASI/voidasi-gpt) | Static own-model chat client |
 | Model weights | [voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) | Qwen3-0.6B LoRA preview, adapter, model card |
@@ -73,7 +74,7 @@ Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
 sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.63](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.63) for the
+[v1.8.64](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.64) for the
 full asset list and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -101,7 +102,7 @@ weights follow Hugging Face's terms and regional availability; see
 | Continuity | Six PHB layers, the Alice voice persona, the Nora human-touch layer, a bounded symbolic consciousness workspace, symbolic resonance, and on-request internals. |
 | Build and operate | Builder/Simulator with editable Three.js, live preview, AI BUILD, object physics, 3D/4D/5D scenes, and N-D simulation. Protein Studio, BOT OPS, an optional HTTPS runner, and a paper Trading Desk for simulated crypto markets and bot strategy desks. |
 | Labs and helpers | Quantum Lab, PHB Mind, math, science, physics, medical triage, prediction, Chronovisor, scenario geometry, calibration, verifier, telemetry, code helpers, curriculum, and a pseudoscience boundary checker. |
-| Knowledge scan | One bounded scan across 443 atlas entries, 3,308 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 34 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 128 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,918 searchable entries and 7,785 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
+| Knowledge scan | One bounded scan across 448 atlas entries, 3,324 word keys, 127 Earth entries, 81 sacred sites, 26 temples, 4 portal entries, 16 codex entries, 57 books, 59 knowledge entries, 49 mindscape entries, 32 substrate entries, 39 metric keys, 24 geometry families, 81 symbolic place states, and 32 longevity entries, plus 17 bounded magic/Kabbalah timeline entries and 128 derived geometry/layer/threshold/mode/domain/science entries. `voidai atlas read` reads the full local atlas; `voidai atlas universe` adds all 1,347 local knowledge-pack entries for 1,933 searchable entries and 7,833 word keys. `voidai scan`, `/scan`, `GET /scan`, and the mobile SCAN button expose it, with local `/scan notes` and the Schumann reference. |
 | Apps and SDK | Android, iOS, desktop tray client, BOT desktop packages, BOT CLI, Python SDK, and a local HTTP server. |
 
 The PHB layers are a symbolic style guide for pacing and focus. They are not
@@ -552,7 +553,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.57 --sdk-version 0.7.13
+python3 scripts/verify_release_packages.py dist --version 1.8.64 --sdk-version 0.7.16
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

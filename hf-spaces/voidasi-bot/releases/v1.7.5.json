@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:8be18fd17a6247bb694bb90742c59bc074e2483c43bfbf89514e8964f5a1f307",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.5-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.5/VOID-AI-Odyssey-1.7.5-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:65bbbf3f07b8f106bd6bc3d06ef248c87a5cef4000602cce4dc3f47ec20c2892",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.5-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.5/VOID-AI-Odyssey-1.7.5-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:3a708a6b88c6a9922fa027ef5b4734dc5bb52cb4d03dab9a982cbff4d83c8f26",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.5-unsigned.ipa",
+      "size": 299723,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.5/VOID-AI-Odyssey-1.7.5-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:17bf3fd261771f6b640b4c3b051cccc6fcae50e53d551e62ccb121727e180b91",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.5-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.5/VOID-AI-Odyssey-1.7.5-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.5\n\nVoice output now uses the phone's native TTS engine, and listening can optionally use a local Whisper service.\n\n### Fixed: silent voice replies\n- Android uses a native `TextToSpeech` bridge instead of depending only on Web Speech, which is often silent inside a WebView.\n- iOS uses `AVSpeechSynthesizer` with a spoken-audio session and speaker output.\n- Both pick a young female English system voice, then fall back to Web Speech if native TTS is unavailable.\n- Native completion callbacks resume voice mode after a reply.\n- Auto-speak remains ON by default for new installs.\n\n### Added: optional Whisper listening\n- `TOOLS -> AI VOICE` now has a **Whisper URL** field and **SAVE LISTEN URL** button.\n- With a URL set, VOICE/LISTEN records a short clip, auto-stops after silence, uploads it, and places the transcript in the composer.\n- In hands-free mode the transcript is sent automatically.\n- Empty URL keeps the existing device speech recognition.\n- The repo now includes `local-media/stt_server.py`, a dependency-free HTTP server for Whisper `tiny` on port 8002, plus a Dockerfile and setup guide.\n- Private-LAN HTTP endpoints are allowed; HTTPS is recommended for remote use.\n\n### Setup\n```\npip install -r local-media/requirements-stt.txt\nsudo apt install ffmpeg\npython local-media/stt_server.py\n```\nThen set the app URL to `http://<computer-lan-ip>:8002/listen` and save.\n\nFor a phone outside the LAN, expose the service with HTTPS:\n```\ncloudflared tunnel --url http://localhost:8002\n```\nand use `https://<tunnel-host>/listen`.\n\n### Verification\n- 68 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Local STT server health and error paths tested.\n- Android APK builds and is signed with the existing release certificate.\n- iOS unsigned IPA builds on the GitHub Actions macOS runner.\n- Security scan, Build APK, and iOS workflows are green on commit b28668d.\n\n### Artifacts\n- `VOID-AI-Odyssey-1.7.5-release.apk` - signed Android APK, versionCode 13\n- `VOID-AI-Odyssey-1.7.5-unsigned.ipa` - unsigned iOS IPA, build 13\n- SHA-256 files for both artifacts\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.5",
+  "published_at": "2026-11-25T09:18:45Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.5",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.5",
+  "version": "1.7.5"
+}

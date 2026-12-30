@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:a92898f5c5d166e5ff25afc856ceeb6f1713c82712d5e858f4cfbebdad58f471",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.7.2-release.apk",
+      "size": 7276086,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.2/VOID-AI-Odyssey-1.7.2-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:939d26dcaa25465b7452e2e98bb5c57bf911137bd51a96922916fab3a51ffc1f",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.2-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.2/VOID-AI-Odyssey-1.7.2-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:4f109cb820103690d4c2ab9d28b3b6f92df34f7f6fda7fba937b63ee69083007",
+      "download_count": 3,
+      "name": "VOID-AI-Odyssey-1.7.2-unsigned.ipa",
+      "size": 288476,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.2/VOID-AI-Odyssey-1.7.2-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:4de69ba5fbaf0560ec0bff71a545c8e67f6026cfd838edd5fccd8decf86bf058",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.2-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.2/VOID-AI-Odyssey-1.7.2-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.2\n\nGallery-only photo capture. No live camera, no live video, and no screen share.\n\n- Photos are chosen from the system gallery only.\n- Android CAMERA permission removed; WebView video capture denied.\n- iOS uses PHPicker only; camera picker and NSCameraUsageDescription removed.\n- /live, /astra, /photo, /camera, and /look open the gallery.\n- Voice mode, listening, auto-speak, PHB persona, 11 modes, Supabase, Cloudflare Worker, and server-side keys are unchanged.\n\n## Verification\n\n- 63 Python tests pass.\n- 12/12 inline JavaScript blocks pass node --check.\n- Android release build signed with the existing release certificate.\n- iOS unsigned IPA built by the GitHub Actions macOS job.\n- Security scan and both build workflows are green on the tagged commit.\n\n## Artifacts\n\n- VOID-AI-Odyssey-1.7.2-release.apk - signed Android APK\n- VOID-AI-Odyssey-1.7.2-unsigned.ipa - unsigned iOS IPA\n- SHA-256 files for both artifacts\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.2",
+  "published_at": "2026-11-25T08:03:45Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.2",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.2",
+  "version": "1.7.2"
+}

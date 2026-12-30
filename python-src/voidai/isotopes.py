@@ -1,12 +1,14 @@
-"""Bounded isotope reference.
+"""Bounded isotope and atomic-weight reference.
 
-The index covers a small set of common isotopes. It is not a complete nuclear
-database and no isotope is a key or an unlock.
+The isotope index covers a small set of common isotopes; the atomic-weight
+index covers the 66 elements that have a standard atomic weight. Neither is a
+complete nuclear database and no isotope is a key or an unlock.
 """
 
 from __future__ import annotations
 
 SOURCE = "https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions"
+WEIGHTS_SOURCE = "https://www.ciaaw.org/atomic-weights.htm"
 DISCLOSURE = (
     "Bounded isotope reference. It is not a complete nuclear database, not a "
     "key, not an unlock, and not a claim about biological or medical effects. "
@@ -18,6 +20,90 @@ SYNONYMS = {
     "trithuim": "tritium",
     "trithium": "tritium",
 }
+
+# Standard atomic weights (IUPAC/CIAAW conventional values, 4-6 significant
+# figures). Elements without a standard atomic weight, such as technetium,
+# promethium, and the transuranics, are deliberately absent.
+_WEIGHTS = """
+1,H,hydrogen,1.008
+2,He,helium,4.0026
+3,Li,lithium,6.94
+4,Be,beryllium,9.0122
+5,B,boron,10.81
+6,C,carbon,12.011
+7,N,nitrogen,14.007
+8,O,oxygen,15.999
+9,F,fluorine,18.998
+10,Ne,neon,20.180
+11,Na,sodium,22.990
+12,Mg,magnesium,24.305
+13,Al,aluminium,26.982
+14,Si,silicon,28.085
+15,P,phosphorus,30.974
+16,S,sulfur,32.06
+17,Cl,chlorine,35.45
+18,Ar,argon,39.95
+19,K,potassium,39.098
+20,Ca,calcium,40.078
+21,Sc,scandium,44.956
+22,Ti,titanium,47.867
+23,V,vanadium,50.942
+24,Cr,chromium,51.996
+25,Mn,manganese,54.938
+26,Fe,iron,55.845
+27,Co,cobalt,58.933
+28,Ni,nickel,58.693
+29,Cu,copper,63.546
+30,Zn,zinc,65.38
+31,Ga,gallium,69.723
+32,Ge,germanium,72.630
+33,As,arsenic,74.922
+34,Se,selenium,78.971
+35,Br,bromine,79.904
+36,Kr,krypton,83.798
+37,Rb,rubidium,85.468
+38,Sr,strontium,87.62
+39,Y,yttrium,88.906
+40,Zr,zirconium,91.224
+41,Nb,niobium,92.906
+42,Mo,molybdenum,95.95
+44,Ru,ruthenium,101.07
+45,Rh,rhodium,102.91
+46,Pd,palladium,106.42
+47,Ag,silver,107.87
+48,Cd,cadmium,112.41
+49,In,indium,114.82
+50,Sn,tin,118.71
+51,Sb,antimony,121.76
+52,Te,tellurium,127.60
+53,I,iodine,126.90
+54,Xe,xenon,131.29
+55,Cs,caesium,132.91
+56,Ba,barium,137.33
+57,La,lanthanum,138.91
+58,Ce,cerium,140.12
+63,Eu,europium,151.96
+64,Gd,gadolinium,157.25
+73,Ta,tantalum,180.95
+74,W,tungsten,183.84
+78,Pt,platinum,195.08
+79,Au,gold,196.97
+80,Hg,mercury,200.59
+82,Pb,lead,207.2
+92,U,uranium,238.03
+"""
+
+ATOMIC_WEIGHTS = tuple(
+    {"z": int(z), "symbol": symbol, "element": element, "weight": float(weight)}
+    for z, symbol, element, weight in (
+        line.split(",") for line in _WEIGHTS.strip().splitlines()
+    )
+)
+
+WEIGHTS_DISCLOSURE = (
+    "Standard atomic weights are published chemistry references. They are not "
+    "measurements taken here and not a key or an unlock."
+)
 
 ISOTOPES = (
     {
@@ -131,11 +217,40 @@ ISOTOPES = (
 )
 
 
+def _weight(element: str):
+    for row in ATOMIC_WEIGHTS:
+        if row["element"] == element:
+            return row["weight"]
+    return None
+
+
+def weights() -> dict:
+    return {
+        "ok": True,
+        "count": len(ATOMIC_WEIGHTS),
+        "elements": [dict(row) for row in ATOMIC_WEIGHTS],
+        "source": WEIGHTS_SOURCE,
+        "disclosure": WEIGHTS_DISCLOSURE,
+    }
+
+
+def weights_text() -> str:
+    data = weights()
+    lines = ["ATOMIC WEIGHTS", "- elements: %d" % data["count"]]
+    for row in data["elements"]:
+        lines.append("  %3d %-3s %-12s %.4f" % (
+            row["z"], row["symbol"], row["element"], row["weight"]))
+    lines.append("- source: " + data["source"])
+    lines.append("- boundary: " + data["disclosure"])
+    return "\n".join(lines)
+
+
 def scan() -> dict:
     elements = sorted({item["element"] for item in ISOTOPES})
     return {
         "ok": True,
         "count": len(ISOTOPES),
+        "atomic_weights": len(ATOMIC_WEIGHTS),
         "elements": elements,
         "isotopes": list(ISOTOPES),
         "synonyms": dict(SYNONYMS),
@@ -156,7 +271,11 @@ def lookup(query: str, limit: int = 20) -> dict:
                 str(item["mass_number"]), item["use"],
             )).lower()
             if resolved in haystack:
-                matches.append(item)
+                match = dict(item)
+                element_match = _weight(item["element"])
+                if element_match is not None:
+                    match["atomic_weight"] = element_match
+                matches.append(match)
     note = ""
     if text in SYNONYMS:
         note = "No standard isotope named %s; %s is not a standard isotope name; resolved to tritium (3H)." % (text, text)
@@ -173,6 +292,8 @@ def lookup(query: str, limit: int = 20) -> dict:
 
 
 def text(query: str = "") -> str:
+    if str(query or "").strip().lower() in ("weights", "weight", "atomic", "table"):
+        return weights_text()
     if str(query or "").strip():
         data = lookup(query)
         lines = [

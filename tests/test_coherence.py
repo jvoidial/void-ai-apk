@@ -22,7 +22,7 @@ class CoherenceTests(unittest.TestCase):
                 self.assertGreater(row["count"], 0, term)
         self.assertEqual(data["counts"]["modes"], len(phb.MODES))
         self.assertGreaterEqual(data["counts"]["atlas_entries"], 1900)
-        self.assertEqual(data["counts"]["pack_entries"], 1347)
+        self.assertEqual(data["counts"]["pack_entries"], 1357)
         self.assertGreater(data["counts"]["word_keys"], 7000)
         self.assertIn("not", data["disclosure"].lower())
 
@@ -43,15 +43,15 @@ class CoherenceTests(unittest.TestCase):
     def test_sdk_exposes_coherence_and_universe(self):
         client = VoidAIClient(base_url="http://127.0.0.1:1", protocol="openai")
         self.assertTrue(client.coherence.report("coherence-test")["ok"])
-        self.assertEqual(client.atlas.universe("vitruvian", limit=1)["total"], 1918)
+        self.assertEqual(client.atlas.universe("vitruvian", limit=1)["total"], 1933)
 
     def test_discover_exposes_the_same_universe_counts(self):
         data = discover.indexes()
         by_name = {item["name"]: item for item in data["indexes"]}
         self.assertIn("universe", by_name)
         universe = by_name["universe"]
-        self.assertEqual(universe["entries"], 1918)
-        self.assertEqual(universe["pack_entries"], 1347)
+        self.assertEqual(universe["entries"], 1933)
+        self.assertEqual(universe["pack_entries"], 1357)
         self.assertGreater(universe["word_keys"], 7000)
         self.assertIn("not live search", universe["boundary"].lower())
 

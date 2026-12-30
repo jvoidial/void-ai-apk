@@ -141,6 +141,11 @@ def _post(url, anon_key, body, timeout):
             data = json.loads(response.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:240]
+        if "Unregistered API key" in detail:
+            raise SignInError(
+                "this build carries a Supabase key the project does not recognise, "
+                "so nobody can sign in; set SUPABASE_ANON_KEY for %s" % url.split("/auth/")[0]
+            )
         raise SignInError("Supabase rejected the sign-in (%s): %s" % (exc.code, detail))
     except urllib.error.URLError as exc:
         raise SignInError("cannot reach Supabase: %s" % exc.reason)

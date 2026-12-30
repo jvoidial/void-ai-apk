@@ -480,7 +480,7 @@ class VoidAIHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/chat":
             return self._chat(body)
-        if parsed.path == "/v1/chat/completions":
+        if parsed.path in ("/v1/chat/completions", "/chat/completions"):
             return self._openai_chat(body)
         if parsed.path == "/api/astra/chat":
             return self._astra_chat(body)

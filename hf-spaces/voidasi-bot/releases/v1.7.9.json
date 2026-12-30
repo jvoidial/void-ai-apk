@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:d5ae39a4b996e46b132d16c8502d140cdc7e31fef8ebbc95244c66bf73ec1149",
+      "download_count": 7,
+      "name": "VOID-AI-Odyssey-1.7.9-release.apk",
+      "size": 7284278,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.9/VOID-AI-Odyssey-1.7.9-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:ff94f4cc5465f2bacb3f9bc1cdb7c2d1b78fbe924a9a22cce2ae96bf02def36b",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.9-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.9/VOID-AI-Odyssey-1.7.9-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:ac95c8a6ca66b851484c92273ab55ccd5d9d3237c155218e5bebff637aa850f0",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.9-unsigned.ipa",
+      "size": 308746,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.9/VOID-AI-Odyssey-1.7.9-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:9f840daa6818d6d521c7886c5937304b3496a9ecf1c2fe37a3c74ba4c1f86d92",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.9-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.9/VOID-AI-Odyssey-1.7.9-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.9 \u2014 PHB God-Code Vortex\n\nAdds the sandboxed symbolic God-Code Vortex layer to VOIDAI.\n\n- `/vortex`, `/godcode`, and `/codex` show a deterministic packet with coherence, stability, the seven-symbol codex, portal, veil, energy, and evolution.\n- Natural questions about the vortex, codex, vitruvian threshold, golden ratio, portal, or veil get a compact symbolic system-context block.\n- The app has a local offline fallback, so the command still works if the Worker `/vortex` route is not deployed yet.\n- Python CLI: `@vortex`, `@godcode`, and `@codex`.\n- Worker: `/vortex` endpoint, `/brain` vortex state, `/capabilities` metadata, and Worker version 3.6.0.\n\nSecurity review of `jvoidial/phb-godcode-vortex`:\n\n- Only the pure symbolic engine was ported.\n- Excluded: installer, P2P socket listener/sender, shell orchestration, CORS HTTP server, file-writing feed generator, logs, token/ecosystem data, and the Azure deployment workflow.\n- The port has no network, subprocess, eval, exec, shell, or file-write calls.\n- Step, attempt, and output sizes are bounded.\n- All results are labeled symbolic geometry, not a physical, neurological, medical, or consciousness measurement.\n- The tracked-file secret guard reports no credential-shaped strings.\n\n## Verification\n\n- 71 Python tests pass.\n- All inline JavaScript blocks pass `node --check`.\n- Worker `worker.js` passes `node --check`.\n- Android lint has 0 errors; existing warnings only.\n- Android APK is versionCode 17 / versionName 1.7.9.\n- iOS unsigned IPA is build 17 / version 1.7.9.\n- Build APK, iOS IPA, and Security scan are green on commit 977dba1.\n\n## Deployment note\n\nThe live Worker is still 3.5.2. The `Deploy Worker` workflow requires\n`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.\nThe app command works without that deployment through its local fallback.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.9-release.apk`\n- `VOID-AI-Odyssey-1.7.9-unsigned.ipa`\n- SHA-256 files for both\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.9",
+  "published_at": "2026-11-28T16:12:43Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.9",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.9",
+  "version": "1.7.9"
+}

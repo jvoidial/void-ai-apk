@@ -129,6 +129,15 @@ jobs:
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/voidai-release.keystore"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/voidai-release.keystore" >> "$GITHUB_ENV"
+      - name: Check the client key the release will carry
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 scripts/check_supabase_key.py --strict \
+            --url "${SUPABASE_URL:-https://wtyksmoqeehmbcqwedkc.supabase.co}" \
+            --key "${SUPABASE_ANON_KEY:-sb_publishable_uoHfzcpXc3alhci5OpyuZQ_0_uP1G1J}"
+
       - name: Build release APKs
         working-directory: android-app
         env:
@@ -657,6 +666,7 @@ jobs:
           export HF_TOKEN="${HF_TOKEN:-$HUGGING_FACE_HUB_TOKEN}"
           python -m pip install --quiet huggingface_hub
           python scripts/sync_release_index.py --tag "$RELEASE_TAG"
+          python scripts/sync_release_index.py --backfill
           python scripts/sync_release_history.py
           python scripts/sync_hf_space.py \
             --repo-id VOIDASI/voidasi-bot \

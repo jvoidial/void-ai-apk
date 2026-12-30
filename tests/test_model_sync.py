@@ -63,3 +63,37 @@ class ModelSyncTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MirroredReleaseTests(unittest.TestCase):
+    def release(self, tag, names, draft=False):
+        return {"tag_name": tag, "draft": draft,
+                "assets": [{"name": name, "size": 1} for name in names]}
+
+    def test_skips_newer_releases_without_the_mirror(self):
+        releases = [
+            self.release("gguf-0.6b-v1", ["MANIFEST.json", "SHA256SUMS"]),
+            self.release("v1.8.64", ["voidasi-gpt-0.6b-model.safetensors", "LICENSE"]),
+            self.release("v1.8.63", ["voidasi-gpt-0.6b-model.safetensors"]),
+        ]
+        release, assets = module.pick_mirrored_release(releases)
+        self.assertEqual(release["tag_name"], "v1.8.64")
+        self.assertIn("voidasi-gpt-0.6b-model.safetensors", assets)
+
+    def test_ignores_draft_releases(self):
+        releases = [
+            self.release("v1.9.0", ["voidasi-gpt-0.6b-model.safetensors"], draft=True),
+            self.release("v1.8.64", ["voidasi-gpt-0.6b-MODEL_STATUS.json"]),
+        ]
+        release, _ = module.pick_mirrored_release(releases)
+        self.assertEqual(release["tag_name"], "v1.8.64")
+
+    def test_reports_a_partial_mirror(self):
+        releases = [self.release("v1.8.64", ["voidasi-gpt-0.6b-LICENSE"])]
+        release, assets = module.pick_mirrored_release(releases)
+        self.assertEqual(set(assets), {"voidasi-gpt-0.6b-LICENSE"})
+
+    def test_returns_nothing_when_no_release_mirrors(self):
+        release, assets = module.pick_mirrored_release([self.release("v1.8.64", ["A.apk"])])
+        self.assertIsNone(release)
+        self.assertEqual(assets, {})

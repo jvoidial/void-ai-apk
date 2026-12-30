@@ -12,6 +12,7 @@ measurement, not a defect.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from . import commands, config  # noqa: F401  (config keeps the import order stable)
@@ -100,15 +101,27 @@ def doc_text():
     return "\n".join(_read(ROOT / name) for name in DOCS if (ROOT / name).is_file())
 
 
+_WORD = re.compile(r"[a-z][a-z0-9-]*")
+
+
+@lru_cache(maxsize=1)
+def _test_words():
+    """The set of words in each test file, read once.
+
+    `xref cli` asks about every command, so reading the test tree per command
+    made a hidden index take minutes. Tokenising each file once and testing set
+    membership keeps the same answer in milliseconds.
+    """
+    files = []
+    for path in sorted((ROOT / "tests").glob("test_*.py")):
+        files.append(frozenset(_WORD.findall(_read(path).lower())))
+    return tuple(files)
+
+
 def test_mentions():
     """How many test files mention each command name."""
-    counts = {}
-    for path in sorted((ROOT / "tests").glob("test_*.py")):
-        text = _read(path)
-        for name in commands.COMMANDS:
-            if re.search(r"\b%s\b" % re.escape(name), text):
-                counts[name] = counts.get(name, 0) + 1
-    return counts
+    files = _test_words()
+    return {name: sum(1 for words in files if name in words) for name in commands.COMMANDS}
 
 
 def data_checks():
@@ -162,8 +175,7 @@ def data_checks():
     check(
         "data: metric registry is unique and audited",
         metrics_audit["ok"]
-        and len(metrics.KEYS) == 34
-        and len(metric_keys) == 34
+        and len(metric_keys) == len(metrics.KEYS)
         and scan_data["metrics"]["keys"] == len(metrics.KEYS),
         "%d keys" % len(metrics.KEYS),
     )

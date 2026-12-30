@@ -1,7 +1,7 @@
 # Metric Keys
 
 `python-src/voidai/metrics.py` is the bounded registry for VOIDAI's symbolic
-control metrics. It provides 34 `metric:` keys, their formulas, ranges, source
+control metrics. It provides 39 `metric:` keys, their formulas, ranges, source
 modules, and live values.
 
 The keys are retrieval labels, not passwords, physical constants, or hidden
@@ -44,7 +44,29 @@ unlocks.
 | `metric:light_ratio_decay` | light ratio after decay | `light_ratio * decay^cycles` |
 | `metric:schumann` | Earth-ionosphere reference modes | 7.83, 14.3, 20.8, 27.3, 33.8 Hz |
 | `metric:geometry` | symbolic geometry catalog | 24 shapes, 0D-5D labels |
+| `metric:atomic_weights` | element and isotope coverage | 66 standard atomic weights; 12 isotopes |
+| `metric:markov_links` | 13-state mode chain | `w(i,j) = 1/(1+|i-j|)`; 169 links; entropy in bits |
+| `metric:deterministic_energy` | repeatable energy reading | magnitude of `c * (1 + r)` at `c=0.93, r=0.80` |
+| `metric:mode_geometry` | all 13 modes against the lens families | `virtualize.lens(engine.step(user), mode)` |
+| `metric:atlas_index` | atlas index counts | entries, categories, claims, word keys |
 | `metric:scan_geometry` | geometry labels for every scan section | 18 scan sections |
+
+## Mode index
+
+`metrics.mode_index()` evaluates all 13 modes and reports the geometry of each
+one: coherence, stability, signal, energy, next-cycle energy after the 0.82
+decay, whether it stays an active voxel, veil phase, whether it crosses the
+veil at 0.58, gain, the PHB axes, and how many lens families are open.
+
+- 13 modes against 10 lens families (`virtualize.matrix`)
+- `metrics.mode_chain()` builds the deterministic 13-state Markov chain:
+  169 links, row-normalized `w(i,j) = 1/(1+|i-j|)`, entropy rate in bits
+- `voidai metrics index` prints the table; `--json` returns the rows
+
+```bash
+PYTHONPATH=python-src python3 -m voidai metrics index
+PYTHONPATH=python-src python3 -m voidai metrics index --json
+```
 
 ## Live values
 

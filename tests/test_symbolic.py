@@ -111,7 +111,7 @@ class SymbolicTests(unittest.TestCase):
         result = symbolic.execute("ATLAS", {"text": "kabbalah", "user": "test"})
         self.assertTrue(result["ok"])
         self.assertEqual(result["command"], "ATLAS")
-        self.assertEqual(result["total"], 571)
+        self.assertEqual(result["total"], 576)
         self.assertTrue(result["entries"])
 
 

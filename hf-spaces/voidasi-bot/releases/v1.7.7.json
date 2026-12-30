@@ -1,0 +1,57 @@
+{
+  "assets": [
+    {
+      "content_type": "application/vnd.android.package-archive",
+      "digest": "sha256:5904f887757cc10942195d4e48e4c8e69a1c765ea3269e6e4e864bf84fc8fd31",
+      "download_count": 5,
+      "name": "VOID-AI-Odyssey-1.7.7-release.apk",
+      "size": 7280182,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.7/VOID-AI-Odyssey-1.7.7-release.apk"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:11cc98e7c91707875b0adf5dded2df3764595102fdb1d2954ba2f792f5a0ee1b",
+      "download_count": 4,
+      "name": "VOID-AI-Odyssey-1.7.7-release.apk.sha256",
+      "size": 100,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.7/VOID-AI-Odyssey-1.7.7-release.apk.sha256"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:2444a45f93801d6442e6a53fbcf4af153efdb79ad998033d4a63db5a71af1872",
+      "download_count": 1,
+      "name": "VOID-AI-Odyssey-1.7.7-unsigned.ipa",
+      "size": 306194,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.7/VOID-AI-Odyssey-1.7.7-unsigned.ipa"
+    },
+    {
+      "content_type": "application/octet-stream",
+      "digest": "sha256:f9b883df821e08d32f72515c4d10bf72f5af8ec7e50664365374c05ff5cc8da0",
+      "download_count": 2,
+      "name": "VOID-AI-Odyssey-1.7.7-unsigned.ipa.sha256",
+      "size": 101,
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.7.7/VOID-AI-Odyssey-1.7.7-unsigned.ipa.sha256"
+    }
+  ],
+  "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.7\n\nListening is now built into the VOICE / LISTEN toggle. No Whisper URL or local\nserver is needed for the normal path.\n\n- Android uses the system `SpeechRecognizer`.\n- iOS uses `SFSpeechRecognizer` with an `AVAudioEngine` tap.\n- Tap VOICE or LISTEN, speak, and partial text appears in the composer.\n- In hands-free mode the final transcript sends automatically, the reply is\n  spoken with native TTS, then listening resumes.\n- Microphone permission is requested once and remembered by the OS.\n- The Whisper URL remains an optional fallback for recorded-audio uploads.\n- No Supabase, Worker, Cloudflare, or key changes.\n\n## Verification\n\n- 68 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Android APK signed and verified as versionCode 15 / versionName 1.7.7.\n- iOS unsigned IPA verified as build 15 / version 1.7.7.\n- Security scan, Build APK, and iOS workflows are green on commit 962508f.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.7-release.apk`\n- `VOID-AI-Odyssey-1.7.7-unsigned.ipa`\n- SHA-256 files for both\n",
+  "bot_assets": [],
+  "generated_at": "2026-12-29T10:56:39+00:00",
+  "gpt_assets": [],
+  "name": "VOIDAI 1.7.7",
+  "published_at": "2026-11-25T09:27:09Z",
+  "repositories": {
+    "bot": {
+      "id": "VOIDASI/voidasi-bot",
+      "url": "https://huggingface.co/spaces/VOIDASI/voidasi-bot"
+    },
+    "gpt": {
+      "id": "VOIDASI/voidasi-gpt",
+      "url": "https://huggingface.co/VOIDASI/voidasi-gpt"
+    }
+  },
+  "schema": 1,
+  "signing_key": null,
+  "tag": "v1.7.7",
+  "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.7.7",
+  "version": "1.7.7"
+}

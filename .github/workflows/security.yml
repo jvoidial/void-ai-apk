@@ -14,3 +14,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reject credential-shaped strings
         run: python3 scripts/check_secrets.py
+      - name: Keep every job inside the free tier
+        run: python3 scripts/check_free_tier.py

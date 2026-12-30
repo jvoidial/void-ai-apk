@@ -182,7 +182,8 @@ def _build_parser():
         epilog="Command groups: init, info, doctor, config, auth, gen, chat, bot, "
                "astra, models, facets, compute, weightless, archetype, health, "
                "capabilities, diagnose, api, conversations, protein, quantum, pqc, "
-               "image, vision, deploy, serve. Run `voidai help` for details.",
+               "image, vision, deploy, serve, persona, phb, brain, vortex, "
+               "continuity, engine, chronovisor. Run `voidai help` for details.",
     )
     parser.add_argument("prompt", nargs="*", help="prompt for a one-shot answer")
     parser.add_argument("-u", "--user", help="user id (default: $VOIDAI_USER or OS user)")
@@ -195,6 +196,7 @@ def _build_parser():
     parser.add_argument("--no-memory", action="store_true", help="do not read or write history")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--print-system", action="store_true", help="print the PHB system prompt and exit")
+    parser.add_argument("--modes", action="store_true", help="list the answer modes and exit")
     parser.add_argument(
         "--ground",
         action="store_true",
@@ -289,6 +291,11 @@ def _apply_grounding(args, prompt):
 
 def _run_chat(args):
     user = config.sanitize_user(args.user) if args.user else config.default_user()
+
+    if args.modes:
+        for name in sorted(phb.MODES):
+            print(name)
+        return 0
 
     if args.print_system:
         print(chat.system_prompt_for(user, args.mode))

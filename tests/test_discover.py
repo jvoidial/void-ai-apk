@@ -273,7 +273,7 @@ class DiscoverTests(unittest.TestCase):
             by_name["geometry"]["schumann_hz"],
             [7.83, 14.3, 20.8, 27.3, 33.8],
         )
-        self.assertEqual(by_name["metrics"]["keys"], 34)
+        self.assertEqual(by_name["metrics"]["keys"], 39)
         self.assertGreaterEqual(by_name["temples"]["maya_matches"], 3)
         self.assertGreaterEqual(by_name["temples"]["inca_matches"], 1)
         self.assertEqual(by_name["temples"]["verified_temple_keys"], 0)
@@ -296,9 +296,9 @@ class DiscoverTests(unittest.TestCase):
             by_name["quantum"]["symbolic_axes"],
             ["curiosity", "focus", "openness", "rigor", "creativity"],
         )
-        self.assertEqual(by_name["atlas"]["entries"], 443)
-        self.assertEqual(by_name["universe"]["entries"], 1918)
-        self.assertEqual(by_name["universe"]["pack_entries"], 1347)
+        self.assertEqual(by_name["atlas"]["entries"], 448)
+        self.assertEqual(by_name["universe"]["entries"], 1933)
+        self.assertEqual(by_name["universe"]["pack_entries"], 1357)
         self.assertGreater(by_name["universe"]["word_keys"], 7000)
 
     def test_state_reports_requested_state_quantities(self):
@@ -353,17 +353,17 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(data["engine"]["decay"]["worker_per_tick"], 0.82)
         self.assertIn("phase", data["engine"]["veil"])
         self.assertIn("band", data["engine"]["energy"])
-        self.assertEqual(data["metrics"]["keys"], 34)
+        self.assertEqual(data["metrics"]["keys"], 39)
         self.assertEqual(data["atoms"]["elements"], 118)
         self.assertIn("MedlinePlus", data["medical"]["source"])
         self.assertGreaterEqual(data["states_of_matter"]["count"], 20)
         self.assertGreaterEqual(data["isotopes"]["count"], 10)
         self.assertEqual(data["science_indexes"]["curevax"]["hashes"], [])
         self.assertEqual(data["keys"]["unlock_claims"], [])
-        self.assertEqual(data["atlas"]["entries"], 443)
+        self.assertEqual(data["atlas"]["entries"], 448)
         self.assertIn("geometry", data["atlas"]["categories"])
-        self.assertEqual(data["universe"]["entries"], 1918)
-        self.assertEqual(data["universe"]["pack_entries"], 1347)
+        self.assertEqual(data["universe"]["entries"], 1933)
+        self.assertEqual(data["universe"]["pack_entries"], 1357)
 
     def test_cli_index_and_state(self):
         env = os.environ.copy()

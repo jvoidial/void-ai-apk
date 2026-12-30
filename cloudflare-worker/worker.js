@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.48';
+const WORKER_VERSION = '3.8.49';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';
@@ -1890,6 +1890,10 @@ function safeRemoteUrl(value) {
   } catch (e) {
     return false;
   }
+}
+
+function keyConfigured(configured) {
+  return typeof configured === 'string' && configured.length > 0;
 }
 
 function timingSafeEqual(a, b) {
@@ -5086,7 +5090,7 @@ function describeDetail(s, resonance) {
       '; shapes=24; scan_geometries=18; Schumann=7.83-33.80 Hz (physical reference, not brainwaves). Symbolic geometry, not a physical measurement.',
     '- Detrium-style decay: Worker amplitude_next = amplitude * ' + WORKER_TEMPORAL_DECAY.toFixed(2) + ' per tick; Python voxel energy_next = energy * ' + PY_TEMPORAL_DECAY.toFixed(2) + ' per cycle; after 3 cycles about ' + Math.round(Math.pow(PY_TEMPORAL_DECAY, 3) * 100) + '% remains. This is an internal symbolic decay label, not a nuclear-physics measurement.',
     '- Powers and abilities: chat, code, research, voice, images, attachments, memory, continuity, Builder, Protein Studio, BOT OPS, and Quantum Lab.',
-    '- Features: 11 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
+    '- Features: 13 PHB modes, voice input and speech, image generation and vision, attachments, history and sync, search, export, retry, PHB memory, Alice continuity, Builder/Simulator, Protein Studio, BOT OPS, Quantum Lab, and PQC tooling.',
     '- Persistence: Supabase mind state, reflections, working memory, and self narrative stay per user; no cross-user reads and no secret values are included.',
     '- Boundary: symbolic control architecture, not sentience, feelings, or phenomenal experience.',
     '- Answer the user directly with these values. Do not say they are unavailable.'
@@ -5153,6 +5157,11 @@ function detectMode(userText, requestedMode) {
   return 'fast';
 }
 
+function paidOpenRouterAllowed(env) {
+  const value = String((env && env.OPENROUTER_ALLOW_PAID) || '').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes' || value === 'on';
+}
+
 function premiumEnabled(env) {
   const value = String((env && env.PREMIUM_ENABLED) || '').toLowerCase();
   return value === '1' || value === 'true' || value === 'yes' || value === 'on';
@@ -5185,6 +5194,12 @@ async function callOpenRouter(messages, env, model, opts) {
   if (!env.OPENROUTER_API_KEY) {
     return { ok: false, status: 401, provider: 'openrouter', model: model,
       text: '{"error":{"message":"no openrouter key"}}' };
+  }
+  // Free models end in `:free`; anything else draws on prepaid credit, so it
+  // stays off until the operator asks for it.
+  if (!String(model || '').endsWith(':free') && !opts.allowPaid && !paidOpenRouterAllowed(env)) {
+    return { ok: false, status: 0, provider: 'openrouter', model: model,
+      text: '{"error":{"message":"paid model skipped; set OPENROUTER_ALLOW_PAID=1 to allow it"}}' };
   }
   const deadline = opts.deadline || (Date.now() + (opts.deadlineMs || PROVIDER_TOTAL_BUDGET_MS));
   const baseUrl = String(opts.openRouterBaseUrl || (env && env.OPENROUTER_BASE_URL) ||
@@ -5402,7 +5417,7 @@ export default {
     }
 
     const key = request.headers.get('X-VOID-KEY') || '';
-    const authed = timingSafeEqual(key, env.VOIDAI);
+    const authed = keyConfigured(env.VOIDAI) && timingSafeEqual(key, env.VOIDAI);
     const authUser = await authenticateUser(request, env);
     const requestEnv = authUser
       ? Object.assign({}, env, { SUPABASE_TOKEN: authUser.token })
@@ -5978,7 +5993,7 @@ export default {
         return new Response(null, { status: 405, headers: { 'Allow': 'GET', 'Access-Control-Allow-Origin': '*' } });
       }
       const srcKey = request.headers.get('X-VOID-KEY') || '';
-      if (!timingSafeEqual(srcKey, env.VOIDAI)) {
+      if (!keyConfigured(env.VOIDAI) || !timingSafeEqual(srcKey, env.VOIDAI)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const cacheKey = new Request(new URL(request.url).origin + '/__voidai_source_cache', { method: 'GET' });
@@ -6689,7 +6704,10 @@ export default {
     const defaultModel = mode === 'fast' ? fastModel : DEFAULT_MODEL;
 
     if (premiumRequest && ['deep', 'coder', 'github', 'builder'].indexOf(mode) !== -1) {
-      result = await callOpenRouter(finalMessages, env, premiumModel(env), callOpts);
+      // premiumRequest already requires PREMIUM_ENABLED, which is the operator's
+      // opt-in to spending, so the premium model may run once that switch is on.
+      result = await callOpenRouter(finalMessages, env, premiumModel(env),
+        Object.assign({}, callOpts, { allowPaid: true }));
     } else if (mode === 'research') {
       result = await researchReply(userText, outgoingMessages, env, contextBlock, callOpts, contextResult);
     } else if (mode === 'deep') {

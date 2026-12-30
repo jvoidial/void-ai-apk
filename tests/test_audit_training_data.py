@@ -17,11 +17,12 @@ def load():
 
 
 def row(answer="A clear and specific answer that explains the point in enough detail for a reader who needs the reasoning.",
-        source="owned", license_name="owned", facet="core_chat", system="You are Qwen3-8B."):
+        source="owned", license_name="owned", facet="core_chat", system="You are Qwen3-8B.",
+        question="Why does the answer need to be specific?"):
     return {
         "messages": [
             {"role": "system", "content": system},
-            {"role": "user", "content": "question"},
+            {"role": "user", "content": question},
             {"role": "assistant", "content": answer},
         ],
         "facet": facet,
@@ -51,6 +52,11 @@ class AuditTrainingDataTests(unittest.TestCase):
         rows = [row(answer="short") for _ in range(4)]
         result = self.module.audit(rows, max_short_fraction=0.25)
         self.assertIn("under 80 chars", " ".join(result["errors"]))
+
+    def test_a_terse_answer_to_a_value_question_is_not_a_defect(self):
+        rows = [row(answer="399.", question="What is 19 multiplied by 21?") for _ in range(4)]
+        result = self.module.audit(rows, max_short_fraction=0.25)
+        self.assertEqual([], result["errors"])
 
     def test_blocked_source_is_an_error(self):
         result = self.module.audit([row(source="openai-api")])

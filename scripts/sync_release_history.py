@@ -11,12 +11,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 REPO = os.environ.get("VOIDAI_GITHUB_REPO", "jvoidial/void-ai-apk")
+APP_TAG = re.compile(r"^v\d+\.\d+\.\d+$")
 DEFAULT_OUT = "hf-spaces/voidasi-bot/releases-history.json"
 
 
@@ -51,12 +53,14 @@ def build(token="", repo=REPO):
             break
         page += 1
     releases.sort(key=lambda item: item["published_at"], reverse=True)
+    app = [item for item in releases if APP_TAG.match(item["tag"])]
     return {
         "schema": "voidai-release-history/1",
         "repository": repo,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "count": len(releases),
-        "latest": releases[0]["tag"] if releases else "",
+        "latest": app[0]["tag"] if app else "",
+        "newest": releases[0]["tag"] if releases else "",
         "releases": releases,
     }
 

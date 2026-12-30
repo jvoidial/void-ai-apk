@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to mirror, e.g. v1.8.60
+        description: Release tag to mirror, e.g. v1.8.64
         required: true
-        default: v1.8.60
+        default: v1.8.64
       repo_id:
         description: Hugging Face dataset to publish into
         required: true
@@ -27,6 +27,11 @@ jobs:
 
       - name: Install huggingface_hub
         run: python -m pip install --quiet huggingface_hub
+
+      - name: Check the token may write to the dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/check_hf_token.py --repo "dataset:${{ inputs.repo_id }}"
 
       - name: Mirror the wheel and sdist, extras intact
         env:

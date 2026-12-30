@@ -444,3 +444,40 @@ class GptAppSignInTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnregisteredKeyMessageTests(unittest.TestCase):
+    """A build with a key the project rejects must say what to fix, not echo JSON."""
+
+    def test_the_message_names_the_cause_and_the_fix(self):
+        import http.server
+        import threading
+
+        from voidai import signin
+
+        body = b'{"message":"Unregistered API key","hint":"Double check the provided API key"}'
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            base = "http://127.0.0.1:%d" % server.server_port
+            with self.assertRaises(signin.SignInError) as caught:
+                signin.exchange_code(base, "sb_publishable_dead", "code", "verifier")
+        finally:
+            server.shutdown()
+        message = str(caught.exception)
+        self.assertIn("does not recognise", message)
+        self.assertIn("SUPABASE_ANON_KEY", message)
+        self.assertIn(base, message)
+        self.assertNotIn("hint", message)
