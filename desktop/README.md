@@ -105,11 +105,26 @@ The GitHub `desktop.yml` workflow builds Linux, Windows, and macOS Intel. The
 Intel build also runs on Apple Silicon through Rosetta. Release publishing
 uploads the same archives to the release without touching the APK/IPA assets.
 macOS builds are ad-hoc signed, not notarized. Windows builds are unsigned, so
-SmartScreen may warn on first launch. If Gatekeeper blocks the macOS app,
-right-click it and choose Open, or run:
+SmartScreen may warn on first launch.
+
+## First launch
+
+None of the prompts below need an Apple ID, a Microsoft account, a paid
+developer program, or a notarized build. Each one appears once per download.
+
+| System | Prompt | Fix |
+|---|---|---|
+| macOS | "cannot be opened because the developer cannot be verified" | Right-click `VOIDAI-Desktop.app`, Open, Open again |
+| macOS | Same prompt from a terminal | `xattr -dr com.apple.quarantine VOIDAI-Desktop.app` |
+| macOS on Apple Silicon | Rosetta install prompt | Click Install; the Intel build runs under translation |
+| Windows | "Windows protected your PC" | More info, Run anyway |
+| Linux | Permission denied after extraction | `chmod +x VOIDAI-Desktop` |
+
+Verify the download first if you like; every archive has a `.sha256` sidecar:
 
 ```sh
-xattr -dr com.apple.quarantine VOIDAI-Desktop.app
+sha256sum -c VOIDASI-Desktop-linux-x86_64.tar.gz.sha256
+shasum -a 256 -c VOIDASI-Desktop-macos-x86_64.tar.gz.sha256
 ```
 
 ## Security notes
