@@ -88,6 +88,7 @@ TERMINAL_EDITION_RELEASE = (1, 8, 62)
 TERMINAL_APK_RENAME_RELEASE = (1, 8, 63)
 VOIDASI_NAMING_RELEASE = (1, 8, 63)
 VOIDASI_NAMING_V2_RELEASE = (1, 8, 64)
+VOIDASI_NAMING_V3_RELEASE = (1, 8, 66)
 SAFETY_RELEASE = (1, 8, 63)
 
 
@@ -134,8 +135,13 @@ def voidasi_naming(version: str) -> bool:
 
 
 def voidasi_naming_v2(version: str) -> bool:
-    """Return True when VOIDASI.* names the GPT chat and VOID-AI-* the main app."""
+    """Return True when VOIDASI.* named the GPT chat and VOID-AI-* the main app."""
     return _version_at_least(version, VOIDASI_NAMING_V2_RELEASE)
+
+
+def voidasi_naming_v3(version: str) -> bool:
+    """Return True when VOIDASI.* names the main app and VOID-AI-* is its alias."""
+    return _version_at_least(version, VOIDASI_NAMING_V3_RELEASE)
 
 
 def terminal_apk_names(version: str) -> tuple[str, str, str]:
@@ -549,7 +555,20 @@ def main() -> int:
     if voidasi_naming(args.version):
         terminal_markers = markers + (b"voidaiLaunchTerminal", b"query.get('terminal') === '1'")
         gpt_markers = (b"data-va-tool", b"voidaiSendImage", b"VOIDASI")
-        if voidasi_naming_v2(args.version):
+        if voidasi_naming_v3(args.version):
+            verify_apk(root / ("VOID-AI-%s-release.apk" % args.version),
+                       "com.voidai.app", "com.voidai.bot", check, markers)
+            verify_ipa(root / ("VOID-AI-%s-unsigned.ipa" % args.version),
+                       "com.voidai.app", "VOIDAI", check, markers)
+            verify_apk(root / ("VOIDASI.%s.apk" % args.version),
+                       "com.voidai.app", "com.voidai.bot", check, markers)
+            verify_ipa(root / ("VOIDASI.%s.ipa" % args.version),
+                       "com.voidai.app", "VOIDAI", check, markers)
+            verify_apk(root / ("VOID-AI-BOT-%s-release.apk" % args.version),
+                       "com.voidai.bot", "", check, markers)
+            verify_ipa(root / ("VOID-AI-BOT-%s-unsigned.ipa" % args.version),
+                       "com.voidai.bot", "VOIDASI BOT", check, markers)
+        elif voidasi_naming_v2(args.version):
             verify_apk(root / ("VOID-AI-%s-release.apk" % args.version),
                        "com.voidai.app", "com.voidai.bot", check, markers)
             verify_ipa(root / ("VOID-AI-%s-unsigned.ipa" % args.version),

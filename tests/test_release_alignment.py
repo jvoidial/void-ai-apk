@@ -460,6 +460,21 @@ class ReleaseAlignmentTests(unittest.TestCase):
         self.assertEqual(len(set(versions)), 1)
         self.assertEqual(len(set(codes)), 1)
 
+    def test_release_workflow_names_the_main_app_voidasi(self):
+        workflow = read(".github/workflows/release.yml")
+        android = re.search(r'cp (\S+) "VOIDASI\.\$\{version\}\.apk"', workflow)
+        ios = re.search(r'cp (\S+) "VOIDASI\.\$\{version\}\.ipa"', workflow)
+        self.assertIsNotNone(android, "release.yml no longer names VOIDASI.<version>.apk")
+        self.assertIsNotNone(ios, "release.yml no longer names VOIDASI.<version>.ipa")
+        self.assertEqual(android.group(1), "android-app/app/build/outputs/apk/release/app-release.apk")
+        self.assertEqual(ios.group(1), "ios-app/build/VOIDAI-unsigned.ipa")
+
+    def test_release_workflow_keeps_the_gpt_build_apart(self):
+        workflow = read(".github/workflows/release.yml")
+        apk = re.search(r'cp (\S+) "VOIDASI-GPT\.\$\{version\}\.apk"', workflow)
+        self.assertIsNotNone(apk)
+        self.assertIn("voidasi-app", apk.group(1))
+
     def test_readme_download_links_match_the_published_release(self):
         version = re.search(r'versionName "([^"]+)"', read("android-app/app/build.gradle")).group(1)
         links = re.findall(r"releases/download/v([0-9][0-9.]*)/([^)\s]+)", read("README.md"))
