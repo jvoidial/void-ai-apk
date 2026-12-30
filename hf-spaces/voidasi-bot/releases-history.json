@@ -1,9 +1,17 @@
 {
-  "count": 84,
-  "generated_at": "2026-12-29T10:56:56+00:00",
-  "latest": "v1.8.64",
-  "newest": "gguf-0.6b-v1",
+  "count": 85,
+  "generated_at": "2026-12-30T00:53:03+00:00",
+  "latest": "v1.8.65",
+  "newest": "v1.8.65",
   "releases": [
+    {
+      "assets": 87,
+      "name": "VOIDAI 1.8.65",
+      "prerelease": false,
+      "published_at": "2026-12-30T00:40:19Z",
+      "tag": "v1.8.65",
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.65"
+    },
     {
       "assets": 33,
       "name": "VOIDASI GPT 0.6B GGUF",
