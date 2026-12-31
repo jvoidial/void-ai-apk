@@ -75,3 +75,29 @@ class PackageSyncTests(TestCase):
         text = package_sync.summary(compare(self.tree, modules), "v9")
         self.assertIn("DIFFERS beta.py", text)
         self.assertIn("does not match the tag", text)
+
+
+class TreeAndWheelNameTests(TestCase):
+    def test_the_tree_includes_nested_modules(self):
+        modules = package_sync.tree_modules(ROOT)
+        self.assertIn("chemistry.py", modules)
+        self.assertIn("virology.py", modules)
+        self.assertIn("tools/build_script.py", modules)
+        self.assertEqual(modules["poly.py"],
+                         (ROOT / "python-src" / "voidai" / "poly.py").read_bytes())
+
+    def test_a_module_missing_from_the_wheel_is_reported(self):
+        tree = package_sync.tree_modules(ROOT)
+        shipped = {name: body for name, body in tree.items() if name != "chemistry.py"}
+        result = compare(tree, shipped, version="0.7.16", init=tree["__init__.py"])
+        self.assertIn("chemistry.py", result["unshipped"])
+        self.assertFalse(result["ok"])
+
+    def test_the_highest_wheel_wins(self):
+        names = ["voidai-0.7.9-py3-none-any.whl", "voidai-0.10.0-py3-none-any.whl",
+                 "voidai-0.7.16-py3-none-any.whl", "notes.txt"]
+        self.assertEqual(package_sync.latest_wheel(names),
+                         "voidai-0.10.0-py3-none-any.whl")
+
+    def test_no_wheel_returns_an_empty_name(self):
+        self.assertEqual(package_sync.latest_wheel(["notes.txt"]), "")

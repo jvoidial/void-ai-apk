@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish built splits to the curriculum dataset and make the manifest true.
 
-    python3 scripts/publish_curriculum.py --from-dir /tmp/v2 --check
+    python3 scripts/publish_curriculum.py --check
     python3 scripts/publish_curriculum.py --from-dir /tmp/v2 --publish
 
 The manifest on the Hub drifted before this existed: it listed split counts and
@@ -95,9 +95,23 @@ def build_blobs(from_dir: Path, system: str) -> dict[str, bytes]:
     }
 
 
+SPLIT_DIRS = ("astra/data", "training/data", "data/v2")
+
+
+def _split_dir() -> Path | None:
+    """The first checkout directory that actually holds a train split."""
+    for relative in SPLIT_DIRS:
+        candidate = Path(relative)
+        if (candidate / "train.jsonl").is_file():
+            return candidate
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-dir", default="/tmp/v2", help="directory holding train.jsonl and val.jsonl")
+    parser.add_argument("--from-dir", default=None,
+                        help="directory holding train.jsonl and val.jsonl; "
+                             "defaults to the first split directory that exists")
     parser.add_argument("--repo", default="VOIDASI/voidasi-curriculum")
     parser.add_argument("--token-env", default="HF_TOKEN")
     parser.add_argument("--system-prompt", default="astra/system_prompt.txt")
@@ -113,8 +127,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     api = HfApi(token=token)
 
+    source = Path(args.from_dir) if args.from_dir else _split_dir()
+    if source is None or not (source / "train.jsonl").is_file():
+        print("no train.jsonl in %s; pass --from-dir" % (source or "the split directories"),
+              file=sys.stderr)
+        return 2
     system = Path(args.system_prompt).read_text(encoding="utf-8").strip()
-    blobs = build_blobs(Path(args.from_dir), system)
+    blobs = build_blobs(source, system)
     manifest = compose(blobs)
 
     if args.check:

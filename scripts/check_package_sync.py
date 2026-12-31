@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Check that the SDK wheel on a release matches the source at that tag.
+"""Check that the SDK wheel matches its source.
 
     python3 scripts/check_package_sync.py --tag v1.8.64
     python3 scripts/check_package_sync.py --latest
+    python3 scripts/check_package_sync.py --hf
+
+``--tag`` and ``--latest`` compare a release wheel with the tagged source.
+``--hf`` compares the wheel mirrored on Hugging Face with the working tree,
+which is the only comparison that sees modules added after the last release.
 
 The wheel is the upgrade path: `pip install voidai-...whl` is what a Colab
 runtime and a phone client run. It is built from `python-src/voidai` at the tag,
@@ -22,6 +27,7 @@ import hashlib
 import io
 import json
 import os
+import pathlib
 import re
 import sys
 import urllib.error
@@ -33,6 +39,9 @@ RAW = "https://raw.githubusercontent.com/%s/%s/%s"
 DEFAULT_REPO = "jvoidial/void-ai-apk"
 PREFIX = "python-src/voidai/"
 WHEEL = re.compile(r"^voidai-(\d[^-]*)-py3-none-any\.whl$")
+HF_API = "https://huggingface.co/api/datasets/%s/tree/main"
+HF_RESOLVE = "https://huggingface.co/datasets/%s/resolve/main/%s"
+HF_REPO = "VOIDASI/voidai-package"
 
 
 def token() -> str:
@@ -47,6 +56,46 @@ def get(url: str, raw: bool = False):
     with urllib.request.urlopen(request, timeout=60) as response:
         payload = response.read()
     return payload if raw else json.loads(payload)
+
+
+def hf_token() -> str:
+    return (os.environ.get("HF_TOKEN")
+            or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+
+
+def tree_modules(root: str = ".") -> dict[str, bytes]:
+    """The package modules as they exist in the working tree."""
+    base = pathlib.Path(root) / "python-src" / "voidai"
+    return {path.relative_to(base).as_posix(): path.read_bytes()
+            for path in sorted(base.rglob("*.py"))}
+
+
+def latest_wheel(names) -> str:
+    """The highest version among the wheel names, or an empty string."""
+    best, best_key = "", ()
+    for name in names:
+        match = WHEEL.match(name)
+        if not match:
+            continue
+        key = tuple(int(part) for part in re.findall(r"\d+", match.group(1)))
+        if key > best_key:
+            best, best_key = name, key
+    return best
+
+
+def hf_wheels(repo_id: str, token: str) -> list[str]:
+    request = urllib.request.Request(
+        HF_API % repo_id, headers={"Authorization": "Bearer %s" % token})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        listing = json.loads(response.read())
+    return [item["path"] for item in listing if item["path"].endswith(".whl")]
+
+
+def hf_wheel_bytes(repo_id: str, name: str, token: str) -> bytes:
+    request = urllib.request.Request(
+        HF_RESOLVE % (repo_id, name), headers={"Authorization": "Bearer %s" % token})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
 
 
 def package_version_bump(metadata: str) -> str:
@@ -140,9 +189,36 @@ def summary(result: dict, tag: str) -> str:
     if not result["version_ok"]:
         lines.append("  VERSION wheel %s != source %s" % (
             result["version"] or "(none)", result["source_version"] or "(none)"))
-    lines.append("  " + ("the wheel matches the tag" if result["ok"]
-                         else "the wheel does not match the tag"))
+    against = result.get("against", "tag")
+    lines.append("  " + ("the wheel matches the %s" % against if result["ok"]
+                         else "the wheel does not match the %s" % against))
     return "\n".join(lines)
+
+
+def hf_mode(args) -> int:
+    """Compare the mirrored wheel with the working tree."""
+    token = hf_token()
+    if not token:
+        print("HF SYNC: no HF_TOKEN, so the dataset cannot be read")
+        return 1
+    try:
+        name = latest_wheel(hf_wheels(args.hf_repo, token))
+        if not name:
+            print("HF SYNC: %s holds no wheel" % args.hf_repo)
+            return 1
+        payload = hf_wheel_bytes(args.hf_repo, name, token)
+    except urllib.error.HTTPError as error:
+        print("HF SYNC: %s could not be read (HTTP %d)" % (args.hf_repo, error.code))
+        return 1
+    tree = tree_modules()
+    with zipfile.ZipFile(io.BytesIO(payload)) as wheel:
+        result = compare(tree, wheel, tree.get("__init__.py", b""))
+    result.update(tag=name, wheel=name, against="tree", repo=args.hf_repo)
+    if args.json:
+        print(json.dumps(result, indent=1))
+    else:
+        print(summary(result, name))
+    return 0 if result["ok"] else 1
 
 
 def main(argv=None) -> int:
@@ -150,10 +226,15 @@ def main(argv=None) -> int:
     parser.add_argument("--tag", help="release tag, for example v1.8.64")
     parser.add_argument("--latest", action="store_true", help="newest app release")
     parser.add_argument("--repo", default=DEFAULT_REPO)
+    parser.add_argument("--hf", action="store_true",
+                        help="compare the Hugging Face wheel with the working tree")
+    parser.add_argument("--hf-repo", default=HF_REPO)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.hf:
+        return hf_mode(args)
     if not args.tag and not args.latest:
-        parser.error("pass --tag or --latest")
+        parser.error("pass --tag, --latest or --hf")
 
     tag = args.tag or latest_app_tag(args.repo)
     try:
