@@ -18,7 +18,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
     geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    isotopes, states_of_matter, synthesis,
+    isotopes, states_of_matter, synthesis, nuclear, geomagnetic,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -86,6 +86,8 @@ Science:
   biomed [QUERY|audit]              bounded blood, DNA, virus, disease, and cure reference
   states [QUERY]                    states-of-matter index (bounded; not a complete list)
   isotopes [QUERY|weights]          isotope index and standard atomic weights; tritium is 3H
+  nuclear                           atomic levels, binding energy, fusion and fission Q-values
+  geomagnetic                       dipole field, dip, L-shell, gyrofrequency, Schumann cavity
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -2170,6 +2172,9 @@ def cmd_markov(argv):
     simulate.add_argument("--seed", type=int, default=0)
     entropy = sub.add_parser("entropy", help="entropy rate in bits per step")
     entropy.add_argument("matrix")
+    ladder = sub.add_parser("ladder", help="conditional entropy by chain order")
+    ladder.add_argument("sequence")
+    ladder.add_argument("--max-order", type=int, default=3)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     action = args.action or "help"
@@ -2180,6 +2185,13 @@ def cmd_markov(argv):
                 "stationary = [%s] after %d iterations\n%s"
                 % (", ".join("%.6f" % item for item in result["stationary"]),
                    result["iterations"], result["disclosure"])
+            ))
+            return 0
+        if action == "ladder":
+            result = markov.memory_ladder(args.sequence, max_order=args.max_order)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json else (
+                "\n".join("order %d: %.4f bits" % (row["order"], row["entropy_bits"])
+                          for row in result["rows"]) + "\n" + result["note"] + "\n" + result["disclosure"]
             ))
             return 0
         if action == "simulate":
@@ -4838,6 +4850,96 @@ def cmd_synthesis(argv):
     return 0
 
 
+
+def cmd_nuclear(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai nuclear",
+        description="Atomic levels, nuclear binding, fusion and fission arithmetic.",
+    )
+    parser.add_argument("action", nargs="?", default="show",
+                        choices=["show", "scan", "series", "binding", "fusion", "fission",
+                                 "decay", "states", "planck"],
+                        help="what to report")
+    parser.add_argument("--z", type=int, help="proton number")
+    parser.add_argument("--a", type=int, help="mass number")
+    parser.add_argument("--levels", help="comma-separated energy levels in eV")
+    parser.add_argument("--temperature", type=float, help="temperature in kelvin")
+    parser.add_argument("--half-life", type=float, help="half-life in seconds")
+    parser.add_argument("--time", type=float, help="elapsed time in seconds")
+    parser.add_argument("--initial", type=float, default=1.0, help="initial nuclei")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "scan":
+            result = nuclear.scan()
+        elif args.action == "series":
+            result = nuclear.hydrogen_series()
+        elif args.action == "binding":
+            result = nuclear.binding_energy(args.z or 26, args.a or 56)
+        elif args.action == "fusion":
+            result = nuclear.fusion_dt()
+        elif args.action == "fission":
+            result = nuclear.fission_u235()
+        elif args.action == "decay":
+            result = nuclear.decay(args.initial, args.half_life or 1.0, args.time or 0.0)
+        elif args.action == "states":
+            levels = [float(x) for x in (args.levels or "0,1.0").split(",")]
+            result = nuclear.energy_states(levels, args.temperature or 300.0)
+        elif args.action == "planck":
+            result = nuclear.planck_peak(args.temperature or 5778.0)
+        else:
+            print(nuclear.text())
+            return 0
+    except ValueError as error:
+        print("nuclear: %s" % error, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          "\n".join("%s: %s" % (k, v) for k, v in sorted(result.items())))
+    return 0
+
+
+def cmd_geomagnetic(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai geomagnetic",
+        description="Dipole geomagnetic arithmetic and the Schumann cavity.",
+    )
+    parser.add_argument("action", nargs="?", default="show",
+                        choices=["show", "scan", "field", "dip", "l-shell", "gyro",
+                                 "rigidity", "schumann"],
+                        help="what to report")
+    parser.add_argument("--latitude", type=float, default=0.0, help="latitude in degrees")
+    parser.add_argument("--field", type=float, help="field strength in tesla")
+    parser.add_argument("--particle", default="proton", help="proton or electron")
+    parser.add_argument("--n", type=int, default=1, help="Schumann mode")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "scan":
+            result = geomagnetic.scan()
+        elif args.action == "field":
+            result = geomagnetic.dipole_field(args.latitude)
+        elif args.action == "dip":
+            result = geomagnetic.dip_angle(args.latitude)
+        elif args.action == "l-shell":
+            result = geomagnetic.l_shell(args.latitude)
+        elif args.action == "gyro":
+            field = args.field if args.field is not None else 50e-6
+            result = geomagnetic.gyrofrequency(field, args.particle)
+        elif args.action == "rigidity":
+            result = geomagnetic.cutoff_rigidity(args.latitude)
+        elif args.action == "schumann":
+            result = geomagnetic.schumann(args.n)
+        else:
+            print(geomagnetic.text())
+            return 0
+    except ValueError as error:
+        print("geomagnetic: %s" % error, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          "\n".join("%s: %s" % (k, v) for k, v in sorted(result.items())))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -4915,6 +5017,8 @@ COMMANDS = {
     "biomed": cmd_biomed,
     "states": cmd_states,
     "isotopes": cmd_isotopes,
+    "nuclear": cmd_nuclear,
+    "geomagnetic": cmd_geomagnetic,
     "math": cmd_math,
     "science": cmd_science,
     "markov": cmd_markov,
