@@ -755,6 +755,51 @@ ENTRIES = (
         "keywords": ("atlantis", "plato", "lost city", "island", "legend"),
         "url": "https://en.wikipedia.org/wiki/Atlantis",
     },
+    {
+        "id": "anunnaki",
+        "category": "concepts",
+        "title": "Anunnaki",
+        "claim": "belief",
+        "summary": "A group of deities in Sumerian, Akkadian, Assyrian, and Babylonian religion, named in texts such as the Enūma Eliš. The reading of them as astronauts from a planet called Nibiru comes from Zecharia Sitchin's 1976 book, not from the cuneiform record, and Assyriologists do not accept it.",
+        "keywords": ("anunnaki", "ananuki", "sumer", "mesopotamia", "nibiru", "sitchin", "ancient astronauts", "babylon", "enuma elish"),
+        "url": "https://en.wikipedia.org/wiki/Anunnaki",
+    },
+    {
+        "id": "prometheus",
+        "category": "concepts",
+        "title": "Prometheus",
+        "claim": "legend",
+        "summary": "A Titan who steals fire and gives it to humanity in Hesiod's Theogony and Works and Days, and the subject of Aeschylus's Prometheus Bound. The fire is a gift in myth; it is not evidence of a lost technology.",
+        "keywords": ("prometheus", "titan", "greek myth", "hesiod", "aeschylus", "fire", "forethought"),
+        "url": "https://en.wikipedia.org/wiki/Prometheus",
+    },
+    {
+        "id": "inca-empire",
+        "category": "concepts",
+        "title": "Inca Empire",
+        "claim": "history",
+        "summary": "The Andean empire centred on Cusco, expanded from about 1438 until the Spanish conquest in 1533. It kept administrative records on knotted-cord quipu and built mortarless polygonal masonry such as Sacsayhuamán; both are human engineering, not lost or extraterrestrial technology.",
+        "keywords": ("inca", "incas", "tawantinsuyu", "cusco", "quipu", "sacsayhuaman", "andes", "andean", "polygonal masonry"),
+        "url": "https://en.wikipedia.org/wiki/Inca_Empire",
+    },
+    {
+        "id": "voyage-dans-la-lune",
+        "category": "concepts",
+        "title": "Le voyage dans la lune",
+        "claim": "culture",
+        "summary": "An 1875 opéra-féerie in four acts and 23 scenes by Jacques Offenbach, libretto by Albert Vanloo, Eugène Leterrier, and Arnold Mortier, loosely based on Jules Verne's 1865 novel. It opened on 26 November 1875 at the Théâtre de la Gaîté. Its moon cannon is stage machinery, and it is a different work from Georges Méliès's 1902 film.",
+        "keywords": ("voyage dans la lune", "offenbach", "opera feerie", "opera feerie", "gaite", "vanloo", "jules verne", "moon cannon", "melies", "quadrille", "1875"),
+        "url": "https://en.wikipedia.org/wiki/Le_voyage_dans_la_lune_(opera-f%C3%A9erie)",
+    },
+    {
+        "id": "antarctica",
+        "category": "concepts",
+        "title": "Antarctica",
+        "claim": "science",
+        "summary": "The southern continent, covered by an ice sheet that began to form about 34 million years ago. No pre-modern human settlement is known there; features read online as pyramids or structures are nunataks and ice forms, and the claim of an ancient Antarctic civilization has no archaeological support.",
+        "keywords": ("antarctica", "south pole", "ice sheet", "nunatak", "terra australis", "ancient civilization", "antarctic pyramid"),
+        "url": "https://en.wikipedia.org/wiki/Antarctica",
+    },
 )
 
 AUDIT_CASES = (
@@ -797,6 +842,11 @@ AUDIT_CASES = (
     ("Shambhala", "shambhala"),
     ("El Dorado", "el-dorado"),
     ("Atlantis", "atlantis"),
+    ("Anunnaki", "anunnaki"),
+    ("Prometheus", "prometheus"),
+    ("Inca Empire", "inca-empire"),
+    ("Le voyage dans la lune", "voyage-dans-la-lune"),
+    ("Antarctica", "antarctica"),
 )
 
 

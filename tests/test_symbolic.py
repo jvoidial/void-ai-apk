@@ -3,7 +3,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 
-from voidai import symbolic
+from voidai import atlas, atlas_expand, symbolic
 from voidai.cli import main
 
 
@@ -111,7 +111,7 @@ class SymbolicTests(unittest.TestCase):
         result = symbolic.execute("ATLAS", {"text": "kabbalah", "user": "test"})
         self.assertTrue(result["ok"])
         self.assertEqual(result["command"], "ATLAS")
-        self.assertEqual(result["total"], 576)
+        self.assertEqual(result["total"], len(atlas.ENTRIES) + len(atlas_expand.EXPANSION_ENTRIES))
         self.assertTrue(result["entries"])
 
 

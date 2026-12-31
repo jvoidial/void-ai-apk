@@ -8,7 +8,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import atlas, bot, scan
+from voidai import atlas, bot, earth, sacred, scan
 
 
 class ScanTests(unittest.TestCase):
@@ -16,10 +16,10 @@ class ScanTests(unittest.TestCase):
         data = scan.scan()
         self.assertTrue(data["ok"])
         self.assertEqual(data["version"], "1.1")
-        self.assertEqual(data["atlas"]["entries"], 448)
-        self.assertEqual(data["atlas"]["word_keys"], 3324)
-        self.assertEqual(data["earth"]["entries"], 127)
-        self.assertEqual(data["earth"]["sacred_sites"], 81)
+        self.assertEqual(data["atlas"]["entries"], len(atlas.ENTRIES))
+        self.assertEqual(data["atlas"]["word_keys"], len(atlas.word_keys()))
+        self.assertEqual(data["earth"]["entries"], len(earth.ENTRIES))
+        self.assertEqual(data["earth"]["sacred_sites"], len(sacred.ENTRIES))
         self.assertEqual(data["earth"]["temples"], 26)
         self.assertEqual(data["temples"]["count"], 26)
         self.assertEqual(data["portals"]["count"], 4)
@@ -34,7 +34,7 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(data["totals"]["atlas_expansion_entries"], 128)
         self.assertEqual(data["geometry"]["count"], 24)
         self.assertEqual(data["geometry"]["scans"], 18)
-        self.assertEqual(data["placestate"]["entries"], 81)
+        self.assertEqual(data["placestate"]["entries"], len(sacred.ENTRIES))
         self.assertEqual(data["notes"]["count"], 0)
         self.assertEqual(data["schumann"]["fundamental_hz"], 7.83)
         self.assertEqual(data["topics"]["coding"]["knowledge"], 6)
@@ -75,7 +75,7 @@ class ScanTests(unittest.TestCase):
     def test_context_triggers_on_scan_topics_and_keeps_boundary(self):
         text = scan.context("scan all temples portals everywhere on earth")
         self.assertIn("[SCAN]", text)
-        self.assertIn("448 atlas entries", text)
+        self.assertIn("%d atlas entries" % len(atlas.ENTRIES), text)
         self.assertIn("26 temple entries", text)
         self.assertIn("4 portal entries", text)
         self.assertIn("Göbekli Tepe", text)
@@ -96,11 +96,14 @@ class ScanTests(unittest.TestCase):
     def test_text_reports_all_catalogs_and_zero_claims(self):
         text = scan.text()
         for marker in (
-            "ATLAS: 448 entries", "EARTH: 127 entries", "TEMPLES: 26 audited",
+            "ATLAS: %d entries" % len(atlas.ENTRIES),
+            "EARTH: %d entries" % len(earth.ENTRIES),
+            "TEMPLES: 26 audited",
             "PORTALS: 4 audited", "CODEX: 16 entries", "BOOKS: 57 books",
             "KNOWLEDGE: 59 entries", "MINDSCAPE: 49 entries",
             "SUBSTRATE: 32 entries", "METRICS: 39 symbolic keys",
-            "GEOMETRY: 24 shapes", "PLACESTATE: 81 symbolic place states",
+            "GEOMETRY: 24 shapes",
+            "PLACESTATE: %d symbolic place states" % len(sacred.ENTRIES),
             "SHADOW TRIANGLE", "SCHUMANN: 7.83-33.80 Hz",
             "LONGEVITY: 32 entries", "verified temple keys: 0",
             "verified portals: 0", "verified immortality: 0",

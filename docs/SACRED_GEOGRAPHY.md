@@ -22,7 +22,7 @@ travel guide, and not a claim of supernatural power.
 | sacred-sites | 8 | Uluru, Mount Fuji, Jerusalem, Mecca, Varanasi, Lhasa, Vatican City, Petra |
 | sky-and-space | 8 | Newgrange, Chaco Canyon, Nazca Lines, archaeoastronomy, constellations, Moon, Mars, space temples |
 | magic-books | 22 | Egyptian Book of the Dead, Greek Magical Papyri, Corpus Hermeticum, Picatrix, Key of Solomon, Lesser Key of Solomon, Book of Abramelin, Voynich Manuscript, Codex Gigas, Malleus Maleficarum, Sefer Yetzirah, Testament of Solomon, Sworn Book of Honorius, Grimorium Verum, Grand Grimoire, Heptameron, Arbatel, Fourth Book of Occult Philosophy, Book of Soyga, Munich Manual, Leyden Papyrus, Sixth and Seventh Books of Moses |
-| concepts | 17 | witchcraft, alchemy, astrology, occult, grimoire, stage magic, supernatural magic, relic, pilgrimage, sacred geography, Ark of the Covenant, Holy Grail, Holy Chalice of Valencia, holy portals, Shambhala, El Dorado, Atlantis |
+| concepts | 22 | witchcraft, alchemy, astrology, occult, grimoire, stage magic, supernatural magic, relic, pilgrimage, sacred geography, Ark of the Covenant, Holy Grail, Holy Chalice of Valencia, holy portals, Shambhala, El Dorado, Atlantis, Anunnaki, Prometheus, Inca Empire, Le voyage dans la lune, Antarctica |
 
 Every entry carries a `claim` label: `history`, `belief`, `legend`, `fiction`,
 `science`, or `culture`. The label tells you what kind of statement the summary
