@@ -19,7 +19,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
     geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    isotopes, states_of_matter, synthesis, nuclear, geomagnetic, chemistry, poly,
+    isotopes, states_of_matter, synthesis, nuclear, geomagnetic, chemistry, poly, virology,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -91,6 +91,7 @@ Science:
   geomagnetic                       dipole field, dip, L-shell, gyrofrequency, Schumann cavity
   chemistry [mass|balance|gas|ph|gibbs|scan]  formulas, balancing, gases, pH, free energy
   poly [add|mul|div|gcd|deriv|integ|eval|roots]  exact rational polynomial algebra
+  virology [herd|growth|moi|decay|translate|revcomp|codons]  epidemic and viral arithmetic
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -5112,6 +5113,52 @@ def cmd_poly(argv):
     return 0
 
 
+
+def cmd_virology(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai virology",
+        description="Epidemic and viral kinetics arithmetic plus the genetic code.",
+    )
+    parser.add_argument("action", nargs="?", default="show",
+                        choices=["show", "scan", "herd", "growth", "moi", "decay",
+                                 "translate", "revcomp", "codons"],
+                        help="what to compute")
+    parser.add_argument("args", nargs="*", help="numbers or a nucleotide sequence")
+    parser.add_argument("--serial", type=float, default=5.0, help="serial interval in days")
+    parser.add_argument("--half-life", type=float, default=1.2, help="half-life in hours")
+    parser.add_argument("--hours", type=float, default=0.0, help="elapsed hours")
+    parser.add_argument("--initial", type=float, default=1.0, help="initial load")
+    parser.add_argument("--stop-at-stop", action="store_true", help="stop at the first stop codon")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "scan":
+            result = virology.scan()
+        elif args.action == "herd":
+            result = virology.herd_immunity(float(args.args[0]))
+        elif args.action == "growth":
+            result = virology.growth(float(args.args[0]), args.serial)
+        elif args.action == "moi":
+            result = virology.multiplicity(float(args.args[0]))
+        elif args.action == "decay":
+            result = virology.load_decay(args.initial, args.half_life, args.hours)
+        elif args.action == "translate":
+            result = virology.translate(args.args[0], stop_at_stop=args.stop_at_stop)
+        elif args.action == "revcomp":
+            result = virology.reverse_complement(args.args[0])
+        elif args.action == "codons":
+            result = virology.codon_table()
+        else:
+            print(virology.text())
+            return 0
+    except (ValueError, IndexError) as error:
+        print("virology: %s" % error, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          "\n".join("%s: %s" % (k, v) for k, v in sorted(result.items())))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -5193,6 +5240,7 @@ COMMANDS = {
     "geomagnetic": cmd_geomagnetic,
     "chemistry": cmd_chemistry,
     "poly": cmd_poly,
+    "virology": cmd_virology,
     "math": cmd_math,
     "science": cmd_science,
     "markov": cmd_markov,
