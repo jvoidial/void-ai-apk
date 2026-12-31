@@ -30,6 +30,10 @@ SOURCES = (
     ("app_code", RELEASE, "android-app/app/build.gradle", r'versionCode\s+(\d+)'),
     ("changelog", RELEASE, "CHANGELOG.md", r'(?m)^##\s+v?(\d+\.\d+\.\d+)'),
     ("releases", RELEASE, "hf-spaces/voidasi-bot/releases.json", None),
+    ("space_bot", PACKAGE, "hf-spaces/voidasi-bot/index.html",
+     r"VOIDASI BOT (\d+\.\d+\.\d+)"),
+    ("space_system", PACKAGE, "hf-spaces/voidasi-system/system.json",
+     r'"version":\s*"([^"]+)"'),
     ("worker", OTHER, "cloudflare-worker/worker.js", r"WORKER_VERSION\s*=\s*'([^']+)'"),
 )
 
@@ -133,6 +137,13 @@ def audit():
         python_version is not None and python_version == pyproject,
         "%s vs %s" % (python_version, pyproject),
     )
+    for label, note in (("space_bot", "BOT landing page"),
+                        ("space_system", "System Space data")):
+        check(
+            "package: %s matches the package" % note,
+            values.get(label) == python_version,
+            "%s vs %s" % (values.get(label), python_version),
+        )
 
     app = values.get("app")
     releases = values.get("releases")

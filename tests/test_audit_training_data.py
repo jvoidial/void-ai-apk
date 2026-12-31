@@ -40,6 +40,17 @@ class AuditTrainingDataTests(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load()
 
+    def test_the_astra_seed_corpus_passes(self):
+        seed = Path(__file__).resolve().parent.parent / "astra" / "data" / "seed_conversations.jsonl"
+        rows = [json.loads(line) for line in seed.read_text(encoding="utf-8").splitlines() if line.strip()]
+        prompts = [row["messages"][0]["content"] for row in rows]
+        self.assertEqual(len(prompts), len(set(prompts)), "duplicate prompts in the seed corpus")
+        for entry in rows:
+            self.assertEqual(entry["provenance"]["source"], "owned_synthetic_curriculum")
+            self.assertFalse(entry["provenance"]["closed_model_outputs"])
+        audit = self.module.audit(rows)
+        self.assertEqual(audit["errors"], [], audit["errors"])
+
     def test_clean_rows_pass(self):
         result = self.module.audit([row(), row(answer="Another complete answer with distinct wording that gives the reason and the next step.")])
         self.assertEqual(result["errors"], [])
