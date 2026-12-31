@@ -213,3 +213,51 @@ class CommandTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StackAuditTests(unittest.TestCase):
+    """The published-stack audit, driven by a fake transport."""
+
+    def load_checks(self):
+        from voidai import commands
+        return commands._stack_checks
+
+    def fake(self, responses):
+        def fetch(url, timeout=8):
+            for fragment, payload in responses.items():
+                if fragment in url:
+                    return 200, payload
+            raise OSError("no route for %s" % url)
+        return fetch
+
+    def test_matching_stack_is_ok(self):
+        from voidai import __version__
+        checks = self.load_checks()
+        worker = json.dumps({"status": "ok", "version": "3.8.49"})
+        data = checks(self.fake({
+            "voidai-gpt": json.dumps({"status": "ok", "version": "1.2.1", "model": "voidai-gpt"}),
+            "void-ai-proxy": worker,
+            "spaces/VOIDASI": "<html>ok</html>",
+            "api/datasets": json.dumps([{"path": "voidai-%s-py3-none-any.whl" % __version__}]),
+        }))
+        self.assertTrue(all(item["ok"] for item in data.values()), data)
+        self.assertTrue(data["proxy_worker"]["matches_tree"])
+        self.assertEqual(data["hf_package_wheel"]["latest_wheel_version"], __version__)
+
+    def test_deployed_worker_behind_the_tree_fails(self):
+        checks = self.load_checks()
+        data = checks(self.fake({
+            "voidai-gpt": json.dumps({"status": "ok", "version": "1.2.1"}),
+            "void-ai-proxy": json.dumps({"status": "ok", "version": "0.0.1"}),
+            "spaces/VOIDASI": "<html>ok</html>",
+            "api/datasets": json.dumps([{"path": "voidai-9.9.9-py3-none-any.whl"}]),
+        }))
+        self.assertFalse(data["proxy_worker"]["ok"])
+        self.assertFalse(data["proxy_worker"]["matches_tree"])
+        self.assertFalse(data["hf_package_wheel"]["ok"])
+
+    def test_unreachable_surface_is_reported_not_raised(self):
+        checks = self.load_checks()
+        data = checks(self.fake({}))
+        self.assertFalse(any(item["ok"] for item in data.values()))
+        self.assertTrue(all("error" in item for item in data.values()))
