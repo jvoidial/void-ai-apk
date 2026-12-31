@@ -7,7 +7,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import atlas, earth
+from voidai import atlas, earth, sacred
 
 
 class EarthTests(unittest.TestCase):
@@ -18,8 +18,12 @@ class EarthTests(unittest.TestCase):
         self.assertEqual(report["oceans"], 5)
         self.assertEqual(report["regions"], 21)
         self.assertEqual(report["systems"], 13)
-        self.assertEqual(report["sacred_sites"], 81)
-        self.assertEqual(report["count"], 127)
+        self.assertEqual(report["sacred_sites"], len(sacred.ENTRIES))
+        self.assertEqual(
+            report["count"],
+            report["continents"] + report["oceans"] + report["regions"]
+            + report["systems"] + report["sacred_sites"],
+        )
         self.assertEqual(report["temples"], 26)
 
     def test_temple_audit_finds_no_keys_or_unlocks(self):

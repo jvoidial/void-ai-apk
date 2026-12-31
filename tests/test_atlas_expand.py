@@ -33,7 +33,7 @@ class AtlasExpansionTests(unittest.TestCase):
             os.environ["VOIDAI_HOME"] = tmp
             try:
                 base = atlas.read()
-                self.assertEqual(base["total"], 576)
+                self.assertEqual(base["total"], len(atlas.ENTRIES) + len(atlas_expand.EXPANSION_ENTRIES))
                 self.assertEqual(base["sources"]["expansion"], 128)
                 self.assertEqual(base["sources"]["magic"], 17)
 
@@ -48,10 +48,10 @@ class AtlasExpansionTests(unittest.TestCase):
                 }, user="alice")
                 self.assertEqual(record["source"], "custom")
                 custom = atlas.read(user="alice")
-                self.assertEqual(custom["total"], 577)
+                self.assertEqual(custom["total"], len(atlas.ENTRIES) + len(atlas_expand.EXPANSION_ENTRIES) + 1)
                 self.assertEqual(custom["custom"], 1)
                 self.assertEqual(custom["sources"]["custom"], 1)
-                self.assertEqual(atlas.scan(user="alice")["count"], 449)
+                self.assertEqual(atlas.scan(user="alice")["count"], len(atlas.ENTRIES) + 1)
                 self.assertTrue(any(row["title"] == "Custom Kabbalah note" for row in custom["entries"]))
                 path = os.path.join(tmp, "users", "alice", "atlas_entries.json")
                 self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)

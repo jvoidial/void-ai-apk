@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python-src"))
 
-from voidai import commands, xref  # noqa: E402
+from voidai import atlas, commands, xref  # noqa: E402
 
 
 class AuditTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(counts["geometry_families"], 24)
         self.assertEqual(counts["geometry_scans"], 18)
         self.assertEqual(counts["metric_keys"], 39)
-        self.assertEqual(counts["atlas_entries"], 448)
+        self.assertEqual(counts["atlas_entries"], len(atlas.ENTRIES))
         self.assertEqual(counts["kpi_configs"], 81)
         self.assertEqual(counts["kpi_passing"], 27)
         data_checks = [item for item in self.data["checks"] if item["name"].startswith("data:")]

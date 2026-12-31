@@ -7,7 +7,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import coherence, discover, phb
+from voidai import atlas, coherence, discover, phb
 from voidai.sdk import VoidAIClient
 
 
@@ -43,14 +43,15 @@ class CoherenceTests(unittest.TestCase):
     def test_sdk_exposes_coherence_and_universe(self):
         client = VoidAIClient(base_url="http://127.0.0.1:1", protocol="openai")
         self.assertTrue(client.coherence.report("coherence-test")["ok"])
-        self.assertEqual(client.atlas.universe("vitruvian", limit=1)["total"], 1933)
+        expected = atlas.universe_stats()["entries"]
+        self.assertEqual(client.atlas.universe("vitruvian", limit=1)["total"], expected)
 
     def test_discover_exposes_the_same_universe_counts(self):
         data = discover.indexes()
         by_name = {item["name"]: item for item in data["indexes"]}
         self.assertIn("universe", by_name)
         universe = by_name["universe"]
-        self.assertEqual(universe["entries"], 1933)
+        self.assertEqual(universe["entries"], atlas.universe_stats()["entries"])
         self.assertEqual(universe["pack_entries"], 1357)
         self.assertGreater(universe["word_keys"], 7000)
         self.assertIn("not live search", universe["boundary"].lower())

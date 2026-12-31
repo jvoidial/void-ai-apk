@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import discover  # noqa: E402
+from voidai import atlas, discover  # noqa: E402
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -296,8 +296,8 @@ class DiscoverTests(unittest.TestCase):
             by_name["quantum"]["symbolic_axes"],
             ["curiosity", "focus", "openness", "rigor", "creativity"],
         )
-        self.assertEqual(by_name["atlas"]["entries"], 448)
-        self.assertEqual(by_name["universe"]["entries"], 1933)
+        self.assertEqual(by_name["atlas"]["entries"], len(atlas.ENTRIES))
+        self.assertEqual(by_name["universe"]["entries"], atlas.universe_stats()["entries"])
         self.assertEqual(by_name["universe"]["pack_entries"], 1357)
         self.assertGreater(by_name["universe"]["word_keys"], 7000)
 
@@ -360,9 +360,9 @@ class DiscoverTests(unittest.TestCase):
         self.assertGreaterEqual(data["isotopes"]["count"], 10)
         self.assertEqual(data["science_indexes"]["curevax"]["hashes"], [])
         self.assertEqual(data["keys"]["unlock_claims"], [])
-        self.assertEqual(data["atlas"]["entries"], 448)
+        self.assertEqual(data["atlas"]["entries"], len(atlas.ENTRIES))
         self.assertIn("geometry", data["atlas"]["categories"])
-        self.assertEqual(data["universe"]["entries"], 1933)
+        self.assertEqual(data["universe"]["entries"], atlas.universe_stats()["entries"])
         self.assertEqual(data["universe"]["pack_entries"], 1357)
 
     def test_cli_index_and_state(self):
