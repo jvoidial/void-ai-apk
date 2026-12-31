@@ -281,13 +281,31 @@ def _describe_artifact(path: Path | None, info: dict) -> dict | None:
     }
 
 
+def _split_candidates(root: Path, base: str) -> list[Path]:
+    """Directories that may hold train/val/test, most specific first.
+
+    The builder writes to training/data by default while train() historically
+    read a per-base directory, so both are checked and the first that actually
+    contains a train split wins.
+    """
+    candidates = []
+    if base in ("astra", "qwen3-0.6b"):
+        candidates.append(root / "astra" / "data")
+    candidates.append(root / "training" / "data")
+    if base not in ("astra", "qwen3-0.6b"):
+        candidates.append(root / "astra" / "data")
+    return candidates
+
+
 def _dataset_dir(root: Path, base: str) -> Path:
     override = os.environ.get("VOIDAI_DATASET_DIR")
     if override:
         return Path(override)
-    if base in ("astra", "qwen3-0.6b"):
-        return root / "astra" / "data"
-    return root / "training" / "data"
+    candidates = _split_candidates(root, base)
+    for candidate in candidates:
+        if (candidate / "train.jsonl").is_file():
+            return candidate
+    return candidates[0]
 
 
 def _dataset_counts(root: Path, base: str) -> dict:
