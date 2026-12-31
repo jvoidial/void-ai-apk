@@ -21,7 +21,7 @@ from . import (
     geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
     isotopes, states_of_matter, synthesis, nuclear, geomagnetic, chemistry, poly, virology,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
-    release_audit, theory, trainer, understanding, verify, weightless,
+    release_audit, theory, trainer, understanding, verify, weightless, features,
 )
 from .bot import load_attachment
 from .models import IMAGE_MODELS, catalog as model_catalog
@@ -92,6 +92,8 @@ Science:
   chemistry [mass|balance|gas|ph|gibbs|scan]  formulas, balancing, gases, pH, free energy
   poly [add|mul|div|gcd|deriv|integ|eval|roots]  exact rational polynomial algebra
   virology [herd|growth|moi|decay|translate|revcomp|codons]  epidemic and viral arithmetic
+  features                          the feature set shared by every surface
+  modes [--json]                    the PHB response modes and what each one does
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -1336,6 +1338,36 @@ def cmd_info(argv):
 
 
 
+def _install_status(module_file, tree_root=None) -> dict:
+    """Whether the imported package is this checkout or a snapshot of it.
+
+    A stale site-packages copy shadows the tree and silently serves older
+    modules, so the check names the modules that are missing from it.
+    """
+    installed = Path(module_file).resolve()
+    tree_package = None
+    for candidate in (Path(tree_root) if tree_root else None, Path.cwd()):
+        if candidate is None:
+            continue
+        probe = (candidate / "python-src" / "voidai" / "__init__.py").resolve()
+        if probe.is_file():
+            tree_package = probe
+            break
+    entry = {"installed": str(installed),
+             "tree": str(tree_package) if tree_package else ""}
+    if tree_package is None:
+        entry.update(ok=True, note="not running from a checkout")
+        return entry
+    entry["ok"] = installed.parent == tree_package.parent
+    if not entry["ok"]:
+        entry["hint"] = "pip install -e . to run the tree instead of the installed snapshot"
+        missing = [name for name in ("chemistry", "poly", "virology")
+                   if not (installed.parent / (name + ".py")).is_file()]
+        if missing:
+            entry["modules_missing"] = missing
+    return entry
+
+
 def _stack_checks(fetch=None) -> dict:
     """Compare the published stack with the tree, using no credentials."""
     if fetch is None:
@@ -1416,6 +1448,7 @@ def cmd_doctor(argv):
                      "path": shutil.which("wrangler") or shutil.which("npx")},
         "worker_config": {"ok": bool(config.worker_url()), "url": config.redact(config.worker_url())},
         "gate_key": {"ok": bool(config.worker_key())},
+        "local_install": _install_status(__file__, ROOT),
     }
     android = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if not android:
@@ -4761,6 +4794,9 @@ def cmd_calibrate(argv):
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
 
+    if not args.json:
+        print("sweeping the symbolic controller; --quick finishes in about 20 s",
+              file=sys.stderr)
     report = calibration.run(top=args.top, quick=args.quick)
     print(json.dumps(report, indent=2, sort_keys=True) if args.json else calibration.text(report))
     return 0 if report["ok"] else 1
@@ -4859,6 +4895,9 @@ def cmd_release(argv):
     audit_parser.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
+    if not args.action:
+        parser.print_help()
+        return 0
     repo = args.repo or release_audit.detect_repo()
     if not repo:
         return _fail(args, "no repository given and no git origin found; "
@@ -5159,6 +5198,37 @@ def cmd_virology(argv):
     return 0
 
 
+
+def cmd_features(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai features",
+        description="The feature set shared by VOIDAI and VOIDASI surfaces.",
+    )
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    lines = features.lines()
+    print(json.dumps({"features": lines}, indent=2) if args.json else features.text())
+    return 0
+
+
+def cmd_modes(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai modes",
+        description="The PHB response modes and the instruction each one carries.",
+    )
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    table = [{"mode": name, "instruction": text} for name, text in phb.MODES.items()]
+    if args.json:
+        print(json.dumps({"modes": table, "count": len(table)}, indent=2))
+        return 0
+    print("PHB RESPONSE MODES (%d)" % len(table))
+    for row in table:
+        print("- %s" % row["mode"])
+        print("    %s" % row["instruction"])
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -5241,6 +5311,8 @@ COMMANDS = {
     "chemistry": cmd_chemistry,
     "poly": cmd_poly,
     "virology": cmd_virology,
+    "features": cmd_features,
+    "modes": cmd_modes,
     "math": cmd_math,
     "science": cmd_science,
     "markov": cmd_markov,
