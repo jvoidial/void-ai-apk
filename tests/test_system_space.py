@@ -71,3 +71,24 @@ class SystemSpaceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+BOT = ROOT / "hf-spaces" / "voidasi-bot"
+BOT_SCRIPT = ROOT / "scripts" / "build_bot_space.py"
+
+
+class BotSpaceVersionTests(unittest.TestCase):
+    def test_version_matches_the_package(self):
+        proc = subprocess.run(
+            [sys.executable, str(BOT_SCRIPT), "--check"],
+            cwd=ROOT, capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("VOIDASI BOT " + __version__,
+                      (BOT / "index.html").read_text(encoding="utf-8"))
+
+    def test_release_index_matches_the_latest_tag(self):
+        data = json.loads((BOT / "releases.json").read_text(encoding="utf-8"))
+        latest = data["latest"]
+        self.assertRegex(latest, r"^v\d+\.\d+\.\d+$")
+        self.assertTrue((BOT / "releases" / (latest + ".json")).is_file())

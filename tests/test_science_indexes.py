@@ -40,6 +40,32 @@ class IsotopeTests(unittest.TestCase):
         self.assertIn("not a standard isotope name", alias["note"])
         self.assertTrue(any(item["id"] == "tritium" for item in alias["matches"]))
 
+    def test_every_element_is_in_the_table(self):
+        data = isotopes.weights()
+        self.assertEqual([row["z"] for row in data["elements"]], list(range(1, 119)))
+        self.assertEqual(data["count"], 118)
+
+    def test_standard_weights_and_substitutes(self):
+        data = {row["symbol"]: row for row in isotopes.weights()["elements"]}
+        self.assertEqual(data["H"]["weight"], 1.008)
+        self.assertEqual(data["Au"]["weight"], 196.97)
+        self.assertTrue(data["Au"]["standard"])
+        self.assertEqual(data["U"]["weight"], 238.03)
+        self.assertFalse(data["Tc"]["standard"])
+        self.assertFalse(data["Og"]["standard"])
+        self.assertGreaterEqual(sum(1 for row in data.values() if row["standard"]), 80)
+
+    def test_lookup_resolves_names_symbols_and_numbers(self):
+        for query, z in (("gold", 79), ("Au", 79), ("79", 79), ("tungsten", 74), ("118", 118)):
+            data = isotopes.lookup(query)
+            self.assertIsNotNone(data["element"], query)
+            self.assertEqual(data["element"]["z"], z, query)
+
+    def test_text_marks_elements_without_a_standard_weight(self):
+        rendered = isotopes.text("technetium")
+        self.assertIn("no CIAAW standard value", rendered)
+        self.assertIn("elements: 118", isotopes.text("weights"))
+
 
 class DiscoveryScienceIndexTests(unittest.TestCase):
     def test_indexes_include_science_and_states(self):
