@@ -169,12 +169,13 @@ class OwnModelArtifactTests(unittest.TestCase):
         self.assertIn("training/data/train.jsonl", command)
         self.assertNotIn("astra/data", command)
 
-    def test_train_defaults_use_the_splits_that_exist(self):
-        # The builder writes to training/data, so that is where train() must
-        # look when astra/data holds no splits. The per-base directory still
-        # wins whenever it does have them.
+    def test_train_defaults_use_the_resolved_split_directory(self):
+        # Whichever directory holds the splits is the one train() must name.
+        # Splits are gitignored, so a clean checkout resolves to the per-base
+        # directory while a built tree resolves to training/data.
+        resolved = ownmodel._dataset_dir(ownmodel.ROOT, "astra")
         command = " ".join(ownmodel.train(base="astra", dry_run=True)["command"])
-        self.assertIn("training/data/train.jsonl", command)
+        self.assertIn(str(resolved / "train.jsonl"), command)
 
     def test_ondevice_warns_when_the_file_is_not_the_declared_model(self):
         with tempfile.TemporaryDirectory() as tmp:
