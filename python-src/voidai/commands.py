@@ -19,7 +19,7 @@ from . import (
     __version__, archetypes, asi, astra, atlas, atlas_expand, awakening, biomed, books, build_plan, audit as audit_mod, calibration, chronovisor, clock, codehelp, codex, coherence, discover, config, consciousness, persistence, planet, readiness, spectrum, versions, virtualize, xref,
     compute, continuity, curriculum, earth, engine, facets, geometric, functional_analogs, github_auth, glp, gptcheck, hardware, knowledge, knowledge_packs, layers, longevity, mathlab, medical, metrics, mindscape, netsec, node, ownmodel, persona, phb, phb_mind, physics, placestate, predict, production, signin,
     geometry, godcode_vortex, magic, markov, providers, pseudoscience, pqc, quantum, resonance, retrieval, sacred, scholarship, science,
-    isotopes, states_of_matter, synthesis, nuclear, geomagnetic,
+    isotopes, states_of_matter, synthesis, nuclear, geomagnetic, chemistry, poly,
     scan as knowledge_scan, scan_notes, substrate, symbolic, telemetry, thresholds,
     release_audit, theory, trainer, understanding, verify, weightless,
 )
@@ -89,6 +89,8 @@ Science:
   isotopes [QUERY|weights]          isotope index and standard atomic weights; tritium is 3H
   nuclear                           atomic levels, binding energy, fusion and fission Q-values
   geomagnetic                       dipole field, dip, L-shell, gyrofrequency, Schumann cavity
+  chemistry [mass|balance|gas|ph|gibbs|scan]  formulas, balancing, gases, pH, free energy
+  poly [add|mul|div|gcd|deriv|integ|eval|roots]  exact rational polynomial algebra
   discover QUERY|--index|--state|--all [--limit N] [--source S] [--local]  discovery, state, geometry, PHB, vortex, and atlas report
 
 Mind Lab:
@@ -5012,6 +5014,104 @@ def cmd_geomagnetic(argv):
     return 0
 
 
+
+def cmd_chemistry(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai chemistry",
+        description="Formula, mole, balance, gas, pH and free-energy arithmetic.",
+    )
+    parser.add_argument("action", nargs="?", default="show",
+                        choices=["show", "scan", "mass", "moles", "balance", "gas",
+                                 "ph", "gibbs", "arrhenius", "nernst"],
+                        help="what to compute")
+    parser.add_argument("args", nargs="*", help="formula, equation or numbers")
+    parser.add_argument("--ka", type=float, help="acid dissociation constant")
+    parser.add_argument("--dh", type=float, help="enthalpy in kJ")
+    parser.add_argument("--ds", type=float, help="entropy in kJ/K")
+    parser.add_argument("--t", type=float, help="temperature in kelvin")
+    parser.add_argument("--p", type=float, help="pressure in atm")
+    parser.add_argument("--v", type=float, help="volume in litres")
+    parser.add_argument("--n", type=float, help="moles")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "scan":
+            result = chemistry.scan()
+        elif args.action == "mass":
+            result = chemistry.molar_mass(args.args[0] if args.args else "H2O")
+        elif args.action == "moles":
+            result = chemistry.moles(float(args.args[0]), args.args[1])
+        elif args.action == "balance":
+            result = chemistry.balance(" ".join(args.args))
+        elif args.action == "gas":
+            result = chemistry.ideal_gas(pressure_atm=args.p, volume_l=args.v,
+                                         moles_n=args.n, temperature_k=args.t)
+        elif args.action == "ph":
+            result = chemistry.ph(float(args.args[0]), ka=args.ka)
+        elif args.action == "gibbs":
+            result = chemistry.gibbs(args.dh, args.ds, args.t or 298.15)
+        elif args.action == "arrhenius":
+            result = chemistry.arrhenius(float(args.args[0]), float(args.args[1]),
+                                         args.t or 298.15)
+        elif args.action == "nernst":
+            result = chemistry.nernst(float(args.args[0]), float(args.args[1]),
+                                      float(args.args[2]))
+        else:
+            print(chemistry.text())
+            return 0
+    except (ValueError, IndexError) as error:
+        print("chemistry: %s" % error, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          "\n".join("%s: %s" % (k, v) for k, v in sorted(result.items())))
+    return 0
+
+
+def cmd_poly(argv):
+    parser = argparse.ArgumentParser(
+        prog="voidai poly",
+        description="Exact rational polynomial arithmetic.",
+    )
+    parser.add_argument("action", nargs="?", default="show",
+                        choices=["show", "scan", "add", "sub", "mul", "div", "gcd",
+                                 "deriv", "integ", "eval", "roots"],
+                        help="what to compute")
+    parser.add_argument("args", nargs="*", help="polynomials, e.g. 'x^2-1'")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "scan":
+            result = poly.scan()
+        elif args.action in ("add", "sub", "mul"):
+            left, right = args.args[0], args.args[1]
+            value = {"add": poly.add, "sub": poly.sub, "mul": poly.mul}[args.action](left, right)
+            result = {"expression": "%s %s %s" % (left, args.action, right),
+                      "result": poly.format_poly(value)}
+        elif args.action == "div":
+            result = poly.divide(args.args[0], args.args[1])
+        elif args.action == "gcd":
+            result = poly.gcd(args.args[0], args.args[1])
+        elif args.action == "deriv":
+            result = {"polynomial": args.args[0],
+                      "derivative": poly.format_poly(poly.derivative(args.args[0]))}
+        elif args.action == "integ":
+            result = {"polynomial": args.args[0],
+                      "integral": poly.format_poly(poly.integral(args.args[0])) + " + C"}
+        elif args.action == "eval":
+            result = poly.evaluate(args.args[0], args.args[1])
+        elif args.action == "roots":
+            result = poly.roots(args.args[0])
+        else:
+            print(poly.text())
+            return 0
+    except (ValueError, IndexError) as error:
+        print("poly: %s" % error, file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, sort_keys=True) if args.json else
+          "\n".join("%s: %s" % (k, v) for k, v in sorted(result.items())))
+    return 0
+
+
 COMMANDS = {
     "chat": cmd_chat,
     "bot": cmd_bot,
@@ -5091,6 +5191,8 @@ COMMANDS = {
     "isotopes": cmd_isotopes,
     "nuclear": cmd_nuclear,
     "geomagnetic": cmd_geomagnetic,
+    "chemistry": cmd_chemistry,
+    "poly": cmd_poly,
     "math": cmd_math,
     "science": cmd_science,
     "markov": cmd_markov,
