@@ -32,6 +32,8 @@ SOURCES = (
     ("releases", RELEASE, "hf-spaces/voidasi-bot/releases.json", None),
     ("space_bot", PACKAGE, "hf-spaces/voidasi-bot/index.html",
      r"VOIDASI BOT (\d+\.\d+\.\d+)"),
+    ("space_gpt", PACKAGE, "hf-spaces/voidasi-gpt/index.html",
+     r"VOIDASI GPT (\d+\.\d+\.\d+)"),
     ("space_system", PACKAGE, "hf-spaces/voidasi-system/system.json",
      r'"version":\s*"([^"]+)"'),
     ("worker", OTHER, "cloudflare-worker/worker.js", r"WORKER_VERSION\s*=\s*'([^']+)'"),
@@ -138,6 +140,7 @@ def audit():
         "%s vs %s" % (python_version, pyproject),
     )
     for label, note in (("space_bot", "BOT landing page"),
+                        ("space_gpt", "GPT landing page"),
                         ("space_system", "System Space data")):
         check(
             "package: %s matches the package" % note,
