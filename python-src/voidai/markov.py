@@ -153,6 +153,75 @@ def entropy_rate(matrix: Any, distribution: Iterable[float] | None = None) -> di
     }
 
 
+
+def fit(sequence: str, order: int = 1) -> dict[str, Any]:
+    """Count transitions of a given order over a symbol sequence."""
+    symbols = str(sequence or "")
+    if not symbols:
+        raise MarkovError("sequence must not be empty")
+    if order < 1:
+        raise MarkovError("order must be at least 1")
+    counts: dict[str, dict[str, int]] = {}
+    for index in range(len(symbols) - order):
+        history = symbols[index:index + order]
+        nxt = symbols[index + order]
+        counts.setdefault(history, {})
+        counts[history][nxt] = counts[history].get(nxt, 0) + 1
+    table = {}
+    for history, row in counts.items():
+        total = sum(row.values())
+        table[history] = {k: v / total for k, v in sorted(row.items())}
+    return {
+        "order": order,
+        "length": len(symbols),
+        "states": sorted(counts),
+        "counts": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())},
+        "probabilities": table,
+        "disclosure": DISCLOSURE,
+    }
+
+
+def conditional_entropy(sequence: str, order: int = 1) -> dict[str, Any]:
+    """H(next | last `order` symbols), in bits, from one observed sequence."""
+    model = fit(sequence, order)
+    total = 0
+    entropy = 0.0
+    for history, row in model["counts"].items():
+        seen = sum(row.values())
+        total += seen
+        for count in row.values():
+            p = count / seen
+            entropy -= seen * p * math.log2(p)
+    per_symbol = entropy / total if total else 0.0
+    return {"order": order, "entropy_bits": per_symbol,
+            "observations": total, "states": len(model["states"]),
+            "disclosure": DISCLOSURE}
+
+
+def memory_ladder(sequence: str, max_order: int = 3) -> dict[str, Any]:
+    """Conditional entropy at each order: how many past links the data needs."""
+    if max_order < 1:
+        raise MarkovError("max_order must be at least 1")
+    rows = []
+    previous = None
+    for order in range(1, max_order + 1):
+        row = conditional_entropy(sequence, order)
+        gain = None if previous is None else previous - row["entropy_bits"]
+        rows.append({"order": order, "entropy_bits": row["entropy_bits"],
+                     "observations": row["observations"],
+                     "gain_bits": gain})
+        previous = row["entropy_bits"]
+    needed = next((row["order"] for row in rows if row["entropy_bits"] <= 1e-12), None)
+    return {
+        "sequence": str(sequence or ""),
+        "rows": rows,
+        "order_that_determines_the_next_symbol": needed,
+        "note": "a first-order chain is memoryless by construction; if the "
+                "entropy keeps falling as the order grows, the data carries "
+                "structure the one-link chain cannot represent",
+        "disclosure": DISCLOSURE,
+    }
+
 def text() -> str:
     return "\n".join([
         "VOIDAI MARKOV",
