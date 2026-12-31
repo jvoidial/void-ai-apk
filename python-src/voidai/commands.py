@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import re
 import sys
 from pathlib import Path
 
@@ -1331,9 +1332,75 @@ def cmd_info(argv):
     return 0
 
 
+
+def _stack_checks(fetch=None) -> dict:
+    """Compare the published stack with the tree, using no credentials."""
+    if fetch is None:
+        import urllib.request
+
+        def fetch(url, timeout=8):
+            request = urllib.request.Request(url, headers={"User-Agent": "voidai-stack-audit"})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.status, response.read(200000).decode("utf-8", "replace")
+
+    results = {}
+    tree_worker = ""
+    worker_js = ROOT / "cloudflare-worker" / "worker.js"
+    if worker_js.is_file():
+        match = re.search(r"WORKER_VERSION\s*=\s*'([^']+)'", worker_js.read_text(encoding="utf-8"))
+        tree_worker = match.group(1) if match else ""
+
+    for name, url in (
+        ("gpt_worker", "https://voidai-gpt.jacoboliverrevellangel.workers.dev/health"),
+        ("proxy_worker", "https://void-ai-proxy.jacoboliverrevellangel.workers.dev/health"),
+    ):
+        try:
+            status, body = fetch(url)
+            data = json.loads(body)
+            deployed = str(data.get("version") or "")
+            entry = {"ok": status == 200 and data.get("status") == "ok",
+                     "status": status, "version": deployed,
+                     "model": data.get("model") or data.get("base_model")}
+            if name == "proxy_worker" and tree_worker:
+                entry["tree_version"] = tree_worker
+                entry["matches_tree"] = deployed == tree_worker
+                entry["ok"] = entry["ok"] and entry["matches_tree"]
+            results[name] = entry
+        except Exception as error:  # noqa: BLE001 - reported, not raised
+            results[name] = {"ok": False, "error": str(error)[:120]}
+
+    for space in ("voidasi-gpt", "voidasi-bot", "voidasi-system"):
+        try:
+            status, _ = fetch("https://huggingface.co/spaces/VOIDASI/%s" % space)
+            results["space_" + space.replace("-", "_")] = {"ok": status == 200, "status": status}
+        except Exception as error:  # noqa: BLE001
+            results["space_" + space.replace("-", "_")] = {"ok": False, "error": str(error)[:120]}
+
+    try:
+        status, body = fetch("https://huggingface.co/api/datasets/VOIDASI/voidai-package/tree/main")
+        files = [item["path"] for item in json.loads(body)]
+        wheels = sorted(name for name in files if name.endswith(".whl"))
+        latest = ""
+        for name in wheels:
+            match = re.search(r"-(\d+\.\d+\.\d+)-py3", name)
+            if match:
+                latest = max(latest, match.group(1))
+        results["hf_package_wheel"] = {
+            "ok": bool(latest) and latest == __version__,
+            "latest_wheel_version": latest, "package_version": __version__,
+            "wheels": len(wheels),
+        }
+    except Exception as error:  # noqa: BLE001
+        results["hf_package_wheel"] = {"ok": False, "error": str(error)[:120]}
+
+    return results
+
+
 def cmd_doctor(argv):
     parser = argparse.ArgumentParser(prog="voidai doctor", description="Check local tools and Worker connectivity.")
     parser.add_argument("--online", action="store_true", help="also call the Worker /health")
+    parser.add_argument("--stack", action="store_true",
+                        help="audit the published stack: workers, Spaces, HF wheels")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     checks = {
@@ -1366,7 +1433,12 @@ def cmd_doctor(argv):
             }
         except (VoidAIError, ValueError) as exc:
             checks["worker_health"] = {"ok": False, "error": config.redact(str(exc))}
-    data = {"ok": checks["python"]["ok"] and checks["package"]["ok"], "checks": checks}
+    if args.stack:
+        checks["stack"] = _stack_checks()
+    ok = checks["python"]["ok"] and checks["package"]["ok"]
+    if args.stack:
+        ok = ok and all(item.get("ok") for item in checks["stack"].values())
+    data = {"ok": ok, "checks": checks}
     _emit(args, config.redact_data(data))
     return 0
 
