@@ -1,5 +1,7 @@
-# Core CLI and HTTP servers use only the Python standard library.
-# Nothing here is required for `python -m voidai`.
+# Core CLI and HTTP servers use the Python standard library plus defusedxml
+# for untrusted XML from scholarly metadata APIs.
+
+defusedxml>=0.7.1
 
 # Optional: connectome analysis (voidai.brain_analyzer)
 networkx>=3.0
