@@ -7,7 +7,7 @@
 <style>
 :root { color-scheme: dark; --bg:#050506; --panel:#0B0C0E; --line:#26282D; --text:#F2F4F7; --muted:#8B9199; --accent:#C9CDD3; --ok:#F2F4F7; --warn:#FF6B6B; }
 * { box-sizing:border-box; }
-body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#1a1c20 0%,var(--bg) 55%); color:var(--text); }
+body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#121212 0%,var(--bg) 55%); color:var(--text); }
 main { max-width:980px; margin:0 auto; padding:32px 18px 60px; }
 h1 { font-size:clamp(2rem,6vw,3.6rem); letter-spacing:-.04em; margin:0 0 8px; }
 h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:30px 0 12px; }
@@ -21,15 +21,15 @@ a { color:var(--accent); }
 .ok { color:var(--ok); } .warn { color:var(--warn); }
 .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:14px; }
 label { display:block; font-size:.8rem; color:var(--muted); margin:12px 0 6px; }
-input, textarea { width:100%; background:#0b0b11; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+input, textarea { width:100%; background:#0b0b0b; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
 button { background:linear-gradient(135deg,#686868,#989898); color:#0b0b0b; border:0; border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; }
 button:disabled { opacity:.5; cursor:not-allowed; }
 #chat { min-height:180px; max-height:420px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin:14px 0; }
 .msg { padding:10px 12px; border-radius:12px; max-width:88%; white-space:pre-wrap; }
 .user { align-self:flex-end; background:#262626; border:1px solid #3a3a3a; }
-.bot { align-self:flex-start; background:#101018; border:1px solid var(--line); }
+.bot { align-self:flex-start; background:#121212; border:1px solid var(--line); }
 .muted { color:var(--muted); font-size:.9rem; }
-code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+code { background:#0b0b0b; border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
 </style>
 </head>
 <body>

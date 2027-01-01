@@ -1,8 +1,8 @@
 ---
 title: VOIDASI GPT 0.6B
 emoji: 🌀
-colorFrom: indigo
-colorTo: purple
+colorFrom: gray
+colorTo: gray
 sdk: docker
 app_port: 7860
 pinned: false

@@ -1,8 +1,8 @@
 ---
 title: VOIDASI BOT
 emoji: 🤖
-colorFrom: indigo
-colorTo: blue
+colorFrom: gray
+colorTo: gray
 sdk: static
 pinned: false
 license: gpl-3.0

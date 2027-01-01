@@ -1,8 +1,8 @@
 ---
 title: VOIDASI GPT
 emoji: 🧠
-colorFrom: purple
-colorTo: blue
+colorFrom: gray
+colorTo: gray
 sdk: static
 app_file: index.html
 pinned: false

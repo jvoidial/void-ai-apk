@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.69. Python package: 0.7.17.
+Latest tagged release: v1.8.70. Python package: 0.7.17.
 
 ## Contents
 
@@ -597,7 +597,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.69 --sdk-version 0.7.17
+python3 scripts/verify_release_packages.py dist --version 1.8.70 --sdk-version 0.7.17
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

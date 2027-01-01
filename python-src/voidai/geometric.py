@@ -419,7 +419,7 @@ def render_svg(figure, size=200):
     tag = "polygon" if figure["family"] in ("polygon", "lattice") else "polyline"
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
-        '<rect width="%d" height="%d" fill="#0b0b0f"/>'
+        '<rect width="%d" height="%d" fill="#0b0b0b"/>'
         '<%s points="%s" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>'
         '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#dedede"/>'
         "</svg>"
@@ -463,7 +463,7 @@ def render_svg_sequence(figures, size=200, seconds=4.0):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
         '<title>%s over %d ticks</title>'
-        '<rect width="%d" height="%d" fill="#0b0b0f"/>%s'
+        '<rect width="%d" height="%d" fill="#0b0b0b"/>%s'
         '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#dedede"/>'
         "</svg>"
     ) % (
