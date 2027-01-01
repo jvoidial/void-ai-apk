@@ -58,8 +58,8 @@ Latest tagged release: v1.8.67. Python package: 0.7.17.
 | Windows | [VOIDASI-TERMINAL-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-windows-x86_64.zip) | `voidai` executable |
 | Linux | [VOIDASI-TERMINAL-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-linux-x86_64.tar.gz) | `voidai` executable |
 | macOS | [VOIDASI-TERMINAL-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-macos-x86_64.tar.gz) | `voidai` executable |
-| Python SDK | [voidai-0.7.16-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.16-py3-none-any.whl) | Python package |
-| Source | [voidai-0.7.16.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.16.tar.gz) | Python source archive |
+| Python SDK | [voidai-0.7.17-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.17-py3-none-any.whl) | Python package |
+| Source | [voidai-0.7.17.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.17.tar.gz) | Python source archive |
 | LLM CLI | `voidai` | CLI, SDK client, and HTTP server |
 | Colab | [VOIDASI-SDK-CLI.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb) | SDK, CLI, BOT, and the local API on a free runtime |
 
