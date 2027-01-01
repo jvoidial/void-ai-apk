@@ -79,8 +79,15 @@ class SurfaceCalibrationTest(unittest.TestCase):
             for line in text.splitlines():
                 if len(line) > 5000:      # vendored three.js bundle keeps its own palette
                     continue
-                for found in re.findall(r"#([0-9a-fA-F]{6})\b", line):
-                    rgb = tuple(int(found[i:i + 2], 16) for i in (0, 2, 4))
+                for found in re.findall(
+                    r"(?<![&\w])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})"
+                    r"(?![0-9a-zA-Z_-])",
+                    line,
+                ):
+                    digits = found if len(found) in (6, 8) else "".join(
+                        digit * 2 for digit in found
+                    )
+                    rgb = tuple(int(digits[i:i + 2], 16) for i in (0, 2, 4))
                     if found.upper() not in allowed_hex:
                         self.assertEqual(len(set(rgb)), 1, "%s carries #%s" % (path, found))
                 for triple in re.findall(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", line):
