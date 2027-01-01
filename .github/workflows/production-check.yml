@@ -1,0 +1,77 @@
+name: VOIDASI Production Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Download and hash the release assets as well
+        required: true
+        default: false
+        type: boolean
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Every piece, still working together
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the serving image
+        run: docker build -t voidasi-gguf deploy/hf-space-gguf
+
+      - name: Start it
+        run: |
+          docker run -d --name voidasi -p 7860:7860 -e N_THREADS=4 voidasi-gguf
+          for attempt in $(seq 1 60); do
+            if curl -sf -m 5 http://127.0.0.1:7860/health > /dev/null; then
+              echo "serving after ${attempt}0s"
+              break
+            fi
+            sleep 10
+          done
+          curl -s http://127.0.0.1:7860/health || {
+            echo "::error::the Space bundle never became healthy"
+            docker logs voidasi
+            exit 1
+          }
+
+      - name: Run the gate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS="--only mirror --only release --only serve --only roofline --only console --only tests"
+          if [ "${{ inputs.full }}" = "true" ]; then
+            ARGS="$ARGS --full"
+          fi
+          python3 scripts/production_check.py $ARGS --url http://127.0.0.1:7860 --json | tee gate.json
+
+      - name: Summarise
+        if: always()
+        run: |
+          echo "## VOIDASI production gate" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "
+          import json, pathlib
+          report = json.loads(pathlib.Path('gate.json').read_text())
+          print('| check | result | detail |')
+          print('| --- | --- | --- |')
+          for item in report['checks']:
+              print('| %s | %s | %s |' % (item['check'], 'PASS' if item['ok'] else 'FAIL', item['detail'].replace('|', '/')))
+          " >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "gate.json was not produced" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs voidasi 2>&1 | tail -50

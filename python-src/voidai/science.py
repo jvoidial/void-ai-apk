@@ -571,3 +571,378 @@ def text() -> str:
         DISCLOSURE,
     ]
     return "\n".join(lines)
+
+
+# --- Verifiable index -------------------------------------------------------
+#
+# The functions above calculate. This section indexes what is known, with a
+# `compute` expression on every numeric entry so `verify_index()` can catch a
+# typo in this file, and a `status` on every non-numeric entry so a claim cannot
+# drift into sounding settled.
+
+INDEX_DOC_URL = "https://github.com/jvoidial/void-ai-apk/blob/main/docs/ATLAS.md"
+
+_EPS0 = 8.8541878128e-12
+_INDEX_NS = dict(CONSTANTS)
+_INDEX_NS.update({"eps0": _EPS0, "pi": math.pi, "sqrt": math.sqrt})
+
+
+def _index_entry(entry_id, title, category, claim, summary, keywords, source,
+                 value=None, unit=None, compute=None, tol=None, status=None):
+    row = {
+        "id": entry_id,
+        "title": title,
+        "category": category,
+        "claim": claim,
+        "summary": summary,
+        "keywords": tuple(keywords),
+        "source": source,
+        "url": INDEX_DOC_URL,
+    }
+    if value is not None:
+        row["value"] = value
+    if unit:
+        row["unit"] = unit
+    if compute:
+        row["compute"] = compute
+    if tol is not None:
+        row["tol"] = tol
+    if status:
+        row["status"] = status
+    return row
+
+
+EXACT = "SI defining constant, exact by definition (BIPM SI brochure, 9th edition)"
+MEASURED = "CODATA 2018 recommended value"
+
+INDEX = (
+    _index_entry("speed-of-light", "Speed of light in vacuum", "physics", "science",
+                 "Exact in SI because the metre is defined from it.",
+                 ("light", "c", "exact"), EXACT,
+                 value=299792458.0, unit="m/s", compute="c", tol=0.0),
+    _index_entry("planck", "Planck constant", "physics", "science",
+                 "Exact in SI since 2019; links photon energy to frequency.",
+                 ("planck", "quantum", "exact"), EXACT,
+                 value=6.62607015e-34, unit="J*s", compute="h", tol=0.0),
+    _index_entry("elementary-charge", "Elementary charge", "physics", "science",
+                 "Exact in SI; the charge of a proton.",
+                 ("charge", "electron", "exact"), EXACT,
+                 value=1.602176634e-19, unit="C", compute="e", tol=0.0),
+    _index_entry("boltzmann", "Boltzmann constant", "physics", "science",
+                 "Exact in SI; converts temperature to energy.",
+                 ("boltzmann", "entropy", "exact"), EXACT,
+                 value=1.380649e-23, unit="J/K", compute="k_B", tol=0.0),
+    _index_entry("avogadro", "Avogadro constant", "chemistry", "science",
+                 "Exact in SI; fixes the mole.",
+                 ("mole", "avogadro", "exact"), EXACT,
+                 value=6.02214076e23, unit="1/mol", compute="N_A", tol=0.0),
+    _index_entry("gas-constant", "Molar gas constant", "chemistry", "science",
+                 "Derived exactly from Avogadro and Boltzmann.",
+                 ("gas", "thermodynamics"), "Derived: R = N_A * k_B",
+                 value=8.31446261815324, unit="J/(mol*K)", compute="N_A*k_B", tol=1e-9),
+    _index_entry("faraday", "Faraday constant", "chemistry", "science",
+                 "Charge of one mole of electrons.",
+                 ("faraday", "electrochemistry"), "Derived: F = N_A * e",
+                 value=96485.33212331001, unit="C/mol", compute="N_A*e", tol=1e-6),
+    _index_entry("gravitational", "Newtonian constant of gravitation", "physics", "science",
+                 "Measured, not exact; the least precise constant in common use.",
+                 ("gravity", "newton", "measured"), MEASURED,
+                 value=6.67430e-11, unit="m^3/(kg*s^2)", compute="G", tol=0.0),
+    _index_entry("fine-structure", "Fine-structure constant", "physics", "science",
+                 "Dimensionless coupling of electromagnetism.",
+                 ("alpha", "coupling"), MEASURED,
+                 value=7.2973525693e-3, unit="dimensionless",
+                 compute="e**2/(4*pi*eps0*hbar*c)", tol=1e-9),
+    _index_entry("fine-structure-inverse", "Inverse fine-structure constant", "physics",
+                 "science", "One over alpha, near 137.",
+                 ("alpha", "137"), MEASURED,
+                 value=137.035999084, unit="dimensionless",
+                 compute="1/7.2973525693e-3", tol=1e-6),
+    _index_entry("bohr-radius", "Bohr radius", "physics", "science",
+                 "Most probable electron distance in the hydrogen ground state.",
+                 ("hydrogen", "atom"), MEASURED,
+                 value=5.29177210903e-11, unit="m",
+                 compute="4*pi*eps0*hbar**2/(m_e*e**2)", tol=1e-12),
+    _index_entry("rydberg-energy", "Rydberg energy", "physics", "science",
+                 "Ionisation energy of hydrogen; the Hartree is twice this.",
+                 ("hydrogen", "ionisation"), MEASURED,
+                 value=13.605693122994, unit="eV",
+                 compute="m_e*e**3/(8*eps0**2*h**2)", tol=1e-9),
+    _index_entry("planck-length", "Planck length", "physics", "science",
+                 "Scale where quantum gravity is expected to matter.",
+                 ("planck", "quantum gravity"), "Derived from G, hbar, c",
+                 value=1.616255e-35, unit="m", compute="sqrt(hbar*G/c**3)", tol=1e-4),
+    _index_entry("planck-time", "Planck time", "physics", "science",
+                 "Time for light to cross a Planck length.",
+                 ("planck", "time"), "Derived from G, hbar, c",
+                 value=5.391247e-44, unit="s", compute="sqrt(hbar*G/c**5)", tol=1e-4),
+    _index_entry("euler-cube", "Euler characteristic of a cube", "geometry", "science",
+                 "Vertices minus edges plus faces is two for every convex polyhedron.",
+                 ("euler", "polyhedron", "topology"), "Euler's polyhedron formula",
+                 value=2.0, unit="dimensionless", compute="8-12+6", tol=0.0),
+    _index_entry("golden-ratio", "Golden ratio", "geometry", "science",
+                 "The positive root of x^2 = x + 1.",
+                 ("golden", "phi"), "Definition phi = (1+sqrt(5))/2",
+                 value=1.618033988749895, unit="dimensionless",
+                 compute="(1+sqrt(5))/2", tol=1e-12),
+    _index_entry("pi", "Pi", "mathematics", "science",
+                 "Circumference over diameter.",
+                 ("pi", "circle"), "Definition",
+                 value=3.141592653589793, unit="dimensionless", compute="pi", tol=0.0),
+    _index_entry("pythagoras", "Pythagorean relation", "geometry", "science",
+                 "The squares of the legs of a right triangle add to the square of the hypotenuse.",
+                 ("triangle", "pythagoras"), "Euclid, Elements I.47",
+                 value=25.0, unit="dimensionless", compute="3**2+4**2", tol=0.0),
+    _index_entry("platonic-solids", "Platonic solids", "geometry", "science",
+                 "Exactly five convex regular polyhedra exist.",
+                 ("platonic", "polyhedra"), "Euclid, Elements XIII",
+                 value=5.0, unit="count", compute="5", tol=0.0),
+    _index_entry("hydrogen-level-2", "Hydrogen level n=2", "physics", "science",
+                 "Bohr levels fall as minus the Rydberg energy over n squared.",
+                 ("hydrogen", "bohr", "spectrum"), "Bohr model",
+                 value=-3.4014232807485, unit="eV",
+                 compute="-13.605693122994/2**2", tol=1e-9),
+    _index_entry("shell-capacity", "Electron shell capacity", "chemistry", "science",
+                 "Shell n holds at most 2n^2 electrons.",
+                 ("shell", "orbital", "periodic"), "Aufbau principle with Pauli exclusion",
+                 value=18.0, unit="electrons", compute="2*3**2", tol=0.0),
+    _index_entry("kepler-third", "Kepler third law for Earth", "astronomy", "science",
+                 "The square of the period scales with the cube of the semi-major axis.",
+                 ("kepler", "orbit"), "Kepler, Harmonices Mundi (1619)",
+                 value=3.15577e7, unit="s",
+                 compute="sqrt(4*pi**2*AU**3/(G*M_sun))", tol=100.0),
+    _index_entry("lc-resonance", "LC resonance frequency", "physics", "science",
+                 "A 1 mH inductor with a 1 nF capacitor resonates near 159 kHz.",
+                 ("resonance", "inductor", "capacitor"), "Thomson's formula",
+                 value=159154.94309189535, unit="Hz",
+                 compute="1/(2*pi*sqrt(1e-3*1e-9))", tol=1e-6),
+    _index_entry("pair-production", "Pair production threshold", "physics", "science",
+                 "A photon needs twice the electron rest energy to make an electron pair.",
+                 ("photon", "pair", "threshold"), "Special relativity",
+                 value=1.021997, unit="MeV", compute="2*m_e*c**2/e/1e6", tol=1e-5),
+    _index_entry("absolute-zero", "Absolute zero", "physics", "science",
+                 "The lower bound of thermodynamic temperature.",
+                 ("zero", "kelvin"), "Thermodynamics",
+                 value=-273.15, unit="degC", compute="0-273.15", tol=0.0),
+    _index_entry("half-life-law", "Half-life law", "physics", "science",
+                 "After one half-life exactly half the sample remains.",
+                 ("decay", "half-life"), "Radioactive decay law",
+                 value=0.5, unit="fraction", compute="2**(-5730/5730)", tol=0.0),
+    _index_entry("carbon-14", "Carbon-14 half-life", "physics", "science",
+                 "The basis of radiocarbon dating.",
+                 ("carbon", "dating"), "NUBASE evaluation",
+                 value=5730.0, unit="years", status="measured: 5730 +/- 40 years"),
+    _index_entry("uranium-238", "Uranium-238 half-life", "physics", "science",
+                 "Long enough that it is still present in the crust.",
+                 ("uranium", "geology"), "NUBASE evaluation",
+                 value=4.468e9, unit="years", status="measured"),
+    _index_entry("potassium-40", "Potassium-40 half-life", "physics", "science",
+                 "Used to date rocks older than radiocarbon allows.",
+                 ("potassium", "dating"), "NUBASE evaluation",
+                 value=1.248e9, unit="years", status="measured"),
+    _index_entry("muon-lifetime", "Muon mean lifetime", "physics", "science",
+                 "Short enough that reaching the ground depends on time dilation.",
+                 ("muon", "relativity"), "Particle Data Group",
+                 value=2.1969811e-6, unit="s", status="measured"),
+    _index_entry("bell-bound", "Bell inequality bound", "physics", "science",
+                 "No local hidden-variable theory exceeds two in the CHSH combination.",
+                 ("bell", "chsh", "locality"), "Bell (1964); CHSH (1969)",
+                 value=2.0, unit="CHSH", compute="2", tol=0.0),
+    _index_entry("tsirelson", "Tsirelson bound", "physics", "science",
+                 "Quantum mechanics tops out at twice the square root of two.",
+                 ("tsirelson", "quantum", "bound"), "Tsirelson (1980)",
+                 value=2.8284271247461903, unit="CHSH", compute="2*sqrt(2)", tol=0.0),
+    _index_entry("aspect-1982", "Aspect experiment", "physics", "science",
+                 "Polarisation correlations violated Bell's inequality.",
+                 ("aspect", "1982", "experiment"), "Aspect, Grangier, Roger (1982)",
+                 status="experiment: violation reported; loophole-free tests in 2015"),
+    _index_entry("loophole-free-2015", "Loophole-free Bell tests", "physics", "science",
+                 "Three groups closed the detection and locality loopholes in 2015.",
+                 ("2015", "bell", "experiment"),
+                 "Hensen et al.; Giustina et al.; Shalm et al. (2015)",
+                 status="experiment: consistent with quantum mechanics, no signalling"),
+    _index_entry("no-cloning", "No-cloning theorem", "physics", "science",
+                 "An unknown quantum state cannot be copied exactly.",
+                 ("cloning", "quantum information"), "Wootters and Zurek; Dieks (1982)",
+                 status="theorem: proved, not an engineering limit"),
+    _index_entry("principia", "Principia published", "history", "science",
+                 "Newton sets out motion and gravitation.",
+                 ("newton", "1687"), "Newton, Principia (1687)", status="1687"),
+    _index_entry("annus-mirabilis", "Einstein's annus mirabilis", "history", "science",
+                 "Four papers in one year: quanta, Brownian motion, relativity, mass-energy.",
+                 ("einstein", "1905"), "Annalen der Physik 17 (1905)", status="1905"),
+    _index_entry("general-relativity", "General relativity", "history", "science",
+                 "Gravity as curvature, confirmed by the 1919 eclipse.",
+                 ("einstein", "1915"), "Einstein (1915); Eddington expedition (1919)",
+                 status="1915"),
+    _index_entry("matrix-mechanics", "Matrix mechanics", "history", "science",
+                 "Heisenberg's paper starts modern quantum theory.",
+                 ("heisenberg", "1925"), "Zeitschrift fur Physik (1925)", status="1925"),
+    _index_entry("uncertainty", "Uncertainty principle", "history", "science",
+                 "Position and momentum cannot both be sharp.",
+                 ("heisenberg", "1927"), "Heisenberg (1927)", status="1927"),
+    _index_entry("godel", "Incompleteness theorems", "history", "science",
+                 "Any consistent formal system strong enough for arithmetic has true statements it cannot prove.",
+                 ("godel", "1931", "logic"), "Godel (1931)", status="1931"),
+    _index_entry("turing", "Turing machine", "history", "science",
+                 "Computation defined abstractly; halting shown undecidable.",
+                 ("turing", "1936"), "Turing (1936)", status="1936"),
+    _index_entry("shannon", "Information theory", "history", "science",
+                 "The bit is defined and channel capacity proved.",
+                 ("shannon", "1948"), "Bell System Technical Journal (1948)", status="1948"),
+    _index_entry("dna-structure", "DNA double helix", "history", "science",
+                 "The structure is published, building on Franklin's diffraction data.",
+                 ("dna", "1953"), "Watson and Crick (1953)", status="1953"),
+    _index_entry("bell-1964", "Bell's inequality paper", "history", "science",
+                 "Locality and quantum predictions become experimentally separable.",
+                 ("bell", "1964"), "Physics 1, 195 (1964)", status="1964"),
+    _index_entry("arpanet", "First ARPANET link", "history", "science",
+                 "Two nodes exchange the first message.",
+                 ("internet", "1969"), "UCLA to Stanford Research Institute (1969)",
+                 status="1969"),
+    _index_entry("www", "World Wide Web proposal", "history", "science",
+                 "Berners-Lee proposes hypertext over the internet.",
+                 ("web", "1989"), "CERN (1989)", status="1989"),
+    _index_entry("higgs", "Higgs boson announced", "history", "science",
+                 "ATLAS and CMS report a new boson.",
+                 ("higgs", "2012"), "CERN (4 July 2012)", status="2012"),
+    _index_entry("gravitational-waves", "Gravitational waves detected", "history", "science",
+                 "LIGO observes a binary black hole merger.",
+                 ("ligo", "2015"), "LIGO and Virgo (announced 2016)", status="2015"),
+    _index_entry("black-hole-image", "First black hole image", "history", "science",
+                 "The Event Horizon Telescope images M87*.",
+                 ("eht", "2019"), "Event Horizon Telescope (2019)", status="2019"),
+    _index_entry("alphafold", "AlphaFold2 at CASP14", "history", "science",
+                 "Protein structure prediction reaches experimental accuracy.",
+                 ("protein", "2020"), "CASP14 assessment (2020); Jumper et al. (2021)",
+                 status="2020"),
+    _index_entry("riemann", "Riemann hypothesis", "mathematics", "hypothesis",
+                 "All non-trivial zeros of the zeta function have real part one half. Unproved.",
+                 ("riemann", "zeta", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("p-vs-np", "P versus NP", "mathematics", "hypothesis",
+                 "Whether every efficiently checkable problem is efficiently solvable. Unresolved.",
+                 ("complexity", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("navier-stokes", "Navier-Stokes existence and smoothness", "mathematics",
+                 "hypothesis",
+                 "Whether smooth solutions exist for all time in three dimensions. Unresolved.",
+                 ("fluid", "pde", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("yang-mills", "Yang-Mills existence and mass gap", "physics", "hypothesis",
+                 "Whether a quantum Yang-Mills theory exists with a positive mass gap. Unresolved.",
+                 ("gauge", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("birch-swinnerton-dyer", "Birch and Swinnerton-Dyer conjecture",
+                 "mathematics", "hypothesis",
+                 "Relates the rank of an elliptic curve to the order of its L-function zero. Unresolved.",
+                 ("elliptic", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("hodge", "Hodge conjecture", "mathematics", "hypothesis",
+                 "Whether certain cohomology classes are algebraic. Unresolved.",
+                 ("hodge", "geometry", "millennium"), "Millennium Prize, Clay Institute (2000)",
+                 status="open"),
+    _index_entry("poincare", "Poincare conjecture", "mathematics", "science",
+                 "Every simply connected closed three-manifold is a sphere. Proved by Perelman.",
+                 ("poincare", "topology", "millennium"), "Perelman (2002-2003); prize declined",
+                 status="solved: Perelman, 2002-2003, verified 2006"),
+    _index_entry("collatz", "Collatz conjecture", "mathematics", "hypothesis",
+                 "Whether the 3n+1 map always reaches one. Checked far, not proved.",
+                 ("collatz", "conjecture"), "Collatz (1937)", status="open"),
+    _index_entry("goldbach", "Goldbach conjecture", "mathematics", "hypothesis",
+                 "Whether every even number above two is a sum of two primes. Unresolved.",
+                 ("goldbach", "primes"), "Goldbach (1742)", status="open"),
+    _index_entry("twin-primes", "Twin prime conjecture", "mathematics", "hypothesis",
+                 "Whether infinitely many prime pairs differ by two. Unresolved.",
+                 ("primes", "twin"), "Bounded gaps proved by Zhang (2013); infinitude open",
+                 status="open"),
+    _index_entry("fermat", "Fermat's last theorem", "mathematics", "science",
+                 "No positive integers satisfy a^n + b^n = c^n for n above two.",
+                 ("fermat", "wiles"), "Wiles (1994), with Taylor",
+                 status="solved: Wiles, 1994"),
+    _index_entry("four-colour", "Four colour theorem", "mathematics", "science",
+                 "Four colours suffice for any planar map.",
+                 ("colour", "graph"), "Appel and Haken (1976); Robertson et al. (1996)",
+                 status="solved: Appel and Haken, 1976"),
+)
+
+MILLENNIUM = ("riemann", "p-vs-np", "navier-stokes", "yang-mills",
+              "birch-swinnerton-dyer", "hodge", "poincare")
+
+
+def index_by_id(entry_id):
+    for entry in INDEX:
+        if entry["id"] == entry_id:
+            return entry
+    return None
+
+
+def _index_value(expression):
+    return float(eval(expression, {"__builtins__": {}}, dict(_INDEX_NS)))
+
+
+def verify_index():
+    """Recompute every numeric entry and return the ones that disagree."""
+    problems = []
+    for entry in INDEX:
+        if "compute" not in entry or "value" not in entry:
+            continue
+        try:
+            computed = _index_value(entry["compute"])
+        except Exception as error:
+            problems.append({"id": entry["id"], "error": str(error)})
+            continue
+        tolerance = entry.get("tol", 1e-9)
+        if abs(computed - entry["value"]) > tolerance:
+            problems.append({"id": entry["id"], "stated": entry["value"],
+                             "computed": computed,
+                             "difference": abs(computed - entry["value"]),
+                             "tolerance": tolerance})
+    return problems
+
+
+def open_problems():
+    return [entry for entry in INDEX if entry.get("status") == "open"]
+
+
+def solved_problems():
+    return [entry for entry in INDEX if str(entry.get("status", "")).startswith("solved")]
+
+
+def millennium():
+    return [index_by_id(entry_id) for entry_id in MILLENNIUM]
+
+
+def index_summary():
+    numeric = [entry for entry in INDEX if "compute" in entry]
+    return {
+        "entries": len(INDEX),
+        "numeric": len(numeric),
+        "open": len(open_problems()),
+        "solved": len(solved_problems()),
+        "millennium": len(MILLENNIUM),
+        "problems": verify_index(),
+        "doc": INDEX_DOC_URL,
+    }
+
+
+def atlas_rows():
+    """Rows shaped for atlas._entry()."""
+    return tuple({
+        "id": entry["id"],
+        "title": entry["title"],
+        "category": entry["category"],
+        "claim": entry["claim"],
+        "summary": entry["summary"],
+        "keywords": entry["keywords"],
+        "url": entry["url"],
+    } for entry in INDEX)
+
+
+def index_text():
+    lines = ["%d entries, %d numeric, %d open, %d solved"
+             % (len(INDEX), len([e for e in INDEX if "compute" in e]),
+                len(open_problems()), len(solved_problems()))]
+    for entry in INDEX:
+        lines.append("%-22s %-12s %s" % (entry["id"], entry["category"], entry["title"]))
+    return "\n".join(lines)

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Create or update the VOIDASI GPT 0.6B Docker Space.
+"""Create or update a VOIDASI Docker Space from a bundle directory.
+
+Two bundles ship with the repository:
+
+- ``deploy/hf-space-0.6b`` serves the checkpoint with torch and transformers;
+- ``deploy/hf-space-gguf`` serves the published GGUF with llama.cpp, which
+  starts faster and needs no torch.
 
 Use ``--dry-run`` to inspect the upload without a token. Uploading requires
 ``huggingface_hub`` and an HF token with write access to the organisation.
@@ -12,24 +18,39 @@ import json
 import os
 from pathlib import Path
 
-SPACE_DIR = Path(__file__).resolve().parents[1] / "deploy" / "hf-space-0.6b"
+ROOT = Path(__file__).resolve().parents[1]
+SPACE_DIR = ROOT / "deploy" / "hf-space-0.6b"
 REQUIRED = ("README.md", "Dockerfile", "requirements.txt", "app.py")
 
 
-def files() -> list[Path]:
+def files(space_dir: Path = SPACE_DIR) -> list[Path]:
     return sorted(
-        item for item in SPACE_DIR.rglob("*")
+        item for item in space_dir.rglob("*")
         if item.is_file()
         and "__pycache__" not in item.parts
         and item.suffix not in (".pyc", ".pyo")
     )
 
 
+def parse_vars(pairs: list[str]) -> dict[str, str]:
+    variables = {}
+    for pair in pairs:
+        name, _, value = pair.partition("=")
+        if not name.strip() or not _:
+            raise SystemExit("--set-var expects NAME=VALUE, got %r" % pair)
+        variables[name.strip()] = value.strip()
+    return variables
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--space-dir", default=str(SPACE_DIR),
+                        help="bundle to upload (default: deploy/hf-space-0.6b)")
     parser.add_argument("--repo-id", default="VOIDASI/voidasi-gpt-0.6b-space")
     parser.add_argument("--model-id", default="VOIDASI/voidasi-gpt-0.6b")
     parser.add_argument("--served-name", default="voidasi-gpt-0.6b")
+    parser.add_argument("--set-var", action="append", default=[], metavar="NAME=VALUE",
+                        help="extra Space variable; repeatable")
     parser.add_argument("--private", action="store_true")
     parser.add_argument("--message", default="Deploy VOIDASI GPT 0.6B Space")
     parser.add_argument("--dry-run", action="store_true")
@@ -42,17 +63,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    missing = [name for name in REQUIRED if not (SPACE_DIR / name).is_file()]
+    space_dir = Path(args.space_dir)
+    if not space_dir.is_absolute():
+        space_dir = ROOT / space_dir
+    if not space_dir.is_dir():
+        raise SystemExit("no Space bundle at %s" % space_dir)
+
+    missing = [name for name in REQUIRED if not (space_dir / name).is_file()]
     if missing:
-        raise SystemExit("missing Space files: %s" % ", ".join(missing))
+        raise SystemExit("missing Space files in %s: %s" % (space_dir, ", ".join(missing)))
+
+    variables = {"MODEL_ID": args.model_id, "SERVED_NAME": args.served_name}
+    variables.update(parse_vars(args.set_var))
+
     plan = {
-        "space_dir": str(SPACE_DIR),
+        "space_dir": str(space_dir),
         "repo_id": args.repo_id,
-        "model_id": args.model_id,
-        "served_name": args.served_name,
+        "variables": variables,
         "private": bool(args.private),
         "space_sdk": args.space_sdk,
-        "files": [str(item.relative_to(SPACE_DIR)) for item in files()],
+        "files": [str(item.relative_to(space_dir)) for item in files(space_dir)],
         "dry_run": bool(args.dry_run),
     }
     if args.dry_run:
@@ -92,12 +122,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 4
         raise
-    api.add_space_variable(args.repo_id, "MODEL_ID", args.model_id)
-    api.add_space_variable(args.repo_id, "SERVED_NAME", args.served_name)
+    for name, value in variables.items():
+        api.add_space_variable(args.repo_id, name, value)
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="space",
-        folder_path=str(SPACE_DIR),
+        folder_path=str(space_dir),
         commit_message=args.message,
     )
     print("deployed https://huggingface.co/spaces/%s" % args.repo_id)

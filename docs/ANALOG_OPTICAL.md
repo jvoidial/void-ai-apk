@@ -105,3 +105,35 @@ training.
   the AOC.
 - The citation and the abstract summary above are attributed to the authors
   under CC BY 4.0; no figures or text from the paper are redistributed.
+
+## Acoustic computing, and the claim that sound can create models
+
+The claim arrives as "sound can create models". Three different things hide
+under it, and only two are real.
+
+**Sound as data is real and ordinary.** Speech models are trained on audio
+(Wisper and its descendants), and codecs such as EnCodec and SoundStream turn
+sound into discrete tokens a language model can learn from. That is sound
+entering the pipeline as a training set, which is what any modality does.
+
+**Waves as arithmetic is real research.** Optical diffractive networks and
+mechanical or acoustic metamaterial networks do the multiply-accumulate in the
+physics of the wave rather than in transistors, and they are trained by
+backpropagation through a simulated forward pass. Microsoft's analog optical
+computer above is the best-documented current example. Acoustic versions exist
+in the literature at small scale.
+
+**Sound producing weights without a computer is not real.** No arrangement of
+speakers and microphones emits a 0.6B parameter checkpoint. What a wave computer
+does is execute the same arithmetic faster or cheaper; it still needs a training
+loop, a dataset, and an evaluation.
+
+The test is the same one this repository already applies to FPGA claims:
+account for bandwidth, energy per operation, and noise, then compare with the
+measured ceiling. `scripts/roofline.py` gives that ceiling for any size and any
+memory system, so an acoustic accelerator claim can be checked the same way a
+board's claim is.
+
+For the pipeline, nothing changes today. If audio ever enters, it enters as a
+new facet in `training/build_dataset.py` with a licence and a consent flag, not
+as a way to compile a model out of sound.

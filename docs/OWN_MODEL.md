@@ -289,6 +289,14 @@ maintenance-only for Android/iOS.
 - Alternative: llama.cpp with a GGUF build, or MLX on Apple Silicon.
 - Keep the same model contract as Android so the WebView code does not branch.
 
+### Quantized GGUF artifacts
+
+`scripts/export_gguf.py` converts a merged checkpoint to GGUF, quantizes it, and
+benchmarks it on the machine that will serve it. The 0.6B preview at Q4_K_M is a
+373 MiB file that ran 292 tok/s prompt and 59 tok/s generation on four CPU
+threads with no GPU. Measured sizes, the serving command, and an honest account
+of which hardware tricks transfer are in [GGUF_LANE.md](GGUF_LANE.md).
+
 ### WebView bridge contract
 
 The shared `index.html` should call one bridge, for example:

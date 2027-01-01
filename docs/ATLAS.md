@@ -16,6 +16,7 @@ catalogs:
 | `longevity` | 32 | longevity, aging, immortality, resurrection, historical Jesus |
 | `atlas` | 20 | paintings, records, manuscripts, portals, Vitruvian, layers |
 | `magic` | 17 | Kabbalah and world magic timeline, labelled history, belief, or culture |
+| `science` | 63 | constants, identities, thresholds, decays, entanglement bounds, dated milestones, open problems |
 
 Total: 448 base entries. The base and derived catalog expose 3,300 indexed
 word keys, and every key resolves to entries across the full read.
@@ -159,3 +160,31 @@ Paintings are art. Manuscripts and scrolls are historical objects. Portals are
 architectural gateways. The Vitruvian and consciousness layers are symbolic
 control and visualization models, not anatomy, physics, sentience, or a hidden
 key.
+
+## Science index
+
+`python-src/voidai/science.py` carries 63 entries in `science.INDEX` and they are
+merged into the atlas as source `science`:
+
+| Category | Entries | Content |
+| --- | ---: | --- |
+| physics | 26 | constants and derived values, thresholds, half-lives, entanglement bounds |
+| history | 16 | dated milestones, Principia 1687 through AlphaFold 2020 |
+| mathematics | 12 | Millennium problems, Collatz, Goldbach, twin primes, Fermat, four colour |
+| chemistry | 4 | Avogadro, gas constant, Faraday, shell capacity |
+| geometry | 4 | Euler characteristic, golden ratio, Pythagoras, Platonic solids |
+| astronomy | 1 | Kepler third law |
+| total | 63 | 28 numeric and recomputed, 9 open, 3 solved |
+
+Every numeric entry carries a `compute` expression. `verify_index()` evaluates it
+and compares the result with the stated value:
+
+    PYTHONPATH=python-src python3 -c "from voidai import science; print(science.verify_index())"
+
+An empty list means the file agrees with itself. This is how a typo in a constant
+is caught: the first run of the check found the Kepler value off by 431 seconds.
+
+The index does not solve anything. `science.open_problems()` lists the ones that
+are open, and `science.millennium()` shows six open and one solved, Poincare by
+Perelman. Claims that are experiments or theorems say so in `status` instead of
+borrowing the authority of a number.
