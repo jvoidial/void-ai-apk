@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPACE_DIR = ROOT / "hf-spaces" / "voidasi-production"
 REQUIRED = ("README.md", "requirements.txt", "app.py")
 SECRETS = ("GROQ_API_KEY", "OPENROUTER_API_KEY")
+MODEL_SETTINGS = ("GROQ_MODEL", "OPENROUTER_MODEL")
 
 
 def files() -> list[Path]:
@@ -40,7 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     missing = [name for name in REQUIRED if not (SPACE_DIR / name).is_file()]
     if missing:
         raise SystemExit("missing Space files: %s" % ", ".join(missing))
-    present = [name for name in SECRETS if os.environ.get(name)]
+    present = [name for name in SECRETS + MODEL_SETTINGS if os.environ.get(name)]
+    credentials = [name for name in SECRETS if os.environ.get(name)]
     plan = {
         "space_dir": str(SPACE_DIR),
         "repo_id": args.repo_id,
@@ -57,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     token = os.environ.get(args.token_env, "")
     if not token:
         raise SystemExit("%s is required for upload" % args.token_env)
-    if not present:
+    if not credentials:
         raise SystemExit("set GROQ_API_KEY or OPENROUTER_API_KEY for the Space")
     try:
         from huggingface_hub import HfApi
@@ -99,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     for name in present:
         api.add_space_secret(args.repo_id, name, os.environ[name])
+    for name in [name for name in MODEL_SETTINGS if os.environ.get(name)]:
+        api.add_space_variable(args.repo_id, name, os.environ[name])
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="space",

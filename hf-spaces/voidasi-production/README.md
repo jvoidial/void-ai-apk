@@ -23,4 +23,5 @@ client with provider rate limits. A gate pass is evidence for the fixed prompt
 suite only.
 
 Add `GROQ_API_KEY` or `OPENROUTER_API_KEY` as a Space secret. Never put a key
-in this repository.
+in this repository. Optionally set `GROQ_MODEL` or `OPENROUTER_MODEL` to change
+the default fallback order.

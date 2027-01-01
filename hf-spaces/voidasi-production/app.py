@@ -91,17 +91,40 @@ def _messages(history, message: str) -> list[dict]:
     return output
 
 
-def chat(message: str, history) -> str:
+def chat(message: str, history, model: str = "") -> str:
     if not str(message or "").strip():
         return "Type a prompt."
+    selected = str(model or "").strip()
     errors = []
-    for provider in PROVIDERS:
+    providers = PROVIDERS
+    if selected:
+        groq_override = os.environ.get("GROQ_MODEL", "").strip()
+        openrouter_override = os.environ.get("OPENROUTER_MODEL", "").strip()
+        providers = tuple(
+            provider for provider in PROVIDERS
+            if selected in provider["models"]
+            or (provider["name"] == "groq" and selected == groq_override)
+            or (provider["name"] == "openrouter" and selected == openrouter_override)
+        )
+    for provider in providers:
         key = os.environ.get(provider["env"], "").strip()
         if not key:
             continue
-        for model in provider["models"]:
+        override_name = "GROQ_MODEL" if provider["name"] == "groq" else "OPENROUTER_MODEL"
+        provider_override = os.environ.get(override_name, "").strip()
+        candidates = list(provider["models"])
+        if selected and selected in candidates:
+            candidates = [selected] + [item for item in candidates if item != selected]
+        elif selected and (
+            (provider["name"] == "groq" and selected == provider_override)
+            or (provider["name"] == "openrouter" and selected == provider_override)
+        ):
+            candidates = [selected] + candidates
+        elif not selected and provider_override:
+            candidates = [provider_override] + [item for item in candidates if item != provider_override]
+        for model_id in candidates:
             payload = {
-                "model": model,
+                "model": model_id,
                 "messages": _messages(history, message),
                 "temperature": 0,
                 "max_tokens": 1024,
@@ -110,11 +133,11 @@ def chat(message: str, history) -> str:
             try:
                 answer = _reply(_post(provider["base"] + "/chat/completions", key, payload))
             except Exception as exc:
-                errors.append("%s/%s: %s" % (provider["name"], model, exc))
+                errors.append("%s/%s: %s" % (provider["name"], model_id, exc))
                 continue
             if answer:
                 return answer
-            errors.append("%s/%s: empty reply" % (provider["name"], model))
+            errors.append("%s/%s: empty reply" % (provider["name"], model_id))
     if errors:
         return "No provider answered. Check the Space secrets and rate limits.\n\n" + "\n".join(errors[-3:])
     return "No provider key is configured. Add GROQ_API_KEY or OPENROUTER_API_KEY as a Space secret."
@@ -123,6 +146,35 @@ def chat(message: str, history) -> str:
 def build_demo():
     import gradio as gr
 
+    model_choices = []
+    for provider in PROVIDERS:
+        if not os.environ.get(provider["env"], "").strip():
+            continue
+        for model_id in provider["models"]:
+            if model_id not in model_choices:
+                model_choices.append(model_id)
+    for override_name in ("GROQ_MODEL", "OPENROUTER_MODEL"):
+        override_model = os.environ.get(override_name, "").strip()
+        provider_name = "groq" if override_name == "GROQ_MODEL" else "openrouter"
+        provider = next(
+            (item for item in PROVIDERS if item["name"] == provider_name),
+            None,
+        )
+        if provider and not os.environ.get(provider["env"], "").strip():
+            continue
+        if override_model and override_model not in model_choices:
+            model_choices.append(override_model)
+    default_model = os.environ.get("GROQ_MODEL", "").strip()
+    if not default_model:
+        default_model = os.environ.get("OPENROUTER_MODEL", "").strip()
+    if default_model not in model_choices:
+        default_model = model_choices[0]
+    model_input = gr.Dropdown(
+        choices=model_choices,
+        value=default_model,
+        label="Model",
+        info="Select a hosted model. Provider credentials are configured by the Space owner.",
+    )
     return gr.ChatInterface(
         fn=chat,
         title="VOIDASI Production",
@@ -131,6 +183,7 @@ def build_demo():
             "This is not the VOIDASI fine-tune and not local inference."
         ),
         examples=["Explain quicksort plainly.", "Write a Python retry decorator."],
+        additional_inputs=[model_input],
     )
 
 
