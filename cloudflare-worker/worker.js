@@ -112,7 +112,7 @@ const CONSENSUS_MODELS = [
 ];
  
 // Schumann Resonance Brain Module v3.0.2 — 6-layer oscillator + brainstem topology
-const WORKER_VERSION = '3.8.49';
+const WORKER_VERSION = '3.8.50';
 const LEGAL_TERMS_VERSION = '2026-12-06';
 const LEGAL_PRIVACY_VERSION = '2026-12-06';
 const VOIDAI_GPT_MODEL = 'openai/gpt-oss-20b';

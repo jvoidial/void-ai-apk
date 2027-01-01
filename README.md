@@ -127,6 +127,7 @@ Every notebook runs on a free runtime. Open one and press Run all.
 | [VOIDASI-8B-COLAB-FREE.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-COLAB-FREE.ipynb) | free Colab, T4 | 8B on the free GPU lane |
 | [VOIDASI-8B-CLEAN-START.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-CLEAN-START.ipynb) | Colab, T4 | clean 8B run from zero |
 | [VOIDASI-8B-EVAL.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-8B-EVAL.ipynb) | Colab, T4 | base against merged evaluation |
+| [VOIDASI-COLAB-QLORA.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-COLAB-QLORA.ipynb) | Colab, T4 or CPU | QLoRA, DoRA, or RS-LoRA, then merge and export a GGUF |
 | [VOIDASI-QWEN4-35B-T4.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-QWEN4-35B-T4.ipynb) | Colab, T4 | Qwen4-35B-A3B production candidate |
 | [VOIDASI-DEEPSEEK-PRODUCTION.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-PRODUCTION.ipynb) | Colab, GPU | DeepSeek in one run |
 | [VOIDASI-DEEPSEEK-TRAIN.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-DEEPSEEK-TRAIN.ipynb) | Colab, T4 | DeepSeek training |
