@@ -67,21 +67,61 @@ class SurfaceCalibrationTest(unittest.TestCase):
             self.assertIn(hook, text)
 
     def test_no_surface_carries_a_hued_colour(self):
-        allowed = {value.lstrip("#").upper() for value in theme.PALETTE.values()}
+        tokens = [value.lstrip("#").upper() for value in theme.PALETTE.values()]
+        allowed_hex = set(tokens)
+        allowed_rgb = {
+            tuple(int(value[i:i + 2], 16) for i in (0, 2, 4)) for value in tokens
+        }
         for path in CANVAS_AND_SVG_SURFACES + tuple(
             sorted(spec["path"] for spec in theme.SURFACES.values())
         ):
             text = (ROOT / path).read_text(encoding="utf-8", errors="ignore")
-            for found in re.findall(r"#([0-9a-fA-F]{6})\b", text):
-                rgb = tuple(int(found[i:i + 2], 16) for i in (0, 2, 4))
-                if max(rgb) - min(rgb) > 12:
-                    self.assertIn(found.upper(), allowed, "%s carries #%s" % (path, found))
-            for triple in re.findall(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", text):
-                rgb = tuple(int(part) for part in triple)
-                self.assertLessEqual(
-                    max(rgb) - min(rgb), 12,
-                    "%s draws rgb%s, which is not neutral" % (path, rgb),
-                )
+            for line in text.splitlines():
+                if len(line) > 5000:      # vendored three.js bundle keeps its own palette
+                    continue
+                for found in re.findall(r"#([0-9a-fA-F]{6})\b", line):
+                    rgb = tuple(int(found[i:i + 2], 16) for i in (0, 2, 4))
+                    if found.upper() not in allowed_hex:
+                        self.assertEqual(len(set(rgb)), 1, "%s carries #%s" % (path, found))
+                for triple in re.findall(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", line):
+                    rgb = tuple(int(part) for part in triple)
+                    if rgb in allowed_rgb:
+                        continue
+                    self.assertEqual(len(set(rgb)), 1, "%s draws rgb%s" % (path, rgb))
+                for numeric in re.findall(r"0x([0-9a-fA-F]{6})\b", line):
+                    rgb = tuple(int(numeric[i:i + 2], 16) for i in (0, 2, 4))
+                    if numeric.upper() not in allowed_hex:
+                        self.assertEqual(len(set(rgb)), 1,
+                                         "%s sets 0x%s on a WebGL material" % (path, numeric))
+
+    def test_webgl_hues_are_neutralised(self):
+        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
+        calls = [
+            call for line in text.splitlines() if len(line) <= 5000
+            for call in re.findall(r"setHSL\(([^)]*)\)", line)
+        ]
+        self.assertTrue(calls, "no setHSL calls found")
+        for call in calls:
+            parts = [part.strip() for part in call.split(",")]
+            self.assertEqual(parts[1], "0", "setHSL keeps saturation: %s" % call)
+
+    def test_error_states_use_the_error_token(self):
+        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
+        for selector in (
+            "#img-status.error", "#protein-status.error", ".bo-status.error",
+            ".bo-badge.error", ".bo-btn.danger", ".qm-btn.danger",
+            ".td-status.error", ".td-btn.danger", ".va-res-cal.fail",
+        ):
+            start = text.index(selector)
+            rule = text[start:text.index("}", start)]
+            self.assertIn("var(--void-error)", rule,
+                          "%s lost the error colour: %s" % (selector, rule))
+
+    def test_positive_and_negative_deltas_stay_distinct(self):
+        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
+        up = text[text.index("'.td-chg.up{"):][:60]
+        down = text[text.index("'.td-chg.down{"):][:60]
+        self.assertNotEqual(up, down.replace("down", "up"))
 
     def test_consent_gate_matches_the_palette(self):
         text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")

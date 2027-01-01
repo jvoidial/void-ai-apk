@@ -1,5 +1,41 @@
 # Changelog
 
+## v1.8.70 — the pixels 1.8.69 only claimed to fix
+
+Published: 2026-12-29
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Finishes the job 1.8.69 announced. That release said every surface was black,
+  white and silver, but a browser walkthrough showed a green cast across the
+  motion visualiser's aurora. The scan behind 1.8.69 only read `#rrggbb`
+  strings, so three other ways of naming a colour survived it: `0xrrggbb`
+  literals passed to WebGL materials, `setHSL(h, 0.8, l)` calls with a
+  saturated hue, and near-black values like `#020504` whose channels differ by
+  a couple of points yet read green over a large area.
+- Neutralises all three. Sixteen `0x` material colours, three `setHSL` calls
+  and twenty-one near-black tints now sit on the silver ramp, chosen by
+  luminance so contrast and hierarchy are unchanged. Protein ribbons keep their
+  three structure classes distinguishable by using white, silver and dim grey
+  rather than three hues.
+- Restores the signal the sweep flattened. Error states (`#img-status.error`,
+  `.bo-status.error`, `.td-status.error`, `.bo-badge.error`, `.va-res-cal.fail`,
+  bot/desk danger buttons) had been greyed along with everything else; they now
+  use the single permitted red `#FF6B6B`. Pending and warn badges keep silver
+  but gain a dashed outline so they are not mistaken for errors. Trading deltas
+  read bright for up and dim for down instead of two greys three points apart.
+- Fixes the protein legend, which still read "cyan = helix · violet = sheet ·
+  green = coil" after the hues were gone.
+- Repaints the last four hued surfaces outside the app: the Hugging Face Space
+  cards (`colorFrom`/`colorTo: indigo|blue|purple|red`) are grey, and the GPT
+  Space's green ground and indigo bubbles are grey.
+- Extends the theme rule test to the three escapes: `0x` literals, `setHSL`
+  saturation and near-neutral tints. A surface now fails the suite if any of
+  them carries a hue, which is what the 65-colour hole in 1.8.69 required. The
+  rule also skips the vendored three.js bundle, which keeps its own palette
+  constants that never reach the screen.
+- Bumps to 1.8.70 (version code 98).
+
 ## v1.8.69 — the last coloured pixels go silver
 
 Published: 2026-12-29

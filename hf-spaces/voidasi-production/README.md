@@ -1,8 +1,8 @@
 ---
 title: VOIDASI Production
 emoji: 🥇
-colorFrom: indigo
-colorTo: blue
+colorFrom: gray
+colorTo: gray
 sdk: gradio
 app_file: app.py
 pinned: false

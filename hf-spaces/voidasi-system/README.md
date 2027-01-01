@@ -1,8 +1,8 @@
 ---
 title: VOIDASI System
 emoji: 🌀
-colorFrom: indigo
-colorTo: red
+colorFrom: gray
+colorTo: gray
 sdk: static
 pinned: false
 license: gpl-3.0
