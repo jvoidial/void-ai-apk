@@ -9,7 +9,7 @@
   --vermilion: #C9CDD3;
   --vermilion-soft: rgba(201, 205, 211, 0.18);
   --brass: #8B9199;
-  --brass-soft: rgba(139, 145, 153, 0.16);
+  --brass-soft: rgba(152,152,152, 0.16);
   --cyan: #F2F4F7;
   --display: "Bodoni Moda", "Didot", "Bodoni 72", "Iowan Old Style", Georgia, serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -25,8 +25,8 @@ body {
   margin: 0;
   color: var(--paper);
   background:
-    radial-gradient(circle at 82% 8%, rgba(201, 162, 39, 0.10), transparent 28rem),
-    radial-gradient(circle at 8% 42%, rgba(228, 87, 46, 0.08), transparent 34rem),
+    radial-gradient(circle at 82% 8%, rgba(152,152,152, 0.10), transparent 28rem),
+    radial-gradient(circle at 8% 42%, rgba(104,104,104, 0.08), transparent 34rem),
     linear-gradient(180deg, #0B0C0E 0%, #121317 52%, #050506 100%);
   font-family: var(--mono);
   font-size: 14px;
@@ -41,8 +41,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(232, 226, 212, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(232, 226, 212, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(222,222,222, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(222,222,222, 0.035) 1px, transparent 1px);
   background-size: 80px 80px;
   mask-image: radial-gradient(ellipse at 50% 20%, black 20%, transparent 78%);
   z-index: 0;
@@ -170,7 +170,7 @@ h1 span {
   margin-inline: auto;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 42px rgba(228, 87, 46, 0.14));
+  filter: drop-shadow(0 0 42px rgba(104,104,104, 0.14));
 }
 
 .orb__ring {
@@ -181,14 +181,14 @@ h1 span {
 }
 
 .orb__ring--a {
-  border-color: rgba(228, 87, 46, 0.55);
+  border-color: rgba(104,104,104, 0.55);
   border-right-color: transparent;
   animation: spin 18s linear infinite;
 }
 
 .orb__ring--b {
   inset: 22%;
-  border-color: rgba(201, 162, 39, 0.55);
+  border-color: rgba(152,152,152, 0.55);
   border-left-color: transparent;
   animation: spin 12s linear infinite reverse;
 }
@@ -196,7 +196,7 @@ h1 span {
 .orb__ring--c {
   inset: 35%;
   border-style: dashed;
-  border-color: rgba(111, 214, 201, 0.45);
+  border-color: rgba(200,200,200, 0.45);
   animation: spin 26s linear infinite;
 }
 
@@ -212,7 +212,7 @@ h1 span {
   font-size: clamp(1.3rem, 3vw, 2.4rem);
   font-weight: 900;
   letter-spacing: 0.05em;
-  box-shadow: 0 0 0 10px rgba(201, 162, 39, 0.06), 0 0 80px rgba(201, 162, 39, 0.2);
+  box-shadow: 0 0 0 10px rgba(152,152,152, 0.06), 0 0 80px rgba(152,152,152, 0.2);
 }
 
 .orb__label {
@@ -423,7 +423,7 @@ h3 {
   padding: clamp(1.2rem, 3vw, 2rem);
   min-height: 16rem;
   background:
-    linear-gradient(135deg, rgba(228, 87, 46, 0.08), transparent 45%),
+    linear-gradient(135deg, rgba(104,104,104, 0.08), transparent 45%),
     var(--ink-2);
 }
 
@@ -581,7 +581,7 @@ h3 {
   position: relative;
   border: 1px solid var(--line-strong);
   background:
-    radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.08), transparent 55%),
+    radial-gradient(circle at 50% 50%, rgba(152,152,152, 0.08), transparent 55%),
     #050506;
   aspect-ratio: 1;
   overflow: hidden;
@@ -711,7 +711,7 @@ code {
 .build-aside {
   border: 1px solid var(--line-strong);
   padding: 1.2rem;
-  background: linear-gradient(160deg, rgba(201, 162, 39, 0.08), transparent 55%), var(--ink-2);
+  background: linear-gradient(160deg, rgba(152,152,152, 0.08), transparent 55%), var(--ink-2);
 }
 .build-aside .eyebrow { margin-bottom: 0.8rem; }
 .build-stat { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: 0.55rem 0; font-size: 0.68rem; }
