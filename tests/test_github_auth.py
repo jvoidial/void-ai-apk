@@ -109,6 +109,12 @@ class GitHubAuthTests(unittest.TestCase):
             self.assertTrue(github_auth.logout(path))
             self.assertFalse(github_auth.logout(path))
 
+    def test_rejects_plain_http_redirect(self):
+        with self.assertRaises(github_auth.GitHubAuthError):
+            github_auth._AuthRedirectHandler().redirect_request(
+                None, None, 302, "Found", {}, "http://remote.invalid/token"
+            )
+
     def test_access_denied_is_an_error(self):
         _Handler.mode = "denied"
         with self.assertRaises(github_auth.GitHubAuthError):

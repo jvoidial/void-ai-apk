@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 os.environ.setdefault("UNSLOTH_DISABLE_CPU_FALLBACK", "1")
@@ -63,6 +64,24 @@ def latest_checkpoint(output):
     return max(candidates, key=lambda path: int(path.name.rsplit("-", 1)[-1]))
 
 
+def resolve_revision(base_model):
+    revision = os.environ.get("HF_REVISION") or "main"
+    if revision != "main" and base_model == "unsloth/gpt-oss-20b":
+        print(
+            "warning: Unsloth remaps unsloth/gpt-oss-20b to a 4-bit repository, "
+            "so HF_REVISION may not apply. Pass --base-model "
+            "unsloth/gpt-oss-20b-unsloth-bnb-4bit to pin the loaded weights.",
+            file=sys.stderr,
+        )
+    return revision
+
+
+def record_base_revision(model, revision):
+    for peft_config in (getattr(model, "peft_config", {}) or {}).values():
+        if getattr(peft_config, "revision", None) is None:
+            peft_config.revision = revision
+
+
 def count_lines(path):
     target = Path(path)
     if not target.exists():
@@ -93,11 +112,13 @@ def main():
         )
     print("GPU:", torch.cuda.get_device_name(0))
 
+    revision = resolve_revision(args.base_model)
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=args.base_model,
         max_seq_length=args.max_seq_length,
         dtype=None,
         load_in_4bit=True,
+        revision=revision,
     )
     # rslora and dora exist in newer Unsloth builds only. Detect support so an
     # older install ignores the flag instead of failing a long Colab run.
@@ -131,9 +152,14 @@ def main():
         random_state=args.seed,
         **extra,
     )
+    record_base_revision(model, revision)
 
-    train_data = load_dataset("json", data_files=args.train, split="train")
-    val_data = load_dataset("json", data_files=args.val, split="train")
+    train_data = load_dataset(  # nosec B615 - local JSONL files, not a Hub download
+        "json", data_files=args.train, split="train"
+    )
+    val_data = load_dataset(  # nosec B615 - local JSONL files, not a Hub download
+        "json", data_files=args.val, split="train"
+    )
     data = DatasetDict({"train": train_data, "val": val_data})
 
     def to_text(example):
