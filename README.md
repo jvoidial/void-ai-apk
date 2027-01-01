@@ -9,7 +9,7 @@ Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, wit
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.67. Python package: 0.7.17.
+Latest tagged release: v1.8.68. Python package: 0.7.17.
 
 ## Contents
 
@@ -58,8 +58,8 @@ Latest tagged release: v1.8.67. Python package: 0.7.17.
 | Windows | [VOIDASI-TERMINAL-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-windows-x86_64.zip) | `voidai` executable |
 | Linux | [VOIDASI-TERMINAL-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-linux-x86_64.tar.gz) | `voidai` executable |
 | macOS | [VOIDASI-TERMINAL-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-macos-x86_64.tar.gz) | `voidai` executable |
-| Python SDK | [voidai-0.7.17-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.17-py3-none-any.whl) | Python package |
-| Source | [voidai-0.7.17.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.17.tar.gz) | Python source archive |
+| Python SDK | [voidai-0.7.17-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.68/voidai-0.7.17-py3-none-any.whl) | Python package |
+| Source | [voidai-0.7.17.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.68/voidai-0.7.17.tar.gz) | Python source archive |
 | LLM CLI | `voidai` | CLI, SDK client, and HTTP server |
 | Colab | [VOIDASI-SDK-CLI.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb) | SDK, CLI, BOT, and the local API on a free runtime |
 
@@ -597,7 +597,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.67 --sdk-version 0.7.16
+python3 scripts/verify_release_packages.py dist --version 1.8.68 --sdk-version 0.7.17
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

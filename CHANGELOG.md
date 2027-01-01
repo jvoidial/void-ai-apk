@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.8.68 — the consent gate, the 3D HUD and the terminal join the silver design
+
+Published: 2026-12-28
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Repaints the hosted-service consent gate. It was the last screen still
+  painted in the old blue, and every user sees it before the app opens.
+- Repaints the WebGL stage HUD and the BOT OPS `running` badge, which kept a
+  cyan accent the 1.8.67 sweep missed.
+- Switches the terminal client's accent from ANSI cyan to bright white, so the
+  bot session matches the black, white and silver palette on every surface.
+- Hovers the desktop SAVE button in white instead of teal.
+- Extends `tests/test_theme.py` to 13 tests: the consent gate, the mobile
+  chrome and the terminal accent are now checked for stray blue and teal.
+- Generated 3D content keeps its own colours. Protein ribbons and molecule
+  wireframes stay cyan, violet and green because those hues carry meaning in
+  the scene, not chrome styling.
+- Bumps to 1.8.68 (version code 96).
+
 ## v1.8.67 — VOIDASI 2027: one silver design, and copy / edit / paste everywhere
 
 Published: 2026-12-28
