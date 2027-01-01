@@ -1030,7 +1030,7 @@ class ConversationHistorySyncTests(unittest.TestCase):
         self.assertIn("loadModelRegistry", worker)
         self.assertIn("resolveOwnModel", worker)
         self.assertIn("/sync/status", worker)
-        self.assertIn("WORKER_VERSION = '3.8.50'", worker)
+        self.assertIn("WORKER_VERSION = '3.8.49'", worker)
         self.assertIn('/cloud/status', worker)
         self.assertIn('/cloud/build', worker)
         self.assertIn('/connections/status', worker)
