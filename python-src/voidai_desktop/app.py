@@ -148,8 +148,8 @@ class SettingsDialog:
         actions = tk.Frame(body, bg=BG)
         actions.grid(row=16, column=0, sticky="ew", padx=12, pady=16)
         tk.Button(
-            actions, text="SAVE", command=self.save, bg=ACCENT, fg="#04110d",
-            activebackground="#7af0d4", activeforeground="#04110d", relief="flat",
+            actions, text="SAVE", command=self.save, bg=ACCENT, fg="#050506",
+            activebackground="#FFFFFF", activeforeground="#050506", relief="flat",
             font=FONT_BOLD, padx=18, pady=7, cursor="hand2",
         ).pack(side="right")
         tk.Button(

@@ -66,6 +66,27 @@ class SurfaceCalibrationTest(unittest.TestCase):
         leftovers = re.findall(r"#(?:222244|56e0c0|8fb4ff|c4a7ff|9d7bff|e4572e)", head, re.I)
         self.assertEqual(leftovers, [])
 
+    def test_mobile_chrome_has_no_blue_or_teal(self):
+        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
+        head = text.split("</style>", 1)[0]
+        for hue in ("#0f6f9f", "#7fd4ff", "#2f6f9f", "#67e8e8", "#7cbfd8", "#89c8dc",
+                    "#9fc8f2", "#35506b", "#1c4752", "#3f6874"):
+            self.assertNotIn(hue, head.lower())
+
+    def test_consent_gate_matches_the_palette(self):
+        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
+        gate = text[text.index("var overlay = document.createElement"):]
+        gate = gate[:gate.index("document.body.appendChild(overlay)")]
+        for hue in ("#0f6f9f", "#7fd4ff", "#2a3b55", "#33445e", "#0b1018"):
+            self.assertNotIn(hue, gate.lower())
+        for token in ("silver", "silver_hi", "silver_lo"):
+            self.assertIn(theme.PALETTE[token].lower(), gate.lower(), token)
+
+    def test_terminal_accent_is_not_cyan(self):
+        text = (ROOT / theme.SURFACES["terminal"]["path"]).read_text(encoding="utf-8")
+        self.assertNotIn('self._wrap("36"', text)
+        self.assertIn('self._wrap("97"', text)
+
 
 if __name__ == "__main__":
     unittest.main()

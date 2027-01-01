@@ -110,7 +110,7 @@ class Style:
         return self._wrap("2", text)
 
     def accent(self, text):
-        return self._wrap("36", text)
+        return self._wrap("97", text)
 
     def error(self, text):
         return self._wrap("31", text)

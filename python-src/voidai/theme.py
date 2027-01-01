@@ -45,6 +45,11 @@ SURFACES = {
         "path": "android-app/app/src/main/res/values/colors.xml",
         "tokens": ("ink", "silver", "silver_hi", "silver_lo"),
     },
+    # The terminal paints with ANSI SGR codes, not hex, so it carries no tokens.
+    "terminal": {
+        "path": "python-src/voidai/bot_cli.py",
+        "tokens": (),
+    },
 }
 
 WORDMARK = "VOIDASI 2027"

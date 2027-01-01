@@ -281,22 +281,22 @@ html, body {
 #gl-kicker { font-size: 9px; letter-spacing: 0.22em; color: #555; }
 #gl-title { font-size: 14px; letter-spacing: 0.06em; color: #f0f0f0; margin-top: 3px; }
 #gl-badge {
-  font-size: 8px; letter-spacing: 0.12em; color: #7cbfd8;
-  border: 1px solid #1c4752; background: #07171d; border-radius: 4px;
+  font-size: 8px; letter-spacing: 0.12em; color: #C9CDD3;
+  border: 1px solid #26282D; background: #121317; border-radius: 4px;
   padding: 3px 5px; margin-left: 8px; vertical-align: middle;
 }
 #gl-close {
   background: #111; border: 1px solid #333; color: #bbb; border-radius: 7px;
   padding: 7px 10px; font: 10px ui-monospace, monospace; letter-spacing: 0.12em; cursor: pointer;
 }
-#gl-stage { position: relative; flex: 1; min-height: 240px; background: #020406; overflow: hidden; }
-#gl-frame { display: block; width: 100%; height: 100%; border: 0; background: #020406; }
+#gl-stage { position: relative; flex: 1; min-height: 240px; background: #050506; overflow: hidden; }
+#gl-frame { display: block; width: 100%; height: 100%; border: 0; background: #050506; }
 #gl-overlay {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 24px; background: rgba(2,6,10,0.82); pointer-events: none;
+  padding: 24px; background: rgba(5,5,6,0.86); pointer-events: none;
 }
 #gl-overlay.hidden { display: none; }
-#gl-overlay-text { font-size: 10px; line-height: 1.6; letter-spacing: 0.08em; color: #89c8dc; text-align: center; max-width: 420px; }
+#gl-overlay-text { font-size: 10px; line-height: 1.6; letter-spacing: 0.08em; color: #C9CDD3; text-align: center; max-width: 420px; }
 #gl-controls {
   flex-shrink: 0; max-height: 46%; overflow-y: auto; padding: 12px 14px 12px;
   border-top: 1px solid #171717; display: flex; flex-direction: column; gap: 9px;
@@ -317,10 +317,10 @@ html, body {
   color: #c8d8dc; padding: 9px; font: 10px/1.5 ui-monospace, monospace;
   outline: none; white-space: pre; overflow: auto; -webkit-text-size-adjust: 100%;
 }
-#gl-code:focus { border-color: #3f6874; }
-#gl-note { font-size: 8px; line-height: 1.5; color: #547078; }
-#gl-note b { color: #9ac3cf; font-weight: 500; }
-#gl-controls .gl-toggle.active, #gl-controls .gl-dim.active { border-color: #67e8e8; color: #67e8e8; background: #0e2528; }
+#gl-code:focus { border-color: #8B9199; }
+#gl-note { font-size: 8px; line-height: 1.5; color: #8B9199; }
+#gl-note b { color: #C9CDD3; font-weight: 500; }
+#gl-controls .gl-toggle.active, #gl-controls .gl-dim.active { border-color: #C9CDD3; color: #F2F4F7; background: #121317; }
 #gl-controls .gl-toggle { min-width: 52px; }
 @media (max-width: 520px) {
   #gl-head { padding: 10px 12px 8px; }
@@ -476,7 +476,7 @@ html, body {
 .bo-sub{color:#8fa299;font-size:9px;line-height:1.55;margin-top:3px;word-break:break-word;}
 .bo-badge{border:1px solid #2b4034;background:#101a14;color:#a9cbb7;border-radius:99px;padding:2px 6px;font-size:8px;letter-spacing:.08em;}
 .bo-badge.pending{border-color:#5d4d2e;color:#dcc28c;background:#1a160d;}
-.bo-badge.running{border-color:#35506b;color:#9fc8f2;background:#0d1720;}
+.bo-badge.running{border-color:#C9CDD3;color:#F2F4F7;background:#121317;}
 .bo-badge.done{border-color:#2f5a3c;color:#a7e5b8;background:#0c1a10;}
 .bo-badge.error{border-color:#6b3535;color:#f2a6a6;background:#1d0e0e;}
 .bo-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
@@ -3734,12 +3734,12 @@ window.voidaiToggleSidebar = function() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'voidai-legal-title');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,10,.94);color:#e8eefc;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
-    overlay.innerHTML = '<div style="width:min(680px,100%);max-height:92vh;overflow:auto;background:#0b1018;border:1px solid #2a3b55;border-radius:16px;padding:20px;box-shadow:0 20px 80px rgba(0,0,0,.6);">' +
-      '<div style="font-size:11px;letter-spacing:.16em;color:#7fd4ff;text-transform:uppercase;">VOIDAI · hosted service</div>' +
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,6,.95);color:#F2F4F7;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
+    overlay.innerHTML = '<div style="width:min(680px,100%);max-height:92vh;overflow:auto;background:#0B0C0E;border:1px solid #26282D;border-radius:16px;padding:20px;box-shadow:0 20px 80px rgba(0,0,0,.6);">' +
+      '<div style="font-size:11px;letter-spacing:.16em;color:#8B9199;text-transform:uppercase;">VOIDAI · hosted service</div>' +
       '<h2 id="voidai-legal-title" style="margin:8px 0 6px;font-size:24px;line-height:1.15;">Terms and privacy</h2>' +
-      '<p style="margin:0 0 12px;color:#aab8cf;font-size:14px;line-height:1.5;">You must accept the hosted terms and privacy notice before using chat, images, vision, protein tools, BOT OPS, or the bot. The server records the account or device id, versions, timestamp, IP address, and user agent.</p>' +
-      '<div style="max-height:38vh;overflow:auto;border:1px solid #23324a;border-radius:10px;padding:12px 14px;background:#080c12;color:#c9d6ea;font-size:13px;line-height:1.5;">' +
+      '<p style="margin:0 0 12px;color:#8B9199;font-size:14px;line-height:1.5;">You must accept the hosted terms and privacy notice before using chat, images, vision, protein tools, BOT OPS, or the bot. The server records the account or device id, versions, timestamp, IP address, and user agent.</p>' +
+      '<div style="max-height:38vh;overflow:auto;border:1px solid #26282D;border-radius:10px;padding:12px 14px;background:#121317;color:#C9CDD3;font-size:13px;line-height:1.5;">' +
         '<p><strong>What you are accepting.</strong> VOIDAI is software. Its PHB, symbolic, quantum, and consciousness layers are control and visualisation models, not sentience, feelings, physiology, or physical measurement. AI output can be wrong; verify important facts.</p>' +
         '<p><strong>Your content.</strong> You keep ownership. You grant a limited licence to host, process, and display it only to run and secure the service and comply with law.</p>' +
         '<p><strong>Acceptable use.</strong> Do not use the service for illegal, abusive, harassing, or harmful activity, to impersonate a person, or to falsely describe the operator as an automated account or bot.</p>' +
@@ -3747,16 +3747,16 @@ window.voidaiToggleSidebar = function() {
         '<p><strong>Privacy.</strong> Account, chat, memory, image, voice, and technical data are processed by Cloudflare, Supabase, model providers, search providers, and other services described in the privacy notice. Contact jacobgrainger@live.co.uk for privacy, security, conduct, or legal notices. Spam and harassment are deleted without response.</p>' +
         '<p><strong>Open source.</strong> The source and released weights remain under their open licences. These hosted terms do not revoke GPL or Apache rights.</p>' +
       '</div>' +
-      '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#dbe7f8;font-size:13px;line-height:1.45;">' +
+      '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;color:#F2F4F7;font-size:13px;line-height:1.45;">' +
         '<input id="voidai-legal-check" type="checkbox" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto;" />' +
-        '<span>I am old enough to consent in my jurisdiction. I have read and accept the <a href="' + TERMS_URL + '" target="_blank" rel="noopener" style="color:#7fd4ff;">Terms</a> and <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener" style="color:#7fd4ff;">Privacy Notice</a>.</span>' +
+        '<span>I am old enough to consent in my jurisdiction. I have read and accept the <a href="' + TERMS_URL + '" target="_blank" rel="noopener" style="color:#C9CDD3;text-decoration:underline;">Terms</a> and <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener" style="color:#C9CDD3;text-decoration:underline;">Privacy Notice</a>.</span>' +
       '</label>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">' +
-        '<button id="voidai-legal-accept" type="button" disabled style="padding:11px 16px;border-radius:10px;border:1px solid #2f6f9f;background:#0f6f9f;color:#fff;font-weight:700;letter-spacing:.04em;opacity:.5;">' + (isReview ? 'CLOSE' : 'ACCEPT AND CONTINUE') + '</button>' +
-        '<button id="voidai-legal-decline" type="button" style="padding:11px 16px;border-radius:10px;border:1px solid #33445e;background:transparent;color:#c9d6ea;font-weight:700;letter-spacing:.04em;">DECLINE</button>' +
-        '<span id="voidai-legal-status" style="font-size:12px;color:#8fa2bd;"></span>' +
+        '<button id="voidai-legal-accept" type="button" disabled style="padding:11px 16px;border-radius:10px;border:1px solid #C9CDD3;background:#F2F4F7;color:#050506;font-weight:700;letter-spacing:.04em;opacity:.5;">' + (isReview ? 'CLOSE' : 'ACCEPT AND CONTINUE') + '</button>' +
+        '<button id="voidai-legal-decline" type="button" style="padding:11px 16px;border-radius:10px;border:1px solid #26282D;background:transparent;color:#C9CDD3;font-weight:700;letter-spacing:.04em;">DECLINE</button>' +
+        '<span id="voidai-legal-status" style="font-size:12px;color:#8B9199;"></span>' +
       '</div>' +
-      '<p style="margin:12px 0 0;color:#6f8099;font-size:11px;line-height:1.4;">If you decline, the hosted service stays locked. You can still read the documents at the links above.</p>' +
+      '<p style="margin:12px 0 0;color:#8B9199;font-size:11px;line-height:1.4;">If you decline, the hosted service stays locked. You can still read the documents at the links above.</p>' +
     '</div>';
     document.body.appendChild(overlay);
 
