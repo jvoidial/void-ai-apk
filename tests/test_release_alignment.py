@@ -214,7 +214,7 @@ class ReleaseAlignmentTests(unittest.TestCase):
         ui = read("hf-spaces/voidasi-gpt/index.html")
         self.assertIn("<title>VOIDASI GPT</title>", ui)
         self.assertIn("Self-hosted chat", ui)
-        self.assertIn("--bg:#08080c", ui)
+        self.assertIn("--bg:#050506", ui)  # shared 2027 palette, own layout
         self.assertNotIn("<title>VOIDASI BOT</title>", ui)
         self.assertNotEqual(ui, read("hf-spaces/voidasi-bot/index.html"))
 

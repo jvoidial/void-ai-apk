@@ -1,16 +1,16 @@
 :root {
-  --ink: #0b0c0e;
-  --ink-2: #121417;
-  --paper: #e8e2d4;
-  --paper-dim: #b9b2a3;
-  --paper-faint: #7c776d;
-  --line: rgba(232, 226, 212, 0.16);
-  --line-strong: rgba(232, 226, 212, 0.32);
-  --vermilion: #e4572e;
-  --vermilion-soft: rgba(228, 87, 46, 0.18);
-  --brass: #c9a227;
-  --brass-soft: rgba(201, 162, 39, 0.16);
-  --cyan: #6fd6c9;
+  --ink: #050506;
+  --ink-2: #0B0C0E;
+  --paper: #F2F4F7;
+  --paper-dim: #C9CDD3;
+  --paper-faint: #8B9199;
+  --line: rgba(242, 244, 247, 0.16);
+  --line-strong: rgba(242, 244, 247, 0.32);
+  --vermilion: #C9CDD3;
+  --vermilion-soft: rgba(201, 205, 211, 0.18);
+  --brass: #8B9199;
+  --brass-soft: rgba(139, 145, 153, 0.16);
+  --cyan: #F2F4F7;
   --display: "Bodoni Moda", "Didot", "Bodoni 72", "Iowan Old Style", Georgia, serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --max: 1440px;
@@ -27,7 +27,7 @@ body {
   background:
     radial-gradient(circle at 82% 8%, rgba(201, 162, 39, 0.10), transparent 28rem),
     radial-gradient(circle at 8% 42%, rgba(228, 87, 46, 0.08), transparent 34rem),
-    linear-gradient(180deg, #0b0c0e 0%, #0d0f12 52%, #090a0c 100%);
+    linear-gradient(180deg, #0B0C0E 0%, #121317 52%, #050506 100%);
   font-family: var(--mono);
   font-size: 14px;
   line-height: 1.6;
@@ -133,6 +133,9 @@ a:hover { color: var(--vermilion); }
 
 h1, h2, h3, p { margin-top: 0; }
 
+h1 .year { font: 600 0.22em/1 var(--mono); letter-spacing: 0.24em;
+  font-style: normal; color: var(--paper-faint); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 0.45em 0.8em; vertical-align: super; }
 h1 {
   margin: 0;
   font-family: var(--display);
@@ -204,7 +207,7 @@ h1 span {
   place-items: center;
   border-radius: 50%;
   color: var(--ink);
-  background: radial-gradient(circle at 35% 30%, #f3d36a, var(--brass) 58%, #8e6d12);
+  background: radial-gradient(circle at 35% 30%, #F2F4F7, var(--brass) 58%, #050506);
   font-family: var(--display);
   font-size: clamp(1.3rem, 3vw, 2.4rem);
   font-weight: 900;
@@ -579,7 +582,7 @@ h3 {
   border: 1px solid var(--line-strong);
   background:
     radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.08), transparent 55%),
-    #090a0c;
+    #050506;
   aspect-ratio: 1;
   overflow: hidden;
 }

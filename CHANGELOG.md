@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.8.67 — VOIDASI 2027: one silver design, and copy / edit / paste everywhere
+
+Published: 2026-12-28
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Ships one palette: near-black ground, silver accent, one warm red for errors.
+  `voidai.theme` holds the nine tokens and `SURFACES` names every file that must
+  carry them, so a surface that drifts fails `tests/test_theme.py` instead of
+  quietly shipping a different colour.
+- Restyles all four public surfaces with those tokens: the mobile UI that both
+  the APKs and the five IPA targets render, the desktop tray client, and the
+  BOT, GPT and SYSTEM Spaces. The Spaces lose their blue, violet, cream and
+  vermilion accents.
+- Adds the 2027 wordmark: the hero wordmark is a white-to-silver gradient with a
+  `2027` chip, and the README and changelog carry the new name.
+- Adds copy, edit and paste to the mobile UI: `EDIT` on any of your own messages
+  puts it back in the composer, `⧉` pastes the clipboard into the composer, and
+  every code block gains its own `COPY` chip. `COPY` and `RETRY` stay on replies.
+- Adds the same to the desktop client: `COPY LAST`, `EDIT LAST` and `PASTE`
+  buttons, Ctrl+C on a transcript selection, Ctrl+V and Ctrl+Shift+V in the
+  composer, and right-click menus on both the transcript and the composer.
+- Bumps to 1.8.67 (version code 95) with SDK 0.7.17, and republishes the wheel,
+  the Spaces and the dataset from that tag so the Hugging Face copy matches the
+  tree.
+
 ## v1.8.66 — VOIDASI is the main app again, and every archive is linked
 
 Published: 2026-12-30

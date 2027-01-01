@@ -2,9 +2,9 @@
 <resources>
     <style name="Theme.VOIDASIGPT" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowBackground">#050505</item>
-        <item name="android:statusBarColor">#050505</item>
-        <item name="android:navigationBarColor">#050505</item>
+        <item name="android:windowBackground">#050506</item>
+        <item name="android:statusBarColor">#050506</item>
+        <item name="android:navigationBarColor">#050506</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

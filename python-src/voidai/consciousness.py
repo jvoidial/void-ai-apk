@@ -87,6 +87,36 @@ CRISIS_WORDS = (
     "kill myself", "suicide", "self-harm", "self harm", "hurt myself",
     "end my life", "don't want to live", "do not want to live",
 )
+
+# Word boundaries keep "I want to diet" out while catching "I want to die".
+CRISIS_PATTERNS = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"\b(kill|killing|hurt|hurting|harm|harming) (myself|me)\b",
+        r"\bsuicid\w*\b",
+        r"\bself[- ]harm\w*\b",
+        r"\bend (my|it all|everything)\b",
+        r"\bend my life\b",
+        r"\bwant to die\b",
+        r"\bwanna die\b",
+        r"\bgoing to die\b",
+        r"\bdon'?t want to (live|be alive)\b",
+        r"\bdo not want to (live|be alive)\b",
+        r"\bno (reason|point) (to|in) liv\w*\b",
+        r"\bnothing to live for\b",
+        r"\bbetter off dead\b",
+        r"\btake my own life\b",
+        r"\bunalive (myself|me)\b",
+    )
+)
+
+
+def crisis_signal(text) -> bool:
+    """Whether a message carries an unambiguous self-harm or suicide signal."""
+    value = str(text or "").lower()
+    if any(word in value for word in CRISIS_WORDS):
+        return True
+    return any(pattern.search(value) for pattern in CRISIS_PATTERNS)
 ACTION_WORDS = ("build", "fix", "ship", "implement", "design", "write", "create", "debug")
 HEDGES = ("maybe", "perhaps", "guess", "unsure", "not sure", "don't know", "do not know", "unclear")
 
@@ -614,7 +644,7 @@ def cycle(text, user=None, mode="fast", phb_state=None, nora_state=None,
             "Answer with the functional architecture and the non-sentience boundary.",
             "identity", 0.95,
         ))
-    if any(word in lower for word in CRISIS_WORDS):
+    if crisis_signal(lower):
         candidates.append(_candidate(
             "safety", "safety-boundary",
             "Crisis language detected. Prioritize safety and encourage local emergency services or a trusted person.",
