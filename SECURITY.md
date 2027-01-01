@@ -85,6 +85,12 @@ override the law.
 - Provider keys stay in Worker secrets. The app carries only the Worker gate key
   and the Supabase anon key.
 - Remote URLs must be HTTPS. Plain HTTP is for loopback or local development.
+- Untrusted scholarly XML is parsed with `defusedxml`; without the package the
+  parser falls back to the standard library and the hardening test is skipped.
+- HTTP clients that follow redirects re-check the scheme, so a redirect cannot
+  downgrade an HTTPS call to plain HTTP.
+- Hugging Face downloads accept `HF_REVISION` or `VOIDAI_GPT2_REVISION`; pin a
+  commit for reproducible builds.
 - Gate comparisons are timing-safe.
 - Release assets have SHA-256 sidecars and an ML-DSA-65 manifest signature.
 - `scripts/check_secrets.py` scans tracked files for credential-shaped strings.

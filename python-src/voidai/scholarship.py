@@ -14,8 +14,16 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from typing import Any
+
+try:
+    from defusedxml import DefusedXmlException, ElementTree as ET
+    XML_HARDENED = True
+except ImportError:  # a source checkout without the optional hardening package
+    import xml.etree.ElementTree as ET
+
+    DefusedXmlException = ET.ParseError
+    XML_HARDENED = False
 
 from . import config, knowledge_packs
 
@@ -214,7 +222,7 @@ def _crossref(query: str, limit: int) -> list[dict[str, Any]]:
 def _parse_arxiv(text: str) -> list[dict[str, Any]]:
     try:
         root = ET.fromstring(text)
-    except ET.ParseError as exc:
+    except (ET.ParseError, DefusedXmlException) as exc:
         raise ScholarshipError("arXiv returned invalid XML") from exc
     rows = []
     for entry in root.findall(ATOM + "entry"):
