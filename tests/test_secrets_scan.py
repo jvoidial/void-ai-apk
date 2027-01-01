@@ -48,6 +48,23 @@ class SecretsScanTests(TestCase):
         findings = check_secrets.scan('key = "hf_%s"' % BODY)
         self.assertEqual([(1, "huggingface-token")], findings)
 
+    def test_history_mode_reads_added_lines_only(self):
+        diff = "\n".join((
+            "@@commit " + "a" * 40,
+            "diff --git a/app.js b/app.js",
+            "--- a/app.js",
+            "+++ b/app.js",
+            "@@ -7,0 +8,2 @@",
+            "+const key = \"hf_%s\";" % BODY,
+            "+const label = \"harmless\";",
+            "@@ -40,1 +42,0 @@",
+            "-const old = \"gsk_%s\";" % BODY,
+        ))
+        self.assertEqual(
+            [("a" * 40, "app.js", 8, "huggingface-token")],
+            check_secrets.history_additions(diff),
+        )
+
     def test_the_repository_is_clean(self):
         with redirect_stdout(StringIO()) as out:
             code = check_secrets.main()

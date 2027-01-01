@@ -3,6 +3,10 @@
 
 This is a focused, dependency-free guard for the common leaked-token formats.
 It prints only the file, line, and rule name; it never prints the matched value.
+
+`--history` scans every commit instead of the working tree. A token that was
+committed and later removed stays readable in the history, so this mode is the
+check to run before a repository is made public or handed to a new owner.
 """
 
 from __future__ import annotations
@@ -57,7 +61,45 @@ def tracked_files() -> list[Path]:
     return [Path(item) for item in raw.decode().split("\0") if item]
 
 
-def main() -> int:
+def history_additions(diff: str) -> list[tuple[str, str, int, str]]:
+    """(commit, path, line number, rule) for each added line that matches."""
+    found = []
+    commit = "?"
+    path = "?"
+    line_number = 0
+    for line in diff.splitlines():
+        if line.startswith("@@commit "):
+            commit = line.split()[1]
+            continue
+        if line.startswith("+++ b/"):
+            path = line[6:]
+            line_number = 0
+            continue
+        if line.startswith("@@"):
+            match = re.search(r"\+(\d+)", line)
+            line_number = int(match.group(1)) - 1 if match else 0
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        line_number += 1
+        for _, name in scan(line[1:]):
+            found.append((commit, path, line_number, name))
+    return found
+
+
+def history_findings() -> list[tuple[str, str, int, str]]:
+    diff = subprocess.run(
+        ["git", "log", "-p", "--all", "--unified=0", "--format=@@commit %H"],
+        check=True,
+        capture_output=True,
+    ).stdout.decode("utf-8", "replace")
+    return history_additions(diff)
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = sys.argv[1:] if argv is None else argv
+    if "--history" in arguments:
+        return report_history()
     findings: list[tuple[str, int, str]] = []
     for path in tracked_files():
         try:
@@ -75,6 +117,18 @@ def main() -> int:
         print("Remove the value, rotate the credential, and use environment/secrets storage.")
         return 1
     print("No credential-shaped strings found in tracked files.")
+    return 0
+
+
+def report_history() -> int:
+    findings = history_findings()
+    if findings:
+        print("Credential-shaped strings in history (values intentionally hidden):")
+        for commit, path, line, name in findings:
+            print(f"  {commit[:12]} {path}:{line} [{name}]")
+        print("Rotate the credential first; a rewrite does not make a leaked key safe.")
+        return 1
+    print("No credential-shaped strings in the commit history.")
     return 0
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## Licence — MIT, 2027
+
+The project moved from `GPL-2.0-or-later` to the MIT License, copyright 2027
+VOIDASI. `LICENSE` carries the new text; `LICENSE-GPL-3.0.txt` still ships for
+the LGPL-3.0 desktop components. MIT is compatible with the Apache-2.0 Android
+libraries and carries no App Store distribution conflict. Releases published
+before this change keep the GPL terms they were published with.
+
 ## v1.8.70 — the pixels 1.8.69 only claimed to fix
 
 Published: 2026-12-29

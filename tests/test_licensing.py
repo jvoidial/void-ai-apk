@@ -13,15 +13,17 @@ def read(relative):
 
 
 class LicenseTests(unittest.TestCase):
-    def test_project_is_gpl2_or_later(self):
-        self.assertIn("GNU GENERAL PUBLIC LICENSE", read("LICENSE"))
-        self.assertIn("Version 2, June 1991", read("LICENSE"))
-        self.assertIn("GPL-2.0-or-later", read("LICENSING.md"))
-        self.assertIn("GPL-2.0-or-later", read("README.md"))
+    def test_project_is_mit(self):
+        licence = read("LICENSE")
+        self.assertIn("MIT License", licence)
+        self.assertIn("Permission is hereby granted, free of charge", licence)
+        self.assertIn("Copyright (c) 2027 VOIDASI", licence)
+        self.assertIn("MIT", read("LICENSING.md"))
+        self.assertIn("MIT", read("README.md"))
 
-    def test_gpl3_text_is_present_for_combined_binary(self):
+    def test_gpl3_text_ships_for_the_lgpl_desktop_components(self):
         self.assertIn("Version 3, 29 June 2007", read("LICENSE-GPL-3.0.txt"))
-        self.assertIn("GPL-3.0-or-later", read("LICENSING.md"))
+        self.assertIn("LICENSE-GPL-3.0.txt", read("LICENSING.md"))
 
     def test_third_party_notices_cover_shipped_components(self):
         notices = read("THIRD_PARTY_NOTICES.md")
@@ -37,7 +39,7 @@ class LicenseTests(unittest.TestCase):
         ):
             self.assertIn(name, notices)
         self.assertIn("Apache-2.0", notices)
-        self.assertIn("GPL-3.0-or-later", notices)
+        self.assertIn("LGPL-3.0", notices)
 
     def test_three_js_notice_survives_in_web_ui(self):
         html = read("android-app/app/src/main/assets/index.html")
@@ -58,7 +60,7 @@ class LicenseTests(unittest.TestCase):
 
     def test_cli_metadata_declares_license(self):
         project = read("pyproject.toml")
-        self.assertIn('license = "GPL-2.0-or-later"', project)
+        self.assertIn('license = "MIT"', project)
         self.assertIn('license-files = ["LICENSE", "LICENSE-GPL-3.0.txt", "LICENSING.md"]', project)
 
 

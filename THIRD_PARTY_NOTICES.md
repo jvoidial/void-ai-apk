@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-VOIDAI is distributed under `GPL-2.0-or-later`. This file records the
+VOIDAI is distributed under `MIT`. This file records the
 third-party components used by the project. It does not replace the full
 license text shipped by each upstream project.
 
@@ -83,16 +83,17 @@ These are not shipped in the Android APK or iOS IPA.
 | Void SDK and CLI | MIT | https://github.com/voidzero-dev/void |
 
 VoidZero's open-source toolchain is MIT-licensed and compatible with
-GPL-2.0-or-later. The Void hosted deployment platform has separate service
+this project's MIT terms. The Void hosted deployment platform has separate service
 terms; using its SDK does not change those terms.
 
 ## License compatibility notes
 
-- MIT, BSD-3-Clause, and GPL-2.0-with-Classpath-Exception components are
-  compatible with GPL-2.0-or-later.
-- Apache-2.0 components are compatible with GPLv3, not GPLv2-only. The combined
-  Android binary is therefore distributed under GPL-3.0-or-later, using the
-  "or later" option in the project license.
+- MIT, BSD-3-Clause, Apache-2.0, and GPL-2.0-with-Classpath-Exception components
+  can all be combined with MIT source and shipped in a binary.
+- The LGPL-3.0 desktop components (`pystray`, `pynput`) and the LGPL-2.1
+  `python-xlib` keep their own terms. Ship their notices and the GNU GPL version
+  3 text (`LICENSE-GPL-3.0.txt`) with the desktop archive, and keep the library
+  replaceable by the recipient.
 - No Google Play Services, Firebase, SafetyNet, or Play Integrity component is
   linked into the Android app.
 

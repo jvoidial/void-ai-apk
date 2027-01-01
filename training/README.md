@@ -121,5 +121,5 @@ The on-device path uses LiteRT-LM with Gemma 4 E2B. See
 ## Licensing
 
 Check the base model licence before shipping. Qwen3 and gpt-oss are Apache 2.0.
-Gemma has its own terms. Keep the GPL notices for the app and the model licence
+Gemma has its own terms. Keep the MIT notices for the app and the model licence
 files for the weights.

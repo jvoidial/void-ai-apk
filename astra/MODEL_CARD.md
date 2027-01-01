@@ -143,6 +143,6 @@ organ, or a route to superintelligence.
 
 - Base: Qwen3-8B, Apache 2.0.
 - Fine-tuned derivative: Apache 2.0 with notices preserved.
-- App: GPL-2.0-or-later.
+- App: MIT.
 - Keep `THIRD_PARTY_NOTICES.md`, the Apache 2.0 licence, and the VoidZero
   attribution.

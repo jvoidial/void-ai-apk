@@ -334,15 +334,15 @@ Useful for a cheap persona experiment, not for the main model.
 - The free 10k-neuron/day allocation is shared across the account. VOIDAI
   already exhausted it in normal use.
 
-## Licensing and GPL
+## Licensing
 
-- The app stays GPL-2.0-or-later. Model weights are separate works with their
-  own licences.
+- The app stays MIT. Model weights are separate works with their own
+  licences.
 - Qwen3 and gpt-oss are Apache 2.0; include the licence and NOTICE files.
 - Gemma has its own terms. Verify the exact Gemma 4 model card before shipping.
 - Llama 4 is not OSI-open and adds attribution and MAU conditions.
 - Do not train on data the user does not own or have consent to use.
-- Keep the existing VoidZero attribution and GPL notices.
+- Keep the existing VoidZero attribution and MIT notices.
 
 ## Safety and evaluation
 

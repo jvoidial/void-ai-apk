@@ -92,7 +92,7 @@ review the facts, the jurisdiction, and the limitation dates.
 
 First identify what they actually use:
 
-- the GPL source code;
+- the MIT source code;
 - Apache-2.0 Astra weights;
 - a hosted API or service;
 - the VOIDAI name or logo;
@@ -100,7 +100,7 @@ First identify what they actually use:
 
 Then check the licence and contract:
 
-- GPL and Apache rights cannot be revoked by a website terms page.
+- MIT and Apache rights cannot be revoked by a website terms page.
 - A hosted service can have its own terms, rate limits, and acceptable-use
   rules.
 - A proprietary weight set or API needs a separate written licence.

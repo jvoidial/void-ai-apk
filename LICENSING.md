@@ -1,10 +1,17 @@
 # Licensing
 
-VOIDAI is licensed under the **GNU General Public License, version 2 or
-(at your option) any later version** (`GPL-2.0-or-later`).
+VOIDAI is licensed under the **MIT License**. `LICENSE` carries the text and
+the copyright line:
 
-- `LICENSE` contains the GPL version 2 text.
-- `LICENSE-GPL-3.0.txt` contains the GPL version 3 text.
+```
+MIT License
+
+Copyright (c) 2027 VOIDASI
+```
+
+- `LICENSE` contains the MIT text.
+- `LICENSE-GPL-3.0.txt` contains the GNU GPL version 3 text, shipped for the
+  LGPL-3.0 components bundled in the desktop build.
 - `THIRD_PARTY_NOTICES.md` lists the third-party components and their licenses.
 
 ## Licence layers
@@ -13,50 +20,46 @@ Keep these layers separate:
 
 | Layer | Licence or contract |
 |---|---|
-| Source code in this repository | `GPL-2.0-or-later` |
-| Combined Android, desktop, and terminal binaries | `GPL-3.0-or-later`, using the "or later" option |
+| Source code in this repository | `MIT` |
+| Combined Android, desktop, and terminal binaries | `MIT`, plus the notices for the bundled third-party components |
 | Astra weights derived from `Qwen/Qwen3-8B` | Apache-2.0 with the base model notices |
 | Hosted service | [docs/TERMS.md](docs/TERMS.md) and [docs/PRIVACY.md](docs/PRIVACY.md) |
 | Name and logo | [TRADEMARK.md](TRADEMARK.md) |
-| Future proprietary weights or hosted API | Separate written licence; not granted by GPL or Apache |
+| Future proprietary weights or hosted API | Separate written licence; not granted by MIT or Apache |
 
-The hosted terms are a service contract. They do not revoke GPL or Apache
+The hosted terms are a service contract. They do not revoke MIT or Apache
 rights, and they do not turn open weights into proprietary weights.
 
 If a proprietary weight set, private fine-tune, or paid API is added later, keep
 it in a separate repository or release channel with its own licence. Do not
-label it GPL or Apache, and do not describe it as part of the open release.
+label it MIT or Apache, and do not describe it as part of the open release.
 
-## Why GPL-2.0-or-later instead of GPL-2.0-only
+## Why MIT
 
-The Android application links Apache-2.0 libraries, including AndroidX,
-Material Components, Ktor, and kotlinx. Apache-2.0 is compatible with GPLv3,
-but not with GPLv2-only.
+MIT is permissive, short, and compatible with every dependency in the build:
 
-The VOIDAI source is offered under `GPL-2.0-or-later`. A binary distribution
-that combines the source with Apache-2.0 libraries is distributed under
-`GPL-3.0-or-later`, which is one of the later-version options allowed by the
-source license. This keeps the source under the GPLv2-or-later terms while
-respecting the Apache-2.0 patent and notice conditions.
+- Apache-2.0 libraries, including AndroidX, Material Components, Ktor, and
+  kotlinx, can be combined with MIT source and shipped in a binary without a
+  copyleft obligation on the combined work.
+- The LGPL-3.0 desktop components (`pystray`, `pynput`) keep their own terms and
+  notices; MIT source adds no conflict, and the GPL version 3 text ships
+  alongside them.
+- MIT carries no distribution conflict with the Apple App Store review
+  guidelines, so the iOS build can be offered through any channel rather than
+  sideload only. Google Play, F-Droid-style sideloading, and direct APK
+  installation are equally unaffected.
 
-If you need a GPL-2.0-only distribution, the Apache-2.0 Android dependencies
-must be replaced or removed first. That is not the current build.
-
-The desktop executable bundles LGPL-3.0 components (`pystray` and `pynput`).
-It is therefore distributed under `GPL-3.0-or-later`, using the "or later"
-option in the project license. The desktop source remains available under
-`GPL-2.0-or-later`.
+Earlier releases were published under `GPL-2.0-or-later`, with combined binaries
+under `GPL-3.0-or-later`. Those releases keep the terms they were published
+with; this licence applies from the release that ships this file onward.
 
 ## Distribution notes
 
 - The source for each released binary is the matching Git tag in this
   repository, including the build scripts and Gradle files.
-- Keep the copyright and license notices for MIT, BSD, Apache-2.0, and
+- Keep the copyright and license notices for MIT, BSD, Apache-2.0, LGPL, and
   GPL-2.0-with-Classpath-Exception components.
 - Do not remove the Three.js MIT notice from the bundled web UI.
-- GPLv2 and GPLv3 have known conflicts with Apple App Store distribution terms.
-  Direct IPA sideloading is supported; App Store distribution needs a separate
-  legal review or a separate commercial license.
 - GrapheneOS, F-Droid-style sideloading, and direct APK installation do not
   require Google Play Services.
 

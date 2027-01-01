@@ -122,8 +122,7 @@ class LegalAcceptanceTests(unittest.TestCase):
         licensing = self.read(ROOT / "LICENSING.md")
         for marker in (
             "Licence layers",
-            "GPL-2.0-or-later",
-            "GPL-3.0-or-later",
+            "MIT",
             "Apache-2.0",
             "proprietary",
             "TRADEMARK.md",
