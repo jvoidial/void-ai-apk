@@ -98,6 +98,20 @@ VOIDAI has five runtime surfaces:
 - Both Python servers return CORS headers and support an optional bearer token
   (`VOIDAI_SERVER_TOKEN`, `VOIDAI_BACKEND_TOKEN`).
 
+## Inference acceleration planning
+
+- `python-src/voidai/accelerate.py` is the roofline planner: decode is bounded
+  by memory bandwidth, prefill by compute, and speculative decoding multiplies
+  the decode ceiling by the accepted run length
+  `(1 - a^(k+1)) / (1 - a)`.
+- A model that overflows device memory reads active experts from host RAM, so
+  the planner switches to the host bandwidth figure. Using the VRAM number
+  there overstates a streamed MoE several-fold.
+- `voidai accelerate plan|roofline|fit` and `client.accelerate` expose it. It
+  reports ceilings, not benchmarks; every result carries the disclosure.
+- The planner does not rank quantisation quality, model kernel efficiency, or
+  cover custom silicon. Do not present a ceiling as measured throughput.
+
 ## CI notes
 
 - Compute tiers and the self-hosted CUDA runner contract are documented in

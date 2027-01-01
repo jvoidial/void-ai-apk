@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODEL="${MODEL:-VOIDASI/voidasi-astra-8b}"
+MODEL="${MODEL:-VOIDASI/voidasi-gpt-8b}"
 VECTOR="${WEIGHTLESS_STEER_PATH:-}"
 PORT="${PORT:-8000}"
 TP="${TP:-1}"

@@ -45,7 +45,7 @@ weapons, CSAM, credential theft, diagnosis, and dosing.
 Fast path for a supported architecture:
 
 ```sh
-MODEL=VOIDASI/voidasi-astra-8b \
+MODEL=VOIDASI/voidasi-gpt-8b \
 WEIGHTLESS_STEER_PATH=vectors/voidasi-qwen3-8b.gguf \
 deploy/production-8b/serve.sh
 ```
@@ -80,7 +80,7 @@ before exposing it.
 
 ```sh
 voidai glp publish vectors/voidasi-qwen3-8b.gguf \
-  --repo VOIDASI/glp-voidasi-astra-8b \
+  --repo VOIDASI/glp-qwen3-8b \
   --base Qwen/Qwen3-8B \
   --revision <base-sha>
 ```

@@ -1682,11 +1682,8 @@ async function callGroqAuto(env, messages, model, opts) {
 async function probeWorkersModels(env) {
   const models = [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
     '@cf/meta/llama-4-scout-17b-16e-instruct',
     '@cf/qwen/qwen2.5-coder-32b-instruct',
-    '@cf/qwen/qwq-32b',
-    '@cf/google/gemma-3-12b-it',
     '@cf/mistralai/mistral-small-3.1-24b-instruct'
   ];
   const messages = [{ role: 'user', content: 'Reply with exactly AI_OK' }];
@@ -1788,11 +1785,13 @@ async function leanGroqResult(messages, env, opts) {
 
 async function callWorkersText(messages, env, opts) {
   opts = opts || {};
+  // llama-3.2-3b, qwq-32b and gemma-3-12b-it were retired on the Workers AI
+  // catalog; keep this list to models the probe confirms live.
   var models = [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
     '@cf/meta/llama-4-scout-17b-16e-instruct',
-    '@cf/qwen/qwen2.5-coder-32b-instruct'
+    '@cf/qwen/qwen2.5-coder-32b-instruct',
+    '@cf/mistralai/mistral-small-3.1-24b-instruct'
   ];
   var errors = [];
   for (var i = 0; i < models.length; i++) {
@@ -1904,6 +1903,33 @@ function timingSafeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
   return diff === 0;
+}
+
+// The app key ships inside every APK/IPA, so it must never reach an owner
+// route. Owner actions require VOIDAI_ADMIN, which is never built into a client.
+function isAdminKey(request, env) {
+  const key = request.headers.get('X-VOID-KEY') || '';
+  return !!env.VOIDAI_ADMIN && timingSafeEqual(key, env.VOIDAI_ADMIN);
+}
+
+// Bring-your-own-key: a caller may supply their own provider key so the usage
+// bills to them instead of the operator. Read from the request body, never a
+// header, because invocation logs capture request headers.
+function envWithUserProviderKey(env, body) {
+  const raw = body && (body.provider_key || body.providerKey);
+  if (typeof raw !== 'string') return env;
+  const key = raw.trim();
+  if (key.length < 20 || key.length > 300 || /\s/.test(key)) return env;
+  let patch = null;
+  if (key.startsWith('gsk_')) patch = { GROQ_API_KEY: key };
+  else if (key.startsWith('sk-or-')) patch = { OPENROUTER_API_KEY: key };
+  if (!patch) return env;
+  // A caller who brings a key must not fall through to the operator's
+  // credentials when theirs is rejected. Blanking them makes the request fail
+  // with the caller's own provider error instead of spending the owner's quota.
+  return Object.assign({}, env, {
+    OPENROUTER_API_KEY: '', GEMINI_API_KEY: '', OWN_MODEL_URL: '', OWN_MODEL_KEY: '', AI: undefined
+  }, patch);
 }
 
 function safeUserId(value) {
@@ -5416,6 +5442,12 @@ export default {
       }});
     }
 
+    // Supabase renamed the anon key to "publishable"; both must resolve to the
+    // same binding or every sbFetch/authenticateUser call silently degrades.
+    if (!env.SUPABASE_ANON_KEY && env.SUPABASE_PUBLISHABLE_KEY) {
+      env = Object.assign({}, env, { SUPABASE_ANON_KEY: env.SUPABASE_PUBLISHABLE_KEY });
+    }
+
     const key = request.headers.get('X-VOID-KEY') || '';
     const authed = keyConfigured(env.VOIDAI) && timingSafeEqual(key, env.VOIDAI);
     const authUser = await authenticateUser(request, env);
@@ -5425,6 +5457,14 @@ export default {
     const openRouterBase = openRouterBaseUrl(env, request);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    // The in-memory bucket below is per-isolate, so it cannot bound a
+    // distributed caller. The platform limiter is the authoritative one.
+    if (env.CHAT_LIMITER) {
+      try {
+        const rl = await env.CHAT_LIMITER.limit({ key: ip });
+        if (!rl.success) return json({ error: { message: 'rate limit' } }, 429);
+      } catch (e) {}
+    }
     const now = Date.now();
     const b = rateBuckets.get(ip) || { count: 0, reset: now + RATE_WINDOW };
     if (now > b.reset) { b.count = 0; b.reset = now + RATE_WINDOW; }
@@ -5566,6 +5606,10 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/sync/status' && request.method === 'GET') {
+      const syncKey = request.headers.get('X-VOID-KEY') || '';
+      if (!timingSafeEqual(syncKey, env.VOIDAI) && !(await authenticateUser(request, env))) {
+        return json({ error: { message: 'unauthorized' } }, 401);
+      }
       const models = await loadModelRegistry(env);
       const astra = models.find(function (r) {
         return r && (r.id === 'voidai-astra' || r.name === 'VOIDAI Astra');
@@ -5630,7 +5674,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/cloud/status' && request.method === 'GET') {
-      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       var cloudTargets = Object.keys(CLOUD_WORKFLOWS);
       var cloudRuns = [];
       for (var ci = 0; ci < cloudTargets.length; ci++) {
@@ -5661,7 +5705,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/cloud/build' && request.method === 'POST') {
-      if (!authed && !authUser) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       var cloudBody;
       try { cloudBody = await request.json(); }
       catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
@@ -5992,8 +6036,7 @@ export default {
       if (request.method !== 'GET') {
         return new Response(null, { status: 405, headers: { 'Allow': 'GET', 'Access-Control-Allow-Origin': '*' } });
       }
-      const srcKey = request.headers.get('X-VOID-KEY') || '';
-      if (!keyConfigured(env.VOIDAI) || !timingSafeEqual(srcKey, env.VOIDAI)) {
+      if (!isAdminKey(request, env)) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const cacheKey = new Request(new URL(request.url).origin + '/__voidai_source_cache', { method: 'GET' });
@@ -6028,7 +6071,9 @@ export default {
         const respHeaders = {
           'Content-Type': 'text/plain; charset=utf-8',
           'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'public, max-age=60',
+          // The source dump is owner-only. A public directive let the edge
+          // serve it to anyone for 60s without ever invoking the gate.
+          'Cache-Control': 'no-store',
           'X-Cache': 'MISS'
         };
         if (workerVersion) respHeaders['X-Worker-Version'] = workerVersion;
@@ -6042,7 +6087,7 @@ export default {
     }
 
     if (new URL(request.url).pathname === '/init-consciousness' && request.method === 'POST') {
-      if (!authed) return json({ error: { message: 'unauthorized' } }, 401);
+      if (!isAdminKey(request, env)) return json({ error: { message: 'owner key required' } }, 403);
       try {
         var init = await initConsciousnessTables(env);
         return json({ ok: init.ok, message: init.ok ? 'consciousness tables initialized' : 'some statements failed', results: init.results || [] });
@@ -6473,6 +6518,9 @@ export default {
     let body;
     try { body = await request.json(); }
     catch (e) { return json({ error: { message: 'invalid json' } }, 400); }
+
+    // A caller-supplied provider key takes over for this request only.
+    env = envWithUserProviderKey(env, body);
 
     let messages = (Array.isArray(body.messages) ? body.messages : [])
       .filter(function (m) { return m && m.role !== 'system' && m.content != null; })

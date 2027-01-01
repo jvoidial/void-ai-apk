@@ -23,11 +23,27 @@ jobs:
       - name: Require deployment credential
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VOIDAI_ADMIN: ${{ secrets.VOIDAI_ADMIN }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || {
             echo "::error::CLOUDFLARE_API_TOKEN is not configured for this repository."
             exit 1
           }
+          # The Worker gates every owner route on VOIDAI_ADMIN and fails closed.
+          # Deploying without it removes /source, /cloud/*, and the diagnostics
+          # from the owner as well, so the run stops here instead.
+          test -n "$VOIDAI_ADMIN" || {
+            echo "::error::VOIDAI_ADMIN is not configured for this repository. Add it as a repository secret before deploying."
+            exit 1
+          }
+
+      - name: Set the owner key
+        working-directory: cloudflare-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VOIDAI_ADMIN: ${{ secrets.VOIDAI_ADMIN }}
+        run: printf '%s' "$VOIDAI_ADMIN" | npx --yes wrangler secret put VOIDAI_ADMIN --name void-ai-proxy
 
       - name: Deploy
         uses: cloudflare/wrangler-action@v3

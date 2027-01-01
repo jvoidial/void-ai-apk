@@ -47,13 +47,13 @@ gh workflow run build-astra.yml \
   -f data=training/data/train.jsonl \
   -f epochs=1 \
   -f upload_hf=true \
-  -f hf_repo=VOIDASI/voidasi-astra-8b
+  -f hf_repo=VOIDASI/voidasi-gpt-8b
 ```
 
 Requirements:
 
 - A self-hosted CUDA runner with the `gpu` label and at least 24 GB VRAM.
-- `HF_TOKEN` with write access to `VOIDASI/voidasi-astra-8b`.
+- `HF_TOKEN` with write access to `VOIDASI/voidasi-gpt-8b`.
 - Reviewed, provenance-labelled conversation data.
 - A licence review for the base model.
 
@@ -92,7 +92,7 @@ storage, then publish:
 ```sh
 python3 scripts/hf_publish.py \
   --model-dir dist/voidasi-astra-8b \
-  --repo-id VOIDASI/voidasi-astra-8b \
+  --repo-id VOIDASI/voidasi-gpt-8b \
   --private
 ```
 
@@ -112,7 +112,7 @@ voidai glp derive --install \
   --harmless training/glp/pairs/ordinary.json \
   --out vectors/voidasi-qwen3-8b.gguf
 voidai glp publish vectors/voidasi-qwen3-8b.gguf \
-  --repo VOIDASI/glp-voidasi-qwen3-8b \
+  --repo VOIDASI/glp-qwen3-8b \
   --base Qwen/Qwen3-8B
 ```
 
@@ -133,7 +133,7 @@ described as a QLoRA run. See [GRANT_DRAFTS.md](GRANT_DRAFTS.md) and
 ```sh
 PYTHONPATH=python-src python3 -m voidai facets check astra/data/train.jsonl --strict
 PYTHONPATH=python-src python3 -m voidai versions
-python3 scripts/check_models.py --repo VOIDASI/voidasi-astra-8b
+python3 scripts/check_models.py --repo VOIDASI/voidasi-gpt-8b
 ```
 
 Do not train on closed-model outputs. Do not put `HF_TOKEN` in a notebook,

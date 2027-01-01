@@ -29,7 +29,7 @@ on:
         default: false
         type: boolean
       hf_repo:
-        description: "Hugging Face repo id, for example your-org/voidai-astra-8b."
+        description: "Hugging Face repo id, for example VOIDASI/voidasi-gpt-8b."
         required: false
         default: ""
         type: string

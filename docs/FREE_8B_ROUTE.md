@@ -99,7 +99,30 @@ serves the quantized models on CPU, measures real throughput, and records the
 numbers in `docs/CPU_BENCHMARK.json`. On four threads a 0.6B answers at 45.8 t/s
 and an 8B at 6.4 t/s, and speculative decoding made it slower, not faster.
 
+[notebooks/VOIDASI-COLAB-QLORA.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-COLAB-QLORA.ipynb)
+detects the runtime and picks a lane: 4-bit QLoRA on `Qwen/Qwen3-8B` when a T4 is
+attached, LoRA on `Qwen/Qwen3-0.6B` when it is not. Both lanes audit the corpus,
+train, write a report, upload the adapter to `VOIDASI/voidasi-gpt-8b-adapter`, and
+open a `train/colab-*` branch with the report.
+
+Set `TECHNIQUE` in cell 1 to pick the adapter method: `qlora` is plain 4-bit
+LoRA, `dora` adds a weight-decomposition magnitude vector, and `rslora`
+rescales alpha by the square root of the rank. Packing is always on for the GPU
+lane, because the corpus median answer is 151 characters and packing short
+examples into full sequences is where most of the speedup comes from. Both
+techniques are skipped with a warning on an Unsloth build that predates them.
+
+Step 9 calls `scripts/build_production_model.py`, which merges the adapter into
+its base and can export a GGUF. It refuses to start when the host cannot hold
+the merge, and it refuses to merge an adapter into a base the adapter was not
+trained on, because that produces a model that loads and does not work. Check
+the plan without loading any weights:
+
+    python3 scripts/build_production_model.py --base-model Qwen/Qwen3-8B \
+        --adapter dist/adapter --out dist/merged --gguf dist/gguf --dry-run
+
 The same recipe by hand:
+
 
 ```bash
 git clone https://github.com/jvoidial/void-ai-apk.git
