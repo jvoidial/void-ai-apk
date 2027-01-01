@@ -186,7 +186,27 @@ jobs:
         with:
           ref: ${{ env.RELEASE_TAG }}
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          install_prebuilt() {
+            curl -sSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+              https://github.com/yonaskolb/XcodeGen/releases/download/2.43.0/xcodegen.zip || return 1
+            unzip -q -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist" || return 1
+            bin=$(find "$RUNNER_TEMP/xcodegen-dist" -type f -name xcodegen | head -1)
+            [ -n "$bin" ] || return 1
+            presets=$(find "$RUNNER_TEMP/xcodegen-dist" -type d -name SettingPresets | head -1)
+            if [ -n "$presets" ]; then
+              sudo mkdir -p /usr/local/share/xcodegen
+              sudo cp -R "$presets"/. /usr/local/share/xcodegen/SettingPresets/
+            fi
+            sudo install -m 0755 "$bin" /usr/local/bin/xcodegen
+          }
+          for attempt in 1 2 3; do
+            if brew install xcodegen; then break; fi
+            echo "brew install xcodegen failed (attempt $attempt); trying the prebuilt release"
+            if install_prebuilt; then break; fi
+            sleep 15
+          done
+          xcodegen --version
       - name: Build unsigned IPAs
         working-directory: ios-app
         run: ./build-unsigned-ipa.sh
