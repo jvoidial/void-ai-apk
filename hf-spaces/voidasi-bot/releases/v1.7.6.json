@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.6\n\nFixes the last permission gap in the optional Whisper listening mode.\n\n- iOS WKWebView now grants microphone capture for the local `index.html` page.\n  Without this, `getUserMedia` was denied even after the system microphone\n  permission prompt, so recorded audio never reached Whisper.\n- Camera capture is still denied; gallery photo selection is unchanged.\n- This is the same Whisper feature from 1.7.5: record a clip, auto-stop after\n  silence, POST it to `/listen`, and put the transcript in the composer or\n  send it in hands-free mode.\n\n## Setup reminder\n\n```\npip install -r local-media/requirements-stt.txt\nsudo apt install ffmpeg\npython local-media/stt_server.py\n```\n\nIn the app: **TOOLS -> AI VOICE -> Whisper URL**:\n`http://<computer-lan-ip>:8002/listen`, then **SAVE LISTEN URL**.\n\nFor a remote phone, use an HTTPS tunnel:\n```\ncloudflared tunnel --url http://localhost:8002\n```\nand paste `https://<tunnel-host>/listen`.\n\n## Verification\n\n- 68 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Android APK signed and verified as versionCode 14 / versionName 1.7.6.\n- iOS unsigned IPA verified as build 14 / version 1.7.6.\n- Security scan, Build APK, and iOS workflows are green on commit 9a93190.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.6-release.apk`\n- `VOID-AI-Odyssey-1.7.6-unsigned.ipa`\n- SHA-256 files for both\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.6",
   "published_at": "2026-11-25T09:22:04Z",

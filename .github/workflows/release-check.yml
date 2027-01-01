@@ -30,11 +30,21 @@ jobs:
 
       - name: Resolve tag for a dispatched release
         if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --tags --force
-          tag="$(git tag --points-at "${{ github.event.workflow_run.head_sha }}" | grep '^v' | sort -V | tail -1)"
+          sha="${{ github.event.workflow_run.head_sha }}"
+          tag="$(git tag --points-at "$sha" | grep '^v' | sort -V | tail -1)"
           if [ -z "$tag" ]; then
-            echo "::error::no release tag points at ${{ github.event.workflow_run.head_sha }}"
+            # A manual dispatch runs the workflow from main, whose head carries no tag;
+            # the run it belongs to has just published the newest release.
+            tag="$(gh release list --repo "${{ github.repository }}" --limit 30 \
+              --json tagName --jq '.[].tagName' | grep -E '^v[0-9]' | sort -V | tail -1)"
+            echo "::notice::no tag points at $sha; verifying the newest release ($tag)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "::error::no release tag points at $sha and no published release was found"
             exit 1
           fi
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"

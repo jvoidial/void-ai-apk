@@ -1,9 +1,17 @@
 {
-  "count": 89,
-  "generated_at": "2027-01-01T02:29:42Z",
-  "latest": "v1.8.69",
-  "newest": "v1.8.69",
+  "count": 90,
+  "generated_at": "2027-01-01T15:28:49+00:00",
+  "latest": "v1.8.70",
+  "newest": "v1.8.70",
   "releases": [
+    {
+      "assets": 87,
+      "name": "VOIDAI 1.8.70",
+      "prerelease": false,
+      "published_at": "2027-01-01T15:19:53Z",
+      "tag": "v1.8.70",
+      "url": "https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.70"
+    },
     {
       "assets": 87,
       "name": "VOIDAI 1.8.69",

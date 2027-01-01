@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.7\n\nListening is now built into the VOICE / LISTEN toggle. No Whisper URL or local\nserver is needed for the normal path.\n\n- Android uses the system `SpeechRecognizer`.\n- iOS uses `SFSpeechRecognizer` with an `AVAudioEngine` tap.\n- Tap VOICE or LISTEN, speak, and partial text appears in the composer.\n- In hands-free mode the final transcript sends automatically, the reply is\n  spoken with native TTS, then listening resumes.\n- Microphone permission is requested once and remembered by the OS.\n- The Whisper URL remains an optional fallback for recorded-audio uploads.\n- No Supabase, Worker, Cloudflare, or key changes.\n\n## Verification\n\n- 68 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Android APK signed and verified as versionCode 15 / versionName 1.7.7.\n- iOS unsigned IPA verified as build 15 / version 1.7.7.\n- Security scan, Build APK, and iOS workflows are green on commit 962508f.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.7-release.apk`\n- `VOID-AI-Odyssey-1.7.7-unsigned.ipa`\n- SHA-256 files for both\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.7",
   "published_at": "2026-11-25T09:27:09Z",
