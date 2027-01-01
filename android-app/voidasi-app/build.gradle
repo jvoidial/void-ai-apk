@@ -54,8 +54,8 @@ android {
         applicationId "com.voidasi.gpt"
         minSdk 26
         targetSdk 34
-        versionCode 94
-        versionName "1.8.66"
+        versionCode 95
+        versionName "1.8.67"
     }
 
     buildFeatures {

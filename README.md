@@ -2,14 +2,14 @@
 
 <h1 align="center">VOIDAI</h1>
 
-<p align="center">A multi-platform AI assistant with shared chat, memory, and tools.</p>
+<p align="center">VOIDASI 2027 — a multi-platform AI assistant with shared chat, memory, and tools.</p>
 
 VOIDAI runs on Android, iOS (unsigned), Windows, macOS, Linux, and the terminal.
 Chat traffic goes through a Cloudflare Worker. Groq is the primary provider, with
 OpenRouter, Gemini, and Workers AI as fallbacks. Supabase handles GitHub sign-in
 and per-user storage.
 
-Latest tagged release: v1.8.66. Python package: 0.7.16.
+Latest tagged release: v1.8.67. Python package: 0.7.17.
 
 ## Contents
 
@@ -32,34 +32,34 @@ Latest tagged release: v1.8.66. Python package: 0.7.16.
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI.1.8.66.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI.1.8.66.apk) | Signed APK, `com.voidai.app` |
-| Android terminal | [VOIDASI-TERMINAL.1.8.66.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-TERMINAL.1.8.66.apk) | Signed APK, `com.voidai.app`, app console |
-| iOS | [VOIDASI.1.8.66.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI.1.8.66.ipa) | Unsigned IPA, bundle `com.voidai.app` |
-| iOS terminal | [VOIDASI-TERMINAL.1.8.66.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-TERMINAL.1.8.66.ipa) | Unsigned IPA, bundle `com.voidai.app`, app console |
-| Windows desktop | [VOIDASI-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-Desktop-windows-x86_64.zip) | Tray client, Windows 10 or newer |
-| Linux desktop | [VOIDASI-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-Desktop-linux-x86_64.tar.gz) | Tray client, glibc 2.35 or newer |
-| macOS desktop | [VOIDASI-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-Desktop-macos-x86_64.tar.gz) | Tray client, Intel, ad-hoc signed |
-| Source | [VOIDASI.1.8.66-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI.1.8.66-source.zip) | Full source snapshot |
+| Android | [VOIDASI.1.8.67.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI.1.8.67.apk) | Signed APK, `com.voidai.app` |
+| Android terminal | [VOIDASI-TERMINAL.1.8.67.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL.1.8.67.apk) | Signed APK, `com.voidai.app`, app console |
+| iOS | [VOIDASI.1.8.67.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI.1.8.67.ipa) | Unsigned IPA, bundle `com.voidai.app` |
+| iOS terminal | [VOIDASI-TERMINAL.1.8.67.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL.1.8.67.ipa) | Unsigned IPA, bundle `com.voidai.app`, app console |
+| Windows desktop | [VOIDASI-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-Desktop-windows-x86_64.zip) | Tray client, Windows 10 or newer |
+| Linux desktop | [VOIDASI-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-Desktop-linux-x86_64.tar.gz) | Tray client, glibc 2.35 or newer |
+| macOS desktop | [VOIDASI-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-Desktop-macos-x86_64.tar.gz) | Tray client, Intel, ad-hoc signed |
+| Source | [VOIDASI.1.8.67-source.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI.1.8.67-source.zip) | Full source snapshot |
 
 ### 2. VOIDASI BOT
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI-BOT.1.8.66.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-BOT.1.8.66.apk) | Signed APK, `com.voidai.bot`, logic bot shell |
-| iOS | [VOIDASI-BOT.1.8.66.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-BOT.1.8.66.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
-| Windows desktop | [VOIDASI-BOT-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-BOT-Desktop-windows-x86_64.zip) | Tray client with BOT mode |
-| Linux desktop | [VOIDASI-BOT-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-BOT-Desktop-linux-x86_64.tar.gz) | Tray client with BOT mode |
-| macOS desktop | [VOIDASI-BOT-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-BOT-Desktop-macos-x86_64.tar.gz) | Tray client with BOT mode |
+| Android | [VOIDASI-BOT.1.8.67.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-BOT.1.8.67.apk) | Signed APK, `com.voidai.bot`, logic bot shell |
+| iOS | [VOIDASI-BOT.1.8.67.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-BOT.1.8.67.ipa) | Unsigned IPA, bundle `com.voidai.bot` |
+| Windows desktop | [VOIDASI-BOT-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-BOT-Desktop-windows-x86_64.zip) | Tray client with BOT mode |
+| Linux desktop | [VOIDASI-BOT-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-BOT-Desktop-linux-x86_64.tar.gz) | Tray client with BOT mode |
+| macOS desktop | [VOIDASI-BOT-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-BOT-Desktop-macos-x86_64.tar.gz) | Tray client with BOT mode |
 
 ### 3. VOIDASI TERMINAL
 
 | Platform | File | Form |
 |---|---|---|
-| Windows | [VOIDASI-TERMINAL-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-TERMINAL-windows-x86_64.zip) | `voidai` executable |
-| Linux | [VOIDASI-TERMINAL-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-TERMINAL-linux-x86_64.tar.gz) | `voidai` executable |
-| macOS | [VOIDASI-TERMINAL-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-TERMINAL-macos-x86_64.tar.gz) | `voidai` executable |
-| Python SDK | [voidai-0.7.16-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/voidai-0.7.16-py3-none-any.whl) | Python package |
-| Source | [voidai-0.7.16.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/voidai-0.7.16.tar.gz) | Python source archive |
+| Windows | [VOIDASI-TERMINAL-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-windows-x86_64.zip) | `voidai` executable |
+| Linux | [VOIDASI-TERMINAL-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-linux-x86_64.tar.gz) | `voidai` executable |
+| macOS | [VOIDASI-TERMINAL-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-TERMINAL-macos-x86_64.tar.gz) | `voidai` executable |
+| Python SDK | [voidai-0.7.16-py3-none-any.whl](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.16-py3-none-any.whl) | Python package |
+| Source | [voidai-0.7.16.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.16.tar.gz) | Python source archive |
 | LLM CLI | `voidai` | CLI, SDK client, and HTTP server |
 | Colab | [VOIDASI-SDK-CLI.ipynb](https://colab.research.google.com/github/jvoidial/void-ai-apk/blob/main/notebooks/VOIDASI-SDK-CLI.ipynb) | SDK, CLI, BOT, and the local API on a free runtime |
 
@@ -67,11 +67,11 @@ Latest tagged release: v1.8.66. Python package: 0.7.16.
 
 | Platform | File | Package / form |
 |---|---|---|
-| Android | [VOIDASI-GPT.1.8.66.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-GPT.1.8.66.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
-| iOS | [VOIDASI-GPT.1.8.66.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-GPT.1.8.66.ipa) | Unsigned IPA, bundle `com.voidasi.gpt` |
-| Windows desktop | [VOIDASI-GPT-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-GPT-Desktop-windows-x86_64.zip) | GPT chat tray client |
-| Linux desktop | [VOIDASI-GPT-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-GPT-Desktop-linux-x86_64.tar.gz) | GPT chat tray client |
-| macOS desktop | [VOIDASI-GPT-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.66/VOIDASI-GPT-Desktop-macos-x86_64.tar.gz) | GPT chat tray client |
+| Android | [VOIDASI-GPT.1.8.67.apk](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-GPT.1.8.67.apk) | Signed APK, `com.voidasi.gpt`, full black chat UI |
+| iOS | [VOIDASI-GPT.1.8.67.ipa](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-GPT.1.8.67.ipa) | Unsigned IPA, bundle `com.voidasi.gpt` |
+| Windows desktop | [VOIDASI-GPT-Desktop-windows-x86_64.zip](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-GPT-Desktop-windows-x86_64.zip) | GPT chat tray client |
+| Linux desktop | [VOIDASI-GPT-Desktop-linux-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-GPT-Desktop-linux-x86_64.tar.gz) | GPT chat tray client |
+| macOS desktop | [VOIDASI-GPT-Desktop-macos-x86_64.tar.gz](https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/VOIDASI-GPT-Desktop-macos-x86_64.tar.gz) | GPT chat tray client |
 | Desktop browser | [VOIDASI GPT Space](https://huggingface.co/spaces/VOIDASI/voidasi-gpt) | Static own-model chat client |
 | Model weights | [voidasi-gpt-0.6b](https://huggingface.co/VOIDASI/voidasi-gpt-0.6b) | Qwen3-0.6B LoRA preview, adapter, model card |
 Every archive above has a `.sha256` sidecar next to it in the same release.
@@ -98,7 +98,7 @@ Binaries, archives, demo files, and the 0.6B own-model preview have `.sha256`
 sidecars. The release also
 includes `release-licenses.sha256` and `release-manifest.sha256` for the
 metadata. `release-manifest.json` is signed with ML-DSA-65. See
-[v1.8.66](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.66) for the
+[v1.8.67](https://github.com/jvoidial/void-ai-apk/releases/tag/v1.8.67) for the
 full asset list and checksums.
 
 Android APKs are signed with the stable VOIDAI release key and install with
@@ -597,7 +597,7 @@ cd cloudflare-worker && npx wrangler deploy
 Release verification:
 
 ```bash
-python3 scripts/verify_release_packages.py dist --version 1.8.66 --sdk-version 0.7.16
+python3 scripts/verify_release_packages.py dist --version 1.8.67 --sdk-version 0.7.16
 python3 scripts/check_release_assets.py dist/
 python3 scripts/verify_pq_release.py \
   --manifest dist/release-manifest.json \

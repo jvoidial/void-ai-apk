@@ -38,14 +38,15 @@ from .settings import clear_session, save_connection, save_session, session, sta
 from .tray import Tray
 
 
-BG = "#060a0e"
-PANEL = "#0b1319"
-PANEL_2 = "#101b23"
-TEXT = "#dce9f0"
-MUTED = "#7f96a3"
-ACCENT = "#56e0c0"
-ACCENT_2 = "#ff5c9a"
-ERROR = "#ff7a85"
+BG = "#050506"
+PANEL = "#0B0C0E"
+PANEL_2 = "#121317"
+TEXT = "#F2F4F7"
+MUTED = "#8B9199"
+ACCENT = "#C9CDD3"
+ACCENT_2 = "#F2F4F7"
+ERROR = "#FF6B6B"
+LINE = "#26282D"
 FONT_FAMILY = "Helvetica Neue" if sys.platform == "darwin" else "Segoe UI"
 FONT = (FONT_FAMILY, 10)
 FONT_BOLD = (FONT_FAMILY, 10, "bold")
@@ -219,6 +220,8 @@ class DesktopApp:
         self.bot_enabled = False
         self._mode_before_bot = None
         self.pending_attachments = []
+        self.last_prompt = ""
+        self.last_reply = ""
         self.busy = False
         self.queue = queue.Queue()
         self.tray = None
@@ -318,6 +321,21 @@ class DesktopApp:
         self.transcript.tag_configure("error", foreground=ERROR)
         self.transcript.tag_configure("source", foreground=MUTED, font=(FONT_FAMILY, 8))
         self.transcript.configure(state="disabled")
+        self.transcript.bind("<Control-c>", self.copy_selection)
+        self.transcript.bind("<Button-3>", self._transcript_menu)
+
+        actions = tk.Frame(self.root, bg=BG)
+        actions.pack(fill="x", padx=14, pady=(0, 6))
+        for label, command in (
+            ("COPY LAST", self.copy_last_reply),
+            ("EDIT LAST", self.edit_last_prompt),
+            ("PASTE", self.paste_clipboard),
+        ):
+            tk.Button(
+                actions, text=label, command=command, bg=PANEL_2, fg=MUTED,
+                activebackground=PANEL, activeforeground=ACCENT, relief="flat",
+                font=(FONT_FAMILY, 8, "bold"), padx=9, pady=4, cursor="hand2",
+            ).pack(side="left", padx=(0, 6))
 
         composer = tk.Frame(self.root, bg=BG)
         composer.pack(fill="x", padx=14, pady=(0, 12))
@@ -329,9 +347,12 @@ class DesktopApp:
         self.input.pack(side="left", fill="both", expand=True)
         self.input.bind("<Return>", self._on_return)
         self.input.bind("<Shift-Return>", lambda _event: None)
+        self.input.bind("<Control-v>", self.paste_clipboard)
+        self.input.bind("<Control-Shift-V>", self.paste_clipboard)
+        self.input.bind("<Button-3>", self._input_menu)
         self.send_button = tk.Button(
-            composer, text="SEND", command=self.send, bg=ACCENT, fg="#04110d",
-            activebackground="#7af0d4", activeforeground="#04110d", relief="flat",
+            composer, text="SEND", command=self.send, bg=ACCENT, fg=BG,
+            activebackground=TEXT, activeforeground=BG, relief="flat",
             font=FONT_BOLD, padx=14, pady=8, cursor="hand2",
         )
         self.send_button.pack(side="right", padx=(8, 0))
@@ -414,6 +435,67 @@ class DesktopApp:
         except Exception as exc:
             self.queue.put(("signin_notice", "Session refresh failed: " + config.redact(str(exc))))
 
+    def _transcript_menu(self, event):
+        menu = tk.Menu(self.root, tearoff=0, bg=PANEL_2, fg=TEXT,
+                       activebackground=PANEL, activeforeground=ACCENT, borderwidth=0)
+        menu.add_command(label="Copy selection", command=self.copy_selection)
+        menu.add_command(label="Copy last reply", command=self.copy_last_reply)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+        return "break"
+
+    def _input_menu(self, event):
+        menu = tk.Menu(self.root, tearoff=0, bg=PANEL_2, fg=TEXT,
+                       activebackground=PANEL, activeforeground=ACCENT, borderwidth=0)
+        menu.add_command(label="Paste", command=self.paste_clipboard)
+        menu.add_command(label="Edit last prompt", command=self.edit_last_prompt)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+        return "break"
+
+    def copy_last_reply(self):
+        text = getattr(self, "last_reply", "")
+        if not text:
+            self.status.config(text="nothing to copy yet")
+            return
+        copy_text(text)
+        self.status.config(text="last reply copied")
+
+    def copy_selection(self, event=None):
+        try:
+            text = self.transcript.get("sel.first", "sel.last")
+        except Exception:
+            return None
+        if text:
+            copy_text(text)
+            self.status.config(text="selection copied")
+        return "break"
+
+    def edit_last_prompt(self):
+        text = getattr(self, "last_prompt", "")
+        if not text:
+            self.status.config(text="no prompt to edit yet")
+            return
+        self.input.delete("1.0", "end")
+        self.input.insert("1.0", text)
+        self.input.focus_set()
+        self.input.mark_set("insert", "end-1c")
+        self.status.config(text="editing last prompt")
+
+    def paste_clipboard(self, event=None):
+        try:
+            text = self.root.clipboard_get()
+        except Exception:
+            self.status.config(text="clipboard is empty")
+            return "break"
+        if text:
+            self.input.insert("insert", text)
+        return "break"
+
     def _on_return(self, event):
         if event.state & 0x0001:
             return None
@@ -421,6 +503,10 @@ class DesktopApp:
         return "break"
 
     def _append(self, who, text, tag):
+        if who == "user":
+            self.last_prompt = str(text)
+        elif who == "assistant":
+            self.last_reply = str(text)
         self.transcript.configure(state="normal")
         if who == "user":
             self.transcript.insert("end", "\nYOU\n", "user")

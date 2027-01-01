@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VOIDASI GPT</title>
 <style>
-:root { color-scheme: dark; --bg:#08080c; --panel:#111118; --line:#2a2a38; --text:#ececf4; --muted:#9b9bb0; --accent:#9d7bff; --ok:#54d6a0; --warn:#ffcc66; }
+:root { color-scheme: dark; --bg:#050506; --panel:#0B0C0E; --line:#26282D; --text:#F2F4F7; --muted:#8B9199; --accent:#C9CDD3; --ok:#F2F4F7; --warn:#FF6B6B; }
 * { box-sizing:border-box; }
-body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#211343 0%,var(--bg) 55%); color:var(--text); }
+body { margin:0; font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(1200px 600px at 20% -10%,#1a1c20 0%,var(--bg) 55%); color:var(--text); }
 main { max-width:980px; margin:0 auto; padding:32px 18px 60px; }
 h1 { font-size:clamp(2rem,6vw,3.6rem); letter-spacing:-.04em; margin:0 0 8px; }
 h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:30px 0 12px; }
-p { color:#c9c9d8; }
-a { color:#c4b2ff; }
+p { color:var(--muted); }
+a { color:var(--accent); }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:20px 0; }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
 .card b { display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:6px; }
-.badge { display:inline-block; border:1px solid #3a2b66; background:#17102b; color:#d8caff; border-radius:999px; padding:5px 10px; font-size:.8rem; margin:4px 6px 4px 0; }
+.year { font:600 .22em/1 ui-monospace,monospace; letter-spacing:.22em; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:.5em .8em; vertical-align:super; }
+.badge { display:inline-block; border:1px solid var(--line); background:var(--panel); color:var(--accent); border-radius:999px; padding:5px 10px; font-size:.8rem; margin:4px 6px 4px 0; }
 .ok { color:var(--ok); } .warn { color:var(--warn); }
 .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:14px; }
 label { display:block; font-size:.8rem; color:var(--muted); margin:12px 0 6px; }
@@ -33,10 +34,10 @@ code { background:#0b0b11; border:1px solid var(--line); border-radius:6px; padd
 </head>
 <body>
 <main>
-<h1>VOIDASI GPT</h1>
+<h1>VOIDASI GPT <span class="year">2027</span></h1>
 <p>Own-model page for VOIDAI and VOIDASI BOT. The weights are hosted on Hugging Face. This static Space is a client for a self-hosted inference endpoint, not a free GPU host.</p>
 <div>
-<span class="badge">VOIDASI GPT 0.7.16</span>
+<span class="badge">VOIDASI GPT 0.7.17</span>
 <span class="badge">Qwen3-0.6B base</span>
 <span class="badge">Apache-2.0</span>
 <span class="badge ok">trained: true</span>

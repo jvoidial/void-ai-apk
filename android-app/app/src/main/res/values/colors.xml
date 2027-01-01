@@ -1,7 +1,11 @@
 <resources>
-    <color name="voidai_black">#050509</color>
+    <color name="voidai_black">#050506</color>
     <color name="voidai_white">#FFFFFF</color>
-    <color name="voidai_silver_dark">#3A3F48</color>
-    <color name="voidai_silver_mid">#8A8F99</color>
-    <color name="voidai_silver_light">#D0D4DC</color>
+    <color name="voidai_panel">#0B0C0E</color>
+    <color name="voidai_panel_2">#121317</color>
+    <color name="voidai_line">#26282D</color>
+    <color name="voidai_silver_dark">#8B9199</color>
+    <color name="voidai_silver_mid">#C9CDD3</color>
+    <color name="voidai_silver_light">#F2F4F7</color>
+    <color name="voidai_error">#FF6B6B</color>
 </resources>

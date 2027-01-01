@@ -8,12 +8,23 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" integrity="sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07" crossorigin="anonymous">
 <style>
+:root {
+  --void-ink: #050506;
+  --void-panel: #0B0C0E;
+  --void-panel-2: #121317;
+  --void-line: #26282D;
+  --void-silver: #C9CDD3;
+  --void-silver-hi: #F2F4F7;
+  --void-silver-lo: #8B9199;
+  --void-glow: #FFFFFF;
+  --void-error: #FF6B6B;
+}
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   margin: 0; padding: 0;
-  background: #000;
-  color: #ededed;
+  background: var(--void-ink);
+  color: var(--void-silver-hi);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -36,12 +47,12 @@ html, body {
   font-size: 40px;
   font-weight: 300;
   letter-spacing: -0.04em;
-  color: #2a2a2a;
+  color: var(--void-silver-lo);
   margin: 28px 0 16px 0;
   transition: all 0.3s;
   font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
 }
-#hero.small { font-size: 16px; color: #555; margin: 12px 0 8px 0; }
+#hero.small { font-size: 16px; color: var(--void-silver-lo); margin: 12px 0 8px 0; }
 
 #messages {
   flex: 1;
@@ -58,37 +69,37 @@ html, body {
 
 .msg .label {
   font-size: 10px;
-  color: #4d4d4d;
+  color: var(--void-silver-lo);
   letter-spacing: 0.1em;
   margin-bottom: 5px;
   font-family: ui-monospace, "SF Mono", monospace;
   text-transform: uppercase;
 }
-.msg .text { color: #ededed; font-size: 15px; line-height: 1.65; word-wrap: break-word; }
-.msg.user .text { color: #a0a0a0; }
+.msg .text { color: var(--void-silver-hi); font-size: 15px; line-height: 1.65; word-wrap: break-word; }
+.msg.user .text { color: var(--void-silver); }
 
 .msg .copy {
   float: right;
   font-size: 9px;
-  color: #4d4d4d;
+  color: var(--void-silver-lo);
   cursor: pointer;
   padding: 1px 6px;
-  border: 1px solid #1a1a1a;
+  border: 1px solid var(--void-line);
   border-radius: 4px;
   letter-spacing: 0.1em;
 }
-.msg .copy:hover { color: #fff; border-color: #333; }
+.msg .copy:hover { color: var(--void-silver-hi); border-color: var(--void-silver); }
 
-.text h1 { font-size: 20px; font-weight: 600; color: #fff; margin: 14px 0 6px; }
-.text h2 { font-size: 17px; font-weight: 600; color: #ededed; margin: 12px 0 5px; }
-.text h3 { font-size: 15px; font-weight: 600; color: #ededed; margin: 10px 0 4px; }
+.text h1 { font-size: 20px; font-weight: 600; color: var(--void-glow); margin: 14px 0 6px; }
+.text h2 { font-size: 17px; font-weight: 600; color: var(--void-silver-hi); margin: 12px 0 5px; }
+.text h3 { font-size: 15px; font-weight: 600; color: var(--void-silver-hi); margin: 10px 0 4px; }
 .text ul { margin: 8px 0; padding-left: 22px; }
 .text li { margin: 4px 0; }
 .text p { margin: 8px 0; }
 
 .text pre {
-  background: #0a0a0a;
-  border: 1px solid #1a1a1a;
+  background: var(--void-panel);
+  border: 1px solid var(--void-line);
   border-radius: 8px;
   padding: 12px 14px;
   overflow-x: auto;
@@ -96,22 +107,22 @@ html, body {
   font-size: 13px;
   line-height: 1.5;
   margin: 10px 0;
-  color: #d0d0d0;
+  color: var(--void-silver);
 }
 .text code {
-  background: #0a0a0a;
+  background: var(--void-panel);
   padding: 2px 6px;
   border-radius: 4px;
   font-family: ui-monospace, monospace;
   font-size: 13px;
-  color: #d0d0d0;
+  color: var(--void-silver);
 }
 .text pre code { background: none; padding: 0; }
 
 .dots { display: flex; gap: 5px; padding: 6px 0; }
 .dots span {
   width: 7px; height: 7px; border-radius: 50%;
-  background: #4d4d4d;
+  background: var(--void-silver-lo);
   animation: dot 1.3s infinite ease-in-out;
 }
 .dots span:nth-child(2) { animation-delay: 0.18s; }
@@ -126,8 +137,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #0a0a0a;
-  border: 1px solid #1f1f1f;
+  background: var(--void-panel);
+  border: 1px solid var(--void-line);
   border-radius: 28px;
   padding: 6px 6px 6px 20px;
   margin-bottom: 16px;
@@ -138,22 +149,22 @@ html, body {
   background: transparent;
   border: none;
   outline: none;
-  color: #ededed;
+  color: var(--void-silver-hi);
   font-size: 15px;
   font-family: inherit;
   padding: 14px 0;
-  caret-color: #fff;
+  caret-color: var(--void-glow);
   min-width: 0;
 }
-#input::placeholder { color: #4d4d4d; }
+#input::placeholder { color: var(--void-silver-lo); }
 #input:disabled { opacity: 0.5; }
 
 #send {
   width: 44px; height: 44px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--void-silver-hi);
   border: none;
-  color: #000;
+  color: var(--void-ink);
   font-size: 20px;
   font-weight: 700;
   cursor: pointer;
@@ -165,14 +176,14 @@ html, body {
   padding: 0;
   transition: background 0.12s;
 }
-#send:active { background: #d4d4d4; }
+#send:active { background: var(--void-silver); }
 #send:disabled { opacity: 0.3; }
 
 #status {
   flex-shrink: 0;
   text-align: center;
   font-size: 10px;
-  color: #4d4d4d;
+  color: var(--void-silver-lo);
   font-family: ui-monospace, monospace;
   padding-bottom: 10px;
   letter-spacing: 0.05em;
@@ -499,6 +510,35 @@ html, body {
   #hero { padding-top: 44px; }
   #signin-bar, #auth-bar { top: 8px !important; right: 10px !important; }
 }
+
+/* 2027 polish: silver wordmark, message actions, clipboard */
+#hero .void-wordmark {
+  background: linear-gradient(135deg, #FFFFFF 0%, #C9CDD3 42%, #8B9199 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  letter-spacing: -0.045em;
+}
+#hero-year {
+  display: inline-block; margin-left: 10px; vertical-align: super;
+  font: 600 10px/1 ui-monospace, "SF Mono", monospace;
+  letter-spacing: 0.22em; color: var(--void-silver-lo);
+  border: 1px solid var(--void-line); border-radius: 999px; padding: 4px 8px;
+}
+#hero.small #hero-year { display: none; }
+.msg .copy.edit { color: var(--void-silver-lo); }
+.msg .copy.edit:hover { color: var(--void-silver-hi); border-color: var(--void-silver); }
+.text pre { position: relative; }
+.text pre > .copy {
+  position: absolute; top: 6px; right: 6px; float: none;
+  background: rgba(5, 5, 6, 0.82);
+}
+#paste {
+  flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+  background: transparent; border: 1px solid var(--void-line);
+  color: var(--void-silver-lo); font-size: 14px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+#paste:active { color: var(--void-silver-hi); border-color: var(--void-silver); }
 </style>
 </head>
 <body>
@@ -516,7 +556,7 @@ window.voidaiToggleSidebar = function() {
 </script>
 <div id="voidai-sidebar" style="position:fixed;top:0;left:-320px;bottom:0;width:300px;max-width:85vw;background:#0b0b0b;border-right:1px solid #222;z-index:999998;transition:left 0.22s ease;padding:16px;overflow-y:auto;box-sizing:border-box;font-family:ui-monospace,monospace;color:#ccc;"><div style="font-size:11px;letter-spacing:2px;color:#666;font-weight:600;margin-bottom:12px;">CONVERSATIONS</div><button id="voidai-new-btn" type="button" style="display:block;width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:9px;border-radius:6px;font-size:11px;cursor:pointer;margin-bottom:10px;font-family:inherit;">+ New conversation</button><input id="voidai-conv-search" type="search" placeholder="Search chats" aria-label="Search conversations" oninput="voidaiSearchConvs(this.value)" style="display:block;width:100%;box-sizing:border-box;background:#101010;border:1px solid #2a2a2a;color:#ddd;padding:8px;border-radius:6px;font-size:11px;font-family:inherit;margin-bottom:8px;outline:none;"><button id="voidai-export-btn" type="button" onclick="voidaiExportConv()" style="display:block;width:100%;background:#141414;border:1px solid #333;color:#aaa;padding:8px;border-radius:6px;font-size:10px;cursor:pointer;margin-bottom:12px;font-family:inherit;letter-spacing:1px;">SHARE / EXPORT CHAT</button><div id="voidai-sync-status" style="font-size:9px;letter-spacing:1px;color:#555;margin:0 0 12px;min-height:12px;">LOCAL ONLY · SIGN IN TO SYNC</div><div id="voidai-conv-list"></div></div>
 <div id="app">
-  <div id="hero">VOIDAI</div>
+  <div id="hero"><span class="void-wordmark">VOIDAI</span><span id="hero-year">2027</span></div>
     <div id="voidai-menu-wrapper" style="position:absolute;top:12px;left:16px;z-index:10;">
     <button id="voidai-menu-btn" onclick="voidaiToggleSidebar()" style="background:#1a1a1a;border:1px solid #444;color:#fff;padding:5px 10px;border-radius:8px;font-size:14px;line-height:1;cursor:pointer;font-family:inherit;">&#9776;</button>
   </div>
@@ -532,6 +572,7 @@ window.voidaiToggleSidebar = function() {
   <div id="status">connecting…</div>
   <div id="dock">
     <input id="input" type="text" placeholder="Ask anything · try: open camera · build a WebGL scene · 5D penteract" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="paste" type="button" aria-label="Paste" title="Paste from clipboard" onclick="voidaiPaste()">⧉</button>
     <button id="send" aria-label="Send">↑</button>
   </div>
 </div>
@@ -1456,7 +1497,9 @@ window.voidaiToggleSidebar = function() {
     div.className = 'msg ' + role;
     var label = role === 'user' ? 'You' : (window.voidaiGptMode ? 'VOIDASI GPT' : 'VOIDAI');
     var body = role === 'user' ? esc(text) : md(text);
-    var copy = role === 'assistant' ? ' <span class="copy" onclick="voidaiCopy(this)">COPY</span>' : '';
+    var copy = role === 'assistant'
+      ? ' <span class="copy" onclick="voidaiCopy(this)">COPY</span>'
+      : ' <span class="copy edit" onclick="voidaiEditMsg(this)">EDIT</span>';
     var retry = role === 'assistant' ? ' <span class="copy retry" onclick="voidaiRegenerate(this)">RETRY</span>' : '';
     if (role === 'assistant') {
       var oldRetry = els.messages.querySelectorAll('.retry');
@@ -1465,6 +1508,7 @@ window.voidaiToggleSidebar = function() {
     div.innerHTML = '<div class="label">' + label + copy + retry + '</div><div class="text">' + body + '</div>';
     els.messages.appendChild(div);
     renderMath(div);
+    decorateCode(div);
     if (!silent) scroll();
     if (!silent && role === 'assistant' && (window.voidaiAutoSpeak || window.voidaiVoiceMode || window.voidaiLiveVoice) && typeof window.voidaiSpeak === 'function') {
       setTimeout(function () { try { window.voidaiSpeak(text); } catch(e) {} }, 60);
@@ -3217,26 +3261,84 @@ window.voidaiToggleSidebar = function() {
     }
   };
 
+  window.voidaiCopyText = function(text, el) {
+    var done = function() {
+      if (!el) return;
+      var old = el.textContent;
+      el.textContent = 'COPIED';
+      setTimeout(function() { el.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function() {});
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    done();
+  };
+
   window.voidaiCopy = function(el) {
     var msg = el.closest('.msg');
     if (!msg) return;
     var t = msg.querySelector('.text');
     if (!t) return;
-    var text = t.innerText;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function() {
-        var old = el.textContent;
-        el.textContent = 'COPIED';
-        setTimeout(function() { el.textContent = old; }, 1200);
-      });
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch(e) {}
-      document.body.removeChild(ta);
+    voidaiCopyText(t.innerText, el);
+  };
+
+  window.voidaiCopyCode = function(el) {
+    var pre = el.closest('pre');
+    if (!pre) return;
+    var code = pre.querySelector('code') || pre;
+    voidaiCopyText(code.innerText, el);
+  };
+
+  function decorateCode(div) {
+    var blocks = div.querySelectorAll('.text pre');
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i].querySelector('.copy')) continue;
+      var chip = document.createElement('span');
+      chip.className = 'copy';
+      chip.textContent = 'COPY';
+      chip.setAttribute('onclick', 'voidaiCopyCode(this)');
+      blocks[i].appendChild(chip);
     }
+  }
+
+  window.voidaiEditMsg = function(el) {
+    var msg = el.closest('.msg');
+    if (!msg) return;
+    var t = msg.querySelector('.text');
+    var input = document.getElementById('input');
+    if (!t || !input) return;
+    input.value = t.innerText;
+    input.focus();
+    try {
+      var end = input.value.length;
+      input.setSelectionRange(end, end);
+    } catch (e) {}
+  };
+
+  window.voidaiPaste = function() {
+    var input = document.getElementById('input');
+    if (!input) return;
+    var put = function(text) {
+      if (!text) { input.focus(); return; }
+      input.value = input.value ? input.value + text : text;
+      input.focus();
+      try {
+        var end = input.value.length;
+        input.setSelectionRange(end, end);
+      } catch (e) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(put, function() { input.focus(); });
+      return;
+    }
+    input.focus();
   };
 
   window.voidaiClear = function() {
