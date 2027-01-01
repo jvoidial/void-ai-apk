@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.8.69 — the last coloured pixels go silver
+
+Published: 2026-12-29
+
+This release was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- Finishes the palette. 1.8.68 claimed every surface was black, white and
+  silver, but a colour scan found 65 hued hex values still live in the mobile
+  UI: teal status badges, gold trading-desk chrome, a violet terminal header,
+  neon motion-visualiser palettes and a blue-green 3D stage.
+- Remaps every hued colour to a neutral grey of the same luminance, so the
+  design keeps its contrast and hierarchy while losing the hue. A single warm
+  red (`#FF6B6B`) remains, for errors only.
+- Sweeps `rgb()`/`rgba()` triples too. The motion visualiser, the trading
+  sparklines and the geometric drawings drew with coloured triples that a hex
+  scan alone would have missed.
+- Takes the generated art to silver as well: protein ribbons, molecule
+  wireframes, the WebGL stage and the geometric SVG strokes (`geometric.py`)
+  now draw in the silver ramp. 1.8.68 deliberately kept those hues; this
+  release drops the exception at the owner's request.
+- Repaints the GPT Space (violet call-to-action and user bubble) and the
+  System Space canvas (gold, orange and teal diagrams).
+- Replaces the hand-written leftover lists in `tests/test_theme.py` with one
+  rule test: a surface may not carry a hued hex value or an `rgb()` triple
+  more than 12 apart across channels, unless it is a palette token. The old
+  tests passed while 65 hued colours sat in the file, because they only looked
+  for the specific hues the previous fix removed.
+- Bumps to 1.8.69 (version code 97).
+
 ## v1.8.68 — the consent gate, the 3D HUD and the terminal join the silver design
 
 Published: 2026-12-28

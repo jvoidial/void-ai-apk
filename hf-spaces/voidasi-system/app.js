@@ -246,7 +246,7 @@ function frame() {
   ctx.save();
   ctx.translate(w / 2, h / 2);
   const radius = Math.min(w, h) * 0.38;
-  ctx.strokeStyle = "rgba(232,226,212,0.09)";
+  ctx.strokeStyle = "rgba(222,222,222,0.09)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -265,7 +265,7 @@ function frame() {
   return { w, h, radius };
 }
 
-function line(x1, y1, x2, y2, color = "#c9a227", width = 1.4, alpha = 1) {
+function line(x1, y1, x2, y2, color = "#989898", width = 1.4, alpha = 1) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = color;
@@ -277,7 +277,7 @@ function line(x1, y1, x2, y2, color = "#c9a227", width = 1.4, alpha = 1) {
   ctx.restore();
 }
 
-function dot(x, y, color = "#e4572e", size = 3) {
+function dot(x, y, color = "#686868", size = 3) {
   ctx.save();
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -286,7 +286,7 @@ function dot(x, y, color = "#e4572e", size = 3) {
   ctx.restore();
 }
 
-function poly(points, color = "#c9a227", width = 1.4, close = true) {
+function poly(points, color = "#989898", width = 1.4, close = true) {
   if (!points.length) return;
   ctx.save();
   ctx.strokeStyle = color;
@@ -326,9 +326,9 @@ function drawPolyhedron(vertices, edges, rot, scale) {
   edges.forEach(([a, b]) => {
     const depth = (projected[a][2] + projected[b][2]) / 2;
     line(projected[a][0] * scale, projected[a][1] * scale, projected[b][0] * scale, projected[b][1] * scale,
-      depth > 0.9 ? "#e4572e" : "#c9a227", 1.25, 0.45 + depth * 0.5);
+      depth > 0.9 ? "#686868" : "#989898", 1.25, 0.45 + depth * 0.5);
   });
-  projected.forEach(([x, y, depth]) => dot(x * scale, y * scale, "#6fd6c9", 1.6 + depth * 1.8));
+  projected.forEach(([x, y, depth]) => dot(x * scale, y * scale, "#c8c8c8", 1.6 + depth * 1.8));
 }
 
 function edgesByDistance(vertices, target, tolerance = 0.05) {
@@ -372,33 +372,33 @@ function drawShape(id, t) {
   const scale = radius * 0.66;
   switch (id) {
     case "point":
-      dot(0, 0, "#e4572e", 8);
-      ctx.strokeStyle = "rgba(228,87,46,0.4)";
+      dot(0, 0, "#686868", 8);
+      ctx.strokeStyle = "rgba(104,104,104,0.4)";
       ctx.beginPath(); ctx.arc(0, 0, radius * 0.22, 0, Math.PI * 2); ctx.stroke();
       break;
     case "line":
-      line(-radius * 0.85, 0, radius * 0.85, 0, "#c9a227", 2);
-      for (let i = -4; i <= 4; i += 1) dot(i * radius * 0.2, 0, "#6fd6c9", 2);
+      line(-radius * 0.85, 0, radius * 0.85, 0, "#989898", 2);
+      for (let i = -4; i <= 4; i += 1) dot(i * radius * 0.2, 0, "#c8c8c8", 2);
       break;
     case "triangle": {
       const pts = [0, 1, 2].map((i) => {
         const angle = -Math.PI / 2 + i * Math.PI * 2 / 3;
         return [Math.cos(angle) * radius * 0.82, Math.sin(angle) * radius * 0.82];
       });
-      poly(pts, "#e4572e", 2);
-      pts.forEach(([x, y]) => dot(x, y, "#c9a227", 3));
+      poly(pts, "#686868", 2);
+      pts.forEach(([x, y]) => dot(x, y, "#989898", 3));
       break;
     }
     case "rectangle":
-      poly([[-radius * 0.75, -radius * 0.5], [radius * 0.75, -radius * 0.5], [radius * 0.75, radius * 0.5], [-radius * 0.75, radius * 0.5]], "#c9a227", 2);
+      poly([[-radius * 0.75, -radius * 0.5], [radius * 0.75, -radius * 0.5], [radius * 0.75, radius * 0.5], [-radius * 0.75, radius * 0.5]], "#989898", 2);
       break;
     case "circle":
-      ctx.strokeStyle = "#e4572e"; ctx.lineWidth = 2;
+      ctx.strokeStyle = "#686868"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2); ctx.stroke();
-      dot(0, 0, "#c9a227", 3);
+      dot(0, 0, "#989898", 3);
       break;
     case "spiral":
-      ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 1.8; ctx.beginPath();
+      ctx.strokeStyle = "#989898"; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let i = 0; i < 420; i += 1) {
         const angle = i * 0.06 + rot;
         const r = radius * 0.08 + i * radius * 0.0017;
@@ -409,7 +409,7 @@ function drawShape(id, t) {
       ctx.stroke();
       break;
     case "wave":
-      ctx.strokeStyle = "#6fd6c9"; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = "#c8c8c8"; ctx.lineWidth = 2; ctx.beginPath();
       for (let x = -radius; x <= radius; x += 2) {
         const y = Math.sin(x * 0.05 + rot) * radius * 0.22;
         if (x === -radius) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -417,7 +417,7 @@ function drawShape(id, t) {
       ctx.stroke();
       break;
     case "arch":
-      ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = "#989898"; ctx.lineWidth = 2; ctx.beginPath();
       ctx.arc(0, radius * 0.2, radius * 0.55, Math.PI, 0);
       ctx.lineTo(radius * 0.55, radius * 0.65);
       ctx.lineTo(-radius * 0.55, radius * 0.65);
@@ -452,20 +452,20 @@ function drawShape(id, t) {
       for (let i = 1; i < 5; i += 1) {
         const r = radius * 0.78 * Math.sin(i * Math.PI / 5);
         const y = radius * 0.78 * Math.cos(i * Math.PI / 5);
-        ctx.strokeStyle = i % 2 ? "#c9a227" : "#6fd6c9"; ctx.lineWidth = 1.3;
+        ctx.strokeStyle = i % 2 ? "#989898" : "#c8c8c8"; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.ellipse(0, y, r, r * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      ctx.strokeStyle = "#e4572e"; ctx.beginPath(); ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#686868"; ctx.beginPath(); ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2); ctx.stroke();
       break;
     case "torus":
       for (let i = 0; i < 6; i += 1) {
-        ctx.strokeStyle = i % 2 ? "rgba(201,162,39,0.75)" : "rgba(111,214,201,0.55)";
+        ctx.strokeStyle = i % 2 ? "rgba(152,152,152,0.75)" : "rgba(200,200,200,0.55)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.ellipse(0, 0, radius * (0.48 + i * 0.035), radius * (0.18 + i * 0.035), rot * 0.3, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.strokeStyle = "#e4572e"; ctx.beginPath(); ctx.ellipse(0, 0, radius * 0.75, radius * 0.28, rot * 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#686868"; ctx.beginPath(); ctx.ellipse(0, 0, radius * 0.75, radius * 0.28, rot * 0.3, 0, Math.PI * 2); ctx.stroke();
       break;
     case "lattice": {
       const step = radius * 0.34;
@@ -473,7 +473,7 @@ function drawShape(id, t) {
         for (let y = -1; y <= 1; y += 1) {
           for (let z = -1; z <= 1; z += 1) {
             const [px, py, depth] = project3(x, y, z, rot);
-            dot(px * scale, py * scale, depth > 0.9 ? "#e4572e" : "#c9a227", 2.2);
+            dot(px * scale, py * scale, depth > 0.9 ? "#686868" : "#989898", 2.2);
           }
         }
       }
@@ -488,10 +488,10 @@ function drawShape(id, t) {
       }
       for (let i = 0; i < nodes.length; i += 1) {
         for (let j = i + 1; j < nodes.length; j += 1) {
-          if ((i + j) % 3 === 0) line(nodes[i][0], nodes[i][1], nodes[j][0], nodes[j][1], "#c9a227", 0.8, 0.45);
+          if ((i + j) % 3 === 0) line(nodes[i][0], nodes[i][1], nodes[j][0], nodes[j][1], "#989898", 0.8, 0.45);
         }
       }
-      nodes.forEach(([x, y], i) => dot(x, y, i % 4 === 0 ? "#e4572e" : "#6fd6c9", 3));
+      nodes.forEach(([x, y], i) => dot(x, y, i % 4 === 0 ? "#686868" : "#c8c8c8", 3));
       break;
     }
     case "fractal": {
@@ -499,7 +499,7 @@ function drawShape(id, t) {
         if (depth === 0 || length < 3) return;
         const nx = x + Math.cos(angle) * length;
         const ny = y + Math.sin(angle) * length;
-        line(x, y, nx, ny, depth > 4 ? "#e4572e" : "#c9a227", Math.max(0.6, depth * 0.35), 0.8);
+        line(x, y, nx, ny, depth > 4 ? "#686868" : "#989898", Math.max(0.6, depth * 0.35), 0.8);
         branch(nx, ny, angle - 0.52, length * 0.72, depth - 1);
         branch(nx, ny, angle + 0.52, length * 0.72, depth - 1);
       };
@@ -527,9 +527,9 @@ function drawShape(id, t) {
       edges.forEach(([a, b]) => {
         const depth = (projected[a][2] + projected[b][2]) / 2;
         line(projected[a][0] * tscale, projected[a][1] * tscale, projected[b][0] * tscale, projected[b][1] * tscale,
-          depth > 0.95 ? "#e4572e" : "#c9a227", 1.1, 0.35 + depth * 0.5);
+          depth > 0.95 ? "#686868" : "#989898", 1.1, 0.35 + depth * 0.5);
       });
-      projected.forEach(([x, y, depth]) => dot(x * tscale, y * tscale, "#6fd6c9", 1.2 + depth * 1.5));
+      projected.forEach(([x, y, depth]) => dot(x * tscale, y * tscale, "#c8c8c8", 1.2 + depth * 1.5));
       break;
     }
     case "penteract": {
@@ -541,24 +541,24 @@ function drawShape(id, t) {
         const p = v.map(([x, y, z]) => project3(x, y, z, rot + layer * 0.22));
         edgesByDistance(v, 2).forEach(([a, b]) => {
           line(p[a][0] * s + offset, p[a][1] * s + offset, p[b][0] * s + offset, p[b][1] * s + offset,
-            layer === 1 ? "#e4572e" : "#c9a227", 1.1, 0.7);
+            layer === 1 ? "#686868" : "#989898", 1.1, 0.7);
         });
       }
       break;
     }
     case "hypersphere":
       for (let i = 0; i < 5; i += 1) {
-        ctx.strokeStyle = i % 2 ? "#c9a227" : "#6fd6c9";
+        ctx.strokeStyle = i % 2 ? "#989898" : "#c8c8c8";
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(0, 0, radius * (0.18 + i * 0.14), 0, Math.PI * 2); ctx.stroke();
       }
-      dot(0, 0, "#e4572e", 4);
+      dot(0, 0, "#686868", 4);
       break;
     case "mandala": {
       for (let ring = 0; ring < 4; ring += 1) {
         const r = radius * (0.22 + ring * 0.16);
         const petals = 8 + ring * 4;
-        ctx.strokeStyle = ring % 2 ? "rgba(201,162,39,0.7)" : "rgba(228,87,46,0.65)";
+        ctx.strokeStyle = ring % 2 ? "rgba(152,152,152,0.7)" : "rgba(104,104,104,0.65)";
         ctx.lineWidth = 1.1;
         for (let i = 0; i < petals; i += 1) {
           const a = i * Math.PI * 2 / petals + rot * 0.15;
@@ -570,7 +570,7 @@ function drawShape(id, t) {
       break;
     }
     case "labyrinth": {
-      ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = "#989898"; ctx.lineWidth = 1.5; ctx.beginPath();
       for (let i = 0; i < 900; i += 1) {
         const angle = i * 0.035 + rot * 0.15;
         const r = radius * 0.1 + i * radius * 0.0008;
@@ -583,7 +583,7 @@ function drawShape(id, t) {
       break;
     }
     default:
-      dot(0, 0, "#e4572e", 6);
+      dot(0, 0, "#686868", 6);
   }
   ctx.restore();
 }

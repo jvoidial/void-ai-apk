@@ -6,6 +6,12 @@ from voidai import theme
 
 ROOT = Path(__file__).resolve().parents[1]
 
+CANVAS_AND_SVG_SURFACES = (
+    "hf-spaces/voidasi-gpt/index.html",
+    "hf-spaces/voidasi-system/app.js",
+    "python-src/voidai/geometric.py",
+)
+
 
 class PaletteTest(unittest.TestCase):
     def test_tokens_are_hex(self):
@@ -60,18 +66,22 @@ class SurfaceCalibrationTest(unittest.TestCase):
         for hook in ("copy_last_reply", "edit_last_prompt", "paste_clipboard"):
             self.assertIn(hook, text)
 
-    def test_mobile_ui_has_no_leftover_teal_or_violet(self):
-        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
-        head = text.split("</style>", 1)[0]
-        leftovers = re.findall(r"#(?:222244|56e0c0|8fb4ff|c4a7ff|9d7bff|e4572e)", head, re.I)
-        self.assertEqual(leftovers, [])
-
-    def test_mobile_chrome_has_no_blue_or_teal(self):
-        text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")
-        head = text.split("</style>", 1)[0]
-        for hue in ("#0f6f9f", "#7fd4ff", "#2f6f9f", "#67e8e8", "#7cbfd8", "#89c8dc",
-                    "#9fc8f2", "#35506b", "#1c4752", "#3f6874"):
-            self.assertNotIn(hue, head.lower())
+    def test_no_surface_carries_a_hued_colour(self):
+        allowed = {value.lstrip("#").upper() for value in theme.PALETTE.values()}
+        for path in CANVAS_AND_SVG_SURFACES + tuple(
+            sorted(spec["path"] for spec in theme.SURFACES.values())
+        ):
+            text = (ROOT / path).read_text(encoding="utf-8", errors="ignore")
+            for found in re.findall(r"#([0-9a-fA-F]{6})\b", text):
+                rgb = tuple(int(found[i:i + 2], 16) for i in (0, 2, 4))
+                if max(rgb) - min(rgb) > 12:
+                    self.assertIn(found.upper(), allowed, "%s carries #%s" % (path, found))
+            for triple in re.findall(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", text):
+                rgb = tuple(int(part) for part in triple)
+                self.assertLessEqual(
+                    max(rgb) - min(rgb), 12,
+                    "%s draws rgb%s, which is not neutral" % (path, rgb),
+                )
 
     def test_consent_gate_matches_the_palette(self):
         text = (ROOT / theme.SURFACES["mobile"]["path"]).read_text(encoding="utf-8")

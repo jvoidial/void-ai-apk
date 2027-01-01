@@ -420,8 +420,8 @@ def render_svg(figure, size=200):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
         '<rect width="%d" height="%d" fill="#0b0b0f"/>'
-        '<%s points="%s" fill="none" stroke="#d8c07a" stroke-width="1.2"/>'
-        '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#f4e7b8"/>'
+        '<%s points="%s" fill="none" stroke="#c8c8c8" stroke-width="1.2"/>'
+        '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#dedede"/>'
         "</svg>"
     ) % (size, size, size, size, size, size, tag, path, centre, centre)
 
@@ -457,14 +457,14 @@ def render_svg_sequence(figures, size=200, seconds=4.0):
         parts.append(
             '<g style="display:%s"><animate attributeName="display" values="%s" '
             'keyTimes="%s" dur="%.2fs" repeatCount="indefinite" calcMode="discrete"/>'
-            '<%s points="%s" fill="none" stroke="#d8c07a" stroke-width="1.2"/></g>'
+            '<%s points="%s" fill="none" stroke="#c8c8c8" stroke-width="1.2"/></g>'
             % (style, values, key_times, duration, tag, path)
         )
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
         '<title>%s over %d ticks</title>'
         '<rect width="%d" height="%d" fill="#0b0b0f"/>%s'
-        '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#f4e7b8"/>'
+        '<circle cx="%.1f" cy="%.1f" r="1.6" fill="#dedede"/>'
         "</svg>"
     ) % (
         size, size, size, size, figures[0]["family"], frames,
