@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.2\n\nGallery-only photo capture. No live camera, no live video, and no screen share.\n\n- Photos are chosen from the system gallery only.\n- Android CAMERA permission removed; WebView video capture denied.\n- iOS uses PHPicker only; camera picker and NSCameraUsageDescription removed.\n- /live, /astra, /photo, /camera, and /look open the gallery.\n- Voice mode, listening, auto-speak, PHB persona, 11 modes, Supabase, Cloudflare Worker, and server-side keys are unchanged.\n\n## Verification\n\n- 63 Python tests pass.\n- 12/12 inline JavaScript blocks pass node --check.\n- Android release build signed with the existing release certificate.\n- iOS unsigned IPA built by the GitHub Actions macOS job.\n- Security scan and both build workflows are green on the tagged commit.\n\n## Artifacts\n\n- VOID-AI-Odyssey-1.7.2-release.apk - signed Android APK\n- VOID-AI-Odyssey-1.7.2-unsigned.ipa - unsigned iOS IPA\n- SHA-256 files for both artifacts\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.2",
   "published_at": "2026-11-25T08:03:45Z",

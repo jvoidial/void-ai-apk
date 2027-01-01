@@ -700,8 +700,16 @@ jobs:
           git config user.email "release@voidai.local"
           git add hf-spaces/voidasi-bot
           git commit -m "Sync the Space release index to $RELEASE_TAG [skip ci]"
-          git push origin HEAD:main || \
-            echo "::warning::index committed locally but not pushed; main has moved"
+          for attempt in 1 2 3; do
+            git fetch origin main || true
+            if git pull --rebase -X theirs --quiet origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "index push attempt $attempt lost a race with main; retrying"
+            sleep 10
+          done
+          echo "::warning::index committed locally but not pushed; main has moved"
 
       - name: Mirror the package to Hugging Face
         env:

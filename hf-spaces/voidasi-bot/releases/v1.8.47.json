@@ -99,7 +99,7 @@
     {
       "content_type": "application/octet-stream",
       "digest": "sha256:4c47dc2441aad3440317537464a6c8a11a1e9cf4b8aa776b7e64b07b6a764a95",
-      "download_count": 7,
+      "download_count": 8,
       "name": "VOID-AI-Odyssey-1.8.47-unsigned.ipa",
       "size": 378756,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOID-AI-Odyssey-1.8.47-unsigned.ipa"
@@ -211,7 +211,7 @@
     {
       "content_type": "application/x-x509-ca-cert",
       "digest": "sha256:cdd57f4098d08d7d227dbec032ecd33933d8194a96e47602a4e48e9098e396ac",
-      "download_count": 93,
+      "download_count": 156,
       "name": "ml-dsa-65-public.pem",
       "size": 2726,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/ml-dsa-65-public.pem"
@@ -227,7 +227,7 @@
     {
       "content_type": "application/json",
       "digest": "sha256:57efa0b868c3bdd707cc6e92dec6ed883a42711c8fde3c0d3c91c071d711209f",
-      "download_count": 97,
+      "download_count": 155,
       "name": "release-manifest.json",
       "size": 7350,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/release-manifest.json"
@@ -235,7 +235,7 @@
     {
       "content_type": "application/pgp-signature",
       "digest": "sha256:0fa20d24926a2f23e49905bf791658f1dede8129746f98f4f87a69c2acca8dad",
-      "download_count": 92,
+      "download_count": 147,
       "name": "release-manifest.json.mldsa65.sig",
       "size": 3309,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/release-manifest.json.mldsa65.sig"
@@ -243,7 +243,7 @@
     {
       "content_type": "application/octet-stream",
       "digest": "sha256:774dcdfd479e6c507bee9d095dfef1d4abf4298a403f43c1398b8147a535e212",
-      "download_count": 92,
+      "download_count": 147,
       "name": "release-manifest.sha256",
       "size": 275,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/release-manifest.sha256"
@@ -444,7 +444,7 @@
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.47/VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256"
     }
   ],
-  "generated_at": "2026-12-29T10:56:30+00:00",
+  "generated_at": "2027-01-01T15:28:36+00:00",
   "gpt_assets": [
     {
       "content_type": "application/json",

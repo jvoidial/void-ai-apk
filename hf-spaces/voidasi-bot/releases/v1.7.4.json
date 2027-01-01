@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.4\n\nVoice replies are now on by default and prefer a young female English voice.\n\n- New installs auto-speak assistant replies. Existing users keep their saved AUTO-SPEAK setting.\n- Auto voice selection prefers young female English system voices, including Samantha, Aria, Jenny, Ava, Emma, Olivia, Karen, and Google US English.\n- Known male voice names are skipped when a female alternative exists.\n- Auto speech uses pitch 1.12 and rate 1.03 for a younger delivery. Choosing a specific voice keeps natural pitch.\n- The voice picker now shows `VOICE: AUTO (FEMALE)`.\n- Version 1.7.4, versionCode 12.\n\nThe voice is still the system WebView voice. \"20-year-old\" is approximated by voice choice, pitch, and speed; a real age-specific voice needs a hosted neural TTS model.\n\n## Verification\n\n- 66 Python tests pass.\n- 12/12 inline JavaScript blocks pass node --check.\n- Android release build signed with the existing release certificate.\n- iOS unsigned IPA built by the GitHub Actions macOS job.\n- Security scan, Build APK, and iOS IPA workflows are green on commit 21040b4.\n\n## Artifacts\n\n- VOID-AI-Odyssey-1.7.4-release.apk - signed Android APK\n- VOID-AI-Odyssey-1.7.4-unsigned.ipa - unsigned iOS IPA\n- SHA-256 files for both artifacts\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.4",
   "published_at": "2026-11-25T08:52:28Z",

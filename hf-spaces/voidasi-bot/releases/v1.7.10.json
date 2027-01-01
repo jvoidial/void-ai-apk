@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.10 \u2014 vortex fixes\n\nFollow-up fixes after the PHB God-Code Vortex integration.\n\n- `/vortex`, `/godcode`, and `/codex` now require an explicit slash or `@` prefix. A natural question about codex no longer gets hijacked into a symbolic packet.\n- Natural phrases such as \u201cshow the vortex state\u201d still map to `/vortex`.\n- Synthetic codex output now reports the real nearest score, not a false 7/7.\n- Automatic symbolic context is limited to vortex-specific terms. Generic uses of \u201cportal\u201d, \u201cveil\u201d, \u201ccoherence\u201d, or \u201cstability\u201d no longer trigger it.\n- App local fallback and Worker output now agree on nearest-score reporting.\n- Worker version 3.6.1.\n\n## Verification\n\n- 71 Python tests pass.\n- All inline JavaScript blocks pass `node --check`.\n- Worker `worker.js` passes `node --check`.\n- Secret guard reports no credential-shaped strings.\n- Android APK is versionCode 18 / versionName 1.7.10.\n- iOS unsigned IPA is build 18 / version 1.7.10.\n- Build APK, iOS IPA, and Security scan are green on commit 565a8af.\n\n## Deployment note\n\nThe live Worker remains 3.5.2 until `CLOUDFLARE_API_TOKEN` and\n`CLOUDFLARE_ACCOUNT_ID` are configured and the Deploy Worker workflow is run.\nThe app Vortex command works now through its local fallback.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.10-release.apk`\n- `VOID-AI-Odyssey-1.7.10-unsigned.ipa`\n- SHA-256 files for both\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.10",
   "published_at": "2026-11-28T16:18:15Z",

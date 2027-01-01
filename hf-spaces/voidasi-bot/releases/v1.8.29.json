@@ -211,7 +211,7 @@
     {
       "content_type": "application/x-x509-ca-cert",
       "digest": "sha256:09cb52c94e668ff93a4fa92c1e10ff2d6b593dd80143f635bec801e7b4c72b52",
-      "download_count": 92,
+      "download_count": 155,
       "name": "ml-dsa-65-public.pem",
       "size": 2726,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.29/ml-dsa-65-public.pem"
@@ -227,7 +227,7 @@
     {
       "content_type": "application/json",
       "digest": "sha256:ec2dd11f04bf30f2e4077d0e65fbeb4229c97d2a9061d2495fa31aa4e649d11e",
-      "download_count": 95,
+      "download_count": 153,
       "name": "release-manifest.json",
       "size": 5680,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.29/release-manifest.json"
@@ -235,7 +235,7 @@
     {
       "content_type": "application/pgp-signature",
       "digest": "sha256:664e8102692dcc550863f7efa45d02b13e7ca491ea756dba0d29b246a5720934",
-      "download_count": 92,
+      "download_count": 147,
       "name": "release-manifest.json.mldsa65.sig",
       "size": 3309,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.29/release-manifest.json.mldsa65.sig"
@@ -243,7 +243,7 @@
     {
       "content_type": "application/octet-stream",
       "digest": "sha256:13a0707c9d59f4b5c988da9c619e47c622839fd105ff952c06926349c6929c2e",
-      "download_count": 90,
+      "download_count": 145,
       "name": "release-manifest.sha256",
       "size": 275,
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.29/release-manifest.sha256"
@@ -396,7 +396,7 @@
       "url": "https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.29/VOIDAI-BOT-Desktop-windows-x86_64.zip.sha256"
     }
   ],
-  "generated_at": "2026-12-29T10:56:33+00:00",
+  "generated_at": "2027-01-01T15:28:40+00:00",
   "gpt_assets": [
     {
       "content_type": "application/json",

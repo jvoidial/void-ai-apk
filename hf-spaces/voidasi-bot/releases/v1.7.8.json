@@ -35,7 +35,7 @@
   ],
   "body": "This release was created by an AI agent (OpenHands) on behalf of jvoidial.\n\n## VOIDAI 1.7.8\n\nPREDICT mode no longer surfaces a bare 502 on the first empty provider reply.\n\n- Retries 502, 503, 429, 204, 205, timeout, and empty-upstream replies three times with a short delay.\n- Then retries the same prompt on the stable Groq route.\n- Shows the Worker's provider detail in the error instead of only `HTTP 502`.\n- Adds a clear hint to retry or switch to FAST mode if every provider is empty.\n- Worker source 3.5.3 adds a Workers AI fallback for PREDICT and PROTEIN.\n\n### Deployment note\n\nThe Worker code is in the repository, but the live Worker is still 3.5.2.\nThe `Deploy Worker` workflow failed because `CLOUDFLARE_API_TOKEN` is not\nconfigured in the repository. Add that secret and `CLOUDFLARE_ACCOUNT_ID`, then\nrun the workflow, or deploy with `wrangler deploy` from `cloudflare-worker/`.\n\n## Verification\n\n- 69 Python tests pass.\n- 12/12 inline JavaScript blocks pass `node --check`.\n- Live PREDICT requests returned HTTP 200 on three direct tests.\n- Android APK signed as versionCode 16 / versionName 1.7.8.\n- iOS unsigned IPA is build 16 / version 1.7.8.\n- Security scan, Build APK, and iOS workflows are green on commit 60c0fd2.\n\n## Artifacts\n\n- `VOID-AI-Odyssey-1.7.8-release.apk`\n- `VOID-AI-Odyssey-1.7.8-unsigned.ipa`\n- SHA-256 files for both\n",
   "bot_assets": [],
-  "generated_at": "2026-12-29T10:56:39+00:00",
+  "generated_at": "2027-01-01T15:28:46+00:00",
   "gpt_assets": [],
   "name": "VOIDAI 1.7.8",
   "published_at": "2026-11-25T11:23:36Z",
