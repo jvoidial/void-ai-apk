@@ -76,7 +76,7 @@ wheel:
 
 ```bash
 pkg update && pkg install python
-python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.67/voidai-0.7.17-py3-none-any.whl"
+python -m pip install "voidai @ https://github.com/jvoidial/void-ai-apk/releases/download/v1.8.68/voidai-0.7.17-py3-none-any.whl"
 voidai auth login --worker-url https://void-ai-proxy.jacoboliverrevellangel.workers.dev
 voidai "hello"
 ```
