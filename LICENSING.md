@@ -23,8 +23,8 @@ Keep these layers separate:
 | Source code in this repository | `MIT` |
 | Combined Android, desktop, and terminal binaries | `MIT`, plus the notices for the bundled third-party components |
 | Astra weights derived from `Qwen/Qwen3-8B` | Apache-2.0 with the base model notices |
-| Hosted service | [docs/TERMS.md](docs/TERMS.md) and [docs/PRIVACY.md](docs/PRIVACY.md) |
-| Name and logo | [TRADEMARK.md](TRADEMARK.md) |
+| Hosted service | [docs/TERMS.md][terms] and [docs/PRIVACY.md][privacy] |
+| Name and logo | [TRADEMARK.md][trademark] |
 | Future proprietary weights or hosted API | Separate written licence; not granted by MIT or Apache |
 
 The hosted terms are a service contract. They do not revoke MIT or Apache
@@ -66,6 +66,11 @@ with; this licence applies from the release that ships this file onward.
 This document is a project licensing summary, not legal advice. Have counsel
 review the final distribution terms before publishing a store build.
 
-See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the provider terms, data flows,
-and operator hardening checklist. A hosted deployment should publish
-[docs/PRIVACY.md](docs/PRIVACY.md) and [docs/TERMS.md](docs/TERMS.md).
+See [docs/COMPLIANCE.md][compliance] for the provider terms, data flows, and
+operator hardening checklist. A hosted deployment should publish
+[docs/PRIVACY.md][privacy] and [docs/TERMS.md][terms].
+
+[compliance]: https://github.com/jvoidial/void-ai-apk/blob/main/docs/COMPLIANCE.md
+[privacy]: https://github.com/jvoidial/void-ai-apk/blob/main/docs/PRIVACY.md
+[terms]: https://github.com/jvoidial/void-ai-apk/blob/main/docs/TERMS.md
+[trademark]: https://github.com/jvoidial/void-ai-apk/blob/main/TRADEMARK.md
