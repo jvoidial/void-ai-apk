@@ -2049,7 +2049,7 @@ class NoraHumanTouchTests(unittest.TestCase):
         self.assertIn("not a therapist", context.lower())
 
     def test_nora_is_wired_into_persona_chat_and_cli(self):
-        from voidai import chat, nora, phb
+        from voidai import chat, phb
         prompt = phb.system_prompt("companion")
         self.assertIn("NORA HUMAN TOUCH", prompt)
         self.assertIn("not a therapist", prompt.lower())

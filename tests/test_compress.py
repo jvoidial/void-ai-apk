@@ -1,8 +1,10 @@
 """Compression arithmetic: percentages must add up, and the limits stay stated."""
 
+import contextlib
+import io
 import unittest
 
-from voidai import compress
+from voidai import commands, compress
 
 
 class QuantTableTest(unittest.TestCase):
@@ -64,6 +66,34 @@ class SpectralBoundaryTest(unittest.TestCase):
         result = compress.plan(8.0)
         self.assertIn("decompile", result["spectral"])
         self.assertIn("not predicted", result["disclosure"])
+
+
+class CommandTest(unittest.TestCase):
+    """The argument-less forms used to raise AttributeError instead of printing."""
+
+    def test_compress_without_a_size_prints_usage(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(commands.run("compress", []), 2)
+        self.assertIn("usage: voidai compress", out.getvalue())
+
+    def test_compress_takes_the_plan_size_at_top_level(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(commands.run("compress", ["--params-b", "7"]), 0)
+        self.assertIn("7.00B", out.getvalue())
+
+    def test_accelerate_without_arguments_prints_the_lanes(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(commands.run("accelerate", []), 0)
+        self.assertTrue(out.getvalue().strip())
+
+    def test_accelerate_json_at_top_level(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(commands.run("accelerate", ["--json"]), 0)
+        self.assertTrue(out.getvalue().lstrip().startswith(("[", "{")))
 
 
 if __name__ == "__main__":

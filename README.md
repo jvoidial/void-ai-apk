@@ -735,17 +735,18 @@ check both with `./scripts/verify_sync.sh`.
 
 ## License
 
-VOIDAI is licensed under GPL-2.0-or-later.
+VOIDAI is licensed under the MIT License, copyright 2027 VOIDASI.
 
-The Android build links Apache-2.0 libraries, which are compatible with GPLv3
-but not GPLv2-only. The combined Android binary is therefore distributed under
-GPL-3.0-or-later, using the "or later" option in the project license.
+MIT is compatible with every dependency in the build, including the Apache-2.0
+Android libraries, so the combined Android, desktop, and terminal binaries ship
+under the same permissive terms. The LGPL-3.0 desktop components keep their own
+notices.
 
 - [LICENSING.md](LICENSING.md): license scope and distribution notes
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): dependency licenses
-- [LICENSE](LICENSE): GPL version 2 text
-- [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt): GPL version 3 text
+- [LICENSE](LICENSE): MIT text
+- [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt): GPL version 3 text, shipped for the
+  LGPL-3.0 desktop components
 
-This is a project licensing summary, not legal advice. GPLv2/GPLv3 and Apple App
-Store distribution have known conflicts. Direct IPA sideloading is the supported
-path.
+This is a project licensing summary, not legal advice. Releases published before
+the MIT change keep the GPL terms they were published with.

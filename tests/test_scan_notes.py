@@ -11,7 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import config, scan, scan_notes
+from voidai import scan, scan_notes
 from voidai.cli import main
 
 

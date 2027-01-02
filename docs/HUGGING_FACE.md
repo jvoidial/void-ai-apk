@@ -125,7 +125,7 @@ reviewed 5k-20k example set, and an evaluation report. The workflows are
 
 - Base weights: `Qwen/Qwen3-8B`, Apache 2.0.
 - Fine-tuned Astra derivative: Apache 2.0 with notices preserved.
-- The VOIDAI application remains GPL-2.0-or-later.
+- The VOIDAI application remains MIT.
 - Do not train on OpenAI API outputs, closed-model outputs, or another person's
   private conversations.
 - Do not remove the base model attribution or licence files.

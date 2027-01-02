@@ -1,7 +1,6 @@
 """The release, APK, and model checks are runnable and parse the tree."""
 
 import importlib.util
-import io
 import os
 import sys
 import tempfile

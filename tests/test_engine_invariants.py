@@ -261,7 +261,7 @@ class CommandSurfaceTests(unittest.TestCase):
         self.assertEqual(len(named), len(phb.MODES))
 
     def test_modes_command_lists_every_mode(self):
-        from voidai import commands, phb
+        from voidai import commands
         self.assertEqual(commands.cmd_modes(["--json"]), 0)
         self.assertEqual(commands.cmd_features([]), 0)
 

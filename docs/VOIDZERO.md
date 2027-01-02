@@ -1,7 +1,7 @@
 # VoidZero Toolchain Compatibility
 
-VoidZero's open-source toolchain is MIT-licensed and compatible with
-`GPL-2.0-or-later`:
+VoidZero's open-source toolchain is MIT-licensed, the same terms this project
+ships under:
 
 | Tool | License | Status in VOIDAI |
 |---|---|---|

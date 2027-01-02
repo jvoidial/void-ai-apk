@@ -118,5 +118,5 @@ print(symbolic.command("classify quantum healing"))
 ## Source and licence
 
 The bounded modules came from the VOIDAI symbolic layer in this repository.
-The repository is GPL-2.0-or-later; keep the licence and attribution when
-copying the modules into another project.
+The repository is MIT; keep the copyright and licence notice when copying
+the modules into another project.

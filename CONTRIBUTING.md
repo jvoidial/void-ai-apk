@@ -18,6 +18,7 @@ platform contracts.
 python3 -m pytest -q
 PYTHONPATH=python-src python3 tests/test_release_alignment.py
 python3 scripts/check_secrets.py
+python3 scripts/check_secrets.py --history   # before a public release or transfer
 node --check cloudflare-worker/worker.js
 python3 -m py_compile $(find python-src voidai-backend -name '*.py')
 ```
@@ -38,7 +39,7 @@ the iOS copy in sync. For release work, run the verifiers in
 ## Licence
 
 By contributing, you agree that your contribution is licensed under
-`GPL-2.0-or-later`, the same licence as the project. Do not submit code you do
+`MIT`, the same licence as the project. Do not submit code you do
 not have the right to license.
 
 ## Security

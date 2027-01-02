@@ -88,6 +88,10 @@ override the law.
 - Gate comparisons are timing-safe.
 - Release assets have SHA-256 sidecars and an ML-DSA-65 manifest signature.
 - `scripts/check_secrets.py` scans tracked files for credential-shaped strings.
+- `scripts/check_secrets.py --history` scans every commit. A token that was
+  committed and later removed is still readable in the history, so run this
+  before the repository is made public, transferred, or mirrored. Rotate the
+  credential first: a rewrite does not make a leaked key safe.
 - `scripts/check_release_assets.py` scans APK/IPA archives before publishing.
 
 See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for provider terms, data flows, and

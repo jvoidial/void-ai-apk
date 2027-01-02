@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import io
 import json
 import os
 import re
@@ -31,12 +30,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from voidai import (asi, atlas, awakening, books, bot, chat, chatgpt_brain, chronovisor,
-                    code_brain, codex, consciousness, continuity, earth, engine, geometry,
+from voidai import (asi, atlas, books, bot, chat, chatgpt_brain, chronovisor,
+                    code_brain, codex, consciousness, continuity, earth, engine,
                     godcode_vortex, isotopes, knowledge, layers, magic, mathlab, metrics,
                     persona, phb_mind, sacred, science, substrate, thresholds,
                     memory_mesh, metacognition, mindstate, nora, ownmodel, phb,
-                    phb_mind, production, sdk, virtualize)
+                    production, sdk, virtualize)
 from voidai import brain_analyzer, brain_api
 
 

@@ -5,7 +5,7 @@ colorFrom: gray
 colorTo: gray
 sdk: static
 pinned: false
-license: gpl-3.0
+license: mit
 short_description: Terminal, desktop, Android, and iOS BOT surfaces
 ---
 

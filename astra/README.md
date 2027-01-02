@@ -177,6 +177,6 @@ not production quality. A real Astra adapter needs a CUDA host and a reviewed
 
 - Base weights: `Qwen/Qwen3-8B`, Apache 2.0.
 - Fine-tuned weights: keep the Apache 2.0 licence and NOTICE files.
-- The VOIDAI app remains GPL-2.0-or-later.
+- The VOIDAI app remains MIT.
 - Do not use OpenAI API outputs to train the model.
-- Keep the existing VoidZero attribution and GPL notices.
+- Keep the existing VoidZero attribution and MIT notices.

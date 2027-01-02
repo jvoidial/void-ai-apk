@@ -97,7 +97,7 @@ class ComplianceDocsTests(unittest.TestCase):
             "Open-source software",
             "Disclaimers",
             "Limitation of liability",
-            "GPL-2.0-or-later",
+            "MIT",
             "not legal advice",
             "jacobgrainger@live.co.uk",
             "Spam and harassment will be deleted without response.",

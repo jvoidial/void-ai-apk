@@ -1,6 +1,6 @@
 VOIDAI is a local-first AI companion built by Jacob Oliver Revell Angel. It runs as an Android app, an unsigned iOS app, a desktop application, a Python package, and a Cloudflare Worker. The public persona is PHB, a steady and direct assistant with eleven modes: fast, deep, research, companion, ultra, coder, mini, github, predict, protein, and builder.
 
-VOIDAI keeps the user in control. Provider keys live in the Cloudflare Worker, never in the APK. Supabase stores optional account data and conversation archives when the user signs in. Guest mode stays on the device. The app is licensed under GPL-3.0 and keeps the VoidZero attribution.
+VOIDAI keeps the user in control. Provider keys live in the Cloudflare Worker, never in the APK. Supabase stores optional account data and conversation archives when the user signs in. Guest mode stays on the device. The app is licensed under MIT and keeps the VoidZero attribution.
 
 The worker routes requests through Groq, OpenRouter, Gemini when configured, Workers AI, an optional self-hosted model, and Pollinations. If every network provider fails, the app answers locally with a deterministic offline mode. The offline path handles greetings, identity questions, the PHB boundary, time and date, simple math, jokes, and capability summaries.
 

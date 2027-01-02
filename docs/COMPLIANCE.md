@@ -13,12 +13,12 @@ Last reviewed: 2026-12-06.
 - VOIDAI is a general-purpose assistant. It is not a medical device, law
   practice, financial adviser, or emergency service.
 - The app does not sell personal data and does not include an advertising SDK.
-- The source is `GPL-2.0-or-later`. The combined Android, desktop, and terminal
-  binaries are distributed under `GPL-3.0-or-later` because they include
-  Apache-2.0 and LGPL components.
-- Public app distribution is by GitHub release and sideload. GPL terms conflict
-  with Apple App Store distribution, so an App Store build needs separate legal
-  review or a separate commercial license.
+- The source is `MIT`. The combined Android, desktop, and terminal binaries
+  ship under the same terms, with the notices for the Apache-2.0 and LGPL
+  components they include.
+- Public app distribution is by GitHub release and sideload. MIT carries no
+  store-distribution conflict, so an App Store or Play build needs the usual
+  review, permissions, and privacy work rather than a licensing review.
 
 ## Data flow
 
@@ -59,17 +59,17 @@ Last reviewed: 2026-12-06.
 | OpenStreetMap Nominatim | Place lookup | https://operations.osmfoundation.org/policies/nominatim/ | https://osmfoundation.org/wiki/Privacy_Policy | Attribution, low request rate, no bulk geocoding |
 | Wikimedia | Knowledge, books, atlas | https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use | https://foundation.wikimedia.org/wiki/Policy:Privacy_policy | CC BY-SA attribution and share-alike for derived text |
 | jsDelivr | Three.js and KaTeX | https://www.jsdelivr.com/terms | https://www.jsdelivr.com/privacy-policy | Keep MIT notices and integrity attributes |
-| Apple | iOS distribution | https://developer.apple.com/app-store/review/guidelines/ | https://www.apple.com/legal/privacy/ | App Store review, permissions, GPL conflict |
-| Google Play | Optional Android store | https://play.google.com/about/developer-content-policy/ | https://policies.google.com/privacy | Data safety form, permissions, GPL review |
+| Apple | iOS distribution | https://developer.apple.com/app-store/review/guidelines/ | https://www.apple.com/legal/privacy/ | Apple App Store review, permissions, sideload policy |
+| Google Play | Optional Android store | https://play.google.com/about/developer-content-policy/ | https://policies.google.com/privacy | Data safety form, permissions, privacy policy |
 | OpenAI API | Optional provider | https://openai.com/policies/terms-of-use/ | https://openai.com/policies/privacy-policy/ | No competing-model training, no sensitive data |
 | DeepSeek API | Optional provider | https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html | https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html | Provider terms, data location, no sensitive data |
 
 ## Open-source and model licences
 
-- App source: `GPL-2.0-or-later`; see `LICENSE`, `LICENSE-GPL-3.0.txt`, and
-  `LICENSING.md`.
-- Android, desktop, and terminal binaries: `GPL-3.0-or-later` because of Apache-2.0 and
-  LGPL components.
+- App source: `MIT`; see `LICENSE` and `LICENSING.md`.
+- Android, desktop, and terminal binaries: `MIT`, plus the third-party notices
+  for the Apache-2.0 and LGPL components. `LICENSE-GPL-3.0.txt` ships with the
+  desktop archive for the LGPL-3.0 libraries.
 - Third-party notices: `THIRD_PARTY_NOTICES.md`.
 - Astra base: `Qwen/Qwen3-8B`, Apache 2.0. Keep the licence and NOTICE files
   with merged weights.
@@ -78,7 +78,7 @@ Last reviewed: 2026-12-06.
 - Do not train on OpenAI API outputs, closed-model outputs, or another person's
   private conversations.
 - Do not remove the Three.js, KaTeX, or other bundled MIT notices.
-- Hosted service terms are a contract, not a replacement for GPL or Apache
+- Hosted service terms are a contract, not a replacement for MIT or Apache
   rights. Any proprietary weights or paid API need a separate written licence.
 - The VOIDAI names and logo are covered by [TRADEMARK.md](../TRADEMARK.md). Use
   `™`, not `®`, until a registration is granted.
@@ -171,16 +171,15 @@ See [PRIVACY.md](PRIVACY.md) for the notice template.
   label may also support a separate defamation, unfair-competition, or consumer
   claim; this page is not legal advice.
 - Released source and weights remain under their open licences. Hosted terms
-  cannot revoke rights granted by `GPL-2.0-or-later`, `GPL-3.0-or-later`,
-  `Apache-2.0`, or another model licence.
+  cannot revoke rights granted by `MIT`, `Apache-2.0`, or another model licence.
 
 ## Distribution and export
 
 - GitHub Releases is the primary distribution channel. iOS IPAs are unsigned.
-- GPL terms conflict with Apple App Store distribution. Direct sideloading is
-  supported; an App Store build needs separate legal review.
+- Direct sideloading is the supported path; an App Store build needs the usual
+  review, permissions, and privacy work.
 - Google Play distribution needs a data safety form, permission review, and a
-  GPL review.
+  privacy policy.
 - The operator must comply with export controls and sanctions. Do not provide
   the service in a sanctioned country or to a sanctioned person where
   prohibited.

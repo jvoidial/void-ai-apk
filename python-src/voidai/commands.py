@@ -355,6 +355,11 @@ def cmd_compress(argv):
         prog="voidai compress",
         description="Size at every quantisation level, plus low-rank and pruning.",
     )
+    parser.add_argument("--params-b", type=float, help="parameters in billions (same as `plan`)")
+    parser.add_argument("--dim", type=int, default=4096)
+    parser.add_argument("--rank", type=int, default=256)
+    parser.add_argument("--sparsity", type=float, default=0.5)
+    parser.add_argument("--json", action="store_true")
     sub = parser.add_subparsers(dest="action")
     plan_parser = sub.add_parser("plan", help="full compression table")
     plan_parser.add_argument("--params-b", type=float, required=True)
@@ -388,6 +393,9 @@ def cmd_compress(argv):
               "%dx%d at rank %d -> %.1f%% of the original"
               % (result["dim"], result["dim"], result["rank"], result["pct_of_original"]))
         return 0
+    if args.params_b is None:
+        parser.print_help()
+        return 2
     result = compress.plan(args.params_b, args.dim, args.rank, args.sparsity)
     print(json.dumps(result, indent=2) if args.json else compress.text_plan(result))
     return 0
@@ -398,6 +406,7 @@ def cmd_accelerate(argv):
         prog="voidai accelerate",
         description="Plan inference throughput from bandwidth, compute, and quantisation.",
     )
+    parser.add_argument("--json", action="store_true")
     sub = parser.add_subparsers(dest="action")
     plan_parser = sub.add_parser("plan", help="compare the common inference lanes")
     plan_parser.add_argument("--json", action="store_true")

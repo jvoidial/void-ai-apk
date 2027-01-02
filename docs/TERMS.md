@@ -125,15 +125,15 @@ the bot remains responsible for its own decisions, including any decision to
 restrict an account.
 
 The open-source licence governs the source code and any released weights. These
-terms do not add restrictions to rights granted by `GPL-2.0-or-later`,
-`GPL-3.0-or-later`, `Apache-2.0`, or another applicable model licence.
+terms do not add restrictions to rights granted by `MIT`, `Apache-2.0`, or
+another applicable model licence.
 
 ## 10. Open-source software
 
-The VOIDAI source is licensed under `GPL-2.0-or-later`. The combined Android,
-desktop, and terminal binaries are distributed under `GPL-3.0-or-later` because
-they include Apache-2.0 and LGPL components. These terms do not limit rights you
-have under the GPL or another applicable open-source licence. See `LICENSING.md`
+The VOIDAI source is licensed under `MIT`. The combined Android, desktop, and
+terminal binaries ship under the same terms, with the notices for the Apache-2.0
+and LGPL components they include. These terms do not limit rights you have under
+MIT or another applicable open-source licence. See `LICENSING.md`
 and `THIRD_PARTY_NOTICES.md`.
 
 ## 11. Fees and limits

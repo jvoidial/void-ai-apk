@@ -1011,8 +1011,9 @@ does not prove persistence.
   automated; the operator must delete the auth user and all rows.
 - Open-Meteo's free tier is non-commercial. Use a paid plan or self-host for a
   commercial deployment. Keep the CC BY 4.0 attribution.
-- GPL terms conflict with Apple App Store distribution. Sideload is supported;
-  an App Store build needs separate legal review.
+- MIT terms carry no store-distribution conflict. Sideload stays the supported
+  path; an App Store or Play build still needs the usual review, permissions,
+  and privacy work.
 - Do not add an advertising SDK, data broker, or silent analytics. Telemetry is
   local and opt-in.
 - The hosted terms include a platform-neutrality and non-retaliation clause. It
@@ -1022,7 +1023,7 @@ does not prove persistence.
 - The terms also prohibit false statements that the operator is an automated
   account or bot. A platform's automation label still follows that platform's
   rules and appeal process. Released source and weights remain under their open
-  licences; hosted terms cannot revoke GPL or Apache rights.
+  licences; hosted terms cannot revoke MIT or Apache rights.
 - The shared UI has a first-run clickwrap (`voidai_legal_acceptance_v1`). It
   posts to Worker `/legal/accept`, which records user id, terms/privacy
   versions, server timestamp, IP, and user agent. Keep `TERMS_VERSION` and
@@ -1037,9 +1038,9 @@ does not prove persistence.
   advice. Do not add claims that a platform must reinstate an account.
 - `TRADEMARK.md` covers the VOIDAI names and logo. Use `™`, not `®`, until a
   registration is granted. Forks must use a different product name.
-- `LICENSING.md` keeps the layers separate: GPL source, GPL-3.0-or-later
-  combined binaries, Apache-2.0 Astra weights, hosted terms, and any future
-  proprietary weights or API under a separate written licence.
+- `LICENSING.md` keeps the layers separate: MIT source and binaries, Apache-2.0
+  Astra weights, hosted terms, and any future proprietary weights or API under a
+  separate written licence.
 
 ## Premium Astra API access
 
@@ -1103,10 +1104,11 @@ does not prove persistence.
 
 ## License and GrapheneOS
 
-- Project source is `GPL-2.0-or-later`. `LICENSE` is GPLv2; the combined Android
-  binary is distributed under `GPL-3.0-or-later` because AndroidX, Material,
-  Ktor, and kotlinx are Apache-2.0. Apache-2.0 is not compatible with
-  GPL-2.0-only.
+- Project source is `MIT`, copyright 2027 VOIDASI. `LICENSE` is the MIT text;
+  the combined Android, desktop, and terminal binaries ship under the same terms
+  because MIT is compatible with the Apache-2.0 AndroidX, Material, Ktor, and
+  kotlinx libraries. `LICENSE-GPL-3.0.txt` ships for the LGPL-3.0 desktop
+  components.
 - Keep `THIRD_PARTY_NOTICES.md` current when adding dependencies. The bundled
   Three.js MIT notice must remain in `index.html`.
 - The Android app has no Google Play Services, Firebase, SafetyNet, or Play

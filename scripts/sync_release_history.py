@@ -12,7 +12,6 @@ import argparse
 import json
 import os
 import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
