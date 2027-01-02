@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — what the scan found
+
+This change was prepared by an AI agent (OpenHands) on behalf of jvoidial.
+
+- `voidai compress` and `voidai accelerate` crashed with `AttributeError` when
+  run with no subcommand, because `--json` and `--params-b` existed only on the
+  sub-parsers. `accelerate` now prints its lane table, `compress` accepts
+  `--params-b` at the top level as its fall-through intended, and `compress`
+  with no size prints usage and exits 2 instead of raising.
+- The licence summary bundled into the APK linked to `docs/` paths that do not
+  exist inside the package. Those links now point at the repository.
+- `systems_check.py` registered the `packs` probe twice, so one entry silently
+  overwrote the other; `surfaces_check.py` imported `phb_mind` twice.
+  `brain_analyzer.py` no longer catches bare `except` when parsing ages.
+- Drops dead imports from twenty scripts and tests.
+
 ## Licence — MIT, 2027
 
 The project moved from `GPL-2.0-or-later` to the MIT License, copyright 2027

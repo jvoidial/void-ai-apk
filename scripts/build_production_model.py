@@ -8,7 +8,6 @@ host cannot hold that, instead of dying partway through a long run.
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 

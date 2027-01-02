@@ -1,7 +1,6 @@
 """Regression tests for transport and credential safety gates."""
 
 import importlib.util
-import os
 import sys
 import unittest
 from pathlib import Path

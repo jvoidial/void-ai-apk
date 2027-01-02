@@ -69,7 +69,7 @@ class BrainAnalyzer:
                 continue
             try:
                 age = float(age_str)
-            except:
+            except ValueError:
                 continue
             if sex == 'F' and 18 <= age <= 25:
                 matches.append(row)

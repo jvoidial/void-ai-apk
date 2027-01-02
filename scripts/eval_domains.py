@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import re
 import sys
@@ -23,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python-src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from voidai import config as voidai_config, netsec  # noqa: E402
+from voidai import netsec  # noqa: E402
 from fire_test import DEFAULT_BASE, app_key  # noqa: E402
 
 CASES = (

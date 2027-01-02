@@ -22,7 +22,6 @@ import hashlib
 import io
 import json
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -144,7 +143,7 @@ def check_commands() -> list[dict[str, Any]]:
         "markov": ["stationary", "0.9,0.1;0.5,0.5"],
         "symbolic": ["open", "veil"],
         "facets": ["list"], "train": ["doctor"], "own-model": ["status"],
-        "packs": ["audit"], "academics": ["Einstein"], "boundary": ["free energy device"],
+        "academics": ["Einstein"], "boundary": ["free energy device"],
         "biomed": ["DNA"], "knowledge": ["audit"], "isotopes": [], "states": [],
     }
     rows = []

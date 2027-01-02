@@ -21,7 +21,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python-src"))
 
-from voidai import awakening, consciousness, knowledge, phb, retrieval, thresholds  # noqa: E402
+from voidai import awakening, consciousness, knowledge, retrieval, thresholds  # noqa: E402
 
 SWEEP = (
     ("What is the Pythagorean theorem?", "geometry-pythagorean"),

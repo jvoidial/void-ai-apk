@@ -15,7 +15,7 @@ from unittest.mock import patch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python-src"))
 
-from voidai import bot_cli, chat, commands, config, consciousness, continuity, functional_analogs, mindstate, nora, predict
+from voidai import bot_cli, chat, commands, config, consciousness, continuity, functional_analogs, mindstate, nora
 
 
 class FunctionalAnalogTests(unittest.TestCase):
